@@ -58,14 +58,14 @@
             </div>
 
             @if ($overtimeRequest->decision_note)
-                <div class="mt-4 rounded-lg bg-sanmal-surface-inset p-3 text-sm dark:bg-sanmal-surface-inset-dark">
+                <div class="mt-4 rounded-lg bg-sanmal-surface-inset p-3 text-sm ">
                     <strong>{{ __('Catatan keputusan') }}</strong>
                     <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->decision_note }}</p>
                 </div>
             @endif
 
             @if ($overtimeRequest->photo_exception_reason)
-                <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900   ">
                     <strong>{{ __('Pengecualian foto tercatat') }}</strong>
                     <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->photo_exception_reason }}</p>
                 </div>
@@ -93,7 +93,7 @@
         </x-ui.card>
 
         @if ($overtimeRequest->finalized_at)
-            <x-ui.card padding="p-5 sm:p-6" class="bg-emerald-50 dark:bg-emerald-950/30">
+            <x-ui.card padding="p-5 sm:p-6" class="bg-emerald-50 ">
                 <flux:heading size="lg">{{ __('Rentang waktu final') }}</flux:heading>
                 <dl class="mt-3 grid gap-3 sm:grid-cols-2">
                     <x-ui.metadata-item :label="__('Sumber')" value-class="font-medium">
@@ -195,7 +195,7 @@
         @endif
 
         @if (in_array($overtimeRequest->state->value, ['scheduled', 'awaiting_photo'], true) && ! $overtimeRequest->start_record_id)
-            <x-ui.card padding="p-5 sm:p-6" class="bg-amber-50 dark:bg-amber-950/30">
+            <x-ui.card padding="p-5 sm:p-6" class="bg-amber-50 ">
                 <flux:heading size="lg">{{ __('Pengecualian foto mulai lembur') }}</flux:heading>
                 <flux:text class="mt-1">
                     {{ __('Gunakan hanya setelah verifikasi manual jika pegawai benar-benar lupa mengambil foto. Alasan akan masuk ke audit.') }}

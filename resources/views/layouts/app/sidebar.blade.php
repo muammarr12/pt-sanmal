@@ -3,11 +3,11 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-dvh bg-sanmal-surface-sidebar dark:bg-sanmal-surface-page-dark">
+    <body class="min-h-dvh bg-sanmal-surface-sidebar ">
         <flux:sidebar
             sticky
             collapsible
-            class="h-dvh min-h-dvh overflow-x-hidden bg-sanmal-surface-sidebar dark:bg-sanmal-surface-page-dark"
+            class="h-dvh min-h-dvh overflow-x-hidden bg-sanmal-surface-sidebar "
         >
             <flux:sidebar.header>
                 <div class="flex w-full items-center justify-between gap-2">
@@ -18,19 +18,7 @@
                             :notifications="$latestSystemNotifications"
                             :unread-count="$unreadSystemNotifications"
                         />
-                        <flux:button
-                            variant="ghost"
-                            size="sm"
-                            class="in-data-flux-sidebar-collapsed-desktop:hidden"
-                            data-test="sidebar-theme-toggle"
-                            x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
-                            x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
-                            aria-label="{{ __('Ganti tema') }}"
-                        >
-                            <flux:icon name="sun" class="size-5" x-show="!$flux.dark" x-cloak />
-                            <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
-                        </flux:button>
-                    </div>
+</div>
                 </div>
                 <flux:sidebar.collapse class="!opacity-100" />
             </flux:sidebar.header>
@@ -135,23 +123,12 @@
         </flux:sidebar>
 
         @if ($sidebarUser)
-            <flux:header class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden">
+            <flux:header class="border-b border-sanmal-border bg-sanmal-surface-primary   lg:hidden">
                 <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
                 <flux:spacer />
                 <div class="flex shrink-0 items-center gap-1">
-                    <flux:button
-                        variant="ghost"
-                        size="sm"
-                        data-test="mobile-theme-toggle"
-                        x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
-                        x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
-                        aria-label="{{ __('Ganti tema') }}"
-                    >
-                        <flux:icon name="sun" class="size-5" x-show="!$flux.dark" x-cloak />
-                        <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
-                    </flux:button>
-                    <flux:dropdown position="bottom" align="start">
+<flux:dropdown position="bottom" align="start">
                         <flux:profile
                             :initials="$sidebarUser->initials()"
                             :avatar="$sidebarUser->profilePhotoUrl()"

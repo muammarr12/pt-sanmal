@@ -41,7 +41,7 @@
                 class="overflow-x-auto"
             >
             <table class="w-full min-w-[48rem] text-sm">
-                <thead class="bg-sanmal-surface-secondary text-left text-[var(--sanmal-text-muted)] dark:bg-sanmal-surface-secondary-dark">
+                <thead class="bg-sanmal-surface-secondary text-left text-[var(--sanmal-text-muted)] ">
                     <tr>
                         <th scope="col" class="p-3">{{ __('Waktu') }}</th>
                         <th scope="col" class="p-3">{{ __('Pelaku') }}</th>
@@ -50,7 +50,7 @@
                         <th scope="col" class="p-3">{{ __('IP') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+                <tbody class="divide-y divide-sanmal-border ">
                     @forelse ($logs as $log)
                         <tr>
                             <td class="whitespace-nowrap p-3">{{ $log->created_at?->format('d M Y H:i:s') }}</td>

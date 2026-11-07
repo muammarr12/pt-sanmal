@@ -69,16 +69,16 @@
                                 </x-ui.metadata-item>
                             </dl>
 
-                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border pt-2 text-xs dark:border-sanmal-border-dark">
+                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border pt-2 text-xs ">
                                 <span class="text-[var(--sanmal-text-secondary)]">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
-                                <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue dark:text-sanmal-brand-blue-light">
+                                <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue ">
                                     {{ __('Detail proyek') }}
                                     <flux:icon name="chevron-down" variant="micro" class="transition-transform group-open:rotate-180" />
                                 </span>
                             </div>
                         </summary>
 
-                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-sanmal-surface-secondary p-3 text-sm dark:bg-sanmal-surface-secondary-dark sm:grid-cols-2">
+                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-sanmal-surface-secondary p-3 text-sm  sm:grid-cols-2">
                             <x-ui.metadata-item
                                 :label="__('Periode mulai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
@@ -98,7 +98,7 @@
                         </dl>
                     </details>
 
-                    <div class="mt-3 flex justify-end border-t border-sanmal-border pt-2 dark:border-sanmal-border-dark">
+                    <div class="mt-3 flex justify-end border-t border-sanmal-border pt-2 ">
                         <x-ui.button size="sm" variant="outline" href="{{ route('admin.projects.edit', $project) }}">{{ __('Edit proyek') }}</x-ui.button>
                     </div>
                     </x-ui.card>

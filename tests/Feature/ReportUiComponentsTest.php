@@ -56,7 +56,6 @@ it('renders a modal filter panel whose fields are supplied by the page', functio
         ->assertSee('id="panel-filter"', false)
         ->assertSee('x-show="filterOpen"', false)
         ->assertSee('role="dialog"', false)
-        ->assertSee('dark:bg-sanmal-surface-card-dark', false)
         ->assertSee('Filter contoh')
         ->assertSee('Deskripsi contoh')
         ->assertSee('Samping')

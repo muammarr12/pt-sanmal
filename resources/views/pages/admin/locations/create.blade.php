@@ -31,7 +31,7 @@
                 <input type="hidden" name="client_id" value="{{ $selectedClient->id }}">
                 <input type="hidden" name="type" value="site">
 
-                <div class="rounded-lg bg-sanmal-surface-inset p-3 text-sm dark:bg-sanmal-surface-inset-dark">
+                <div class="rounded-lg bg-sanmal-surface-inset p-3 text-sm ">
                     <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Client') }}</p>
                     <p class="font-medium">{{ $selectedClient->name }} ({{ $selectedClient->code }})</p>
                 </div>
@@ -39,7 +39,7 @@
                 <input type="hidden" name="client_id" value="">
                 <input type="hidden" name="type" value="office">
 
-                <div class="rounded-lg bg-sanmal-surface-inset p-3 text-sm dark:bg-sanmal-surface-inset-dark">
+                <div class="rounded-lg bg-sanmal-surface-inset p-3 text-sm ">
                     <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Jenis Location') }}</p>
                     <p class="font-medium">{{ __('Office Internal SanMal') }}</p>
                 </div>

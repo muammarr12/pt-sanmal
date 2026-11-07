@@ -302,12 +302,12 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     <x-ui.page>
         <x-admin.page-header :title="__('Kehadiran Pegawai')" />
         @if (session('status'))
-            <div role="status" class="rounded-lg border border-sanmal-success/30 bg-sanmal-success/10 px-4 py-3 text-sm text-sanmal-success dark:border-sanmal-success/50 dark:bg-sanmal-success/15">
+            <div role="status" class="rounded-lg border border-sanmal-success/30 bg-sanmal-success/10 px-4 py-3 text-sm text-sanmal-success  ">
                 {{ session('status') }}
             </div>
         @endif
         @error('drive_backup')
-            <div role="alert" class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger/10 px-4 py-3 text-sm text-sanmal-danger dark:border-sanmal-danger/50 dark:bg-sanmal-danger/15">
+            <div role="alert" class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger/10 px-4 py-3 text-sm text-sanmal-danger  ">
                 {{ $message }}
             </div>
         @enderror
@@ -325,7 +325,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     :options="$this->filterOptions"
                 />
 
-                <div class="mt-3 flex justify-end border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
+                <div class="mt-3 flex justify-end border-t border-sanmal-border pt-3 ">
                     <x-ui.button
                         size="sm"
                         type="button"
@@ -341,7 +341,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         </x-ui.card>
 
         <x-ui.card padding="p-0" class="overflow-hidden">
-            <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-sanmal-border-dark">
+            <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between ">
                 <div>
                     <flux:heading size="lg">{{ __('Aktivitas terbaru') }}</flux:heading>
                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
@@ -358,10 +358,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     :warning="__('Export menggunakan satu baris per pegawai per tanggal. Tanggal tanpa event absensi tetap disertakan. Periksa kembali cakupan sebelum melanjutkan.')"
                 />
             </div>
-            <div id="attendance-records" data-record-count="{{ $records->total() }}" class="attendance-responsive-table p-3 sm:p-4 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:bg-sanmal-surface-secondary dark:[&_thead]:bg-sanmal-surface-secondary-dark">
+            <div id="attendance-records" data-record-count="{{ $records->total() }}" class="attendance-responsive-table p-3 sm:p-4 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:bg-sanmal-surface-secondary &_thead]:bg-sanmal-surface-secondary-dark">
                 <div class="attendance-mobile-list gap-3">
                 @forelse ($records as $record)
-                    <article wire:key="attendance-mobile-{{ $record->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3 shadow-sm dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark">
+                    <article wire:key="attendance-mobile-{{ $record->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3 shadow-sm  ">
                         <div class="w-20 shrink-0">
                             @if ($record->selfie_path)
                                 <x-ui.photo-preview
@@ -376,7 +376,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                     <img src="{{ route('admin.attendance.selfie', $record) }}" alt="" class="h-24 w-20 rounded-lg object-cover" />
                                 </x-ui.photo-preview>
                             @else
-                                <div class="flex h-24 w-20 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)] dark:bg-sanmal-surface-secondary-dark">
+                                <div class="flex h-24 w-20 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)] ">
                                     <flux:icon name="user" class="size-7" />
                                 </div>
                             @endif
@@ -400,7 +400,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                     </flux:modal.trigger>
                                 @endif
                                 @if ($record->latitude !== null && $record->longitude !== null)
-                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-7 items-center justify-center rounded-md border border-sanmal-border px-2 text-xs font-medium text-sanmal-brand-blue dark:border-sanmal-border-dark dark:text-sanmal-brand-yellow-dark">{{ __('Peta') }}</a>
+                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-7 items-center justify-center rounded-md border border-sanmal-border px-2 text-xs font-medium text-sanmal-brand-blue  ">{{ __('Peta') }}</a>
                                 @endif
                                 <flux:modal.trigger :name="'attendance-detail-'.$record->id">
                                     <x-ui.button size="xs" variant="outline" icon="eye">{{ __('Detail') }}</x-ui.button>
@@ -414,8 +414,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     @endif
                 @endforelse
                 @foreach ($notYetPresent as $employee)
-                    <article wire:key="attendance-mobile-not-present-{{ $employee->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3 dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark">
-                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)] dark:bg-sanmal-surface-secondary-dark">
+                    <article wire:key="attendance-mobile-not-present-{{ $employee->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3  ">
+                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)] ">
                             <flux:icon name="user" class="size-6" />
                         </div>
                         <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
@@ -472,7 +472,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 </flux:table.cell>
                                 <flux:table.cell data-label="Lokasi GPS" class="whitespace-normal px-3 py-3 sm:py-2">
                                     @if ($record->latitude !== null && $record->longitude !== null)
-                                        <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="block break-words text-sm leading-5 text-sanmal-brand-blue underline decoration-sanmal-brand-blue/30 underline-offset-2 transition hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue dark:text-sanmal-brand-yellow-dark dark:decoration-sanmal-brand-yellow-dark/40 dark:focus-visible:outline-sanmal-brand-yellow-dark">
+                                        <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="block break-words text-sm leading-5 text-sanmal-brand-blue underline decoration-sanmal-brand-blue/30 underline-offset-2 transition hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue   ">
                                             <span class="sr-only">{{ __('Alamat tersimpan:') }}</span>
                                             {{ $record->address_snapshot ?: __('Buka lokasi di peta') }}
                                         </a>
@@ -540,7 +540,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             <flux:heading size="lg">{{ __('Detail absensi') }}</flux:heading>
                             <flux:text class="mt-1">{{ $record->employee->user->name }} · {{ $record->type->label() }}</flux:text>
                         </div>
-                        <dl class="grid gap-3 rounded-lg bg-sanmal-surface-secondary p-4 text-sm dark:bg-sanmal-surface-secondary-dark">
+                        <dl class="grid gap-3 rounded-lg bg-sanmal-surface-secondary p-4 text-sm ">
                             <div>
                                 <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Waktu efektif') }}</dt>
                                 <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}</dd>
@@ -571,7 +571,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 <div>
                                     <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Koordinat GPS') }}</dt>
                                     <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->latitude }}, {{ $record->longitude }}</dd>
-                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex text-xs font-medium text-sanmal-brand-blue underline underline-offset-2 dark:text-sanmal-brand-yellow-dark">{{ __('Buka di Google Maps') }}</a>
+                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex text-xs font-medium text-sanmal-brand-blue underline underline-offset-2 ">{{ __('Buka di Google Maps') }}</a>
                                 </div>
                             @endif
                             @if ($record->approvedCorrection)
@@ -596,11 +596,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             </div>
                             <label class="grid gap-1 text-sm">
                                 <span class="font-medium">{{ __('Waktu efektif') }}</span>
-                                <input type="datetime-local" name="recorded_at_local" required value="{{ $record->effectiveRecordedAtLocal()->format('Y-m-d\\TH:i') }}" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm dark:border-sanmal-border-dark dark:bg-sanmal-surface-inset-dark">
+                                <input type="datetime-local" name="recorded_at_local" required value="{{ $record->effectiveRecordedAtLocal()->format('Y-m-d\\TH:i') }}" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm  ">
                             </label>
                             <label class="grid gap-1 text-sm">
                                 <span class="font-medium">{{ __('Alasan wajib') }}</span>
-                                <textarea name="reason" required minlength="5" maxlength="2000" rows="3" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm dark:border-sanmal-border-dark dark:bg-sanmal-surface-inset-dark"></textarea>
+                                <textarea name="reason" required minlength="5" maxlength="2000" rows="3" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm  "></textarea>
                             </label>
                             <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Timestamp bukti asli tidak diubah; perubahan dicatat di audit log.') }}</p>
                             <div class="flex justify-end gap-2">

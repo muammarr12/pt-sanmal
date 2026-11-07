@@ -163,17 +163,17 @@
                     x-cloak
                     role="status"
                     aria-live="polite"
-                    class="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                    class="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-700  "
                 >
                     {{ __('Memeriksa izin dan layanan lokasi. Proses pencarian lokasi dibatasi 5 detik setelah izin diberikan; koordinat dapat menyusul.') }}
                 </div>
 
-                <div x-show="fallback && ! active" x-cloak class="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                <div x-show="fallback && ! active" x-cloak class="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-600  ">
                     <p>{{ __('Kamera tidak tersedia. Pastikan izin kamera diberikan dan halaman dibuka melalui HTTPS atau localhost.') }}</p>
-                    <p x-show="error" x-text="error" class="mt-1 text-red-600 dark:text-red-400"></p>
+                    <p x-show="error" x-text="error" class="mt-1 text-red-600 "></p>
                 </div>
 
-                <flux:text x-show="$wire.latitude !== null" x-cloak class="text-sm text-green-600 dark:text-green-400">
+                <flux:text x-show="$wire.latitude !== null" x-cloak class="text-sm text-green-600 ">
                     {{ __('Lokasi terambil') }} &middot; {{ __('akurasi') }} &plusmn;<span x-text="Math.round($wire.accuracy ?? 0)"></span> m
                 </flux:text>
 

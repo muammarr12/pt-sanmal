@@ -179,7 +179,7 @@
                         <span
                             x-cloak
                             x-show="copied"
-                            class="text-sm font-medium text-green-700 dark:text-green-400"
+                            class="text-sm font-medium text-green-700 "
                             aria-live="polite"
                         >
                             <span class="inline-flex items-center gap-1">
@@ -210,7 +210,7 @@
                                 readonly
                                 autocomplete="off"
                                 spellcheck="false"
-                                class="min-w-0 flex-1 rounded-lg border border-sanmal-border bg-sanmal-surface-secondary px-3 py-2 font-mono text-sm text-[var(--sanmal-text-primary)] dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark"
+                                class="min-w-0 flex-1 rounded-lg border border-sanmal-border bg-sanmal-surface-secondary px-3 py-2 font-mono text-sm text-[var(--sanmal-text-primary)]  "
                             />
                             <x-ui.button
                                 type="button"

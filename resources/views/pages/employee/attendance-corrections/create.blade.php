@@ -67,7 +67,7 @@
                 accept=".jpg,.jpeg,.png,.pdf"
             />
 
-            <div class="flex justify-end gap-2 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark">
+            <div class="flex justify-end gap-2 border-t border-sanmal-border pt-4 ">
                 <x-ui.button href="{{ route('leave-requests.index') }}" variant="ghost">{{ __('Batal') }}</x-ui.button>
                 <x-ui.button type="submit" variant="primary">{{ __('Kirim koreksi') }}</x-ui.button>
             </div>

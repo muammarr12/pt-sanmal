@@ -8,7 +8,7 @@
 <x-ui.card :href="$href" padding="p-4" class="group">
     <div class="flex items-center gap-3">
         @if ($icon)
-            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-inset text-sanmal-brand-blue dark:bg-sanmal-surface-inset-dark dark:text-sanmal-brand-yellow-dark">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-inset text-sanmal-brand-blue  ">
                 <flux:icon :name="$icon" class="size-4" />
             </span>
         @endif

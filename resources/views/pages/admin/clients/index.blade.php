@@ -45,14 +45,14 @@
                         </div>
                     </div>
 
-                    <div class="border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
+                    <div class="border-t border-sanmal-border pt-3 ">
                         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <p class="text-sm font-medium">{{ __('Site Location') }}</p>
                             <x-ui.button size="sm" variant="outline" icon="plus" href="{{ route('admin.locations.create', ['client_id' => $client->id]) }}">{{ __('Tambah Location') }}</x-ui.button>
                         </div>
                         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                             @forelse ($client->locations as $location)
-                            <div class="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg bg-sanmal-surface-secondary p-3 dark:bg-sanmal-surface-secondary-dark">
+                            <div class="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg bg-sanmal-surface-secondary p-3 ">
                                 <div class="min-w-0">
                                     <p class="text-sm font-medium">{{ $location->name }}</p>
                                     <p class="text-xs text-[var(--sanmal-text-muted)]">{{ $location->address ?: 'Alamat belum diisi' }}</p>
@@ -71,7 +71,7 @@
                 </article>
             @empty
                 <x-admin.empty-state
-                    class="!border-dashed !border-sanmal-border !p-8 dark:!border-sanmal-border-dark"
+                    class="!border-dashed !border-sanmal-border !p-8 "
                     :message="__('Tidak ada Client yang cocok dengan pencarian.')"
                 />
             @endforelse
@@ -90,7 +90,7 @@
 
             <x-ui.card padding="p-0" class="overflow-hidden">
                 @forelse ($offices as $office)
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sanmal-border p-4 last:border-b-0 dark:border-sanmal-border-dark">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sanmal-border p-4 last:border-b-0 ">
                         <div class="min-w-0">
                             <p class="font-medium">{{ $office->name }}</p>
                             <p class="text-sm text-[var(--sanmal-text-muted)]">{{ $office->address ?: 'Alamat belum diisi' }}</p>

@@ -55,7 +55,7 @@
                     type="date"
                     value="{{ $date }}"
                     x-on:change="select($event.target.value)"
-                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-primary py-2 pl-10 pr-2 text-sm text-[var(--sanmal-text-primary)] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark"
+                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-primary py-2 pl-10 pr-2 text-sm text-[var(--sanmal-text-primary)] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue  "
                 >
             </div>
             @if ($exportOptions !== [])

@@ -41,7 +41,7 @@
 
             @php($snapshotRecord = $correction->sessionAnchor ?? $correction->attendanceRecord)
             @if ($snapshotRecord)
-                <div class="rounded-lg bg-sanmal-surface-inset p-3 dark:bg-sanmal-surface-inset-dark">
+                <div class="rounded-lg bg-sanmal-surface-inset p-3 ">
                     <p class="mb-2 text-sm font-medium">{{ __('Identitas pekerjaan saat Clock In') }}</p>
                     <dl class="grid gap-2 text-sm sm:grid-cols-2">
                         @if ($snapshotRecord->client_name_snapshot)

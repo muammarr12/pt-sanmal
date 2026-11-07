@@ -31,8 +31,8 @@
                     <article class="flex items-start gap-3">
                         <div @class([
                             'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full',
-                            'bg-sanmal-surface-secondary text-sanmal-text-muted dark:bg-sanmal-surface-inset-dark' => $notification->read_at,
-                            'bg-sanmal-surface-inset text-sanmal-brand-blue dark:bg-sanmal-surface-inset-dark dark:text-sanmal-brand-yellow-dark' => ! $notification->read_at,
+                            'bg-sanmal-surface-secondary text-sanmal-text-muted ' => $notification->read_at,
+                            'bg-sanmal-surface-inset text-sanmal-brand-blue  ' => ! $notification->read_at,
                         ])>
                             <flux:icon name="{{ $isResolved ? 'x-circle' : 'bell' }}" class="size-4" />
                         </div>
@@ -69,7 +69,7 @@
                 </x-ui.card>
             @empty
                 <x-ui.card padding="p-8" class="text-center">
-                    <flux:icon name="bell" class="mx-auto size-8 text-sanmal-brand-blue dark:text-sanmal-brand-blue-light" />
+                    <flux:icon name="bell" class="mx-auto size-8 text-sanmal-brand-blue " />
                     <flux:heading size="md" class="mt-3">{{ __('Belum ada notifikasi') }}</flux:heading>
                     <flux:text class="mt-1">{{ __('Pemberitahuan sistem akan muncul di halaman ini.') }}</flux:text>
                 </x-ui.card>

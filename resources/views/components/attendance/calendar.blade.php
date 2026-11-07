@@ -9,11 +9,11 @@
     'interaction' => 'livewire',
 ])
 
-<div class="mx-auto w-full max-w-4xl min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm dark:bg-sanmal-surface-card-dark dark:shadow-black/20' }}">
+<div class="mx-auto w-full max-w-4xl min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm  ' }}">
     <div class="mb-2 flex items-center justify-between gap-2">
         <div class="min-w-0">
             @if ($interaction === 'livewire')
-                <button type="button" wire:click="openMonthlyCalendar" aria-haspopup="dialog" aria-expanded="{{ $showMonthlyCalendar ? 'true' : 'false' }}" aria-controls="attendance-month-calendar-dialog" class="-ml-2 inline-flex min-h-9 max-w-full items-center rounded-lg px-2 text-left text-[var(--sanmal-text-primary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue dark:hover:bg-sanmal-surface-elevated-dark">
+                <button type="button" wire:click="openMonthlyCalendar" aria-haspopup="dialog" aria-expanded="{{ $showMonthlyCalendar ? 'true' : 'false' }}" aria-controls="attendance-month-calendar-dialog" class="-ml-2 inline-flex min-h-9 max-w-full items-center rounded-lg px-2 text-left text-[var(--sanmal-text-primary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue ">
                     <flux:heading size="sm">{{ $selectedMonthLabel }}</flux:heading>
                 </button>
             @else
@@ -46,7 +46,7 @@
                     x-on:click="$dispatch('admin-calendar-select', { date: '{{ $day['date'] }}' })"
                 @endif
                 aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] text-white dark:bg-[#D9A72E] dark:text-[#172033]' : 'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary dark:hover:bg-sanmal-surface-elevated-dark' }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B] dark:ring-[#D9A72E]' : '' }}"
+                class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] text-white #D9A72E] #172033]' : 'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary ' }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B] #D9A72E]' : '' }}"
             >
                 <span class="text-xs {{ $selectedDate === $day['date'] ? 'opacity-85' : 'text-[var(--sanmal-text-muted)]' }}">{{ $day['label'] }}</span>
                 <span class="text-base font-semibold tabular-nums">{{ $day['day'] }}</span>
@@ -63,7 +63,7 @@
         wire:click.self="closeMonthlyCalendar"
         x-on:keydown.escape.window="$wire.closeMonthlyCalendar()"
     >
-        <section id="attendance-month-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="attendance-month-calendar-title" class="w-full max-w-md rounded-2xl bg-sanmal-surface-card p-4 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark sm:p-5">
+        <section id="attendance-month-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="attendance-month-calendar-title" class="w-full max-w-md rounded-2xl bg-sanmal-surface-card p-4 text-[var(--sanmal-text-primary)] shadow-2xl  sm:p-5">
             <div class="mb-4 flex items-center justify-between gap-3">
                 <flux:heading id="attendance-month-calendar-title" size="lg">{{ $calendarMonthLabel }}</flux:heading>
                 <div class="flex items-center gap-1">
@@ -82,7 +82,7 @@
                         wire:key="attendance-month-day-{{ $day['date'] }}"
                         wire:click="selectCalendarDate('{{ $day['date'] }}')"
                         aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                        class="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] font-semibold text-white dark:bg-[#D9A72E] dark:text-[#172033]' : ($day['inMonth'] ? 'text-[var(--sanmal-text-primary)] hover:bg-sanmal-surface-secondary dark:hover:bg-sanmal-surface-elevated-dark' : 'text-[var(--sanmal-text-muted)] opacity-60 hover:bg-sanmal-surface-secondary dark:hover:bg-sanmal-surface-elevated-dark') }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B] dark:ring-[#D9A72E]' : '' }}"
+                        class="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] font-semibold text-white #D9A72E] #172033]' : ($day['inMonth'] ? 'text-[var(--sanmal-text-primary)] hover:bg-sanmal-surface-secondary ' : 'text-[var(--sanmal-text-muted)] opacity-60 hover:bg-sanmal-surface-secondary ') }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B] #D9A72E]' : '' }}"
                     >
                         <span class="tabular-nums">{{ $day['day'] }}</span>
                         <x-attendance.calendar-indicator :status="$day['indicator']" />

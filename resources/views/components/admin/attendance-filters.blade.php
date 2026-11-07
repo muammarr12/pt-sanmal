@@ -7,14 +7,14 @@
 <div x-data="{ filtersOpen: false }" data-active-filter-count="{{ $activeFilterCount }}" class="w-full min-w-0">
     <button
         type="button"
-        class="flex w-full items-center justify-between gap-3 rounded-lg border border-sanmal-border bg-sanmal-surface-primary px-3 py-2.5 text-sm text-[var(--sanmal-text-primary)] dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark"
+        class="flex w-full items-center justify-between gap-3 rounded-lg border border-sanmal-border bg-sanmal-surface-primary px-3 py-2.5 text-sm text-[var(--sanmal-text-primary)]  "
         x-on:click="filtersOpen = ! filtersOpen"
         x-bind:aria-expanded="filtersOpen.toString()"
         aria-controls="admin-attendance-filter-controls"
     >
         <span class="flex min-w-0 items-center gap-2">
             <span class="font-semibold">{{ __('Filter absensi') }}</span>
-            <span class="rounded-full bg-sanmal-surface-secondary px-2 py-0.5 text-xs text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark">
+            <span class="rounded-full bg-sanmal-surface-secondary px-2 py-0.5 text-xs text-[var(--sanmal-text-secondary)] ">
                 {{ $activeFilterCount }} {{ __('aktif') }}
             </span>
         </span>

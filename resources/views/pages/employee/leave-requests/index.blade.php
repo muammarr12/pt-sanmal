@@ -75,14 +75,14 @@
                     @endphp
                     <a
                         href="{{ route('leave-requests.index', $pillParams) }}"
-                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs dark:bg-sanmal-brand-yellow-dark dark:text-zinc-900' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary dark:bg-sanmal-surface-card-dark dark:text-sanmal-text-muted dark:hover:bg-sanmal-surface-elevated-dark shadow-xs' }}"
+                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs  ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary    shadow-xs' }}"
                     >
                         @if ($statusValue === 'pending')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-amber-500' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-amber-500' }}"></span>
                         @elseif ($statusValue === 'approved')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-emerald-500' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-emerald-500' }}"></span>
                         @elseif ($statusValue === 'rejected')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-red-500' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-red-500' }}"></span>
                         @endif
                         <span>{{ $statusLabel }}</span>
                     </a>
@@ -169,7 +169,7 @@
 
         @if ($requests->isEmpty())
             <x-ui.card padding="px-5 py-12 text-center">
-                <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-sanmal-surface-secondary text-sanmal-text-muted dark:bg-sanmal-surface-inset-dark">
+                <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-sanmal-surface-secondary text-sanmal-text-muted ">
                     <flux:icon.file-check class="size-6" />
                 </div>
                 <flux:heading size="md" class="mt-4 font-semibold text-sanmal-text-primary">{{ __('Tidak ada permohonan yang cocok') }}</flux:heading>
@@ -218,7 +218,7 @@
                                         {{ $item->reference }}
                                     </span>
                                     <div class="mt-1 flex items-center gap-2">
-                                        <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-sanmal-brand-blue dark:bg-sanmal-surface-inset-dark dark:text-sanmal-brand-blue-light">
+                                        <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-sanmal-brand-blue  ">
                                             <flux:icon name="{{ $typeIcon }}" class="size-4" />
                                         </span>
                                         <h2 class="text-base font-semibold text-sanmal-text-primary">{{ $item->type_label }}</h2>
@@ -246,17 +246,17 @@
                             <div class="text-sm leading-relaxed text-sanmal-text-secondary">
                                 <p class="whitespace-pre-line break-words">{{ $item->summary }}</p>
                                 @if ($item->operational_status)
-                                    <div class="mt-2 inline-flex items-center gap-1.5 rounded-md bg-sanmal-surface-secondary px-2.5 py-1 text-xs text-sanmal-text-secondary dark:bg-sanmal-surface-inset-dark">
-                                        <flux:icon name="arrow-path" class="size-3.5 text-sanmal-brand-blue dark:text-sanmal-brand-blue-light" />
+                                    <div class="mt-2 inline-flex items-center gap-1.5 rounded-md bg-sanmal-surface-secondary px-2.5 py-1 text-xs text-sanmal-text-secondary ">
+                                        <flux:icon name="arrow-path" class="size-3.5 text-sanmal-brand-blue " />
                                         <span><span class="font-medium text-sanmal-text-primary">{{ __('Proses lembur') }}:</span> {{ $item->operational_status }}</span>
                                     </div>
                                 @endif
                             </div>
 
                             @if ($item->reviewer || $item->decision_note)
-                                <div class="rounded-xl border border-sanmal-border/50 bg-sanmal-surface-inset/60 p-3 text-xs dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-inset-dark/70">
+                                <div class="rounded-xl border border-sanmal-border/50 bg-sanmal-surface-inset/60 p-3 text-xs  ">
                                     <div class="flex items-center gap-1.5 font-medium text-sanmal-text-primary">
-                                        <flux:icon name="user" class="size-3.5 text-sanmal-brand-blue dark:text-sanmal-brand-blue-light" />
+                                        <flux:icon name="user" class="size-3.5 text-sanmal-brand-blue " />
                                         <span>{{ __('Diproses oleh') }}: {{ $item->reviewer ?? 'Admin' }}</span>
                                         @if ($item->decided_at)
                                             <span class="font-normal text-sanmal-text-muted">&middot; {{ $item->decided_at->format('d/m/Y H:i') }}</span>
@@ -276,7 +276,7 @@
                                         variant="ghost"
                                         size="sm"
                                         icon="x-circle"
-                                        class="w-full text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/30"
+                                        class="w-full text-red-600 hover:bg-red-50 hover:text-red-700  "
                                     >
                                         {{ __('Batalkan permohonan') }}
                                     </x-ui.button>
@@ -296,7 +296,7 @@
                     tabindex="0"
                 >
                     <table class="min-w-[68rem] w-full text-left text-sm">
-                        <thead class="sticky top-0 z-10 bg-sanmal-surface-secondary text-xs uppercase tracking-wide text-sanmal-text-muted shadow-xs dark:bg-sanmal-surface-secondary-dark dark:text-sanmal-text-muted">
+                        <thead class="sticky top-0 z-10 bg-sanmal-surface-secondary text-xs uppercase tracking-wide text-sanmal-text-muted shadow-xs  ">
                             <tr>
                                 <th scope="col" class="px-4 py-3">
                                     <x-ui.button size="sm" variant="ghost" icon-trailing="{{ $filters['sort'] === 'reference' ? ($filters['direction'] === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrows-up-down' }}" href="{{ route('leave-requests.index', array_merge(request()->except('page'), ['sort' => 'reference', 'direction' => $filters['sort'] === 'reference' && $filters['direction'] === 'asc' ? 'desc' : 'asc'])) }}">{{ __('Nomor / Jenis') }}</x-ui.button>
@@ -315,9 +315,9 @@
                                 <th scope="col" class="px-4 py-3 text-right">{{ __('Aksi') }}</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+                        <tbody class="divide-y divide-sanmal-border ">
                             @foreach ($requests as $item)
-                                <tr class="align-top transition-colors hover:bg-sanmal-surface-secondary/40 dark:hover:bg-sanmal-surface-elevated-dark/20">
+                                <tr class="align-top transition-colors hover:bg-sanmal-surface-secondary/40 ">
                                     <td class="px-4 py-4">
                                         <p class="font-mono text-xs text-sanmal-text-muted">{{ $item->reference }}</p>
                                         <p class="mt-1 font-semibold text-sanmal-text-primary">{{ $item->type_label }}</p>
@@ -332,7 +332,7 @@
                                     <td class="max-w-sm px-4 py-4">
                                         <p class="whitespace-pre-line break-words text-sm text-sanmal-text-secondary">{{ $item->summary }}</p>
                                         @if ($item->operational_status)
-                                            <p class="mt-1.5 inline-flex items-center gap-1 rounded bg-sanmal-surface-secondary px-2 py-0.5 text-xs text-sanmal-text-secondary dark:bg-sanmal-surface-inset-dark">
+                                            <p class="mt-1.5 inline-flex items-center gap-1 rounded bg-sanmal-surface-secondary px-2 py-0.5 text-xs text-sanmal-text-secondary ">
                                                 <span class="font-medium text-sanmal-text-primary">{{ __('Proses lembur') }}:</span> {{ $item->operational_status }}
                                             </p>
                                         @endif
@@ -362,7 +362,7 @@
                                                     type="submit"
                                                     variant="ghost"
                                                     size="sm"
-                                                    class="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/30"
+                                                    class="text-red-600 hover:bg-red-50 hover:text-red-700  "
                                                 >
                                                     {{ __('Batalkan') }}
                                                 </x-ui.button>

@@ -28,14 +28,14 @@
                 <a
                     href="{{ route('admin.attendance-corrections.index', $pillParams) }}"
                     aria-current="{{ $isActive ? 'page' : 'false' }}"
-                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs dark:bg-sanmal-brand-yellow-dark dark:text-zinc-900' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary dark:bg-sanmal-surface-card-dark dark:text-sanmal-text-muted dark:hover:bg-sanmal-surface-elevated-dark shadow-xs' }}"
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs  ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary    shadow-xs' }}"
                 >
                     @if ($statusValue === 'pending')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-amber-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-amber-500' }}"></span>
                     @elseif ($statusValue === 'approved')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-emerald-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-emerald-500' }}"></span>
                     @elseif ($statusValue === 'rejected')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-red-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-red-500' }}"></span>
                     @endif
                     <span>{{ $statusLabel }}</span>
                 </a>
@@ -43,9 +43,9 @@
         </div>
 
         <x-ui.card padding="p-0" class="overflow-hidden">
-            <div class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+            <div class="divide-y divide-sanmal-border ">
                 @forelse ($corrections as $correction)
-                    <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-sanmal-surface-secondary/50 dark:hover:bg-sanmal-surface-elevated-dark/30">
+                    <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-sanmal-surface-secondary/50 ">
                         <div>
                             <p class="font-medium text-[var(--sanmal-text-primary)]">{{ $correction->employee->user->name }}</p>
                             <p class="mt-0.5 text-sm text-[var(--sanmal-text-secondary)]">
@@ -55,7 +55,7 @@
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-md border border-sanmal-border px-2.5 py-1 text-xs font-medium text-[var(--sanmal-text-secondary)] dark:border-sanmal-border-dark">{{ __('Tinjau') }}</span>
+                            <span class="inline-flex items-center rounded-md border border-sanmal-border px-2.5 py-1 text-xs font-medium text-[var(--sanmal-text-secondary)] ">{{ __('Tinjau') }}</span>
                             <x-ui.badge :color="match($correction->status) { 'pending' => 'amber', 'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'zinc', default => 'zinc' }">
                                 {{ match($correction->status) { 'pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', default => ucfirst($correction->status) } }}
                             </x-ui.badge>

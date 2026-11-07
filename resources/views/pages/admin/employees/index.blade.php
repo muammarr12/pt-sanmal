@@ -93,7 +93,7 @@
                                 <x-admin.employee-status-badge :user="$employee->user" class="shrink-0" />
                             </div>
 
-                            <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-sanmal-border pt-3 text-sm dark:border-sanmal-border-dark">
+                            <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-sanmal-border pt-3 text-sm ">
                                 <x-ui.metadata-item
                                     :label="__('Nomor pegawai')"
                                     label-class="text-xs text-[var(--sanmal-text-muted)]"
@@ -111,7 +111,7 @@
                                 >{{ $employee->positionLabel() ?: '—' }}</x-ui.metadata-item>
                             </dl>
 
-                            <div class="mt-auto border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
+                            <div class="mt-auto border-t border-sanmal-border pt-3 ">
                                 <x-ui.button
                                     size="sm"
                                     variant="outline"
@@ -134,7 +134,7 @@
                     tabindex="0"
                 >
                     <table class="min-w-[52rem] w-full text-sm">
-                        <thead class="bg-sanmal-surface-secondary text-left dark:bg-sanmal-surface-secondary-dark">
+                        <thead class="bg-sanmal-surface-secondary text-left ">
                             <tr>
                                 <th scope="col" class="px-4 py-3">{{ __('Akun') }}</th>
                                 <th scope="col" class="px-4 py-3">{{ __('Nomor') }}</th>
@@ -144,7 +144,7 @@
                                 <th scope="col" class="px-4 py-3"><span class="sr-only">{{ __('Aksi') }}</span></th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+                        <tbody class="divide-y divide-sanmal-border ">
                             @foreach ($employees as $employee)
                                 <tr>
                                     <td class="px-4 py-3">
@@ -176,7 +176,7 @@
             </x-ui.card>
         @else
             <x-ui.empty-state
-                class="!border-dashed !border-sanmal-border !bg-transparent !px-4 !py-10 dark:!border-sanmal-border-dark"
+                class="!border-dashed !border-sanmal-border !bg-transparent !px-4 !py-10 "
                 :message="__('Belum ada akun yang sesuai dengan filter.')"
             />
         @endif

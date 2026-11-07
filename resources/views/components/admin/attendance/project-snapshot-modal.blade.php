@@ -11,7 +11,7 @@
     <button
         type="button"
         title="{{ __('Lihat konteks proyek: :project', ['project' => $projectName]) }}"
-        {{ $attributes->class(['block max-w-full truncate text-left text-sm font-medium text-sanmal-brand-blue underline decoration-sanmal-brand-blue/30 underline-offset-2 transition hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue dark:text-sanmal-brand-yellow-dark dark:decoration-sanmal-brand-yellow-dark/40 dark:focus-visible:outline-sanmal-brand-yellow-dark']) }}
+        {{ $attributes->class(['block max-w-full truncate text-left text-sm font-medium text-sanmal-brand-blue underline decoration-sanmal-brand-blue/30 underline-offset-2 transition hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue   ']) }}
     >
         {{ $projectCode ? $projectCode.' · ' : '' }}{{ $projectName }}
     </button>
@@ -24,7 +24,7 @@
             <flux:text class="mt-1 text-sm">{{ __('Data berikut tersimpan saat absensi dicatat.') }}</flux:text>
         </div>
 
-        <dl class="grid gap-3 rounded-lg bg-sanmal-surface-secondary p-4 text-sm dark:bg-sanmal-surface-secondary-dark">
+        <dl class="grid gap-3 rounded-lg bg-sanmal-surface-secondary p-4 text-sm ">
             <x-ui.metadata-item
                 :label="__('Proyek')"
                 label-class="text-xs text-[var(--sanmal-text-muted)]"

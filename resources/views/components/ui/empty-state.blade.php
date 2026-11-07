@@ -14,7 +14,7 @@
 @else
     <div {{ $attributes->class([
         'rounded-xl border border-sanmal-border bg-sanmal-surface-card p-6 text-center text-sm text-[var(--sanmal-text-muted)]',
-        'dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark',
+        ' ',
     ]) }}>
         @if ($icon)
             <flux:icon :icon="$icon" class="mx-auto mb-3 size-6 text-[var(--sanmal-text-muted)]" aria-hidden="true" />

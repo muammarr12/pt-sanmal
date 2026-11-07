@@ -6,7 +6,7 @@
     [$indicatorClass, $indicatorLabel] = match ($status) {
         'present' => ['bg-[#54B66F]', __('Hadir')],
         'review' => ['bg-[#B2640A]', __('Perlu ditinjau')],
-        'none' => ['bg-slate-400/70 dark:bg-slate-400/60', __('Tidak ada catatan')],
+        'none' => ['bg-slate-400/70 ', __('Tidak ada catatan')],
         default => [null, null],
     };
 @endphp

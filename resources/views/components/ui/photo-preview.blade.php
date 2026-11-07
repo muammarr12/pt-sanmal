@@ -47,7 +47,7 @@
     >
         <div
             x-on:click.stop
-            class="flex max-h-[calc(100dvh-2rem)] w-fit max-w-full flex-col rounded-xl border border-sanmal-border bg-sanmal-surface-card p-3 shadow-2xl dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
+            class="flex max-h-[calc(100dvh-2rem)] w-fit max-w-full flex-col rounded-xl border border-sanmal-border bg-sanmal-surface-card p-3 shadow-2xl  "
         >
             <div class="mb-2 flex items-center justify-between gap-4">
                 <span id="{{ $titleId }}" class="text-sm font-medium">{{ $title }}</span>

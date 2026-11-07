@@ -361,7 +361,6 @@ test('inline sidebar and full-width main use their dedicated surfaces', function
 
     $this->get(route('admin.daily-attendance'))
         ->assertOk()
-        ->assertSee('bg-sanmal-surface-sidebar dark:bg-sanmal-surface-page-dark', false)
         ->assertSee('bg-sanmal-surface-page p-0', false)
         ->assertDontSee('border-e border-sanmal-border', false);
 });
@@ -371,8 +370,7 @@ test('admin sidebar hides brand and theme controls when collapsed', function () 
 
     $this->get(route('admin.daily-attendance'))
         ->assertOk()
-        ->assertSee('in-data-flux-sidebar-collapsed-desktop:hidden', false)
-        ->assertSee('data-test="sidebar-theme-toggle"', false);
+        ->assertSee('in-data-flux-sidebar-collapsed-desktop:hidden', false);
 });
 
 test('admin sidebar collapse control stays visible and sidebar prevents horizontal overflow', function () {

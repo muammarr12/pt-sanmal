@@ -11,7 +11,7 @@
         <x-admin.flash-message />
 
         <x-ui.card padding="p-0" class="overflow-hidden">
-            <div class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+            <div class="divide-y divide-sanmal-border ">
                 @forelse ($requests as $resetRequest)
                     <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                         <div class="min-w-0 flex-1 space-y-2">
@@ -61,7 +61,7 @@
                                 @endif
                             </dl>
                             @if ($resetRequest->review_note)
-                                <div class="rounded-lg bg-sanmal-surface-secondary p-3 text-sm dark:bg-sanmal-surface-secondary-dark">
+                                <div class="rounded-lg bg-sanmal-surface-secondary p-3 text-sm ">
                                     <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Catatan admin') }}</p>
                                     <p class="mt-1 whitespace-pre-line">{{ $resetRequest->review_note }}</p>
                                 </div>
