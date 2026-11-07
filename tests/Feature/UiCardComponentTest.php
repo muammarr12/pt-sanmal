@@ -2,7 +2,7 @@
 
 it('renders a content card with a 1px bordered surface, default spacing, and forwarded attributes', function () {
     $this->blade('<x-ui.card class="md:col-span-2"><p>Konten card</p></x-ui.card>')
-        ->assertSee('rounded-xl border border-sanmal-border bg-sanmal-surface-card text-[var(--sanmal-text-primary)]', false)
+        ->assertSee('rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card text-[var(--sanmal-text-primary)]', false)
         ->assertDontSee('shadow', false)
         ->assertSee('p-4', false)
         ->assertSee('md:col-span-2', false)
