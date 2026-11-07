@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "vp build",
-    "dev": "vp dev"
+    "dev": "vp dev",
+    "ui:baseline": "playwright test e2e/ui-baseline.spec.js --workers=2"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.11",
@@ -24,6 +25,7 @@
     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@types/node": "^26.6.6"
   }
 }
