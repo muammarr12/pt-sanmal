@@ -27,8 +27,6 @@ class AdminDashboardController extends Controller
             'isManager' => false,
             'today' => now()->translatedFormat('l, d F Y'),
             'employeeDashboard' => $employeeDashboardService->forEmployee($employee),
-            'notifications' => $user->notifications()->latest()->limit(5)->get(),
-            'unreadNotificationCount' => $user->unreadNotifications()->count(),
         ]);
     }
 
@@ -47,8 +45,6 @@ class AdminDashboardController extends Controller
                 'employeeDashboard' => $employee
                     ? $employeeDashboardService->forEmployee($employee)
                     : null,
-                'notifications' => $user->notifications()->latest()->limit(5)->get(),
-                'unreadNotificationCount' => $user->unreadNotifications()->count(),
             ]);
         }
 

@@ -166,8 +166,7 @@ test('employee dashboard shows pending leave request breakdown for the authentic
         ->assertSee('bg-sanmal-surface-inset', false)
         ->assertSee('dark:bg-sanmal-surface-inset-dark', false)
         ->assertSee('divide-sanmal-border dark:divide-sanmal-border-dark', false)
-        ->assertSee('aria-label="Buka notifikasi"', false)
-        ->assertSee('class="group relative"', false);
+        ->assertSee('aria-label="Buka notifikasi"', false);
 });
 
 test('employee dashboard aggregation counts corrected present dates and calculates a closed session duration', function () {

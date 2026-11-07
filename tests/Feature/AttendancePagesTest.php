@@ -372,7 +372,7 @@ test('admin sidebar hides brand and theme controls when collapsed', function () 
     $this->get(route('admin.daily-attendance'))
         ->assertOk()
         ->assertSee('in-data-flux-sidebar-collapsed-desktop:hidden', false)
-        ->assertSee('data-test="sidebar-theme-menu"', false);
+        ->assertSee('data-test="sidebar-theme-toggle"', false);
 });
 
 test('admin sidebar collapse control stays visible and sidebar prevents horizontal overflow', function () {
