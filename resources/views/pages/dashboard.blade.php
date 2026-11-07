@@ -17,14 +17,14 @@
                         <div class="bg-sanmal-brand-blue px-5 py-5 text-white  sm:px-6">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div>
-                                    <p class="text-sm font-medium text-white/75 (--sanmal-text-secondary)]">{{ __('Kehadiran hari ini') }}</p>
+                                    <p class="text-sm font-medium text-white/75">{{ __('Kehadiran hari ini') }}</p>
                                     <h2 id="attendance-overview-heading" class="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
-                                        {{ number_format($presentToday) }} <span class="text-lg font-medium text-white/75 (--sanmal-text-secondary)]">/ {{ number_format($activeEmployees) }}</span>
+                                        {{ number_format($presentToday) }} <span class="text-lg font-medium text-white/75">/ {{ number_format($activeEmployees) }}</span>
                                     </h2>
-                                    <p class="mt-1 text-sm text-white/75 (--sanmal-text-secondary)]">{{ __('pegawai aktif telah hadir') }}</p>
+                                    <p class="mt-1 text-sm text-white/75">{{ __('pegawai aktif telah hadir') }}</p>
                                 </div>
 
-                                <div class="flex items-center gap-2 text-sm text-white/80 (--sanmal-text-secondary)]">
+                                <div class="flex items-center gap-2 text-sm text-white/80">
                                     <flux:icon name="users" class="size-4" />
                                     <span>{{ __('Pegawai aktif') }}: {{ number_format($activeEmployees) }}</span>
                                 </div>

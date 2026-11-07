@@ -46,7 +46,7 @@
                     x-on:click="$dispatch('admin-calendar-select', { date: '{{ $day['date'] }}' })"
                 @endif
                 aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] text-white #D9A72E] #172033]' : 'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary ' }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B] #D9A72E]' : '' }}"
+                class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] text-white' : 'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary ' }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B]' : '' }}"
             >
                 <span class="text-xs {{ $selectedDate === $day['date'] ? 'opacity-85' : 'text-[var(--sanmal-text-muted)]' }}">{{ $day['label'] }}</span>
                 <span class="text-base font-semibold tabular-nums">{{ $day['day'] }}</span>
@@ -82,7 +82,7 @@
                         wire:key="attendance-month-day-{{ $day['date'] }}"
                         wire:click="selectCalendarDate('{{ $day['date'] }}')"
                         aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                        class="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] font-semibold text-white #D9A72E] #172033]' : ($day['inMonth'] ? 'text-[var(--sanmal-text-primary)] hover:bg-sanmal-surface-secondary ' : 'text-[var(--sanmal-text-muted)] opacity-60 hover:bg-sanmal-surface-secondary ') }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B] #D9A72E]' : '' }}"
+                        class="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] font-semibold text-white' : ($day['inMonth'] ? 'text-[var(--sanmal-text-primary)] hover:bg-sanmal-surface-secondary ' : 'text-[var(--sanmal-text-muted)] opacity-60 hover:bg-sanmal-surface-secondary ') }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B]' : '' }}"
                     >
                         <span class="tabular-nums">{{ $day['day'] }}</span>
                         <x-attendance.calendar-indicator :status="$day['indicator']" />

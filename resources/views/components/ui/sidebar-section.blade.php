@@ -4,7 +4,7 @@
 
 <div {{ $attributes->class('flex flex-col') }}>
     <div class="flex h-8 shrink-0 items-center px-3">
-        <span class="text-sm font-medium leading-none text-zinc-400 in-data-flux-sidebar-collapsed-desktop:hidden">
+        <span class="text-sm font-medium leading-none text-sanmal-text-sidebar-muted in-data-flux-sidebar-collapsed-desktop:hidden">
             {{ $heading }}
         </span>
 

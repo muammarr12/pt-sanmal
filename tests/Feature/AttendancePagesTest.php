@@ -301,7 +301,7 @@ test('employees receive an ungrouped sidebar and mobile header drawer without bo
     @$document->loadHTML($response->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(6);
+    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(5);
 });
 
 test('admins retain personal employee navigation alongside grouped administration menus', function () {

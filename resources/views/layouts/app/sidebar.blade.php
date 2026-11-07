@@ -24,10 +24,12 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav aria-label="{{ __('Navigasi utama') }}">
-                <flux:sidebar.item icon="bell" :href="route('notifications.index')" :current="request()->routeIs('notifications.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
-                    {{ __('Notifikasi') }}
-                    <span aria-hidden="true" class="ms-auto rounded-full bg-sanmal-brand-yellow px-1.5 text-xs text-zinc-900">{{ $unreadSystemNotifications }}</span>
-                </flux:sidebar.item>
+                @if ($isManager)
+                    <flux:sidebar.item icon="bell" :href="route('notifications.index')" :current="request()->routeIs('notifications.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
+                        {{ __('Notifikasi') }}
+                        <span aria-hidden="true" class="ms-auto rounded-full bg-sanmal-brand-yellow px-1.5 text-xs text-zinc-900">{{ $unreadSystemNotifications }}</span>
+                    </flux:sidebar.item>
+                @endif
                 <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                     {{ $isEmployee ? __('Beranda') : __('Dashboard') }}
                 </flux:sidebar.item>
