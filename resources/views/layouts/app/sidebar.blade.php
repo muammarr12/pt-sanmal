@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
@@ -12,16 +12,25 @@
             <flux:sidebar.header>
                 <div class="flex w-full items-center justify-between gap-2">
                     <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate class="in-data-flux-sidebar-collapsed-desktop:hidden" />
-                    <flux:dropdown position="bottom" align="end" class="in-data-flux-sidebar-collapsed-desktop:hidden" data-test="sidebar-theme-menu">
-                        <flux:button variant="ghost" size="sm" icon="sun" aria-label="{{ __('Change appearance') }}" />
-                        <flux:menu>
-                            <flux:menu.radio.group x-data x-model="$flux.appearance">
-                                <flux:menu.radio value="light" icon="sun">{{ __('Light') }}</flux:menu.radio>
-                                <flux:menu.radio value="dark" icon="moon">{{ __('Dark') }}</flux:menu.radio>
-                                <flux:menu.radio value="system" icon="computer-desktop">{{ __('System') }}</flux:menu.radio>
-                            </flux:menu.radio.group>
-                        </flux:menu>
-                    </flux:dropdown>
+                    <div class="flex items-center gap-1">
+                        <x-ui.notification-dropdown
+                            class="in-data-flux-sidebar-collapsed-desktop:hidden"
+                            :notifications="$latestSystemNotifications"
+                            :unread-count="$unreadSystemNotifications"
+                        />
+                        <flux:button
+                            variant="ghost"
+                            size="sm"
+                            class="in-data-flux-sidebar-collapsed-desktop:hidden"
+                            data-test="sidebar-theme-toggle"
+                            x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
+                            x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
+                            aria-label="{{ __('Ganti tema') }}"
+                        >
+                            <flux:icon name="sun" class="size-5" x-show="!$flux.dark" x-cloak />
+                            <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
+                        </flux:button>
+                    </div>
                 </div>
                 <flux:sidebar.collapse class="!opacity-100" />
             </flux:sidebar.header>
@@ -131,6 +140,17 @@
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
                 <flux:spacer />
                 <div class="flex shrink-0 items-center gap-1">
+                    <flux:button
+                        variant="ghost"
+                        size="sm"
+                        data-test="mobile-theme-toggle"
+                        x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
+                        x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
+                        aria-label="{{ __('Ganti tema') }}"
+                    >
+                        <flux:icon name="sun" class="size-5" x-show="!$flux.dark" x-cloak />
+                        <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
+                    </flux:button>
                     <flux:dropdown position="bottom" align="start">
                         <flux:profile
                             :initials="$sidebarUser->initials()"

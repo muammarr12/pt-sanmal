@@ -159,12 +159,6 @@
                     :description="$employeeDashboard['today']"
                     avatar-size="lg"
                 >
-                    <x-slot:actions>
-                        <x-ui.notification-dropdown
-                            :notifications="$notifications"
-                            :unread-count="$unreadNotificationCount"
-                        />
-                    </x-slot:actions>
                 </x-employee.identity-header>
 
                 <section aria-labelledby="today-attendance-heading">

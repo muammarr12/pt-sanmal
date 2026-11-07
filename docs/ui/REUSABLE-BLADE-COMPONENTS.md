@@ -73,7 +73,7 @@ Contract:
 - Required `name`; optional `initials`, `src`, `greeting`, `description`, and `avatarSize` (default `lg`).
 - Use `avatar-size="lg"` (56 px) on Employee Dashboard to preserve its larger visual emphasis.
 - Use `avatar-size="lg"` (56 px) on Attendance as well, keeping avatar dimensions identical across both employee pages.
-- Supply page-specific notification controls through the `actions` slot. The component does not query notifications or decide routes.
+- The shared notification control lives in the application shell (`layouts/app/sidebar.blade.php`) on desktop and mobile; do not duplicate it in the `actions` slot. The `actions` slot remains available for page-specific controls, but notification data is supplied by `AppSidebarComposer`. The component itself does not query notifications or decide routes.
 - The greeting and description are caller-provided; keep employee identity data and date formatting in the page.
 - The shared name heading uses the Dashboard typography on both pages. Do not duplicate the header markup in either page.
 
@@ -278,8 +278,8 @@ Use the existing components inside the application shell:
 | `layouts/app/header.blade.php` | legacy alternate; not selected by the configured root layout or route declarations inspected | Removed from this branch; it duplicated the previous starter-kit header/navbar shell |
 | `layouts/auth.blade.php` | active, out of scope | Leave unchanged |
 | `layouts/auth/simple.blade.php` | active, out of scope | Leave unchanged |
-| `layouts/auth/card.blade.php` | alternate, out of scope | Leave unchanged pending authentication redesign |
-| `layouts/auth/split.blade.php` | alternate, out of scope | Leave unchanged pending authentication redesign |
+| `layouts/auth/card.blade.php` | removed | Unused alternate layout removed during auth shell consolidation |
+| `layouts/auth/split.blade.php` | removed | Unused alternate layout removed during auth shell consolidation |
 | `partials/head.blade.php` | shared infrastructure | Retain; used by document layouts |
 | `partials/settings-heading.blade.php` | settings partial | Retain pending separate usage/API review |
 

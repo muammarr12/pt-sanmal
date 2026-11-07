@@ -43,7 +43,6 @@ Tidak perlu membaca seluruh dokumen UI untuk setiap task. Baca dokumen yang sesu
 
 | Dokumen | Kegunaan |
 |---|---|
-| [View Architecture](view-architecture.md) | Catatan arsitektur view; referensi historis, cocokkan dengan arsitektur terkini |
 | [Attendance Phase 2 Spec](attendance-phase-2-spec.md) | Spesifikasi domain absensi |
 | [Attendance Phase 2 Audit](attendance-phase-2-audit.md) | Audit implementasi domain absensi |
 | [Attendance Google Drive Backup](attendance-google-drive-backup.md) | Catatan backup Google Drive |

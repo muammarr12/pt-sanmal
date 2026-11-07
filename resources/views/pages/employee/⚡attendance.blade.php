@@ -395,7 +395,6 @@ new #[Title('Absensi')] class extends Component {
     <x-ui.page gap="4">
         @php
             $attendanceUser = $this->employee->user;
-            $unreadCount = Auth::user()->unreadNotifications()->count();
             $employeeDescription = implode(' · ', [
                 $this->employee->employee_number ?: __('Kode pegawai belum diatur'),
                 $this->employee->title?->name ?? __('Jabatan belum diatur'),
@@ -409,15 +408,6 @@ new #[Title('Absensi')] class extends Component {
             :description="$employeeDescription"
             avatar-size="lg"
         >
-            <x-slot:actions>
-                @php
-                    $latestNotifications = Auth::user()->notifications()->latest()->limit(8)->get();
-                @endphp
-                <x-ui.notification-dropdown
-                    :notifications="$latestNotifications"
-                    :unread-count="$unreadCount"
-                />
-            </x-slot:actions>
         </x-employee.identity-header>
 
         @php

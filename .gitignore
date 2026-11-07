@@ -38,3 +38,11 @@ yarn-error.log
 /opencode.json
 /opencode.jsonc
 .vitest/
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
