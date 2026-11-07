@@ -3,7 +3,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-dvh bg-sanmal-surface-sidebar ">
+    <body class="min-h-dvh bg-sanmal-surface-sidebar dialect-{{ $isEmployee ? 'employee' : 'admin' }}">
         <flux:sidebar
             sticky
             collapsible

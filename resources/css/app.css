@@ -37,13 +37,13 @@
     --color-sanmal-info: #145985;
 
     /* SanMal light surfaces */
-    --color-sanmal-surface-page: #eef2f7;
+    --color-sanmal-surface-page: var(--sanmal-surface-page);
     --color-sanmal-surface-sidebar: #cad6e2;
     --color-sanmal-surface-primary: #f8fcff;
     --color-sanmal-surface-card: #ffffff;
     --color-sanmal-surface-secondary: #eaf0f6;
     --color-sanmal-surface-inset: #e3ebf3;
-    --color-sanmal-border: #d3ddea;
+    --color-sanmal-border: var(--sanmal-border);
 
     --color-accent: #0e3b6b;
     --color-accent-content: #0e3b6b;
@@ -65,8 +65,14 @@
     --color-sanmal-control-border: var(--sanmal-control-border);
 }
 
-:root {
+    :root {
     color-scheme: light;
+    --sanmal-surface-page: #FAFBFC;
+    --sanmal-border: #DFE6EC;
+    --sanmal-dialect-radius: .375rem;
+    --sanmal-dialect-radius-lg: .5rem;
+    --sanmal-font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --sanmal-font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
     --sanmal-focus: #0e3b6b;
     --sanmal-text-primary: #172033;
     --sanmal-text-secondary: #526579;
@@ -213,4 +219,19 @@ select:focus[data-flux-control] {
     width: 1.25rem !important;
     height: 1.25rem !important;
     flex: 0 0 1.25rem;
+}
+
+
+.dialect-employee {
+    --sanmal-surface-page: #F2F7FB;
+    --sanmal-border: #E2EBF2;
+    --sanmal-dialect-radius: .875rem;
+    --sanmal-dialect-radius-lg: 1rem;
+    --sanmal-font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --sanmal-font-numeric: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.dialect-admin,
+.dialect-employee {
+    font-family: var(--sanmal-font-body);
 }
