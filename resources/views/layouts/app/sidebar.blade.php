@@ -128,7 +128,7 @@
 
         @if ($sidebarUser)
             <flux:header class="border-b border-sanmal-border bg-sanmal-surface-primary   lg:hidden">
-                <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+                <flux:sidebar.toggle class="lg:hidden min-h-11" icon="bars-2" inset="left" />
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
                 <flux:spacer />
                 <div class="flex shrink-0 items-center gap-1">
