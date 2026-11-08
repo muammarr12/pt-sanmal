@@ -248,6 +248,14 @@ Expected: all migrations build a clean test schema. Also run the project's norma
 - [ ] **Step 5: Inspect the final diff.** Confirm no attendance evidence columns are updated by detection/review; no schedule-policy UI/rules, weekend assumptions, or duplicate overtime workflow were introduced; all new routes/actions are protected; and all 12 spec acceptance criteria map to tests or verified UI behavior.
 - [ ] **Step 6: Commit** any final test-only fixes separately with a test-focused commit message.
 
+## Task 5 execution rulings and accepted additions
+
+- **Ruling — branch continuity:** The plan's original note says to start from `feature/ui-redesign`, but the active implementation and Draft PR #31 already live on `feature/admin-attendance-monitoring`, based on `feature/ui-redesign`. Continue the existing feature branch and PR to preserve Tasks 1–4 and avoid replaying completed work. Cost if wrong: this work remains isolated until PR #31 is reviewed and integrated.
+- **Accepted Task 5 addition — default date:** On first load, set `dateFrom` and `dateTo` to today's date in `Asia/Makassar`; activity and finding queries must use this server-side range. Reset returns to this WITA date. Manual historical ranges remain supported.
+- **Accepted Task 5 addition — attention panel:** The Perlu Perhatian panel is collapsible, has a live count of active findings, opens by default when active findings exist, and starts collapsed when none exist. Use a semantic button with `aria-expanded` and `aria-controls`.
+- **Accepted Task 5 addition — shared filters:** Reuse the existing date range and employee filter for findings; add only finding-specific status, rule and priority filters. This avoids duplicate filter state and keeps activity/finding scope aligned.
+- **Execution environment limitation:** GitHub Contents API is the available repository write path in this session; no local checkout/worktree or PHP runtime is exposed. Test-first changes are committed separately and verified through the repository's GitHub Actions CI. Local task-start/task-done scripts and a local progress ledger cannot be run here.
+
 ## Explicitly deferred milestone: Work schedule policy
 
 Do not implement in this plan: work schedule definitions, weekdays/weekend assignments, effective-dated employee/team assignments, holiday exceptions, lateness/absence policy evaluation, or policy administration UI. This is a separate milestone after the company has approved the work-policy rules. The existing “Belum Ada Catatan” display remains informational and does not imply an expected workday.
