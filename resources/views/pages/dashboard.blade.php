@@ -11,9 +11,9 @@
                 </x-ui.button>
             </x-ui.page-header>
 
-            <div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.85fr)]">
-                <section aria-labelledby="attendance-overview-heading">
-                    <x-ui.card padding="p-0" class="overflow-hidden">
+            <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.85fr)]">
+                <section aria-labelledby="attendance-overview-heading" class="xl:h-full">
+                    <x-ui.card padding="p-0" class="h-full overflow-hidden">
                         <div class="bg-sanmal-brand-blue px-5 py-5 text-white  sm:px-6">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div>
@@ -48,13 +48,13 @@
                     </x-ui.card>
                 </section>
 
-                <section aria-labelledby="admin-queue-heading" class="space-y-3">
+                <section aria-labelledby="admin-queue-heading" class="space-y-3 xl:flex xl:h-full xl:flex-col">
                     <div class="flex items-baseline justify-between gap-3 px-1">
                         <h2 id="admin-queue-heading" class="text-base font-semibold text-[var(--sanmal-text-primary)]">{{ __('Antrean tindakan') }}</h2>
                         <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Butuh keputusan') }}</p>
                     </div>
 
-                    <x-ui.card padding="p-0">
+                    <x-ui.card padding="p-0" class="xl:flex-1">
                         <nav aria-label="{{ __('Antrean tindakan') }}" class="divide-y divide-sanmal-border ">
                             <a href="{{ route('admin.leave-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 rounded-t-[var(--sanmal-dialect-radius-lg)] px-4 py-3 transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue  ">
                                 <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-inset text-sanmal-brand-blue  ">
