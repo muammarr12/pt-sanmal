@@ -8,6 +8,7 @@ use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 
 function attendanceFindingEmployee(): Employee
 {
@@ -75,5 +76,5 @@ it('prevents duplicate findings for the same rule and source session', function 
     AttendanceFinding::query()->create($attributes);
 
     expect(fn () => AttendanceFinding::query()->create($attributes))
-        ->toThrow(\Illuminate\Database\QueryException::class);
+        ->toThrow(QueryException::class);
 });
