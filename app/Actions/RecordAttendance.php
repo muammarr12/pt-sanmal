@@ -12,6 +12,7 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\OvertimeRequest;
 use App\Models\Project;
+use App\Services\AttendanceFindingDetector;
 use App\Services\AttendanceTimezoneResolver;
 use App\Support\AttendanceEvidence;
 use App\Support\AttendanceSelfie;
@@ -27,6 +28,7 @@ class RecordAttendance
 
     public function __construct(
         private readonly AttendanceTimezoneResolver $timezoneResolver,
+        private readonly AttendanceFindingDetector $attendanceFindingDetector,
     ) {}
 
     /** Sesi kerja terakhir yang belum ditutup clock-out. Event mulai lembur tidak menutup sesi. */
@@ -258,6 +260,10 @@ class RecordAttendance
                         'clock_out_record_id' => $record->id,
                         'completed_at' => $now,
                     ]);
+                }
+
+                if ($type === AttendanceType::ClockOut && $open !== null) {
+                    $this->attendanceFindingDetector->closeForSession($open);
                 }
 
                 return $record;
