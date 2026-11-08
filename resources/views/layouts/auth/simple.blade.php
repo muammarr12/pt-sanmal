@@ -3,7 +3,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-dvh bg-sanmal-surface-page antialiased ">
+    <body class="min-h-dvh bg-sanmal-surface-page sm:bg-sanmal-brand-blue antialiased ">
         <div class="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10 sm:px-6">
 
             <div aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-sanmal-brand-yellow-dark"></div>
@@ -12,7 +12,7 @@
                     <img src="{{ asset('images/logo-sanmal.png') }}" alt="SanMal" class="h-12 w-auto object-contain" />
                 </a>
 
-                <div class="rounded-xl border border-sanmal-border bg-sanmal-surface-card p-5   sm:p-8">
+                <div class="rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card p-6 sm:p-8">
                     {{ $slot }}
                 </div>
 
