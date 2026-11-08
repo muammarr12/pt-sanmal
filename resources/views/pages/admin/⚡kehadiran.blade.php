@@ -539,7 +539,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading size="lg">{{ __('Perlu Perhatian') }}</flux:heading>
-                        <x-ui.badge color="amber">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</x-ui.badge>
+                        <x-ui.badge color="amber">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount).' aktif' }}</x-ui.badge>
                     </div>
                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
                         {{ __('Temuan berbasis data absensi yang perlu diperiksa. Status ini bukan penilaian kebijakan kerja.') }}
@@ -610,7 +610,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                                 @php
                                                     $timezone = $finding->sessionAnchor->timezone ?: 'Asia/Makassar';
                                                     $effectiveClockIn = $finding->sessionAnchor->effectiveRecordedAtLocal();
-                                                    $durationMinutes = max(0, intdiv(now($timezone)->getTimestamp() - $effectiveClockIn->getTimestamp(), 60));
+                                                    $durationMinutes = max(0, intdiv(CarbonImmutable::now($timezone)->getTimestamp() - $effectiveClockIn->getTimestamp(), 60));
                                                     $durationLabel = intdiv($durationMinutes, 60).'j '.str_pad((string) ($durationMinutes % 60), 2, '0', STR_PAD_LEFT).'m';
                                                     $overtimeState = data_get($finding->snapshot, 'overtime.state');
                                                     $overtimeApproval = data_get($finding->snapshot, 'overtime.approval_status');
@@ -672,7 +672,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                         @php
                                             $timezone = $finding->sessionAnchor->timezone ?: 'Asia/Makassar';
                                             $effectiveClockIn = $finding->sessionAnchor->effectiveRecordedAtLocal();
-                                            $durationMinutes = max(0, intdiv(now($timezone)->getTimestamp() - $effectiveClockIn->getTimestamp(), 60));
+                                            $durationMinutes = max(0, intdiv(CarbonImmutable::now($timezone)->getTimestamp() - $effectiveClockIn->getTimestamp(), 60));
                                             $durationLabel = intdiv($durationMinutes, 60).'j '.str_pad((string) ($durationMinutes % 60), 2, '0', STR_PAD_LEFT).'m';
                                             $overtimeState = data_get($finding->snapshot, 'overtime.state');
                                             $overtimeApproval = data_get($finding->snapshot, 'overtime.approval_status');
