@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Detail Permohonan')">
-    <x-ui.page class="!max-w-3xl gap-5">
+    <x-ui.page gap="4">
         <div>
             <x-ui.button href="{{ route('admin.leave-requests.index') }}" variant="outline" icon="arrow-left" size="sm">
                 {{ __('Kembali ke daftar') }}
