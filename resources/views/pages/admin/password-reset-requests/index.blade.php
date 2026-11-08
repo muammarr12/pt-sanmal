@@ -40,12 +40,12 @@
                             <dl class="grid gap-2 text-xs text-[var(--sanmal-text-muted)] sm:grid-cols-2">
                                 <div>
                                     <dt>{{ __('Diajukan') }}</dt>
-                                    <dd class="mt-0.5 font-medium text-[var(--sanmal-text-primary)]">{{ $resetRequest->created_at->format('d M Y H:i') }}</dd>
+                                    <dd class="mt-0.5 font-medium font-mono tabular-nums text-[var(--sanmal-text-primary)]">{{ $resetRequest->created_at->format('d M Y H:i') }}</dd>
                                 </div>
                                 @if ($resetRequest->reviewed_at)
                                     <div>
                                         <dt>{{ __('Ditinjau') }}</dt>
-                                        <dd class="mt-0.5 font-medium text-[var(--sanmal-text-primary)]">
+                                        <dd class="mt-0.5 font-medium font-mono tabular-nums text-[var(--sanmal-text-primary)]">
                                             {{ $resetRequest->reviewed_at->format('d M Y H:i') }}
                                             @if ($resetRequest->reviewer)
                                                 · {{ $resetRequest->reviewer->name }}
@@ -56,12 +56,12 @@
                                 @if ($resetRequest->expires_at && $resetRequest->status === 'approved')
                                     <div>
                                         <dt>{{ __('Tautan reset berlaku sampai') }}</dt>
-                                        <dd class="mt-0.5 font-medium text-[var(--sanmal-text-primary)]">{{ $resetRequest->expires_at->format('d M Y H:i') }}</dd>
+                                        <dd class="mt-0.5 font-medium font-mono tabular-nums text-[var(--sanmal-text-primary)]">{{ $resetRequest->expires_at->format('d M Y H:i') }}</dd>
                                     </div>
                                 @endif
                             </dl>
                             @if ($resetRequest->review_note)
-                                <div class="rounded-lg bg-sanmal-surface-secondary p-3 text-sm ">
+                                <div class="rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary p-3 text-sm ">
                                     <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Catatan admin') }}</p>
                                     <p class="mt-1 whitespace-pre-line">{{ $resetRequest->review_note }}</p>
                                 </div>
@@ -84,7 +84,7 @@
                         @endif
                     </div>
                 @empty
-                    <x-ui.empty-state :message="__('Belum ada permintaan reset password.')" />
+                    <x-ui.empty-state dashed :message="__('Belum ada permintaan reset password.')" />
                 @endforelse
             </div>
         </x-ui.card>
