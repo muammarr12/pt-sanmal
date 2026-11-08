@@ -254,13 +254,14 @@ select:focus[data-flux-control] {
     --color-accent-foreground: #ffffff;
 }
 
-/* Sidebar navigation inactive labels must meet 4.5:1 on the sidebar surface. */
-[data-flux-sidebar-item] {
-    color: var(--sanmal-text-sidebar-muted);
+/* Sidebar navigation inactive labels must meet 4.5:1 on the sidebar surface.
+   Override Flux's default text-zinc-500 which is too faint on #cad6e2. */
+.sanmal-sidebar-item[data-flux-sidebar-item] {
+    color: var(--sanmal-text-sidebar) !important;
 }
 
-[data-flux-sidebar-item]:hover {
-    color: var(--sanmal-text-sidebar);
+.sanmal-sidebar-item[data-flux-sidebar-item]:hover {
+    color: var(--sanmal-text-sidebar) !important;
 }
 
 .sanmal-sidebar-item[data-current], .sanmal-sidebar-item[aria-current="page"],
@@ -270,4 +271,5 @@ select:focus[data-flux-control] {
     color: #ffffff !important;
     font-weight: 600;
     border-radius: var(--sanmal-dialect-radius);
+    border-left: 3px solid var(--color-accent-content) !important;
 }
