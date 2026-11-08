@@ -809,6 +809,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                     @endforeach
                                 </div>
 
+                                @error('findingAction')
+                                    <p role="alert" class="text-xs text-sanmal-danger-text">{{ $message }}</p>
+                                @enderror
+
                                 @if ($reviewingFinding)
                                     <div class="grid gap-3 rounded-md border border-sanmal-border bg-sanmal-surface-secondary p-4" wire:key="attendance-finding-review-{{ $reviewingFinding->id }}" wire:loading.attr="aria-busy" wire:target="resolveFinding,dismissFinding">
                                         <div>
@@ -819,9 +823,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                             <x-ui.textarea name="findingNote" label="{{ __('Catatan penyelesaian') }}" rows="3" resize="none" wire:model="findingNote" />
                                             <x-ui.textarea name="findingDismissReason" label="{{ __('Alasan jika bukan masalah') }}" rows="3" resize="none" wire:model="findingDismissReason" />
                                         </div>
-                                        @error('findingAction')
-                                            <p role="alert" class="text-xs text-sanmal-danger-text">{{ $message }}</p>
-                                        @enderror
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             <p role="status" aria-live="polite" class="mr-auto min-h-5 text-xs text-[var(--sanmal-text-secondary)]" wire:loading wire:target="resolveFinding,dismissFinding">{{ __('Menyimpan hasil peninjauan…') }}</p>
                                             <x-ui.button size="sm" variant="outline" wire:click="cancelFindingReview" wire:loading.attr="disabled" wire:target="resolveFinding,dismissFinding">{{ __('Batal') }}</x-ui.button>
