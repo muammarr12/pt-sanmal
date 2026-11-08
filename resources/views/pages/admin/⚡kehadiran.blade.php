@@ -26,7 +26,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Throwable;
 
 new #[Title('Kehadiran Pegawai')] class extends Component {
     use WithPagination;
@@ -182,7 +181,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                 'activeCount' => $activeCount,
                 'failed' => false,
             ];
-        } catch (Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
 
             return [
