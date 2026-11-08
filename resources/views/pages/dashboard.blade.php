@@ -175,7 +175,7 @@
                                 : __('Periksa kembali catatan absensi hari ini melalui halaman absensi.'),
                         ],
                         'needs_review' => [
-                            'icon' => 'alert-triangle',
+                            'icon' => 'exclamation-triangle',
                             'headline' => __('Absensi perlu ditinjau'),
                             'message' => $todayStatus['reason'] ?: __('Ada catatan absensi yang memerlukan pemeriksaan administrator.'),
                         ],
@@ -195,7 +195,7 @@
                             'message' => __('Status cuti Anda tercatat untuk hari ini.'),
                         ],
                         'absent' => [
-                            'icon' => 'alert-circle',
+                            'icon' => 'exclamation-circle',
                             'headline' => __('Status hari ini: tidak hadir'),
                             'message' => __('Periksa detail kehadiran atau hubungi administrator jika status ini tidak sesuai.'),
                         ],
@@ -389,7 +389,7 @@
                             </div>
                             <div class="flex min-w-0 flex-col items-center">
                                 <span class="flex size-9 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-warning-text">
-                                    <flux:icon.alert-circle class="size-5" aria-hidden="true" />
+                                    <flux:icon.exclamation-circle class="size-5" aria-hidden="true" />
                                 </span>
                                 <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Belum lengkap') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
