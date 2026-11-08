@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 final class AttendanceFindingDetector
 {
     private const RULE_KEY = 'open_session_threshold';
+
     private const RULE_VERSION = 1;
 
     /**
