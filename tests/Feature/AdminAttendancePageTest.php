@@ -708,8 +708,12 @@ it('keeps the informational not-yet-present state separate from persisted findin
 it('keeps the activity workspace available when the findings query fails', function () {
     $admin = attendancePageAdmin();
 
-    DB::listen(function (QueryExecuted $query): void {
-        if (str_contains($query->sql, 'attendance_findings')) {
+    $shouldFail = true;
+
+    DB::listen(function (QueryExecuted $query) use (&$shouldFail): void {
+        if (str_contains($query->sql, 'attendance_findings') && $shouldFail) {
+            $shouldFail = false;
+
             throw new RuntimeException('Simulated findings query failure.');
         }
     });
@@ -719,6 +723,10 @@ it('keeps the activity workspace available when the findings query fails', funct
         ->assertSee('Temuan tidak dapat dimuat saat ini.')
         ->assertSee('data-active-findings="unknown"', false)
         ->assertSee('x-data="{ open: true }"', false)
+        ->assertSee('wire:click="retryFindings"', false)
         ->assertSee('Aktivitas terbaru')
-        ->assertDontSee('Tidak ada temuan yang perlu ditinjau.');
+        ->assertDontSee('Tidak ada temuan yang perlu ditinjau.')
+        ->call('retryFindings')
+        ->assertDontSee('Temuan tidak dapat dimuat saat ini.')
+        ->assertSee('Tidak ada temuan yang perlu ditinjau.');
 });
