@@ -56,16 +56,19 @@ class AttendanceFinding extends Model
         ];
     }
 
+    /** @return BelongsTo<Employee, $this> */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function sessionAnchor(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'session_anchor_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
