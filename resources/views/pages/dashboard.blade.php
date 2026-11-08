@@ -233,22 +233,22 @@
 
                         <div class="space-y-5 px-5 pb-5 sm:px-6">
                             <div class="rounded-2xl bg-sanmal-surface-secondary px-4 py-4 sm:px-5 sm:py-5">
-                                <h3 class="text-lg font-semibold tracking-tight text-[var(--sanmal-text-primary)] sm:text-xl">
-                                    {{ $statusPresentation['headline'] }}
-                                </h3>
-                                <p class="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--sanmal-text-secondary)]">
+                                <div class="flex items-start justify-between gap-3">
+                                    <h3 class="min-w-0 flex-1 text-lg font-semibold leading-snug tracking-tight text-[var(--sanmal-text-primary)] sm:text-xl">
+                                        {{ $statusPresentation['headline'] }}
+                                    </h3>
+                                    <a
+                                        href="{{ route('attendance') }}"
+                                        aria-label="{{ __('Buka halaman absensi') }}"
+                                        title="{{ __('Buka halaman absensi') }}"
+                                        class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-sanmal-border bg-white text-sanmal-brand-blue transition-colors hover:bg-sanmal-surface-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2"
+                                    >
+                                        <flux:icon name="clock" class="size-5" aria-hidden="true" />
+                                    </a>
+                                </div>
+                                <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--sanmal-text-secondary)]">
                                     {{ $statusPresentation['message'] }}
                                 </p>
-                                <div class="mt-4">
-                                    <x-ui.button
-                                        :href="route('attendance')"
-                                        variant="primary"
-                                        icon-trailing="external-link"
-                                        class="min-h-12 w-full justify-center sm:w-auto"
-                                    >
-                                        {{ __('Buka halaman absensi') }}
-                                    </x-ui.button>
-                                </div>
                             </div>
 
                             @if ($showTimeDetails)
@@ -259,7 +259,7 @@
                                             @if ($employeeDashboard['todayClockIn'])
                                                 <time datetime="{{ $employeeDashboard['todayClockIn']->effectiveRecordedAtLocal()->toIso8601String() }}">{{ $employeeDashboard['todayClockIn']->effectiveRecordedAtLocal()->format('H:i') }}</time>
                                             @else
-                                                <span class="text-[var(--sanmal-text-muted)]">— — : — —</span>
+                                                <span class="whitespace-nowrap text-base font-medium tracking-normal text-[var(--sanmal-text-muted)] sm:text-2xl">—:—</span>
                                             @endif
                                         </dd>
                                         <p class="mt-1 text-[11px] leading-4 text-[var(--sanmal-text-muted)] sm:text-xs">{{ $employeeDashboard['todayClockIn'] ? __('Tercatat') : __('Belum tercatat') }}</p>
@@ -270,7 +270,7 @@
                                             @if ($employeeDashboard['todayClockOut'])
                                                 <time datetime="{{ $employeeDashboard['todayClockOut']->effectiveRecordedAtLocal()->toIso8601String() }}">{{ $employeeDashboard['todayClockOut']->effectiveRecordedAtLocal()->format('H:i') }}</time>
                                             @else
-                                                <span class="text-[var(--sanmal-text-muted)]">— — : — —</span>
+                                                <span class="whitespace-nowrap text-base font-medium tracking-normal text-[var(--sanmal-text-muted)] sm:text-2xl">—:—</span>
                                             @endif
                                         </dd>
                                         <p class="mt-1 text-[11px] leading-4 text-[var(--sanmal-text-muted)] sm:text-xs">{{ $employeeDashboard['todayClockOut'] ? __('Tercatat') : __('Belum tercatat') }}</p>
