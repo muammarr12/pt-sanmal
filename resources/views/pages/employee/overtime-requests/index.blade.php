@@ -50,7 +50,7 @@
                             </div>
                         </div>
                         @if ($request->decision_note)
-                            <div class="mt-3 rounded-lg border border-sanmal-border/40 bg-sanmal-surface-inset/60 p-3 text-sm text-[var(--sanmal-text-secondary)]  ">
+                            <div class="mt-3 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border/40 bg-sanmal-surface-inset/60 p-3 text-sm text-[var(--sanmal-text-secondary)]  ">
                                 <span class="font-medium text-[var(--sanmal-text-primary)]">{{ __('Catatan admin:') }}</span> {{ $request->decision_note }}
                             </div>
                         @endif
