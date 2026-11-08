@@ -598,7 +598,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading size="lg">{{ __('Perlu Perhatian') }}</flux:heading>
-                        <x-ui.badge color="amber">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount).' aktif' }}</x-ui.badge>
+                        <x-ui.badge color="amber" aria-live="polite" aria-atomic="true">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount).' aktif' }}</x-ui.badge>
                     </div>
                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
                         {{ __('Temuan berbasis data absensi yang perlu diperiksa. Status ini bukan penilaian kebijakan kerja.') }}
@@ -798,10 +798,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                             <x-ui.textarea name="findingNote" label="{{ __('Catatan penyelesaian') }}" rows="3" resize="none" wire:model="findingNote" />
                                             <x-ui.textarea name="findingDismissReason" label="{{ __('Alasan jika bukan masalah') }}" rows="3" resize="none" wire:model="findingDismissReason" />
                                         </div>
-                                        @error('note')
-                                            <p role="alert" class="text-xs text-sanmal-danger-text">{{ $message }}</p>
-                                        @enderror
-                                        @error('reason')
+                                        @error('findingAction')
                                             <p role="alert" class="text-xs text-sanmal-danger-text">{{ $message }}</p>
                                         @enderror
                                         <div class="flex flex-wrap items-center justify-end gap-2">
