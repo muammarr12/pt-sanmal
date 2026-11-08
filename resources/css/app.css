@@ -268,7 +268,7 @@ select:focus[data-flux-control] {
    Uses explicit sanmal-sidebar-active class (set via Blade conditional)
    because Flux renders data-current as a boolean attribute whose value
    varies between "true", "1", or bare data-current across PHP versions. */
-.sanmal-sidebar-item.sanmal-sidebar-active {
+body .sanmal-sidebar-item.sanmal-sidebar-active {
     background-color: var(--sanmal-brand-blue) !important;
     color: #ffffff !important;
     font-weight: 600;
@@ -277,11 +277,11 @@ select:focus[data-flux-control] {
 }
 
 /* Admin: active item uses brand yellow accent border on brand blue bg */
-.dialect-admin .sanmal-sidebar-item.sanmal-sidebar-active {
+body .dialect-admin .sanmal-sidebar-item.sanmal-sidebar-active {
     border-left-color: var(--color-accent-content) !important;
 }
 
 /* Employee: active item keeps blue bg but accent border follows employee dialect */
-.dialect-employee .sanmal-sidebar-item.sanmal-sidebar-active {
+body .dialect-employee .sanmal-sidebar-item.sanmal-sidebar-active {
     border-left-color: var(--color-accent-content) !important;
 }
