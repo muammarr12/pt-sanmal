@@ -503,7 +503,7 @@
                                     <div class="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                                         <div class="flex min-w-0 items-center gap-3">
                                             <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-sanmal-surface-secondary text-sanmal-brand-blue">
-                                                <flux:icon :name="match ($record->type->value) { 'clock_in' => 'arrow-right', 'clock_out' => 'arrow-left', default => 'clock' }" class="size-5" aria-hidden="true" />
+                                                <flux:icon :name="match ($record->type->value) { 'clock_in' => 'log-in', 'clock_out' => 'log-out', default => 'clock' }" class="size-5" aria-hidden="true" />
                                             </span>
                                             <div class="min-w-0">
                                                 <p class="font-semibold text-[var(--sanmal-text-primary)]">{{ $record->type->label() }}</p>
