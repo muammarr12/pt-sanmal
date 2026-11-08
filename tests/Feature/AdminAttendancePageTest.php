@@ -564,7 +564,7 @@ it('filters findings by status, rule, priority, date range, and employee', funct
     $beta = attendancePageEmployee('Pegawai Finding Beta');
 
     $alphaActive = attendancePageFinding($alpha, '2026-11-09');
-    attendancePageFinding($beta, '2026-11-09', [
+    $betaResolved = attendancePageFinding($beta, '2026-11-09', [
         'rule_key' => 'manual_review_test',
         'status' => AttendanceFindingStatus::Resolved,
     ]);
@@ -577,18 +577,18 @@ it('filters findings by status, rule, priority, date range, and employee', funct
         ->set('dateFrom', '2026-11-09')
         ->set('dateTo', '2026-11-09')
         ->set('findingStatus', 'resolved')
-        ->assertSee('Pegawai Finding Beta')
-        ->assertDontSee('Pegawai Finding Alpha')
+        ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
+        ->assertDontSee('data-finding-id="'.$alphaActive->id.'"', false)
         ->set('findingRule', 'manual_review_test')
-        ->assertSee('Pegawai Finding Beta')
+        ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
         ->set('findingPriority', 'normal')
-        ->assertSee('Pegawai Finding Beta')
+        ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
         ->set('employeeId', (string) $alpha->id)
-        ->assertDontSee('Pegawai Finding Beta')
+        ->assertDontSee('data-finding-id="'.$betaResolved->id.'"', false)
         ->set('findingStatus', 'active')
         ->set('findingRule', 'open_session_threshold')
-        ->assertSee('Pegawai Finding Alpha')
-        ->assertDontSee('Pegawai Finding Beta')
+        ->assertSee('data-finding-id="'.$alphaActive->id.'"', false)
+        ->assertDontSee('data-finding-id="'.$betaResolved->id.'"', false)
         ->assertSee('data-active-findings="1"', false);
 
     expect($alphaActive->fresh()->status)->toBe(AttendanceFindingStatus::Open);
@@ -658,4 +658,15 @@ it('starts, resolves, and dismisses findings through audited server-side review 
         ->assertSee('Temuan ditandai bukan masalah.');
 
     expect($dismissed->fresh()->status)->toBe(AttendanceFindingStatus::Dismissed);
+});
+
+it('keeps the informational not-yet-present state separate from persisted findings', function () {
+    $admin = attendancePageAdmin();
+    attendancePageEmployee('Pegawai Belum Ada Catatan');
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->assertSee('Belum ada absensi')
+        ->assertSee('Tidak ada temuan yang perlu ditinjau.')
+        ->assertSee('Perlu Perhatian');
 });
