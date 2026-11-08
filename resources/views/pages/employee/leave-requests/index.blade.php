@@ -218,7 +218,7 @@
                                         {{ $item->reference }}
                                     </span>
                                     <div class="mt-1 flex items-center gap-2">
-                                        <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-sanmal-brand-blue  ">
+                                        <span class="flex size-7 shrink-0 items-center justify-center rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary text-sanmal-brand-blue  ">
                                             <flux:icon name="{{ $typeIcon }}" class="size-4" />
                                         </span>
                                         <h2 class="text-base font-semibold text-sanmal-text-primary">{{ $item->type_label }}</h2>
@@ -254,7 +254,7 @@
                             </div>
 
                             @if ($item->reviewer || $item->decision_note)
-                                <div class="rounded-xl border border-sanmal-border/50 bg-sanmal-surface-inset/60 p-3 text-xs  ">
+                                <div class="rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border/50 bg-sanmal-surface-inset/60 p-3 text-xs  ">
                                     <div class="flex items-center gap-1.5 font-medium text-sanmal-text-primary">
                                         <flux:icon name="user" class="size-3.5 text-sanmal-brand-blue " />
                                         <span>{{ __('Diproses oleh') }}: {{ $item->reviewer ?? 'Admin' }}</span>
