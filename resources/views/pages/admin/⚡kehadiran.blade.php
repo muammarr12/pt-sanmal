@@ -492,7 +492,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $findingWorkspace = $this->findingsWorkspace;
             $findings = $findingWorkspace['items'];
             $activeFindingCount = $findingWorkspace['activeCount'];
-            $reviewingFinding = $findings->firstWhere('id', $reviewingFindingId);
+            $reviewingFinding = $findings->getCollection()->firstWhere('id', $reviewingFindingId);
         @endphp
 
         <div class="grid grid-cols-3 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border">
@@ -534,7 +534,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         </x-admin.filter-panel>
 
 
-        <x-ui.card padding="p-0" class="overflow-hidden">
+        <x-ui.card padding="p-0" class="overflow-hidden" data-active-findings="{{ $activeFindingCount }}">
             <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
@@ -558,7 +558,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                         <flux:icon name="chevron-down" class="size-4 transition-transform" ::class="{ 'rotate-180': open }" />
                     </button>
 
-                    <div id="attendance-findings-content" x-show="open" x-transition.opacity.duration.150ms class="absolute left-0 right-0 z-20 mt-2 sm:static sm:mt-0">
+                    <div id="attendance-findings-content" x-show="open" x-transition.opacity.duration.150ms class="mt-3">
                         <div class="grid gap-4 border-t border-sanmal-border bg-sanmal-surface-card px-4 py-4 sm:px-5">
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 <x-ui.select label="{{ __('Status temuan') }}" name="findingStatus" wire:model.live="findingStatus">
