@@ -245,6 +245,7 @@ select:focus[data-flux-control] {
     color: var(--sanmal-text-sidebar);
 }
 
+.sanmal-sidebar-item[data-current], .sanmal-sidebar-item[aria-current="page"],
 [data-flux-sidebar-item][data-current],
 [data-flux-sidebar-item][aria-current="page"] {
     background-color: var(--sanmal-brand-blue) !important;
