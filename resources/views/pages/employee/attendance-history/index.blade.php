@@ -151,21 +151,21 @@
                         </header>
 
                         @if ($group['reason'])
-                            <div class="mx-4 mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800   sm:mx-5">
+                            <div class="mx-4 mt-4 rounded-[var(--sanmal-dialect-radius)] bg-amber-50 px-3 py-2 text-sm text-amber-800   sm:mx-5">
                                 <p class="font-medium">{{ __('Catatan status') }}</p>
                                 <p class="mt-0.5 break-words">{{ $group['reason'] }}</p>
                             </div>
                         @endif
 
                         @if ($group['correction'])
-                            <div class="mx-4 mt-3 rounded-lg bg-zinc-50 px-3 py-2 text-sm  sm:mx-5">
+                            <div class="mx-4 mt-3 rounded-[var(--sanmal-dialect-radius)] bg-zinc-50 px-3 py-2 text-sm  sm:mx-5">
                                 <p class="font-medium">{{ __('Koreksi administratif') }}</p>
                                 <p class="mt-0.5 break-words text-zinc-600 ">{{ $group['correction']->reason }}</p>
                             </div>
                         @endif
 
                         @if ($group['leaveRequests']->isNotEmpty())
-                            <div class="mx-4 mt-3 rounded-lg bg-zinc-50 px-3 py-2 text-sm  sm:mx-5">
+                            <div class="mx-4 mt-3 rounded-[var(--sanmal-dialect-radius)] bg-zinc-50 px-3 py-2 text-sm  sm:mx-5">
                                 <p class="font-medium">{{ __('Permohonan disetujui') }}</p>
                                 @foreach ($group['leaveRequests'] as $leaveRequest)
                                     <p class="mt-0.5 text-zinc-600 ">{{ $leaveRequest->leaveType?->name ?? __('Permohonan') }}</p>
@@ -254,7 +254,7 @@
                                                 type="button"
                                                 data-event="{{ base64_encode(json_encode($eventPayload, JSON_THROW_ON_ERROR)) }}"
                                                 x-on:click="openEvent(JSON.parse(atob($el.dataset.event)), $el)"
-                                                class="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-blue-700 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600  "
+                                                class="inline-flex min-h-10 items-center gap-2 rounded-[var(--sanmal-dialect-radius)] px-3 text-sm font-medium text-blue-700 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600  "
                                                 aria-haspopup="dialog"
                                                 aria-controls="attendance-event-detail-dialog"
                                             >
@@ -298,7 +298,7 @@
                         type="button"
                         x-ref="detailClose"
                         x-on:click="closeEvent()"
-                        class="flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 "
+                        class="flex size-9 shrink-0 items-center justify-center rounded-[var(--sanmal-dialect-radius)] text-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 "
                         aria-label="{{ __('Tutup detail') }}"
                     >
                         <flux:icon name="x-mark" class="size-5" />
@@ -308,7 +308,7 @@
                 <div class="min-h-0 space-y-5 overflow-y-auto p-4 sm:p-5">
                     <section>
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Waktu pencatatan') }}</h3>
-                        <dl class="grid grid-cols-1 gap-3 rounded-xl bg-zinc-50 p-3 text-sm  sm:grid-cols-2">
+                        <dl class="grid grid-cols-1 gap-3 rounded-[var(--sanmal-dialect-radius-lg)] bg-zinc-50 p-3 text-sm  sm:grid-cols-2">
                             <div>
                                 <dt class="text-xs text-zinc-500 ">{{ __('Waktu asli') }}</dt>
                                 <dd class="mt-1 font-medium tabular-nums" x-text="selectedEvent?.recordedAt"></dd>
@@ -388,13 +388,13 @@
                             <span class="text-xs text-zinc-500 " x-show="selectedEvent?.photoInDrive">{{ __('Dicadangkan di Drive') }}</span>
                         </div>
                         <template x-if="selectedEvent?.photoUrl">
-                            <img x-bind:src="selectedEvent.photoUrl" alt="{{ __('Foto bukti absensi') }}" class="max-h-80 w-full rounded-xl bg-zinc-100 object-contain " />
+                            <img x-bind:src="selectedEvent.photoUrl" alt="{{ __('Foto bukti absensi') }}" class="max-h-80 w-full rounded-[var(--sanmal-dialect-radius-lg)] bg-zinc-100 object-contain " />
                         </template>
                         <p x-show="!selectedEvent?.photoUrl && !selectedEvent?.photoInDrive" class="text-sm text-zinc-500 ">{{ __('Foto tidak tersedia untuk event ini.') }}</p>
                         <a
                             x-show="selectedEvent?.photoDownloadUrl"
                             x-bind:href="selectedEvent?.photoDownloadUrl"
-                            class="mt-3 inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-blue-600  "
+                            class="mt-3 inline-flex items-center gap-2 rounded-[var(--sanmal-dialect-radius)] border border-zinc-200 px-3 py-2 text-sm font-medium hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-blue-600  "
                         >
                             <flux:icon name="arrow-down-tray" class="size-4" />
                             {{ __('Unduh foto privat') }}
