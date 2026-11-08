@@ -534,8 +534,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
 
         <x-ui.card padding="p-0" class="overflow-hidden" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
-            <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="min-w-0">
+            <div x-data="{ open: {{ ($activeFindingCount > 0 || $findingWorkspace['failed']) ? 'true' : 'false' }} }" wire:key="attendance-findings-panel-{{ ($activeFindingCount > 0 || $findingWorkspace['failed']) ? 'active' : 'empty' }}">
+                <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading size="lg">{{ __('Perlu Perhatian') }}</flux:heading>
                         <x-ui.badge color="amber">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</x-ui.badge>
@@ -545,7 +546,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     </p>
                 </div>
 
-                <div x-data="{ open: {{ ($activeFindingCount > 0 || $findingWorkspace['failed']) ? 'true' : 'false' }} }" wire:key="attendance-findings-panel-{{ ($activeFindingCount > 0 || $findingWorkspace['failed']) ? 'active' : 'empty' }}">
                     <button
                         type="button"
                         class="inline-flex min-h-9 items-center gap-2 rounded-md border border-sanmal-border px-3 text-sm font-medium text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
@@ -556,8 +556,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                         <span x-text="open ? '{{ __('Lipat') }}' : '{{ __('Buka') }}'"></span>
                         <flux:icon name="chevron-down" class="size-4 transition-transform" ::class="{ 'rotate-180': open }" />
                     </button>
+                </div>
 
-                    <div id="attendance-findings-content" x-show="open" x-transition.opacity.duration.150ms class="mt-3">
+                <div id="attendance-findings-content" x-show="open" x-transition.opacity.duration.150ms class="mt-3">
                         <div class="grid gap-4 border-t border-sanmal-border bg-sanmal-surface-card px-4 py-4 sm:px-5">
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 <x-ui.select label="{{ __('Status temuan') }}" name="findingStatus" wire:model.live="findingStatus">
@@ -753,7 +754,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             @endif
                         </div>
                     </div>
-                </div>
             </div>
         </x-ui.card>
 
