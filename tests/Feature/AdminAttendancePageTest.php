@@ -610,6 +610,7 @@ it('filters findings by status, rule, priority, date range, and employee', funct
         ->set('dateFrom', '2026-11-09')
         ->set('dateTo', '2026-11-09')
         ->set('findingStatus', 'resolved')
+        ->assertSee('Manual Review Test')
         ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
         ->assertDontSee('data-finding-id="'.$alphaActive->id.'"', false)
         ->set('findingRule', 'manual_review_test')
