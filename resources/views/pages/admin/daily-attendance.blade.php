@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Rekap Absensi Harian')">
-    <x-ui.page gap="6">
+    <x-ui.page gap="4">
         <x-admin.page-header
             :title="__('Rekap Absensi Harian')"
             :description="__('Tanggal rekap mengikuti kalender perusahaan (WITA). Status cuti, sakit, dan izin dihitung dari permohonan yang disetujui tanpa membuat event absensi sintetis.')"
@@ -15,7 +15,18 @@
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel class="w-full min-w-0">
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border">
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai') }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($rows->total()) }}</p>
+            </div>
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Tanggal') }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ \Illuminate\Support\Carbon::parse($date)->format('d M Y') }}</p>
+            </div>
+        </div>
+
+        <x-admin.filter-panel collapsible class="w-full min-w-0">
             <x-admin.date-calendar-filter
                 :date="$date"
                 :export-options="$exportOptions"
