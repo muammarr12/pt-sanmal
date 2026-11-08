@@ -242,12 +242,6 @@
                                             {{ $statusPresentation['message'] }}
                                         </p>
                                     </div>
-                                    @if ($employeeDashboard['todayIsRunning'])
-                                        <span class="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white px-3 py-2 text-xs font-semibold text-sanmal-brand-blue">
-                                            <span class="size-2 rounded-full bg-sanmal-success" aria-hidden="true"></span>
-                                            {{ __('Sesi sedang berjalan') }}
-                                        </span>
-                                    @endif
                                 </div>
                             </div>
 
