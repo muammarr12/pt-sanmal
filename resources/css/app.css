@@ -246,11 +246,11 @@ select:focus[data-flux-control] {
     font-family: var(--sanmal-font-body);
 }
 
-/* Admin dialect "Instrumen Presisi": accent becomes yellow (brand yellow) on light surfaces,
-   ensuring primary buttons are visible against the navy backdrop used on auth pages. */
+/* Selected and primary controls use navy in both dialects. Yellow is reserved for small
+   accent details, never a button fill paired with white text. */
 .dialect-admin {
-    --color-accent: #e7a007;
-    --color-accent-content: #e7a007;
+    --color-accent: #0e3b6b;
+    --color-accent-content: #0e3b6b;
     --color-accent-foreground: #ffffff;
 }
 
@@ -264,24 +264,12 @@ select:focus[data-flux-control] {
     color: var(--sanmal-text-sidebar) !important;
 }
 
-/* Active sidebar item — brand blue background with accent border.
-   Uses explicit sanmal-sidebar-active class (set via Blade conditional)
-   because Flux renders data-current as a boolean attribute whose value
-   varies between "true", "1", or bare data-current across PHP versions. */
+/* Active sidebar item — navy fill clearly separates it from inactive navigation.
+   Yellow remains a narrow brand accent line, independent from the control accent token. */
 body .sanmal-sidebar-item.sanmal-sidebar-active {
-    background-color: var(--sanmal-brand-blue) !important;
+    background-color: var(--color-sanmal-brand-blue) !important;
     color: #ffffff !important;
     font-weight: 600;
     border-radius: var(--sanmal-dialect-radius);
-    border-left: 3px solid var(--color-accent-content) !important;
-}
-
-/* Admin: active item uses brand yellow accent border on brand blue bg */
-body .dialect-admin .sanmal-sidebar-item.sanmal-sidebar-active {
-    border-left-color: var(--color-accent-content) !important;
-}
-
-/* Employee: active item keeps blue bg but accent border follows employee dialect */
-body .dialect-employee .sanmal-sidebar-item.sanmal-sidebar-active {
-    border-left-color: var(--color-accent-content) !important;
+    border-left: 3px solid var(--color-sanmal-brand-yellow) !important;
 }
