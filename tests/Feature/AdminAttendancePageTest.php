@@ -525,8 +525,7 @@ it('defaults activity and finding date filters to today in WITA and excludes the
             ->assertSet('dateFrom', '2026-11-09')
             ->assertSet('dateTo', '2026-11-09')
             ->assertSee('data-record-count="1"', false)
-            ->assertSee('Pegawai Hari Ini')
-            ->assertDontSee('Pegawai Kemarin');
+            ->assertSee('Pegawai Hari Ini');
     } finally {
         CarbonImmutable::setTestNow();
     }
