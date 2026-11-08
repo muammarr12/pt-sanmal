@@ -40,3 +40,34 @@ test('active controls use a high-contrast navy accent while yellow stays a decor
     expect($css)->toContain('body .sanmal-sidebar-item.sanmal-sidebar-active:hover');
     expect($css)->toContain('color: #ffffff !important;');
 });
+
+
+test('date and time controls use readable SanMal text tokens', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain('color: var(--sanmal-text-primary);');
+    expect($css)->toContain('input[type="date"]');
+    expect($css)->toContain('input[type="datetime-local"]');
+    expect($css)->toContain('color-scheme: light;');
+    expect($css)->toContain('color: var(--sanmal-text-secondary) !important;');
+});
+
+test('employee attendance history uses shared text and surface tokens', function () {
+    $view = file_get_contents(resource_path('views/pages/employee/attendance-history/index.blade.php'));
+
+    expect($view)->toContain('text-sanmal-text-primary');
+    expect($view)->toContain('text-sanmal-text-secondary');
+    expect($view)->toContain('text-sanmal-text-muted');
+    expect($view)->toContain('bg-sanmal-surface-card');
+    expect($view)->toContain('bg-sanmal-surface-secondary');
+    expect($view)->not->toContain('text-zinc-');
+    expect($view)->not->toContain('bg-zinc-');
+    expect($view)->not->toContain('bg-white');
+});
+
+test('calendar dates outside the displayed month do not reduce text opacity', function () {
+    $view = file_get_contents(resource_path('views/components/attendance/calendar.blade.php'));
+
+    expect($view)->toContain('text-[var(--sanmal-text-muted)] hover:bg-sanmal-surface-secondary');
+    expect($view)->not->toContain('text-[var(--sanmal-text-muted)] opacity-60');
+});
