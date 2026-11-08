@@ -15,5 +15,8 @@ test('notifications page renders employee dialect', function () {
         ->assertSee('Notifikasi sistem', false)
         ->assertSee('Pemberitahuan aktivitas dan perubahan yang tercatat oleh sistem.', false)
         ->assertSee('bg-sanmal-surface-page', false)
-        ->assertSee('rounded-[var(--sanmal-dialect-radius-lg)]', false);
+        ->assertSee('rounded-[var(--sanmal-dialect-radius-lg)]', false)
+        ->assertSee('text-[var(--sanmal-text-primary)]', false)
+        ->assertSee('text-[var(--sanmal-text-secondary)]', false)
+        ->assertSee('leading-relaxed', false);
 });
