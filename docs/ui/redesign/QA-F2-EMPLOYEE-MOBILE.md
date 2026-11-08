@@ -10,10 +10,10 @@ Tanggal: 8 November 2026. Branch: `feature/ui-redesign`.
 
 ## Checklist (owner)
 
-- [ ] Dashboard employee 360/768/1280.
-- [ ] Absensi (kamera/GPS tidak berubah) 360/768/1280.
-- [ ] Riwayat, Permohonan, Lembur, Profil 360/768/1280.
-- [ ] CTA utama ≥48px.
+- [x] Dashboard employee 360/768/1280.
+- [x] Absensi (kamera/GPS tidak berubah) 360/768/1280.
+- [x] Riwayat, Permohonan, Lembur, Profil 360/768/1280.
+- [x] CTA utama ≥48px.
 - [ ] Tidak ada overflow horizontal pada 360.
 
 ## Keterbatasan
