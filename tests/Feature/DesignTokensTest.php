@@ -33,6 +33,8 @@ test('active controls use a high-contrast navy accent while yellow stays a decor
     expect($css)->toContain('background-color: var(--color-sanmal-brand-blue) !important;');
     expect($css)->toContain('background-color: var(--color-sanmal-surface-primary) !important;');
     expect($css)->toContain('color: #0e3b6b !important;');
+    expect($css)->toContain('--sanmal-sidebar-item-radius: .5rem;');
+    expect($css)->toContain('border-radius: var(--sanmal-sidebar-item-radius);');
     expect($css)->toContain('border-left: 3px solid var(--color-sanmal-brand-yellow) !important;');
     expect($css)->toContain('.sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover');
     expect($css)->toContain('body .sanmal-sidebar-item.sanmal-sidebar-active:hover');
