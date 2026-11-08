@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Detail Koreksi Absensi')">
-    <x-ui.page class="!max-w-3xl gap-5">
+    <x-ui.page gap="4">
         <x-ui.page-header
             :title="__('Detail Koreksi Absensi')"
             :description="$correction->employee?->user?->name ?? 'Pegawai #'.$correction->employee_id"
@@ -41,7 +41,7 @@
 
             @php($snapshotRecord = $correction->sessionAnchor ?? $correction->attendanceRecord)
             @if ($snapshotRecord)
-                <div class="rounded-lg bg-sanmal-surface-inset p-3 ">
+                <div class="rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 ">
                     <p class="mb-2 text-sm font-medium">{{ __('Identitas pekerjaan saat Clock In') }}</p>
                     <dl class="grid gap-2 text-sm sm:grid-cols-2">
                         @if ($snapshotRecord->client_name_snapshot)

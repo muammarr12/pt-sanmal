@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Koreksi Absensi')">
-    <x-ui.page class="!max-w-6xl !gap-5">
+    <x-ui.page gap="4">
         <x-admin.page-header
             :title="__('Pengelolaan Koreksi Absensi')"
             :description="__('Tinjau permohonan perubahan catatan clock-in atau clock-out.')"
@@ -7,7 +7,8 @@
 
         <x-admin.flash-message />
 
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status') }}">
+        <x-admin.filter-panel collapsible title="{{ __('Filter cepat status') }}" padding="p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status') }}">
             @php
                 $statusPills = [
                     '' => __('Semua'),
@@ -41,11 +42,12 @@
                 </a>
             @endforeach
         </div>
+        </x-admin.filter-panel>
 
         <x-ui.card padding="p-0" class="overflow-hidden">
             <div class="divide-y divide-sanmal-border ">
                 @forelse ($corrections as $correction)
-                    <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-sanmal-surface-secondary/50 ">
+                    <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-3 transition-colors hover:bg-sanmal-surface-secondary/50">
                         <div>
                             <p class="font-medium text-[var(--sanmal-text-primary)]">{{ $correction->employee->user->name }}</p>
                             <p class="mt-0.5 text-sm text-[var(--sanmal-text-secondary)]">
@@ -63,7 +65,7 @@
                     </a>
                 @empty
                     <x-admin.empty-state
-                        class="!rounded-none !border-0 !bg-transparent !p-8"
+                        dashed
                         :message="__('Tidak ada permohonan koreksi.')"
                     />
                 @endforelse
