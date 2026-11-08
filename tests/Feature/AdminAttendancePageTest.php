@@ -446,6 +446,8 @@ it('renders mobile attendance cards with a photo column, compact actions, and a 
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
+        ->set('dateFrom', '2026-11-02')
+        ->set('dateTo', '2026-11-02')
         ->assertSee('attendance-mobile-list', false)
         ->assertSee('h-24 w-20 rounded-lg object-cover', false)
         ->assertSee('justify-end gap-1.5', false)
@@ -621,6 +623,7 @@ it('shows effective clock-in, live duration, overtime context, and last detectio
 
         Livewire::actingAs($admin)
             ->test('pages::admin.kehadiran')
+            ->assertSee('data-active-findings="1"', false)
             ->assertSee('Clock-in efektif')
             ->assertSee('Durasi berjalan')
             ->assertSee('13j 00m')
