@@ -468,11 +468,12 @@ it('renders mobile attendance cards with a photo column, compact actions, and a 
 
 function attendancePageFinding(Employee $employee, string $date, array $attributes = []): AttendanceFinding
 {
+    $localClockIn = CarbonImmutable::parse($date.' 08:00:00', 'Asia/Makassar');
     $anchor = AttendanceRecord::query()->create([
         'employee_id' => $employee->id,
         'type' => AttendanceType::ClockIn,
         'work_type' => WorkType::Office,
-        'recorded_at' => CarbonImmutable::parse($date.' 08:00:00', 'Asia/Makassar'),
+        'recorded_at' => $localClockIn->utc(),
         'timezone' => 'Asia/Makassar',
         'attendance_date' => $date,
     ]);
@@ -485,8 +486,8 @@ function attendancePageFinding(Employee $employee, string $date, array $attribut
         'context_date' => $date,
         'priority' => AttendanceFindingPriority::Normal,
         'status' => AttendanceFindingStatus::Open,
-        'first_detected_at' => CarbonImmutable::parse($date.' 21:00:00', 'Asia/Makassar'),
-        'last_detected_at' => CarbonImmutable::parse($date.' 22:00:00', 'Asia/Makassar'),
+        'first_detected_at' => CarbonImmutable::parse($date.' 21:00:00', 'Asia/Makassar')->utc(),
+        'last_detected_at' => CarbonImmutable::parse($date.' 22:00:00', 'Asia/Makassar')->utc(),
         'snapshot' => [
             'effective_clock_in_at' => CarbonImmutable::parse($date.' 08:00:00', 'Asia/Makassar')->toIso8601String(),
             'detected_at' => CarbonImmutable::parse($date.' 22:00:00', 'Asia/Makassar')->toIso8601String(),
@@ -532,8 +533,8 @@ it('defaults activity and finding date filters to today in WITA and excludes the
             'context_date' => '2026-11-09',
             'priority' => AttendanceFindingPriority::Normal,
             'status' => AttendanceFindingStatus::Open,
-            'first_detected_at' => CarbonImmutable::parse('2026-11-09 00:20:00', 'Asia/Makassar'),
-            'last_detected_at' => CarbonImmutable::parse('2026-11-09 00:25:00', 'Asia/Makassar'),
+            'first_detected_at' => CarbonImmutable::parse('2026-11-09 00:20:00', 'Asia/Makassar')->utc(),
+            'last_detected_at' => CarbonImmutable::parse('2026-11-09 00:25:00', 'Asia/Makassar')->utc(),
             'snapshot' => ['timezone' => 'Asia/Makassar', 'threshold_hours' => 12],
         ]);
 
@@ -545,8 +546,8 @@ it('defaults activity and finding date filters to today in WITA and excludes the
             'context_date' => '2026-11-08',
             'priority' => AttendanceFindingPriority::Normal,
             'status' => AttendanceFindingStatus::Open,
-            'first_detected_at' => CarbonImmutable::parse('2026-11-08 23:40:00', 'Asia/Makassar'),
-            'last_detected_at' => CarbonImmutable::parse('2026-11-08 23:50:00', 'Asia/Makassar'),
+            'first_detected_at' => CarbonImmutable::parse('2026-11-08 23:40:00', 'Asia/Makassar')->utc(),
+            'last_detected_at' => CarbonImmutable::parse('2026-11-08 23:50:00', 'Asia/Makassar')->utc(),
             'snapshot' => ['timezone' => 'Asia/Makassar', 'threshold_hours' => 12],
         ]);
 
@@ -633,7 +634,7 @@ it('shows effective clock-in, live duration, overtime context, and last detectio
         $admin = attendancePageAdmin();
         $employee = attendancePageEmployee('Pegawai Konteks Lembur');
         $finding = attendancePageFinding($employee, '2026-11-09', [
-            'last_detected_at' => CarbonImmutable::parse('2026-11-09 20:00:00', 'Asia/Makassar'),
+            'last_detected_at' => CarbonImmutable::parse('2026-11-09 20:00:00', 'Asia/Makassar')->utc(),
             'snapshot' => [
                 'effective_clock_in_at' => CarbonImmutable::parse('2026-11-09 08:00:00', 'Asia/Makassar')->toIso8601String(),
                 'detected_at' => CarbonImmutable::parse('2026-11-09 15:00:00', 'Asia/Makassar')->toIso8601String(),
