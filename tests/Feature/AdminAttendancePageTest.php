@@ -674,6 +674,7 @@ it('starts, resolves, and dismisses findings through audited server-side review 
         ->test('pages::admin.kehadiran')
         ->call('startFindingReview', $finding->id)
         ->assertSee('Temuan mulai ditinjau.')
+        ->assertSee('data-active-findings="1"', false)
         ->assertSee('Catatan penyelesaian')
         ->call('resolveFinding', $finding->id)
         ->assertHasErrors(['findingNote'])
@@ -681,7 +682,8 @@ it('starts, resolves, and dismisses findings through audited server-side review 
         ->set('findingNote', 'Sesi telah dikonfirmasi selesai.')
         ->assertHasNoErrors(['findingNote'])
         ->call('resolveFinding', $finding->id)
-        ->assertSee('Temuan berhasil diselesaikan.');
+        ->assertSee('Temuan berhasil diselesaikan.')
+        ->assertSee('data-active-findings="0"', false);
 
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::Resolved);
 
@@ -691,13 +693,15 @@ it('starts, resolves, and dismisses findings through audited server-side review 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->call('startFindingReview', $dismissed->id)
+        ->assertSee('data-active-findings="1"', false)
         ->call('dismissFinding', $dismissed->id)
         ->assertHasErrors(['findingDismissReason'])
         ->assertSee('Alasan penolakan temuan wajib diisi.')
         ->set('findingDismissReason', 'Konteks operasional sudah diverifikasi.')
         ->assertHasNoErrors(['findingDismissReason'])
         ->call('dismissFinding', $dismissed->id)
-        ->assertSee('Temuan ditandai bukan masalah.');
+        ->assertSee('Temuan ditandai bukan masalah.')
+        ->assertSee('data-active-findings="0"', false);
 
     expect($dismissed->fresh()->status)->toBe(AttendanceFindingStatus::Dismissed);
 });
