@@ -264,12 +264,29 @@ select:focus[data-flux-control] {
     color: var(--sanmal-text-sidebar) !important;
 }
 
-.sanmal-sidebar-item[data-current], .sanmal-sidebar-item[aria-current="page"],
-[data-flux-sidebar-item][data-current],
+/* Active sidebar item — brand blue background with accent border.
+   Match data-current="true" only (Flux sets data-current="false" on inactive items). */
+.sanmal-sidebar-item[data-current="true"],
+.sanmal-sidebar-item[data-current="1"],
+.sanmal-sidebar-item[aria-current="page"],
+[data-flux-sidebar-item][data-current="true"],
+[data-flux-sidebar-item][data-current="1"],
 [data-flux-sidebar-item][aria-current="page"] {
     background-color: var(--sanmal-brand-blue) !important;
     color: #ffffff !important;
     font-weight: 600;
     border-radius: var(--sanmal-dialect-radius);
     border-left: 3px solid var(--color-accent-content) !important;
+}
+
+/* Admin: active item uses brand yellow accent border on brand blue bg */
+.dialect-admin .sanmal-sidebar-item[data-current="true"],
+.dialect-admin [data-flux-sidebar-item][data-current="true"] {
+    border-left-color: var(--color-accent-content) !important;
+}
+
+/* Employee: active item keeps blue bg but accent border follows employee dialect */
+.dialect-employee .sanmal-sidebar-item[data-current="true"],
+.dialect-employee [data-flux-sidebar-item][data-current="true"] {
+    border-left-color: var(--color-accent-content) !important;
 }
