@@ -9,7 +9,7 @@
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel class="!p-3">
+        <x-admin.filter-panel padding="p-3">
             <form method="GET" class="flex flex-wrap items-end gap-2">
                 <x-ui.input size="sm" name="q" :value="request('q')" :label="__('Cari proyek')" placeholder="Kode atau nama proyek" />
                 <x-ui.select size="sm" name="client_id" :label="__('Client')" :value="request('client_id')">
@@ -44,7 +44,7 @@
                                 <div class="min-w-0">
                                     <p class="break-words font-semibold text-[var(--sanmal-text-primary)]">{{ $project->name }}</p>
                                     <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                                        <span class="font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $project->code }}</span>
+                                        <span class="font-mono text-xs tabular-nums text-[var(--sanmal-text-muted)]">{{ $project->code }}</span>
                                         <x-ui.badge size="sm" color="blue">{{ $project->project_type->label() }}</x-ui.badge>
                                     </div>
                                 </div>
@@ -69,26 +69,38 @@
                                 </x-ui.metadata-item>
                             </dl>
 
-                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border pt-2 text-xs ">
-                                <span class="text-[var(--sanmal-text-secondary)]">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
-                                <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue ">
+                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border pt-2 text-xs">
+                                <span class="text-[var(--sanmal-text-secondary)] tabular-nums">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
+                                <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue">
                                     {{ __('Detail proyek') }}
                                     <flux:icon name="chevron-down" variant="micro" class="transition-transform group-open:rotate-180" />
                                 </span>
                             </div>
                         </summary>
 
-                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-sanmal-surface-secondary p-3 text-sm  sm:grid-cols-2">
+                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary p-3 text-sm sm:grid-cols-2">
                             <x-ui.metadata-item
                                 :label="__('Periode mulai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                value-class="mt-0.5 font-medium"
-                            >{{ $project->start_date?->format('d M Y') ?? '—' }}</x-ui.metadata-item>
+                                value-class="mt-0.5 font-medium tabular-nums"
+                            >
+                                @if ($project->start_date)
+                                    <time datetime="{{ $project->start_date->toIso8601String() }}">{{ $project->start_date->format('d M Y') }}</time>
+                                @else
+                                    —
+                                @endif
+                            </x-ui.metadata-item>
                             <x-ui.metadata-item
                                 :label="__('Periode selesai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                value-class="mt-0.5 font-medium"
-                            >{{ $project->end_date?->format('d M Y') ?? '—' }}</x-ui.metadata-item>
+                                value-class="mt-0.5 font-medium tabular-nums"
+                            >
+                                @if ($project->end_date)
+                                    <time datetime="{{ $project->end_date->toIso8601String() }}">{{ $project->end_date->format('d M Y') }}</time>
+                                @else
+                                    —
+                                @endif
+                            </x-ui.metadata-item>
                             <x-ui.metadata-item
                                 :label="__('Status Site')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
@@ -98,14 +110,14 @@
                         </dl>
                     </details>
 
-                    <div class="mt-3 flex justify-end border-t border-sanmal-border pt-2 ">
+                    <div class="mt-3 flex justify-end border-t border-sanmal-border pt-2">
                         <x-ui.button size="sm" variant="outline" href="{{ route('admin.projects.edit', $project) }}">{{ __('Edit proyek') }}</x-ui.button>
                     </div>
                     </x-ui.card>
                 </article>
             @empty
                 <x-ui.empty-state
-                    class="col-span-full !p-6"
+                    class="col-span-full"
                     :message="__('Belum ada data proyek.')"
                 />
             @endforelse
