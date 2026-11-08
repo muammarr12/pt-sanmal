@@ -260,13 +260,16 @@ select:focus[data-flux-control] {
     color: var(--sanmal-text-sidebar) !important;
 }
 
-.sanmal-sidebar-item[data-flux-sidebar-item]:hover {
+/* Inactive items keep their normal label color on hover. Do not apply this
+   override to active items: their navy background requires a white label. */
+.sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
     color: var(--sanmal-text-sidebar) !important;
 }
 
-/* Active sidebar item — navy fill clearly separates it from inactive navigation.
-   Yellow remains a narrow brand accent line, independent from the control accent token. */
-body .sanmal-sidebar-item.sanmal-sidebar-active {
+/* Active sidebar item — preserve white label in default, hover, and focus states. */
+body .sanmal-sidebar-item.sanmal-sidebar-active,
+body .sanmal-sidebar-item.sanmal-sidebar-active:hover,
+body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
     background-color: var(--color-sanmal-brand-blue) !important;
     color: #ffffff !important;
     font-weight: 600;
