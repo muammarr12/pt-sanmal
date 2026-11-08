@@ -264,7 +264,7 @@ Do not implement in this plan: work schedule definitions, weekdays/weekend assig
 
 ## Execution notes
 
-- Start from branch `feature/ui-redesign` and verify its current HEAD before implementation.
-- Before executing this plan, create an isolated worktree using `superpowers:using-git-worktrees`.
-- Implement task-by-task with TDD; do not batch all implementation before running tests.
+- Continue on `feature/admin-attendance-monitoring`, the active head of Draft PR #31, based on `feature/ui-redesign`; verify the PR head before each remote file update.
+- In a local checkout, use an isolated worktree. In this remote-only session, no local checkout/worktree or PHP runtime is available; GitHub Contents API commits and GitHub Actions CI are the documented substitute.
+- Implement task-by-task with TDD; add tests before implementation and use CI to verify the red/green transition.
 - If repository inspection reveals an existing convention that materially conflicts with a path or interface above, stop and report the conflict before silently expanding scope.
