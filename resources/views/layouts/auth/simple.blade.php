@@ -3,7 +3,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-dvh bg-sanmal-surface-page sm:bg-sanmal-brand-blue antialiased ">
+    <body class="min-h-dvh bg-sanmal-surface-page sm:bg-sanmal-brand-blue antialiased sm:dialect-admin">
         <div class="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10 sm:px-6">
 
             <div aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-sanmal-brand-yellow-dark"></div>

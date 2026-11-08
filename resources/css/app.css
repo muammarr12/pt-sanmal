@@ -246,6 +246,14 @@ select:focus[data-flux-control] {
     font-family: var(--sanmal-font-body);
 }
 
+/* Admin dialect "Instrumen Presisi": accent becomes yellow (brand yellow) on light surfaces,
+   ensuring primary buttons are visible against the navy backdrop used on auth pages. */
+.dialect-admin {
+    --color-accent: #e7a007;
+    --color-accent-content: #e7a007;
+    --color-accent-foreground: #ffffff;
+}
+
 /* Sidebar navigation inactive labels must meet 4.5:1 on the sidebar surface. */
 [data-flux-sidebar-item] {
     color: var(--sanmal-text-sidebar-muted);
