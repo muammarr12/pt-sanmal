@@ -462,7 +462,6 @@ it('renders mobile attendance cards with a photo column, compact actions, and a 
         ->assertSee(route('admin.kehadiran.correct-timestamp', $record), false);
 });
 
-
 function attendancePageFinding(Employee $employee, string $date, array $attributes = []): AttendanceFinding
 {
     $anchor = AttendanceRecord::query()->create([
