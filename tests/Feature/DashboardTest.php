@@ -109,7 +109,7 @@ test('dashboard metric cards center labels and values without separators', funct
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Ringkasan bulan ini')
-        ->assertSee('grid-cols-2 gap-4 text-center xl:grid-cols-4', false)
+        ->assertSee('grid-cols-2 gap-x-4 gap-y-6 text-center xl:grid-cols-4', false)
         ->assertSee('items-center', false)
         ->assertSee('text-center', false);
 
@@ -123,6 +123,21 @@ test('dashboard metric cards center labels and values without separators', funct
     }
 
     expect($document->saveHTML($monthlySummary))->not->toContain('divide-sanmal-border');
+});
+
+test('employee dashboard presents a clear no-record state without fabricated attendance metrics', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Belum ada catatan absensi hari ini')
+        ->assertSee('Belum ada data')
+        ->assertSee('Informasi')
+        ->assertDontSee('Jam masuk hari ini')
+        ->assertDontSee('Durasi kerja hari ini');
 });
 
 test('employee dashboard shows pending leave request breakdown for the authenticated employee and keeps notifications visible on mobile', function () {
