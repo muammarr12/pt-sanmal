@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Pengelolaan Lembur')">
-    <x-ui.page class="!max-w-6xl !gap-6">
+    <x-ui.page gap="4">
         <x-admin.page-header
             :title="__('Pengelolaan lembur')"
             :description="__('Tinjau pengajuan, status konfirmasi foto, dan keputusan lembur pegawai.')"
@@ -7,8 +7,9 @@
 
         <x-admin.flash-message />
 
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status persetujuan') }}">
-            @php
+        <x-admin.filter-panel collapsible title="{{ __('Filter cepat status persetujuan') }}" padding="p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status persetujuan') }}">
+                @php
                 $statusPills = [
                     '' => __('Semua'),
                     'pending' => __('Menunggu'),
@@ -44,10 +45,11 @@
                 </a>
             @endforeach
         </div>
+        </x-admin.filter-panel>
 
         <div class="space-y-3 md:hidden">
             @forelse ($requests as $request)
-                <x-ui.card padding="p-4">
+                <x-ui.card padding="p-3">
                     <article class="space-y-3">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
@@ -75,28 +77,28 @@
                 <table class="w-full min-w-[52rem] text-left text-sm">
                     <thead class="bg-sanmal-surface-secondary text-xs uppercase tracking-wide text-[var(--sanmal-text-muted)] ">
                         <tr>
-                            <th scope="col" class="px-4 py-3">{{ __('Pegawai') }}</th>
-                            <th scope="col" class="px-4 py-3">{{ __('Jadwal mulai') }}</th>
-                            <th scope="col" class="px-4 py-3">{{ __('Alasan') }}</th>
-                            <th scope="col" class="px-4 py-3">{{ __('Persetujuan') }}</th>
-                            <th scope="col" class="px-4 py-3">{{ __('Status operasional') }}</th>
-                            <th scope="col" class="px-4 py-3 text-right">{{ __('Aksi') }}</th>
+                            <th scope="col" class="px-3 py-2">{{ __('Pegawai') }}</th>
+                            <th scope="col" class="px-3 py-2">{{ __('Jadwal mulai') }}</th>
+                            <th scope="col" class="px-3 py-2">{{ __('Alasan') }}</th>
+                            <th scope="col" class="px-3 py-2">{{ __('Persetujuan') }}</th>
+                            <th scope="col" class="px-3 py-2">{{ __('Status operasional') }}</th>
+                            <th scope="col" class="px-3 py-2 text-right">{{ __('Aksi') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-sanmal-border ">
                         @forelse ($requests as $request)
                             <tr class="transition-colors hover:bg-sanmal-surface-secondary/40 ">
-                                <td class="px-4 py-3 font-medium text-[var(--sanmal-text-primary)]">{{ $request->employee->user->name }}</td>
-                                <td class="whitespace-nowrap px-4 py-3 font-mono text-xs tabular-nums text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</td>
-                                <td class="max-w-sm px-4 py-3 text-[var(--sanmal-text-secondary)]">{{ Str::limit($request->reason ?? 'Alasan tidak dicantumkan', 110) }}</td>
-                                <td class="whitespace-nowrap px-4 py-3"><x-ui.badge :color="$request->approval_status->badgeColor()">{{ $request->approval_status->label() }}</x-ui.badge></td>
-                                <td class="whitespace-nowrap px-4 py-3"><x-ui.badge :color="$request->state->badgeColor()">{{ $request->state->label() }}</x-ui.badge></td>
-                                <td class="whitespace-nowrap px-4 py-3 text-right">
+                                <td class="px-3 py-2 font-medium text-[var(--sanmal-text-primary)]">{{ $request->employee->user->name }}</td>
+                                <td class="whitespace-nowrap px-3 py-2 font-mono text-xs tabular-nums text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</td>
+                                <td class="max-w-sm px-3 py-2 text-[var(--sanmal-text-secondary)]">{{ Str::limit($request->reason ?? 'Alasan tidak dicantumkan', 110) }}</td>
+                                <td class="whitespace-nowrap px-3 py-2"><x-ui.badge :color="$request->approval_status->badgeColor()">{{ $request->approval_status->label() }}</x-ui.badge></td>
+                                <td class="whitespace-nowrap px-3 py-2"><x-ui.badge :color="$request->state->badgeColor()">{{ $request->state->label() }}</x-ui.badge></td>
+                                <td class="whitespace-nowrap px-3 py-2 text-right">
                                     <x-ui.button href="{{ route('admin.overtime-requests.show', $request) }}" size="sm" variant="outline">{{ __('Tinjau') }}</x-ui.button>
                                 </td>
                             </tr>
                         @empty
-                            <x-ui.empty-state :colspan="6" :message="__('Tidak ada pengajuan lembur yang cocok.')" />
+                            <x-ui.empty-state dashed :colspan="6" :message="__('Tidak ada pengajuan lembur yang cocok.')" />
                         @endforelse
                     </tbody>
                 </table>

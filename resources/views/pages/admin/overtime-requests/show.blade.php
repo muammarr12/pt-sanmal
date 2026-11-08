@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Detail Pengajuan Lembur')">
-    <x-ui.page class="!max-w-3xl gap-6">
+    <x-ui.page gap="4">
         <x-ui.page-header
             :title="__('Detail pengajuan lembur')"
             :description="$overtimeRequest->employee->user->name"
@@ -58,14 +58,14 @@
             </div>
 
             @if ($overtimeRequest->decision_note)
-                <div class="mt-4 rounded-lg bg-sanmal-surface-inset p-3 text-sm ">
+                <div class="mt-4 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm ">
                     <strong>{{ __('Catatan keputusan') }}</strong>
                     <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->decision_note }}</p>
                 </div>
             @endif
 
             @if ($overtimeRequest->photo_exception_reason)
-                <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900   ">
+                <div class="mt-4 rounded-[var(--sanmal-dialect-radius)] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900   ">
                     <strong>{{ __('Pengecualian foto tercatat') }}</strong>
                     <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->photo_exception_reason }}</p>
                 </div>
