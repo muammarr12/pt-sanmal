@@ -72,6 +72,8 @@
     --sanmal-border: #DFE6EC;
     --sanmal-dialect-radius: .375rem;
     --sanmal-dialect-radius-lg: .5rem;
+    /* Shared sidebar navigation shape: slightly rounder than the admin base radius. */
+    --sanmal-sidebar-item-radius: .5rem;
     --sanmal-font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --sanmal-font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
     --sanmal-focus: #0e3b6b;
@@ -273,6 +275,6 @@ body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
     background-color: var(--color-sanmal-brand-blue) !important;
     color: #ffffff !important;
     font-weight: 600;
-    border-radius: var(--sanmal-dialect-radius);
+    border-radius: var(--sanmal-sidebar-item-radius);
     border-left: 3px solid var(--color-sanmal-brand-yellow) !important;
 }
