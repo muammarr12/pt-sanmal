@@ -235,7 +235,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
                             <div class="flex min-w-0 items-center gap-3">
                                 <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
-                                    <flux:icon.calendar-check class="size-5" aria-hidden="true" />
+                                    <flux:icon :name="$statusPresentation['icon']" class="size-5" aria-hidden="true" />
                                 </span>
                                 <div class="min-w-0">
                                     <h2 id="today-attendance-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">
