@@ -2,6 +2,7 @@
 
 use App\Actions\RecordAttendance;
 use App\Actions\ReviewAttendanceFinding;
+use Illuminate\Auth\Access\AuthorizationException;
 use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
@@ -221,6 +222,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                 unset($this->findingsWorkspace);
 
                 return;
+            } catch (AuthorizationException $exception) {
+                throw $exception;
+            } catch (\Throwable $exception) {
+                report($exception);
+                $this->addError('findingAction', __('Tinjauan temuan gagal dimulai. Coba lagi.'));
+                unset($this->findingsWorkspace);
+
+                return;
             }
         } elseif ($finding->status === AttendanceFindingStatus::InReview) {
             session()->flash('status', 'Tinjauan temuan dibuka.');
@@ -253,6 +262,12 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             }
 
             return;
+        } catch (AuthorizationException $exception) {
+            throw $exception;
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->addError('findingAction', __('Penyelesaian temuan gagal disimpan. Coba lagi.'));
+            return;
         }
 
         $this->reviewingFindingId = null;
@@ -280,6 +295,12 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                 $this->addError('findingAction', $errors['finding'][0] ?? __('Temuan tidak dapat ditandai bukan masalah. Muat ulang panel dan coba lagi.'));
             }
 
+            return;
+        } catch (AuthorizationException $exception) {
+            throw $exception;
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->addError('findingAction', __('Perubahan status temuan gagal disimpan. Coba lagi.'));
             return;
         }
 
