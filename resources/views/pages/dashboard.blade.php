@@ -211,15 +211,6 @@
                     :description="$employeeDashboard['today']"
                     avatar-size="lg"
                 >
-                    <x-slot:actions>
-                        <a
-                            href="{{ route('notifications.index') }}"
-                            aria-label="{{ __('Buka notifikasi') }}"
-                            class="flex size-12 shrink-0 items-center justify-center rounded-full border border-sanmal-border bg-white text-sanmal-brand-blue transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2"
-                        >
-                            <flux:icon.bell class="size-5" aria-hidden="true" />
-                        </a>
-                    </x-slot:actions>
                 </x-employee.identity-header>
 
                 <section aria-labelledby="today-attendance-heading">
@@ -241,7 +232,7 @@
                                         href="{{ route('attendance') }}"
                                         aria-label="{{ __('Buka halaman absensi') }}"
                                         title="{{ __('Buka halaman absensi') }}"
-                                        class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-sanmal-border bg-white text-sanmal-brand-blue transition-colors hover:bg-sanmal-surface-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2"
+                                        class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-sanmal-control-border bg-sanmal-surface-primary text-sanmal-brand-blue transition-colors duration-150 hover:border-sanmal-brand-blue hover:bg-sanmal-brand-blue hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark dark:text-sanmal-brand-yellow-dark dark:hover:border-sanmal-brand-blue dark:hover:bg-sanmal-brand-blue dark:hover:text-white motion-reduce:transition-none"
                                     >
                                         <flux:icon name="clock" class="size-5" aria-hidden="true" />
                                     </a>
