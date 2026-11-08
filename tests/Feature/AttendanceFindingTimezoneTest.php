@@ -24,7 +24,7 @@ it('uses the session timezone and effective local date when an open session cros
     ]);
 
     $detector = app(AttendanceFindingDetector::class);
-    $now = CarbonImmutable::parse('2026-11-09 01:01:00', 'Asia/Makassar');
+    $now = CarbonImmutable::parse('2026-11-09 09:01:00', 'Asia/Makassar');
 
     expect($detector->detectOpenSessions($now))->toBe(1);
 
