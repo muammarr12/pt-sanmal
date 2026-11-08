@@ -168,7 +168,7 @@ select:focus[data-flux-control] {
         opacity: 0.55;
     }
 
-    /* Dark theme: yellow is reserved for the primary action. */
+    /* Inactive secondary actions use a light surface and navy label, distinct from the solid navy primary action. */
 
     .sanmal-button-secondary {
         background-color: var(--color-sanmal-surface-primary) !important;
@@ -180,7 +180,7 @@ select:focus[data-flux-control] {
         background-color: var(--color-sanmal-surface-secondary) !important;
     }
 
-    /* Dark secondary: transparent with a neutral border; no brown or yellow (D2). */
+    /* Keep secondary actions neutral; reserve yellow for the narrow brand accent line. */
 
     .sanmal-button-danger {
         background-color: #b91c1c !important;
