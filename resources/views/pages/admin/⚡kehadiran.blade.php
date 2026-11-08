@@ -504,6 +504,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $findingWorkspace = $this->findingsWorkspace;
             $findings = $findingWorkspace['items'];
             $activeFindingCount = $findingWorkspace['activeCount'];
+            $shouldOpenFindingsPanel = $activeFindingCount > 0 || $findings->isNotEmpty() || $findingWorkspace['failed'];
             $reviewingFinding = $findings->getCollection()->firstWhere('id', $reviewingFindingId);
         @endphp
 
@@ -547,7 +548,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
 
         <x-ui.card padding="p-0" class="overflow-hidden" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
-            <div x-data="{ open: {{ ($activeFindingCount > 0 || $findingWorkspace['failed']) ? 'true' : 'false' }} }" wire:key="attendance-findings-panel-{{ ($activeFindingCount > 0 || $findingWorkspace['failed']) ? 'active' : 'empty' }}">
+            <div x-data="{ open: {{ $shouldOpenFindingsPanel ? 'true' : 'false' }} }" wire:key="attendance-findings-panel-{{ $shouldOpenFindingsPanel ? 'active' : 'empty' }}">
                 <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
