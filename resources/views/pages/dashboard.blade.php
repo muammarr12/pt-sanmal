@@ -233,16 +233,12 @@
 
                         <div class="space-y-5 px-5 pb-5 sm:px-6">
                             <div class="rounded-2xl bg-sanmal-surface-secondary px-4 py-4 sm:px-5 sm:py-5">
-                                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div class="min-w-0">
-                                        <h3 class="text-lg font-semibold tracking-tight text-[var(--sanmal-text-primary)] sm:text-xl">
-                                            {{ $statusPresentation['headline'] }}
-                                        </h3>
-                                        <p class="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--sanmal-text-secondary)]">
-                                            {{ $statusPresentation['message'] }}
-                                        </p>
-                                    </div>
-                                </div>
+                                <h3 class="text-lg font-semibold tracking-tight text-[var(--sanmal-text-primary)] sm:text-xl">
+                                    {{ $statusPresentation['headline'] }}
+                                </h3>
+                                <p class="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--sanmal-text-secondary)]">
+                                    {{ $statusPresentation['message'] }}
+                                </p>
                             </div>
 
                             @if ($showTimeDetails)
