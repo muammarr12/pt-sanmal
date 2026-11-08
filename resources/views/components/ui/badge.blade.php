@@ -12,6 +12,6 @@
     ];
 @endphp
 
-<flux:badge :color="$color" {{ $attributes->class(['max-w-full', ...array_keys(array_filter($semanticBadgeClasses))]) }}>
+<flux:badge :color="$color" {{ $attributes->class(['max-w-full', 'sanmal-badge-dialect', ...array_keys(array_filter($semanticBadgeClasses))]) }}>
     {{ $slot }}
 </flux:badge>

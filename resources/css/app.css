@@ -9,6 +9,7 @@
 
 @theme {
     --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
@@ -212,6 +213,14 @@ select:focus[data-flux-control] {
 .sanmal-badge-info { background-color: #e8f1f7 !important; color: #10496d !important; }
 .sanmal-badge-neutral { background-color: #e3ebf3 !important; color: #334155 !important; }
 
+/* Admin dialect "Instrumen Presisi": semantic badges become outlined square chips.
+   Employee dialect keeps the soft pill above — these overrides are scoped to .dialect-admin only. */
+.dialect-admin .sanmal-badge-success { background-color: transparent !important; color: var(--sanmal-success-text) !important; border: 1px solid var(--sanmal-success-text) !important; border-radius: .25rem; }
+.dialect-admin .sanmal-badge-warning { background-color: transparent !important; color: var(--sanmal-warning-text) !important; border: 1px solid var(--sanmal-warning-text) !important; border-radius: .25rem; }
+.dialect-admin .sanmal-badge-danger { background-color: transparent !important; color: var(--sanmal-danger-text) !important; border: 1px solid var(--sanmal-danger-text) !important; border-radius: .25rem; }
+.dialect-admin .sanmal-badge-info { background-color: transparent !important; color: var(--sanmal-info-text) !important; border: 1px solid var(--sanmal-info-text) !important; border-radius: .25rem; }
+.dialect-admin .sanmal-badge-neutral { background-color: transparent !important; color: var(--sanmal-text-secondary) !important; border: 1px solid var(--sanmal-border) !important; border-radius: .25rem; }
+
 
 
 /* Keep Flux sidebar navigation icons visually consistent in expanded and collapsed states. */
@@ -229,6 +238,7 @@ select:focus[data-flux-control] {
     --sanmal-dialect-radius-lg: 1rem;
     --sanmal-font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --sanmal-font-numeric: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
 }
 
 .dialect-admin,
