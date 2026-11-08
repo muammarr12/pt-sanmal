@@ -117,11 +117,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             ->with(['employee.user', 'sessionAnchor.approvedCorrection']);
 
         if ($from !== '') {
-            $query->whereDate('context_date', '>=', $from);
+            $query->where('context_date', '>=', $from);
         }
 
         if ($to !== '') {
-            $query->whereDate('context_date', '<=', $to);
+            $query->where('context_date', '<=', $to);
         }
 
         if ($this->employeeId !== '' && ctype_digit($this->employeeId)) {
