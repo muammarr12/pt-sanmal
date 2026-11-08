@@ -661,12 +661,12 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                     <table class="w-full border-collapse text-left text-sm">
                                         <thead class="border-b border-sanmal-border bg-sanmal-surface-secondary text-xs text-[var(--sanmal-text-secondary)]">
                                             <tr>
-                                                <th class="px-3 py-2 font-medium">{{ __('Pegawai') }}</th>
-                                                <th class="px-3 py-2 font-medium">{{ __('Temuan') }}</th>
-                                                <th class="px-3 py-2 font-medium">{{ __('Konteks sesi') }}</th>
-                                                <th class="px-3 py-2 font-medium">{{ __('Status') }}</th>
-                                                <th class="px-3 py-2 font-medium">{{ __('Deteksi terakhir') }}</th>
-                                                <th class="px-3 py-2 font-medium">{{ __('Aksi') }}</th>
+                                                <th scope="col" class="px-3 py-2 font-medium">{{ __('Pegawai') }}</th>
+                                                <th scope="col" class="px-3 py-2 font-medium">{{ __('Temuan') }}</th>
+                                                <th scope="col" class="px-3 py-2 font-medium">{{ __('Konteks sesi') }}</th>
+                                                <th scope="col" class="px-3 py-2 font-medium">{{ __('Status') }}</th>
+                                                <th scope="col" class="px-3 py-2 font-medium">{{ __('Deteksi terakhir') }}</th>
+                                                <th scope="col" class="px-3 py-2 font-medium">{{ __('Aksi') }}</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-sanmal-border">
@@ -789,7 +789,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 </div>
 
                                 @if ($reviewingFinding)
-                                    <div class="grid gap-3 rounded-md border border-sanmal-border bg-sanmal-surface-secondary p-4" wire:key="attendance-finding-review-{{ $reviewingFinding->id }}">
+                                    <div class="grid gap-3 rounded-md border border-sanmal-border bg-sanmal-surface-secondary p-4" wire:key="attendance-finding-review-{{ $reviewingFinding->id }}" wire:loading.attr="aria-busy" wire:target="resolveFinding,dismissFinding">
                                         <div>
                                             <p class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ __('Tinjau temuan') }} · {{ $reviewingFinding->employee->user->name }}</p>
                                             <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ __('Catatan peninjauan disimpan pada audit log dan tidak mengubah bukti absensi.') }}</p>
