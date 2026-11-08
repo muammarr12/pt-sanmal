@@ -506,7 +506,7 @@ it('defaults activity and finding date filters to today in WITA and excludes the
         $today = attendancePageEmployee('Pegawai Hari Ini');
         $yesterday = attendancePageEmployee('Pegawai Kemarin');
 
-        AttendanceRecord::query()->create([
+        $todayRecord = AttendanceRecord::query()->create([
             'employee_id' => $today->id,
             'type' => AttendanceType::ClockIn,
             'work_type' => WorkType::Office,
@@ -515,7 +515,7 @@ it('defaults activity and finding date filters to today in WITA and excludes the
             'attendance_date' => '2026-11-09',
         ]);
 
-        AttendanceRecord::query()->create([
+        $yesterdayRecord = AttendanceRecord::query()->create([
             'employee_id' => $yesterday->id,
             'type' => AttendanceType::ClockIn,
             'work_type' => WorkType::Office,
@@ -524,11 +524,40 @@ it('defaults activity and finding date filters to today in WITA and excludes the
             'attendance_date' => '2026-11-08',
         ]);
 
+        $todayFinding = AttendanceFinding::query()->create([
+            'employee_id' => $today->id,
+            'session_anchor_id' => $todayRecord->id,
+            'rule_key' => 'open_session_threshold',
+            'rule_version' => 1,
+            'context_date' => '2026-11-09',
+            'priority' => AttendanceFindingPriority::Normal,
+            'status' => AttendanceFindingStatus::Open,
+            'first_detected_at' => CarbonImmutable::parse('2026-11-09 00:20:00', 'Asia/Makassar'),
+            'last_detected_at' => CarbonImmutable::parse('2026-11-09 00:25:00', 'Asia/Makassar'),
+            'snapshot' => ['timezone' => 'Asia/Makassar', 'threshold_hours' => 12],
+        ]);
+
+        $yesterdayFinding = AttendanceFinding::query()->create([
+            'employee_id' => $yesterday->id,
+            'session_anchor_id' => $yesterdayRecord->id,
+            'rule_key' => 'open_session_threshold',
+            'rule_version' => 1,
+            'context_date' => '2026-11-08',
+            'priority' => AttendanceFindingPriority::Normal,
+            'status' => AttendanceFindingStatus::Open,
+            'first_detected_at' => CarbonImmutable::parse('2026-11-08 23:40:00', 'Asia/Makassar'),
+            'last_detected_at' => CarbonImmutable::parse('2026-11-08 23:50:00', 'Asia/Makassar'),
+            'snapshot' => ['timezone' => 'Asia/Makassar', 'threshold_hours' => 12],
+        ]);
+
         Livewire::actingAs($admin)
             ->test('pages::admin.kehadiran')
             ->assertSet('dateFrom', '2026-11-09')
             ->assertSet('dateTo', '2026-11-09')
             ->assertSee('data-record-count="1"', false)
+            ->assertSee('data-finding-id="'.$todayFinding->id.'"', false)
+            ->assertDontSee('data-finding-id="'.$yesterdayFinding->id.'"', false)
+            ->assertSee('data-active-findings="1"', false)
             ->assertSee('Pegawai Hari Ini');
     } finally {
         CarbonImmutable::setTestNow();
