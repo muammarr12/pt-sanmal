@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Ubah Location')">
-    <x-ui.page class="!max-w-2xl gap-5">
+    <x-ui.page max-width="2xl">
         <x-ui.page-header
             :title="__('Ubah Location')"
             :description="__('Perbarui data lokasi. Perubahan timezone hanya berlaku untuk sesi yang dibuat setelah perubahan.')"
