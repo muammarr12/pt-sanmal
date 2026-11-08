@@ -140,6 +140,37 @@ test('employee dashboard presents a clear no-record state without fabricated att
         ->assertDontSee('Durasi kerja hari ini');
 });
 
+test('employee dashboard explains an open attendance session and shows its live duration', function () {
+    Carbon::setTestNow(Carbon::parse('2026-11-09 04:00:00', 'UTC'));
+
+    try {
+        $user = User::factory()->create();
+        $user->forceFill(['role' => UserRole::Employee])->save();
+        $employee = Employee::create(['user_id' => $user->id]);
+
+        AttendanceRecord::create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => Carbon::parse('2026-11-09 01:00:00', 'UTC'),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => '2026-11-09',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Sesi kerja Anda masih berlangsung')
+            ->assertSee('Jam masuk')
+            ->assertSee('Jam pulang')
+            ->assertSee('Durasi kerja hari ini')
+            ->assertSee('Sedang berjalan')
+            ->assertSee('Jangan lupa melakukan clock-out');
+    } finally {
+        Carbon::setTestNow();
+    }
+});
+
 test('employee dashboard shows pending leave request breakdown for the authenticated employee and keeps notifications visible on mobile', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Employee])->save();
