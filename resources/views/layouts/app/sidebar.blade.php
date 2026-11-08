@@ -28,27 +28,27 @@
 
             <flux:sidebar.nav aria-label="{{ __('Navigasi utama') }}">
                 @if ($isManager)
-                    <flux:sidebar.item icon="bell" :href="route('notifications.index')" :current="request()->routeIs('notifications.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
+                    <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="bell" :href="route('notifications.index')" :current="request()->routeIs('notifications.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
                         {{ __('Notifikasi') }}
                         <span aria-hidden="true" class="ms-auto rounded-full bg-sanmal-brand-yellow px-1.5 text-xs text-zinc-900">{{ $unreadSystemNotifications }}</span>
                     </flux:sidebar.item>
                 @endif
-                <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                     {{ $isEmployee ? __('Beranda') : __('Dashboard') }}
                 </flux:sidebar.item>
                 @if ($isManager)
                     @if ($sidebarEmployee)
                         <x-ui.sidebar-section :heading="__('Aktivitas Saya')">
-                            <flux:sidebar.item icon="home" :href="route('my-dashboard')" :current="request()->routeIs('my-dashboard')" wire:navigate>
+                            <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="home" :href="route('my-dashboard')" :current="request()->routeIs('my-dashboard')" wire:navigate>
                                 {{ __('Dashboard Pribadi') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item icon="clock" :href="route('attendance')" :current="request()->routeIs('attendance')" wire:navigate>
+                            <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="clock" :href="route('attendance')" :current="request()->routeIs('attendance')" wire:navigate>
                                 {{ __('Absensi') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item icon="calendar" :href="route('attendance-history.index')" :current="request()->routeIs('attendance-history.*')" wire:navigate>
+                            <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="calendar" :href="route('attendance-history.index')" :current="request()->routeIs('attendance-history.*')" wire:navigate>
                                 {{ __('Riwayat') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item
+                            <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white"
                                 icon="clipboard-document-list"
                                 :href="route('leave-requests.index')"
                                 :current="request()->routeIs('leave-requests.*')"
@@ -57,61 +57,61 @@
                             >
                                 {{ __('Permohonan Saya') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item icon="clock" :href="route('overtime-requests.index') . '#riwayat-lembur'" :current="request()->routeIs('overtime-requests.*')" wire:navigate>
+                            <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="clock" :href="route('overtime-requests.index') . '#riwayat-lembur'" :current="request()->routeIs('overtime-requests.*')" wire:navigate>
                                 {{ __('Lembur Saya') }}
                             </flux:sidebar.item>
                         </x-ui.sidebar-section>
                     @endif
 
                     <x-ui.sidebar-section :heading="__('Operasional')">
-                        <flux:sidebar.item icon="clipboard-document-list" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="clipboard-document-list" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
                             {{ __('Kehadiran') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="calendar-days" :href="route('admin.daily-attendance')" :current="request()->routeIs('admin.daily-attendance*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="calendar-days" :href="route('admin.daily-attendance')" :current="request()->routeIs('admin.daily-attendance*')" wire:navigate>
                             {{ __('Rekap Harian') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="briefcase" :href="route('admin.projects.index')" :current="request()->routeIs('admin.projects.*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="briefcase" :href="route('admin.projects.index')" :current="request()->routeIs('admin.projects.*')" wire:navigate>
                             {{ __('Proyek') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
                     <x-ui.sidebar-section :heading="__('Persetujuan')">
-                        <flux:sidebar.item icon="calendar" :href="route('admin.leave-requests.index')" :current="request()->routeIs('admin.leave-requests.*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="calendar" :href="route('admin.leave-requests.index')" :current="request()->routeIs('admin.leave-requests.*')" wire:navigate>
                             {{ __('Izin & Cuti') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="clock" :href="route('admin.overtime-requests.index')" :current="request()->routeIs('admin.overtime-requests.*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="clock" :href="route('admin.overtime-requests.index')" :current="request()->routeIs('admin.overtime-requests.*')" wire:navigate>
                             {{ __('Lembur') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="document-check" :href="route('admin.attendance-corrections.index')" :current="request()->routeIs('admin.attendance-corrections.*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="document-check" :href="route('admin.attendance-corrections.index')" :current="request()->routeIs('admin.attendance-corrections.*')" wire:navigate>
                             {{ __('Koreksi') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="key" :href="route('admin.password-reset-requests.index')" :current="request()->routeIs('admin.password-reset-requests.*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="key" :href="route('admin.password-reset-requests.index')" :current="request()->routeIs('admin.password-reset-requests.*')" wire:navigate>
                             {{ __('Reset Password') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
                     <x-ui.sidebar-section :heading="__('Data Master')">
-                        <flux:sidebar.item icon="building-office-2" :href="route('admin.clients.index')" :current="request()->routeIs('admin.clients.*', 'admin.locations.*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="building-office-2" :href="route('admin.clients.index')" :current="request()->routeIs('admin.clients.*', 'admin.locations.*')" wire:navigate>
                             {{ __('Klien') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="users" :href="route('admin.employees.index')" :current="request()->routeIs('admin.employees.*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="users" :href="route('admin.employees.index')" :current="request()->routeIs('admin.employees.*')" wire:navigate>
                             {{ __('Pegawai') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
                     <x-ui.sidebar-section :heading="__('Sistem')">
-                        <flux:sidebar.item icon="clipboard-document-list" :href="route('admin.audit-logs.index')" :current="request()->routeIs('admin.audit-logs.*')" wire:navigate>
+                        <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="clipboard-document-list" :href="route('admin.audit-logs.index')" :current="request()->routeIs('admin.audit-logs.*')" wire:navigate>
                             {{ __('Audit Log') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
                 @elseif ($sidebarEmployee)
-                    <flux:sidebar.item icon="clock" :href="route('attendance')" :current="request()->routeIs('attendance')" wire:navigate>
+                    <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="clock" :href="route('attendance')" :current="request()->routeIs('attendance')" wire:navigate>
                         {{ __('Absensi') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item icon="calendar" :href="route('attendance-history.index')" :current="request()->routeIs('attendance-history.*')" wire:navigate>
+                    <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="calendar" :href="route('attendance-history.index')" :current="request()->routeIs('attendance-history.*')" wire:navigate>
                         {{ __('Riwayat') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item
+                    <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white"
                         icon="clipboard-document-list"
                         :href="route('leave-requests.index')"
                         :current="request()->routeIs('leave-requests.*')"
@@ -120,7 +120,7 @@
                     >
                         {{ __('Permohonan') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item icon="clock" :href="route('overtime-requests.index') . '#riwayat-lembur'" :current="request()->routeIs('overtime-requests.*')" wire:navigate>
+                    <flux:sidebar.item class="data-[current]:bg-sanmal-brand-blue data-[current]:text-white" icon="clock" :href="route('overtime-requests.index') . '#riwayat-lembur'" :current="request()->routeIs('overtime-requests.*')" wire:navigate>
                         {{ __('Lembur') }}
                     </flux:sidebar.item>
                 @endif
