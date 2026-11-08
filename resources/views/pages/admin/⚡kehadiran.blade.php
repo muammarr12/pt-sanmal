@@ -321,10 +321,18 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     #[Computed]
     public function filterValues(): array
     {
+        $today = CarbonImmutable::now('Asia/Makassar')->toDateString();
+
         return [
-            'from' => $this->dateFrom, 'to' => $this->dateTo, 'employee_id' => $this->employeeId,
-            'client_id' => $this->clientId, 'location_id' => $this->locationId, 'project_id' => $this->projectId,
-            'search' => $this->search, 'attendance_type' => $this->attendanceType, 'work_type' => $this->workType,
+            'from' => $this->dateFrom === $today ? '' : $this->dateFrom,
+            'to' => $this->dateTo === $today ? '' : $this->dateTo,
+            'employee_id' => $this->employeeId,
+            'client_id' => $this->clientId,
+            'location_id' => $this->locationId,
+            'project_id' => $this->projectId,
+            'search' => $this->search,
+            'attendance_type' => $this->attendanceType,
+            'work_type' => $this->workType,
         ];
     }
 
