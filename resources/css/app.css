@@ -110,7 +110,8 @@
 }
 
 [data-flux-label] {
-    @apply !mb-0 !text-sm !font-medium !leading-tight !text-zinc-700;
+    @apply !mb-0 !text-sm !font-medium !leading-tight;
+    color: var(--sanmal-text-secondary) !important;
 }
 
 [data-flux-description] {
@@ -128,6 +129,31 @@
     background-color: var(--color-sanmal-surface-primary);
     border-color: var(--sanmal-control-border);
     color: var(--sanmal-text-primary);
+}
+
+/* Native date/time controls must use the same foreground as the surface they sit on.
+   This styles the input fields and WebKit date segments; the browser-owned popup
+   calendar remains platform-controlled. */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"] {
+    color: var(--sanmal-text-primary);
+    color-scheme: light;
+    accent-color: var(--color-sanmal-brand-blue);
+}
+
+input[type="date"]::-webkit-datetime-edit,
+input[type="datetime-local"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit,
+input[type="month"]::-webkit-datetime-edit {
+    color: var(--sanmal-text-primary);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: .8;
 }
 
 
