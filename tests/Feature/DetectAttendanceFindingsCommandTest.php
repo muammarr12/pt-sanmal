@@ -42,5 +42,6 @@ it('schedules attendance finding detection every five minutes without overlappin
     );
 
     expect($event)->not->toBeNull()
-        ->and($event->expression)->toBe('*/5 * * * *');
+        ->and($event->expression)->toBe('*/5 * * * *')
+        ->and($event->withoutOverlapping)->toBeTrue();
 });
