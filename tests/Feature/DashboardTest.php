@@ -47,7 +47,10 @@ test('administrators see the administrative dashboard operational overview', fun
         ->assertSee('Kehadiran hari ini')
         ->assertSee('Antrean tindakan')
         ->assertSee('Aktivitas absensi terbaru')
-        ->assertSee('Permohonan menunggu');
+        ->assertSee('Permohonan menunggu')
+        ->assertSee('xl:items-stretch', false)
+        ->assertSee('xl:h-full', false)
+        ->assertSee('xl:flex-1', false);
 });
 
 test('admin dashboard daily attendance action uses the WITA reporting date', function () {
