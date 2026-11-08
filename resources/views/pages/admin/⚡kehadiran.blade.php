@@ -254,6 +254,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->findingDismissReason = '';
     }
 
+    public function retryFindings(): void
+    {
+        unset($this->findingsWorkspace);
+    }
+
     private function attendanceFilterData(): AttendanceFilterData
     {
         return AttendanceFilterData::fromArray([
@@ -589,7 +594,12 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
                             @if ($findingWorkspace['failed'])
                                 <div role="alert" class="rounded-md border border-sanmal-danger/30 bg-sanmal-danger/10 px-3 py-3 text-sm text-sanmal-danger-text">
-                                    {{ __('Temuan tidak dapat dimuat saat ini. Aktivitas absensi tetap tersedia; coba buka kembali panel ini.') }}
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <p>{{ __('Temuan tidak dapat dimuat saat ini. Aktivitas absensi tetap tersedia.') }}</p>
+                                        <x-ui.button size="sm" variant="outline" wire:click="retryFindings" wire:loading.attr="disabled" wire:target="retryFindings">
+                                            {{ __('Coba lagi') }}
+                                        </x-ui.button>
+                                    </div>
                                 </div>
                             @elseif ($findings->isEmpty())
                                 <div class="rounded-md border border-sanmal-border bg-sanmal-surface-primary px-4 py-5 text-center">
@@ -739,8 +749,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                             <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ __('Catatan peninjauan disimpan pada audit log dan tidak mengubah bukti absensi.') }}</p>
                                         </div>
                                         <div class="grid gap-3 sm:grid-cols-2">
-                                            <x-ui.textarea name="findingNote" label="{{ __('Catatan penyelesaian') }}" rows="3" wire:model="findingNote" />
-                                            <x-ui.textarea name="findingDismissReason" label="{{ __('Alasan jika bukan masalah') }}" rows="3" wire:model="findingDismissReason" />
+                                            <x-ui.textarea name="findingNote" label="{{ __('Catatan penyelesaian') }}" rows="3" resize="none" wire:model="findingNote" />
+                                            <x-ui.textarea name="findingDismissReason" label="{{ __('Alasan jika bukan masalah') }}" rows="3" resize="none" wire:model="findingDismissReason" />
                                         </div>
                                         @error('note')
                                             <p role="alert" class="text-xs text-sanmal-danger-text">{{ $message }}</p>
@@ -750,7 +760,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                         @enderror
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             <x-ui.button size="sm" variant="outline" wire:click="cancelFindingReview">{{ __('Batal') }}</x-ui.button>
-                                            <x-ui.button size="sm" variant="danger" wire:click="dismissFinding({{ $reviewingFinding->id }})" wire:loading.attr="disabled" wire:target="dismissFinding">{{ __('Tandai bukan masalah') }}</x-ui.button>
+                                            <x-ui.button size="sm" variant="outline" wire:click="dismissFinding({{ $reviewingFinding->id }})" wire:loading.attr="disabled" wire:target="dismissFinding">{{ __('Tandai bukan masalah') }}</x-ui.button>
                                             <x-ui.button size="sm" variant="primary" wire:click="resolveFinding({{ $reviewingFinding->id }})" wire:loading.attr="disabled" wire:target="resolveFinding">{{ __('Selesaikan temuan') }}</x-ui.button>
                                         </div>
                                     </div>
