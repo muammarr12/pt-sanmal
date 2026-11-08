@@ -4,7 +4,7 @@ it('renders a reusable empty state with a message and forwarded classes', functi
     $this->blade('<x-ui.empty-state message="Belum ada data." class="mt-4" />')
         ->assertSee('Belum ada data.')
         ->assertSee('mt-4', false)
-        ->assertSee('rounded-xl border', false);
+        ->assertSee('rounded-[var(--sanmal-dialect-radius-lg)] border', false);
 });
 
 it('renders an empty state with a title and an action without removing the message', function () {
