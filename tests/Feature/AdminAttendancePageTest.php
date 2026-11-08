@@ -730,3 +730,18 @@ it('keeps the activity workspace available when the findings query fails', funct
         ->assertDontSee('Temuan tidak dapat dimuat saat ini.')
         ->assertSee('Tidak ada temuan yang perlu ditinjau.');
 });
+
+it('keeps historical findings visible when the active queue is empty', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Riwayat Temuan');
+    $finding = attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString(), [
+        'status' => AttendanceFindingStatus::Resolved,
+    ]);
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->set('findingStatus', 'resolved')
+        ->assertSee('data-finding-id="'.$finding->id.'"', false)
+        ->assertSee('data-active-findings="0"', false)
+        ->assertSee('x-data="{ open: true }"', false);
+});
