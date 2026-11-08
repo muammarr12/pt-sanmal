@@ -235,3 +235,17 @@ select:focus[data-flux-control] {
 .dialect-employee {
     font-family: var(--sanmal-font-body);
 }
+
+/* Sidebar navigation inactive labels must meet 4.5:1 on the sidebar surface. */
+[data-flux-sidebar-item] {
+    color: var(--sanmal-text-sidebar-muted);
+}
+
+[data-flux-sidebar-item]:hover {
+    color: var(--sanmal-text-sidebar);
+}
+
+[data-flux-sidebar-item][data-current="true"],
+[data-flux-sidebar-item][aria-current="page"] {
+    color: var(--sanmal-brand-blue);
+}
