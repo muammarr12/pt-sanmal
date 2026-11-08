@@ -43,7 +43,7 @@
                                     <x-ui.badge color="sky">{{ __('Baru') }}</x-ui.badge>
                                 @endif
                             </div>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ $data['message'] ?? __('Ada pembaruan pada akun Anda.') }}</p>
+                            <p class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-primary)]">{{ $data['message'] ?? __('Ada pembaruan pada akun Anda.') }}</p>
                             @if ($isResolved)
                                 <p class="mt-2 text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Tidak memerlukan tindakan — pengajuan terkait telah dibatalkan.') }}</p>
                             @endif
@@ -70,8 +70,8 @@
             @empty
                 <x-ui.card padding="p-8" class="text-center">
                     <flux:icon name="bell" class="mx-auto size-8 text-sanmal-brand-blue " />
-                    <flux:heading size="md" class="mt-3">{{ __('Belum ada notifikasi') }}</flux:heading>
-                    <flux:text class="mt-1">{{ __('Pemberitahuan sistem akan muncul di halaman ini.') }}</flux:text>
+                    <flux:heading size="md" class="mt-3 text-[var(--sanmal-text-primary)]">{{ __('Belum ada notifikasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Pemberitahuan sistem akan muncul di halaman ini.') }}</flux:text>
                 </x-ui.card>
             @endforelse
             {{ $notifications->links() }}
