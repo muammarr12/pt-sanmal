@@ -239,57 +239,55 @@
                                 <p class="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--sanmal-text-secondary)]">
                                     {{ $statusPresentation['message'] }}
                                 </p>
+                                <div class="mt-4">
+                                    <x-ui.button
+                                        :href="route('attendance')"
+                                        variant="primary"
+                                        icon-trailing="external-link"
+                                        class="min-h-12 w-full justify-center sm:w-auto"
+                                    >
+                                        {{ __('Buka halaman absensi') }}
+                                    </x-ui.button>
+                                </div>
                             </div>
 
                             @if ($showTimeDetails)
-                                <dl class="grid grid-cols-2 divide-x divide-sanmal-border">
-                                    <div class="min-w-0 pr-4 sm:pr-6">
-                                        <dt class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Jam masuk') }}</dt>
-                                        <dd class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-[var(--sanmal-text-primary)] sm:text-3xl">
+                                <dl class="grid {{ $employeeDashboard['todayDurationMinutes'] !== null && $todayStatus['status'] !== 'needs_review' ? 'grid-cols-3' : 'grid-cols-2' }} divide-x divide-sanmal-border">
+                                    <div class="min-w-0 pr-2 sm:pr-6">
+                                        <dt class="text-xs font-medium leading-5 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Jam masuk') }}</dt>
+                                        <dd class="mt-2 text-xl font-semibold tracking-tight tabular-nums text-[var(--sanmal-text-primary)] sm:text-3xl">
                                             @if ($employeeDashboard['todayClockIn'])
                                                 <time datetime="{{ $employeeDashboard['todayClockIn']->effectiveRecordedAtLocal()->toIso8601String() }}">{{ $employeeDashboard['todayClockIn']->effectiveRecordedAtLocal()->format('H:i') }}</time>
                                             @else
                                                 <span class="text-[var(--sanmal-text-muted)]">— — : — —</span>
                                             @endif
                                         </dd>
-                                        <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ $employeeDashboard['todayClockIn'] ? __('Tercatat') : __('Belum tercatat') }}</p>
+                                        <p class="mt-1 text-[11px] leading-4 text-[var(--sanmal-text-muted)] sm:text-xs">{{ $employeeDashboard['todayClockIn'] ? __('Tercatat') : __('Belum tercatat') }}</p>
                                     </div>
-                                    <div class="min-w-0 pl-4 sm:pl-6">
-                                        <dt class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Jam pulang') }}</dt>
-                                        <dd class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-[var(--sanmal-text-primary)] sm:text-3xl">
+                                    <div class="min-w-0 px-2 sm:px-6">
+                                        <dt class="text-xs font-medium leading-5 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Jam pulang') }}</dt>
+                                        <dd class="mt-2 text-xl font-semibold tracking-tight tabular-nums text-[var(--sanmal-text-primary)] sm:text-3xl">
                                             @if ($employeeDashboard['todayClockOut'])
                                                 <time datetime="{{ $employeeDashboard['todayClockOut']->effectiveRecordedAtLocal()->toIso8601String() }}">{{ $employeeDashboard['todayClockOut']->effectiveRecordedAtLocal()->format('H:i') }}</time>
                                             @else
                                                 <span class="text-[var(--sanmal-text-muted)]">— — : — —</span>
                                             @endif
                                         </dd>
-                                        <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ $employeeDashboard['todayClockOut'] ? __('Tercatat') : __('Belum tercatat') }}</p>
+                                        <p class="mt-1 text-[11px] leading-4 text-[var(--sanmal-text-muted)] sm:text-xs">{{ $employeeDashboard['todayClockOut'] ? __('Tercatat') : __('Belum tercatat') }}</p>
                                     </div>
+                                    @if ($employeeDashboard['todayDurationMinutes'] !== null && $todayStatus['status'] !== 'needs_review')
+                                        <div class="min-w-0 pl-2 sm:pl-6">
+                                            <dt class="text-xs font-medium leading-5 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Durasi kerja') }}</dt>
+                                            <dd class="mt-2 text-xl font-semibold tracking-tight tabular-nums text-[var(--sanmal-text-primary)] sm:text-3xl">
+                                                {{ $formatDuration($employeeDashboard['todayDurationMinutes']) }}
+                                            </dd>
+                                            <p class="mt-1 text-[11px] leading-4 text-[var(--sanmal-text-muted)] sm:text-xs">
+                                                {{ $employeeDashboard['todayIsRunning'] ? __('Sedang berjalan') : __('Durasi final') }}
+                                            </p>
+                                        </div>
+                                    @endif
                                 </dl>
                             @endif
-
-                            @if ($employeeDashboard['todayDurationMinutes'] !== null && $todayStatus['status'] !== 'needs_review')
-                                <div class="flex flex-wrap items-end justify-between gap-3 border-t border-sanmal-border pt-4">
-                                    <div>
-                                        <p class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Durasi kerja hari ini') }}</p>
-                                        <p class="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-[var(--sanmal-text-primary)]">{{ $formatDuration($employeeDashboard['todayDurationMinutes']) }}</p>
-                                    </div>
-                                    <span class="rounded-full bg-sanmal-surface-inset px-3 py-1.5 text-xs font-semibold text-[var(--sanmal-text-secondary)]">
-                                        {{ $employeeDashboard['todayIsRunning'] ? __('Sedang berjalan') : __('Durasi final') }}
-                                    </span>
-                                </div>
-                            @endif
-
-                            <div class="pt-1">
-                                <x-ui.button
-                                    :href="route('attendance')"
-                                    variant="primary"
-                                    icon-trailing="external-link"
-                                    class="min-h-12 w-full justify-center sm:w-auto"
-                                >
-                                    {{ __('Buka halaman absensi') }}
-                                </x-ui.button>
-                            </div>
                         </div>
                     </x-ui.card>
                 </section>
