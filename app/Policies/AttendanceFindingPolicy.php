@@ -9,19 +9,16 @@ class AttendanceFindingPolicy
 {
     public function startReview(User $user, AttendanceFinding $finding): bool
     {
-        return $user->isManager()
-            && $finding->status->value === 'open';
+        return $user->isManager();
     }
 
     public function resolve(User $user, AttendanceFinding $finding): bool
     {
-        return $user->isManager()
-            && $finding->status->value === 'in_review';
+        return $user->isManager();
     }
 
     public function dismiss(User $user, AttendanceFinding $finding): bool
     {
-        return $user->isManager()
-            && in_array($finding->status->value, ['open', 'in_review'], true);
+        return $user->isManager();
     }
 }
