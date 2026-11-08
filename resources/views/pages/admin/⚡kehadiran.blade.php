@@ -784,7 +784,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                                     <p class="truncate text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $finding->employee->user->name }}</p>
                                                     <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ $ruleLabel }} · {{ $finding->context_date->format('d M Y') }}</p>
                                                 </div>
-                                                <x-ui.badge :color="$statusColor">{{ $finding->status->label() }}</x-ui.badge>
+                                                <div class="flex shrink-0 flex-col items-end gap-1">
+                                                    <x-ui.badge color="amber">{{ $finding->priority->label() }}</x-ui.badge>
+                                                    <x-ui.badge :color="$statusColor">{{ $finding->status->label() }}</x-ui.badge>
+                                                </div>
                                             </div>
                                             <div class="grid grid-cols-2 gap-3">
                                                 <div>
