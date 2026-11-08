@@ -202,10 +202,14 @@ select:focus[data-flux-control] {
         background-color: var(--color-sanmal-surface-primary) !important;
         border-color: var(--sanmal-control-border) !important;
         color: #0e3b6b !important;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
     }
 
     .sanmal-button-secondary:hover:not(:disabled, [disabled]) {
         background-color: var(--color-sanmal-surface-secondary) !important;
+        border-color: var(--color-sanmal-brand-blue) !important;
+        color: var(--color-sanmal-brand-blue-dark) !important;
+        box-shadow: inset 0 0 0 1px var(--color-sanmal-brand-blue);
     }
 
     /* Keep secondary actions neutral; reserve yellow for the narrow brand accent line. */
