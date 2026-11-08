@@ -1,9 +1,9 @@
 <x-layouts::app :title="$client->name">
-    <x-ui.page class="!max-w-6xl gap-5">
+    <x-ui.page>
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <x-ui.button size="sm" variant="ghost" icon="arrow-left" href="{{ route('admin.clients.index') }}">{{ __('Kembali ke Master Data Client') }}</x-ui.button>
-                <p class="mt-3 font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $client->code }}</p>
+                <p class="mt-3 font-mono text-xs tabular-nums text-[var(--sanmal-text-muted)]">{{ $client->code }}</p>
                 <flux:heading size="xl">{{ $client->name }}</flux:heading>
                 <flux:text>{{ $client->address ?: 'Alamat Client belum diisi' }} · {{ $client->phone ?: 'Kontak belum diisi' }}</flux:text>
             </div>
@@ -19,7 +19,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <flux:heading size="lg">{{ __('Site Location') }}</flux:heading>
-                    <flux:text>{{ $client->locations->count() }} Location terdaftar · {{ $client->projects_count }} Project</flux:text>
+                    <flux:text><span class="tabular-nums">{{ $client->locations->count() }}</span> {{ __('Location terdaftar') }} · <span class="tabular-nums">{{ $client->projects_count }}</span> {{ __('Project') }}</flux:text>
                 </div>
             </div>
 
@@ -34,7 +34,7 @@
                                     <x-ui.badge :color="$location->is_active ? 'green' : 'zinc'">{{ $location->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge>
                                 </div>
                                 <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ $location->address ?: 'Alamat belum diisi' }}</p>
-                                <p class="mt-2 text-xs text-[var(--sanmal-text-muted)]">{{ $location->timezone }} · {{ $location->projects_count }} Project · {{ $location->attendance_records_count }} catatan absensi</p>
+                                <p class="mt-2 text-xs text-[var(--sanmal-text-muted)] tabular-nums">{{ $location->timezone }} · {{ $location->projects_count }} Project · {{ $location->attendance_records_count }} catatan absensi</p>
                                 @if ($location->latitude === null || $location->longitude === null)
                                     <p class="mt-1 text-xs text-amber-600">{{ __('Koordinat belum diatur; radius absensi belum dapat digunakan.') }}</p>
                                 @endif
@@ -45,7 +45,7 @@
                     </article>
                 @empty
                     <x-ui.empty-state
-                        class="!border-dashed !border-sanmal-border !bg-transparent "
+                        class="border-dashed"
                         :message="__('Client ini belum memiliki Site Location.')"
                     />
                 @endforelse
