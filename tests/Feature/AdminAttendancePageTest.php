@@ -684,6 +684,8 @@ it('keeps the activity workspace available when the findings query fails', funct
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->assertSee('Temuan tidak dapat dimuat saat ini.')
+        ->assertSee('data-active-findings="unknown"', false)
+        ->assertSee('x-data="{ open: true }"', false)
         ->assertSee('Aktivitas terbaru')
         ->assertDontSee('Tidak ada temuan yang perlu ditinjau.');
 });
