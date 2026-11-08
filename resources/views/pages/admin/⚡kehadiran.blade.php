@@ -824,7 +824,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                         @enderror
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             <p role="status" aria-live="polite" class="mr-auto min-h-5 text-xs text-[var(--sanmal-text-secondary)]" wire:loading wire:target="resolveFinding,dismissFinding">{{ __('Menyimpan hasil peninjauan…') }}</p>
-                                            <x-ui.button size="sm" variant="outline" wire:click="cancelFindingReview">{{ __('Batal') }}</x-ui.button>
+                                            <x-ui.button size="sm" variant="outline" wire:click="cancelFindingReview" wire:loading.attr="disabled" wire:target="resolveFinding,dismissFinding">{{ __('Batal') }}</x-ui.button>
                                             <x-ui.button size="sm" variant="outline" wire:click="dismissFinding({{ $reviewingFinding->id }})" wire:loading.attr="disabled" wire:target="dismissFinding">{{ __('Tandai bukan masalah') }}</x-ui.button>
                                             <x-ui.button size="sm" variant="primary" wire:click="resolveFinding({{ $reviewingFinding->id }})" wire:loading.attr="disabled" wire:target="resolveFinding">{{ __('Selesaikan temuan') }}</x-ui.button>
                                         </div>
