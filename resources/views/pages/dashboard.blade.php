@@ -278,8 +278,7 @@
                             @if ($showTimeDetails)
                                 <dl class="mt-5 grid grid-cols-2">
                                     <div class="min-w-0 border-r border-sanmal-border pr-4 sm:pr-6">
-                                        <dt class="flex items-center gap-2 text-sm font-medium text-[var(--sanmal-text-secondary)]">
-                                            <flux:icon.log-in class="size-4 text-sanmal-success" aria-hidden="true" />
+                                        <dt class="text-sm font-medium text-[var(--sanmal-text-secondary)]">
                                             {{ __('Jam masuk') }}
                                         </dt>
                                         <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[var(--sanmal-text-primary)] sm:text-3xl">
@@ -292,8 +291,7 @@
                                         <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ $employeeDashboard['todayClockIn'] ? __('Tercatat') : __('Belum tercatat') }}</p>
                                     </div>
                                     <div class="min-w-0 pl-4 sm:pl-6">
-                                        <dt class="flex items-center gap-2 text-sm font-medium text-[var(--sanmal-text-secondary)]">
-                                            <flux:icon.log-out class="size-4 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
+                                        <dt class="text-sm font-medium text-[var(--sanmal-text-secondary)]">
                                             {{ __('Jam pulang') }}
                                         </dt>
                                         <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[var(--sanmal-text-primary)] sm:text-3xl">
@@ -310,12 +308,8 @@
 
                             @if ($employeeDashboard['todayDurationMinutes'] !== null && $todayStatus['status'] !== 'needs_review')
                                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sanmal-surface-secondary px-4 py-4">
-                                    <div class="flex min-w-0 items-center gap-3">
-                                        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-sanmal-brand-blue">
-                                            <flux:icon.clock class="size-5" aria-hidden="true" />
-                                        </span>
-                                        <div>
-                                            <p class="text-sm text-[var(--sanmal-text-secondary)]">{{ __('Durasi kerja hari ini') }}</p>
+                                    <div class="min-w-0">
+                                        <p class="text-sm text-[var(--sanmal-text-secondary)]">{{ __('Durasi kerja hari ini') }}</p>
                                             <p class="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-[var(--sanmal-text-primary)]">{{ $formatDuration($employeeDashboard['todayDurationMinutes']) }}</p>
                                         </div>
                                     </div>
@@ -359,28 +353,22 @@
 
                 <section aria-labelledby="monthly-summary-heading">
                     <x-ui.card>
-                        <div class="flex items-center justify-between gap-3">
-                            <div>
-                                <h2 id="monthly-summary-heading" class="text-base font-semibold tracking-tight">{{ __('Ringkasan bulan ini') }}</h2>
-                                <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('Rekap kehadiran dan waktu kerja Anda') }}</p>
-                            </div>
+                        <div class="flex items-center gap-3">
                             <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
                                 <flux:icon.chart-no-axes-column-increasing class="size-5" aria-hidden="true" />
                             </span>
+                            <div class="min-w-0">
+                                <h2 id="monthly-summary-heading" class="text-base font-semibold tracking-tight">{{ __('Ringkasan bulan ini') }}</h2>
+                                <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('Rekap kehadiran dan waktu kerja Anda') }}</p>
+                            </div>
                         </div>
 
                         <div class="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 text-center xl:grid-cols-4">
                             <div class="flex min-w-0 flex-col items-center">
-                                <span class="flex size-9 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-success">
-                                    <flux:icon.calendar-days class="size-5" aria-hidden="true" />
-                                </span>
                                 <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Hari hadir') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $monthly['presentDays'] }}</p>
                             </div>
                             <div class="flex min-w-0 flex-col items-center">
-                                <span class="flex size-9 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue">
-                                    <flux:icon.clock class="size-5" aria-hidden="true" />
-                                </span>
                                 <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Total jam kerja') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $formatDuration($monthly['workMinutes']) }}</p>
                                 @if ($monthly['workIsProvisional'])
@@ -388,16 +376,10 @@
                                 @endif
                             </div>
                             <div class="flex min-w-0 flex-col items-center">
-                                <span class="flex size-9 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-warning-text">
-                                    <flux:icon.exclamation-circle class="size-5" aria-hidden="true" />
-                                </span>
                                 <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Belum lengkap') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
                             </div>
                             <div class="flex min-w-0 flex-col items-center">
-                                <span class="flex size-9 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-info-text">
-                                    <flux:icon.clock class="size-5" aria-hidden="true" />
-                                </span>
                                 <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Total lembur') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $formatDuration($monthly['overtimeMinutes']) }}</p>
                                 @if ($monthly['overtimeIsProvisional'])
@@ -429,17 +411,14 @@
 
                             <div class="mt-5 grid grid-cols-3 gap-2">
                                 <div class="min-w-0 text-center">
-                                    <flux:icon.file-text class="mx-auto size-5 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
                                     <p class="mt-2 text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Koreksi') }}</p>
                                     <p class="mt-1 text-xl font-semibold tabular-nums">{{ $pending['corrections'] }}</p>
                                 </div>
                                 <div class="min-w-0 text-center">
-                                    <flux:icon.clock class="mx-auto size-5 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
                                     <p class="mt-2 text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
                                     <p class="mt-1 text-xl font-semibold tabular-nums">{{ $pending['overtime'] }}</p>
                                 </div>
                                 <div class="min-w-0 text-center">
-                                    <flux:icon.calendar-days class="mx-auto size-5 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
                                     <p class="mt-2 text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Izin/cuti/sakit') }}</p>
                                     <p class="mt-1 text-xl font-semibold tabular-nums">{{ $pending['leave'] }}</p>
                                 </div>
