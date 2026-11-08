@@ -14,16 +14,16 @@
             <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.85fr)]">
                 <section aria-labelledby="attendance-overview-heading" class="xl:h-full">
                     <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden">
-                        <div class="bg-sanmal-brand-blue px-5 py-5 text-white sm:px-6">
+                        <div class="bg-sanmal-surface-sidebar px-5 py-5 text-[var(--sanmal-text-primary)] sm:px-6">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-sm font-medium text-white/75">{{ __('Kehadiran hari ini') }}</p>
-                                    <h2 id="attendance-overview-heading" class="mt-1 text-3xl font-semibold tracking-tight tabular-nums font-mono">
-                                        {{ number_format($presentToday) }} <span class="text-lg font-medium text-white/75">/ {{ number_format($activeEmployees) }}</span>
+                                    <p class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Kehadiran hari ini') }}</p>
+                                    <h2 id="attendance-overview-heading" class="mt-1 text-3xl font-semibold tracking-tight tabular-nums font-mono text-[var(--sanmal-text-primary)]">
+                                        {{ number_format($presentToday) }} <span class="text-lg font-medium text-[var(--sanmal-text-secondary)]">/ {{ number_format($activeEmployees) }}</span>
                                     </h2>
-                                    <p class="mt-1 text-sm text-white/75">{{ __('pegawai aktif telah hadir') }}</p>
+                                    <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ __('pegawai aktif telah hadir') }}</p>
                                     <div
-                                        class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/20"
+                                        class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/70"
                                         role="progressbar"
                                         aria-label="{{ __('Persentase kehadiran hari ini') }}"
                                         aria-valuemin="0"
@@ -31,13 +31,13 @@
                                         aria-valuenow="{{ $activeEmployees > 0 ? (int) round(($presentToday / $activeEmployees) * 100) : 0 }}"
                                     >
                                         <div
-                                            class="h-full rounded-full bg-white transition-[width] motion-reduce:transition-none"
+                                            class="h-full rounded-full bg-sanmal-brand-blue transition-[width] motion-reduce:transition-none"
                                             style="width: {{ $activeEmployees > 0 ? min(100, ($presentToday / $activeEmployees) * 100) : 0 }}%"
                                         ></div>
                                     </div>
                                 </div>
 
-                                <div class="flex shrink-0 items-center gap-2 text-sm text-white/80">
+                                <div class="flex shrink-0 items-center gap-2 text-sm text-[var(--sanmal-text-secondary)]">
                                     <flux:icon name="users" class="size-4" />
                                     <span>{{ __('Pegawai aktif') }}: {{ number_format($activeEmployees) }}</span>
                                 </div>
