@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Ubah Akun')">
-    <x-ui.page class="!max-w-2xl gap-5">
+    <x-ui.page max-width="2xl">
         <x-admin.page-header
             :title="__('Pengelolaan Akun')"
             :description="$employee->user->email"
@@ -38,7 +38,7 @@
                     @elseif ($employee->user->accountActivation?->consumed_at)
                         {{ __('Tautan sudah digunakan') }}
                     @elseif ($employee->user->accountActivation?->isUsable())
-                        {{ __('Tautan berlaku sampai :date', ['date' => $employee->user->accountActivation->expires_at->format('d M Y H:i')]) }}
+                        <time class="tabular-nums" datetime="{{ $employee->user->accountActivation->expires_at->toIso8601String() }}">{{ __('Tautan berlaku sampai :date', ['date' => $employee->user->accountActivation->expires_at->format('d M Y H:i')]) }}</time>
                     @elseif ($employee->user->is_active)
                         {{ __('Tautan belum tersedia atau sudah kedaluwarsa') }}
                     @else
@@ -88,6 +88,7 @@
                         :description="__('Nomor pegawai dibuat otomatis dan tidak dapat diubah.')"
                         :value="$employee->employee_number"
                         readonly
+                        class="font-mono tabular-nums"
                     />
 
                     <x-ui.input
@@ -179,7 +180,7 @@
                         <span
                             x-cloak
                             x-show="copied"
-                            class="text-sm font-medium text-green-700 "
+                            class="text-sm font-medium text-green-700"
                             aria-live="polite"
                         >
                             <span class="inline-flex items-center gap-1">
@@ -210,7 +211,7 @@
                                 readonly
                                 autocomplete="off"
                                 spellcheck="false"
-                                class="min-w-0 flex-1 rounded-lg border border-sanmal-border bg-sanmal-surface-secondary px-3 py-2 font-mono text-sm text-[var(--sanmal-text-primary)]  "
+                                class="min-w-0 flex-1 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary px-3 py-2 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)]"
                             />
                             <x-ui.button
                                 type="button"

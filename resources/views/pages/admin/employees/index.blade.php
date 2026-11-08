@@ -93,11 +93,11 @@
                                 <x-admin.employee-status-badge :user="$employee->user" class="shrink-0" />
                             </div>
 
-                            <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-sanmal-border pt-3 text-sm ">
+                            <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-sanmal-border pt-3 text-sm">
                                 <x-ui.metadata-item
                                     :label="__('Nomor pegawai')"
                                     label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                    value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)]"
+                                    value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)] font-mono tabular-nums"
                                 >{{ $employee->employee_number ?: '—' }}</x-ui.metadata-item>
                                 <x-ui.metadata-item
                                     :label="__('Role')"
@@ -111,7 +111,7 @@
                                 >{{ $employee->positionLabel() ?: '—' }}</x-ui.metadata-item>
                             </dl>
 
-                            <div class="mt-auto border-t border-sanmal-border pt-3 ">
+                            <div class="mt-auto border-t border-sanmal-border pt-3">
                                 <x-ui.button
                                     size="sm"
                                     variant="outline"
@@ -134,20 +134,20 @@
                     tabindex="0"
                 >
                     <table class="min-w-[52rem] w-full text-sm">
-                        <thead class="bg-sanmal-surface-secondary text-left ">
+                        <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
-                                <th scope="col" class="px-4 py-3">{{ __('Akun') }}</th>
-                                <th scope="col" class="px-4 py-3">{{ __('Nomor') }}</th>
-                                <th scope="col" class="px-4 py-3">{{ __('Role') }}</th>
-                                <th scope="col" class="px-4 py-3">{{ __('Jabatan') }}</th>
-                                <th scope="col" class="px-4 py-3">{{ __('Status') }}</th>
-                                <th scope="col" class="px-4 py-3"><span class="sr-only">{{ __('Aksi') }}</span></th>
+                                <th scope="col" class="px-3 py-2">{{ __('Akun') }}</th>
+                                <th scope="col" class="px-3 py-2">{{ __('Nomor') }}</th>
+                                <th scope="col" class="px-3 py-2">{{ __('Role') }}</th>
+                                <th scope="col" class="px-3 py-2">{{ __('Jabatan') }}</th>
+                                <th scope="col" class="px-3 py-2">{{ __('Status') }}</th>
+                                <th scope="col" class="px-3 py-2"><span class="sr-only">{{ __('Aksi') }}</span></th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-sanmal-border ">
+                        <tbody class="divide-y divide-sanmal-border">
                             @foreach ($employees as $employee)
                                 <tr>
-                                    <td class="px-4 py-3">
+                                    <td class="px-3 py-2">
                                         <div class="flex items-center gap-3">
                                             <x-ui.avatar :name="$employee->user->name" size="sm" />
 
@@ -157,13 +157,13 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="max-w-40 break-words px-4 py-3">{{ $employee->employee_number ?: '—' }}</td>
-                                    <td class="px-4 py-3">{{ $employee->user->role->label() }}</td>
-                                    <td class="max-w-56 break-words px-4 py-3">{{ $employee->positionLabel() ?: '—' }}</td>
-                                    <td class="whitespace-nowrap px-4 py-3">
+                                    <td class="max-w-40 break-words px-3 py-2 font-mono tabular-nums">{{ $employee->employee_number ?: '—' }}</td>
+                                    <td class="px-3 py-2">{{ $employee->user->role->label() }}</td>
+                                    <td class="max-w-56 break-words px-3 py-2">{{ $employee->positionLabel() ?: '—' }}</td>
+                                    <td class="whitespace-nowrap px-3 py-2">
                                         <x-admin.employee-status-badge :user="$employee->user" />
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-right">
+                                    <td class="whitespace-nowrap px-3 py-2 text-right">
                                         <x-ui.button size="sm" variant="outline" href="{{ route('admin.employees.edit', $employee) }}">
                                             {{ __('Edit') }}
                                         </x-ui.button>
@@ -176,7 +176,8 @@
             </x-ui.card>
         @else
             <x-ui.empty-state
-                class="!border-dashed !border-sanmal-border !bg-transparent !px-4 !py-10 "
+                flat
+                class="border-dashed px-4 py-10"
                 :message="__('Belum ada akun yang sesuai dengan filter.')"
             />
         @endif

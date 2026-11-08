@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Tambah Akun')">
-    <x-ui.page class="!max-w-2xl gap-5">
+    <x-ui.page max-width="2xl">
         <x-admin.page-header
             :title="__('Tambah Akun')"
             :description="__('Buat akun Employee atau Admin beserta data kepegawaiannya.')"
