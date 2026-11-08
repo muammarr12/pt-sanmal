@@ -315,9 +315,25 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         @php
             $records = $this->records;
             $notYetPresent = $this->notYetPresent;
+            $employeeCount = $this->employees->count();
         @endphp
 
-        <x-ui.card padding="p-0" class="overflow-hidden">
+        <div class="grid grid-cols-3 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border">
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Catatan') }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($records->total()) }}</p>
+            </div>
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum hadir') }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ number_format($notYetPresent->count()) }}</p>
+            </div>
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai aktif') }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($employeeCount) }}</p>
+            </div>
+        </div>
+
+        <x-admin.filter-panel collapsible padding="p-0" class="overflow-hidden">
             <div class="p-4 sm:p-5">
                 <x-admin.attendance-filters
                     :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
@@ -338,7 +354,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     </x-ui.button>
                 </div>
             </div>
-        </x-ui.card>
+        </x-admin.filter-panel>
 
         <x-ui.card padding="p-0" class="overflow-hidden">
             <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between ">
