@@ -163,7 +163,7 @@
                     };
                     $statusPresentation = match ($todayStatus['status']) {
                         'present' => [
-                            'icon' => 'check-circle',
+                            'icon' => 'circle-check',
                             'headline' => __('Absensi hari ini sudah selesai'),
                             'message' => __('Clock-in dan clock-out Anda sudah tercatat. Terima kasih sudah menyelesaikan absensi hari ini.'),
                         ],
@@ -175,17 +175,17 @@
                                 : __('Periksa kembali catatan absensi hari ini melalui halaman absensi.'),
                         ],
                         'needs_review' => [
-                            'icon' => 'exclamation-triangle',
+                            'icon' => 'triangle-alert',
                             'headline' => __('Absensi perlu ditinjau'),
                             'message' => $todayStatus['reason'] ?: __('Ada catatan absensi yang memerlukan pemeriksaan administrator.'),
                         ],
                         'permission' => [
-                            'icon' => 'document-text',
+                            'icon' => 'file-text',
                             'headline' => __('Hari ini tercatat sebagai izin'),
                             'message' => __('Status izin Anda tercatat untuk hari ini.'),
                         ],
                         'sick' => [
-                            'icon' => 'heart',
+                            'icon' => 'heart-pulse',
                             'headline' => __('Hari ini tercatat sebagai sakit'),
                             'message' => __('Status sakit Anda tercatat untuk hari ini.'),
                         ],
@@ -195,7 +195,7 @@
                             'message' => __('Status cuti Anda tercatat untuk hari ini.'),
                         ],
                         'absent' => [
-                            'icon' => 'exclamation-circle',
+                            'icon' => 'circle-alert',
                             'headline' => __('Status hari ini: tidak hadir'),
                             'message' => __('Periksa detail kehadiran atau hubungi administrator jika status ini tidak sesuai.'),
                         ],
@@ -279,7 +279,7 @@
                                 <dl class="mt-5 grid grid-cols-2">
                                     <div class="min-w-0 border-r border-sanmal-border pr-4 sm:pr-6">
                                         <dt class="flex items-center gap-2 text-sm font-medium text-[var(--sanmal-text-secondary)]">
-                                            <flux:icon.arrow-right-on-rectangle class="size-4 text-sanmal-success" aria-hidden="true" />
+                                            <flux:icon.log-in class="size-4 text-sanmal-success" aria-hidden="true" />
                                             {{ __('Jam masuk') }}
                                         </dt>
                                         <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[var(--sanmal-text-primary)] sm:text-3xl">
@@ -293,7 +293,7 @@
                                     </div>
                                     <div class="min-w-0 pl-4 sm:pl-6">
                                         <dt class="flex items-center gap-2 text-sm font-medium text-[var(--sanmal-text-secondary)]">
-                                            <flux:icon.arrow-left-on-rectangle class="size-4 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
+                                            <flux:icon.log-out class="size-4 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
                                             {{ __('Jam pulang') }}
                                         </dt>
                                         <dd class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[var(--sanmal-text-primary)] sm:text-3xl">
@@ -328,7 +328,7 @@
                             @endif
 
                             <div class="mt-4 flex items-start gap-3 rounded-2xl bg-sanmal-surface-inset/70 px-4 py-3.5">
-                                <flux:icon.information-circle class="mt-0.5 size-5 shrink-0 text-sanmal-brand-blue" aria-hidden="true" />
+                                <flux:icon.info class="mt-0.5 size-5 shrink-0 text-sanmal-brand-blue" aria-hidden="true" />
                                 <div class="min-w-0">
                                     <p class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ __('Informasi') }}</p>
                                     <p class="mt-1 text-sm leading-6 text-[var(--sanmal-text-secondary)]">
@@ -347,7 +347,7 @@
                                 <x-ui.button
                                     :href="route('attendance')"
                                     variant="primary"
-                                    icon-trailing="arrow-up-right"
+                                    icon-trailing="external-link"
                                     class="min-h-12 w-full justify-center sm:w-auto"
                                 >
                                     {{ __('Buka halaman absensi') }}
@@ -365,7 +365,7 @@
                                 <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('Rekap kehadiran dan waktu kerja Anda') }}</p>
                             </div>
                             <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
-                                <flux:icon.chart-bar class="size-5" aria-hidden="true" />
+                                <flux:icon.chart-no-axes-column-increasing class="size-5" aria-hidden="true" />
                             </span>
                         </div>
 
@@ -389,7 +389,7 @@
                             </div>
                             <div class="flex min-w-0 flex-col items-center">
                                 <span class="flex size-9 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-warning-text">
-                                    <flux:icon.exclamation-circle class="size-5" aria-hidden="true" />
+                                    <flux:icon.circle-alert class="size-5" aria-hidden="true" />
                                 </span>
                                 <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Belum lengkap') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
@@ -417,7 +417,7 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-3">
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
-                                        <flux:icon.clipboard-document-check class="size-5" aria-hidden="true" />
+                                        <flux:icon.clipboard-check class="size-5" aria-hidden="true" />
                                     </span>
                                     <div class="min-w-0">
                                         <h2 class="font-semibold">{{ __('Pengajuan Saya') }}</h2>
@@ -429,7 +429,7 @@
 
                             <div class="mt-5 grid grid-cols-3 gap-2">
                                 <div class="min-w-0 text-center">
-                                    <flux:icon.document-text class="mx-auto size-5 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
+                                    <flux:icon.file-text class="mx-auto size-5 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
                                     <p class="mt-2 text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Koreksi') }}</p>
                                     <p class="mt-1 text-xl font-semibold tabular-nums">{{ $pending['corrections'] }}</p>
                                 </div>
@@ -459,7 +459,7 @@
                             @endif
 
                             <div class="mt-5">
-                                <x-ui.button :href="route('leave-requests.index')" variant="outline" icon-trailing="arrow-up-right" class="min-h-11 w-full justify-center">
+                                <x-ui.button :href="route('leave-requests.index')" variant="outline" icon-trailing="external-link" class="min-h-11 w-full justify-center">
                                     {{ __('Lihat pengajuan') }}
                                 </x-ui.button>
                             </div>
@@ -468,13 +468,13 @@
                         <x-ui.card>
                             <div class="flex items-center gap-3">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
-                                    <flux:icon.squares-2x2 class="size-5" aria-hidden="true" />
+                                    <flux:icon.layout-grid class="size-5" aria-hidden="true" />
                                 </span>
                                 <h2 class="font-semibold">{{ __('Akses cepat') }}</h2>
                             </div>
                             <nav aria-label="{{ __('Akses cepat') }}" class="mt-4 grid grid-cols-2 gap-2">
                                 <x-ui.button :href="route('attendance-history.index')" variant="outline" icon="calendar-days" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Riwayat absensi') }}</x-ui.button>
-                                <x-ui.button :href="route('leave-requests.index')" variant="outline" icon="document-text" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Pengajuan') }}</x-ui.button>
+                                <x-ui.button :href="route('leave-requests.index')" variant="outline" icon="file-text" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Pengajuan') }}</x-ui.button>
                                 <x-ui.button :href="route('overtime-requests.index')" variant="outline" icon="clock" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Lembur') }}</x-ui.button>
                                 <x-ui.button :href="route('profile.edit')" variant="outline" icon="user" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Profil pegawai') }}</x-ui.button>
                             </nav>
