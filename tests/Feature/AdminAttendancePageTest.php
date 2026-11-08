@@ -595,12 +595,13 @@ it('filters findings by status, rule, priority, date range, and employee', funct
 });
 
 it('shows effective clock-in, live duration, overtime context, and last detection for a finding', function () {
-    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-09 02:00:00', 'UTC'));
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-09 13:00:00', 'UTC'));
 
     try {
         $admin = attendancePageAdmin();
         $employee = attendancePageEmployee('Pegawai Konteks Lembur');
         $finding = attendancePageFinding($employee, '2026-11-09', [
+            'last_detected_at' => CarbonImmutable::parse('2026-11-09 20:00:00', 'Asia/Makassar'),
             'snapshot' => [
                 'effective_clock_in_at' => CarbonImmutable::parse('2026-11-09 08:00:00', 'Asia/Makassar')->toIso8601String(),
                 'detected_at' => CarbonImmutable::parse('2026-11-09 15:00:00', 'Asia/Makassar')->toIso8601String(),
@@ -646,16 +647,8 @@ it('starts, resolves, and dismisses findings through audited server-side review 
 
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::Resolved);
 
-    $dismissed = attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString(), [
-        'session_anchor_id' => AttendanceRecord::query()->create([
-            'employee_id' => $employee->id,
-            'type' => AttendanceType::ClockIn,
-            'work_type' => WorkType::Office,
-            'recorded_at' => now()->subHours(14),
-            'timezone' => 'Asia/Makassar',
-            'attendance_date' => CarbonImmutable::now('Asia/Makassar')->toDateString(),
-        ])->id,
-    ]);
+    $dismissedEmployee = attendancePageEmployee('Pegawai Dismiss');
+    $dismissed = attendancePageFinding($dismissedEmployee, CarbonImmutable::now('Asia/Makassar')->toDateString());
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
