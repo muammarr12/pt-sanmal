@@ -15,6 +15,8 @@ use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 function attendancePageAdmin(): User
@@ -668,4 +670,20 @@ it('keeps the informational not-yet-present state separate from persisted findin
         ->assertSee('Belum ada absensi')
         ->assertSee('Tidak ada temuan yang perlu ditinjau.')
         ->assertSee('Perlu Perhatian');
+});
+
+it('keeps the activity workspace available when the findings query fails', function () {
+    $admin = attendancePageAdmin();
+
+    DB::listen(function (QueryExecuted $query): void {
+        if (str_contains($query->sql, 'attendance_findings')) {
+            throw new RuntimeException('Simulated findings query failure.');
+        }
+    });
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->assertSee('Temuan tidak dapat dimuat saat ini.')
+        ->assertSee('Aktivitas terbaru')
+        ->assertDontSee('Tidak ada temuan yang perlu ditinjau.');
 });
