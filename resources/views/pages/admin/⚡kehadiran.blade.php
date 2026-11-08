@@ -659,6 +659,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 </x-ui.select>
                             </div>
 
+                            @error('findingAction')
+                                <p role="alert" class="text-xs text-sanmal-danger-text">{{ $message }}</p>
+                            @enderror
+
                             @if ($findingWorkspace['failed'])
                                 <div role="alert" class="rounded-md border border-sanmal-danger/30 bg-sanmal-danger/10 px-3 py-3 text-sm text-sanmal-danger-text">
                                     <div class="flex flex-wrap items-center justify-between gap-3">
