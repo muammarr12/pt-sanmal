@@ -24,7 +24,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -168,20 +167,15 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             AttendanceFindingPriority::cases(),
         );
 
+        $ruleOptions = [
+            [
+                'value' => 'open_session_threshold',
+                'label' => __('Sesi terbuka lebih dari :hours jam', ['hours' => config('attendance.open_session_threshold_hours', 12)]),
+            ],
+        ];
+
         try {
             $baseQuery = $this->findingBaseQuery();
-            $ruleOptions = AttendanceFinding::query()
-                ->select('rule_key')
-                ->distinct()
-                ->orderBy('rule_key')
-                ->pluck('rule_key')
-                ->map(fn (string $ruleKey): array => [
-                    'value' => $ruleKey,
-                    'label' => $ruleKey === 'open_session_threshold'
-                        ? __('Sesi terbuka lebih dari :hours jam', ['hours' => config('attendance.open_session_threshold_hours', 12)])
-                        : Str::headline($ruleKey),
-                ])
-                ->all();
             $activeCount = (clone $baseQuery)
                 ->whereIn('status', [
                     AttendanceFindingStatus::Open->value,
@@ -225,7 +219,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     'pageName' => 'findingsPage',
                 ]),
                 'activeCount' => 0,
-                'ruleOptions' => [],
+                'ruleOptions' => $ruleOptions,
                 'priorityOptions' => $priorityOptions,
                 'failed' => true,
             ];
