@@ -1,5 +1,5 @@
 <x-layouts::auth :title="__('Email verification')">
-    <div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-8">
         <x-auth-header
             :title="__('Verify your email')"
             :description="__('Please verify your email address by clicking the link we sent to your inbox.')"
