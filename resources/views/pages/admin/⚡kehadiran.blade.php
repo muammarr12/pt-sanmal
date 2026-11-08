@@ -22,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -63,6 +64,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
     public function updated(string $property): void
     {
+        if ($property === 'findingNote') {
+            $this->resetValidation('findingNote');
+        }
+
+        if ($property === 'findingDismissReason') {
+            $this->resetValidation('findingDismissReason');
+        }
+
         unset($this->records, $this->notYetPresent, $this->findingsWorkspace);
         $this->resetPage();
         $this->resetPage('findingsPage');
@@ -103,6 +112,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->reviewingFindingId = null;
         $this->findingNote = '';
         $this->findingDismissReason = '';
+        $this->resetValidation();
         unset($this->records, $this->notYetPresent, $this->findingsWorkspace);
         $this->resetPage();
         $this->resetPage('findingsPage');
@@ -203,8 +213,15 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $actor = Auth::user();
             abort_unless($actor instanceof User, 403);
 
-            app(ReviewAttendanceFinding::class)->start($finding, $actor);
-            session()->flash('status', 'Temuan mulai ditinjau.');
+            try {
+                app(ReviewAttendanceFinding::class)->start($finding, $actor);
+                session()->flash('status', 'Temuan mulai ditinjau.');
+            } catch (ValidationException $exception) {
+                $this->addError('findingAction', $exception->errors()['finding'][0] ?? __('Status temuan telah berubah. Muat ulang panel dan coba lagi.'));
+                unset($this->findingsWorkspace);
+
+                return;
+            }
         } elseif ($finding->status === AttendanceFindingStatus::InReview) {
             session()->flash('status', 'Tinjauan temuan dibuka.');
         } else {
@@ -214,6 +231,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->reviewingFindingId = $findingId;
         $this->findingNote = '';
         $this->findingDismissReason = '';
+        $this->resetValidation();
         unset($this->findingsWorkspace);
     }
 
@@ -223,11 +241,24 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $actor = Auth::user();
         abort_unless($actor instanceof User, 403);
 
-        app(ReviewAttendanceFinding::class)->resolve($finding, $actor, $this->findingNote);
+        try {
+            app(ReviewAttendanceFinding::class)->resolve($finding, $actor, $this->findingNote);
+        } catch (ValidationException $exception) {
+            $errors = $exception->errors();
+
+            if (isset($errors['note'][0])) {
+                $this->addError('findingNote', $errors['note'][0]);
+            } else {
+                $this->addError('findingAction', $errors['finding'][0] ?? __('Temuan tidak dapat diselesaikan. Muat ulang panel dan coba lagi.'));
+            }
+
+            return;
+        }
 
         $this->reviewingFindingId = null;
         $this->findingNote = '';
         $this->findingDismissReason = '';
+        $this->resetValidation();
         unset($this->findingsWorkspace);
         session()->flash('status', 'Temuan berhasil diselesaikan.');
     }
@@ -238,11 +269,24 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $actor = Auth::user();
         abort_unless($actor instanceof User, 403);
 
-        app(ReviewAttendanceFinding::class)->dismiss($finding, $actor, $this->findingDismissReason);
+        try {
+            app(ReviewAttendanceFinding::class)->dismiss($finding, $actor, $this->findingDismissReason);
+        } catch (ValidationException $exception) {
+            $errors = $exception->errors();
+
+            if (isset($errors['reason'][0])) {
+                $this->addError('findingDismissReason', $errors['reason'][0]);
+            } else {
+                $this->addError('findingAction', $errors['finding'][0] ?? __('Temuan tidak dapat ditandai bukan masalah. Muat ulang panel dan coba lagi.'));
+            }
+
+            return;
+        }
 
         $this->reviewingFindingId = null;
         $this->findingNote = '';
         $this->findingDismissReason = '';
+        $this->resetValidation();
         unset($this->findingsWorkspace);
         session()->flash('status', 'Temuan ditandai bukan masalah.');
     }
@@ -252,6 +296,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->reviewingFindingId = null;
         $this->findingNote = '';
         $this->findingDismissReason = '';
+        $this->resetValidation();
     }
 
     public function retryFindings(): void
@@ -562,13 +607,13 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
                     <button
                         type="button"
-                        class="inline-flex min-h-9 items-center gap-2 rounded-md border border-sanmal-border px-3 text-sm font-medium text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
+                        class="inline-flex min-h-9 items-center gap-2 rounded-md border border-sanmal-border px-3 text-sm font-medium text-[var(--sanmal-text-secondary)] transition-colors motion-reduce:transition-none hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
                         x-on:click="open = !open"
                         :aria-expanded="open.toString()"
                         aria-controls="attendance-findings-content"
                     >
                         <span x-text="open ? '{{ __('Lipat') }}' : '{{ __('Buka') }}'"></span>
-                        <flux:icon name="chevron-down" class="size-4 transition-transform" ::class="{ 'rotate-180': open }" />
+                        <flux:icon name="chevron-down" class="size-4 transition-transform motion-reduce:transition-none" ::class="{ 'rotate-180': open }" />
                     </button>
                 </div>
 
@@ -760,6 +805,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                             <p role="alert" class="text-xs text-sanmal-danger-text">{{ $message }}</p>
                                         @enderror
                                         <div class="flex flex-wrap items-center justify-end gap-2">
+                                            <p role="status" aria-live="polite" class="mr-auto min-h-5 text-xs text-[var(--sanmal-text-secondary)]" wire:loading wire:target="resolveFinding,dismissFinding">{{ __('Menyimpan hasil peninjauan…') }}</p>
                                             <x-ui.button size="sm" variant="outline" wire:click="cancelFindingReview">{{ __('Batal') }}</x-ui.button>
                                             <x-ui.button size="sm" variant="outline" wire:click="dismissFinding({{ $reviewingFinding->id }})" wire:loading.attr="disabled" wire:target="dismissFinding">{{ __('Tandai bukan masalah') }}</x-ui.button>
                                             <x-ui.button size="sm" variant="primary" wire:click="resolveFinding({{ $reviewingFinding->id }})" wire:loading.attr="disabled" wire:target="resolveFinding">{{ __('Selesaikan temuan') }}</x-ui.button>
