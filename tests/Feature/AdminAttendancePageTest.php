@@ -675,7 +675,11 @@ it('starts, resolves, and dismisses findings through audited server-side review 
         ->call('startFindingReview', $finding->id)
         ->assertSee('Temuan mulai ditinjau.')
         ->assertSee('Catatan penyelesaian')
+        ->call('resolveFinding', $finding->id)
+        ->assertHasErrors(['findingNote'])
+        ->assertSee('Catatan penyelesaian wajib diisi.')
         ->set('findingNote', 'Sesi telah dikonfirmasi selesai.')
+        ->assertHasNoErrors(['findingNote'])
         ->call('resolveFinding', $finding->id)
         ->assertSee('Temuan berhasil diselesaikan.');
 
@@ -687,7 +691,11 @@ it('starts, resolves, and dismisses findings through audited server-side review 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->call('startFindingReview', $dismissed->id)
+        ->call('dismissFinding', $dismissed->id)
+        ->assertHasErrors(['findingDismissReason'])
+        ->assertSee('Alasan penolakan temuan wajib diisi.')
         ->set('findingDismissReason', 'Konteks operasional sudah diverifikasi.')
+        ->assertHasNoErrors(['findingDismissReason'])
         ->call('dismissFinding', $dismissed->id)
         ->assertSee('Temuan ditandai bukan masalah.');
 
