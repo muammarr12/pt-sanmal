@@ -24,3 +24,12 @@ test('employee dashboard uses employee dialect root class', function () {
         ->assertOk()
         ->assertSee('dialect-employee', false);
 });
+
+test('active controls use a high-contrast navy accent while yellow stays a decorative accent', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain('--color-accent: #0e3b6b;');
+    expect($css)->not->toContain('--color-accent: #e7a007;');
+    expect($css)->toContain('background-color: var(--color-sanmal-brand-blue) !important;');
+    expect($css)->toContain('border-left: 3px solid var(--color-sanmal-brand-yellow) !important;');
+});
