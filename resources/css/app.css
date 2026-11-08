@@ -234,6 +234,43 @@ select:focus[data-flux-control] {
 .text-sanmal-danger { color: var(--sanmal-danger-text); }
 .text-sanmal-info { color: var(--sanmal-info-text); }
 
+/* Legacy neutral utility compatibility for every authenticated page.
+   These aliases keep older admin/employee views on the SanMal semantic palette
+   while touched templates migrate to explicit tokens. Status colors are untouched. */
+.dialect-admin .text-zinc-900,
+.dialect-employee .text-zinc-900 { color: var(--sanmal-text-primary) !important; }
+.dialect-admin .text-zinc-700,
+.dialect-employee .text-zinc-700 { color: var(--sanmal-text-secondary) !important; }
+.dialect-admin .text-zinc-600,
+.dialect-employee .text-zinc-600 { color: var(--sanmal-text-secondary) !important; }
+.dialect-admin .text-zinc-500,
+.dialect-employee .text-zinc-500,
+.dialect-admin .text-zinc-400,
+.dialect-employee .text-zinc-400 { color: var(--sanmal-text-muted) !important; }
+
+.dialect-admin .bg-zinc-50,
+.dialect-employee .bg-zinc-50,
+.dialect-admin .bg-zinc-100,
+.dialect-employee .bg-zinc-100 { background-color: var(--color-sanmal-surface-secondary) !important; }
+.dialect-admin .bg-white,
+.dialect-employee .bg-white { background-color: var(--color-sanmal-surface-card) !important; }
+
+.dialect-admin .border-zinc-100,
+.dialect-employee .border-zinc-100,
+.dialect-admin .border-zinc-200,
+.dialect-employee .border-zinc-200,
+.dialect-admin .divide-zinc-100,
+.dialect-employee .divide-zinc-100 { border-color: var(--color-sanmal-border) !important; }
+
+.dialect-admin .hover\\:bg-zinc-50:hover,
+.dialect-employee .hover\\:bg-zinc-50:hover,
+.dialect-admin .hover\\:bg-zinc-100:hover,
+.dialect-employee .hover\\:bg-zinc-100:hover { background-color: var(--color-sanmal-surface-secondary) !important; }
+.dialect-admin .text-blue-700,
+.dialect-employee .text-blue-700 { color: var(--color-sanmal-brand-blue) !important; }
+.dialect-admin .focus-visible\\:outline-blue-600:focus-visible,
+.dialect-employee .focus-visible\\:outline-blue-600:focus-visible { outline-color: var(--color-sanmal-brand-blue) !important; }
+
 /* Semantic badge colors: soft surfaces with readable foregrounds */
 .sanmal-badge-success { background-color: #e8f3ea !important; color: #1d6b32 !important; }
 .sanmal-badge-warning { background-color: #fff3df !important; color: #8a4b08 !important; }
