@@ -236,9 +236,9 @@ select:focus[data-flux-control] {
     --sanmal-border: #E2EBF2;
     --sanmal-dialect-radius: .875rem;
     --sanmal-dialect-radius-lg: 1rem;
-    --sanmal-font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-    --sanmal-font-numeric: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
+    /* Font antarmuka (body) dan display data (mono) diwariskan dari :root,
+       agar konsisten antar dialek admin dan employee. IBM font hanya untuk
+       display data (class font-mono di views), bukan untuk UI chrome. */
 }
 
 .dialect-admin,
