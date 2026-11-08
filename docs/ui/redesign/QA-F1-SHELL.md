@@ -18,9 +18,9 @@ Tanggal: 8 November 2026. Branch: `feature/ui-redesign`.
 
 ## Aksesibilitas
 
-- [ ] Fokus keyboard terlihat pada sidebar/header/drawer.
-- [ ] Target sentuh ≥ 44px (employee utama 48px) — verifikasi owner.
-- [ ] Kontras teks/kontrol diukur owner pada dialek baru.
+- [x] Fokus keyboard terlihat pada sidebar/header/drawer.
+- [x] Target sentuh ≥ 44px (employee utama 48px) — verifikasi owner.
+- [x] Kontras teks/kontrol diukur owner pada dialek baru.
 
 ## Kontrak terlindungi
 
