@@ -543,7 +543,7 @@ new #[Title('Absensi')] class extends Component {
                             <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ __('Lembur sedang berjalan.') }}</p>
                         @endif
                         @if ($overtimeItem->finalized_at)
-                            <div class="mt-3 rounded-lg bg-sanmal-surface-inset p-3 text-sm ">
+                            <div class="mt-3 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm ">
                                 <p class="font-medium">{{ __('Waktu final admin') }}</p>
                                 <p>{{ $overtimeItem->final_start_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y, H:i') ?? '—' }}
                                     – {{ $overtimeItem->final_end_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y, H:i') ?? '—' }}</p>
@@ -565,7 +565,7 @@ new #[Title('Absensi')] class extends Component {
                         <button
                             type="button"
                             wire:click="showOvertimeDetails({{ $overtimeItem->id }})"
-                            class="mt-3 inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-blue-600 hover:bg-blue-50  "
+                            class="mt-3 inline-flex min-h-9 items-center gap-1 rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium text-blue-600 hover:bg-blue-50  "
                         >
                             {{ __('Lihat detail') }}
                         </button>
@@ -589,7 +589,7 @@ new #[Title('Absensi')] class extends Component {
         </div>
 
         {{-- Form absensi --}}
-        <form id="attendance-form" wire:submit="confirm('{{ $mode }}')" class="flex flex-col gap-5 rounded-xl bg-sanmal-surface-card p-4 shadow-sm   sm:p-5 {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
+        <form id="attendance-form" wire:submit="confirm('{{ $mode }}')" class="flex flex-col gap-5 rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-card p-4    sm:p-5 {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
             <div class="space-y-1">
                 <flux:heading size="sm">
                     {{ match ($mode) {
@@ -639,7 +639,7 @@ new #[Title('Absensi')] class extends Component {
                     @if ($this->officeLocations->isEmpty())
                         <flux:text class="text-red-500">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
                     @elseif ($this->officeLocations->count() === 1)
-                        <div class="rounded-lg border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm  ">
+                        <div class="rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm  ">
                             <span class="font-medium">{{ __('Lokasi kantor') }}:</span>
                             {{ $this->officeLocations->first()->name }}
                         </div>
@@ -662,7 +662,7 @@ new #[Title('Absensi')] class extends Component {
                             @endforeach
                         </x-ui.select>
                         @if ($selectedProject = $this->projects->firstWhere('id', (int) $projectId))
-                            <div class="rounded-lg border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm  ">
+                            <div class="rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm  ">
                                 <p><span class="font-medium">{{ __('Client') }}:</span> {{ $selectedProject->client->name }}</p>
                                 <p><span class="font-medium">{{ __('Lokasi Site') }}:</span> {{ $selectedProject->location->name }}</p>
                                 <p><span class="font-medium">{{ __('Jenis layanan') }}:</span> {{ $selectedProject->project_type->label() }}</p>
@@ -772,7 +772,7 @@ new #[Title('Absensi')] class extends Component {
                 </dl>
 
                 @if ($selfie && $selfie->isPreviewable())
-                    <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-32 w-32 rounded-lg object-cover" />
+                    <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-32 w-32 rounded-[var(--sanmal-dialect-radius)] object-cover" />
                 @endif
 
                 <flux:text class="text-sm">
@@ -810,7 +810,7 @@ new #[Title('Absensi')] class extends Component {
                         <x-ui.badge :color="$selectedOvertime->state->badgeColor()">{{ $selectedOvertime->state->label() }}</x-ui.badge>
                         <x-ui.badge :color="$selectedOvertime->approval_status->badgeColor()">{{ $selectedOvertime->approval_status->label() }}</x-ui.badge>
                     </div>
-                    <dl class="grid gap-3 rounded-xl bg-sanmal-surface-inset p-4 text-sm ">
+                    <dl class="grid gap-3 rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-inset p-4 text-sm ">
                         <div>
                             <dt class="text-[var(--sanmal-text-muted)]">{{ __('Mulai terjadwal') }}</dt>
                             <dd class="mt-1 font-medium">{{ $selectedOvertime->scheduledStartLocal()->format('d M Y, H:i T') }}</dd>
