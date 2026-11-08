@@ -627,7 +627,7 @@ it('filters findings by status, rule, priority, date range, and employee', funct
 });
 
 it('shows effective clock-in, live duration, overtime context, and last detection for a finding', function () {
-    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-09 13:00:00', 'UTC'));
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-09 21:00:00', 'Asia/Makassar'));
 
     try {
         $admin = attendancePageAdmin();
