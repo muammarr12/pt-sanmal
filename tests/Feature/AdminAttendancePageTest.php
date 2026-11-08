@@ -1,16 +1,20 @@
 <?php
 
+use App\Enums\AttendanceFindingPriority;
+use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Client;
 use App\Models\Employee;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Livewire\Livewire;
 
 function attendancePageAdmin(): User
@@ -82,7 +86,7 @@ it('supports an allowlisted attendance table sort and toggles its direction', fu
         ->assertSet('sortBy', 'employee');
 });
 
-it('resets the additional attendance filters without changing the date range', function () {
+it('resets attendance filters to the current WITA date', function () {
     $admin = attendancePageAdmin();
 
     Livewire::actingAs($admin)
@@ -104,8 +108,8 @@ it('resets the additional attendance filters without changing the date range', f
         ->assertSet('clientId', '')
         ->assertSet('locationId', '')
         ->assertSet('projectId', '')
-        ->assertSet('dateFrom', '2026-11-02')
-        ->assertSet('dateTo', '2026-11-03');
+        ->assertSet('dateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
+        ->assertSet('dateTo', CarbonImmutable::now('Asia/Makassar')->toDateString());
 });
 
 it('filters attendance records by employee text, event type, and work type', function () {
@@ -456,4 +460,210 @@ it('renders mobile attendance cards with a photo column, compact actions, and a 
         ->assertSee('Koreksi timestamp')
         ->assertSee('attendance-correction-'.$record->id, false)
         ->assertSee(route('admin.kehadiran.correct-timestamp', $record), false);
+});
+
+
+function attendancePageFinding(Employee $employee, string $date, array $attributes = []): AttendanceFinding
+{
+    $anchor = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => CarbonImmutable::parse($date.' 08:00:00', 'Asia/Makassar'),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $date,
+    ]);
+
+    return AttendanceFinding::query()->create(array_merge([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $anchor->id,
+        'rule_key' => 'open_session_threshold',
+        'rule_version' => 1,
+        'context_date' => $date,
+        'priority' => AttendanceFindingPriority::Normal,
+        'status' => AttendanceFindingStatus::Open,
+        'first_detected_at' => CarbonImmutable::parse($date.' 21:00:00', 'Asia/Makassar'),
+        'last_detected_at' => CarbonImmutable::parse($date.' 22:00:00', 'Asia/Makassar'),
+        'snapshot' => [
+            'effective_clock_in_at' => CarbonImmutable::parse($date.' 08:00:00', 'Asia/Makassar')->toIso8601String(),
+            'detected_at' => CarbonImmutable::parse($date.' 22:00:00', 'Asia/Makassar')->toIso8601String(),
+            'timezone' => 'Asia/Makassar',
+            'duration_minutes' => 840,
+            'threshold_hours' => 12,
+            'overtime' => null,
+        ],
+    ], $attributes));
+}
+
+it('defaults activity and finding date filters to today in WITA and excludes the previous local day', function () {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-08 16:30:00', 'UTC'));
+
+    try {
+        $admin = attendancePageAdmin();
+        $today = attendancePageEmployee('Pegawai Hari Ini');
+        $yesterday = attendancePageEmployee('Pegawai Kemarin');
+
+        AttendanceRecord::query()->create([
+            'employee_id' => $today->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => CarbonImmutable::parse('2026-11-08 16:15:00', 'UTC'),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => '2026-11-09',
+        ]);
+
+        AttendanceRecord::query()->create([
+            'employee_id' => $yesterday->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => CarbonImmutable::parse('2026-11-08 15:30:00', 'UTC'),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => '2026-11-08',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test('pages::admin.kehadiran')
+            ->assertSet('dateFrom', '2026-11-09')
+            ->assertSet('dateTo', '2026-11-09')
+            ->assertSee('data-record-count="1"', false)
+            ->assertSee('Pegawai Hari Ini')
+            ->assertDontSee('Pegawai Kemarin');
+    } finally {
+        CarbonImmutable::setTestNow();
+    }
+});
+
+it('renders the findings queue with a dynamic active count and a collapsed empty state', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Temuan');
+    attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString());
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->assertSee('Perlu Perhatian')
+        ->assertSee('1')
+        ->assertSee('aria-controls="attendance-findings-content"', false)
+        ->assertSee('x-data="{ open: true }"', false)
+        ->assertSee('attendance-finding-desktop', false)
+        ->assertSee('attendance-finding-mobile-list', false)
+        ->assertSee('Pegawai Temuan');
+});
+
+it('shows a clear empty state when no active findings match the current date', function () {
+    $admin = attendancePageAdmin();
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->assertSee('Perlu Perhatian')
+        ->assertSee('Tidak ada temuan yang perlu ditinjau.')
+        ->assertSee('x-data="{ open: false }"', false);
+});
+
+it('filters findings by status, rule, priority, date range, and employee', function () {
+    $admin = attendancePageAdmin();
+    $alpha = attendancePageEmployee('Pegawai Finding Alpha');
+    $beta = attendancePageEmployee('Pegawai Finding Beta');
+
+    $alphaActive = attendancePageFinding($alpha, '2026-11-09');
+    attendancePageFinding($beta, '2026-11-09', [
+        'rule_key' => 'manual_review_test',
+        'status' => AttendanceFindingStatus::Resolved,
+    ]);
+    attendancePageFinding($alpha, '2026-11-08', [
+        'status' => AttendanceFindingStatus::InReview,
+    ]);
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->set('dateFrom', '2026-11-09')
+        ->set('dateTo', '2026-11-09')
+        ->set('findingStatus', 'resolved')
+        ->assertSee('Pegawai Finding Beta')
+        ->assertDontSee('Pegawai Finding Alpha')
+        ->set('findingRule', 'manual_review_test')
+        ->assertSee('Pegawai Finding Beta')
+        ->set('findingPriority', 'normal')
+        ->assertSee('Pegawai Finding Beta')
+        ->set('employeeId', (string) $alpha->id)
+        ->assertDontSee('Pegawai Finding Beta')
+        ->set('findingStatus', 'active')
+        ->set('findingRule', 'open_session_threshold')
+        ->assertSee('Pegawai Finding Alpha')
+        ->assertDontSee('Pegawai Finding Beta')
+        ->assertSee('data-active-findings="1"', false);
+
+    expect($alphaActive->fresh()->status)->toBe(AttendanceFindingStatus::Open);
+});
+
+it('shows effective clock-in, live duration, overtime context, and last detection for a finding', function () {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-09 02:00:00', 'UTC'));
+
+    try {
+        $admin = attendancePageAdmin();
+        $employee = attendancePageEmployee('Pegawai Konteks Lembur');
+        $finding = attendancePageFinding($employee, '2026-11-09', [
+            'snapshot' => [
+                'effective_clock_in_at' => CarbonImmutable::parse('2026-11-09 08:00:00', 'Asia/Makassar')->toIso8601String(),
+                'detected_at' => CarbonImmutable::parse('2026-11-09 15:00:00', 'Asia/Makassar')->toIso8601String(),
+                'timezone' => 'Asia/Makassar',
+                'duration_minutes' => 840,
+                'threshold_hours' => 12,
+                'overtime' => [
+                    'id' => 45,
+                    'state' => 'in_progress',
+                    'approval_status' => 'approved',
+                    'scheduled_start_at' => null,
+                    'scheduled_end_at' => null,
+                ],
+            ],
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test('pages::admin.kehadiran')
+            ->assertSee('Clock-in efektif')
+            ->assertSee('Durasi berjalan')
+            ->assertSee('13j 00m')
+            ->assertSee('Lembur berjalan')
+            ->assertSee('Deteksi terakhir')
+            ->assertSee($finding->last_detected_at->setTimezone('Asia/Makassar')->format('d M Y · H:i'));
+    } finally {
+        CarbonImmutable::setTestNow();
+    }
+});
+
+it('starts, resolves, and dismisses findings through audited server-side review actions', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Review');
+    $finding = attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString());
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->call('startFindingReview', $finding->id)
+        ->assertSee('Temuan mulai ditinjau.')
+        ->assertSee('Catatan penyelesaian')
+        ->set('findingNote', 'Sesi telah dikonfirmasi selesai.')
+        ->call('resolveFinding', $finding->id)
+        ->assertSee('Temuan berhasil diselesaikan.');
+
+    expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::Resolved);
+
+    $dismissed = attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString(), [
+        'session_anchor_id' => AttendanceRecord::query()->create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => now()->subHours(14),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => CarbonImmutable::now('Asia/Makassar')->toDateString(),
+        ])->id,
+    ]);
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->call('startFindingReview', $dismissed->id)
+        ->set('findingDismissReason', 'Konteks operasional sudah diverifikasi.')
+        ->call('dismissFinding', $dismissed->id)
+        ->assertSee('Temuan ditandai bukan masalah.');
+
+    expect($dismissed->fresh()->status)->toBe(AttendanceFindingStatus::Dismissed);
 });
