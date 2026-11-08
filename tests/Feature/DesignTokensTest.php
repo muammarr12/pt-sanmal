@@ -50,6 +50,9 @@ test('date and time controls use readable SanMal text tokens', function () {
     expect($css)->toContain('input[type="datetime-local"]');
     expect($css)->toContain('color-scheme: light;');
     expect($css)->toContain('color: var(--sanmal-text-secondary) !important;');
+    expect($css)->toContain('.dialect-employee .text-zinc-500');
+    expect($css)->toContain('.dialect-admin .bg-zinc-50');
+    expect($css)->toContain('.dialect-employee .border-zinc-200');
 });
 
 test('employee attendance history uses shared text and surface tokens', function () {
