@@ -4,6 +4,7 @@ use App\Actions\RecordAttendance;
 use App\Actions\ReviewAttendanceFinding;
 use Illuminate\Auth\Access\AuthorizationException;
 use App\Data\Attendance\AttendanceFilterData;
+use App\Enums\AttendanceFindingPriority;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
@@ -23,6 +24,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -153,13 +155,33 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     /**
      * Keep finding-query failures separate from the attendance activity query.
      *
-     * @return array{items: LengthAwarePaginator, activeCount: int, failed: bool}
+     * @return array{items: LengthAwarePaginator, activeCount: int, ruleOptions: array<int, array{value: string, label: string}>, priorityOptions: array<int, array{value: string, label: string}>, failed: bool}
      */
     #[Computed]
     public function findingsWorkspace(): array
     {
+        $priorityOptions = array_map(
+            fn (AttendanceFindingPriority $priority): array => [
+                'value' => $priority->value,
+                'label' => $priority->label(),
+            ],
+            AttendanceFindingPriority::cases(),
+        );
+
         try {
             $baseQuery = $this->findingBaseQuery();
+            $ruleOptions = AttendanceFinding::query()
+                ->select('rule_key')
+                ->distinct()
+                ->orderBy('rule_key')
+                ->pluck('rule_key')
+                ->map(fn (string $ruleKey): array => [
+                    'value' => $ruleKey,
+                    'label' => $ruleKey === 'open_session_threshold'
+                        ? __('Sesi terbuka lebih dari :hours jam', ['hours' => config('attendance.open_session_threshold_hours', 12)])
+                        : Str::headline($ruleKey),
+                ])
+                ->all();
             $activeCount = (clone $baseQuery)
                 ->whereIn('status', [
                     AttendanceFindingStatus::Open->value,
@@ -190,6 +212,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     ->orderByDesc('id')
                     ->paginate(8, ['*'], 'findingsPage'),
                 'activeCount' => $activeCount,
+                'ruleOptions' => $ruleOptions,
+                'priorityOptions' => $priorityOptions,
                 'failed' => false,
             ];
         } catch (\Throwable $exception) {
@@ -201,6 +225,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     'pageName' => 'findingsPage',
                 ]),
                 'activeCount' => 0,
+                'ruleOptions' => [],
+                'priorityOptions' => $priorityOptions,
                 'failed' => true,
             ];
         }
@@ -651,11 +677,15 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 </x-ui.select>
                                 <x-ui.select label="{{ __('Jenis temuan') }}" name="findingRule" wire:model.live="findingRule">
                                     <option value="">{{ __('Semua jenis') }}</option>
-                                    <option value="open_session_threshold">{{ __('Sesi terbuka terlalu lama') }}</option>
+                                    @foreach ($findingWorkspace['ruleOptions'] as $ruleOption)
+                                        <option value="{{ $ruleOption['value'] }}">{{ $ruleOption['label'] }}</option>
+                                    @endforeach
                                 </x-ui.select>
                                 <x-ui.select label="{{ __('Prioritas') }}" name="findingPriority" wire:model.live="findingPriority">
                                     <option value="">{{ __('Semua prioritas') }}</option>
-                                    <option value="normal">{{ __('Perhatian') }}</option>
+                                    @foreach ($findingWorkspace['priorityOptions'] as $priorityOption)
+                                        <option value="{{ $priorityOption['value'] }}">{{ $priorityOption['label'] }}</option>
+                                    @endforeach
                                 </x-ui.select>
                             </div>
 
