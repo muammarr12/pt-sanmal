@@ -596,9 +596,11 @@ it('filters findings by status, rule, priority, date range, and employee', funct
     $alpha = attendancePageEmployee('Pegawai Finding Alpha');
     $beta = attendancePageEmployee('Pegawai Finding Beta');
 
-    $alphaActive = attendancePageFinding($alpha, '2026-11-09');
-    $betaResolved = attendancePageFinding($beta, '2026-11-09', [
+    $alphaOtherRule = attendancePageFinding($alpha, '2026-11-09', [
         'rule_key' => 'manual_review_test',
+    ]);
+    $alphaRuleMatch = attendancePageFinding($alpha, '2026-11-09');
+    $betaResolved = attendancePageFinding($beta, '2026-11-09', [
         'status' => AttendanceFindingStatus::Resolved,
     ]);
     attendancePageFinding($alpha, '2026-11-08', [
@@ -610,10 +612,10 @@ it('filters findings by status, rule, priority, date range, and employee', funct
         ->set('dateFrom', '2026-11-09')
         ->set('dateTo', '2026-11-09')
         ->set('findingStatus', 'resolved')
-        ->assertSee('Manual Review Test')
+        ->assertSee('Sesi terbuka lebih dari 12 jam')
         ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
-        ->assertDontSee('data-finding-id="'.$alphaActive->id.'"', false)
-        ->set('findingRule', 'manual_review_test')
+        ->assertDontSee('data-finding-id="'.$alphaRuleMatch->id.'"', false)
+        ->set('findingRule', 'open_session_threshold')
         ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
         ->set('findingPriority', 'normal')
         ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
@@ -621,11 +623,12 @@ it('filters findings by status, rule, priority, date range, and employee', funct
         ->assertDontSee('data-finding-id="'.$betaResolved->id.'"', false)
         ->set('findingStatus', 'active')
         ->set('findingRule', 'open_session_threshold')
-        ->assertSee('data-finding-id="'.$alphaActive->id.'"', false)
+        ->assertSee('data-finding-id="'.$alphaRuleMatch->id.'"', false)
+        ->assertDontSee('data-finding-id="'.$alphaOtherRule->id.'"', false)
         ->assertDontSee('data-finding-id="'.$betaResolved->id.'"', false)
         ->assertSee('data-active-findings="1"', false);
 
-    expect($alphaActive->fresh()->status)->toBe(AttendanceFindingStatus::Open);
+    expect($alphaRuleMatch->fresh()->status)->toBe(AttendanceFindingStatus::Open);
 });
 
 it('shows effective clock-in, live duration, overtime context, and last detection for a finding', function () {
