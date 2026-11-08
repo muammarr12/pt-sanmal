@@ -7,6 +7,7 @@ use App\Models\AttendanceFinding;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -106,7 +107,7 @@ final class ReviewAttendanceFinding
 
     private function authorize(User $actor, string $ability, AttendanceFinding $finding): void
     {
-        if (! app(\Illuminate\Contracts\Auth\Access\Gate::class)->forUser($actor)->allows($ability, $finding)) {
+        if (! app(Gate::class)->forUser($actor)->allows($ability, $finding)) {
             throw new AuthorizationException;
         }
     }
