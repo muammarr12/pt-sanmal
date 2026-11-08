@@ -27,7 +27,7 @@ test('activate account page renders on navy backdrop', function () {
         ->assertSee('sm:bg-sanmal-brand-blue', false);
 });
 
-test('first password change page renders on navy backdrop', function () {
+test('first password change page follows employee dialect', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true, 'must_change_password' => true])->save();
     Employee::create(['user_id' => $user->id]);
@@ -39,5 +39,6 @@ test('first password change page renders on navy backdrop', function () {
         ->assertSee('name="password"', false)
         ->assertSee('name="password_confirmation"', false)
         ->assertSee('Simpan password', false)
-        ->assertSee('sm:bg-sanmal-brand-blue', false);
+        ->assertSee('dialect-employee', false)
+        ->assertDontSee('sm:bg-sanmal-brand-blue', false);
 });
