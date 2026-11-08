@@ -13,7 +13,7 @@
     <div class="mb-2 flex items-center justify-between gap-2">
         <div class="min-w-0">
             @if ($interaction === 'livewire')
-                <button type="button" wire:click="openMonthlyCalendar" aria-haspopup="dialog" aria-expanded="{{ $showMonthlyCalendar ? 'true' : 'false' }}" aria-controls="attendance-month-calendar-dialog" class="-ml-2 inline-flex min-h-9 max-w-full items-center rounded-lg px-2 text-left text-[var(--sanmal-text-primary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue ">
+                <button type="button" wire:click="openMonthlyCalendar" aria-haspopup="dialog" aria-expanded="{{ $showMonthlyCalendar ? 'true' : 'false' }}" aria-controls="attendance-month-calendar-dialog" class="-ml-2 inline-flex min-h-11 max-w-full items-center rounded-lg px-2 text-left text-[var(--sanmal-text-primary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue ">
                     <flux:heading size="sm">{{ $selectedMonthLabel }}</flux:heading>
                 </button>
             @else

@@ -3,7 +3,10 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-dvh bg-sanmal-surface-sidebar dialect-{{ $isEmployee ? 'employee' : 'admin' }}">
+    @php
+    $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'attendance', 'attendance-history.*', 'leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*', 'profile.edit');
+@endphp
+    <body class="min-h-dvh bg-sanmal-surface-sidebar dialect-{{ $employeeDialect ? 'employee' : 'admin' }}">
         <flux:sidebar
             sticky
             collapsible

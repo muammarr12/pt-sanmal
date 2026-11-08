@@ -56,7 +56,7 @@
                         <a
                             href="{{ $downloadUrl }}"
                             download="{{ $downloadName }}"
-                            class="inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-blue-600"
+                            class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-blue-600"
                         >
                             <flux:icon name="arrow-down-tray" variant="micro" />
                             {{ __('Unduh') }}

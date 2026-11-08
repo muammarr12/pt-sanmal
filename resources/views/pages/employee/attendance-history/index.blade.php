@@ -28,7 +28,7 @@
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-3 gap-2 sm:gap-3">
             <x-ui.card padding="p-2.5 sm:p-4">
-                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] leading-tight text-zinc-500  sm:gap-2 sm:text-sm">
+                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-xs leading-tight text-zinc-500  sm:gap-2 sm:text-sm">
                     <flux:icon name="calendar" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Hari hadir') }}
                 </div>
@@ -36,7 +36,7 @@
                 <p class="mt-1 hidden text-xs text-zinc-500  sm:block">{{ __('Termasuk koreksi hadir dari admin.') }}</p>
             </x-ui.card>
             <x-ui.card padding="p-2.5 sm:p-4">
-                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] leading-tight text-zinc-500  sm:gap-2 sm:text-sm">
+                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-xs leading-tight text-zinc-500  sm:gap-2 sm:text-sm">
                     <flux:icon name="check-circle" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Absensi lengkap') }}
                 </div>
@@ -44,7 +44,7 @@
                 <p class="mt-1 hidden text-xs text-zinc-500  sm:block">{{ __('Memiliki Clock In dan Clock Out yang valid.') }}</p>
             </x-ui.card>
             <x-ui.card padding="p-2.5 sm:p-4">
-                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-[10px] leading-tight text-zinc-500  sm:gap-2 sm:text-sm">
+                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-xs leading-tight text-zinc-500  sm:gap-2 sm:text-sm">
                     <flux:icon name="exclamation-triangle" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Perlu ditinjau') }}
                 </div>
