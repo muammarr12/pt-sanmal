@@ -753,3 +753,33 @@ it('keeps historical findings visible when the active queue is empty', function 
         ->assertSee('data-active-findings="0"', false)
         ->assertSee('x-data="{ open: true }"', false);
 });
+
+it('preserves the review form and reports a recoverable message when a review write fails', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Review Gagal');
+    $finding = attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString());
+
+    $component = Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->call('startFindingReview', $finding->id)
+        ->set('findingNote', 'Sesi telah dikonfirmasi selesai.');
+
+    $shouldFail = true;
+
+    DB::listen(function (QueryExecuted $query) use (&$shouldFail): void {
+        $sql = strtolower(ltrim($query->sql));
+
+        if ($shouldFail && str_starts_with($sql, 'update') && str_contains($sql, 'attendance_findings')) {
+            $shouldFail = false;
+
+            throw new RuntimeException('Simulated review write failure.');
+        }
+    });
+
+    $component
+        ->call('resolveFinding', $finding->id)
+        ->assertSee('Penyelesaian temuan gagal disimpan. Coba lagi.')
+        ->assertSee('Catatan penyelesaian');
+
+    expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::InReview);
+});
