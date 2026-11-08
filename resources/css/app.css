@@ -262,14 +262,14 @@ select:focus[data-flux-control] {
 .dialect-admin .divide-zinc-100,
 .dialect-employee .divide-zinc-100 { border-color: var(--color-sanmal-border) !important; }
 
-.dialect-admin .hover\\:bg-zinc-50:hover,
-.dialect-employee .hover\\:bg-zinc-50:hover,
-.dialect-admin .hover\\:bg-zinc-100:hover,
-.dialect-employee .hover\\:bg-zinc-100:hover { background-color: var(--color-sanmal-surface-secondary) !important; }
+.dialect-admin .hover\:bg-zinc-50:hover,
+.dialect-employee .hover\:bg-zinc-50:hover,
+.dialect-admin .hover\:bg-zinc-100:hover,
+.dialect-employee .hover\:bg-zinc-100:hover { background-color: var(--color-sanmal-surface-secondary) !important; }
 .dialect-admin .text-blue-700,
 .dialect-employee .text-blue-700 { color: var(--color-sanmal-brand-blue) !important; }
-.dialect-admin .focus-visible\\:outline-blue-600:focus-visible,
-.dialect-employee .focus-visible\\:outline-blue-600:focus-visible { outline-color: var(--color-sanmal-brand-blue) !important; }
+.dialect-admin .focus-visible\:outline-blue-600:focus-visible,
+.dialect-employee .focus-visible\:outline-blue-600:focus-visible { outline-color: var(--color-sanmal-brand-blue) !important; }
 
 /* Semantic badge colors: soft surfaces with readable foregrounds */
 .sanmal-badge-success { background-color: #e8f3ea !important; color: #1d6b32 !important; }
