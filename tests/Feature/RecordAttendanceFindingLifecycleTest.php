@@ -14,6 +14,7 @@ use App\Models\Employee;
 use App\Models\User;
 use App\Support\AttendanceSelfie;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
 
 function attendanceFindingLifecycleEmployee(): Employee
@@ -122,7 +123,7 @@ it('does not change attendance findings when a clock out is rejected before pers
         accuracy: null,
         selfie: UploadedFile::fake()->create('not-an-image.txt', 1, 'text/plain'),
         selfieSource: SelfieSource::Camera,
-    ))->toThrow(\Illuminate\Validation\ValidationException::class);
+    ))->toThrow(ValidationException::class);
 
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::Open)
         ->and(AttendanceRecord::query()->where('type', AttendanceType::ClockOut)->exists())->toBeFalse()
