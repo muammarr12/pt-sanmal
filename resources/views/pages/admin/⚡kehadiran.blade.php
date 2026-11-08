@@ -533,19 +533,19 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         </x-admin.filter-panel>
 
 
-        <x-ui.card padding="p-0" class="overflow-hidden" data-active-findings="{{ $activeFindingCount }}">
+        <x-ui.card padding="p-0" class="overflow-hidden" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
             <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <flux:heading size="lg">{{ __('Perlu Perhatian') }}</flux:heading>
-                        <x-ui.badge color="amber">{{ number_format($activeFindingCount) }}</x-ui.badge>
+                        <x-ui.badge color="amber">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</x-ui.badge>
                     </div>
                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
                         {{ __('Temuan berbasis data absensi yang perlu diperiksa. Status ini bukan penilaian kebijakan kerja.') }}
                     </p>
                 </div>
 
-                <div x-data="{ open: {{ $activeFindingCount > 0 ? 'true' : 'false' }} }" wire:key="attendance-findings-panel-{{ $activeFindingCount > 0 ? 'active' : 'empty' }}">
+                <div x-data="{ open: {{ ($activeFindingCount > 0 || $findingWorkspace['failed']) ? 'true' : 'false' }} }" wire:key="attendance-findings-panel-{{ ($activeFindingCount > 0 || $findingWorkspace['failed']) ? 'active' : 'empty' }}">
                     <button
                         type="button"
                         class="inline-flex min-h-9 items-center gap-2 rounded-md border border-sanmal-border px-3 text-sm font-medium text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
