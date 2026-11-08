@@ -95,7 +95,7 @@ git commit -m "feat: add attendance finding domain"
 Run: `php artisan test tests/Unit/AttendanceFindingDetectorTest.php`
 
 Expected: FAIL because the detector does not exist.
-- [ ] **Step 3: Implement `AttendanceFindingDetector`.** Reuse the same open-session definition as `RecordAttendance::openSession()`; calculate duration from the effective ClockIn in the session timezone; read the threshold from config; upsert by the stable rule/session identity; preserve status, review history and first-detected time on repeat runs. Inspect `OvertimeRequest` approval and state combinations and include matching context in the snapshot. Do not suppress the finding solely because overtime exists, and do not label it as misconduct. Make detection and close operations transaction-safe and lock the session/finding rows as appropriate.
+- [ ] **Step 3: Implement `AttendanceFindingDetector`.** Reuse the same open-session definition as `RecordAttendance::openSession()`; calculate duration from the effective ClockIn in the session timezone; read the threshold from config; upsert by the stable rule/session identity; preserve status, review history and first-detected time on repeat runs. Inspect `OvertimeRequest` approval and state combinations and include matching context in the snapshot. Do not suppress the finding solely because overtime exists, and do not label it as misconduct. Make detection and close operations transaction-safe and lock the session/finding rows as appropriate. When `closeForSession()` changes a finding status, append an immutable `AuditLog::record()` entry with the detector actor/context, old/new status and automatic-close reason; do not overwrite prior review entries.
 - [ ] **Step 4: Add Review Focus regression tests** for the concurrent ClockOut/detector ordering and the corrected effective timestamp. Assert that a closed session cannot remain with an active finding after both operations complete.
 - [ ] **Step 5: Run the focused tests and verify they pass.**
 
@@ -129,7 +129,7 @@ git commit -m "feat: detect long-running attendance sessions"
 Run: `php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php`
 
 Expected: FAIL because the command is not registered.
-- [ ] **Step 3: Implement the command and schedule.** Register `attendance:detect-findings` in `routes/console.php` using a conservative periodic cadence and `withoutOverlapping()`, consistent with the existing `overtime:refresh-states` schedule. Do not make admin page visits responsible for detection.
+- [ ] **Step 3: Implement the command and schedule.** Register `attendance:detect-findings` in `routes/console.php` with `everyFiveMinutes()->withoutOverlapping()`, consistent with the existing `overtime:refresh-states` schedule. Do not make admin page visits responsible for detection.
 - [ ] **Step 4: Write failing lifecycle tests** asserting saving a ClockOut closes the matching open finding with reason “Sesi telah ditutup”, records automatic closure metadata, preserves prior review/audit history, and leaves original attendance evidence untouched.
 - [ ] **Step 5: Run the focused lifecycle test and verify it fails.**
 
