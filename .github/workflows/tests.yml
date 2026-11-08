@@ -83,6 +83,9 @@ jobs:
           app/Http/Controllers/AdminLeaveRequestController.php
           app/Http/Middleware/EnsureUserIsActive.php
 
+      - name: Run focused attendance finding lifecycle tests on MariaDB
+        run: php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php tests/Feature/RecordAttendanceFindingLifecycleTest.php
+
       - name: Run tests on MariaDB
         run: php artisan test
 
