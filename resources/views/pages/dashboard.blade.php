@@ -205,7 +205,7 @@
                             <x-ui.button
                                 :href="route('attendance')"
                                 variant="primary"
-                                class="min-h-11 w-full shrink-0 sm:w-auto"
+                                class="min-h-12 w-full shrink-0 sm:w-auto"
                             >
                                 {{ __('Buka halaman absensi') }}
                             </x-ui.button>

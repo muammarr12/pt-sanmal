@@ -17,6 +17,7 @@ Tanggal: 8 November 2026. Branch: `feature/ui-redesign`.
 - [ ] Tidak ada overflow horizontal pada 360.
 
 ## Keterbatasan
+- Profil pegawai mengandalkan primitive bersama (tidak ada delta markup khusus pada F2).
 
 - Skinning F2 dilakukan pada level token/kelas (radius dialek) tanpa perubahan kontrak.
 - Verifikasi visual perangkat nyata milik owner.

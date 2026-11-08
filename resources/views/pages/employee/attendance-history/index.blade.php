@@ -254,7 +254,7 @@
                                                 type="button"
                                                 data-event="{{ base64_encode(json_encode($eventPayload, JSON_THROW_ON_ERROR)) }}"
                                                 x-on:click="openEvent(JSON.parse(atob($el.dataset.event)), $el)"
-                                                class="inline-flex min-h-10 items-center gap-2 rounded-[var(--sanmal-dialect-radius)] px-3 text-sm font-medium text-blue-700 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600  "
+                                                class="inline-flex min-h-11 items-center gap-2 rounded-[var(--sanmal-dialect-radius)] px-3 text-sm font-medium text-blue-700 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600  "
                                                 aria-haspopup="dialog"
                                                 aria-controls="attendance-event-detail-dialog"
                                             >
@@ -288,7 +288,7 @@
             aria-labelledby="attendance-event-detail-title"
             class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3 sm:p-5"
         >
-            <section class="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl  sm:max-h-[calc(100dvh-2.5rem)]">
+            <section class="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--sanmal-dialect-radius-lg)] bg-white shadow-2xl  sm:max-h-[calc(100dvh-2.5rem)]">
                 <header class="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-4 py-3  sm:px-5">
                     <div class="min-w-0">
                         <h2 id="attendance-event-detail-title" class="font-semibold text-zinc-900 ">{{ __('Detail event absensi') }}</h2>

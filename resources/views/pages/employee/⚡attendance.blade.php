@@ -565,7 +565,7 @@ new #[Title('Absensi')] class extends Component {
                         <button
                             type="button"
                             wire:click="showOvertimeDetails({{ $overtimeItem->id }})"
-                            class="mt-3 inline-flex min-h-9 items-center gap-1 rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium text-blue-600 hover:bg-blue-50  "
+                            class="mt-3 inline-flex min-h-11 items-center gap-1 rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium text-blue-600 hover:bg-blue-50  "
                         >
                             {{ __('Lihat detail') }}
                         </button>
