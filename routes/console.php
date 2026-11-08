@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('overtime:refresh-states')->everyMinute()->withoutOverlapping();
+Schedule::command('attendance:detect-findings')->everyFiveMinutes()->withoutOverlapping();
