@@ -310,8 +310,7 @@
                                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sanmal-surface-secondary px-4 py-4">
                                     <div class="min-w-0">
                                         <p class="text-sm text-[var(--sanmal-text-secondary)]">{{ __('Durasi kerja hari ini') }}</p>
-                                            <p class="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-[var(--sanmal-text-primary)]">{{ $formatDuration($employeeDashboard['todayDurationMinutes']) }}</p>
-                                        </div>
+                                        <p class="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-[var(--sanmal-text-primary)]">{{ $formatDuration($employeeDashboard['todayDurationMinutes']) }}</p>
                                     </div>
                                     @if ($employeeDashboard['todayIsRunning'])
                                         <span class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-sanmal-brand-blue">{{ __('Sedang berjalan') }}</span>
@@ -365,22 +364,22 @@
 
                         <div class="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 text-center xl:grid-cols-4">
                             <div class="flex min-w-0 flex-col items-center">
-                                <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Hari hadir') }}</p>
+                                <p class="text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Hari hadir') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $monthly['presentDays'] }}</p>
                             </div>
                             <div class="flex min-w-0 flex-col items-center">
-                                <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Total jam kerja') }}</p>
+                                <p class="text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Total jam kerja') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $formatDuration($monthly['workMinutes']) }}</p>
                                 @if ($monthly['workIsProvisional'])
                                     <p class="mt-1 text-xs text-sanmal-warning-text">{{ __('Termasuk sesi berjalan') }}</p>
                                 @endif
                             </div>
                             <div class="flex min-w-0 flex-col items-center">
-                                <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Belum lengkap') }}</p>
+                                <p class="text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Belum lengkap') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
                             </div>
                             <div class="flex min-w-0 flex-col items-center">
-                                <p class="mt-2 text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Total lembur') }}</p>
+                                <p class="text-sm leading-5 text-[var(--sanmal-text-secondary)]">{{ __('Total lembur') }}</p>
                                 <p class="mt-1 text-2xl font-semibold tabular-nums sm:text-3xl">{{ $formatDuration($monthly['overtimeMinutes']) }}</p>
                                 @if ($monthly['overtimeIsProvisional'])
                                     <p class="mt-1 text-xs text-sanmal-warning-text">{{ __('Termasuk lembur berjalan') }}</p>
@@ -411,15 +410,15 @@
 
                             <div class="mt-5 grid grid-cols-3 gap-2">
                                 <div class="min-w-0 text-center">
-                                    <p class="mt-2 text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Koreksi') }}</p>
+                                    <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Koreksi') }}</p>
                                     <p class="mt-1 text-xl font-semibold tabular-nums">{{ $pending['corrections'] }}</p>
                                 </div>
                                 <div class="min-w-0 text-center">
-                                    <p class="mt-2 text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
+                                    <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
                                     <p class="mt-1 text-xl font-semibold tabular-nums">{{ $pending['overtime'] }}</p>
                                 </div>
                                 <div class="min-w-0 text-center">
-                                    <p class="mt-2 text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Izin/cuti/sakit') }}</p>
+                                    <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)]">{{ __('Izin/cuti/sakit') }}</p>
                                     <p class="mt-1 text-xl font-semibold tabular-nums">{{ $pending['leave'] }}</p>
                                 </div>
                             </div>
