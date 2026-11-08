@@ -32,7 +32,7 @@ it('detects open attendance sessions and remains idempotent when the command is 
     $this->artisan('attendance:detect-findings')->assertExitCode(0);
     $this->artisan('attendance:detect-findings')->assertExitCode(0);
 
-    expect(AttendanceFinding::query())->toHaveCount(1)
+    expect(AttendanceFinding::query()->count())->toBe(1)
         ->and(AttendanceFinding::query()->sole()->status)->toBe(AttendanceFindingStatus::Open);
 });
 
