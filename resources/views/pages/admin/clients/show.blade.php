@@ -45,7 +45,7 @@
                     </article>
                 @empty
                     <x-ui.empty-state
-                        class="border-dashed"
+                        dashed
                         :message="__('Client ini belum memiliki Site Location.')"
                     />
                 @endforelse

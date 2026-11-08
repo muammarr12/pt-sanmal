@@ -176,8 +176,8 @@
             </x-ui.card>
         @else
             <x-ui.empty-state
-                flat
-                class="border-dashed px-4 py-10"
+                dashed
+                class="px-4 py-10"
                 :message="__('Belum ada akun yang sesuai dengan filter.')"
             />
         @endif
