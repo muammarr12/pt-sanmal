@@ -253,6 +253,34 @@ it('counts KPIs across the complete filtered employee set before pagination', fu
         ]);
 });
 
+it('does not count an explicit absent correction as no-record attendance', function () {
+    $admin = dailyReportAdmin();
+    $absentEmployee = dailyReportEmployee('Pegawai Absen Terkoreksi');
+    dailyReportEmployee('Pegawai Tanpa Catatan');
+
+    DailyStatusCorrection::query()->create([
+        'employee_id' => $absentEmployee->id,
+        'attendance_date' => '2026-11-10',
+        'status' => DailyAttendanceStatus::Absent,
+        'reason' => 'Ketidakhadiran dikonfirmasi admin.',
+        'created_by' => $admin->id,
+    ]);
+
+    $report = app(DailyAttendanceReportQueryService::class)->build(
+        date: '2026-11-10',
+        search: null,
+        status: null,
+        activity: 'all',
+    );
+
+    expect($report['metrics'])->toBe([
+        'total' => 2,
+        'present' => 0,
+        'needs_attention' => 0,
+        'no_record' => 1,
+    ]);
+});
+
 it('returns an empty report when no employees match the search', function () {
     dailyReportEmployee('Pegawai Tersedia');
 
