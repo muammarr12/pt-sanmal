@@ -50,6 +50,8 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 - Task 2 GREEN: run [#42601760592](https://github.com/leonsmith128/pt-sanmal/actions/runs/42601760592), head `d09c1af`, confirmed the checkbox error-bag fix and CSS state contract. Composer setup/build, Pint, targeted PHPStan, and focused attendance tests passed; MariaDB suite had 467 passed, 2 known DashboardTest baseline failures, 1 skipped. SQLite skipped due to those baseline failures.
 - Task 3 test-only commit `3fe8ce7` adds menu marker characterization, modal accessibility/backdrop/reduced-motion tests, and stronger notification dismissal/focus assertions. RED verification is pending.
 
+- Task 3 tests added in commit `3fe8ce7`: Flux menu marker characterization, modal accessible/focus/backdrop contract, modal reduced-motion regression, and stronger notification Escape/navigation assertions. PR head is `8ed6852`; a fresh Actions run on that test head is required because the currently queued runs were created against earlier plan commits.
+
 ## Task results
 
 Task 1: complete (RED #42599649964; GREEN/build #42600166180). Two pre-existing `DashboardTest` failures remain.
