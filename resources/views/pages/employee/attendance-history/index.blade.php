@@ -355,7 +355,7 @@
                             x-bind:href="selectedEvent?.mapUrl"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="mt-2 inline-flex items-center gap-2 text-sm font-medium text-sanmal-brand-blue hover:underline "
+                            class="sanmal-link mt-2 inline-flex items-center gap-2 text-sm font-medium"
                         >
                             <flux:icon name="map-pin" class="size-4" />
                             {{ __('Buka koordinat di peta') }}
