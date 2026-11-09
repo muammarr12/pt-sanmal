@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 /**
  * @property array<string, mixed>|null $old_values
  * @property array<string, mixed>|null $new_values
- * @property \\Carbon\\CarbonInterface|null $created_at
+ * @property \Carbon\CarbonInterface|null $created_at
  */
 class AuditLog extends Model
 {
