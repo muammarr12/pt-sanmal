@@ -168,3 +168,36 @@ This is a focused Employee prototype, not the rollout of the entire shared date/
 - Whether the monthly grid is rendered inline or as a popup, provided focus and responsive contracts are met.
 - Exact Flatpickr CSS override selectors and popup positioning, provided they satisfy semantic-token and responsive contracts.
 - How the temporary fallback switch is exposed during QA; it must not become a permanent user-facing setting.
+
+
+## 11. Feasibility spike — 2026-11-10
+
+**Decision: feasible with a presentation adapter; not a native Flatpickr weekly view.**
+
+The existing Employee page provides a clear fallback contract:
+
+- `selectedDate` is the Livewire-owned date.
+- `weekDays` derives Monday–Sunday from `selectedDate`.
+- `weekCalendarDays` adds statuses from `AttendanceCalendarService::indicatorsForRange()`.
+- `selectDate()` currently accepts dates in the current week (plus today); `shiftWeek()` moves the selection to the Monday of the adjacent week.
+- `x-attendance.calendar` renders the current seven-day strip and a separate Livewire monthly dialog. Keep this component and its existing behavior intact while the new version is introduced.
+- `x-attendance.calendar-indicator` distinguishes `present`, `review`, and `none`; `null` has no visible marker.
+
+Flatpickr's documented public API supports the adapter without touching private internals:
+
+- `setDate(date, triggerChange, format)` updates the selected date and can trigger the normal `onChange` hook.
+- `jumpToDate(date, triggerChange)` moves the visible month/year.
+- `changeMonth(delta)` moves the displayed month.
+- `redraw()` rebuilds the month grid and reruns `onDayCreate`.
+- `destroy()` removes listeners and generated calendar DOM.
+- `onChange`, `onMonthChange`, `onDayCreate`, `onReady`, and `onDestroy` are documented hooks.
+
+**Weekly adapter seam:** derive the seven display dates from the Flatpickr instance's selected date (not a second selected-date store). Use date-only UTC arithmetic on explicit `Y-m-d` components to avoid browser-local/UTC conversion shifts. Previous/next week should call `fp.setDate(adjacentMonday, true, 'Y-m-d')`, matching the current page's behavior of selecting the Monday when moving weeks. Selecting an individual strip day calls `fp.setDate(day, true, 'Y-m-d')`. Flatpickr's `onChange` then invokes the existing Livewire date-selection action. The weekly row is a presentation adapter; it does not own selection state.
+
+**Monthly marker seam:** use `onDayCreate` and `fp.formatDate(dayElem.dateObj, 'Y-m-d')` to look up the same server-provided indicator map. Append marker nodes through DOM APIs; do not inject HTML strings.
+
+**Important integration correction:** the current `selectCalendarDate()` checks membership in the bespoke `monthDays` computed property and closes the old monthly modal. Before the Flatpickr instance can be the canonical selection engine, the implementation must introduce a strict server-side date validator/action that does not depend on the legacy modal's rendered 42-day collection. Preserve the old action and component behavior for the fallback until the new picker is accepted; do not silently change its contract.
+
+**Limitation:** Flatpickr does not render a horizontal seven-day row. The adapter still renders seven small day buttons in Blade/Alpine, but it delegates selection and visible month state to the same Flatpickr instance. If a later implementation needs private Flatpickr internals, or introduces a second selected-date state, reject the adapter and keep the existing strip.
+
+**Evidence:** Context7 documentation for Flatpickr 4.6.13, specifically the public instance methods, hooks, locale configuration, and destroy lifecycle. The official `weekSelectPlugin` is not used because its behavior selects an entire week rather than one day in a seven-day strip.
