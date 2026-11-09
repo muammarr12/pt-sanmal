@@ -49,13 +49,19 @@ class DailyAttendanceReportQueryService
 
         $candidates = Employee::query()
             ->with('user')
-            ->when($term !== '', function (Builder $query) use ($term): void {
-                /** @var Builder<Employee> $query */
-                $query->whereHas('user', function (Builder $userQuery) use ($term): void {
-                    /** @var Builder<User> $userQuery */
-                    $userQuery->where('name', 'like', '%'.$term.'%');
-                });
-            })
+            ->when(
+                $term !== '',
+                /** @param Builder<Employee> $query */
+                function ($query) use ($term): void {
+                    $query->whereHas(
+                        'user',
+                        /** @param Builder<User> $userQuery */
+                        function ($userQuery) use ($term): void {
+                            $userQuery->where('name', 'like', '%'.$term.'%');
+                        },
+                    );
+                },
+            )
             ->orderBy('id')
             ->get();
 
