@@ -76,19 +76,6 @@ it('applies a dedicated danger button class so destructive actions meet contrast
         ->assertDontSee('sanmal-button-danger', false);
 });
 
-
-it('applies a dedicated shared class to ghost buttons', function () {
-    $this->blade('<x-ui.button variant="ghost">Buka menu</x-ui.button>')
-        ->assertSee('sanmal-button-ghost', false)
-        ->assertSee('Buka menu');
-});
-
-it('gives square icon-only buttons a minimum touch target', function () {
-    $this->blade('<x-ui.button variant="ghost" square aria-label="Buka menu" />')
-        ->assertSee('aria-label="Buka menu"', false)
-        ->assertSee('min-h-11 min-w-11', false);
-});
-
 it('applies a dedicated shared class to ghost buttons', function () {
     $this->blade('<x-ui.button variant="ghost">Buka menu</x-ui.button>')
         ->assertSee('sanmal-button-ghost', false)
