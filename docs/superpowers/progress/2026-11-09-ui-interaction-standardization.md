@@ -111,3 +111,10 @@ Spec: approved follow-up section in `docs/superpowers/specs/2026-11-09-ui-intera
 - Ruling: use PR-triggered Actions for RED/GREEN feedback because the connector-only session exposes no local shell or worktree — this provides executable evidence but slows iteration and prevents direct browser QA.
 - Follow-up plan status: implementation and code-level verification complete; browser visual QA remains an explicit limitation. Do not mark the entire PR ready to merge until the owner reviews the existing baseline failures and visual QA.
 - Current branch head before documentation closeout: `96678ff`; PR #32 remains draft/open and unmerged.
+
+## Dashboard icon consistency follow-up — 2026-11-09
+
+- Plan: `docs/superpowers/plans/2026-11-09-dashboard-icon-consistency.md`.
+- RED: Actions run #42612603478; the new dashboard icon contract failed on the missing semantic warning token. Two pre-existing DashboardTest failures also remained.
+- GREEN on implementation head `67551ae`: Actions run #42612982688. The new DesignTokensTest passed; 477 tests passed, 2 known DashboardTest baseline failures remained, 1 skipped. Composer setup/build, Pint, targeted PHPStan, and focused attendance tests passed. SQLite was skipped because the MariaDB suite retained the two baseline failures.
+- Browser visual QA was not performed; no browser runtime was available in this connector-only session.
