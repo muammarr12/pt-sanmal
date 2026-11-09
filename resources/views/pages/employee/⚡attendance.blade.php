@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Json;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -135,6 +136,44 @@ new #[Title('Absensi')] class extends Component {
         );
     }
 
+    private function parseStrictCalendarValue(string $value, string $format): ?Carbon
+    {
+        try {
+            $date = Carbon::createFromFormat('!'.$format, $value, RecordAttendance::DEFAULT_TIMEZONE);
+        } catch (\\InvalidArgumentException) {
+            return null;
+        }
+
+        $errors = Carbon::getLastErrors();
+
+        if (
+            $date === false
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $date->format($format) !== $value
+        ) {
+            return null;
+        }
+
+        return $date;
+    }
+
+    #[Json]
+    public function calendarIndicatorsForMonth(string $month): array
+    {
+        $monthDate = $this->parseStrictCalendarValue($month, 'Y-m');
+        abort_unless($monthDate !== null, 422);
+
+        $start = $monthDate->copy()
+            ->startOfMonth()
+            ->startOfWeek(Carbon::MONDAY);
+        $end = $start->copy()->addDays(41);
+
+        return $this->attendanceIndicatorsForRange(
+            $start->toDateString(),
+            $end->toDateString(),
+        );
+    }
+
     #[Computed]
     public function weekCalendarDays(): array
     {
@@ -194,14 +233,11 @@ new #[Title('Absensi')] class extends Component {
 
     public function selectCalendarDate(string $date): void
     {
-        abort_unless(
-            Carbon::hasFormat($date, 'Y-m-d')
-                && collect($this->monthDays)->contains(fn (array $day) => $day['date'] === $date),
-            422,
-        );
+        $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
+        abort_unless($selectedDate !== null, 422);
 
-        $this->selectedDate = $date;
-        $this->calendarMonth = Carbon::parse($date)->startOfMonth()->toDateString();
+        $this->selectedDate = $selectedDate->toDateString();
+        $this->calendarMonth = $selectedDate->copy()->startOfMonth()->toDateString();
         $this->showMonthlyCalendar = false;
 
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
