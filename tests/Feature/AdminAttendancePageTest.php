@@ -918,14 +918,17 @@ it('keeps attendance activity headings readable and table rows compact', functio
 it('provides class-driven dark theme tokens and visible shared pagination states', function () {
     $css = file_get_contents(resource_path('css/app.css'));
     $card = file_get_contents(resource_path('views/components/ui/card.blade.php'));
+    $head = file_get_contents(resource_path('views/partials/head.blade.php'));
 
     expect($css)
         ->toContain('@custom-variant dark (&:where(.dark, .dark *));')
         ->toContain('--color-sanmal-surface-card-dark: #131f2e;')
         ->toContain('--sanmal-text-primary: #e6edf5;')
+        ->toContain('.dialect-admin .text-zinc-800')
         ->toContain('.dark .sanmal-button-secondary')
         ->toContain('[data-flux-pagination]')
         ->toContain('[aria-current="page"]');
 
     expect($card)->toContain('dark:bg-sanmal-surface-card-dark');
+    expect($head)->toContain('@fluxAppearance');
 });
