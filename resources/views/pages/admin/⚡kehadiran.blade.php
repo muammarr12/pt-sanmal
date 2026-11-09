@@ -44,9 +44,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     public string $workType = '';
     public string $sortBy = 'recorded_at';
     public string $sortDirection = 'desc';
-    public string $findingStatus = 'active';
-    public string $findingRule = '';
-    public string $findingPriority = '';
     public ?int $reviewingFindingId = null;
     public bool $showFindingReviewModal = false;
     public string $findingNote = '';
@@ -109,9 +106,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->clientId = '';
         $this->locationId = '';
         $this->projectId = '';
-        $this->findingStatus = 'active';
-        $this->findingRule = '';
-        $this->findingPriority = '';
         $this->reviewingFindingId = null;
         $this->showFindingReviewModal = false;
         $this->findingNote = '';
@@ -128,7 +122,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         [$from, $to] = $this->range();
 
         $query = AttendanceFinding::query()
-            ->with(['employee.user', 'sessionAnchor.approvedCorrection']);
+            ->with(['employee.user', 'sessionAnchor.approvedCorrection'])
+            ->whereIn('status', [
+                AttendanceFindingStatus::Open->value,
+                AttendanceFindingStatus::InReview->value,
+            ]);
 
         if ($from !== '') {
             $query->where('context_date', '>=', $from);
@@ -142,65 +140,20 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $query->where('employee_id', (int) $this->employeeId);
         }
 
-        if ($this->findingRule !== '') {
-            $query->where('rule_key', $this->findingRule);
-        }
-
-        if ($this->findingPriority !== '') {
-            $query->where('priority', $this->findingPriority);
-        }
-
         return $query;
     }
 
     /**
-     * Keep finding-query failures separate from the attendance activity query.
+     * Return active findings matching the shared attendance date and employee scope.
      *
-     * @return array{items: LengthAwarePaginator, activeCount: int, ruleOptions: array<int, array{value: string, label: string}>, priorityOptions: array<int, array{value: string, label: string}>, failed: bool}
+     * @return array{items: LengthAwarePaginator, activeCount: int, failed: bool}
      */
     #[Computed]
     public function findingsWorkspace(): array
     {
-        $priorityOptions = array_map(
-            fn (AttendanceFindingPriority $priority): array => [
-                'value' => $priority->value,
-                'label' => $priority->label(),
-            ],
-            AttendanceFindingPriority::cases(),
-        );
-
-        $ruleOptions = [
-            [
-                'value' => 'open_session_threshold',
-                'label' => __('Sesi terbuka lebih dari :hours jam', ['hours' => config('attendance.open_session_threshold_hours', 12)]),
-            ],
-        ];
-
         try {
-            $baseQuery = $this->findingBaseQuery();
-            $activeCount = (clone $baseQuery)
-                ->whereIn('status', [
-                    AttendanceFindingStatus::Open->value,
-                    AttendanceFindingStatus::InReview->value,
-                ])
-                ->count();
-
-            $query = clone $baseQuery;
-
-            if ($this->findingStatus === 'active') {
-                $query->whereIn('status', [
-                    AttendanceFindingStatus::Open->value,
-                    AttendanceFindingStatus::InReview->value,
-                ]);
-            } elseif ($this->findingStatus !== 'all') {
-                $status = AttendanceFindingStatus::tryFrom($this->findingStatus);
-
-                if ($status === null) {
-                    $query->whereRaw('1 = 0');
-                } else {
-                    $query->where('status', $status->value);
-                }
-            }
+            $query = $this->findingBaseQuery();
+            $activeCount = (clone $query)->count();
 
             return [
                 'items' => $query
@@ -208,11 +161,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     ->orderByDesc('id')
                     ->paginate(8, ['*'], 'findingsPage'),
                 'activeCount' => $activeCount,
-                'ruleOptions' => $ruleOptions,
-                'priorityOptions' => $priorityOptions,
                 'failed' => false,
             ];
-        } catch (\Throwable $exception) {
+        } catch (\\Throwable $exception) {
             report($exception);
 
             return [
@@ -221,8 +172,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     'pageName' => 'findingsPage',
                 ]),
                 'activeCount' => 0,
-                'ruleOptions' => $ruleOptions,
-                'priorityOptions' => $priorityOptions,
                 'failed' => true,
             ];
         }
@@ -380,6 +329,16 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         return Employee::query()->with('user:id,name')->get()
             ->sortBy(fn ($employee) => $employee->user->name)
             ->values();
+    }
+
+    #[Computed]
+    public function presentEmployeeCount(): int
+    {
+        $query = AttendanceRecord::query();
+
+        (new AttendanceRecordFilter($this->attendanceFilterData()))->apply($query, 'Asia/Makassar');
+
+        return $query->distinct()->count('attendance_records.employee_id');
     }
 
     #[Computed]
@@ -596,23 +555,28 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $findingWorkspace = $this->findingsWorkspace;
             $findings = $findingWorkspace['items'];
             $activeFindingCount = $findingWorkspace['activeCount'];
+            $presentEmployeeCount = $this->presentEmployeeCount;
             $reviewingFinding = $reviewingFindingId
                 ? AttendanceFinding::query()->with(['employee.user', 'sessionAnchor.approvedCorrection'])->find($reviewingFindingId)
                 : null;
         @endphp
 
-        <div class="grid grid-cols-3 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border">
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border sm:grid-cols-4">
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Catatan') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($records->total()) }}</p>
-            </div>
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum hadir') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ number_format($notYetPresent->count()) }}</p>
-            </div>
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai aktif') }}</p>
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai') }}</p>
                 <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($employeeCount) }}</p>
+            </div>
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-present-employee-count="{{ $presentEmployeeCount }}">
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Hadir') }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($presentEmployeeCount) }}</p>
+            </div>
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Perlu Ditinjau') }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</p>
+            </div>
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
+                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum Ada') }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ number_format($notYetPresent->count()) }}</p>
             </div>
         </div>
 
@@ -638,140 +602,106 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             </x-admin.attendance-filters>
         </x-ui.card>
 
-        <x-ui.card padding="p-0" class="overflow-hidden" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
-            <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <flux:heading size="lg">{{ __('Perlu Perhatian') }}</flux:heading>
-                        <x-ui.badge color="amber" aria-live="polite" aria-atomic="true">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount).' aktif' }}</x-ui.badge>
-                    </div>
-                    <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
-                        {{ __('Temuan berbasis data absensi yang perlu diperiksa. Status ini bukan penilaian kebijakan kerja.') }}
-                    </p>
+        @if ($findingWorkspace['failed'])
+            <div role="alert" class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger/10 px-4 py-3 text-sm text-sanmal-danger-text">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p>{{ __('Temuan tidak dapat dimuat saat ini. Aktivitas absensi tetap tersedia.') }}</p>
+                    <x-ui.button size="sm" variant="outline" wire:click="retryFindings" wire:loading.attr="disabled" wire:target="retryFindings">
+                        {{ __('Coba lagi') }}
+                    </x-ui.button>
                 </div>
             </div>
-
-            <div class="grid gap-4 bg-sanmal-surface-card px-4 py-4 sm:px-5">
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <x-ui.select label="{{ __('Status temuan') }}" name="findingStatus" wire:model.live="findingStatus">
-                        <option value="active">{{ __('Aktif') }}</option>
-                        <option value="open">{{ __('Perlu ditinjau') }}</option>
-                        <option value="in_review">{{ __('Sedang ditinjau') }}</option>
-                        <option value="resolved">{{ __('Selesai') }}</option>
-                        <option value="dismissed">{{ __('Bukan masalah') }}</option>
-                        <option value="all">{{ __('Semua status') }}</option>
-                    </x-ui.select>
-                    <x-ui.select label="{{ __('Jenis temuan') }}" name="findingRule" wire:model.live="findingRule">
-                        <option value="">{{ __('Semua jenis') }}</option>
-                        @foreach ($findingWorkspace['ruleOptions'] as $ruleOption)
-                            <option value="{{ $ruleOption['value'] }}">{{ $ruleOption['label'] }}</option>
-                        @endforeach
-                    </x-ui.select>
-                    <x-ui.select label="{{ __('Prioritas') }}" name="findingPriority" wire:model.live="findingPriority">
-                        <option value="">{{ __('Semua prioritas') }}</option>
-                        @foreach ($findingWorkspace['priorityOptions'] as $priorityOption)
-                            <option value="{{ $priorityOption['value'] }}">{{ $priorityOption['label'] }}</option>
-                        @endforeach
-                    </x-ui.select>
+        @elseif ($activeFindingCount > 0)
+            <section class="grid gap-4" data-active-findings="{{ $activeFindingCount }}">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <flux:heading size="lg">{{ __('Perlu Ditinjau') }}</flux:heading>
+                            <x-ui.badge color="amber" aria-live="polite" aria-atomic="true">{{ number_format($activeFindingCount) }}</x-ui.badge>
+                        </div>
+                        <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
+                            {{ __('Temuan aktif yang perlu diperiksa. Status ini bukan penilaian kebijakan kerja.') }}
+                        </p>
+                    </div>
                 </div>
 
                 @error('findingAction')
                     <p role="alert" class="text-xs text-sanmal-danger-text">{{ $message }}</p>
                 @enderror
 
-                @if ($findingWorkspace['failed'])
-                    <div role="alert" class="rounded-md border border-sanmal-danger/30 bg-sanmal-danger/10 px-3 py-3 text-sm text-sanmal-danger-text">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <p>{{ __('Temuan tidak dapat dimuat saat ini. Aktivitas absensi tetap tersedia.') }}</p>
-                            <x-ui.button size="sm" variant="outline" wire:click="retryFindings" wire:loading.attr="disabled" wire:target="retryFindings">
-                                {{ __('Coba lagi') }}
-                            </x-ui.button>
-                        </div>
-                    </div>
-                @elseif ($findings->isEmpty())
-                    <div class="rounded-md border border-sanmal-border bg-sanmal-surface-primary px-4 py-5 text-center">
-                        <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">
-                            {{ $findingStatus === 'active' ? __('Tidak ada temuan yang perlu ditinjau.') : __('Tidak ada temuan pada filter ini.') }}
-                        </p>
-                        <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">
-                            {{ __('Rentang tanggal dan pegawai mengikuti filter absensi di atas.') }}
-                        </p>
-                    </div>
-                @else
-                    <div class="attendance-finding-cards grid grid-cols-1 gap-3 md:grid-cols-2">
-                        @foreach ($findings as $finding)
-                            @php
-                                $timezone = $finding->sessionAnchor->timezone ?: 'Asia/Makassar';
-                                $effectiveClockIn = $finding->sessionAnchor->effectiveRecordedAtLocal();
-                                $durationMinutes = max(0, intdiv(CarbonImmutable::now($timezone)->getTimestamp() - $effectiveClockIn->getTimestamp(), 60));
-                                $durationLabel = intdiv($durationMinutes, 60).'j '.str_pad((string) ($durationMinutes % 60), 2, '0', STR_PAD_LEFT).'m';
-                                $overtimeState = data_get($finding->snapshot, 'overtime.state');
-                                $overtimeApproval = data_get($finding->snapshot, 'overtime.approval_status');
-                                $overtimeStateLabel = $overtimeState ? (\App\Enums\OvertimeState::tryFrom($overtimeState)?->label() ?? $overtimeState) : null;
-                                $overtimeApprovalLabel = $overtimeApproval ? (\App\Enums\OvertimeApprovalStatus::tryFrom($overtimeApproval)?->label() ?? $overtimeApproval) : null;
-                                $statusColor = match ($finding->status) {
-                                    \App\Enums\AttendanceFindingStatus::Open => 'amber',
-                                    \App\Enums\AttendanceFindingStatus::InReview => 'blue',
-                                    \App\Enums\AttendanceFindingStatus::Resolved => 'green',
-                                    \App\Enums\AttendanceFindingStatus::Dismissed => 'zinc',
-                                };
-                                $ruleLabel = $finding->rule_key === 'open_session_threshold'
-                                    ? __('Sesi terbuka lebih dari :hours jam', ['hours' => data_get($finding->snapshot, 'threshold_hours', config('attendance.open_session_threshold_hours', 12))])
-                                    : $finding->rule_key;
-                                $lastDetected = $finding->last_detected_at->copy()->setTimezone($timezone);
-                            @endphp
-                            <article wire:key="attendance-finding-card-{{ $finding->id }}" data-finding-id="{{ $finding->id }}" class="grid min-w-0 gap-3 rounded-md border border-sanmal-border bg-sanmal-surface-primary p-3 sm:p-4">
-                                <div class="flex items-start justify-between gap-3">
-                                    <div class="min-w-0">
-                                        <p class="break-words text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $finding->employee->user->name }}</p>
-                                        <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ $finding->context_date->format('d M Y') }}</p>
-                                    </div>
-                                    <div class="flex shrink-0 flex-col items-end gap-1">
-                                        <x-ui.badge color="amber">{{ $finding->priority->label() }}</x-ui.badge>
-                                        <x-ui.badge :color="$statusColor">{{ $finding->status->label() }}</x-ui.badge>
-                                    </div>
+                <div class="attendance-finding-cards grid grid-cols-1 gap-3 md:grid-cols-2">
+                    @foreach ($findings as $finding)
+                        @php
+                            $timezone = $finding->sessionAnchor->timezone ?: 'Asia/Makassar';
+                            $effectiveClockIn = $finding->sessionAnchor->effectiveRecordedAtLocal();
+                            $durationMinutes = max(0, intdiv(CarbonImmutable::now($timezone)->getTimestamp() - $effectiveClockIn->getTimestamp(), 60));
+                            $durationLabel = intdiv($durationMinutes, 60).'j '.str_pad((string) ($durationMinutes % 60), 2, '0', STR_PAD_LEFT).'m';
+                            $overtimeState = data_get($finding->snapshot, 'overtime.state');
+                            $overtimeApproval = data_get($finding->snapshot, 'overtime.approval_status');
+                            $overtimeStateLabel = $overtimeState ? (\\App\\Enums\\OvertimeState::tryFrom($overtimeState)?->label() ?? $overtimeState) : null;
+                            $overtimeApprovalLabel = $overtimeApproval ? (\\App\\Enums\\OvertimeApprovalStatus::tryFrom($overtimeApproval)?->label() ?? $overtimeApproval) : null;
+                            $statusColor = match ($finding->status) {
+                                \\App\\Enums\\AttendanceFindingStatus::Open => 'amber',
+                                \\App\\Enums\\AttendanceFindingStatus::InReview => 'blue',
+                                \\App\\Enums\\AttendanceFindingStatus::Resolved => 'green',
+                                \\App\\Enums\\AttendanceFindingStatus::Dismissed => 'zinc',
+                            };
+                            $ruleLabel = $finding->rule_key === 'open_session_threshold'
+                                ? __('Sesi terbuka lebih dari :hours jam', ['hours' => data_get($finding->snapshot, 'threshold_hours', config('attendance.open_session_threshold_hours', 12))])
+                                : $finding->rule_key;
+                            $lastDetected = $finding->last_detected_at->copy()->setTimezone($timezone);
+                        @endphp
+                        <article wire:key="attendance-finding-card-{{ $finding->id }}" data-finding-id="{{ $finding->id }}" class="grid min-w-0 gap-3 rounded-md border border-sanmal-border bg-sanmal-surface-primary p-3 sm:p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="break-words text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $finding->employee->user->name }}</p>
+                                    <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ $finding->context_date->format('d M Y') }}</p>
                                 </div>
-
-                                <div>
-                                    <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ $ruleLabel }}</p>
-                                    <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ __('Clock-in efektif') }}: <span class="font-mono tabular-nums">{{ $effectiveClockIn->format('d M Y · H:i T') }}</span></p>
+                                <div class="flex shrink-0 flex-col items-end gap-1">
+                                    <x-ui.badge color="amber">{{ $finding->priority->label() }}</x-ui.badge>
+                                    <x-ui.badge :color="$statusColor">{{ $finding->status->label() }}</x-ui.badge>
                                 </div>
+                            </div>
 
-                                <div class="grid grid-cols-2 gap-3 border-t border-sanmal-border pt-3">
-                                    <div class="min-w-0">
-                                        <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Durasi berjalan') }}</p>
-                                        <p class="mt-1 font-mono text-sm font-semibold tabular-nums text-[var(--sanmal-text-primary)]">{{ $durationLabel }}</p>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Deteksi terakhir') }}</p>
-                                        <p class="mt-1 font-mono text-xs tabular-nums text-[var(--sanmal-text-primary)]">{{ $lastDetected->format('d M Y · H:i T') }}</p>
-                                    </div>
-                                    <div class="col-span-2 min-w-0">
-                                        <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Konteks lembur') }}</p>
-                                        <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">
-                                            {{ $overtimeStateLabel ?: __('Tidak ada konteks lembur pada saat deteksi.') }}
-                                            @if ($overtimeApprovalLabel) · {{ $overtimeApprovalLabel }}@endif
-                                        </p>
-                                    </div>
+                            <div>
+                                <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ $ruleLabel }}</p>
+                                <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ __('Clock-in efektif') }}: <span class="font-mono tabular-nums">{{ $effectiveClockIn->format('d M Y · H:i T') }}</span></p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 border-t border-sanmal-border pt-3">
+                                <div class="min-w-0">
+                                    <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Durasi berjalan') }}</p>
+                                    <p class="mt-1 font-mono text-sm font-semibold tabular-nums text-[var(--sanmal-text-primary)]">{{ $durationLabel }}</p>
                                 </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Deteksi terakhir') }}</p>
+                                    <p class="mt-1 font-mono text-xs tabular-nums text-[var(--sanmal-text-primary)]">{{ $lastDetected->format('d M Y · H:i T') }}</p>
+                                </div>
+                                <div class="col-span-2 min-w-0">
+                                    <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Konteks lembur') }}</p>
+                                    <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">
+                                        {{ $overtimeStateLabel ?: __('Tidak ada konteks lembur pada saat deteksi.') }}
+                                        @if ($overtimeApprovalLabel) · {{ $overtimeApprovalLabel }}@endif
+                                    </p>
+                                </div>
+                            </div>
 
-                                @if (in_array($finding->status, [\App\Enums\AttendanceFindingStatus::Open, \App\Enums\AttendanceFindingStatus::InReview], true))
-                                    <div class="flex justify-end border-t border-sanmal-border pt-3">
-                                        <x-ui.button size="sm" variant="outline" wire:click="startFindingReview({{ $finding->id }})" wire:loading.attr="disabled" wire:target="startFindingReview">
-                                            {{ $finding->status === \App\Enums\AttendanceFindingStatus::Open ? __('Tinjau') : __('Lanjutkan') }}
-                                        </x-ui.button>
-                                    </div>
-                                @endif
-                            </article>
-                        @endforeach
-                    </div>
+                            <div class="flex justify-end border-t border-sanmal-border pt-3">
+                                <x-ui.button size="sm" variant="outline" wire:click="startFindingReview({{ $finding->id }})" wire:loading.attr="disabled" wire:target="startFindingReview">
+                                    {{ $finding->status === \\App\\Enums\\AttendanceFindingStatus::Open ? __('Tinjau') : __('Lanjutkan') }}
+                                </x-ui.button>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
 
+                @if ($findings->hasPages())
                     <div class="border-t border-sanmal-border pt-3">
                         {{ $findings->links() }}
                     </div>
                 @endif
-            </div>
-        </x-ui.card>
+            </section>
+        @endif
 
         @if ($reviewingFinding)
             <div x-data="{ reviewOpen: $wire.entangle('showFindingReviewModal').live }">
