@@ -256,7 +256,8 @@ select:focus[data-flux-control] {
 
     .sanmal-button-primary:focus-visible,
     .sanmal-button-secondary:focus-visible,
-    .sanmal-button-danger:focus-visible {
+    .sanmal-button-danger:focus-visible,
+    .sanmal-button-ghost:focus-visible {
         outline: 2px solid var(--sanmal-focus) !important;
         outline-offset: 2px;
     }
@@ -266,7 +267,9 @@ select:focus[data-flux-control] {
     .sanmal-button-secondary:disabled,
     .sanmal-button-secondary[disabled],
     .sanmal-button-danger:disabled,
-    .sanmal-button-danger[disabled] {
+    .sanmal-button-danger[disabled],
+    .sanmal-button-ghost:disabled,
+    .sanmal-button-ghost[disabled] {
         cursor: not-allowed;
         opacity: 0.55;
     }
@@ -301,6 +304,19 @@ select:focus[data-flux-control] {
         color: var(--sanmal-text-primary) !important;
     }
 
+    /* Ghost actions stay visually quiet until hover/focus, while retaining a shared theme-aware contract. */
+    .sanmal-button-ghost {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        color: var(--sanmal-text-secondary) !important;
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .sanmal-button-ghost:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-secondary) !important;
+        color: var(--sanmal-text-primary) !important;
+    }
+
     /* Keep secondary actions neutral; reserve yellow for the narrow brand accent line. */
 
     .sanmal-button-danger {
@@ -323,6 +339,16 @@ select:focus[data-flux-control] {
     .dark .sanmal-button-danger:hover:not(:disabled, [disabled]) {
         background-color: #b91c1c !important;
         border-color: #b91c1c !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sanmal-button-primary,
+        .sanmal-button-secondary,
+        .sanmal-button-danger,
+        .sanmal-button-ghost {
+            transition-duration: 0.01ms !important;
+            transition-delay: 0ms !important;
+        }
     }
 }
 
