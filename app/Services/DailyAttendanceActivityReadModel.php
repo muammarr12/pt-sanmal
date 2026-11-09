@@ -85,7 +85,18 @@ class DailyAttendanceActivityReadModel
         }
 
         // Attendance records and daily status corrections are already fetched
-        // by DailyAttendanceStatusService in a bounded batch.
+        // by DailyAttendanceStatusService in a bounded batch. If a caller supplies
+        // records without the correction relation loaded, load it for the whole
+        // event collection once rather than triggering lazy loads per record.
+        $attendanceEvents = collect();
+
+        foreach ($employees as $employee) {
+            $daily = $dailyStatuses[(int) $employee->id][$reportDate] ?? [];
+            $attendanceEvents = $attendanceEvents->concat($daily['events'] ?? collect());
+        }
+
+        $attendanceEvents->loadMissing('approvedCorrection');
+
         foreach ($employees as $employee) {
             $employeeId = (int) $employee->id;
             $daily = $dailyStatuses[$employeeId][$reportDate] ?? [];
