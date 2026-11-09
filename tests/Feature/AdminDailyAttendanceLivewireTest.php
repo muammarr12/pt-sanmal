@@ -1,0 +1,129 @@
+<?php
+
+use App\Enums\DailyAttendanceStatus;
+use App\Enums\LeaveRequestStatus;
+use App\Enums\UserRole;
+use App\Models\DailyStatusCorrection;
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
+use App\Models\User;
+use Carbon\Carbon;
+use Livewire\Livewire;
+
+function dailyAttendancePageAdmin(): User
+{
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    return $user;
+}
+
+function dailyAttendancePageEmployee(string $name): Employee
+{
+    $user = User::factory()->create(['name' => $name]);
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    return Employee::query()->create(['user_id' => $user->id]);
+}
+
+afterEach(function (): void {
+    Carbon::setTestNow();
+});
+
+it('defaults the Livewire daily recap date to the current WITA calendar date', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    Carbon::setTestNow(Carbon::parse('2026-11-10 16:30:00 UTC'));
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->assertSet('date', '2026-11-11');
+});
+
+it('restores the selected date and combined filters from URL query parameters', function () {
+    $admin = dailyAttendancePageAdmin();
+    $target = dailyAttendancePageEmployee('Pegawai URL Target');
+    dailyAttendancePageEmployee('Pegawai URL Lain');
+
+    DailyStatusCorrection::query()->create([
+        'employee_id' => $target->id,
+        'attendance_date' => '2026-11-10',
+        'status' => DailyAttendanceStatus::Present,
+        'reason' => 'Status hadir dikonfirmasi admin.',
+        'created_by' => $admin->id,
+    ]);
+
+    $leaveType = LeaveType::query()->create([
+        'code' => 'izin',
+        'name' => 'Izin',
+        'is_active' => true,
+    ]);
+
+    LeaveRequest::query()->create([
+        'employee_id' => $target->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-11-10',
+        'end_date' => '2026-11-10',
+        'reason' => 'Menunggu persetujuan admin.',
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+
+    $this->actingAs($admin);
+
+    Livewire::withQueryParams([
+        'date' => '2026-11-10',
+        'q' => 'Pegawai URL Target',
+        'status' => DailyAttendanceStatus::Present->value,
+        'activity' => 'needs_attention',
+    ])
+        ->test('pages::admin.daily-attendance')
+        ->assertSet('date', '2026-11-10')
+        ->assertSet('search', 'Pegawai URL Target')
+        ->assertSet('status', DailyAttendanceStatus::Present->value)
+        ->assertSet('activity', 'needs_attention')
+        ->assertSee('Pegawai URL Target')
+        ->assertDontSee('Pegawai URL Lain');
+});
+
+it('resets Livewire pagination when a URL-bound filter changes', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    foreach (range(1, 51) as $number) {
+        dailyAttendancePageEmployee(sprintf('Pegawai %03d', $number));
+    }
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->set('date', '2026-11-10')
+        ->call('setPage', 2)
+        ->assertSet('paginators.page', 2)
+        ->assertSee('Pegawai 051')
+        ->set('search', 'Pegawai 001')
+        ->assertSet('paginators.page', 1)
+        ->assertSee('Pegawai 001')
+        ->assertDontSee('Pegawai 051');
+});
+
+it('validates URL-bound date and filter values', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    $this->actingAs($admin);
+
+    Livewire::withQueryParams([
+        'date' => 'not-a-date',
+        'status' => 'unknown-status',
+        'activity' => 'unknown-activity',
+    ])
+        ->test('pages::admin.daily-attendance')
+        ->assertHasErrors(['date', 'status', 'activity']);
+});
+
+it('forbids employee access to the Livewire daily recap page', function () {
+    $employee = User::factory()->create();
+    $employee->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    Livewire::actingAs($employee)
+        ->test('pages::admin.daily-attendance')
+        ->assertForbidden();
+});
