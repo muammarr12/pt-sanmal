@@ -289,3 +289,36 @@ Source branch memiliki primitive source di `resources/views/components/ui/`, ada
 
 - Livewire `4.4.8`: full-page component menggunakan `Route::livewire()`, URL-bound properties menggunakan `#[Url]`, dan pagination memakai `WithPagination` dengan reset saat filter berubah. Rujukan: dokumentasi Livewire 4.x yang diambil melalui Context7.
 - Flux UI: komponen core yang terverifikasi mencakup input, select, modal, badge, button, toast, dll.; date picker dan pagination component tercantum sebagai Flux Pro. Untuk Rekap Harian, prioritaskan wrapper/primitive SanMal yang sudah ada dan jangan mengasumsikan date picker Flux tersedia sebelum lockfile dan source package dicek.
+
+
+## Klarifikasi cakupan pegawai historis — wajib masuk implementasi
+
+Keputusan pemilik produk (10 November 2026): Rekap Harian menampilkan pegawai berdasarkan periode keaktifan pada tanggal laporan, bukan berdasarkan `is_active` saat ini saja.
+
+- Tanggal nonaktif adalah hari terakhir pegawai masih tampil; mulai hari berikutnya pegawai tidak tampil.
+- Tanggal aktivasi kembali adalah hari pertama pegawai tampil kembali.
+- Terapkan employee set historis yang sama pada daftar, KPI global, search/filter, pagination, dan export. Untuk export rentang tanggal, evaluasi keanggotaan per tanggal laporan.
+- Jangan menghapus atau mengubah histori attendance maupun aktivitas domain saat akun dinonaktifkan.
+- `email_verified_at` bukan penentu roster; jangan menambahkan role filter tanpa keputusan terpisah.
+
+### Penyesuaian task implementasi
+
+**Task 2 — Read model / query histori keaktifan**
+1. Audit seluruh jalur mutasi `users.is_active`, bukan hanya `UpdateEmployee`.
+2. Verifikasi transisi tercatat pada audit log dengan identitas user, `old_values.is_active`, `new_values.is_active`, dan timestamp yang dapat dipercaya.
+3. Implementasikan pembentukan interval keaktifan dari transisi audit secara batch; jangan query audit per pegawai.
+4. Jangan mengandalkan nilai `is_active` terkini untuk menentukan roster tanggal lampau.
+5. Jika histori transisi tidak lengkap/tidak dapat dipercaya, dokumentasikan data gap dan hentikan asumsi tanggal; jangan menebak.
+
+**Task 3/4 — Query state dan export**
+- Gunakan cakupan historis yang sama untuk tanggal terpilih, KPI, filter/search, dan pagination.
+- Pastikan export rentang tanggal menyertakan pegawai hanya pada tanggal yang berada dalam periode aktifnya.
+- Pertahankan route/format export dan authorization existing kecuali ada kebutuhan terverifikasi yang disetujui.
+
+**Test tambahan wajib**
+- Aktif sebelum tanggal nonaktif: tampil.
+- Tanggal nonaktif: tetap tampil.
+- Sehari setelah tanggal nonaktif: tidak tampil.
+- Tanggal aktivasi kembali: tampil kembali.
+- KPI dihitung dari roster historis penuh sebelum pagination.
+- Export rentang tanggal mengikuti periode aktif per tanggal dan tidak menghilangkan histori sebelum nonaktif.
