@@ -284,10 +284,14 @@ class DailyAttendanceActivityReadModel
                 $items,
                 fn (array $item): bool => $item['is_actionable'],
             ));
+            $activityCount = count(array_filter(
+                $items,
+                fn (array $item): bool => $item['kind'] !== 'attendance',
+            ));
 
             $result[$employeeId] = [
                 'items' => $items,
-                'activity_count' => count($items),
+                'activity_count' => $activityCount,
                 'actionable_count' => $actionableCount,
                 'needs_attention' => $actionableCount > 0,
             ];
