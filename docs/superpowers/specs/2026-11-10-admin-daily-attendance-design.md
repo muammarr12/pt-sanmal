@@ -93,3 +93,217 @@ Detail diperluas mengurutkan seluruh aktivitas yang relevan berdasarkan waktu ke
 - Ekspor dan koreksi status tetap berfungsi dengan otorisasi serta audit log yang sama.
 - Light/dark dan token semantik konsisten.
 - Test unit/feature/Livewire dan browser QA mencakup filter, KPI, timeline, disclosure, pagination, responsive, dark/light, dan aksesibilitas dasar.
+
+
+## UI contract — spesifikasi visual dan komposisi
+
+Bagian ini adalah kontrak tampilan. Implementer tidak boleh menambah area, panel, kontrol, atau variasi layout baru tanpa alasan yang disetujui.
+
+### Arah visual
+
+- Ikuti visual language halaman admin SanMal yang sudah distandardisasi: permukaan bersih, hirarki tipografi tegas, border halus, radius dari token dialect, dan status memakai semantic color.
+- Jangan mengubah sidebar, navbar, global shell, typography system, spacing scale, atau design tokens.
+- Gunakan komponen yang sudah ada: `x-admin.page-header`, `x-ui.page`, `x-ui.card`, `x-ui.badge`, `x-ui.button`, `x-admin.filter-panel`, flash/empty-state, serta Flux wrappers. Audit komponen aktual sebelum membuat alternatif.
+- Tailwind hanya menyusun layout dan state. Semua warna, border, surface, radius, dan focus ring harus memakai token/komponen SanMal yang sudah ada; jangan menulis warna hex/rgb atau kelas warna Tailwind mentah untuk status.
+- Tidak ada ilustrasi dekoratif, chart, tab, view toggle, atau dashboard widget tambahan. Halaman ini adalah daftar kerja harian, bukan dashboard analitik.
+
+### Wireframe desktop
+
+```text
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Rekap Harian                                           [Export Excel]        │
+│ Pemantauan kehadiran dan aktivitas pegawai pada tanggal terpilih             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ [‹] [10 November 2026       ▦] [›] [Hari ini]                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ [Total Pegawai] [Hadir] [Perlu Perhatian] [Belum Hadir]                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ [Cari nama pegawai...] [Status kehadiran ▾] [Aktivitas ▾] [Reset]             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Pegawai       Status      Masuk    Pulang   Durasi       Aktivitas     Detail│
+│ Andi Saputra  Hadir       08:02    17:05    8j 03m       2 perhatian      [+]│
+│ Budi Santoso  Belum hadir —        —        —            1 perhatian      [+]│
+│ Citra Dewi    Izin        —        —        —            —                [+]│
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Menampilkan 1–50 dari N pegawai                           [Pagination]       │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+Wireframe menunjukkan urutan dan hirarki, bukan data, angka, atau copy final. Kolom tindakan hanya untuk disclosure; tindakan domain berada di detail aktivitas atau route existing.
+
+### Header dan tanggal
+
+- Gunakan page header SanMal yang sudah ada, judul `Rekap Harian` dan deskripsi satu baris yang menjelaskan konteks tanggal/perusahaan.
+- Export Excel tetap menjadi satu-satunya page-level action di kanan header. Jangan menambahkan tombol refresh, notification, atau grid/table toggle.
+- Navigasi tanggal diletakkan tepat di bawah header: previous day, tanggal aktif + date picker, next day, dan shortcut Hari Ini.
+- Tanggal default adalah hari ini berdasarkan `Asia/Makassar`. Tanggal adalah date-only, bukan instant UTC yang dikonversi di browser.
+- Pada mobile, kontrol tanggal boleh wrap menjadi dua baris; urutan dan fungsi kontrol tidak berubah.
+
+### KPI
+
+Tampilkan empat KPI dengan urutan tetap:
+1. Total Pegawai.
+2. Hadir.
+3. Perlu Perhatian.
+4. Belum Hadir.
+
+- Satu baris empat kolom pada desktop lebar; dua kolom pada mobile.
+- Gunakan card/surface dan typography KPI yang sudah dipakai komponen ringkasan SanMal. Angka tabular, label ringkas, tanpa grafik/sparkline.
+- Perlu Perhatian = jumlah pegawai unik yang memiliki >= 1 aktivitas actionable. Jika berguna, jumlah aktivitas dapat ditampilkan sebagai teks sekunder di detail/filter, tetapi bukan angka KPI utama.
+- KPI mengikuti tanggal dan filter yang berlaku; total dihitung atas seluruh hasil filter sebelum pagination.
+- Jangan mengasumsikan status `NoRecord` sama dengan `Absent`. Pemetaan KPI Belum Hadir wajib dikonfirmasi terhadap aturan bisnis/enum aktual pada Task 1 sebelum implementasi.
+
+### Toolbar filter
+
+Urutan kontrol:
+1. Search pegawai.
+2. Filter status kehadiran.
+3. Filter aktivitas dengan opsi `Semua aktivitas` dan `Perlu Perhatian`; kategori spesifik hanya ditambahkan jika source data/action-nya terverifikasi dan kebutuhan pengguna mendukung.
+4. Reset filter hanya muncul/aktif ketika ada filter non-default.
+
+- Desktop: satu toolbar horizontal jika ruang cukup; kontrol search mengambil ruang fleksibel.
+- Mobile: search full width, filter berada pada baris berikutnya dan boleh horizontal-wrap; jangan membuat filter drawer baru.
+- Date bukan filter dropdown karena sudah ditangani date navigator.
+- Project/location/unit filter tidak masuk scope awal. Tambahkan hanya jika data domain, route, dan kebutuhan operasional terbukti ada.
+- Search harus punya label accessible, tombol clear saat terisi, debounce, aman terhadap IME, dan stale response.
+- Filter committed tersimpan di URL; disclosure open/closed tidak masuk URL.
+
+### Tabel desktop
+
+Gunakan native semantic table pada viewport desktop (mulai breakpoint `lg`, kecuali shell admin menetapkan breakpoint berbeda yang sudah menjadi standar).
+
+Kolom, urutan, dan tujuan:
+1. **Pegawai** — avatar yang sudah ada, nama, nomor pegawai sebagai teks sekunder.
+2. **Status** — satu status kehadiran utama.
+3. **Masuk** — waktu clock-in efektif atau em dash.
+4. **Pulang** — waktu clock-out efektif atau em dash.
+5. **Durasi** — hanya durasi tervalidasi; em dash jika tidak tersedia/tidak valid.
+6. **Aktivitas** — indikator sekunder berupa jumlah/label aktivitas yang membutuhkan perhatian; tidak menggantikan status kehadiran.
+7. **Detail** — tombol disclosure icon-only dengan accessible label.
+
+- Satu pegawai tepat satu primary row. Saat dibuka, satu detail row tepat di bawahnya dengan `colspan` seluruh kolom.
+- Jangan menambahkan checkbox, bulk actions, sorting, column picker, sticky first column, atau row navigation dalam scope ini.
+- Jangan mengubah row menjadi satu tombol besar; tombol disclosure adalah kontrol terpisah.
+- Header kolom memakai label singkat dan kontras sesuai token. Angka/waktu memakai tabular numerals.
+- Pagination mempertahankan pola proyek dan ukuran halaman existing (50) kecuali audit menunjukkan standar global berbeda. Tampilkan range dan total jika paginator mendukung.
+
+### Kartu mobile
+
+Pada viewport di bawah breakpoint desktop, render employee card, bukan tabel horizontal yang diperkecil.
+
+Urutan informasi:
+1. Header kartu: avatar, nama + nomor pegawai, badge status.
+2. Grid dua kolom: Masuk dan Pulang.
+3. Durasi sebagai informasi sekunder bila tersedia.
+4. Ringkasan aktivitas actionable (mis. `2 perlu perhatian`) jika ada.
+5. Tombol disclosure dengan label `Lihat aktivitas` / `Tutup aktivitas`.
+
+- Informasi dan tindakan setara dengan desktop; hanya susunannya yang berubah.
+- Hindari kartu bertingkat yang dekoratif, status berulang, dan elemen yang memaksa scroll horizontal.
+- Gunakan satu employee card component/presenter bersama untuk menjaga kesetaraan data; markup desktop dan mobile boleh berbeda jika diperlukan untuk semantik/responsive.
+
+### Expanded detail dan timeline
+
+Detail yang dibuka berada tepat di bawah row/card pegawai tersebut. Tidak ada modal untuk membaca timeline, nested accordion, tabs, atau halaman detail baru.
+
+Urutan detail:
+1. **Ringkasan hari** — event attendance dan keterangan status/temuan yang relevan.
+2. **Aktivitas pada tanggal ini** — timeline vertikal kronologis.
+3. **Bukti pendukung** — foto/lokasi hanya untuk event yang memilikinya dan jika user berwenang.
+4. **Tindakan** — link/button ke flow existing yang sesuai untuk aktivitas tersebut.
+
+Setiap item timeline hanya memuat:
+- waktu lokal WITA;
+- jenis aktivitas;
+- label/status;
+- deskripsi singkat yang sudah disediakan domain;
+- sumber (mis. Clock In, pengajuan lembur, permintaan koreksi);
+- tindakan existing jika tersedia dan diizinkan.
+
+Urutan menggunakan waktu kejadian/pengajuan yang relevan dan tie-breaker deterministik. Aktivitas tanpa timestamp yang dapat dipercaya tidak boleh diberi waktu rekaan; tampilkan sebagai item tanpa waktu atau tandai belum diketahui.
+
+Tidak ada pembuatan sistem notifikasi, activity feed global, approval center, audit log baru, atau event bus baru. Timeline adalah read-only composition dari sumber data existing. Aksi approval/koreksi harus menuju handler/route existing, tidak mengimplementasikan ulang transisi status.
+
+### Status, warna, dan copy
+
+- Status kehadiran utama dan status aktivitas actionable harus ditampilkan terpisah.
+- Badge status menggunakan enum/status mapping dan semantic badge variant yang sudah ada. Jangan menentukan warna dari string label di Blade.
+- Status selalu memiliki teks; warna tidak menjadi satu-satunya pembawa makna.
+- Gunakan bahasa Indonesia yang konsisten dengan istilah existing: Hadir, Belum Hadir/Belum Ada Catatan (sesuai enum), Izin, Sakit, Cuti, Perlu Ditinjau, Menunggu Persetujuan.
+- Jangan menampilkan status yang tidak didukung enum/model aktual.
+
+### State visual
+
+- **Initial/loading:** skeleton atau loading indicator mengikuti pola Livewire/SanMal yang ada; ukuran area KPI/toolbar/table tidak berubah saat loading.
+- **Empty dataset:** empty state khusus bila tidak ada pegawai yang dapat ditampilkan.
+- **No results:** pesan berbeda ketika filter/search tidak menghasilkan pegawai, dengan aksi Reset Filter.
+- **Error:** gunakan flash/inline error pattern existing; jangan tampilkan exception/backend message mentah.
+- **Expanded:** tombol disclosure memperlihatkan expanded state; panel detail memiliki surface/border sekunder yang membedakannya tanpa card-in-card berlebihan.
+- **Disabled/busy:** kontrol memiliki state visual dan accessible state yang konsisten dengan komponen UI bersama.
+- **Dark mode:** seluruh state di atas harus memakai semantic tokens dan diverifikasi pada light serta dark.
+
+## Interaction contract
+
+| Elemen | Aksi | State/persistence | Batasan |
+|---|---|---|---|
+| Previous/Next date | Ganti satu tanggal | URL date diperbarui; page reset | Tanggal dihitung di timezone laporan |
+| Date picker | Pilih tanggal | URL date diperbarui; page reset | Date-only, locale Indonesia |
+| Hari Ini | Kembali ke tanggal WITA hari ini | URL date diperbarui | Tidak mengubah filter lain |
+| Search | Filter nama pegawai | Debounce; query URL committed | IME-safe, clear button, stale-safe |
+| Status filter | Filter status kehadiran | URL; page reset | Whitelist enum valid |
+| Activity filter | Semua / Perlu Perhatian | URL; page reset | Tidak mengubah status kehadiran |
+| Reset | Kembalikan filter non-date ke default | URL dibersihkan sesuai default | Tanggal tetap |
+| Disclosure | Buka/tutup detail pegawai | State lokal Alpine | Tidak ada server request hanya untuk toggle |
+| Export Excel | Jalankan export existing | Sesuai kontrak existing | Pertahankan konfirmasi/rentang dan authorization |
+| Action activity | Navigasi ke flow existing | Sesuai route existing | Jangan buat approval flow baru |
+
+## Data contract dan batas backend
+
+Satu row view model harus menyediakan nilai yang dibutuhkan tampilan tanpa query dari Blade:
+- employee identity: id, name, employee number, avatar source yang sudah diizinkan;
+- attendance: primary status enum/value + localized label, clock-in/out effective timestamps, validated duration;
+- attention: boolean actionable dan count aktivitas actionable;
+- activity summary: kumpulan item timeline yang telah dinormalisasi untuk tanggal terpilih;
+- action: route/name + authorization state yang berasal dari server, bukan dirakit dari input client.
+
+KPI query menghasilkan aggregate untuk seluruh employee set yang cocok dengan tanggal dan filter, bukan paginator page. Definisi aggregate harus diselaraskan dengan sumber status aktual.
+
+Batas backend:
+- Controller/service existing tetap menjadi sumber aturan domain. Livewire component mengorkestrasi state dan memanggil query/service; jangan memindahkan business rules ke component.
+- Jangan menambah endpoint hanya untuk disclosure; prefer data batch untuk satu halaman. Lazy loading hanya boleh dipilih jika ukuran payload terbukti bermasalah dan mekanismenya batch/terukur.
+- Jangan melakukan query per employee, per timeline item, atau per KPI card.
+- Blade tidak boleh memanggil relasi yang belum eager-loaded, query model, menghitung durasi bisnis, atau menentukan apakah aktivitas actionable.
+- Jangan membuat model/tabel/enum baru kecuali data source existing terbukti tidak dapat mewakili requirement dan perubahan domain disetujui terpisah.
+- Jangan mengubah schema database, permission policy, audit logging, export format, atau lifecycle status sebagai bagian dari UI redesign.
+- Data bukti sensitif hanya disajikan melalui URL/controller existing yang memeriksa authorization.
+
+## Anti-scope / perubahan yang dilarang tanpa persetujuan
+
+- Dashboard analitik, chart, grafik tren, heatmap, kalender mingguan/bulanan baru.
+- Tab, view toggle, bulk selection/action, sorting, column customization.
+- Filter proyek/lokasi/unit yang belum terverifikasi.
+- Halaman detail pegawai/aktivitas baru atau activity feed lintas tanggal.
+- Sistem approval, notification, review queue, atau audit log baru.
+- Revisi status/enum, aturan keterlambatan, perhitungan lembur/durasi, dan kalender kerja.
+- Redesign sidebar/navbar, global theme, design tokens, atau komponen admin lain.
+- Dependency frontend baru atau runtime Alpine kedua.
+
+## Referensi visual dan ownership
+
+- Baseline tampilan adalah halaman admin SanMal pada branch target dan komponen shared yang sudah ada, bukan mockup generik.
+- Mockup percakapan sebelumnya hanya referensi komposisi; sample date/nama/angka di dalamnya bukan data atau requirement.
+- Repository tidak memiliki root `DESIGN.md` atau `UX-CONTRACT.md` pada branch yang diaudit. Karena itu, spesifikasi halaman ini tidak boleh mengklaim sebagai global design system. Implementer wajib mengaudit komponen/token actual dan menggunakan owner yang sudah ada.
+- Bila owner untuk date picker, select, badge, table pagination, toast, atau modal belum jelas, selesaikan reuse/ownership pada Task 1 sebelum menulis komponen baru.
+
+## Kriteria visual QA
+
+Review pada viewport desktop lebar, tablet, dan mobile sempit serta light/dark:
+- hirarki header → tanggal → KPI → filter → daftar pegawai terbaca jelas;
+- tidak ada horizontal overflow pada mobile;
+- desktop table memiliki header semantik dan row disclosure yang sejajar;
+- mobile card memuat semua field penting tanpa memotong nilai;
+- status dan perhatian dapat dibedakan tanpa mengandalkan warna;
+- expanded timeline memiliki urutan waktu, grouping, dan tindakan yang jelas;
+- loading/empty/no-results/error tidak mengubah geometri halaman secara mengejutkan;
+- focus-visible, hover, active, disabled, busy, dan keyboard disclosure bekerja;
+- tampilan konsisten dengan satu halaman admin SanMal yang telah distandardisasi.
