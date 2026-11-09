@@ -163,7 +163,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                 'activeCount' => $activeCount,
                 'failed' => false,
             ];
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
 
             return [
@@ -638,13 +638,13 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             $durationLabel = intdiv($durationMinutes, 60).'j '.str_pad((string) ($durationMinutes % 60), 2, '0', STR_PAD_LEFT).'m';
                             $overtimeState = data_get($finding->snapshot, 'overtime.state');
                             $overtimeApproval = data_get($finding->snapshot, 'overtime.approval_status');
-                            $overtimeStateLabel = $overtimeState ? (\\App\\Enums\\OvertimeState::tryFrom($overtimeState)?->label() ?? $overtimeState) : null;
-                            $overtimeApprovalLabel = $overtimeApproval ? (\\App\\Enums\\OvertimeApprovalStatus::tryFrom($overtimeApproval)?->label() ?? $overtimeApproval) : null;
+                            $overtimeStateLabel = $overtimeState ? (\App\Enums\OvertimeState::tryFrom($overtimeState)?->label() ?? $overtimeState) : null;
+                            $overtimeApprovalLabel = $overtimeApproval ? (\App\Enums\OvertimeApprovalStatus::tryFrom($overtimeApproval)?->label() ?? $overtimeApproval) : null;
                             $statusColor = match ($finding->status) {
-                                \\App\\Enums\\AttendanceFindingStatus::Open => 'amber',
-                                \\App\\Enums\\AttendanceFindingStatus::InReview => 'blue',
-                                \\App\\Enums\\AttendanceFindingStatus::Resolved => 'green',
-                                \\App\\Enums\\AttendanceFindingStatus::Dismissed => 'zinc',
+                                \App\Enums\AttendanceFindingStatus::Open => 'amber',
+                                \App\Enums\AttendanceFindingStatus::InReview => 'blue',
+                                \App\Enums\AttendanceFindingStatus::Resolved => 'green',
+                                \App\Enums\AttendanceFindingStatus::Dismissed => 'zinc',
                             };
                             $ruleLabel = $finding->rule_key === 'open_session_threshold'
                                 ? __('Sesi terbuka lebih dari :hours jam', ['hours' => data_get($finding->snapshot, 'threshold_hours', config('attendance.open_session_threshold_hours', 12))])
@@ -688,7 +688,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
                             <div class="flex justify-end border-t border-sanmal-border pt-3">
                                 <x-ui.button size="sm" variant="outline" wire:click="startFindingReview({{ $finding->id }})" wire:loading.attr="disabled" wire:target="startFindingReview">
-                                    {{ $finding->status === \\App\\Enums\\AttendanceFindingStatus::Open ? __('Tinjau') : __('Lanjutkan') }}
+                                    {{ $finding->status === \App\Enums\AttendanceFindingStatus::Open ? __('Tinjau') : __('Lanjutkan') }}
                                 </x-ui.button>
                             </div>
                         </article>
