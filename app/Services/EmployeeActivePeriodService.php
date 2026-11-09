@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
 use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Support\Collection;
 
 class EmployeeActivePeriodService
@@ -71,13 +72,13 @@ class EmployeeActivePeriodService
             $user = $usersById[$userId] ?? null;
             $createdAt = $user?->created_at;
 
-            if (! $user || ! ($createdAt instanceof Carbon)) {
+            if (! $user || ! ($createdAt instanceof DateTimeInterface)) {
                 $dataGapEmployeeIds[] = $employeeId;
 
                 continue;
             }
 
-            $createdDate = $createdAt->copy()->setTimezone($timezone)->toDateString();
+            $createdDate = Carbon::instance($createdAt)->setTimezone($timezone)->toDateString();
             $activeFrom = $createdDate;
             $state = true;
             $isActiveOnReportDate = false;
