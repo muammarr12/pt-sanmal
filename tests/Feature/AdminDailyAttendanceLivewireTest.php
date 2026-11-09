@@ -250,4 +250,3 @@ it('renders a clear empty state inside each employee activity disclosure', funct
         ->test('pages::admin.daily-attendance')
         ->assertSee('Belum ada aktivitas tambahan pada tanggal ini.');
 });
-
