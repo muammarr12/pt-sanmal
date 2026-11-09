@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\HistoricalEmployeeRosterDataGap;
+use App\Models\AuditLog;
+use App\Models\Employee;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+
+class EmployeeActivePeriodService
+{
+    /**
+     * Return employee IDs whose active period includes the selected report date.
+     *
+     * Account creation starts the first active period. Subsequent periods are
+     * reconstructed from immutable is_active transitions recorded by UpdateEmployee.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return list<int>
+     *
+     * @throws HistoricalEmployeeRosterDataGap
+     */
+    public function activeEmployeeIdsForDate(
+        Collection $employees,
+        Carbon|string $date,
+        string $timezone = 'Asia/Makassar',
+    ): array {
+        if ($employees->isEmpty()) {
+            return [];
+        }
+
+        $reportDate = $date instanceof Carbon
+            ? $date->copy()->setTimezone($timezone)->toDateString()
+            : Carbon::parse($date, $timezone)->toDateString();
+
+        $userIds = $employees->pluck('user_id')->filter()->unique()->values();
+
+        $users = User::query()
+            ->whereIn('id', $userIds)
+            ->get()
+            ->keyBy('id');
+
+        $logsByUser = AuditLog::query()
+            ->where('auditable_type', (new User)->getMorphClass())
+            ->whereIn('auditable_id', $userIds)
+            ->whereIn('action', ['employee.updated', 'admin.updated'])
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('auditable_id');
+
+        $activeEmployeeIds = [];
+        $dataGapEmployeeIds = [];
+
+        foreach ($employees as $employee) {
+            $user = $users->get($employee->user_id);
+
+            if (! $user || ! $user->created_at) {
+                $dataGapEmployeeIds[] = $employee->id;
+
+                continue;
+            }
+
+            $createdDate = $user->created_at->copy()->setTimezone($timezone)->toDateString();
+            $activeFrom = $createdDate;
+            $state = true;
+            $isActiveOnReportDate = false;
+
+            foreach ($logsByUser->get($user->id, collect()) as $log) {
+                $oldValues = $log->old_values;
+                $newValues = $log->new_values;
+
+                if (! is_array($oldValues)
+                    || ! is_array($newValues)
+                    || ! array_key_exists('is_active', $oldValues)
+                    || ! array_key_exists('is_active', $newValues)) {
+                    continue;
+                }
+
+                $oldState = $this->normalizeBoolean($oldValues['is_active']);
+                $newState = $this->normalizeBoolean($newValues['is_active']);
+
+                if ($oldState === null || $newState === null) {
+                    $dataGapEmployeeIds[] = $employee->id;
+
+                    continue 2;
+                }
+
+                // Profile edits also create audit rows; only real state transitions
+                // delimit an active period.
+                if ($oldState === $newState) {
+                    continue;
+                }
+
+                if ($oldState !== $state || ! $log->created_at) {
+                    $dataGapEmployeeIds[] = $employee->id;
+
+                    continue 2;
+                }
+
+                $transitionDate = $log->created_at->copy()->setTimezone($timezone)->toDateString();
+
+                if ($transitionDate < $createdDate) {
+                    $dataGapEmployeeIds[] = $employee->id;
+
+                    continue 2;
+                }
+
+                if ($newState === false) {
+                    if ($activeFrom === null) {
+                        $dataGapEmployeeIds[] = $employee->id;
+
+                        continue 2;
+                    }
+
+                    if ($reportDate >= $activeFrom && $reportDate <= $transitionDate) {
+                        $isActiveOnReportDate = true;
+                    }
+
+                    $activeFrom = null;
+                } else {
+                    if ($activeFrom !== null) {
+                        $dataGapEmployeeIds[] = $employee->id;
+
+                        continue 2;
+                    }
+
+                    $activeFrom = $transitionDate;
+                }
+
+                $state = $newState;
+            }
+
+            if ($state !== $user->is_active) {
+                $dataGapEmployeeIds[] = $employee->id;
+
+                continue;
+            }
+
+            if ($state && $activeFrom !== null && $reportDate >= $activeFrom) {
+                $isActiveOnReportDate = true;
+            }
+
+            if ($isActiveOnReportDate) {
+                $activeEmployeeIds[] = $employee->id;
+            }
+        }
+
+        if ($dataGapEmployeeIds !== []) {
+            throw new HistoricalEmployeeRosterDataGap(array_values(array_unique($dataGapEmployeeIds)));
+        }
+
+        return $activeEmployeeIds;
+    }
+
+    private function normalizeBoolean(mixed $value): ?bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if ($value === 1 || $value === '1') {
+            return true;
+        }
+
+        if ($value === 0 || $value === '0') {
+            return false;
+        }
+
+        return null;
+    }
+}
