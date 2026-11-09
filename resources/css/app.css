@@ -168,6 +168,12 @@
     color: var(--sanmal-text-primary);
 }
 
+.dark [data-flux-control] {
+    background-color: var(--color-sanmal-surface-inset-dark);
+    border-color: var(--sanmal-control-border);
+    color: var(--sanmal-text-primary);
+}
+
 /* Native date/time controls must use the same foreground as the surface they sit on.
    This styles the input fields and WebKit date segments; the browser-owned popup
    calendar remains platform-controlled. */
@@ -178,6 +184,11 @@ input[type="month"] {
     color: var(--sanmal-text-primary);
     color-scheme: light;
     accent-color: var(--color-sanmal-brand-blue);
+}
+
+.dark :is(input[type="date"], input[type="datetime-local"], input[type="time"], input[type="month"]) {
+    color-scheme: dark;
+    accent-color: var(--sanmal-focus);
 }
 
 input[type="date"]::-webkit-datetime-edit,
@@ -200,6 +211,10 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-offset-2;
     --tw-ring-color: var(--sanmal-focus);
     --tw-ring-offset-color: var(--color-sanmal-surface-primary);
+}
+
+.dark :is(input, textarea, select):focus[data-flux-control] {
+    --tw-ring-offset-color: var(--color-sanmal-surface-primary-dark);
 }
 
 
@@ -260,7 +275,8 @@ select:focus[data-flux-control] {
         box-shadow: inset 0 0 0 1px var(--color-sanmal-brand-blue);
     }
 
-    .dark .sanmal-button-secondary {
+    .dark .sanmal-button-secondary,
+    .dark .sanmal-button-secondary :where(*) {
         background-color: transparent !important;
         border-color: var(--sanmal-control-border) !important;
         color: var(--sanmal-text-primary) !important;
@@ -313,7 +329,9 @@ select:focus[data-flux-control] {
    These aliases keep older admin/employee views on the SanMal semantic palette
    while touched templates migrate to explicit tokens. Status colors are untouched. */
 .dialect-admin .text-zinc-900,
-.dialect-employee .text-zinc-900 { color: var(--sanmal-text-primary) !important; }
+.dialect-employee .text-zinc-900,
+.dialect-admin .text-zinc-800,
+.dialect-employee .text-zinc-800 { color: var(--sanmal-text-primary) !important; }
 .dialect-admin .text-zinc-700,
 .dialect-employee .text-zinc-700 { color: var(--sanmal-text-secondary) !important; }
 .dialect-admin .text-zinc-600,
