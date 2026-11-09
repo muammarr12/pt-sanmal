@@ -26,7 +26,7 @@
         <flux:icon name="chevron-down" variant="micro" class="shrink-0 transition-transform" x-bind:class="filtersOpen ? 'rotate-180' : ''" />
     </button>
 
-    <div id="admin-attendance-filter-controls" x-cloak x-show="filtersOpen" class="mt-3 grid w-full min-w-0 grid-cols-1 items-end gap-x-3 gap-y-3 {{ $gridClass }}">
+    <div id="admin-attendance-filter-controls" x-cloak x-show="filtersOpen" class="mt-3 grid w-full min-w-0 grid-cols-1 items-end gap-x-2 gap-y-3 {{ $gridClass }}">
     <div class="col-span-full flex items-center justify-between gap-2 pb-1">
         <span class="text-xs text-[var(--sanmal-text-secondary)]">{{ $activeFilterCount }} {{ __('filter aktif') }}</span>
     </div>
