@@ -42,7 +42,7 @@ class EmployeeActivePeriodService
         $usersById = [];
 
         foreach (User::query()->whereIn('id', $userIds)->get() as $user) {
-            $usersById[$user->id] = $user;
+            $usersById[(int) $user->id] = $user;
         }
 
         /** @var array<int, list<AuditLog>> $logsByUser */
@@ -82,7 +82,9 @@ class EmployeeActivePeriodService
             $state = true;
             $isActiveOnReportDate = false;
 
-            foreach ($logsByUser[$user->id] ?? [] as $log) {
+            $userKey = (int) $user->id;
+
+            foreach ($logsByUser[$userKey] ?? [] as $log) {
                 $oldValues = $log->old_values;
                 $newValues = $log->new_values;
 
