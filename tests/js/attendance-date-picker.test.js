@@ -382,3 +382,25 @@ test('weekly presentation exposes the same indicator state and accessible labels
     assert.equal(unknownDay.indicator, null);
     assert.equal(unknownDay.statusLabel, '');
 });
+
+
+test('deduplicates repeated requests for the same visible month', async () => {
+    let requestCount = 0;
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onMonthChange: async () => {
+            requestCount += 1;
+
+            return { '2026-11-10': 'present' };
+        },
+    });
+
+    harness.component.init();
+    await Promise.all([
+        harness.component.loadMonthIndicators('2026-11'),
+        harness.component.loadMonthIndicators('2026-11'),
+    ]);
+    await harness.component.loadMonthIndicators('2026-11');
+
+    assert.equal(requestCount, 1);
+});
