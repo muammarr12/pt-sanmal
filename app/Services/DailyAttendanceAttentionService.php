@@ -48,13 +48,18 @@ class DailyAttendanceAttentionService
                 OvertimeRequest::query()
                     ->whereIn('employee_id', $employeeIds)
                     ->whereDate('session_date', $reportDate)
-                    ->where(function (Builder $query): void {
+                    ->where(
+                        /** @param Builder<OvertimeRequest> $query */
+                        function (Builder $query): void {
                         $query->where('state', OvertimeState::NeedsReview)
-                            ->orWhere(function (Builder $pending): void {
+                            ->orWhere(
+                                /** @param Builder<OvertimeRequest> $pending */
+                                function (Builder $pending): void {
                                 $pending->where('approval_status', OvertimeApprovalStatus::Pending)
                                     ->where('state', '!=', OvertimeState::Cancelled);
-                            });
-                    })
+                                });
+                            },
+                    )
                     ->pluck('employee_id'),
             )
             ->concat(
