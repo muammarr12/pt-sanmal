@@ -49,4 +49,6 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 
 ## Task results
 
-Task 1: complete (commits `96b0142`.. `28d835a`; RED confirmed by run #42599649964; GREEN and latest CSS/build verification by run #42600166180). Baseline: two known `DashboardTest` failures remain unchanged.
+Task 1: complete (RED #42599649964; GREEN/build #42600166180). Two pre-existing `DashboardTest` failures remain.
+
+Task 2: complete. RED confirmed by run #42601130016 (checkbox invalid marker and CSS contract failed as expected). GREEN confirmed by run [#42601760592](https://github.com/leonsmith128/pt-sanmal/actions/runs/42601760592), head `d09c1af`: Composer setup/build, Pint, targeted PHPStan, and focused attendance tests passed; all 467 tests in the MariaDB suite passed except the same two pre-existing `DashboardTest` failures (467 passed, 2 failed, 1 skipped). The new checkbox validation, explicit override, Flux marker, and CSS token tests all pass. SQLite skipped because MariaDB suite has the known baseline failures.
