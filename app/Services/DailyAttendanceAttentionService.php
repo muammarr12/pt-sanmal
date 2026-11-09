@@ -12,7 +12,6 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class DailyAttendanceAttentionService
@@ -25,10 +24,9 @@ class DailyAttendanceAttentionService
      */
     public function employeeIdsForDate(Collection $employees, Carbon|string $date): array
     {
-        /** @var Collection<int, int> $employeeIds */
-        $employeeIds = $employees->pluck('id')->filter()->map(fn ($id): int => (int) $id)->unique()->values();
+        $employeeIds = $employees->pluck('id')->filter()->map(fn ($id): int => (int) $id)->unique()->values()->all();
 
-        if ($employeeIds->isEmpty()) {
+        if ($employeeIds === []) {
             return [];
         }
 
@@ -36,56 +34,49 @@ class DailyAttendanceAttentionService
             ? $date->copy()->setTimezone('Asia/Makassar')->toDateString()
             : Carbon::parse($date, 'Asia/Makassar')->toDateString();
 
-        /** @var Collection<int, int> $actionableIds */
-        $actionableIds = collect()
-            ->concat(
-                LeaveRequest::query()
-                    ->whereIn('employee_id', $employeeIds)
-                    ->where('status', LeaveRequestStatus::Pending)
-                    ->whereDate('start_date', '<=', $reportDate)
-                    ->whereDate('end_date', '>=', $reportDate)
-                    ->pluck('employee_id'),
-            )
-            ->concat(
-                OvertimeRequest::query()
-                    ->whereIn('employee_id', $employeeIds)
-                    ->whereDate('session_date', $reportDate)
-                    ->where(
-                        /** @param Builder<OvertimeRequest> $query */
-                        function ($query): void {
-                            $query->where('state', OvertimeState::NeedsReview)
-                                ->orWhere(
-                                    /** @param Builder<OvertimeRequest> $pending */
-                                    function ($pending): void {
-                                        $pending->where('approval_status', OvertimeApprovalStatus::Pending)
-                                            ->where('state', '!=', OvertimeState::Cancelled);
-                                    },
-                                );
-                        },
-                    )
-                    ->pluck('employee_id'),
-            )
-            ->concat(
-                AttendanceCorrection::query()
-                    ->whereIn('employee_id', $employeeIds)
-                    ->where('status', 'pending')
-                    ->whereDate('attendance_date', $reportDate)
-                    ->pluck('employee_id'),
-            )
-            ->concat(
-                AttendanceFinding::query()
-                    ->whereIn('employee_id', $employeeIds)
-                    ->whereIn('status', [AttendanceFindingStatus::Open, AttendanceFindingStatus::InReview])
-                    ->whereDate('context_date', $reportDate)
-                    ->pluck('employee_id'),
-            )
-            ->map(fn ($id) => (int) $id)
-            ->unique()
-            ->flip();
+        $actionableEmployeeIds = array_merge(
+            LeaveRequest::query()
+                ->whereIn('employee_id', $employeeIds)
+                ->where('status', LeaveRequestStatus::Pending)
+                ->whereDate('start_date', '<=', $reportDate)
+                ->whereDate('end_date', '>=', $reportDate)
+                ->pluck('employee_id')
+                ->all(),
+            OvertimeRequest::query()
+                ->whereIn('employee_id', $employeeIds)
+                ->whereDate('session_date', $reportDate)
+                ->where('state', OvertimeState::NeedsReview)
+                ->pluck('employee_id')
+                ->all(),
+            OvertimeRequest::query()
+                ->whereIn('employee_id', $employeeIds)
+                ->whereDate('session_date', $reportDate)
+                ->where('approval_status', OvertimeApprovalStatus::Pending)
+                ->where('state', '!=', OvertimeState::Cancelled)
+                ->pluck('employee_id')
+                ->all(),
+            AttendanceCorrection::query()
+                ->whereIn('employee_id', $employeeIds)
+                ->where('status', 'pending')
+                ->whereDate('attendance_date', $reportDate)
+                ->pluck('employee_id')
+                ->all(),
+            AttendanceFinding::query()
+                ->whereIn('employee_id', $employeeIds)
+                ->whereIn('status', [AttendanceFindingStatus::Open, AttendanceFindingStatus::InReview])
+                ->whereDate('context_date', $reportDate)
+                ->pluck('employee_id')
+                ->all(),
+        );
 
-        return $employeeIds
-            ->filter(fn (int $id) => $actionableIds->has($id))
-            ->values()
-            ->all();
+        $actionableIdSet = array_fill_keys(
+            array_unique(array_map(fn ($id): int => (int) $id, $actionableEmployeeIds)),
+            true,
+        );
+
+        return array_values(array_filter(
+            $employeeIds,
+            fn (int $id): bool => isset($actionableIdSet[$id]),
+        ));
     }
 }
