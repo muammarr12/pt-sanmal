@@ -26,11 +26,11 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
   - `gives square icon-only buttons a minimum touch target`
 - RED verification: GitHub Actions run [#42599649964](https://github.com/leonsmith128/pt-sanmal/actions/runs/42599649964), commit `3033e868bd0dea6df934a021b688195a3db82d33`. Both new tests failed for the intended missing ghost class and missing 44px square target. Pint passed; full MariaDB suite had 463 passed, 2 pre-existing `DashboardTest` failures, 1 skipped. SQLite was skipped because MariaDB suite failed.
 - GREEN verification: GitHub Actions run [#42599930940](https://github.com/leonsmith128/pt-sanmal/actions/runs/42599930940), commit `b91a6676074120e22e0d0f2e787371d624292d77`. Both new tests passed; Pint, focused attendance tests, and targeted PHPStan passed. Full MariaDB suite had 465 passed, 2 pre-existing `DashboardTest` failures, 1 skipped. Repository-wide PHPStan is configured `continue-on-error: true`; its step completion is not a strict pass guarantee. SQLite was skipped due to the two baseline MariaDB failures.
-- The CSS/reduced-motion implementation was committed after that run (`08dd0a9528a7fe80b7a805f578665fa05d92debe`), so a fresh PR run against the latest branch head is still required before Task 1 can be marked complete.
+- Latest-head verification: GitHub Actions run [#42600166180](https://github.com/leonsmith128/pt-sanmal/actions/runs/42600166180), commit `28d835a20127cbde8a06c2060e1c52d7b93eb027`, includes the CSS commit `08dd0a9`. Composer setup (including `npm run build`) passed; Pint passed; targeted PHPStan passed; focused attendance lifecycle tests passed; the two new button tests passed. Full MariaDB suite: 465 passed, 2 pre-existing `DashboardTest` failures, 1 skipped. SQLite was skipped because the MariaDB suite exited non-zero. This run verifies the CSS build as well as the component contract.
 - Root cause of initial CI attempts: test append created duplicate cases and an extra blank line; fixed before the RED result above.
 
 - Latest branch changes `08dd0a9` (CSS interaction rules) and `28d835a` (ledger update) were committed after run #42599930940 started on head `b91a667`; that run therefore does not verify the CSS/build change. A new PR run on the current head is required.
 
 ## Task results
 
-Task 1: in progress — component contract is GREEN; latest CSS/build verification pending.
+Task 1: complete (commits `96b0142`..`28d835a`; RED confirmed by run #42599649964; GREEN and latest CSS/build verification by run #42600166180). Baseline: two known `DashboardTest` failures remain unchanged.
