@@ -56,6 +56,33 @@ function dailyReportPendingLeave(Employee $employee, LeaveType $leaveType, strin
     ]);
 }
 
+it('defaults the report date in WITA and restores filters from the query string', function () {
+    $admin = dailyReportAdmin();
+    dailyReportEmployee('Pegawai URL Filter');
+
+    Carbon::setTestNow(Carbon::parse('2026-11-10 16:30:00 UTC'));
+
+    $this->actingAs($admin)
+        ->get(route('admin.daily-attendance', [
+            'q' => 'Pegawai URL Filter',
+            'status' => DailyAttendanceStatus::Present->value,
+            'activity' => 'needs_attention',
+        ]))
+        ->assertOk()
+        ->assertViewHas('date', '2026-11-11')
+        ->assertViewHas('filters', fn (array $filters): bool => $filters === [
+            'q' => 'Pegawai URL Filter',
+            'status' => DailyAttendanceStatus::Present->value,
+            'activity' => 'needs_attention',
+        ])
+        ->assertViewHas('metrics', [
+            'total' => 0,
+            'present' => 0,
+            'needs_attention' => 0,
+            'no_record' => 0,
+        ]);
+});
+
 it('returns unique employee IDs across pending leave, overtime, correction, and finding activities', function () {
     $employee = dailyReportEmployee('Pegawai Dengan Banyak Aktivitas');
     $otherEmployee = dailyReportEmployee('Pegawai Aktivitas Tunggal');
