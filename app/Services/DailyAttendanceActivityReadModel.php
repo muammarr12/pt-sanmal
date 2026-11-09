@@ -255,7 +255,7 @@ class DailyAttendanceActivityReadModel
                 label: 'Temuan absensi',
                 occurredAt: $occurredAt,
                 status: $status->label(),
-                description: $finding->closure_reason,
+                description: $finding->closure_reason ?? $finding->rule_key,
                 sourceType: AttendanceFinding::class,
                 sourceId: (int) $finding->id,
                 actionUrl: null,
