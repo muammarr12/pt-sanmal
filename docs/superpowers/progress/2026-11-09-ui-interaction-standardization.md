@@ -57,6 +57,8 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 
 - Task 3 GREEN: run [#42602466990](https://github.com/leonsmith128/pt-sanmal/actions/runs/42602466990), head `637057b`, passed Pint, build, targeted PHPStan, focused attendance tests, notification/menu/modal tests, and CSS contract tests. MariaDB suite: 472 passed, 2 known DashboardTest baseline failures, 1 skipped; SQLite skipped due to the baseline MariaDB failures. No browser session was available, so visual/keyboard QA remains unverified.
 
+- Task 4 test-only commits `2bda3a5` and `951e2ff` add shell/auth theme-control touch-target checks and coarse-pointer/pagination/sidebar/toast CSS contracts. RED verification is pending.
+
 ## Task results
 
 Task 1: complete (RED #42599649964; GREEN/build #42600166180). Two pre-existing `DashboardTest` failures remain.
