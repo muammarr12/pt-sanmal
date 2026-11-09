@@ -927,6 +927,7 @@ it('provides class-driven dark theme tokens and visible shared pagination states
         ->toContain('--sanmal-text-primary: #e6edf5;')
         ->toContain('.dialect-admin .text-zinc-800')
         ->toContain('.dark .sanmal-button-secondary')
+        ->toContain('.dark .dialect-admin')
         ->toContain('[data-flux-pagination]')
         ->toContain('[aria-current="page"]');
 
