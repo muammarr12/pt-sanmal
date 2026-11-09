@@ -29,6 +29,8 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 - The CSS/reduced-motion implementation was committed after that run (`08dd0a9528a7fe80b7a805f578665fa05d92debe`), so a fresh PR run against the latest branch head is still required before Task 1 can be marked complete.
 - Root cause of initial CI attempts: test append created duplicate cases and an extra blank line; fixed before the RED result above.
 
+- Latest branch changes `08dd0a9` (CSS interaction rules) and `28d835a` (ledger update) were committed after run #42599930940 started on head `b91a667`; that run therefore does not verify the CSS/build change. A new PR run on the current head is required.
+
 ## Task results
 
 Task 1: in progress — component contract is GREEN; latest CSS/build verification pending.
