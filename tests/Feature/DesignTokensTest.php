@@ -85,3 +85,13 @@ test('form controls use semantic hover placeholder and invalid-state tokens', fu
     expect($css)->toContain('var(--sanmal-surface-secondary)');
     expect($css)->toContain('prefers-reduced-motion: reduce');
 });
+
+test('Flux menus use semantic surfaces and a visible keyboard focus token', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain('[data-flux-menu]');
+    expect($css)->toContain('[data-flux-menu-item]:focus-visible');
+    expect($css)->toContain('var(--sanmal-surface-card)');
+    expect($css)->toContain('var(--sanmal-border)');
+    expect($css)->toContain('var(--sanmal-focus)');
+});
