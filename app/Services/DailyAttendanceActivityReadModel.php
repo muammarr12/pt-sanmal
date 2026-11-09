@@ -304,6 +304,7 @@ class DailyAttendanceActivityReadModel
     }
 
     /**
+     * @param  class-string  $sourceType
      * @return array{
      *     kind: string,
      *     label: string,
@@ -315,9 +316,6 @@ class DailyAttendanceActivityReadModel
      *     action_url: ?string,
      *     is_actionable: bool
      * }
-     */
-    /**
-     * @param  class-string  $sourceType
      */
     private function item(
         string $kind,
