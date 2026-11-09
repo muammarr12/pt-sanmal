@@ -63,6 +63,6 @@
 ### Task 5: Final verification and handoff
 **Files:** docs/superpowers/progress/2026-11-09-attendance-finding-review-hardening.md; PR #31 description.
 
-- [ ] Run focused finding and Admin attendance tests, Pint, changed-app PHPStan, full MariaDB suite, SQLite suite independently, and frontend build.
-- [ ] Inspect every failure; record totals, skips, base/head classification, Actions URLs, and browser QA limitations.
-- [ ] Review final diff and update PR description. Keep PR #31 Draft if any required gate or browser visual QA remains unresolved. Do not merge.
+- [x] Run focused finding and Admin attendance tests, Pint, changed-app PHPStan, full MariaDB suite, SQLite suite independently, and frontend build.
+- [x] Inspect every failure; record totals, skips, base/head classification, Actions URLs, and browser QA limitations.
+- [x] Review final diff and update PR description. Keep PR #31 Draft if any required gate or browser visual QA remains unresolved. Do not merge.
