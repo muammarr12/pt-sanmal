@@ -84,6 +84,9 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         loadingIndicators: false,
         indicatorLoadError: false,
         monthRequestSequence: 0,
+        loadedMonthKey: null,
+        pendingMonthKey: null,
+        pendingMonthPromise: null,
 
         get selectedDate() {
             return selectedDateFrom(this.instance) ?? config.selectedDate ?? null;
@@ -185,32 +188,54 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             return this.loadMonthIndicators(monthKeyFrom(instance.currentYear, instance.currentMonth));
         },
 
-        async loadMonthIndicators(month) {
+        loadMonthIndicators(month) {
             validateMonthKey(month);
 
+            if (this.loadedMonthKey === month && !this.indicatorLoadError) {
+                return Promise.resolve();
+            }
+
+            if (this.pendingMonthKey === month && this.pendingMonthPromise) {
+                return this.pendingMonthPromise;
+            }
+
             const requestSequence = ++this.monthRequestSequence;
+            this.pendingMonthKey = month;
             this.loadingIndicators = true;
             this.indicatorLoadError = false;
 
-            try {
-                const indicators = await config.onMonthChange?.(month);
+            const request = (async () => {
+                try {
+                    const indicators = await config.onMonthChange?.(month);
 
-                if (requestSequence !== this.monthRequestSequence) {
-                    return;
+                    if (requestSequence !== this.monthRequestSequence) {
+                        return;
+                    }
+
+                    this.syncIndicators(indicators);
+                    this.loadedMonthKey = month;
+                    this.loadingIndicators = false;
+                } catch {
+                    if (requestSequence !== this.monthRequestSequence) {
+                        return;
+                    }
+
+                    this.indicators = {};
+                    this.loadedMonthKey = null;
+                    this.loadingIndicators = false;
+                    this.indicatorLoadError = true;
+                    this.instance?.redraw();
+                } finally {
+                    if (requestSequence === this.monthRequestSequence) {
+                        this.pendingMonthKey = null;
+                        this.pendingMonthPromise = null;
+                    }
                 }
+            })();
 
-                this.syncIndicators(indicators);
-                this.loadingIndicators = false;
-            } catch {
-                if (requestSequence !== this.monthRequestSequence) {
-                    return;
-                }
+            this.pendingMonthPromise = request;
 
-                this.indicators = {};
-                this.loadingIndicators = false;
-                this.indicatorLoadError = true;
-                this.instance?.redraw();
-            }
+            return request;
         },
 
         selectDate(value) {
