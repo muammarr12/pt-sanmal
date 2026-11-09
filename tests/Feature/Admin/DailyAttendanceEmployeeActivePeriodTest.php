@@ -1,14 +1,16 @@
 <?php
 
-use App\\Enums\\UserRole;
-use App\\Models\\AuditLog;
-use App\\Models\\Employee;
-use App\\Models\\User;
-use App\\Services\\EmployeeActivePeriodService;
-use Illuminate\\Support\\Carbon;
+use App\Enums\UserRole;
+use App\Models\AuditLog;
+use App\Models\Employee;
+use App\Models\User;
+use App\Services\EmployeeActivePeriodService;
+use Illuminate\Support\Carbon;
 
 function historicalRosterEmployee(string $name = 'Pegawai Historis', UserRole $role = UserRole::Employee): Employee
 {
+    Carbon::setTestNow(Carbon::parse('2026-11-01 08:00:00', 'Asia/Makassar'));
+
     $user = User::factory()->create(['name' => $name]);
     $user->forceFill(['role' => $role, 'is_active' => true])->save();
 
@@ -112,7 +114,7 @@ it('reports an inactive account whose transition history is missing instead of g
     $service = app(EmployeeActivePeriodService::class);
 
     expect(fn () => $service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))
-        ->toThrow(\\App\\Exceptions\\HistoricalEmployeeRosterDataGap::class);
+        ->toThrow(\App\Exceptions\HistoricalEmployeeRosterDataGap::class);
 });
 
 it('does not modify audit history while resolving an employee roster', function () {
