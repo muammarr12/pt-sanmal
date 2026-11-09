@@ -99,18 +99,23 @@ jobs:
           fi
 
       - name: Run historical employee active-period tests on MariaDB
+        if: always() && !cancelled()
         run: php artisan test tests/Feature/Admin/DailyAttendanceEmployeeActivePeriodTest.php
 
       - name: Run daily attendance report query and KPI tests on MariaDB
+        if: always() && !cancelled()
         run: php artisan test tests/Feature/Admin/DailyAttendanceReportQueryTest.php
 
       - name: Run focused attendance review regression tests on MariaDB
+        if: always() && !cancelled()
         run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
 
       - name: Run focused attendance finding lifecycle tests on MariaDB
+        if: always() && !cancelled()
         run: php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php tests/Feature/RecordAttendanceFindingLifecycleTest.php
 
       - name: Run tests on MariaDB
+        if: always() && !cancelled()
         run: php artisan test
 
       - name: Run tests on SQLite
