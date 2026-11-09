@@ -421,7 +421,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         [$from, $to] = $this->range();
 
         if ($from === '' || $from !== $to || $this->employeeId !== '' || $this->clientId !== '' || $this->locationId !== '' || $this->projectId !== '' || trim($this->search) !== '' || $this->attendanceType !== '' || $this->workType !== '') {
-            return collect();
+            return null;
         }
 
         return Employee::query()
@@ -514,6 +514,19 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             table-layout: auto;
         }
 
+        .attendance-desktop-table thead th {
+            background-color: var(--sanmal-surface-secondary);
+            color: var(--sanmal-text-primary);
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .attendance-desktop-table thead th button {
+            justify-content: center;
+            width: 100%;
+            color: inherit;
+        }
+
         .attendance-desktop-table thead th:nth-child(1),
         .attendance-desktop-table tbody td:nth-child(1) { width: 13%; }
         .attendance-desktop-table thead th:nth-child(2),
@@ -535,7 +548,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         }
     </style>
     <x-ui.page>
-        <x-admin.page-header :title="__('Kehadiran Pegawai')" />
+        <x-admin.page-header
+            :title="__('Kehadiran Pegawai')"
+            :description="__('Pantau aktivitas absensi pegawai, periksa temuan yang memerlukan peninjauan, dan kelola koreksi waktu kehadiran.')"
+        />
         @if (session('status'))
             <div role="status" class="rounded-lg border border-sanmal-success/30 bg-sanmal-success/10 px-4 py-3 text-sm text-sanmal-success  ">
                 {{ session('status') }}
@@ -573,9 +589,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Perlu Ditinjau') }}</p>
                 <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</p>
             </div>
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
+            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum Ada') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ number_format($notYetPresent->count()) }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
             </div>
         </div>
 
@@ -750,7 +766,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     <flux:heading size="lg">{{ __('Aktivitas terbaru') }}</flux:heading>
                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
                         {{ number_format($records->total()) }} {{ __('catatan absensi') }}
-                        @if ($notYetPresent->isNotEmpty())
+                        @if ($notYetPresent?->isNotEmpty())
                             <span class="text-[var(--sanmal-text-muted)]">{{ __('dan :count pegawai belum memiliki catatan pada tanggal ini.', ['count' => number_format($notYetPresent->count())]) }}</span>
                         @endif
                     </p>
@@ -800,7 +816,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             <div class="mt-3 flex flex-wrap items-center justify-end gap-1.5">
                                 @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
                                     <flux:modal.trigger :name="'attendance-correction-'.$record->id">
-                                        <x-ui.button size="xs" variant="outline">{{ __('Koreksi') }}</x-ui.button>
+                                        <x-ui.button size="xs" variant="outline">{{ __('Koreksi waktu') }}</x-ui.button>
                                     </flux:modal.trigger>
                                 @endif
                                 @if ($record->latitude !== null && $record->longitude !== null)
@@ -813,11 +829,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                         </div>
                     </article>
                 @empty
-                    @if ($notYetPresent->isEmpty())
+                    @if ($notYetPresent === null || $notYetPresent->isEmpty())
                         <x-admin.empty-state :message="__('Tidak ada catatan pada filter ini.')" />
                     @endif
                 @endforelse
-                @foreach ($notYetPresent as $employee)
+                @foreach (($notYetPresent ?? collect()) as $employee)
                     <article wire:key="attendance-mobile-not-present-{{ $employee->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3  ">
                         <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)] ">
                             <flux:icon name="user" class="size-6" />
@@ -833,13 +849,13 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             <div class="attendance-desktop-table">
             <flux:table class="w-full" :paginate="$records" pagination:scroll-to="#attendance-records">
                     <flux:table.columns>
-                        <flux:table.column sortable :sorted="$sortBy === 'recorded_at'" :direction="$sortDirection" wire:click="sort('recorded_at')" class="px-3 py-3 sm:py-2">{{ __('Waktu') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'employee'" :direction="$sortDirection" wire:click="sort('employee')" class="px-3 py-3 sm:py-2">{{ __('Pegawai') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'type'" :direction="$sortDirection" wire:click="sort('type')" class="px-3 py-3 sm:py-2">{{ __('Jenis') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'work_type'" :direction="$sortDirection" wire:click="sort('work_type')" class="px-3 py-3 sm:py-2">{{ __('Kerja') }}</flux:table.column>
-                        <flux:table.column class="px-3 py-3 sm:py-2">{{ __('Lokasi GPS') }}</flux:table.column>
-                        <flux:table.column class="px-3 py-3 sm:py-2" align="center">{{ __('Foto') }}</flux:table.column>
-                        <flux:table.column class="px-3 py-3 sm:py-2">{{ __('Koreksi') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'recorded_at'" :direction="$sortDirection" wire:click="sort('recorded_at')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Waktu') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'employee'" :direction="$sortDirection" wire:click="sort('employee')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Pegawai') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'type'" :direction="$sortDirection" wire:click="sort('type')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Jenis') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'work_type'" :direction="$sortDirection" wire:click="sort('work_type')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Kerja') }}</flux:table.column>
+                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Lokasi GPS') }}</flux:table.column>
+                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Foto') }}</flux:table.column>
+                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Koreksi waktu') }}</flux:table.column>
                     </flux:table.columns>
                     <flux:table.rows>
                         @forelse ($records as $record)
@@ -904,7 +920,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 <flux:table.cell data-label="Koreksi" class="px-3 py-3 sm:py-2">
                                     @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
                                         <flux:modal.trigger :name="'attendance-correction-'.$record->id">
-                                            <x-ui.button type="button" size="sm" variant="outline">{{ __('Koreksi') }}</x-ui.button>
+                                            <x-ui.button type="button" size="sm" variant="outline">{{ __('Koreksi waktu') }}</x-ui.button>
                                         </flux:modal.trigger>
                                     @else
                                         —
@@ -1006,7 +1022,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 <span class="font-medium">{{ __('Alasan wajib') }}</span>
                                 <textarea name="reason" required minlength="5" maxlength="2000" rows="3" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm  "></textarea>
                             </label>
-                            <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Timestamp bukti asli tidak diubah; perubahan dicatat di audit log.') }}</p>
+                            <div class="grid gap-1 rounded-lg border border-sanmal-warning/25 bg-sanmal-warning/5 p-3">
+                                <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Koreksi akan langsung diterapkan setelah disimpan.') }}</p>
+                                <p class="text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Timestamp asli tetap tersimpan dan perubahan tercatat dalam audit log.') }}</p>
+                            </div>
                             <div class="flex justify-end gap-2">
                                 <flux:modal.close><x-ui.button type="button" variant="outline">{{ __('Batal') }}</x-ui.button></flux:modal.close>
                                 <x-ui.button type="submit" variant="primary">{{ __('Simpan koreksi') }}</x-ui.button>
