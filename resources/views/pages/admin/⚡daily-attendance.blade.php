@@ -472,7 +472,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                             <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs text-sanmal-text-secondary">
                                 <span>{{ __('Durasi:') }} &mdash;</span>
                                 @if ($row['needs_attention'])
-                                    <x-ui.badge color="amber">{{ __('Perlu perhatian') }}</x-ui.badge>
+                                    <x-ui.badge color="amber">{{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
                                 @endif
                             </div>
                             <x-ui.button
