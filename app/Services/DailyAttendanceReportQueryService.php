@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\Enums\DailyAttendanceStatus;
 use App\Models\Employee;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
+use LogicException;
 
 class DailyAttendanceReportQueryService
 {
@@ -48,8 +50,9 @@ class DailyAttendanceReportQueryService
         $candidates = Employee::query()
             ->with('user')
             ->when($term !== '', function (Builder $query) use ($term): void {
-                $query->whereHas('user', fn (Builder $userQuery) => $userQuery
-                    ->where('name', 'like', '%'.$term.'%'));
+                $query->whereHas('user', function (Builder $userQuery) use ($term): void {
+                    $userQuery->where('name', 'like', '%'.$term.'%');
+                });
             })
             ->orderBy('id')
             ->get();
@@ -76,9 +79,12 @@ class DailyAttendanceReportQueryService
 
         $rows = $employees
             ->map(function (Employee $employee) use ($dailyStatuses, $attentionIdSet, $reportDate): array {
+                $daily = $dailyStatuses[$employee->id][$reportDate]
+                    ?? throw new LogicException('Status harian pegawai tidak tersedia untuk tanggal laporan.');
+
                 return [
                     'employee' => $employee,
-                    'daily' => $dailyStatuses[$employee->id][$reportDate],
+                    'daily' => $daily,
                     'needs_attention' => isset($attentionIdSet[$employee->id]),
                 ];
             })
