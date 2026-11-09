@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
+ * @property \\Illuminate\\Support\\Carbon $attendance_date
  * @property int $employee_id
  * @property int|null $session_anchor_id
  * @property string $source
