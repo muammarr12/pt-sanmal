@@ -35,9 +35,9 @@
 
 ### Task 4 — DashboardTest baseline
 
-- The two failures remain `employee dashboard presents a clear no-record state...` and `employee dashboard explains an open attendance session...`.
-- `DashboardTest.php` is byte-identical at PR base and current head. The dashboard Blade differs, but the inspected diff changes only visual theme/icon/link classes, not the expected strings. This makes a content regression less likely, but does not replace an actual base-SHA test run.
-- The GitHub Actions connector exposes PR-triggered runs only; no workflow-dispatch action is available. A direct base-SHA test run is still required. Do not label these failures baseline without that evidence.
+- BASELINE CONFIRMED: temporary Draft PR #33 ran the normal workflow from exact PR #31 base SHA `24761b5d2de56aed2aa9e61aeb1b0ed2e93f07c8`. Actions #2071 failed with the same two DashboardTest failures: `Informasi` missing at DashboardTest.php:138 and `Durasi kerja hari ini` missing at DashboardTest.php:166. Base suite: 416 passed, 3 failed, 1 skipped; the third failure is `ThemeIsLightOnlyTest`.
+- `DashboardTest.php` is byte-identical at base and head. The dashboard Blade diff contains visual theme/icon/link classes only. The two DashboardTest failures are confirmed pre-existing on the base branch and are not regressions introduced by PR #31.
+- Temporary PR #33 was closed without merging after collecting the base evidence. Its audit branch remains unmerged.
 
 ## CI runs
 
