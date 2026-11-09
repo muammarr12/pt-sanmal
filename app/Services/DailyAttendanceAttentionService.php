@@ -24,6 +24,7 @@ class DailyAttendanceAttentionService
      */
     public function employeeIdsForDate(Collection $employees, Carbon|string $date): array
     {
+        /** @var list<int> $employeeIds */
         $employeeIds = $employees->pluck('id')->filter()->map(fn ($id): int => (int) $id)->unique()->values()->all();
 
         if ($employeeIds === []) {
