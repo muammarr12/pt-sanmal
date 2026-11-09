@@ -76,6 +76,8 @@
     --color-sanmal-danger-text: var(--sanmal-danger-text);
     --color-sanmal-info-text: var(--sanmal-info-text);
     --color-sanmal-control-border: var(--sanmal-control-border);
+    --color-sanmal-icon-neutral: var(--sanmal-icon-neutral);
+    --color-sanmal-icon-surface: var(--sanmal-icon-surface);
 }
 
     :root {
@@ -94,6 +96,12 @@
     --sanmal-font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --sanmal-font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
     --sanmal-focus: #0e3b6b;
+    --sanmal-link: #0e3b6b;
+    --sanmal-link-hover: #092b4d;
+    --sanmal-icon-neutral: #526579;
+    --sanmal-icon-surface: #eaf0f6;
+    --sanmal-sidebar-active-bg: #e3ebf3;
+    --sanmal-sidebar-active-fg: #0e3b6b;
     --sanmal-text-primary: #172033;
     --sanmal-text-secondary: #526579;
     --sanmal-text-muted: #5b6b80;
@@ -117,6 +125,12 @@
     --sanmal-border: var(--color-sanmal-border-dark);
     --color-sanmal-border: #2b3d52;
     --sanmal-focus: #8ab4e8;
+    --sanmal-link: #b4c8dc;
+    --sanmal-link-hover: #d5e6f7;
+    --sanmal-icon-neutral: #b3c1d1;
+    --sanmal-icon-surface: #1a293b;
+    --sanmal-sidebar-active-bg: #223449;
+    --sanmal-sidebar-active-fg: #b4c8dc;
     --sanmal-text-primary: #e6edf5;
     --sanmal-text-secondary: #b3c1d1;
     --sanmal-text-muted: #8b9db1;
@@ -645,15 +659,47 @@ select:focus[data-flux-control] {
     color: var(--sanmal-text-sidebar) !important;
 }
 
-/* Active sidebar item — preserve white label in default, hover, and focus states. */
+/* Active sidebar item — soft theme-aware surface; icon and label share one semantic foreground. */
 body .sanmal-sidebar-item.sanmal-sidebar-active,
 body .sanmal-sidebar-item.sanmal-sidebar-active:hover,
 body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
-    background-color: var(--color-sanmal-brand-blue) !important;
-    color: #ffffff !important;
+    background-color: var(--sanmal-sidebar-active-bg) !important;
+    color: var(--sanmal-sidebar-active-fg) !important;
     font-weight: 600;
     border-radius: var(--sanmal-sidebar-item-radius);
-    border-left: 3px solid var(--color-sanmal-brand-yellow) !important;
+    border-left: 0 !important;
+}
+
+body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
+    color: inherit !important;
+}
+
+/* Standalone text links are explicit opt-ins; navigation and button-like links stay untouched. */
+.sanmal-link {
+    color: var(--sanmal-link) !important;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.18em;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.sanmal-link:hover {
+    color: var(--sanmal-link-hover) !important;
+    text-decoration-color: currentColor;
+}
+
+.sanmal-link:focus-visible {
+    border-radius: 0.125rem;
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sanmal-link {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
 }
 
 /* Shared pagination: explicit separators and a high-contrast current-page state.
