@@ -55,8 +55,12 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 - Task 3 RED evidence: run [#42602133721](https://github.com/leonsmith128/pt-sanmal/actions/runs/42602133721), head `8ed6852`, passed Pint/static-analysis/focused attendance checks; MariaDB suite had 470 passed and 4 failures: the two known DashboardTest baseline failures plus the expected menu-token and modal reduced-motion regressions. Flux menu marker test and modal accessibility/backdrop tests passed.
 - Implemented semantic Flux menu panel/focus styling and paired all modal enter/leave transitions with `motion-reduce:transition-none` in commit `637057b`. Latest-head verification pending.
 
+- Task 3 GREEN: run [#42602466990](https://github.com/leonsmith128/pt-sanmal/actions/runs/42602466990), head `637057b`, passed Pint, build, targeted PHPStan, focused attendance tests, notification/menu/modal tests, and CSS contract tests. MariaDB suite: 472 passed, 2 known DashboardTest baseline failures, 1 skipped; SQLite skipped due to the baseline MariaDB failures. No browser session was available, so visual/keyboard QA remains unverified.
+
 ## Task results
 
 Task 1: complete (RED #42599649964; GREEN/build #42600166180). Two pre-existing `DashboardTest` failures remain.
 
-Task 2: complete. RED confirmed by run #42601130016 (checkbox invalid marker and CSS contract failed as expected). GREEN confirmed by run [#42601760592](https://github.com/leonsmith128/pt-sanmal/actions/runs/42601760592), head `d09c1af`: Composer setup/build, Pint, targeted PHPStan, and focused attendance tests passed; all 467 tests in the MariaDB suite passed except the same two pre-existing `DashboardTest` failures (467 passed, 2 failed, 1 skipped). The new checkbox validation, explicit override, Flux marker, and CSS token tests all pass. SQLite skipped because MariaDB suite has the known baseline failures.
+Task 2: complete. RED #42601130016; GREEN #42601760592. Composer setup/build, Pint, targeted PHPStan, focused attendance, checkbox invalid, Flux marker, and CSS token tests pass. MariaDB: 467 passed, 2 pre-existing DashboardTest failures, 1 skipped. SQLite skipped due to baseline failures.
+
+Task 3: complete. RED #42602133721; GREEN #42602466990. Menu marker, notification dismissal/focus, modal accessibility/backdrop/reduced-motion, and menu CSS token tests pass. Build, Pint, targeted PHPStan, and focused attendance tests pass. MariaDB: 472 passed, 2 pre-existing DashboardTest failures, 1 skipped. Browser visual/keyboard QA remains unverified because no browser runtime is exposed.
