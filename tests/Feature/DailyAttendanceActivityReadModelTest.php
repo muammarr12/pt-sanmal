@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AttendanceType;
+use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
@@ -8,6 +9,7 @@ use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
+use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
@@ -73,6 +75,16 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'updated_at' => Carbon::parse('2026-11-10 04:00:00', 'UTC'),
     ]);
 
+    $dailyCorrection = DailyStatusCorrection::query()->create([
+        'employee_id' => $employee->id,
+        'attendance_date' => $date,
+        'status' => DailyAttendanceStatus::Present,
+        'reason' => 'Status dikonfirmasi oleh admin',
+        'created_by' => User::factory()->create()->id,
+        'created_at' => Carbon::parse('2026-11-10 02:30:00', 'UTC'),
+        'updated_at' => Carbon::parse('2026-11-10 02:30:00', 'UTC'),
+    ]);
+
     $correction = AttendanceCorrection::query()->create([
         'employee_id' => $employee->id,
         'requested_type' => AttendanceType::ClockOut->value,
@@ -88,7 +100,8 @@ it('builds a chronological daily activity timeline from batched attendance and r
         $employee->id => [
             $date => [
                 'events' => collect([$attendance]),
-                'correction' => null,
+                'correction' => $dailyCorrection,
+                'status' => DailyAttendanceStatus::Present->value,
             ],
         ],
     ];
@@ -96,19 +109,22 @@ it('builds a chronological daily activity timeline from batched attendance and r
     $readModel = app(DailyAttendanceActivityReadModel::class)
         ->forEmployeesDate(collect([$employee]), $date, $dailyStatuses);
 
-    expect($readModel[$employee->id]['activity_count'])->toBe(4)
+    expect($readModel[$employee->id]['activity_count'])->toBe(5)
         ->and($readModel[$employee->id]['actionable_count'])->toBe(3)
         ->and($readModel[$employee->id]['needs_attention'])->toBeTrue()
         ->and(collect($readModel[$employee->id]['items'])->pluck('kind')->all())
-        ->toBe(['leave_request', 'attendance', 'attendance_correction', 'overtime'])
+        ->toBe(['leave_request', 'attendance', 'daily_status_correction', 'attendance_correction', 'overtime'])
         ->and($readModel[$employee->id]['items'][0]['occurred_at']->toDateTimeString())
         ->toBe('2026-11-10 08:30:00')
         ->and($readModel[$employee->id]['items'][0]['action_url'])
         ->toBe(route('admin.leave-requests.show', $leave))
-        ->and($readModel[$employee->id]['items'][2]['action_url'])
-        ->toBe(route('admin.attendance-corrections.show', $correction))
+        ->and($readModel[$employee->id]['items'][2]['status'])
+        ->toBe('Hadir')
         ->and($readModel[$employee->id]['items'][3]['action_url'])
-        ->toBe(route('admin.overtime-requests.show', $overtime));
+        ->toBe(route('admin.attendance-corrections.show', $correction))
+        ->and($readModel[$employee->id]['items'][4]['action_url'])
+        ->toBe(route('admin.overtime-requests.show', $overtime))
+        ->and($dailyStatuses[$employee->id][$date]['status'])->toBe(DailyAttendanceStatus::Present->value);
 });
 
 it('keeps the number of activity queries constant as the employee collection grows', function () {
