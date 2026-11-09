@@ -616,15 +616,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             </div>
         </div>
 
-        <x-admin.filter-panel collapsible padding="p-0" class="overflow-hidden">
-            <div class="p-4 sm:p-5">
-                <x-admin.attendance-filters
-                    :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
-                    :values="$this->filterValues"
-                    :options="$this->filterOptions"
-                />
-
-                <div class="mt-3 flex justify-end border-t border-sanmal-border pt-3 ">
+        <x-ui.card padding="p-4 sm:p-5" class="overflow-hidden">
+            <x-admin.attendance-filters
+                :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
+                :values="$this->filterValues"
+                :options="$this->filterOptions"
+                grid-class="sm:grid-cols-2 lg:grid-cols-2"
+            >
+                <div class="flex justify-end">
                     <x-ui.button
                         size="sm"
                         type="button"
@@ -636,9 +635,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                         {{ __('Reset filter') }}
                     </x-ui.button>
                 </div>
-            </div>
-        </x-admin.filter-panel>
-
+            </x-admin.attendance-filters>
+        </x-ui.card>
 
         <x-ui.card padding="p-0" class="overflow-hidden" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
             <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
