@@ -798,7 +798,6 @@ it('preserves the review form and reports a recoverable message when a review wr
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::InReview);
 });
 
-
 it('keeps the filter disclosure singular and places reset beside its controls', function () {
     $admin = attendancePageAdmin();
 
