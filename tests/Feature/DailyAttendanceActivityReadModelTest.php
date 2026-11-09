@@ -124,7 +124,8 @@ it('builds a chronological daily activity timeline from batched attendance and r
     $readModel = app(DailyAttendanceActivityReadModel::class)
         ->forEmployeesDate(collect([$employee]), $date, $dailyStatuses);
 
-    expect($readModel[$employee->id]['activity_count'])->toBe(6)
+    expect($readModel[$employee->id]['activity_count'])->toBe(5)
+        ->and(count($readModel[$employee->id]['items']))->toBe(6)
         ->and($readModel[$employee->id]['actionable_count'])->toBe(4)
         ->and($readModel[$employee->id]['needs_attention'])->toBeTrue()
         ->and(collect($readModel[$employee->id]['items'])->pluck('kind')->all())
