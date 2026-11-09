@@ -84,3 +84,30 @@ Task 3: complete. RED #42602133721; GREEN #42602466990. Menu marker, notificatio
 - Ruling: runtime browser focus-return, visual states, and screen-reader behavior are not declared verified — no browser/assistive-technology runtime is available through the current connector-only workspace; Blade tests confirm rendered attributes and Alpine directives only — residual risk is unobserved browser-specific behavior.
 - Deferred minor: native date/time picker popup remains browser/OS controlled by design; only the input field is styled.
 - Current branch head before documentation closeout: `d7bbf8e`; implementation and docs remain on `feature/ui-interaction-standardization`. PR #32 remains draft/open and targets `feature/admin-attendance-monitoring`; PR #31 was not modified or merged.
+
+
+## Follow-up: semantic links, neutral dashboard icons, and soft-active sidebar
+
+Plan: `docs/superpowers/plans/2026-11-09-link-icon-sidebar-refinement.md`  
+Spec: approved follow-up section in `docs/superpowers/specs/2026-11-09-ui-interaction-standardization-design.md`
+
+- TDD RED: run [#42609695402](https://github.com/leonsmith128/pt-sanmal/actions/runs/42609695402), test-only commit `3f648dc`. The new sidebar, link, and decorative-icon contract tests failed as expected; 475 passed, 3 failed, 1 skipped. Two failures were the known DashboardTest baseline issues; the three new tests were expected RED.
+- Implemented in commits:
+  - `52d2950`: Light/Dark semantic link, neutral icon, and sidebar-active tokens; explicit `.sanmal-link` styling; soft active state without the yellow left border.
+  - `7567630`: theme-aware neutral icon containers for Employee dashboard section headings and semantic link class on the recent-activity text link.
+  - `9e7ccd4`: semantic link class on the attendance-history map link.
+  - `96678ff`: removed unnecessary `!important` from the opt-in link class so the CSS cascade remains composable.
+- Initial implementation run [#42609833765](https://github.com/leonsmith128/pt-sanmal/actions/runs/42609833765), head `9e7ccd4`: sidebar-active and neutral-icon contracts passed; link contract revealed a test/cascade mismatch. Corrected in `96678ff`.
+- Latest-head verification run [#42610131449](https://github.com/leonsmith128/pt-sanmal/actions/runs/42610131449), head `96678ff`:
+  - All three new DesignTokensTest contracts passed.
+  - Composer setup, including `npm run build`, passed.
+  - Changed-PHP Pint formatting check passed.
+  - Targeted PHPStan passed; repository-wide PHPStan step completed but is configured `continue-on-error: true`.
+  - Focused attendance finding lifecycle tests: 4 passed (19 assertions).
+  - Full MariaDB suite: 476 passed, 2 known DashboardTest baseline failures, 1 skipped. The two failures remain the existing assertions for `Informasi` and `Durasi kerja hari ini`. SQLite was skipped because the MariaDB suite failed.
+- Contrast calculation for chosen foreground/surface pairs: Light/Dark text-link and decorative-icon pairs exceed 4.5:1; active-navigation text pairs also exceed 4.5:1.
+- Browser visual/keyboard QA: not performed; no browser runtime is exposed through this connector-only session. Light/Dark rendering, desktop/mobile, expanded/collapsed sidebar, and runtime focus behavior remain to be visually checked.
+- Final review: self-review (no subagent tool available), against the approved spec and plan. No Critical or Important issues identified. The full-suite baseline failures are unchanged.
+- Ruling: use PR-triggered Actions for RED/GREEN feedback because the connector-only session exposes no local shell or worktree — this provides executable evidence but slows iteration and prevents direct browser QA.
+- Follow-up plan status: implementation and code-level verification complete; browser visual QA remains an explicit limitation. Do not mark the entire PR ready to merge until the owner reviews the existing baseline failures and visual QA.
+- Current branch head before documentation closeout: `96678ff`; PR #32 remains draft/open and unmerged.
