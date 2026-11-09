@@ -803,3 +803,16 @@ test('attendance calendar selection accepts a valid date outside the legacy 42-d
         ->assertSet('showMonthlyCalendar', false)
         ->assertSee('Kam', false);
 });
+
+test('employee attendance keeps the Flatpickr prototype and legacy calendar behind a reversible switch', function () {
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->assertSee('attendanceDatePicker', false)
+        ->assertSee('calendarIndicatorsForMonth', false)
+        ->assertSee('employee-attendance-flatpickr-calendar', false)
+        ->assertSee('Gunakan kalender lama')
+        ->assertSee('Coba kalender Flatpickr')
+        ->assertSee('attendance-week-day-', false);
+});
