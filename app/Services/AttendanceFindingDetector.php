@@ -75,7 +75,7 @@ final class AttendanceFindingDetector
                                 'id' => $overtime->id,
                                 'state' => $overtime->state->value,
                                 'approval_status' => $overtime->approval_status->value,
-                                'scheduled_start_at' => $overtime->scheduled_start_at?->toIso8601String(),
+                                'scheduled_start_at' => $overtime->scheduled_start_at->toIso8601String(),
                                 'scheduled_end_at' => $overtime->scheduled_end_at?->toIso8601String(),
                             ] : null,
                         ];
