@@ -973,3 +973,16 @@ it('keeps both attendance paginators stable while review fields are updated', fu
         ->assertSet('paginators.findingsPage', 2);
 });
 
+it('limits the dismissal reason textarea to the database column length', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Batas Alasan');
+    $finding = attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString());
+
+    $html = Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->call('startFindingReview', $finding->id)
+        ->html();
+
+    expect($html)->toContain('maxlength="255"');
+});
+
