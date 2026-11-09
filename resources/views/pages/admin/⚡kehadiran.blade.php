@@ -561,7 +561,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                 : null;
         @endphp
 
-        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border sm:grid-cols-4">
+        <div class="grid grid-cols-1 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border sm:grid-cols-4">
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai') }}</p>
                 <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($employeeCount) }}</p>
