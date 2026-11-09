@@ -113,15 +113,4 @@ jobs:
           DB_CONNECTION: sqlite
           DB_DATABASE: ':memory:'
           DB_URL: ''
-        run: |
-          set +e
-          php artisan test
-          test_status=$?
-          set -e
-
-          if [ "$test_status" -ne 0 ]; then
-            echo "SQLite test failure diagnostics (application logs):"
-            find storage/logs -maxdepth 1 -type f -name '*.log' -print -exec tail -n 160 {} ;
-          fi
-
-          exit "$test_status"
+        run: php artisan test
