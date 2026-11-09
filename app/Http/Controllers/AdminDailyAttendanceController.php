@@ -55,7 +55,7 @@ class AdminDailyAttendanceController extends Controller
             $page,
             [
                 'path' => LengthAwarePaginator::resolveCurrentPath(),
-                'query' => $request->query(),
+                'query' => array_merge($request->query(), ['date' => $date]),
             ],
         );
 
