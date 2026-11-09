@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the Employee Attendance page's custom monthly date modal with a Flatpickr prototype that renders the existing AttendanceCalendarService indicators while retaining the weekly date strip.
+**Goal:** Validate one Flatpickr selection engine with weekly and monthly presentations on Employee Attendance, while preserving the current weekly strip as a working fallback until the new weekly presentation is accepted.
 
-**Architecture:** Keep the Livewire Employee Attendance SFC as the authoritative owner of `selectedDate` and indicator data. Add one focused Alpine integration module to own the Flatpickr instance lifecycle; use Flatpickr's `onDayCreate` hook for month markers and retain the existing Blade weekly strip. Do not generalize this into the full date/time component family yet.
+**Architecture:** Livewire remains authoritative for `selectedDate` and attendance indicator data. One Alpine adapter owns one Flatpickr instance. The monthly presentation uses Flatpickr's standard grid and `onDayCreate`; the experimental weekly presentation is a thin presentation adapter driven by the same instance's public methods. The current weekly strip remains intact as a fallback and must not be removed during the feasibility phase.
 
 **Tech Stack:** Laravel 13, Livewire 4, Alpine (bundled with Livewire), Blade, Vite, Tailwind CSS 4, Flatpickr 4.6.13.
 
@@ -15,23 +15,53 @@
 - Use `RecordAttendance::DEFAULT_TIMEZONE` (`Asia/Makassar`) for attendance-date calculations.
 - Send date-only values as `Y-m-d`; do not serialize calendar dates with `toISOString()`.
 - Preserve the exact AttendanceCalendarService indicator keys: `present`, `review`, `none`, and `null`.
+- `none` and `null` must not be conflated.
 - Alpine is provided by Livewire; do not install or initialize another Alpine runtime.
 - Flatpickr styles must use SanMal semantic tokens and respond to the root `.dark` class without reinitialization.
 - Respect `prefers-reduced-motion: reduce`.
 - Do not change attendance domain logic, authorization, or the Employee page's other workflows.
 - Keep the work on `feature/employee-flatpickr-calendar-prototype`; do not add it to PR #35.
+- **Do not delete, replace, or destructively refactor the current weekly strip in this prototype.** Preserve it as a rollback/fallback until the new weekly adapter passes acceptance.
+- Do not use Flatpickr private internals or DOM surgery to manufacture a weekly mode. If public APIs are insufficient, retain the old strip.
 
 ## Review Focus
 
-- **Month navigation races:** a slower response for an older month must not overwrite indicators for the currently visible month. Test that only the latest requested month is applied.
+- **Feasibility first:** establish that the weekly adapter can use the same Flatpickr instance through documented public APIs. The official `weekSelectPlugin` selects an entire week and is not a seven-day strip.
+- **Single state:** no independent selected-date store in the weekly adapter; all selection changes pass through Flatpickr and the existing Livewire action.
+- **Month navigation races:** a slower response for an older month must not overwrite indicators for the currently visible month.
 - **Empty and unknown status keys:** `none` and `null` must not be conflated; unknown keys must not create a marker.
 - **Timezone boundaries:** date-only values near UTC midnight must remain the same `Y-m-d` in Asia/Makassar.
 - **Livewire DOM morphs:** a picker instance must not be duplicated or orphan its calendar element after component updates.
+- **Fallback integrity:** existing weekly strip remains usable and unchanged until the new presentation is explicitly accepted.
 - **Keyboard/reduced-motion:** Escape/focus return and reduced-motion behavior must remain usable without pointer input.
 
 ---
 
-### Task 1: Add Flatpickr and an isolated Alpine adapter
+### Task 1: Inspect the existing calendar and prove the weekly adapter seam
+
+**Files:**
+- Read: `resources/views/pages/employee/⚡attendance.blade.php`
+- Read: `resources/views/components/attendance/calendar.blade.php`
+- Read: `resources/views/components/attendance/calendar-indicator.blade.php`
+- Read: `resources/js/app.js`
+- Read: `resources/css/app.css`
+
+- [ ] **Step 1: Record the existing fallback contract**
+  - Identify the exact current weekly-strip markup, navigation handlers, indicator source, selected-date binding, and CSS dependencies.
+  - Record which existing markup/state must remain untouched for fallback.
+  - Do not remove the current weekly strip or its supporting state.
+
+- [ ] **Step 2: Validate Flatpickr's public extension surface**
+  - Confirm the instance methods used by the adapter are documented public methods: `setDate`, `jumpToDate`, `changeMonth`, `redraw`, and `destroy` where applicable.
+  - Use `onChange`, `onMonthChange`, `onYearChange`, `onDayCreate`, `onReady`, and `onDestroy` hooks as needed.
+  - Do not use private implementation details such as `buildDays`, private DOM fields, or monkey-patching.
+  - Prototype week navigation and date selection with a single instance. If this requires a second selection state or undocumented internals, mark the approach infeasible and stop the new weekly adapter work; preserve the old strip.
+
+- [ ] **Step 3: Document the feasibility decision**
+  - Record the adapter seam, public methods/hooks used, and any limitation in the spec or a short implementation note.
+  - Continue to Task 2 only if the weekly adapter is feasible without private internals. The monthly Flatpickr prototype may still proceed if only the weekly adapter is infeasible.
+
+### Task 2: Add Flatpickr and an isolated Alpine adapter
 
 **Files:**
 - Modify: `package.json`
@@ -41,31 +71,48 @@
 
 **Interfaces:**
 - Produces Alpine data component `attendanceDatePicker(config)`.
-- Config contains `selectedDate`, `indicators`, and the calendar trigger/input selectors or element references.
-- Adapter owns exactly one Flatpickr instance and exposes `init()`, `open()`, `syncSelectedDate(date)`, `syncIndicators(month, indicators)`, and `destroy()`.
+- Config contains the initial `selectedDate`, indicator map, and Livewire callbacks/element references.
+- Adapter owns exactly one Flatpickr instance and exposes narrowly scoped methods for open/close, selected-date synchronization, week navigation, indicator synchronization, and cleanup.
+- The adapter must not own attendance business rules or a second authoritative selected-date value.
 
 - [ ] **Step 1: Add dependency and locale imports**
   - Add Flatpickr `4.6.13` to application dependencies.
   - Import Flatpickr base CSS and the Indonesian locale module (`flatpickr/dist/l10n/id.js`).
   - Use the Indonesian locale object with `firstDayOfWeek: 1`; first-day configuration belongs inside the locale object, not as a top-level Flatpickr option.
-  - Do not import `monthSelectPlugin` in this date-only prototype.
+  - Do not import `weekSelectPlugin` as a substitute for the seven-day strip.
 
-- [ ] **Step 2: Implement Alpine adapter lifecycle**
+- [ ] **Step 2: Implement one-instance lifecycle**
   - Initialize on Alpine component init and store the returned instance.
-  - Configure `mode: 'single'`, `dateFormat: 'Y-m-d'`, `locale: { ...Indonesian, firstDayOfWeek: 1 }`, and `disableMobile: true` for consistent rendering.
-  - Use `onDayCreate(dObj, dStr, fp, dayElem)`; derive the key with `fp.formatDate(dayElem.dateObj, 'Y-m-d')` and append a safe DOM marker based on the current date-to-status map.
-  - Use `destroy()` during Alpine cleanup and guard against duplicate initialization.
+  - Configure `mode: 'single'`, `dateFormat: 'Y-m-d'`, Indonesian locale, and `disableMobile: true` for consistent rendering.
+  - Guard against duplicate initialization.
+  - Destroy the instance during Alpine cleanup and ensure Livewire morphs do not orphan calendar DOM.
 
-- [ ] **Step 3: Add theme-aware Flatpickr styles**
+- [ ] **Step 3: Implement monthly markers**
+  - Use `onDayCreate(dObj, dStr, fp, dayElem)`; derive the key with `fp.formatDate(dayElem.dateObj, 'Y-m-d')`.
+  - Append a safe DOM marker based on the shared date-to-status map.
+  - Preserve distinct `present`, `review`, `none`, and `null` semantics; unknown keys create no marker.
+  - Use accessible status text; do not rely on color alone.
+
+- [ ] **Step 4: Implement the weekly presentation adapter only if Task 1 passed**
+  - Render a seven-day row as presentation markup, not as a second calendar engine.
+  - Derive the visible week from the Flatpickr instance's current selected date.
+  - Selecting a day calls `fp.setDate(...)` and then the existing Livewire selection callback.
+  - Previous/next week controls move exactly seven calendar days and synchronize the Flatpickr instance using public methods.
+  - Opening the monthly grid and selecting a date updates the weekly row to the corresponding week.
+  - Keep the legacy weekly strip available through an isolated fallback branch or temporary QA switch.
+  - If synchronization becomes brittle, revert only the experimental weekly adapter and continue with the legacy strip.
+
+- [ ] **Step 5: Add theme-aware Flatpickr styles**
   - Override calendar surface, border, text, hover, selected, today, focus, navigation, and marker styles with SanMal CSS variables.
   - Keep light/dark changes CSS-driven; do not reinitialize Flatpickr on theme changes.
-  - Add restrained open/day/week transitions and disable non-essential motion under reduced-motion.
+  - Add restrained transitions and disable non-essential motion under reduced-motion.
+  - Avoid changing shared styles outside the picker scope.
 
-- [ ] **Step 4: Run focused frontend build**
+- [ ] **Step 6: Run focused frontend build**
   - Run: `npm run build`
   - Expected: Vite build succeeds and Flatpickr assets are included.
 
-### Task 2: Connect the picker to Employee Attendance data
+### Task 3: Connect the picker to Employee Attendance data
 
 **Files:**
 - Modify: `resources/views/pages/employee/⚡attendance.blade.php`
@@ -75,36 +122,36 @@
 **Interfaces:**
 - Livewire method: `calendarIndicatorsForMonth(string $month): array`, where `$month` is strict `Y-m` and the result is `array<string, string|null>` keyed by `Y-m-d`.
 - Keep `selectCalendarDate(string $date)` as the server-authoritative selection action; validate a real date by strict `Y-m-d` parse/round-trip, then update `selectedDate` and invalidate the same computed state as today.
-- Existing weekly strip continues to receive `weekCalendarDays`.
+- Existing weekly strip continues to receive `weekCalendarDays` unchanged.
 
 - [ ] **Step 1: Add feature tests for the month indicator payload**
   - Assert the returned map uses the same `AttendanceCalendarService` statuses as `weekCalendarDays`.
   - Assert invalid month input is rejected.
   - Assert a month payload includes the Monday-aligned 42-day calendar grid.
-  - Assert malformed/nonexistent date selection is rejected and a valid arbitrary date updates `selectedDate` and the weekly strip's week.
+  - Assert malformed/nonexistent date selection is rejected and a valid arbitrary date updates `selectedDate` and the visible week.
 
 - [ ] **Step 2: Implement server month-range retrieval**
   - Validate the month parameter with exact `Y-m` parse/round-trip.
   - Calculate the first Monday on/before the month start and the inclusive end 41 days later.
   - Return `attendanceIndicatorsForRange()` for that range; do not calculate statuses per date and do not mutate selected-date state while fetching a month map.
 
-- [ ] **Step 3: Replace the custom monthly modal with Flatpickr trigger**
-  - Remove the bespoke month-grid markup and its open/close/shift/`monthDays` state that is no longer needed.
-  - Retain the weekly strip and existing `selectedDate` state.
+- [ ] **Step 3: Connect selection and month indicators**
   - Configure Flatpickr's `onChange` to call `selectCalendarDate(date)`.
-  - Configure `onMonthChange` to request one month-range indicator map, then redraw the picker.
-  - Apply only the latest month response; an older response must not replace markers for the current visible month.
-  - Synchronize external Livewire date changes into the Flatpickr instance without dispatching a second selection.
+  - Configure `onMonthChange`/initialization to request one month-range indicator map, then redraw the picker.
+  - Apply only the latest month response; an older response must not replace markers for the currently visible month.
+  - Synchronize external Livewire date changes into the same Flatpickr instance without dispatching a second selection.
+  - Keep the existing weekly strip functional and unchanged while the new presentation is evaluated.
 
 - [ ] **Step 4: Verify feature tests**
   - Run: `php artisan test tests/Feature/AttendancePagesTest.php`
   - Expected: all attendance page tests pass, including the new date-picker and indicator assertions.
 
-### Task 3: Browser QA and prototype acceptance
+### Task 4: Browser QA and prototype decision
 
 **Files:**
 - Modify: `tests/Feature/AttendancePagesTest.php` only if QA exposes a missing server-rendered contract.
 - Optional create: `e2e/employee-attendance-calendar.spec.js` if the existing Playwright setup supports authenticated employee fixtures.
+- Update: this spec with the feasibility outcome and final decision.
 
 - [ ] **Step 1: Run focused static checks**
   - Run: `vendor/bin/pint --test`
@@ -116,18 +163,20 @@
   - Light and dark theme: inspect closed and open picker; toggle theme while open.
   - Keyboard: Tab to trigger, Enter/Space to open, arrows to navigate, Enter to select, Escape to close and return focus.
   - Motion: emulate reduced motion and confirm transitions are suppressed.
-  - Data: compare markers between weekly strip and monthly picker for present/review/none dates.
+  - Data: compare markers between weekly strip and monthly picker for present/review/none dates; confirm null/unknown values do not create misleading markers.
+  - Verify the legacy weekly strip remains available as a fallback.
 
-- [ ] **Step 3: Record prototype findings**
-  - Document any Flatpickr limitations, accessibility gaps, responsive issues, and required shared adapter changes.
+- [ ] **Step 3: Record prototype findings and choose**
+  - If the new weekly presentation passes all criteria, document it as the preferred presentation while retaining the old strip until the user approves removal.
+  - If it fails or needs private internals, keep the old weekly strip and document the exact limitation; do not force the adapter.
   - Do not promote the component family or refactor Admin pages until the user accepts the prototype.
 
 - [ ] **Step 4: Commit**
   ```bash
-  git add package.json resources/js/app.js resources/js/components/attendance-date-picker.js resources/css/app.css resources/views/pages/employee/⚡attendance.blade.php resources/views/components/attendance/calendar.blade.php tests/Feature/AttendancePagesTest.php
+  git add package.json resources/js/app.js resources/js/components/attendance-date-picker.js resources/css/app.css resources/views/pages/employee/⚡attendance.blade.php resources/views/components/attendance/calendar.blade.php tests/Feature/AttendancePagesTest.php docs/superpowers/specs/2026-11-10-employee-flatpickr-calendar-design.md
   git commit -m "feat: prototype employee attendance flatpickr calendar"
   ```
 
 ## Scope guard
 
-This plan intentionally stops after a validated Employee prototype. The future shared component family (single date, range, time, month, and week strip) and Admin integrations require a separate follow-up plan based on prototype findings.
+This plan intentionally stops after a validated Employee prototype. The future shared component family (single date, range, time, month, and week strip) and Admin integrations require a separate follow-up plan based on prototype findings. The existing weekly strip is not to be removed as part of this plan.
