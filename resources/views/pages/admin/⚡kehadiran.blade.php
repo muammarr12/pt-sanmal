@@ -612,7 +612,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                 </div>
             </div>
         @elseif ($activeFindingCount > 0)
-            <section class="grid gap-4" data-active-findings="{{ $activeFindingCount }}">
+            <section class="grid gap-4" data-attendance-findings-section data-active-findings="{{ $activeFindingCount }}">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
