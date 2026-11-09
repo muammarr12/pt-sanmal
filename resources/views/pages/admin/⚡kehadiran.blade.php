@@ -596,6 +596,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum Ada') }}</p>
                 <p class="mt-1 text-xl font-semibold tabular-nums font-mono sm:text-2xl {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }}">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
+                @if ($notYetPresent === null)
+                    <p class="mt-1 text-xs leading-4 text-[var(--sanmal-text-muted)]">{{ __('Tersedia untuk satu tanggal tanpa filter tambahan.') }}</p>
+                @endif
             </div>
         </div>
 
