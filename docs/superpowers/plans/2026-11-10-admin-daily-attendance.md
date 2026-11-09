@@ -272,6 +272,6 @@ Source branch memiliki primitive source di `resources/views/components/ui/`, ada
 - Reuse primitive UI yang sudah tersedia. Tidak ada alasan saat ini untuk menambah package, primitive KPI generik, table wrapper generik, pagination wrapper, toast, atau disclosure component.
 - Gunakan Livewire 4 SFC sebagai pola referensi karena halaman Admin Kehadiran sudah memakai pola tersebut; URL filter harus mengikuti Livewire 4 `#[Url]` dan pagination reset yang didokumentasikan.
 - Alpine hanya mengelola disclosure open/close. Flux/komponen wrapper existing tetap memiliki controls/modal.
-- Jangan tampilkan foto/lokasi hanya karena relasi tersedia: gunakan route/policy/middleware existing dan verifikasi izin untuk setiap detail yang ditampilkan.
+- Foto absensi ditayangkan melalui route admin selfie di dalam middleware role Admin/Superadmin. Koordinat GPS/alamat saat ini dibaca langsung dari `AttendanceRecord` pada halaman Kehadiran yang membatasi akses manager; tidak ditemukan policy/endpoint lokasi terpisah pada audit ini. Jika timeline menampilkan foto/lokasi, pertahankan batas manager-only dan jangan memperluas akses hanya karena data relasi tersedia.
 
 **Status Task 1:** audit source dan UI ownership selesai. Tidak ada production code diubah. Sebelum Task 2, keputusan definisi KPI “Belum Hadir” harus dituntaskan karena source yang ada hanya membuktikan `NoRecord`, bukan absensi `Absent`.
