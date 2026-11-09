@@ -46,13 +46,14 @@
 
 - [ ] **Step 1: Add dependency and locale imports**
   - Add Flatpickr `4.6.13` to application dependencies.
-  - Import Flatpickr base CSS and Indonesian locale from the JS entrypoint/module.
-  - Import `monthSelectPlugin` only when needed by a later shared component; do not add it to this date-only prototype.
+  - Import Flatpickr base CSS and the Indonesian locale module (`flatpickr/dist/l10n/id.js`).
+  - Use the Indonesian locale object with `firstDayOfWeek: 1`; first-day configuration belongs inside the locale object, not as a top-level Flatpickr option.
+  - Do not import `monthSelectPlugin` in this date-only prototype.
 
 - [ ] **Step 2: Implement Alpine adapter lifecycle**
   - Initialize on Alpine component init and store the returned instance.
-  - Configure `mode: 'single'`, `dateFormat: 'Y-m-d'`, Indonesian locale, `firstDayOfWeek: 1`, and `disableMobile: true` for consistent rendering.
-  - Use `onDayCreate` to append a safe DOM marker based on the current date-to-status map.
+  - Configure `mode: 'single'`, `dateFormat: 'Y-m-d'`, `locale: { ...Indonesian, firstDayOfWeek: 1 }`, and `disableMobile: true` for consistent rendering.
+  - Use `onDayCreate(dObj, dStr, fp, dayElem)`; derive the key with `fp.formatDate(dayElem.dateObj, 'Y-m-d')` and append a safe DOM marker based on the current date-to-status map.
   - Use `destroy()` during Alpine cleanup and guard against duplicate initialization.
 
 - [ ] **Step 3: Add theme-aware Flatpickr styles**
@@ -73,25 +74,26 @@
 
 **Interfaces:**
 - Livewire method: `calendarIndicatorsForMonth(string $month): array`, where `$month` is strict `Y-m` and the result is `array<string, string|null>` keyed by `Y-m-d`.
-- Existing selection action remains server authoritative; use `selectCalendarDate(string $date)` after validating the selected date against the requested visible range.
+- Keep `selectCalendarDate(string $date)` as the server-authoritative selection action; validate a real date by strict `Y-m-d` parse/round-trip, then update `selectedDate` and invalidate the same computed state as today.
 - Existing weekly strip continues to receive `weekCalendarDays`.
 
 - [ ] **Step 1: Add feature tests for the month indicator payload**
   - Assert the returned map uses the same `AttendanceCalendarService` statuses as `weekCalendarDays`.
   - Assert invalid month input is rejected.
   - Assert a month payload includes the Monday-aligned 42-day calendar grid.
-  - Assert selecting a date updates `selectedDate` and the weekly strip's week.
+  - Assert malformed/nonexistent date selection is rejected and a valid arbitrary date updates `selectedDate` and the weekly strip's week.
 
 - [ ] **Step 2: Implement server month-range retrieval**
-  - Validate the month parameter with exact `Y-m` parsing.
+  - Validate the month parameter with exact `Y-m` parse/round-trip.
   - Calculate the first Monday on/before the month start and the inclusive end 41 days later.
-  - Return `attendanceIndicatorsForRange()` for that range; do not calculate statuses per date.
+  - Return `attendanceIndicatorsForRange()` for that range; do not calculate statuses per date and do not mutate selected-date state while fetching a month map.
 
 - [ ] **Step 3: Replace the custom monthly modal with Flatpickr trigger**
-  - Remove the bespoke month-grid markup and its open/close/shift/monthDays state that is no longer needed.
+  - Remove the bespoke month-grid markup and its open/close/shift/`monthDays` state that is no longer needed.
   - Retain the weekly strip and existing `selectedDate` state.
-  - Configure Flatpickr's `onChange` to call the existing server selection action.
+  - Configure Flatpickr's `onChange` to call `selectCalendarDate(date)`.
   - Configure `onMonthChange` to request one month-range indicator map, then redraw the picker.
+  - Apply only the latest month response; an older response must not replace markers for the current visible month.
   - Synchronize external Livewire date changes into the Flatpickr instance without dispatching a second selection.
 
 - [ ] **Step 4: Verify feature tests**
