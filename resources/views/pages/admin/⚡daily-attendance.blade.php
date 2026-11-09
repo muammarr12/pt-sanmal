@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\DailyAttendanceStatus;
+use App\Enums\AttendanceType;
 use App\Services\DailyAttendanceReportQueryService;
+use App\Support\ExportRangeOptions;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -70,9 +72,41 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
         unset($this->report);
     }
 
-    public function resetFilters(): void
+    public function previousDay(): void
+    {
+        $this->shiftDate(-1);
+    }
+
+    public function nextDay(): void
+    {
+        $this->shiftDate(1);
+    }
+
+    public function goToToday(): void
     {
         $this->date = CarbonImmutable::now(self::TIMEZONE)->toDateString();
+        $this->resetPage();
+        $this->resetValidation('date');
+        unset($this->report);
+    }
+
+    private function shiftDate(int $days): void
+    {
+        if (! $this->filtersAreValid()) {
+            return;
+        }
+
+        $this->date = CarbonImmutable::parse($this->date, self::TIMEZONE)
+            ->addDays($days)
+            ->toDateString();
+
+        $this->resetPage();
+        $this->resetValidation('date');
+        unset($this->report);
+    }
+
+    public function resetFilters(): void
+    {
         $this->search = '';
         $this->status = '';
         $this->activity = 'all';
@@ -145,99 +179,270 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
             ])
             ->all();
     }
+
+    #[Computed]
+    public function exportOptions(): array
+    {
+        $selected = CarbonImmutable::parse($this->date, self::TIMEZONE);
+
+        return ExportRangeOptions::make(
+            'admin.daily-attendance.export',
+            subject: 'rekap absensi harian seluruh pegawai',
+            customFrom: $selected->startOfMonth()->toDateString(),
+            customTo: $selected->endOfMonth()->toDateString(),
+            customLabel: __('Bulan dari tanggal terpilih'),
+            customDescription: 'Rekap harian seluruh pegawai untuk '.$selected->translatedFormat('F Y').'.',
+        );
+    }
 }; ?>
 
 <section class="w-full">
     <x-ui.page gap="4">
         <x-admin.page-header
-            :title="__('Rekap Absensi Harian')"
-            :description="__('Tanggal rekap mengikuti kalender perusahaan (WITA). Status cuti, sakit, dan izin dihitung dari permohonan yang disetujui tanpa membuat event absensi sintetis.')"
+            :title="__('Rekap Harian')"
+            :description="__('Pemantauan kehadiran dan aktivitas pegawai pada tanggal terpilih.')"
         >
-            <x-ui.button
-                href="{{ route('admin.daily-attendance.export', ['month' => substr($date, 0, 7)]) }}"
-                variant="outline"
-                icon="arrow-down-tray"
-            >
-                {{ __('Ekspor Excel') }}
-            </x-ui.button>
+            <x-ui.export-button
+                :options="$this->exportOptions"
+                :confirm-title="__('Konfirmasi export rekap harian')"
+                :warning="__('Export memuat satu baris per pegawai per tanggal, termasuk tanggal tanpa event absensi. Periksa kembali rentang sebelum melanjutkan.')"
+                modal-id="admin-daily-attendance-export-dialog"
+                :label="__('Ekspor Excel')"
+            />
         </x-admin.page-header>
 
         <x-admin.flash-message />
 
-        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border md:grid-cols-4">
+        <section aria-label="{{ __('Navigasi tanggal rekap') }}" class="flex min-w-0 flex-wrap items-center gap-2">
+            <x-ui.button type="button" variant="outline" square icon="chevron-left" :aria-label="__('Hari sebelumnya')" wire:click="previousDay" />
+            <label class="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+                <span class="sr-only">{{ __('Tanggal rekap') }}</span>
+                <input
+                    type="date"
+                    wire:model.live="date"
+                    aria-label="{{ __('Tanggal rekap') }}"
+                    class="min-h-11 min-w-0 flex-1 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card px-3 text-sm font-medium text-sanmal-text-primary sm:w-52 sm:flex-none"
+                >
+            </label>
+            <x-ui.button type="button" variant="outline" square icon="chevron-right" :aria-label="__('Hari berikutnya')" wire:click="nextDay" />
+            <x-ui.button type="button" variant="ghost" wire:click="goToToday">
+                {{ __('Hari ini') }}
+            </x-ui.button>
+            @error('date')
+                <span class="w-full text-xs text-sanmal-danger-text" role="alert">{{ $message }}</span>
+            @enderror
+        </section>
+
+        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-3 md:grid-cols-4">
             @foreach ([
-                ['label' => 'Pegawai', 'value' => $this->report['metrics']['total']],
+                ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total']],
                 ['label' => 'Hadir', 'value' => $this->report['metrics']['present']],
-                ['label' => 'Perlu perhatian', 'value' => $this->report['metrics']['needs_attention']],
-                ['label' => 'Belum ada data', 'value' => $this->report['metrics']['no_record']],
+                ['label' => 'Perlu Perhatian', 'value' => $this->report['metrics']['needs_attention']],
+                ['label' => 'Belum Hadir', 'value' => $this->report['metrics']['no_record']],
             ] as $metric)
-                <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
-                    <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __($metric['label']) }}</p>
-                    <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($metric['value']) }}</p>
-                </div>
+                <x-ui.card padding="p-3 sm:p-4">
+                    <p class="text-xs leading-4 text-sanmal-text-secondary sm:text-sm">{{ __($metric['label']) }}</p>
+                    <p class="mt-1 font-mono text-xl font-semibold tabular-nums text-sanmal-text-primary sm:text-2xl">{{ number_format($metric['value']) }}</p>
+                </x-ui.card>
             @endforeach
-        </div>
+        </section>
 
         <x-admin.filter-panel collapsible class="w-full min-w-0">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <label class="grid gap-1 text-sm font-medium text-sanmal-text-primary">
-                    {{ __('Tanggal') }}
-                    <input type="date" wire:model.live="date" class="min-h-11 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card px-3 text-sm text-sanmal-text-primary">
-                    @error('date') <span class="text-xs text-sanmal-danger-text">{{ $message }}</span> @enderror
-                </label>
+            <div class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(16rem,1fr)_minmax(12rem,0.7fr)_minmax(12rem,0.7fr)]">
+                <div class="min-w-0">
+                    <x-ui.input
+                        name="daily-attendance-search"
+                        label="{{ __('Cari pegawai') }}"
+                        type="search"
+                        wire:model.live.debounce.300ms="search"
+                        maxlength="100"
+                        placeholder="{{ __('Cari nama pegawai...') }}"
+                    />
+                    @if ($search !== '')
+                        <div class="mt-1 flex justify-end">
+                            <x-ui.button type="button" variant="ghost" size="xs" icon="x-mark" wire:click="$set('search', '')" :aria-label="__('Hapus pencarian')">
+                                {{ __('Hapus') }}
+                            </x-ui.button>
+                        </div>
+                    @endif
+                    @error('search') <p class="mt-1 text-xs text-sanmal-danger-text" role="alert">{{ $message }}</p> @enderror
+                </div>
 
-                <label class="grid gap-1 text-sm font-medium text-sanmal-text-primary">
-                    {{ __('Cari pegawai') }}
-                    <input type="search" wire:model.live.debounce.300ms="search" maxlength="100" placeholder="{{ __('Nama pegawai...') }}" class="min-h-11 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card px-3 text-sm text-sanmal-text-primary">
-                    @error('search') <span class="text-xs text-sanmal-danger-text">{{ $message }}</span> @enderror
-                </label>
+                <x-ui.select
+                    name="daily-attendance-status"
+                    label="{{ __('Status kehadiran') }}"
+                    wire:model.live="status"
+                >
+                    <option value="">{{ __('Semua status') }}</option>
+                    @foreach ($this->filterOptions as $option)
+                        <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
+                    @endforeach
+                </x-ui.select>
 
-                <label class="grid gap-1 text-sm font-medium text-sanmal-text-primary">
-                    {{ __('Status kehadiran') }}
-                    <select wire:model.live="status" class="min-h-11 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card px-3 text-sm text-sanmal-text-primary">
-                        <option value="">{{ __('Semua status') }}</option>
-                        @foreach ($this->filterOptions as $option)
-                            <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
-                        @endforeach
-                    </select>
-                    @error('status') <span class="text-xs text-sanmal-danger-text">{{ $message }}</span> @enderror
-                </label>
-
-                <label class="grid gap-1 text-sm font-medium text-sanmal-text-primary">
-                    {{ __('Aktivitas') }}
-                    <select wire:model.live="activity" class="min-h-11 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card px-3 text-sm text-sanmal-text-primary">
-                        <option value="all">{{ __('Semua aktivitas') }}</option>
-                        <option value="needs_attention">{{ __('Perlu perhatian') }}</option>
-                    </select>
-                    @error('activity') <span class="text-xs text-sanmal-danger-text">{{ $message }}</span> @enderror
-                </label>
+                <x-ui.select
+                    name="daily-attendance-activity"
+                    label="{{ __('Aktivitas') }}"
+                    wire:model.live="activity"
+                >
+                    <option value="all">{{ __('Semua aktivitas') }}</option>
+                    <option value="needs_attention">{{ __('Perlu perhatian') }}</option>
+                </x-ui.select>
             </div>
 
-            <div class="mt-3 flex justify-end">
-                <x-ui.button type="button" variant="ghost" wire:click="resetFilters">
-                    {{ __('Reset filter') }}
-                </x-ui.button>
-            </div>
+            @if ($search !== '' || $status !== '' || $activity !== 'all')
+                <div class="mt-3 flex justify-end">
+                    <x-ui.button type="button" variant="ghost" wire:click="resetFilters">
+                        {{ __('Reset filter') }}
+                    </x-ui.button>
+                </div>
+            @endif
         </x-admin.filter-panel>
 
         <div wire:loading.delay class="min-h-24 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card p-6 text-sm text-sanmal-text-secondary" role="status">
             {{ __('Memuat rekap absensi...') }}
         </div>
 
-        <div wire:loading.remove class="grid grid-cols-1 items-stretch gap-4 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3">
-            @forelse ($this->rows as $row)
-                <x-admin.attendance.daily-employee-card :row="$row" :date="$date" />
-            @empty
-                <x-ui.empty-state class="col-span-full">
+        @if ($this->rows->isNotEmpty())
+            <div wire:loading.remove class="hidden overflow-hidden rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card lg:block">
+                <table aria-label="{{ __('Daftar rekap absensi harian') }}" class="w-full min-w-0 border-collapse text-left text-sm">
+                    <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-sanmal-text-secondary">
+                        <tr>
+                            @foreach (['Pegawai', 'Status', 'Masuk', 'Pulang', 'Durasi', 'Aktivitas', 'Detail'] as $heading)
+                                <th scope="col" class="whitespace-nowrap px-4 py-3 {{ $heading === 'Detail' ? 'text-right' : '' }}">{{ __($heading) }}</th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sanmal-border">
+                        @foreach ($this->rows as $row)
+                            @php
+                                $employee = $row['employee'];
+                                $daily = $row['daily'];
+                                $dailyStatus = DailyAttendanceStatus::tryFrom($daily['status']);
+                                $clockIn = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockIn);
+                                $clockOut = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockOut);
+                                $employeeName = $employee->user?->name ?? 'Pegawai #'.$employee->id;
+                            @endphp
+                            <tr wire:key="daily-attendance-desktop-{{ $employee->id }}" class="align-middle">
+                                <th scope="row" class="px-4 py-3 font-medium">
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <x-ui.avatar :name="$employeeName" size="sm" />
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-semibold text-sanmal-text-primary">{{ $employeeName }}</p>
+                                            <p class="text-xs text-sanmal-text-muted">{{ __('ID Pegawai:') }} <span class="tabular-nums">{{ $employee->employee_number ?? $employee->id }}</span></p>
+                                        </div>
+                                    </div>
+                                </th>
+                                <td class="px-4 py-3">
+                                    <x-ui.badge :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3 font-mono tabular-nums text-sanmal-text-primary">
+                                    @if ($clockIn)
+                                        <time datetime="{{ $clockIn->effectiveRecordedAtLocal()->format('c') }}">{{ $clockIn->effectiveRecordedAtLocal()->format('H:i') }}</time>
+                                    @else
+                                        <span class="text-sanmal-text-muted">&mdash;</span>
+                                    @endif
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3 font-mono tabular-nums text-sanmal-text-primary">
+                                    @if ($clockOut)
+                                        <time datetime="{{ $clockOut->effectiveRecordedAtLocal()->format('c') }}">{{ $clockOut->effectiveRecordedAtLocal()->format('H:i') }}</time>
+                                    @else
+                                        <span class="text-sanmal-text-muted">&mdash;</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3 font-mono tabular-nums text-sanmal-text-muted" title="{{ __('Durasi belum tersedia dari data yang tervalidasi.') }}">&mdash;</td>
+                                <td class="px-4 py-3">
+                                    @if ($row['needs_attention'])
+                                        <x-ui.badge color="amber">{{ __('Perlu perhatian') }}</x-ui.badge>
+                                    @else
+                                        <span class="text-sanmal-text-muted">&mdash;</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <x-ui.button type="button" variant="ghost" square size="sm" icon="chevron-down" :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])" aria-expanded="false" aria-controls="daily-attendance-detail-{{ $employee->id }}" />
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="daily-attendance-mobile-list grid gap-3 lg:hidden" wire:loading.remove>
+                @foreach ($this->rows as $row)
+                    @php
+                        $employee = $row['employee'];
+                        $daily = $row['daily'];
+                        $dailyStatus = DailyAttendanceStatus::tryFrom($daily['status']);
+                        $clockIn = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockIn);
+                        $clockOut = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockOut);
+                        $employeeName = $employee->user?->name ?? 'Pegawai #'.$employee->id;
+                    @endphp
+                    <article wire:key="daily-attendance-mobile-{{ $employee->id }}" class="min-w-0 rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card p-4">
+                        <div class="flex min-w-0 items-start justify-between gap-3">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <x-ui.avatar :name="$employeeName" size="sm" />
+                                <div class="min-w-0">
+                                    <h2 class="truncate text-sm font-semibold text-sanmal-text-primary">{{ $employeeName }}</h2>
+                                    <p class="text-xs text-sanmal-text-muted">{{ __('ID Pegawai:') }} <span class="tabular-nums">{{ $employee->employee_number ?? $employee->id }}</span></p>
+                                </div>
+                            </div>
+                            <x-ui.badge :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
+                        </div>
+
+                        <dl class="mt-4 grid grid-cols-2 gap-3">
+                            <div class="min-w-0 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2">
+                                <dt class="text-xs text-sanmal-text-secondary">{{ __('Masuk') }}</dt>
+                                <dd class="mt-1 font-mono text-sm font-semibold tabular-nums text-sanmal-text-primary">
+                                    {{ $clockIn ? $clockIn->effectiveRecordedAtLocal()->format('H:i') : '—' }}
+                                </dd>
+                            </div>
+                            <div class="min-w-0 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2">
+                                <dt class="text-xs text-sanmal-text-secondary">{{ __('Pulang') }}</dt>
+                                <dd class="mt-1 font-mono text-sm font-semibold tabular-nums text-sanmal-text-primary">
+                                    {{ $clockOut ? $clockOut->effectiveRecordedAtLocal()->format('H:i') : '—' }}
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <div class="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3">
+                            <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs text-sanmal-text-secondary">
+                                <span>{{ __('Durasi:') }} &mdash;</span>
+                                @if ($row['needs_attention'])
+                                    <x-ui.badge color="amber">{{ __('Perlu perhatian') }}</x-ui.badge>
+                                @endif
+                            </div>
+                            <x-ui.button type="button" variant="ghost" size="sm" icon-trailing="chevron-down" :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])" aria-expanded="false" aria-controls="daily-attendance-mobile-detail-{{ $employee->id }}">
+                                {{ __('Lihat aktivitas') }}
+                            </x-ui.button>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <div wire:loading.remove>
+                <x-ui.empty-state class="w-full">
                     @if ($search !== '' || $status !== '' || $activity !== 'all')
                         {{ __('Tidak ada pegawai yang sesuai dengan filter.') }}
+                        <x-slot:action>
+                            <x-ui.button type="button" variant="outline" wire:click="resetFilters">{{ __('Reset filter') }}</x-ui.button>
+                        </x-slot:action>
                     @else
                         {{ __('Belum ada data pegawai pada tanggal ini.') }}
                     @endif
                 </x-ui.empty-state>
-            @endforelse
-        </div>
+            </div>
+        @endif
 
-        {{ $this->rows->links() }}
+        @if ($this->rows->total() > 0)
+            <div class="flex flex-col gap-3 text-sm text-sanmal-text-secondary sm:flex-row sm:items-center sm:justify-between">
+                <p>
+                    {{ __('Menampilkan :first–:last dari :total pegawai', [
+                        'first' => number_format($this->rows->firstItem()),
+                        'last' => number_format($this->rows->lastItem()),
+                        'total' => number_format($this->rows->total()),
+                    ]) }}
+                </p>
+                <div>{{ $this->rows->links() }}</div>
+            </div>
+        @endif
     </x-ui.page>
 </section>
