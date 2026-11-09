@@ -6,11 +6,11 @@
     @php
     $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'attendance', 'attendance-history.*', 'leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*', 'profile.edit');
 @endphp
-    <body class="min-h-dvh bg-sanmal-surface-sidebar dialect-{{ $employeeDialect ? 'employee' : 'admin' }}">
+    <body class="min-h-dvh bg-sanmal-surface-sidebar dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }}">
         <flux:sidebar
             sticky
             collapsible
-            class="h-dvh min-h-dvh overflow-x-hidden bg-sanmal-surface-sidebar "
+            class="h-dvh min-h-dvh overflow-x-hidden bg-sanmal-surface-sidebar dark:bg-sanmal-surface-page-dark"
         >
             <flux:sidebar.header>
                 <div class="flex w-full items-center justify-between gap-2">
@@ -132,7 +132,7 @@
         </flux:sidebar>
 
         @if ($sidebarUser)
-            <flux:header class="border-b border-sanmal-border bg-sanmal-surface-primary   lg:hidden">
+            <flux:header class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden">
                 <flux:sidebar.toggle class="lg:hidden min-h-11" icon="bars-2" inset="left" />
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
                 <flux:spacer />
