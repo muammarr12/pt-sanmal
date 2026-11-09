@@ -41,3 +41,25 @@ Task 7 verification at head 48cfa5c5d7cfbb0edb316bb1fa58312ec930c95a, Actions ru
 - PR #31 remains open and draft; not merged.
 
 Task 7 remains NOT READY TO CLOSE as fully green because of the two known baseline test failures and pending browser visual QA. No new theme-related feature test failures remain in run #1984.
+
+## Follow-up execution — 9 Nov 2026
+
+Task 6 additional RED/GREEN: found that the dark-mode compatibility selectors for escaped Tailwind hover/focus utilities contained double CSS escaping. Added `tests/Feature/DarkThemeUtilitySelectorTest.php` and verified RED in Actions run #1990 (42594589757): the selector regression test failed on `.dark .dialect-admin .hover\\:bg-zinc-50:hover`; the same run also reported the two known DashboardTest baseline failures. Corrected the selectors in `resources/css/app.css` (commit `11366bc67a1017022aa9e61aeb1b0ed2e93f07c8`).
+
+GREEN evidence: Actions run #1991 (42594630116) confirms `DarkThemeUtilitySelectorTest` PASS. The full MariaDB suite reports **463 passed, 2 failed, 1 skipped**; the only failures are the same two existing DashboardTest cases (missing “Informasi” and “Durasi kerja hari ini”), not dark-theme tests. SQLite skipped because the MariaDB suite exited non-zero.
+
+Actions run #1991 verification:
+- Changed PHP formatting: PASS.
+- Composer setup/build and configured PHPStan steps: PASS.
+- Focused attendance finding lifecycle tests: PASS.
+- Dark utility selector regression: PASS.
+- Full MariaDB suite: 463 passed, 2 known baseline failures, 1 skipped.
+- SQLite: skipped due to MariaDB suite non-zero exit.
+- Browser visual QA: NOT RUN; GitHub-only connector has no browser/screenshot tool.
+
+Ruling: Do not add speculative custom CSS for Flux dropdown/modal internals — this branch imports the vendor Flux stylesheet and the current shared UI uses Flux components; no verified rendered defect or actual Flux selector contract was available through the connector. Cost if wrong: an overlay-specific dark styling gap could remain and would be caught by the pending desktop/mobile visual review.
+
+Ruling: Do not mass-edit sampled Admin/Employee page templates. The sampled dashboard, attendance monitoring, daily recap, attendance history, and daily employee card already consume semantic tokens; the existing legacy neutral aliases cover the older neutral utilities. The GitHub connector has no branch tree/listing operation, so the audit is representative rather than exhaustive. Cost if wrong: an uninspected view could still contain a light-only neutral utility.
+
+Current head: `11366bc67a1017022aa9e61aeb1b0ed2e93f07c8`. PR #31 remains open and unmerged. Task 7 is not fully green because of the two baseline DashboardTest failures and pending browser visual QA.
+
