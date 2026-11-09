@@ -64,15 +64,18 @@ class EmployeeActivePeriodService
         $dataGapEmployeeIds = [];
 
         foreach ($employees as $employee) {
-            $user = $usersById[$employee->user_id] ?? null;
+            $employeeId = (int) $employee->id;
+            $userId = (int) $employee->user_id;
+            $user = $usersById[$userId] ?? null;
+            $createdAt = $user?->created_at;
 
-            if (! $user || ! $user->created_at) {
-                $dataGapEmployeeIds[] = $employee->id;
+            if (! $user || ! ($createdAt instanceof Carbon)) {
+                $dataGapEmployeeIds[] = $employeeId;
 
                 continue;
             }
 
-            $createdDate = $user->created_at->copy()->setTimezone($timezone)->toDateString();
+            $createdDate = $createdAt->copy()->setTimezone($timezone)->toDateString();
             $activeFrom = $createdDate;
             $state = true;
             $isActiveOnReportDate = false;
@@ -153,7 +156,7 @@ class EmployeeActivePeriodService
             }
 
             if ($isActiveOnReportDate) {
-                $activeEmployeeIds[] = $employee->id;
+                $activeEmployeeIds[] = $employeeId;
             }
         }
 
