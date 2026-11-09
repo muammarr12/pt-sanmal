@@ -38,6 +38,8 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 - Flux checkbox source exposes `data-flux-control` and `data-flux-checkbox`, but does not map the error bag to invalid markers. This is the concrete implementation gap; the plan was narrowed accordingly.
 - Added test-only commit `e09527f9783effdabd6192f7c2695aafa91a2175` covering input/select/textarea markers and the missing checkbox invalid state, plus explicit invalid override. RED verification is pending a PR Actions run against this commit.
 
+- Added CSS contract test in commit `e84a3e61aa3853f4c7b09c0e143fa3d201d3f63c` for verified Flux control markers, semantic hover/placeholder tokens, checkbox invalid marker, and reduced-motion support. The current Actions run #42600850569 started on the previous head `e5b526f`; a fresh run on the test commit is still required.
+
 ## Task results
 
 Task 1: complete (commits `96b0142`.. `28d835a`; RED confirmed by run #42599649964; GREEN and latest CSS/build verification by run #42600166180). Baseline: two known `DashboardTest` failures remain unchanged.
