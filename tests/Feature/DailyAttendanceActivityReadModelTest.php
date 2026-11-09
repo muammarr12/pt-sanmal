@@ -61,9 +61,11 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'end_date' => $date,
         'reason' => 'Sedang sakit',
         'status' => LeaveRequestStatus::Pending,
+    ]);
+    $leave->forceFill([
         'created_at' => Carbon::parse('2026-11-09 17:30:00', 'UTC'),
         'updated_at' => Carbon::parse('2026-11-09 17:30:00', 'UTC'),
-    ]);
+    ])->saveQuietly();
 
     $overtime = OvertimeRequest::query()->create([
         'employee_id' => $employee->id,
@@ -74,9 +76,11 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'timezone' => 'Asia/Makassar',
         'state' => OvertimeState::Scheduled,
         'approval_status' => OvertimeApprovalStatus::Pending,
+    ]);
+    $overtime->forceFill([
         'created_at' => Carbon::parse('2026-11-10 04:00:00', 'UTC'),
         'updated_at' => Carbon::parse('2026-11-10 04:00:00', 'UTC'),
-    ]);
+    ])->saveQuietly();
 
     $finding = AttendanceFinding::query()->create([
         'employee_id' => $employee->id,
@@ -96,9 +100,11 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'status' => DailyAttendanceStatus::Present,
         'reason' => 'Status dikonfirmasi oleh admin',
         'created_by' => User::factory()->create()->id,
+    ]);
+    $dailyCorrection->forceFill([
         'created_at' => Carbon::parse('2026-11-10 02:30:00', 'UTC'),
         'updated_at' => Carbon::parse('2026-11-10 02:30:00', 'UTC'),
-    ]);
+    ])->saveQuietly();
 
     $correction = AttendanceCorrection::query()->create([
         'employee_id' => $employee->id,
@@ -107,9 +113,11 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'attendance_date' => $date,
         'reason' => 'Lupa melakukan clock-out',
         'status' => 'pending',
+    ]);
+    $correction->forceFill([
         'created_at' => Carbon::parse('2026-11-10 03:00:00', 'UTC'),
         'updated_at' => Carbon::parse('2026-11-10 03:00:00', 'UTC'),
-    ]);
+    ])->saveQuietly();
 
     $dailyStatuses = [
         $employee->id => [
