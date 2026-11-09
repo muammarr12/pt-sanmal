@@ -160,3 +160,50 @@ Design spec: `docs/superpowers/specs/2026-11-10-admin-daily-attendance-design.md
 - Referensi implementasi harus mengikuti Livewire 4.x dan Flux 2, bukan contoh Livewire 3.
 - Alpine disediakan melalui Livewire; jangan menambahkan Alpine CDN/package terpisah.
 - Context7 rujukan: Tailwind CSS official docs, Livewire 4.x docs, Flux UI official docs. Dokumentasi versi upstream membantu API, tetapi kontrak final tetap harus dicocokkan dengan lockfile dan implementasi yang ada di repo.
+
+
+## Guardrails implementasi — wajib mengikuti UI contract
+
+Sebelum implementasi, baca bagian **UI contract**, **Interaction contract**, **Data contract**, dan **Anti-scope** pada design spec. Jika permintaan baru tidak tercantum di sana, jangan menambahkannya diam-diam.
+
+### Task 1A — Canonical UI ownership dan audit baseline
+
+1. Cari dan dokumentasikan komponen existing untuk page header, KPI/card, badge, search, select, date picker, pagination, modal, flash/toast, empty state, dan disclosure.
+2. Audit minimal satu halaman admin sibling yang telah distandardisasi untuk membandingkan page spacing, card, table, filter, typography, theme, focus, dan feedback.
+3. Root `DESIGN.md` dan `UX-CONTRACT.md` tidak ditemukan pada branch yang diperiksa. Jangan mengklaim ada kontrak global tersebut; reuse token dan shared components runtime yang nyata.
+4. Catat canonical owner untuk setiap capability. Jika belum ada, pilih primitive native atau shared component yang sudah dipakai; komponen screen-local hanya jika memang tidak ada owner dan tidak akan menduplikasi perilaku berulang.
+5. Jangan memulai implementasi table/filter/date controls sebelum audit ownership selesai.
+
+### Task 5A — UI implementation checklist
+
+- Implementasikan hanya komposisi: header + export, date navigation, empat KPI, toolbar filter, daftar pegawai, pagination.
+- Desktop menggunakan native semantic table dengan tujuh kolom sesuai spec; mobile menggunakan employee cards.
+- Satu primary row/card per pegawai. Detail berada di disclosure inline tepat di bawah entri tersebut.
+- Jangan menambahkan chart, tab, view toggle, sorting, bulk actions, column picker, project/location filters, atau dashboard widget.
+- Gunakan existing SanMal tokens/wrappers. Tidak ada raw color, custom theme, atau redesign global.
+- Semua label/copy/accessibility names menggunakan bahasa Indonesia dan terminologi enum/domain aktual.
+- Implementasikan loading, empty dataset, no-results, error, expanded, disabled, dan busy states sesuai shared patterns.
+- Perubahan visual harus diverifikasi di light/dark dan desktop/mobile sebelum dianggap selesai.
+
+### Task 6A — Interaction boundary
+
+- Livewire: tanggal, search, filter status, filter aktivitas, pagination, URL state, query data dan KPI.
+- Alpine: disclosure open/close saja; tidak ada domain state, approval, correction, atau fetch data per row.
+- Flux: gunakan komponen/wrapper existing setelah API versi terpasang dan ownership diverifikasi.
+- Tailwind: layout/responsive/state classes yang mengacu pada token semantic existing.
+- Native table/buttons/links: semantics, disclosure control, navigasi, dan action semantics.
+- Jangan menambahkan package, Alpine runtime, global event bus, endpoint khusus toggle, atau JS state manager.
+
+### Task 7A — Review scope dan UI regression
+
+Reviewer harus menolak perubahan yang:
+1. menambah area/fitur yang tidak ada di UI contract;
+2. mengubah urutan informasi/kolom tanpa alasan yang disetujui;
+3. menghitung KPI dari paginator page;
+4. menggabungkan status kehadiran dengan status perhatian;
+5. membuat request per pegawai saat disclosure dibuka;
+6. memindahkan business rules ke Blade/Livewire/Alpine;
+7. mengganti komponen/tokens global tanpa scope terpisah;
+8. menampilkan bukti atau action tanpa otorisasi existing.
+
+Screenshot/browser QA harus menyertakan: halaman default desktop, satu row expanded, mobile card expanded, no-results, dan light/dark. Catat viewport dan hasil aktual.
