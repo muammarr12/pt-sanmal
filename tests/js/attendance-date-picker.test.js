@@ -1,0 +1,293 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+    createAttendanceDatePicker,
+    getWeekDates,
+} from '../../resources/js/components/attendance-date-picker.js';
+
+function dateFromYmd(value) {
+    const [year, month, day] = value.split('-').map(Number);
+
+    return new Date(Date.UTC(year, month - 1, day));
+}
+
+function ymdFromDate(date) {
+    return [
+        date.getUTCFullYear(),
+        String(date.getUTCMonth() + 1).padStart(2, '0'),
+        String(date.getUTCDate()).padStart(2, '0'),
+    ].join('-');
+}
+
+function createHarness(config = {}) {
+    let options;
+    let factoryCalls = 0;
+    let destroyCalls = 0;
+    let openCalls = 0;
+    let closeCalls = 0;
+    let redrawCalls = 0;
+
+    const instance = {
+        selectedDates: [],
+        setDate(value, triggerChange) {
+            const date = typeof value === 'string' ? dateFromYmd(value) : value;
+            this.selectedDates = [date];
+
+            if (triggerChange) {
+                options.onChange([date], ymdFromDate(date), this);
+            }
+        },
+        formatDate: ymdFromDate,
+        jumpToDate() {},
+        open() {
+            openCalls += 1;
+        },
+        close() {
+            closeCalls += 1;
+        },
+        redraw() {
+            redrawCalls += 1;
+        },
+        destroy() {
+            destroyCalls += 1;
+        },
+    };
+
+    const flatpickrFactory = (_element, nextOptions) => {
+        factoryCalls += 1;
+        options = nextOptions;
+        instance.selectedDates = [dateFromYmd(nextOptions.defaultDate)];
+
+        return instance;
+    };
+
+    const component = createAttendanceDatePicker(config, {
+        flatpickrFactory,
+        locale: { firstDayOfWeek: 0, weekdays: { shorthand: [], longhand: [] }, months: { shorthand: [], longhand: [] } },
+    });
+
+    component.$refs = { input: {} };
+
+    return {
+        component,
+        instance,
+        get options() {
+            return options;
+        },
+        get factoryCalls() {
+            return factoryCalls;
+        },
+        get destroyCalls() {
+            return destroyCalls;
+        },
+        get openCalls() {
+            return openCalls;
+        },
+        get closeCalls() {
+            return closeCalls;
+        },
+        get redrawCalls() {
+            return redrawCalls;
+        },
+    };
+}
+
+function createDayElement(date) {
+    const attributes = {};
+    const markers = [];
+
+    return {
+        dateObj: dateFromYmd(date),
+        ownerDocument: {
+            createElement() {
+                return {
+                    classList: {
+                        values: [],
+                        add(...values) {
+                            this.values.push(...values);
+                        },
+                    },
+                    attributes: {},
+                    setAttribute(name, value) {
+                        this.attributes[name] = value;
+                    },
+                };
+            },
+        },
+        classList: { add() {} },
+        setAttribute(name, value) {
+            attributes[name] = value;
+        },
+        getAttribute(name) {
+            return attributes[name] ?? null;
+        },
+        appendChild(marker) {
+            markers.push(marker);
+        },
+        get attributes() {
+            return attributes;
+        },
+        get markers() {
+            return markers;
+        },
+    };
+}
+
+test('creates one Indonesian single-date Flatpickr instance with Monday-first locale', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+
+    assert.equal(harness.factoryCalls, 1);
+    assert.equal(harness.options.mode, 'single');
+    assert.equal(harness.options.dateFormat, 'Y-m-d');
+    assert.equal(harness.options.defaultDate, '2026-11-10');
+    assert.equal(harness.options.disableMobile, true);
+    assert.equal(harness.options.locale.firstDayOfWeek, 1);
+});
+
+test('does not initialize a second instance when Alpine init is repeated', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+    harness.component.init();
+
+    assert.equal(harness.factoryCalls, 1);
+});
+
+test('derives a Monday-to-Sunday week using date-only arithmetic', () => {
+    assert.deepEqual(getWeekDates('2026-11-10'), [
+        '2026-11-09',
+        '2026-11-10',
+        '2026-11-11',
+        '2026-11-12',
+        '2026-11-13',
+        '2026-11-14',
+        '2026-11-15',
+    ]);
+});
+
+test('rejects malformed and impossible date-only values', () => {
+    assert.throws(() => getWeekDates('2026-2-03'), /YYYY-MM-DD/);
+    assert.throws(() => getWeekDates('2026-02-30'), /valid calendar date/);
+});
+
+test('selecting a date updates Flatpickr and invokes the Livewire callback once', () => {
+    const selected = [];
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onSelect: (date) => selected.push(date),
+    });
+
+    harness.component.init();
+    harness.component.selectDate('2026-11-12');
+
+    assert.deepEqual(selected, ['2026-11-12']);
+    assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-11-12');
+});
+
+test('week navigation selects the Monday of the adjacent week', () => {
+    const selected = [];
+    const harness = createHarness({
+        selectedDate: '2026-11-11',
+        onSelect: (date) => selected.push(date),
+    });
+
+    harness.component.init();
+    harness.component.shiftWeek(1);
+
+    assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-11-16');
+    assert.deepEqual(selected, ['2026-11-16']);
+});
+
+test('external selected-date synchronization does not dispatch a selection callback', () => {
+    const selected = [];
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onSelect: (date) => selected.push(date),
+    });
+
+    harness.component.init();
+    harness.component.syncSelectedDate('2026-12-02');
+
+    assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-12-02');
+    assert.deepEqual(selected, []);
+});
+
+test('week presentation is always derived from the Flatpickr selected date', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+    harness.component.selectDate('2026-11-18');
+
+    assert.deepEqual(harness.component.weekDates, [
+        '2026-11-16',
+        '2026-11-17',
+        '2026-11-18',
+        '2026-11-19',
+        '2026-11-20',
+        '2026-11-21',
+        '2026-11-22',
+    ]);
+});
+
+test('indicator synchronization redraws the existing instance without reinitializing it', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+    harness.component.syncIndicators({ '2026-11-10': 'present' });
+
+    assert.equal(harness.redrawCalls, 1);
+    assert.equal(harness.factoryCalls, 1);
+});
+
+test('day markers preserve present, review, and none while omitting null and unknown states', () => {
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        indicators: {
+            '2026-11-01': 'present',
+            '2026-11-02': 'review',
+            '2026-11-03': 'none',
+            '2026-11-04': null,
+            '2026-11-05': 'unexpected',
+        },
+    });
+
+    harness.component.init();
+
+    const expected = [
+        ['2026-11-01', 'present', 'Hadir'],
+        ['2026-11-02', 'review', 'Perlu ditinjau'],
+        ['2026-11-03', 'none', 'Tidak ada catatan absensi'],
+    ];
+
+    for (const [date, status, label] of expected) {
+        const day = createDayElement(date);
+        harness.options.onDayCreate(null, null, harness.instance, day);
+
+        assert.equal(day.markers.length, 1);
+        assert.equal(day.markers[0].attributes['data-status'], status);
+        assert.equal(day.attributes['aria-label'], `${date}, ${label}`);
+    }
+
+    for (const date of ['2026-11-04', '2026-11-05']) {
+        const day = createDayElement(date);
+        harness.options.onDayCreate(null, null, harness.instance, day);
+
+        assert.equal(day.markers.length, 0);
+    }
+});
+
+test('open, close, and destroy delegate to the same Flatpickr instance', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+    harness.component.open();
+    harness.component.close();
+    harness.component.destroy();
+
+    assert.equal(harness.openCalls, 1);
+    assert.equal(harness.closeCalls, 1);
+    assert.equal(harness.destroyCalls, 1);
+});
