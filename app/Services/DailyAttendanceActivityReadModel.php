@@ -110,13 +110,13 @@ class DailyAttendanceActivityReadModel
             $daily = $dailyStatuses[$employeeId][$reportDate] ?? [];
 
             foreach (($daily['events'] ?? collect()) as $event) {
-                if (! $event instanceof AttendanceRecord) {
+                if (($event instanceof AttendanceRecord) === false) {
                     continue;
                 }
 
                 $occurredAt = $event->effectiveRecordedAt();
 
-                if (! $occurredAt instanceof CarbonInterface) {
+                if (($occurredAt instanceof CarbonInterface) === false) {
                     continue;
                 }
 
@@ -163,7 +163,7 @@ class DailyAttendanceActivityReadModel
             ->get();
 
         foreach ($leaveRequests as $request) {
-            if (! $request->created_at instanceof CarbonInterface) {
+            if (($request->created_at instanceof CarbonInterface) === false) {
                 continue;
             }
 
@@ -220,7 +220,7 @@ class DailyAttendanceActivityReadModel
             ->get();
 
         foreach ($attendanceCorrections as $correction) {
-            if (! $correction->created_at instanceof CarbonInterface) {
+            if (($correction->created_at instanceof CarbonInterface) === false) {
                 continue;
             }
 
