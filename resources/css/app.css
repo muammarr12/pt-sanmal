@@ -901,3 +901,31 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     }
 }
 
+
+
+/* Alpine cloaking prevents conditional prototype/fallback markup from flashing before init. */
+[x-cloak] {
+    display: none !important;
+}
+
+/* Weekly presentation shares the exact status vocabulary used by the monthly markers. */
+.attendance-date-picker__week-marker {
+    display: block;
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
+    border-radius: 999px;
+    background: var(--sanmal-text-muted);
+}
+
+.attendance-date-picker__week-marker.is-present {
+    background: var(--color-sanmal-success);
+}
+
+.attendance-date-picker__week-marker.is-review {
+    background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__week-marker.is-none {
+    background: var(--sanmal-text-muted);
+}
