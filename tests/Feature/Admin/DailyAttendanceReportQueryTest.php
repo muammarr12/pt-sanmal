@@ -62,6 +62,82 @@ it('defaults the report date in WITA and restores filters from the query string'
 
     Carbon::setTestNow(Carbon::parse('2026-11-10 16:30:00 UTC'));
 
+    $this->actingAs($admin);
+
+    Livewire::withQueryParams([
+        'q' => 'Pegawai URL Filter',
+        'status' => DailyAttendanceStatus::Present->value,
+        'activity' => 'needs_attention',
+    ])
+        ->test('pages::admin.daily-attendance')
+        ->assertSet('date', '2026-11-11')
+        ->assertSet('search', 'Pegawai URL Filter')
+        ->assertSet('status', DailyAttendanceStatus::Present->value)
+        ->assertSet('activity', 'needs_attention');
+});hp
+
+use App\Enums\AttendanceFindingPriority;
+use App\Enums\AttendanceFindingStatus;
+use App\Enums\AttendanceType;
+use App\Enums\DailyAttendanceStatus;
+use App\Enums\LeaveRequestStatus;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
+use App\Enums\UserRole;
+use App\Enums\WorkType;
+use App\Models\AttendanceCorrection;
+use App\Models\AttendanceFinding;
+use App\Models\AttendanceRecord;
+use App\Models\DailyStatusCorrection;
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
+use App\Models\OvertimeRequest;
+use App\Models\User;
+use App\Services\DailyAttendanceAttentionService;
+use App\Services\DailyAttendanceReportQueryService;
+use Carbon\Carbon;
+
+afterEach(function (): void {
+    Carbon::setTestNow();
+});
+
+function dailyReportEmployee(string $name): Employee
+{
+    Carbon::setTestNow(Carbon::parse('2026-11-01 08:00:00', 'Asia/Makassar'));
+
+    $user = User::factory()->create(['name' => $name]);
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    return Employee::query()->create(['user_id' => $user->id]);
+}
+
+function dailyReportAdmin(): User
+{
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    return $user;
+}
+
+function dailyReportPendingLeave(Employee $employee, LeaveType $leaveType, string $date): LeaveRequest
+{
+    return LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => $date,
+        'end_date' => $date,
+        'reason' => 'Menunggu persetujuan admin.',
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+}
+
+it('defaults the report date in WITA and restores filters from the query string', function () {
+    $admin = dailyReportAdmin();
+    dailyReportEmployee('Pegawai URL Filter');
+
+    Carbon::setTestNow(Carbon::parse('2026-11-10 16:30:00 UTC'));
+
     $this->actingAs($admin)
         ->get(route('admin.daily-attendance', [
             'q' => 'Pegawai URL Filter',
