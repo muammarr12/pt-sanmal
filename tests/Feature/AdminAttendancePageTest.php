@@ -406,8 +406,7 @@ it('renders a compact mobile disclosure for the admin attendance filters', funct
         ->assertSee('aria-controls="admin-attendance-filter-controls"', false)
         ->assertSee('x-show="filtersOpen"', false)
         ->assertSee('sm:grid-cols-2 lg:grid-cols-2', false)
-        ->assertDontSee('lg:grid-cols-5', false)
-        ->assertDontSee('<x-admin.filter-panel', false);
+        ->assertDontSee('lg:grid-cols-5', false);
 });
 
 it('keeps the active filter count visible while the filter controls are collapsed', function () {
@@ -690,6 +689,7 @@ it('starts, resolves, and dismisses findings through audited server-side review 
         ->assertHasNoErrors(['findingNote'])
         ->call('resolveFinding', $finding->id)
         ->assertSee('Temuan berhasil diselesaikan.')
+        ->assertSet('showFindingReviewModal', false)
         ->assertSee('data-active-findings="0"', false);
 
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::Resolved);
@@ -708,6 +708,7 @@ it('starts, resolves, and dismisses findings through audited server-side review 
         ->assertHasNoErrors(['findingDismissReason'])
         ->call('dismissFinding', $dismissed->id)
         ->assertSee('Temuan ditandai bukan masalah.')
+        ->assertSet('showFindingReviewModal', false)
         ->assertSee('data-active-findings="0"', false);
 
     expect($dismissed->fresh()->status)->toBe(AttendanceFindingStatus::Dismissed);
@@ -791,6 +792,7 @@ it('preserves the review form and reports a recoverable message when a review wr
         ->call('resolveFinding', $finding->id)
         ->assertSee('Penyelesaian temuan gagal disimpan. Coba lagi.')
         ->assertSee('Catatan penyelesaian')
+        ->assertSet('findingNote', 'Sesi telah dikonfirmasi selesai.')
         ->assertSet('showFindingReviewModal', true);
 
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::InReview);
