@@ -47,6 +47,9 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 
 - First GREEN attempt (#42601415313) verified the CSS contract, but exposed an edge case in the checkbox wrapper: isolated `Blade::render()` views do not always receive a shared `$errors` variable. Updated the wrapper to safely resolve the shared error bag and use null-safe lookup in commit `d09c1af`. Latest-head CI verification is pending.
 
+- Task 2 GREEN: run [#42601760592](https://github.com/leonsmith128/pt-sanmal/actions/runs/42601760592), head `d09c1af`, confirmed the checkbox error-bag fix and CSS state contract. Composer setup/build, Pint, targeted PHPStan, and focused attendance tests passed; MariaDB suite had 467 passed, 2 known DashboardTest baseline failures, 1 skipped. SQLite skipped due to those baseline failures.
+- Task 3 test-only commit `3fe8ce7` adds menu marker characterization, modal accessibility/backdrop/reduced-motion tests, and stronger notification dismissal/focus assertions. RED verification is pending.
+
 ## Task results
 
 Task 1: complete (RED #42599649964; GREEN/build #42600166180). Two pre-existing `DashboardTest` failures remain.
