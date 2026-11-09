@@ -118,3 +118,34 @@ Spec: approved follow-up section in `docs/superpowers/specs/2026-11-09-ui-intera
 - RED: Actions run #42612603478; the new dashboard icon contract failed on the missing semantic warning token. Two pre-existing DashboardTest failures also remained.
 - GREEN on implementation head `67551ae`: Actions run #42612982688. The new DesignTokensTest passed; 477 tests passed, 2 known DashboardTest baseline failures remained, 1 skipped. Composer setup/build, Pint, targeted PHPStan, and focused attendance tests passed. SQLite was skipped because the MariaDB suite retained the two baseline failures.
 - Browser visual QA was not performed; no browser runtime was available in this connector-only session.
+
+## Final owner QA and merge handoff — 2026-11-09
+
+### Owner-confirmed visual QA
+
+- Owner confirmed that the Light Mode and Dark Mode color standardization is visually safe.
+- Scope of this sign-off: dashboard informational icon colors in the Admin and Employee dashboards (neutral informational icons, semantic warning icon, and preserved action colors).
+- This does not claim full browser QA for every interaction in the broader PR, nor keyboard, focus-return, or screen-reader verification. Those remain outside the owner's stated color-QA confirmation.
+
+### Final-head CI evidence
+
+- Final documentation head at this check: `2b8b36962c49966156a8773cbe3c835d7856b26f`.
+- Actions run [#42613300617](https://github.com/leonsmith128/pt-sanmal/actions/runs/42613300617):
+  - Composer setup and frontend build: passed.
+  - Changed-PHP Pint: passed.
+  - Targeted PHPStan: passed.
+  - Focused attendance finding lifecycle tests: 4 passed (19 assertions).
+  - `DesignTokensTest`, including the dashboard informational-icon regression test: passed.
+  - Full MariaDB suite: 477 passed, 2 failed, 1 skipped (2346 assertions).
+  - SQLite suite: skipped because the MariaDB step returned non-zero.
+- The only two MariaDB failures are the known `DashboardTest` baseline assertions: the expected “Informasi” text and “Durasi kerja hari ini” text. No new icon/design-token regression failed.
+- Repository-wide PHPStan remains configured `continue-on-error: true`; the targeted changed-code analysis is the required passing gate.
+
+### Final review and merge order
+
+- Reviewed the current branch diff, focused dashboard implementation/test, plan/spec alignment, PR metadata, and GitHub review threads. No inline review threads or submitted reviews are present.
+- Review was a self-review; no independent reviewer subagent is available in this workspace.
+- PR #32 is stacked: it targets `feature/admin-attendance-monitoring`, which is the head branch of PR #31. PR #31 is still open and targets `feature/ui-redesign`.
+- Recommended merge order: merge PR #31 first; then retarget PR #32 to `feature/ui-redesign` and merge it. This avoids merging the child PR into a branch that has already been integrated or creating a duplicated stacked diff.
+- PR #32 remains Draft/Open and unmerged. Do not merge automatically.
+- Known accepted follow-up remains: Flux 2.20.1 toast close control has no explicit accessible name/prop; no vendor patch or replacement was made.
