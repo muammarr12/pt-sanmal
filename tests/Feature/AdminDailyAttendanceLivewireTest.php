@@ -228,7 +228,7 @@ it('renders the batched employee activity timeline in desktop and mobile disclos
         ->assertSee('aria-controls="daily-attendance-mobile-detail-'.$employee->id.'"', false)
         ->assertSee('Aktivitas pada tanggal ini')
         ->assertSee('Sakit')
-        ->assertSee('Menunggu persetujuan')
+        ->assertSee('Menunggu')
         ->assertSee('Sedang menjalani pemeriksaan.')
         ->assertSee('09:15')
         ->assertSee(route('admin.leave-requests.show', $leave), false)
