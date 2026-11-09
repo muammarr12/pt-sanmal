@@ -412,6 +412,12 @@ select:focus[data-flux-control] {
     --color-accent-foreground: #ffffff;
 }
 
+.dark .dialect-admin {
+    --color-accent: #8ab4e8;
+    --color-accent-content: #8ab4e8;
+    --color-accent-foreground: #0c1520;
+}
+
 /* Sidebar navigation inactive labels must meet 4.5:1 on the sidebar surface.
    Override Flux's default text-zinc-500 which is too faint on #cad6e2. */
 .sanmal-sidebar-item[data-flux-sidebar-item] {
