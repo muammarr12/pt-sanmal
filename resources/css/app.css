@@ -41,11 +41,11 @@
 
     /* SanMal light surfaces */
     --color-sanmal-surface-page: var(--sanmal-surface-page);
-    --color-sanmal-surface-sidebar: #cad6e2;
-    --color-sanmal-surface-primary: #f8fcff;
-    --color-sanmal-surface-card: #ffffff;
-    --color-sanmal-surface-secondary: #eaf0f6;
-    --color-sanmal-surface-inset: #e3ebf3;
+    --color-sanmal-surface-sidebar: var(--sanmal-surface-sidebar);
+    --color-sanmal-surface-primary: var(--sanmal-surface-primary);
+    --color-sanmal-surface-card: var(--sanmal-surface-card);
+    --color-sanmal-surface-secondary: var(--sanmal-surface-secondary);
+    --color-sanmal-surface-inset: var(--sanmal-surface-inset);
     --color-sanmal-border: var(--sanmal-border);
 
     /* Dark surfaces shared by Flux variants and SanMal components. */
@@ -81,6 +81,11 @@
     :root {
     color-scheme: light;
     --sanmal-surface-page: #FAFBFC;
+    --sanmal-surface-sidebar: #cad6e2;
+    --sanmal-surface-primary: #f8fcff;
+    --sanmal-surface-card: #ffffff;
+    --sanmal-surface-secondary: #eaf0f6;
+    --sanmal-surface-inset: #e3ebf3;
     --sanmal-border: #DFE6EC;
     --sanmal-dialect-radius: .375rem;
     --sanmal-dialect-radius-lg: .5rem;
@@ -104,6 +109,11 @@
 .dark {
     color-scheme: dark;
     --sanmal-surface-page: var(--color-sanmal-surface-page-dark);
+    --sanmal-surface-sidebar: var(--color-sanmal-surface-sidebar-dark);
+    --sanmal-surface-primary: var(--color-sanmal-surface-primary-dark);
+    --sanmal-surface-card: var(--color-sanmal-surface-card-dark);
+    --sanmal-surface-secondary: var(--color-sanmal-surface-secondary-dark);
+    --sanmal-surface-inset: var(--color-sanmal-surface-inset-dark);
     --sanmal-border: var(--color-sanmal-border-dark);
     --color-sanmal-border: #2b3d52;
     --sanmal-focus: #8ab4e8;
