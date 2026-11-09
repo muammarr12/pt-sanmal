@@ -38,27 +38,33 @@ class EmployeeActivePeriodService
         /** @var list<int> $userIds */
         $userIds = $employees->pluck('user_id')->filter()->map(fn ($id): int => (int) $id)->unique()->values()->all();
 
-        /** @var Collection<int, User> $users */
-        $users = User::query()
-            ->whereIn('id', $userIds)
-            ->get()
-            ->keyBy('id');
+        /** @var array<int, User> $usersById */
+        $usersById = [];
 
-        /** @var Collection<int, Collection<int, AuditLog>> $logsByUser */
-        $logsByUser = AuditLog::query()
+        foreach (User::query()->whereIn('id', $userIds)->get() as $user) {
+            $usersById[$user->id] = $user;
+        }
+
+        /** @var array<int, list<AuditLog>> $logsByUser */
+        $logsByUser = [];
+
+        $logs = AuditLog::query()
             ->where('auditable_type', (new User)->getMorphClass())
             ->whereIn('auditable_id', $userIds)
             ->whereIn('action', ['employee.updated', 'admin.updated'])
             ->orderBy('created_at')
             ->orderBy('id')
-            ->get()
-            ->groupBy('auditable_id');
+            ->get();
+
+        foreach ($logs as $log) {
+            $logsByUser[(int) $log->auditable_id][] = $log;
+        }
 
         $activeEmployeeIds = [];
         $dataGapEmployeeIds = [];
 
         foreach ($employees as $employee) {
-            $user = $users->get($employee->user_id);
+            $user = $usersById[$employee->user_id] ?? null;
 
             if (! $user || ! $user->created_at) {
                 $dataGapEmployeeIds[] = $employee->id;
@@ -71,73 +77,69 @@ class EmployeeActivePeriodService
             $state = true;
             $isActiveOnReportDate = false;
 
-            $userLogs = $logsByUser->get($user->id);
+            foreach ($logsByUser[$user->id] ?? [] as $log) {
+                $oldValues = $log->old_values;
+                $newValues = $log->new_values;
 
-            if ($userLogs !== null) {
-                foreach ($userLogs as $log) {
-                    $oldValues = $log->old_values;
-                    $newValues = $log->new_values;
-
-                    if (! is_array($oldValues)
-                        || ! is_array($newValues)
-                        || ! array_key_exists('is_active', $oldValues)
-                        || ! array_key_exists('is_active', $newValues)) {
-                        continue;
-                    }
-
-                    $oldState = $this->normalizeBoolean($oldValues['is_active']);
-                    $newState = $this->normalizeBoolean($newValues['is_active']);
-
-                    if ($oldState === null || $newState === null) {
-                        $dataGapEmployeeIds[] = $employee->id;
-
-                        continue 2;
-                    }
-
-                    // Profile edits also create audit rows; only real state transitions
-                    // delimit an active period.
-                    if ($oldState === $newState) {
-                        continue;
-                    }
-
-                    if ($oldState !== $state || ! $log->created_at) {
-                        $dataGapEmployeeIds[] = $employee->id;
-
-                        continue 2;
-                    }
-
-                    $transitionDate = $log->created_at->copy()->setTimezone($timezone)->toDateString();
-
-                    if ($transitionDate < $createdDate) {
-                        $dataGapEmployeeIds[] = $employee->id;
-
-                        continue 2;
-                    }
-
-                    if ($newState === false) {
-                        if ($activeFrom === null) {
-                            $dataGapEmployeeIds[] = $employee->id;
-
-                            continue 2;
-                        }
-
-                        if ($reportDate >= $activeFrom && $reportDate <= $transitionDate) {
-                            $isActiveOnReportDate = true;
-                        }
-
-                        $activeFrom = null;
-                    } else {
-                        if ($activeFrom !== null) {
-                            $dataGapEmployeeIds[] = $employee->id;
-
-                            continue 2;
-                        }
-
-                        $activeFrom = $transitionDate;
-                    }
-
-                    $state = $newState;
+                if (! is_array($oldValues)
+                    || ! is_array($newValues)
+                    || ! array_key_exists('is_active', $oldValues)
+                    || ! array_key_exists('is_active', $newValues)) {
+                    continue;
                 }
+
+                $oldState = $this->normalizeBoolean($oldValues['is_active']);
+                $newState = $this->normalizeBoolean($newValues['is_active']);
+
+                if ($oldState === null || $newState === null) {
+                    $dataGapEmployeeIds[] = $employee->id;
+
+                    continue 2;
+                }
+
+                // Profile edits also create audit rows; only real state transitions
+                // delimit an active period.
+                if ($oldState === $newState) {
+                    continue;
+                }
+
+                if ($oldState !== $state || ! $log->created_at) {
+                    $dataGapEmployeeIds[] = $employee->id;
+
+                    continue 2;
+                }
+
+                $transitionDate = $log->created_at->copy()->setTimezone($timezone)->toDateString();
+
+                if ($transitionDate < $createdDate) {
+                    $dataGapEmployeeIds[] = $employee->id;
+
+                    continue 2;
+                }
+
+                if ($newState === false) {
+                    if ($activeFrom === null) {
+                        $dataGapEmployeeIds[] = $employee->id;
+
+                        continue 2;
+                    }
+
+                    if ($reportDate >= $activeFrom && $reportDate <= $transitionDate) {
+                        $isActiveOnReportDate = true;
+                    }
+
+                    $activeFrom = null;
+                } else {
+                    if ($activeFrom !== null) {
+                        $dataGapEmployeeIds[] = $employee->id;
+
+                        continue 2;
+                    }
+
+                    $activeFrom = $transitionDate;
+                }
+
+                $state = $newState;
             }
 
             if ($state !== $user->is_active) {
