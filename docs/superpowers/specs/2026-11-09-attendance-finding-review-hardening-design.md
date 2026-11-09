@@ -45,3 +45,15 @@ Use minimal, local changes that follow the installed stack:
 - CI must expose the changed PHP file list and fail if changed application PHP files are not analyzed.
 - Verify both DashboardTest cases against the base branch independently.
 - Browser visual QA remains a separate requirement; do not claim it was performed by GitHub Actions.
+
+
+## Verification-driven scope refinement
+
+The first fail-closed changed-application PHPStan run selected eight application files and exposed 19 errors, not only the four original detector errors. The approved minimal approach remains unchanged, but the static-analysis task must now include the concrete type information needed by the changed attendance workflow:
+- Generic Eloquent builder return types in `RecordAttendance`.
+- Eloquent cast array-shape and relation generics in `OvertimeRequest`.
+- Non-null enum access in `AttendanceFindingDetector`.
+- Use the existing `AttendanceRecord::effectiveAttendanceDate()` contract rather than directly calling a date method on a property Larastan currently sees as a string.
+- Explicitly import Laravel's Validator facade in `ReviewAttendanceFinding`.
+
+This is not a broader repository-wide PHPStan cleanup. Only errors reached through the changed application files in this PR are in scope.
