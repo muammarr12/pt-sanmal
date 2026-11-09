@@ -186,6 +186,47 @@
     color: var(--sanmal-text-primary);
 }
 
+
+/* Shared form-control interactions. data-flux-control is verified against the locked Flux 2.20.1 source. */
+[data-flux-control] {
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+:is(input, textarea, select)[data-flux-control]:hover:not(:disabled):not([readonly]) {
+    background-color: var(--sanmal-surface-secondary);
+}
+
+:is(input, textarea)[data-flux-control]::placeholder {
+    color: var(--sanmal-text-muted) !important;
+    opacity: 1;
+}
+
+select[data-flux-select-native]:has(option.placeholder:checked) {
+    color: var(--sanmal-text-muted) !important;
+}
+
+[data-flux-control]:disabled {
+    cursor: not-allowed;
+}
+
+input[data-flux-control][readonly],
+textarea[data-flux-control][readonly] {
+    background-color: var(--sanmal-surface-inset);
+    cursor: text;
+}
+
+[data-flux-checkbox][data-invalid] {
+    outline: 2px solid var(--sanmal-danger-text);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-control] {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
 /* Native date/time controls must use the same foreground as the surface they sit on.
    This styles the input fields and WebKit date segments; the browser-owned popup
    calendar remains platform-controlled. */
