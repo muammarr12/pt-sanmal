@@ -108,7 +108,8 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         get weekDays() {
             return this.weekDates.map((date) => {
                 const parsedDate = parseDateOnly(date);
-                const indicator = this.indicators[date] ?? null;
+                const rawIndicator = this.indicators[date];
+                const indicator = Object.hasOwn(STATUS_LABELS, rawIndicator) ? rawIndicator : null;
 
                 return {
                     date,
