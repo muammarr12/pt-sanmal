@@ -80,23 +80,25 @@
 ### Task 3: Dropdowns, menus, popovers, and dialogs
 
 **Files:**
-- Modify: `resources/views/components/ui/notification-dropdown.blade.php`
 - Modify: `resources/views/components/ui/modal.blade.php`
 - Modify: `resources/css/app.css`
-- Create: `tests/Feature/UiModalComponentTest.php` (only if no existing modal rendered-component test is found during implementation)
 - Test: `tests/Feature/NotificationDropdownTest.php`
+- Create: `tests/Feature/UiMenuComponentTest.php`
+- Create: `tests/Feature/UiModalComponentTest.php`
+- Test: `tests/Feature/DesignTokensTest.php`
 
 **Interfaces:**
-- Consumes: Task 1 shared focus/motion contract and Task 2 semantic field tokens.
-- Produces: consistent floating panel/item/selected states and dialog surface/motion while retaining current Flux/Alpine interaction and focus semantics.
+- Consumes: Task 1 shared focus/motion contract and Task 2 semantic surface tokens.
+- Produces: theme-aware Flux menu surfaces and visible keyboard focus; accessible custom modal behavior with reduced-motion compliance; existing Alpine notification popover dismissal contract remains intact.
 
-- [ ] **Step 1: Inspect installed Flux 2.13+ source/rendered component output** for dropdown, menu, popover, tooltip, and modal. Record only supported attributes and stable rendered selectors. Do not add a Flux-specific selector based solely on assumptions.
-- [ ] **Step 2: Add failing tests** named `notification menu exposes a persistent selected state distinct from hover` and `shared modal exposes its accessible dialog contract and close trigger`. Assert trigger accessible name/expanded state, panel labeling, existing Escape/outside-click hooks, dialog name, and close control accessible name.
-- [ ] **Step 3: Run the focused tests and verify RED.** Run: `php artisan test tests/Feature/NotificationDropdownTest.php tests/Feature/UiModalComponentTest.php` (omit the latter only if no new modal test is needed). Expected: newly added contract assertions fail for the missing selected/dialog contract, not because of test setup errors.
-- [ ] **Step 4: Implement minimal shared panel and item styling.** Use semantic floating/card surfaces, border, elevation, radius, consistent item padding/icon alignment, neutral hover/focus, persistent selected state, and danger-only destructive item styling. Keep existing routes, form actions, Livewire navigation, outside-click, Escape, and notification read behavior unchanged.
-- [ ] **Step 5: Implement/verify dialog contract.** Use existing `x-ui.modal`; preserve `x-trap`, Escape policy, backdrop dismissal configuration, `aria-labelledby`, optional `aria-describedby`, and focus return behavior. If focus return is not provided by current Alpine/Flux behavior, add a test before the smallest corrective implementation.
-- [ ] **Step 6: Run focused and related tests.** Run: `php artisan test tests/Feature/NotificationDropdownTest.php tests/Feature/UiFeedbackComponentsTest.php` plus the modal test if created. Expected: existing notification behavior and new accessibility contracts pass.
-- [ ] **Step 7: Run Pint if PHP changed, then commit.** Run: `vendor/bin/pint --test`. Commit: `feat(ui): unify dropdown and dialog interactions`.
+- [ ] **Step 1: Inspect installed Flux 2.20.1 source/rendered markers.** Verify `data-flux-dropdown`, `data-flux-menu`, and `data-flux-menu-item` from the locked dependency source and confirm the rendered markup with a Blade test. Do not style undocumented or unverified selectors.
+- [ ] **Step 2: Add component contract tests.** Strengthen `NotificationDropdownTest` to assert Escape returns focus to the trigger and Livewire navigation closes the panel. Create `UiMenuComponentTest` to verify Flux dropdown/menu/item markers. Create `UiModalComponentTest` to verify dialog role/name, `aria-modal`, optional description, focus trap, Escape close, close button accessible name/touch target, and non-dismissible backdrop behavior. Add a CSS contract test for menu surface/border tokens and menu-item focus-visible outline.
+- [ ] **Step 3: Add a failing reduced-motion test.** Assert the custom modal uses `motion-reduce:transition-none` for both enter and leave transitions and does not use a nonzero reduced-motion duration. The current modal uses `motion-reduce:duration-75` only on enter, so this should fail for the intended reason.
+- [ ] **Step 4: Run focused tests and verify RED.** Run: `php artisan test tests/Feature/NotificationDropdownTest.php tests/Feature/UiMenuComponentTest.php tests/Feature/UiModalComponentTest.php tests/Feature/DesignTokensTest.php`. Expected: existing popover/markup behavior tests pass; new menu styling and modal reduced-motion assertions fail before implementation.
+- [ ] **Step 5: Implement shared Flux menu styling.** Use verified `data-flux-menu` and `data-flux-menu-item` markers. Apply the semantic card surface/border to the menu panel, add a visible `--sanmal-focus` outline for keyboard focus, and use explicit property transitions. Preserve Flux's own `data-active`, danger, keyboard, dismissal, and selection behavior rather than overriding those states globally.
+- [ ] **Step 6: Standardize modal motion without changing behavior.** Pair all custom modal enter/leave transitions with `motion-reduce:transition-none`; remove the current 75ms reduced-motion animation. Preserve `x-trap.noscroll`, Escape handling, backdrop configuration, `aria-labelledby`, optional `aria-describedby`, and close action. Alpine Focus trap is responsible for returning focus to the invoking element; do not add a parallel focus manager.
+- [ ] **Step 7: Run focused and related tests plus frontend build.** Run the tests from Step 4 and `npm run build`. Expected: menu/modal contracts pass and the build compiles.
+- [ ] **Step 8: Run Pint if PHP changed, then commit.** Run: `vendor/bin/pint --test`. Commit: `feat(ui): unify dropdown and dialog interactions`.
 
 ### Task 4: Navigation, tables, feedback, and shell consistency
 
