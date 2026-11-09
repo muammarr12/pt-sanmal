@@ -30,6 +30,8 @@ function createHarness(config = {}) {
 
     const instance = {
         selectedDates: [],
+        currentYear: 2026,
+        currentMonth: 10,
         setDate(value, triggerChange) {
             const date = typeof value === 'string' ? dateFromYmd(value) : value;
             this.selectedDates = [date];
@@ -67,7 +69,7 @@ function createHarness(config = {}) {
         locale: { firstDayOfWeek: 0, weekdays: { shorthand: [], longhand: [] }, months: { shorthand: [], longhand: [] } },
     });
 
-    component.$refs = { input: {} };
+    component.$refs = { input: {}, trigger: {} };
 
     return {
         component,
@@ -290,4 +292,85 @@ test('open, close, and destroy delegate to the same Flatpickr instance', () => {
     assert.equal(harness.openCalls, 1);
     assert.equal(harness.closeCalls, 1);
     assert.equal(harness.destroyCalls, 1);
+});
+
+
+test('uses the visible trigger as the Flatpickr positioning element', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+
+    assert.equal(harness.options.positionElement, harness.component.$refs.trigger);
+});
+
+test('loads the initially visible month and redraws after the response', async () => {
+    const requestedMonths = [];
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onMonthChange: async (month) => {
+            requestedMonths.push(month);
+
+            return { '2026-11-10': 'present' };
+        },
+    });
+
+    harness.component.init();
+    await harness.options.onReady([], '', harness.instance);
+
+    assert.deepEqual(requestedMonths, ['2026-11']);
+    assert.deepEqual(harness.component.indicators, { '2026-11-10': 'present' });
+    assert.equal(harness.redrawCalls, 1);
+});
+
+test('ignores an older month indicator response after a newer month has loaded', async () => {
+    const pending = {};
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onMonthChange: (month) => new Promise((resolve) => {
+            pending[month] = resolve;
+        }),
+    });
+
+    harness.component.init();
+    const november = harness.component.loadMonthIndicators('2026-11');
+    const december = harness.component.loadMonthIndicators('2026-12');
+
+    pending['2026-12']({ '2026-12-01': 'present' });
+    await december;
+    pending['2026-11']({ '2026-11-10': 'review' });
+    await november;
+
+    assert.deepEqual(harness.component.indicators, { '2026-12-01': 'present' });
+    assert.equal(harness.component.indicatorLoadError, false);
+});
+
+test('clears stale markers and exposes an error when the latest month request fails', async () => {
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        indicators: { '2026-11-10': 'present' },
+        onMonthChange: async () => {
+            throw new Error('Network unavailable');
+        },
+    });
+
+    harness.component.init();
+    await harness.component.loadMonthIndicators('2026-12');
+
+    assert.deepEqual(harness.component.indicators, {});
+    assert.equal(harness.component.indicatorLoadError, true);
+    assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-11-10');
+});
+
+test('weekly presentation exposes the same indicator state and accessible labels', () => {
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        indicators: { '2026-11-10': 'review' },
+    });
+
+    harness.component.init();
+
+    const selectedDay = harness.component.weekDays.find((day) => day.date === '2026-11-10');
+
+    assert.equal(selectedDay.indicator, 'review');
+    assert.equal(selectedDay.statusLabel, 'Perlu ditinjau');
 });
