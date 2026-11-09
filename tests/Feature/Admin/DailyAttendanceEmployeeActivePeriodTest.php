@@ -7,6 +7,8 @@ use App\Models\Employee;
 use App\Models\User;
 use App\Services\EmployeeActivePeriodService;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Date;
 
 afterEach(function (): void {
     Carbon::setTestNow();
@@ -128,7 +130,6 @@ it('does not introduce a role filter for employee records linked to admin accoun
 
     expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([$employee->id]);
 });
-
 
 it('accepts immutable Eloquent creation timestamps when reconstructing the historical roster', function () {
     $employee = historicalRosterEmployee();
