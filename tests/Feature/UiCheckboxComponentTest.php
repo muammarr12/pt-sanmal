@@ -20,7 +20,11 @@ it('renders a labeled checkbox with description and validation error', function 
         ->assertSee('Tetap masuk pada perangkat ini.')
         ->assertSee('checked', false)
         ->assertSee('required', false)
-        ->assertSee('Pilihan ini wajib dikonfirmasi.');
+        ->assertSee('Pilihan ini wajib dikonfirmasi.')
+        ->assertSee('data-flux-control', false)
+        ->assertSee('data-flux-checkbox', false)
+        ->assertSee('aria-invalid="true"', false)
+        ->assertSee('data-invalid', false);
 });
 
 it('forwards Livewire, Alpine, and native attributes to the checkbox control', function () {
@@ -60,4 +64,21 @@ it('supports a custom checkbox id and suppresses its validation error', function
     ')
         ->assertSee('id="remember-device"', false)
         ->assertDontSee('Pilihan ini wajib dikonfirmasi.');
+});
+
+it('allows an explicit checkbox invalid value to override the error bag', function () {
+    $this->withViewErrors([
+        'remember' => 'Pilihan ini wajib dikonfirmasi.',
+    ]);
+
+    $this->blade('
+        <x-ui.checkbox
+            name="remember"
+            label="Ingat saya"
+            :invalid="false"
+        />
+    ')
+        ->assertSee('Pilihan ini wajib dikonfirmasi.')
+        ->assertDontSee('aria-invalid="true"', false)
+        ->assertDontSee('data-invalid', false);
 });
