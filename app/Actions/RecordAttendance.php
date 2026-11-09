@@ -222,7 +222,7 @@ class RecordAttendance
                     // Kaitkan pengajuan yang dibuat sebelum clock-in ke sesi pada tanggal target.
                     // Kaitkan jadwal yang mulai dalam jendela sesi teknis (maks. 24 jam),
                     // termasuk jadwal setelah tengah malam pada sesi yang sama.
-                    $sessionDate = $record->attendance_date->toDateString();
+                    $sessionDate = $record->effectiveAttendanceDate();
                     $dayStartUtc = $now->copy()->setTimezone($timezone)->startOfDay()->utc();
                     $dayEndUtc = $dayStartUtc->copy()->addDay();
 
