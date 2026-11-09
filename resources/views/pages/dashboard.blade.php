@@ -70,7 +70,7 @@
                     <x-ui.card padding="p-0" class="xl:flex-1">
                         <nav aria-label="{{ __('Antrean tindakan') }}" class="divide-y divide-sanmal-border ">
                             <a href="{{ route('admin.leave-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 rounded-t-[var(--sanmal-dialect-radius-lg)] px-4 py-3 transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue  ">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-inset text-sanmal-brand-blue  ">
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral  ">
                                     <flux:icon name="document-text" class="size-4" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Permohonan menunggu') }}</span>
@@ -78,7 +78,7 @@
                                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" />
                             </a>
                             <a href="{{ route('admin.overtime-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-4 py-3 transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue  ">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-inset text-sanmal-brand-blue  ">
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral  ">
                                     <flux:icon name="clock" class="size-4" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Persetujuan lembur menunggu') }}</span>
@@ -86,7 +86,7 @@
                                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" />
                             </a>
                             <a href="{{ route('admin.daily-attendance', ['date' => $todayDate]) }}" class="group flex min-h-20 items-center gap-3 rounded-b-[var(--sanmal-dialect-radius-lg)] px-4 py-3 transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue  ">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-inset text-sanmal-brand-blue  ">
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-warning-text  ">
                                     <flux:icon name="exclamation-triangle" class="size-4" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Catatan perlu ditinjau') }}</span>
@@ -114,7 +114,7 @@
                         @forelse ($recentAttendance as $record)
                             <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-sanmal-surface-inset text-sanmal-brand-blue  ">
+                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-sanmal-icon-surface text-sanmal-icon-neutral  ">
                                         <flux:icon :name="$record->type->value === 'clock_in' ? 'arrow-right' : 'arrow-left'" class="size-4" />
                                     </span>
                                     <div class="min-w-0">
@@ -286,7 +286,7 @@
                 <section aria-labelledby="monthly-summary-heading">
                     <x-ui.card>
                         <div class="flex items-center gap-3">
-                            <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
+                            <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                 <flux:icon.chart-no-axes-column-increasing class="size-5" aria-hidden="true" />
                             </span>
                             <div class="min-w-0">
@@ -330,7 +330,7 @@
                         <x-ui.card>
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                         <flux:icon.clipboard-check class="size-5" aria-hidden="true" />
                                     </span>
                                     <div class="min-w-0">
@@ -378,7 +378,7 @@
 
                         <x-ui.card>
                             <div class="flex items-center gap-3">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                     <flux:icon.layout-grid class="size-5" aria-hidden="true" />
                                 </span>
                                 <h2 class="font-semibold">{{ __('Akses cepat') }}</h2>
@@ -396,7 +396,7 @@
                         <x-ui.card class="h-full">
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                         <flux:icon.clock class="size-5" aria-hidden="true" />
                                     </span>
                                     <div>
@@ -404,7 +404,7 @@
                                         <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Lima aktivitas terakhir') }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ route('attendance-history.index') }}" class="shrink-0 text-sm font-semibold text-sanmal-brand-blue hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">
+                                <a href="{{ route('attendance-history.index') }}" class="sanmal-link shrink-0 text-sm font-semibold">
                                     {{ __('Lihat riwayat') }}
                                 </a>
                             </div>
@@ -413,7 +413,7 @@
                                 @forelse ($employeeDashboard['recentAttendance'] as $record)
                                     <div class="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                                         <div class="flex min-w-0 items-center gap-3">
-                                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-sanmal-surface-secondary text-sanmal-brand-blue">
+                                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                                 <flux:icon :name="match ($record->type->value) { 'clock_in' => 'log-in', 'clock_out' => 'log-out', default => 'clock' }" class="size-5" aria-hidden="true" />
                                             </span>
                                             <div class="min-w-0">

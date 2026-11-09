@@ -26,7 +26,11 @@ it('renders a labeled textarea with description and validation error', function 
         ->assertSee('Alasan')
         ->assertSee('Maksimal 5.000 karakter.')
         ->assertSee('Isi awal')
-        ->assertSee('Alasan wajib diisi.');
+        ->assertSee('Alasan wajib diisi.')
+        ->assertSee('aria-invalid="true"', false)
+        ->assertSee('data-invalid', false)
+        ->assertSee('data-flux-control', false)
+        ->assertSee('data-flux-textarea', false);
 });
 
 it('forwards Livewire, Alpine, and native attributes to the textarea control', function () {

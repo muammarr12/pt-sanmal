@@ -23,7 +23,11 @@ it('renders a labeled select with description and validation error', function ()
         ->assertSee('Pilih jabatan pegawai.')
         ->assertSee('Pilih jabatan')
         ->assertSee('Teknisi')
-        ->assertSee('Jabatan tidak valid.');
+        ->assertSee('Jabatan tidak valid.')
+        ->assertSee('aria-invalid="true"', false)
+        ->assertSee('data-invalid', false)
+        ->assertSee('data-flux-control', false)
+        ->assertSee('data-flux-select-native', false);
 });
 
 it('forwards Livewire, Alpine, and native attributes to the select control', function () {

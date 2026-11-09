@@ -23,7 +23,11 @@ it('renders a labeled input with a connected description and validation error', 
         ->assertSee('required', false)
         ->assertSee('Email akun')
         ->assertSee('Gunakan email aktif.')
-        ->assertSee('Email wajib diisi.');
+        ->assertSee('Email wajib diisi.')
+        ->assertSee('aria-invalid="true"', false)
+        ->assertSee('data-invalid', false)
+        ->assertSee('data-flux-control', false)
+        ->assertSee('data-flux-input', false);
 });
 
 it('forwards Livewire and Alpine attributes to the interactive input', function () {

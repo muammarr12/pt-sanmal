@@ -76,6 +76,8 @@
     --color-sanmal-danger-text: var(--sanmal-danger-text);
     --color-sanmal-info-text: var(--sanmal-info-text);
     --color-sanmal-control-border: var(--sanmal-control-border);
+    --color-sanmal-icon-neutral: var(--sanmal-icon-neutral);
+    --color-sanmal-icon-surface: var(--sanmal-icon-surface);
 }
 
     :root {
@@ -94,6 +96,12 @@
     --sanmal-font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --sanmal-font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
     --sanmal-focus: #0e3b6b;
+    --sanmal-link: #0e3b6b;
+    --sanmal-link-hover: #092b4d;
+    --sanmal-icon-neutral: #526579;
+    --sanmal-icon-surface: #eaf0f6;
+    --sanmal-sidebar-active-bg: #e3ebf3;
+    --sanmal-sidebar-active-fg: #0e3b6b;
     --sanmal-text-primary: #172033;
     --sanmal-text-secondary: #526579;
     --sanmal-text-muted: #5b6b80;
@@ -117,6 +125,12 @@
     --sanmal-border: var(--color-sanmal-border-dark);
     --color-sanmal-border: #2b3d52;
     --sanmal-focus: #8ab4e8;
+    --sanmal-link: #b4c8dc;
+    --sanmal-link-hover: #d5e6f7;
+    --sanmal-icon-neutral: #b3c1d1;
+    --sanmal-icon-surface: #1a293b;
+    --sanmal-sidebar-active-bg: #223449;
+    --sanmal-sidebar-active-fg: #b4c8dc;
     --sanmal-text-primary: #e6edf5;
     --sanmal-text-secondary: #b3c1d1;
     --sanmal-text-muted: #8b9db1;
@@ -184,6 +198,47 @@
     background-color: var(--color-sanmal-surface-inset-dark);
     border-color: var(--sanmal-control-border);
     color: var(--sanmal-text-primary);
+}
+
+
+/* Shared form-control interactions. data-flux-control is verified against the locked Flux 2.20.1 source. */
+[data-flux-control] {
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+:is(input, textarea, select)[data-flux-control]:hover:not(:disabled):not([readonly]) {
+    background-color: var(--sanmal-surface-secondary);
+}
+
+:is(input, textarea)[data-flux-control]::placeholder {
+    color: var(--sanmal-text-muted) !important;
+    opacity: 1;
+}
+
+select[data-flux-select-native]:has(option.placeholder:checked) {
+    color: var(--sanmal-text-muted) !important;
+}
+
+[data-flux-control]:disabled {
+    cursor: not-allowed;
+}
+
+input[data-flux-control][readonly],
+textarea[data-flux-control][readonly] {
+    background-color: var(--sanmal-surface-inset);
+    cursor: text;
+}
+
+[data-flux-checkbox][data-invalid] {
+    outline: 2px solid var(--sanmal-danger-text);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-control] {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
 }
 
 /* Native date/time controls must use the same foreground as the surface they sit on.
@@ -256,7 +311,8 @@ select:focus[data-flux-control] {
 
     .sanmal-button-primary:focus-visible,
     .sanmal-button-secondary:focus-visible,
-    .sanmal-button-danger:focus-visible {
+    .sanmal-button-danger:focus-visible,
+    .sanmal-button-ghost:focus-visible {
         outline: 2px solid var(--sanmal-focus) !important;
         outline-offset: 2px;
     }
@@ -266,7 +322,9 @@ select:focus[data-flux-control] {
     .sanmal-button-secondary:disabled,
     .sanmal-button-secondary[disabled],
     .sanmal-button-danger:disabled,
-    .sanmal-button-danger[disabled] {
+    .sanmal-button-danger[disabled],
+    .sanmal-button-ghost:disabled,
+    .sanmal-button-ghost[disabled] {
         cursor: not-allowed;
         opacity: 0.55;
     }
@@ -301,6 +359,19 @@ select:focus[data-flux-control] {
         color: var(--sanmal-text-primary) !important;
     }
 
+    /* Ghost actions stay visually quiet until hover/focus, while retaining a shared theme-aware contract. */
+    .sanmal-button-ghost {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        color: var(--sanmal-text-secondary) !important;
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .sanmal-button-ghost:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-secondary) !important;
+        color: var(--sanmal-text-primary) !important;
+    }
+
     /* Keep secondary actions neutral; reserve yellow for the narrow brand accent line. */
 
     .sanmal-button-danger {
@@ -323,6 +394,60 @@ select:focus[data-flux-control] {
     .dark .sanmal-button-danger:hover:not(:disabled, [disabled]) {
         background-color: #b91c1c !important;
         border-color: #b91c1c !important;
+    }
+
+    /* Pressed feedback uses an inset surface, never an upward lift or layout movement. */
+    .sanmal-button-primary:active:not(:disabled, [disabled]),
+    .sanmal-button-secondary:active:not(:disabled, [disabled]),
+    .sanmal-button-danger:active:not(:disabled, [disabled]),
+    .sanmal-button-ghost:active:not(:disabled, [disabled]) {
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.16);
+    }
+
+    .sanmal-button-primary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-blue-dark) !important;
+        border-color: var(--color-sanmal-brand-blue-dark) !important;
+    }
+
+    .dark .sanmal-button-primary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+        border-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+    }
+
+    .sanmal-button-secondary:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-inset) !important;
+    }
+
+    .dark .sanmal-button-secondary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-elevated-dark) !important;
+    }
+
+    .sanmal-button-danger:active:not(:disabled, [disabled]) {
+        background-color: #7f1d1d !important;
+        border-color: #7f1d1d !important;
+    }
+
+    .dark .sanmal-button-danger:active:not(:disabled, [disabled]) {
+        background-color: #991b1b !important;
+        border-color: #991b1b !important;
+    }
+
+    .sanmal-button-ghost:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-inset) !important;
+    }
+
+    .dark .sanmal-button-ghost:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-elevated-dark) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sanmal-button-primary,
+        .sanmal-button-secondary,
+        .sanmal-button-danger,
+        .sanmal-button-ghost {
+            transition-duration: 0.01ms !important;
+            transition-delay: 0ms !important;
+        }
     }
 }
 
@@ -421,6 +546,64 @@ select:focus[data-flux-control] {
 
 
 
+
+/* Flux menu panel and keyboard focus use SanMal's semantic surface/focus tokens. */
+[data-flux-menu] {
+    background-color: var(--sanmal-surface-card) !important;
+    border-color: var(--sanmal-border) !important;
+}
+
+[data-flux-menu-item] {
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+[data-flux-menu-item]:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-menu-item] {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
+
+/* Shared shell, pagination, and feedback interaction contracts. */
+[data-flux-pagination] :is(a, button):focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+.sanmal-sidebar-item[data-flux-sidebar-item]:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+[data-flux-toast-dialog] > div {
+    background-color: var(--sanmal-surface-card) !important;
+    border-color: var(--sanmal-border) !important;
+}
+
+@media (pointer: coarse) {
+    [data-flux-pagination] :is(a, button, [aria-disabled="true"]) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    [data-flux-menu-item] {
+        min-height: 44px;
+    }
+
+    [data-flux-toast-dialog] ui-close button,
+    [data-flux-toast-dialog] [data-flux-toast-action-button],
+    [data-flux-toast-dialog] [data-flux-toast-action-link] {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
 /* Keep Flux sidebar navigation icons visually consistent in expanded and collapsed states. */
 [data-flux-sidebar-item] svg {
     width: 1.25rem !important;
@@ -476,15 +659,47 @@ select:focus[data-flux-control] {
     color: var(--sanmal-text-sidebar) !important;
 }
 
-/* Active sidebar item — preserve white label in default, hover, and focus states. */
+/* Active sidebar item — soft theme-aware surface; icon and label share one semantic foreground. */
 body .sanmal-sidebar-item.sanmal-sidebar-active,
 body .sanmal-sidebar-item.sanmal-sidebar-active:hover,
 body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
-    background-color: var(--color-sanmal-brand-blue) !important;
-    color: #ffffff !important;
+    background-color: var(--sanmal-sidebar-active-bg) !important;
+    color: var(--sanmal-sidebar-active-fg) !important;
     font-weight: 600;
     border-radius: var(--sanmal-sidebar-item-radius);
-    border-left: 3px solid var(--color-sanmal-brand-yellow) !important;
+    border-left: 0 !important;
+}
+
+body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
+    color: inherit !important;
+}
+
+/* Standalone text links are explicit opt-ins; navigation and button-like links stay untouched. */
+.sanmal-link {
+    color: var(--sanmal-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.18em;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.sanmal-link:hover {
+    color: var(--sanmal-link-hover);
+    text-decoration-color: currentColor;
+}
+
+.sanmal-link:focus-visible {
+    border-radius: 0.125rem;
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sanmal-link {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
 }
 
 /* Shared pagination: explicit separators and a high-contrast current-page state.
