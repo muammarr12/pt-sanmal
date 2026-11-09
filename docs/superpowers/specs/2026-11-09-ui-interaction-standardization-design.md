@@ -211,3 +211,55 @@ Prior art in the repository includes rendered Blade component tests for buttons,
 - The existing dark-mode standardization work and its PR remain separate context. Do not merge or close PRs as part of this specification task.
 - Builder review was performed as a self-review because no independent subagent execution surface is available. The main risks identified are undocumented Flux DOM assumptions, inconsistent native/Flux usage, and the gap between source-level tests and browser-rendered behavior.
 - No application code is changed by this design document. Implementation must wait until this design is explicitly approved. After approval, create a sequenced implementation plan before touching product code.
+
+
+## Approved Follow-up Design — Links, Decorative Icons, and Active Navigation
+
+Date: 2026-11-09  
+Approval: User approved the soft-active navigation direction and requested this scope be recorded in PR #32 before implementation.
+
+### Intent
+
+Improve link discoverability and reduce unnecessary brand-blue repetition in decorative section icons and active navigation. Keep the existing SanMal identity and shared Flux + `x-ui.*` architecture; this is a focused visual-system refinement, not a sidebar or page-layout redesign.
+
+### Decisions
+
+1. **Links**
+   - Introduce semantic link and link-hover tokens with distinct Light and Dark values.
+   - Text links must be visually distinguishable from surrounding body text without depending on hover alone.
+   - Hover adds a stronger visual cue (including underline where appropriate); keyboard focus remains visible using `--sanmal-focus`.
+   - Do not recolor button-like links, sidebar items, menu items, or full-card navigation surfaces as ordinary text links.
+   - Preserve existing semantic/status colors and external-link behavior.
+
+2. **Decorative heading/section icons**
+   - Decorative icons used to introduce general sections (including Admin and Employee dashboard section headers) use a neutral icon token and a theme-aware neutral container surface.
+   - Define Light and Dark values through semantic CSS variables; Blade does not branch on theme.
+   - Status icons (success, warning, danger, info), action icons, primary-button icons, and active-navigation icons retain their semantic/interaction colors.
+
+3. **Active sidebar navigation — soft-active direction**
+   - Remove the yellow vertical left border from active sidebar items.
+   - Light Mode: soft-blue active background with brand-blue icon and label.
+   - Dark Mode: elevated navy active background with a readable light-blue icon and label.
+   - Retain semibold active label, clear active-vs-hover distinction, keyboard focus visibility, and the current route semantics.
+   - Apply to Admin and Employee navigation in expanded and collapsed sidebar states.
+   - Inactive navigation remains neutral; hover uses a subtle theme-aware surface.
+
+### Approaches
+
+- Solid brand background without the yellow line: preserves a strong active state but remains visually heavy.
+- **Soft active (selected):** lighter active surface with theme-aware blue icon/label; selected for clearer hierarchy and less visual weight.
+- Color-only active: minimal but weaker at-a-glance route recognition; not selected.
+
+### Non-goals and constraints
+
+- No route, permission, navigation-structure, or business-logic changes.
+- No change to semantic status colors, primary button treatment, or unrelated icon roles.
+- No redesign of mobile header, sidebar geometry, or page information architecture.
+- Use existing runtime CSS variables as canonical token ownership; do not add a second token system.
+- Preserve accessibility: visible focus, sufficient text/icon contrast, active state not communicated by color alone (keep `aria-current`/Flux current semantics), and reduced-motion behavior.
+
+### Verification
+
+- Add focused regression tests for link tokens and exclusion boundaries, neutral icon token usage on representative Admin/Employee dashboard section icons, and active sidebar treatment (no left border; Light/Dark tokens; current state remains semantic).
+- Run focused tests, Pint when PHP changes, and `npm run build`.
+- Inspect Light and Dark states, expanded and collapsed sidebar, and narrow/desktop layouts in a real browser when available. If browser verification is unavailable, state that limitation rather than claiming visual QA.
