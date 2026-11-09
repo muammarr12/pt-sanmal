@@ -35,13 +35,16 @@ class EmployeeActivePeriodService
             ? $date->copy()->setTimezone($timezone)->toDateString()
             : Carbon::parse($date, $timezone)->toDateString();
 
-        $userIds = $employees->pluck('user_id')->filter()->unique()->values();
+        /** @var Collection<int, int> $userIds */
+        $userIds = $employees->pluck('user_id')->filter()->map(fn ($id): int => (int) $id)->unique()->values();
 
+        /** @var Collection<int, User> $users */
         $users = User::query()
             ->whereIn('id', $userIds)
             ->get()
             ->keyBy('id');
 
+        /** @var Collection<int, Collection<int, AuditLog>> $logsByUser */
         $logsByUser = AuditLog::query()
             ->where('auditable_type', (new User)->getMorphClass())
             ->whereIn('auditable_id', $userIds)
@@ -68,7 +71,10 @@ class EmployeeActivePeriodService
             $state = true;
             $isActiveOnReportDate = false;
 
-            foreach ($logsByUser->get($user->id, collect()) as $log) {
+            /** @var Collection<int, AuditLog> $userLogs */
+            $userLogs = $logsByUser->get($user->id, collect());
+
+            foreach ($userLogs as $log) {
                 $oldValues = $log->old_values;
                 $newValues = $log->new_values;
 

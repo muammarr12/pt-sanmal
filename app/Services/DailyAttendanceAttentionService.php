@@ -25,7 +25,8 @@ class DailyAttendanceAttentionService
      */
     public function employeeIdsForDate(Collection $employees, Carbon|string $date): array
     {
-        $employeeIds = $employees->pluck('id')->filter()->map(fn ($id) => (int) $id)->unique()->values();
+        /** @var Collection<int, int> $employeeIds */
+        $employeeIds = $employees->pluck('id')->filter()->map(fn ($id): int => (int) $id)->unique()->values();
 
         if ($employeeIds->isEmpty()) {
             return [];
@@ -35,6 +36,7 @@ class DailyAttendanceAttentionService
             ? $date->copy()->setTimezone('Asia/Makassar')->toDateString()
             : Carbon::parse($date, 'Asia/Makassar')->toDateString();
 
+        /** @var Collection<int, int> $actionableIds */
         $actionableIds = collect()
             ->concat(
                 LeaveRequest::query()

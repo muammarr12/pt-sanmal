@@ -47,6 +47,7 @@ class DailyAttendanceReportQueryService
 
         $term = trim((string) $search);
 
+        /** @var Collection<int, Employee> $candidates */
         $candidates = Employee::query()
             ->with('user')
             ->when(
@@ -85,6 +86,7 @@ class DailyAttendanceReportQueryService
             ->employeeIdsForDate($employees, $reportDate);
         $attentionIdSet = array_fill_keys($attentionEmployeeIds, true);
 
+        /** @var Collection<int, array{employee: Employee, daily: array<string, mixed>, needs_attention: bool}> $rows */
         $rows = $employees
             ->map(function (Employee $employee) use ($dailyStatuses, $attentionIdSet, $reportDate) {
                 $daily = $dailyStatuses[$employee->id][$reportDate]
