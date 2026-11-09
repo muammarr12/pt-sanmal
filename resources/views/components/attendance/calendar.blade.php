@@ -72,7 +72,7 @@
                     <div class="flex shrink-0 items-center gap-0.5">
                         <button
                             type="button"
-                            x-on:click="selectDate(@js($todayDate))"
+                            x-on:click="selectDate(todayDate)"
                             class="min-h-9 rounded-lg px-2 text-xs font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
                         >
                             {{ __('Hari ini') }}
