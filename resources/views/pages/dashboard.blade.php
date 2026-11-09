@@ -286,7 +286,7 @@
                 <section aria-labelledby="monthly-summary-heading">
                     <x-ui.card>
                         <div class="flex items-center gap-3">
-                            <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
+                            <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                 <flux:icon.chart-no-axes-column-increasing class="size-5" aria-hidden="true" />
                             </span>
                             <div class="min-w-0">
@@ -330,7 +330,7 @@
                         <x-ui.card>
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                         <flux:icon.clipboard-check class="size-5" aria-hidden="true" />
                                     </span>
                                     <div class="min-w-0">
@@ -378,7 +378,7 @@
 
                         <x-ui.card>
                             <div class="flex items-center gap-3">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                     <flux:icon.layout-grid class="size-5" aria-hidden="true" />
                                 </span>
                                 <h2 class="font-semibold">{{ __('Akses cepat') }}</h2>
@@ -396,7 +396,7 @@
                         <x-ui.card class="h-full">
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-surface-inset text-sanmal-brand-blue">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                         <flux:icon.clock class="size-5" aria-hidden="true" />
                                     </span>
                                     <div>
@@ -404,7 +404,7 @@
                                         <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Lima aktivitas terakhir') }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ route('attendance-history.index') }}" class="shrink-0 text-sm font-semibold text-sanmal-brand-blue hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">
+                                <a href="{{ route('attendance-history.index') }}" class="sanmal-link shrink-0 text-sm font-semibold">
                                     {{ __('Lihat riwayat') }}
                                 </a>
                             </div>
