@@ -72,6 +72,9 @@ jobs:
             done |
             xargs -0 -r vendor/bin/pint --test
 
+      - name: Run focused attendance review regression tests on MariaDB
+        run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
+
       - name: Run repository-wide static analysis (existing baseline debt)
         continue-on-error: true
         run: composer types:check
