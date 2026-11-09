@@ -57,27 +57,24 @@
 ### Task 2: Form controls and validation states
 
 **Files:**
-- Modify as needed: `resources/views/components/ui/field.blade.php`
-- Modify as needed: `resources/views/components/ui/input.blade.php`
-- Modify as needed: `resources/views/components/ui/select.blade.php`
-- Modify as needed: `resources/views/components/ui/textarea.blade.php`
-- Modify as needed: `resources/views/components/ui/checkbox.blade.php`
+- Modify: `resources/views/components/ui/checkbox.blade.php`
 - Modify: `resources/css/app.css`
 - Test: `tests/Feature/UiFormControlsTest.php`
 - Test: `tests/Feature/UiSelectComponentTest.php`
 - Test: `tests/Feature/UiTextareaComponentTest.php`
 - Test: `tests/Feature/UiCheckboxComponentTest.php`
+- Test: `tests/Feature/DesignTokensTest.php`
 
 **Interfaces:**
-- Consumes: Task 1's semantic focus and motion rules; existing `x-ui.field/input/select/textarea/checkbox` APIs.
-- Produces: consistent default, hover, focus-visible, invalid, disabled, readonly, placeholder, and checked states while preserving the existing field API and Flux behavior.
+- Consumes: Task 1's semantic focus and motion rules; existing `x-ui.*` form wrappers.
+- Produces: validation state for checkboxes consistent with Flux input/select/textarea; semantic hover/placeholder/disabled/readonly styling in both themes without changing field API or Livewire behavior.
 
-- [ ] **Step 1: Add failing validation-state tests** named `marks an input invalid when its field has a validation error`, `marks a select invalid when its field has a validation error`, `marks a textarea invalid when its field has a validation error`, and `marks a checkbox invalid when its field has a validation error`. Assert the documented Flux invalid-state marker appears on the rendered control when the default error bag contains that field. Add `allows an explicit invalid value to override the error bag` to preserve caller control.
-- [ ] **Step 2: Verify documented Flux marker contracts.** Assert the rendered wrappers expose their documented public root markers: `data-flux-input`, `data-flux-select`, `data-flux-textarea`, and `data-flux-checkbox`. These tests establish the selector boundary before CSS is written; do not guess internal selectors.
-- [ ] **Step 3: Run focused tests and verify RED.** Run: `php artisan test tests/Feature/UiFormControlsTest.php tests/Feature/UiSelectComponentTest.php tests/Feature/UiTextareaComponentTest.php tests/Feature/UiCheckboxComponentTest.php`. Expected: invalid-state assertions fail if the wrappers do not map the current error bag into Flux's documented `invalid` prop; marker assertions must be interpreted separately as Flux-version characterization.
-- [ ] **Step 4: Implement minimal wrapper validation mapping.** Add an optional nullable `invalid` prop to each control wrapper. When omitted, derive invalid state from `$errors->has($name)`; when explicitly supplied, respect the caller's boolean. Pass the resulting value to the documented Flux `invalid` prop. Preserve `name`, `id`, `value`, slot, `showError`, and Livewire/Alpine forwarding. Do not synthesize validation rules or alter server validation.
-- [ ] **Step 5: Standardize theme-aware hover and placeholder states.** Use the verified Flux public root markers and existing semantic tokens. Hover must be subtle and distinct from focus; disabled/read-only controls must not receive hover affordances; placeholders remain subordinate but readable in both themes. Keep native date/time popup browser-controlled.
-- [ ] **Step 6: Run all form component tests and build.** Run: `php artisan test tests/Feature/UiFormControlsTest.php tests/Feature/UiSelectComponentTest.php tests/Feature/UiTextareaComponentTest.php tests/Feature/UiCheckboxComponentTest.php tests/Feature/DesignTokensTest.php`, plus `npm run build`. Expected: invalid states and marker contracts pass; Light/Dark CSS compiles; existing attribute-forwarding and custom-id behavior remains intact.
+- [ ] **Step 1: Add failing checkbox validation test.** Add `marks a checkbox invalid when its field has a validation error` to `UiCheckboxComponentTest`. Render `x-ui.checkbox` with `name` and a matching view error; assert the actual `ui-checkbox` control exposes `aria-invalid="true"` and `data-invalid`. Add marker/invalid assertions to existing input, select, and textarea validation tests to preserve their current behavior.
+- [ ] **Step 2: Verify the Flux selector boundary.** The installed lockfile pins Flux `v2.20.1` at `ee9ad7f`. Its source places `data-flux-control` on native input, select, textarea, and checkbox controls; input, select, and textarea already derive invalid state from the error bag, while the checkbox default variant does not. Assert the relevant rendered control markers in the existing component tests before using them in CSS. Do not depend on unverified selectors from another Flux version.
+- [ ] **Step 3: Run focused tests and verify RED.** Run: `php artisan test tests/Feature/UiFormControlsTest.php tests/Feature/UiSelectComponentTest.php tests/Feature/UiTextareaComponentTest.php tests/Feature/UiCheckboxComponentTest.php`. Expected: the new checkbox invalid-state assertion fails because the current SanMal checkbox wrapper does not provide the marker; input/select/textarea invalid-state assertions and marker assertions pass.
+- [ ] **Step 4: Implement the checkbox validation contract.** Add a nullable `invalid` prop to `x-ui.checkbox`; when omitted, derive it from `$errors->has($name)`; when explicitly supplied, respect the supplied value. Forward `aria-invalid` and `data-invalid` to the actual Flux checkbox element. Preserve `name`, `id`, `checked`, `showError`, and caller attributes.
+- [ ] **Step 5: Standardize control hover and placeholder states.** Use the verified `data-flux-control` marker and existing semantic tokens. Add a subtle theme-aware hover surface for enabled editable controls, readable subordinate placeholder color, and explicit disabled/readonly behavior. Hover must not resemble focus; disabled/read-only controls must not receive hover affordances; native date/time popup remains browser-controlled. Add a stable CSS token contract test to `DesignTokensTest`.
+- [ ] **Step 6: Run form component tests and frontend build.** Run: `php artisan test tests/Feature/UiFormControlsTest.php tests/Feature/UiSelectComponentTest.php tests/Feature/UiTextareaComponentTest.php tests/Feature/UiCheckboxComponentTest.php tests/Feature/DesignTokensTest.php` and `npm run build`. Expected: all focused tests pass and Light/Dark CSS compiles.
 - [ ] **Step 7: Run Pint if PHP changed, then commit.** Run: `vendor/bin/pint --test`. Commit: `feat(ui): standardize form control states`.
 
 ### Task 3: Dropdowns, menus, popovers, and dialogs
