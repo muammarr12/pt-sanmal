@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\DailyAttendanceStatus;
 use App\Models\Employee;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -51,7 +52,7 @@ class DailyAttendanceReportQueryService
             ->when($term !== '', function (Builder $query) use ($term): void {
                 /** @var Builder<Employee> $query */
                 $query->whereHas('user', function (Builder $userQuery) use ($term): void {
-                    /** @var Builder<\\App\\Models\\User> $userQuery */
+                    /** @var Builder<User> $userQuery */
                     $userQuery->where('name', 'like', '%'.$term.'%');
                 });
             })
