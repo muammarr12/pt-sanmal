@@ -44,9 +44,11 @@ function createHarness(config = {}) {
         jumpToDate() {},
         open() {
             openCalls += 1;
+            options.onOpen?.([], '', this);
         },
         close() {
             closeCalls += 1;
+            options.onClose?.([], '', this);
         },
         redraw() {
             redrawCalls += 1;
@@ -69,7 +71,7 @@ function createHarness(config = {}) {
         locale: { firstDayOfWeek: 0, weekdays: { shorthand: [], longhand: [] }, months: { shorthand: [], longhand: [] } },
     });
 
-    component.$refs = { input: {}, trigger: {} };
+    component.$refs = { input: {}, trigger: { focus() {} } };
 
     return {
         component,
@@ -291,6 +293,7 @@ test('open, close, and destroy delegate to the same Flatpickr instance', () => {
 
     assert.equal(harness.openCalls, 1);
     assert.equal(harness.closeCalls, 1);
+    assert.equal(harness.component.isOpen, false);
     assert.equal(harness.destroyCalls, 1);
 });
 
