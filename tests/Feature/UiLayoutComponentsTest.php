@@ -31,3 +31,9 @@ it('supports page width and spacing presets for role-specific layouts', function
         ->assertSee('gap-6', false)
         ->assertSee('Narrow employee page');
 });
+
+it('uses the semantic focus token for the collapsible admin filter control', function () {
+    $this->blade('<x-admin.filter-panel collapsible><p>Filter fields</p></x-admin.filter-panel>')
+        ->assertSee('focus-visible:ring-[var(--sanmal-focus)]', false)
+        ->assertSee('Filter fields');
+});
