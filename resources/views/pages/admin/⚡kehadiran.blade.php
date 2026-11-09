@@ -590,7 +590,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             </div>
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum Ada') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
+                <p class="mt-1 text-xl font-semibold tabular-nums font-mono sm:text-2xl {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }}">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
             </div>
         </div>
 
@@ -916,7 +916,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                         —
                                     @endif
                                 </flux:table.cell>
-                                <flux:table.cell data-label="Koreksi" class="px-3 py-3 sm:py-2">
+                                <flux:table.cell data-label="Koreksi" class="px-3 py-3 sm:py-2" align="center">
                                     @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
                                         <flux:modal.trigger :name="'attendance-correction-'.$record->id">
                                             <x-ui.button type="button" size="sm" variant="outline">{{ __('Koreksi waktu') }}</x-ui.button>
