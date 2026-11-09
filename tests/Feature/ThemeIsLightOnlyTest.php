@@ -63,3 +63,15 @@ test('semantic feedback badges retain distinct dark theme treatments', function 
         ->toContain('var(--sanmal-info-text)')
         ->toContain('var(--sanmal-text-secondary)');
 });
+
+test('legacy neutral utilities resolve to dark surfaces in both authenticated dialects', function () {
+    $css = file_get_contents(base_path('resources/css/app.css'));
+
+    expect($css)
+        ->toContain('.dark .dialect-admin .bg-white')
+        ->toContain('.dark .dialect-employee .bg-white')
+        ->toContain('var(--color-sanmal-surface-card-dark)')
+        ->toContain('var(--color-sanmal-surface-secondary-dark)')
+        ->toContain('.dark .dialect-admin .text-blue-700')
+        ->toContain('color: var(--sanmal-focus) !important;');
+});
