@@ -36,3 +36,15 @@ test('guest authentication layout supports dark appearance', function () {
         ->assertSee('auth-theme-toggle', false)
         ->assertSee('dark:bg-sanmal-', false);
 });
+
+test('semantic dark tokens also override employee dialect surfaces', function () {
+    $css = file_get_contents(base_path('resources/css/app.css'));
+
+    expect($css)
+        ->toContain('--color-sanmal-surface-sidebar-dark: #0a111b;')
+        ->toContain('--color-sanmal-surface-page-dark: #0c1520;')
+        ->toContain('--color-sanmal-border-dark: #2b3d52;')
+        ->toContain('.dark .dialect-employee {')
+        ->toContain('--sanmal-surface-page: var(--color-sanmal-surface-page-dark);')
+        ->toContain('--sanmal-border: var(--color-sanmal-border-dark);');
+});
