@@ -857,3 +857,50 @@ it('closes the review dialog after a successful resolution', function () {
 
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::Resolved);
 });
+
+it('renders the attendance page description consistently with other admin pages', function () {
+    Livewire::actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->assertSee('Pantau aktivitas absensi pegawai, periksa temuan yang memerlukan peninjauan, dan kelola koreksi waktu kehadiran.');
+});
+
+it('uses centered high-contrast styling for every attendance table header', function () {
+    $html = Livewire::actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->html();
+
+    expect($html)
+        ->toContain('attendance-table-heading')
+        ->toContain('text-[var(--sanmal-text-primary)]')
+        ->toContain('text-center');
+});
+
+it('marks the not-yet-present metric unavailable when the current filters cannot calculate it', function () {
+    Livewire::actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->set('dateFrom', '2026-11-08')
+        ->set('dateTo', '2026-11-09')
+        ->assertSee('data-not-yet-present-count="unavailable"', false)
+        ->assertSee('>—</p>', false);
+});
+
+it('explains the immediate effect of direct timestamp corrections in the correction dialog', function () {
+    $employee = attendancePageEmployee('Pegawai Koreksi UI');
+
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => CarbonImmutable::now('Asia/Makassar')->toDateString(),
+    ]);
+
+    Livewire::actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->assertSee('Koreksi waktu')
+        ->assertSee('Koreksi timestamp')
+        ->assertSee('Koreksi akan langsung diterapkan setelah disimpan.')
+        ->assertSee('Timestamp asli tetap tersimpan dan perubahan tercatat dalam audit log.');
+});
+
