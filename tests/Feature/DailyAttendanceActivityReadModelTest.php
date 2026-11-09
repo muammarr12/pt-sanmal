@@ -69,6 +69,8 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'timezone' => 'Asia/Makassar',
         'state' => OvertimeState::Scheduled,
         'approval_status' => OvertimeApprovalStatus::Pending,
+        'created_at' => Carbon::parse('2026-11-10 04:00:00', 'UTC'),
+        'updated_at' => Carbon::parse('2026-11-10 04:00:00', 'UTC'),
     ]);
 
     $correction = AttendanceCorrection::query()->create([
