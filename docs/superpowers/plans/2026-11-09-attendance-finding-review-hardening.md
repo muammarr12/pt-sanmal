@@ -43,7 +43,7 @@
 - [ ] Run AdminAttendancePageTest and Pint; verify GREEN and existing filter resets remain intact.
 
 ### Task 3: Larastan and changed-code CI
-**Files:** app/Models/OvertimeRequest.php; .github/workflows/tests.yml.
+**Files:** app/Models/OvertimeRequest.php; app/Actions/RecordAttendance.php; app/Services/AttendanceFindingDetector.php; app/Actions/ReviewAttendanceFinding.php; .github/workflows/tests.yml.
 
 - [ ] Capture current PHPStan errors by analyzing OvertimeRequest, AttendanceFindingDetector, and ReviewAttendanceFinding.
 - [ ] Add a precise array-shape PHPDoc to OvertimeRequest::casts(): all date/datetime string casts and class-string<OvertimeState>/class-string<OvertimeApprovalStatus>.
