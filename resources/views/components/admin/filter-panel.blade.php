@@ -18,7 +18,7 @@
                 <h3 class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $title }}</h3>
                 <button
                     type="button"
-                    class="inline-flex min-h-9 items-center gap-1 rounded-md border border-sanmal-border px-2.5 text-xs font-medium text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
+                    class="inline-flex min-h-9 items-center gap-1 rounded-md border border-sanmal-border px-2.5 text-xs font-medium text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                     x-on:click="open = !open"
                     :aria-expanded="open.toString()"
                 >
