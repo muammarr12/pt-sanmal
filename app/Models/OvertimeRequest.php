@@ -81,36 +81,46 @@ class OvertimeRequest extends Model
         ];
     }
 
+    /** @return BelongsTo<Employee, $this> */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function clockInRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'clock_in_record_id');
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function startRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'start_record_id');
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function clockOutRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'clock_out_record_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function finalizedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'finalized_by');
     }
 
+    /**
+     * @param Builder<self> $query
+     * @return Builder<self>
+     */
     public function scopeAwaitingPhoto(Builder $query): Builder
     {
         return $query
