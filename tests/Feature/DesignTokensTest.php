@@ -74,3 +74,15 @@ test('calendar dates outside the displayed month do not reduce text opacity', fu
     expect($view)->toContain('text-[var(--sanmal-text-muted)] hover:bg-sanmal-surface-secondary');
     expect($view)->not->toContain('text-[var(--sanmal-text-muted)] opacity-60');
 });
+
+test('form controls use semantic hover placeholder and invalid-state tokens', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain(':is(input, textarea, select)[data-flux-control]:hover:not(:disabled):not([readonly])');
+    expect($css)->toContain(':is(input, textarea)[data-flux-control]::placeholder');
+    expect($css)->toContain('select[data-flux-select-native]:has(option.placeholder:checked)');
+    expect($css)->toContain('[data-flux-checkbox][data-invalid]');
+    expect($css)->toContain('var(--sanmal-text-muted)');
+    expect($css)->toContain('var(--sanmal-surface-secondary)');
+    expect($css)->toContain('prefers-reduced-motion: reduce');
+});
