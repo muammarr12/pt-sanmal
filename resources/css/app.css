@@ -366,6 +366,26 @@ select:focus[data-flux-control] {
 .dialect-admin .focus-visible\:outline-blue-600:focus-visible,
 .dialect-employee .focus-visible\:outline-blue-600:focus-visible { outline-color: var(--color-sanmal-brand-blue) !important; }
 
+/* Legacy neutral aliases must resolve to dark semantic surfaces, not remain light. */
+.dark .dialect-admin .bg-zinc-50,
+.dark .dialect-employee .bg-zinc-50,
+.dark .dialect-admin .bg-zinc-100,
+.dark .dialect-employee .bg-zinc-100 { background-color: var(--color-sanmal-surface-secondary-dark) !important; }
+
+.dark .dialect-admin .bg-white,
+.dark .dialect-employee .bg-white { background-color: var(--color-sanmal-surface-card-dark) !important; }
+
+.dark .dialect-admin .hover\\:bg-zinc-50:hover,
+.dark .dialect-employee .hover\\:bg-zinc-50:hover,
+.dark .dialect-admin .hover\\:bg-zinc-100:hover,
+.dark .dialect-employee .hover\\:bg-zinc-100:hover { background-color: var(--color-sanmal-surface-elevated-dark) !important; }
+
+.dark .dialect-admin .text-blue-700,
+.dark .dialect-employee .text-blue-700 { color: var(--sanmal-focus) !important; }
+
+.dark .dialect-admin .focus-visible\\:outline-blue-600:focus-visible,
+.dark .dialect-employee .focus-visible\\:outline-blue-600:focus-visible { outline-color: var(--sanmal-focus) !important; }
+
 /* Semantic badge colors: soft surfaces with readable foregrounds */
 .sanmal-badge-success { background-color: #e8f3ea !important; color: #1d6b32 !important; }
 .sanmal-badge-warning { background-color: #fff3df !important; color: #8a4b08 !important; }
