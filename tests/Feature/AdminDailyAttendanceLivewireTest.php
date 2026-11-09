@@ -234,9 +234,11 @@ it('renders the batched employee activity timeline in desktop and mobile disclos
         ->assertSee(route('admin.leave-requests.show', $leave), false)
         ->html();
 
-    expect(substr_count($html, 'x-on:click="expanded = ! expanded"'))->toBe(2)
-        ->and($html)->toContain('x-show="expanded"')
-        ->and($html)->not->toContain('wire:click="toggle');
+    expect(substr_count($html, 'x-on:click="expanded = ! expanded"'))
+        ->toBe(2)
+        ->and($html)
+        ->toContain('x-show="expanded"')
+        ->not->toContain('wire:click="toggle');
 });
 
 it('renders a clear empty state inside each employee activity disclosure', function () {
