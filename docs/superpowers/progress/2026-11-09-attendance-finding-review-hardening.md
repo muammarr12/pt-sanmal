@@ -62,3 +62,14 @@
 - This confirms the five SQLite finding-rendering failures predate this hardening follow-up and are already present in the original PR #31 head. They are not caused by the changes in this follow-up, but remain an unresolved PR #31 cross-database compatibility gap.
 - Temporary PR #34 was closed without merging. Temporary PR #33 was also closed without merging.
 - The temporary log-tail diagnostic produced no application log files and was removed. The durable CI change remains: SQLite runs even if MariaDB fails, provided application setup succeeded.
+
+
+## GitHub Actions evidence
+
+- [#2071 — exact base SHA DashboardTest verification](https://github.com/leonsmith128/pt-sanmal/actions/runs/42652100614)
+- [#2074 — focused GREEN, changed-code PHPStan GREEN, MariaDB full suite](https://github.com/leonsmith128/pt-sanmal/actions/runs/42652596968)
+- [#2079 — SQLite diagnostics run on current hardening head](https://github.com/leonsmith128/pt-sanmal/actions/runs/42653582233)
+- [#2080 — SQLite comparison on pre-hardening PR #31 head](https://github.com/leonsmith128/pt-sanmal/actions/runs/42653813713)
+- [#2082 — latest documentation/workflow head verification](https://github.com/leonsmith128/pt-sanmal/actions/runs/42654440831)
+
+Temporary verification PRs #33 and #34 are closed without merging. PR #31 remains Draft/Open and is not merged.
