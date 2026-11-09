@@ -864,7 +864,7 @@ it('renders the attendance page description consistently with other admin pages'
         ->assertSee('Pantau aktivitas absensi pegawai, periksa temuan yang memerlukan peninjauan, dan kelola koreksi waktu kehadiran.');
 });
 
-it('centers attendance table headers and body cells consistently', function () {
+it('left-aligns attendance table headers and body cells with comfortable edge spacing', function () {
     $html = Livewire::actingAs(attendancePageAdmin())
         ->test('pages::admin.kehadiran')
         ->html();
@@ -872,9 +872,15 @@ it('centers attendance table headers and body cells consistently', function () {
     expect($html)
         ->toContain('attendance-table-heading')
         ->toContain('text-[var(--sanmal-text-primary)]')
-        ->toContain('text-center')
+        ->toContain('text-left')
         ->toContain('.attendance-desktop-table tbody td')
-        ->toContain('text-align: center;')
+        ->toContain('text-align: left;')
+        ->toContain('.attendance-desktop-table thead th:first-child')
+        ->toContain('.attendance-desktop-table tbody td:first-child')
+        ->toContain('.attendance-desktop-table thead th:last-child')
+        ->toContain('.attendance-desktop-table tbody td:last-child')
+        ->toContain('padding-left: 1.25rem;')
+        ->toContain('padding-right: 1.25rem;')
         ->toContain('vertical-align: middle;');
 });
 
