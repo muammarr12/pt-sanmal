@@ -741,3 +741,163 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] {
 nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     color: inherit !important;
 }
+
+/* Employee attendance Flatpickr prototype. The calendar is rendered outside the
+   component root, so the adapter adds this stable class through Flatpickr onReady. */
+.flatpickr-calendar.attendance-date-picker__calendar {
+    background: var(--sanmal-surface-card);
+    border: 1px solid var(--sanmal-border);
+    border-radius: 1rem;
+    box-shadow: 0 14px 36px rgb(15 35 55 / 0.14);
+    color: var(--sanmal-text-primary);
+    font-family: var(--sanmal-font-body);
+    overflow: hidden;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-months,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-weekdays {
+    background: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-current-month,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-monthDropdown-months,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-weekday {
+    color: var(--sanmal-text-primary);
+    fill: currentColor;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-monthDropdown-months,
+.flatpickr-calendar.attendance-date-picker__calendar .numInput {
+    font-weight: 600;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month {
+    color: var(--sanmal-text-secondary);
+    fill: currentColor;
+    border-radius: .5rem;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:hover,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:hover {
+    background: var(--sanmal-surface-secondary);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day {
+    position: relative;
+    color: var(--sanmal-text-primary);
+    border-radius: .625rem;
+    max-width: 39px;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:hover,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:focus {
+    background: var(--sanmal-surface-secondary);
+    border-color: var(--sanmal-border);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.today {
+    border-color: var(--sanmal-focus);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:hover,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:focus {
+    background: var(--color-sanmal-brand-blue);
+    border-color: var(--color-sanmal-brand-blue);
+    color: #ffffff;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.flatpickr-disabled,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.prevMonthDay,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.nextMonthDay {
+    color: var(--sanmal-text-muted);
+    opacity: .58;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:focus-visible,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:focus-visible,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:focus-visible {
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 2px;
+}
+
+.attendance-date-picker__marker {
+    position: absolute;
+    inset-inline-start: 50%;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--sanmal-text-muted);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.attendance-date-picker__marker.is-present {
+    background: var(--color-sanmal-success);
+}
+
+.attendance-date-picker__marker.is-review {
+    background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__marker.is-none {
+    background: var(--sanmal-text-muted);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected .attendance-date-picker__marker {
+    box-shadow: 0 0 0 1px var(--sanmal-surface-card);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar {
+    background: var(--color-sanmal-surface-card-dark);
+    border-color: var(--color-sanmal-border-dark);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.36);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-months,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-weekdays {
+    background: var(--color-sanmal-surface-card-dark);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:hover,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:focus {
+    background: var(--color-sanmal-surface-elevated-dark);
+    border-color: var(--color-sanmal-border-dark);
+    color: var(--sanmal-text-primary);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:hover,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:focus {
+    background: var(--color-sanmal-brand-yellow-dark);
+    border-color: var(--color-sanmal-brand-yellow-dark);
+    color: #172033;
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:hover,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:hover {
+    background: var(--color-sanmal-surface-elevated-dark);
+}
+
+@media (pointer: coarse) {
+    .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day {
+        min-height: 40px;
+        line-height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flatpickr-calendar.attendance-date-picker__calendar *,
+    .attendance-date-picker__marker {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
