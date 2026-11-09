@@ -24,9 +24,11 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 - Added two failing contract tests in `tests/Feature/UiButtonComponentTest.php`:
   - `applies a dedicated shared class to ghost buttons`
   - `gives square icon-only buttons a minimum touch target`
-- RED verification: pending GitHub Actions run for commit `96b01422af5898a71f95811ae00e4dbf403f2ecf`.
-- Production code has not yet been changed for Task 1.
+- RED verification: GitHub Actions run [#42599649964](https://github.com/leonsmith128/pt-sanmal/actions/runs/42599649964), commit `3033e868bd0dea6df934a021b688195a3db82d33`. Both new tests failed for the intended missing ghost class and missing 44px square target. Pint passed; full MariaDB suite had 463 passed, 2 pre-existing `DashboardTest` failures, 1 skipped. SQLite was skipped because MariaDB suite failed.
+- GREEN verification: GitHub Actions run [#42599930940](https://github.com/leonsmith128/pt-sanmal/actions/runs/42599930940), commit `b91a6676074120e22e0d0f2e787371d624292d77`. Both new tests passed; Pint, focused attendance tests, and targeted PHPStan passed. Full MariaDB suite had 465 passed, 2 pre-existing `DashboardTest` failures, 1 skipped. Repository-wide PHPStan is configured `continue-on-error: true`; its step completion is not a strict pass guarantee. SQLite was skipped due to the two baseline MariaDB failures.
+- The CSS/reduced-motion implementation was committed after that run (`08dd0a9528a7fe80b7a805f578665fa05d92debe`), so a fresh PR run against the latest branch head is still required before Task 1 can be marked complete.
+- Root cause of initial CI attempts: test append created duplicate cases and an extra blank line; fixed before the RED result above.
 
 ## Task results
 
-Pending.
+Task 1: in progress — component contract is GREEN; latest CSS/build verification pending.
