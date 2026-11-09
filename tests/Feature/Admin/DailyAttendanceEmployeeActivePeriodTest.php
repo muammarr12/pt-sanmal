@@ -108,7 +108,7 @@ it('does not introduce a role filter for employee records linked to admin accoun
     expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([$employee->id]);
 });
 
-it('reports an inactive account whose transition history is missing instead of guessing its deactivation date', function () {
+it('reports a data gap for an inactive account without transition history', function () {
     $employee = historicalRosterEmployee();
     $employee->user->forceFill(['is_active' => false])->save();
 
