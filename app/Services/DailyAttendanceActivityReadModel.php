@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
+use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
@@ -15,6 +16,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
@@ -35,7 +37,7 @@ class DailyAttendanceActivityReadModel
      *     items: list<array{
      *         kind: string,
      *         label: string,
-     *         occurred_at: Carbon,
+     *         occurred_at: CarbonInterface,
      *         status: string,
      *         description: ?string,
      *         source_type: class-string,
@@ -71,7 +73,7 @@ class DailyAttendanceActivityReadModel
         /** @var array<int, list<array{
          *     kind: string,
          *     label: string,
-         *     occurred_at: Carbon,
+         *     occurred_at: CarbonInterface,
          *     status: string,
          *     description: ?string,
          *     source_type: class-string,
@@ -108,13 +110,13 @@ class DailyAttendanceActivityReadModel
             $daily = $dailyStatuses[$employeeId][$reportDate] ?? [];
 
             foreach (($daily['events'] ?? collect()) as $event) {
-                if (! $event instanceof AttendanceRecord) {
+                if (! ($event instanceof AttendanceRecord)) {
                     continue;
                 }
 
                 $occurredAt = $event->effectiveRecordedAt();
 
-                if (! $occurredAt instanceof Carbon) {
+                if (! ($occurredAt instanceof CarbonInterface)) {
                     continue;
                 }
 
@@ -134,14 +136,15 @@ class DailyAttendanceActivityReadModel
 
             $dailyCorrection = $daily['correction'] ?? null;
 
-            if ($dailyCorrection instanceof DailyStatusCorrection && $dailyCorrection->created_at) {
-                $status = $dailyCorrection->status;
+            if ($dailyCorrection instanceof DailyStatusCorrection && $dailyCorrection->created_at instanceof CarbonInterface) {
+                $statusValue = (string) $dailyCorrection->getRawOriginal('status');
+                $status = DailyAttendanceStatus::tryFrom($statusValue)?->label() ?? $statusValue;
 
                 $itemsByEmployee[$employeeId][] = $this->item(
                     kind: 'daily_status_correction',
                     label: 'Koreksi status harian',
                     occurredAt: $dailyCorrection->created_at,
-                    status: $status->label(),
+                    status: $status,
                     description: $dailyCorrection->reason,
                     sourceType: DailyStatusCorrection::class,
                     sourceId: (int) $dailyCorrection->id,
@@ -160,16 +163,17 @@ class DailyAttendanceActivityReadModel
             ->get();
 
         foreach ($leaveRequests as $request) {
-            if (! $request->created_at) {
+            if (! ($request->created_at instanceof CarbonInterface)) {
                 continue;
             }
 
-            $status = $request->status;
+            $statusValue = (string) $request->getRawOriginal('status');
+            $status = LeaveRequestStatus::tryFrom($statusValue);
             $itemsByEmployee[(int) $request->employee_id][] = $this->item(
                 kind: 'leave_request',
-                label: $request->leaveType?->name ?? 'Permohonan',
+                label: $request->leaveType->name,
                 occurredAt: $request->created_at,
-                status: $status->label(),
+                status: $status?->label() ?? $statusValue,
                 description: $request->reason,
                 sourceType: LeaveRequest::class,
                 sourceId: (int) $request->id,
@@ -186,7 +190,7 @@ class DailyAttendanceActivityReadModel
             ->get();
 
         foreach ($overtimeRequests as $request) {
-            if (! $request->created_at) {
+            if (! ($request->created_at instanceof CarbonInterface)) {
                 continue;
             }
 
@@ -216,7 +220,7 @@ class DailyAttendanceActivityReadModel
             ->get();
 
         foreach ($attendanceCorrections as $correction) {
-            if (! $correction->created_at) {
+            if (! ($correction->created_at instanceof CarbonInterface)) {
                 continue;
             }
 
@@ -244,7 +248,7 @@ class DailyAttendanceActivityReadModel
         foreach ($findings as $finding) {
             $occurredAt = $finding->first_detected_at ?? $finding->created_at;
 
-            if (! $occurredAt) {
+            if (! ($occurredAt instanceof CarbonInterface)) {
                 continue;
             }
 
@@ -304,7 +308,7 @@ class DailyAttendanceActivityReadModel
      * @return array{
      *     kind: string,
      *     label: string,
-     *     occurred_at: Carbon,
+     *     occurred_at: CarbonInterface,
      *     status: string,
      *     description: ?string,
      *     source_type: class-string,
@@ -316,10 +320,10 @@ class DailyAttendanceActivityReadModel
     private function item(
         string $kind,
         string $label,
-        Carbon $occurredAt,
+        CarbonInterface $occurredAt,
         string $status,
         ?string $description,
-        string $sourceType,
+        class-string $sourceType,
         int $sourceId,
         ?string $actionUrl,
         bool $isActionable = false,
