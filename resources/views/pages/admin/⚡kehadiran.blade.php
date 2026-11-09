@@ -786,7 +786,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             <p class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $reviewingFinding->employee->user->name }}</p>
                             <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ $reviewingFinding->context_date->format('d M Y') }} · {{ __('Catatan peninjauan disimpan pada audit log dan tidak mengubah bukti absensi.') }}</p>
                             @php
-                                $reviewTimezone = $reviewingFinding->sessionAnchor->timezone ?: 'Asia/Makassar';
                                 $reviewClockIn = $reviewingFinding->sessionAnchor->effectiveRecordedAtLocal();
                                 $reviewRuleLabel = $reviewingFinding->rule_key === 'open_session_threshold'
                                     ? __('Sesi terbuka lebih dari :hours jam', ['hours' => data_get($reviewingFinding->snapshot, 'threshold_hours', config('attendance.open_session_threshold_hours', 12))])
