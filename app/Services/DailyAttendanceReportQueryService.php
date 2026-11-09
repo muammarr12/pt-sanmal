@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\DailyAttendanceStatus;
 use App\Models\Employee;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use LogicException;
@@ -48,8 +47,8 @@ class DailyAttendanceReportQueryService
 
         $candidates = Employee::query()
             ->with('user')
-            ->when($term !== '', function (Builder $query) use ($term): void {
-                $query->whereHas('user', function (Builder $userQuery) use ($term): void {
+            ->when($term !== '', function ($query) use ($term): void {
+                $query->whereHas('user', function ($userQuery) use ($term): void {
                     $userQuery->where('name', 'like', '%'.$term.'%');
                 });
             })
