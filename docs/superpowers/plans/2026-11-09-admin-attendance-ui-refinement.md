@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Merapikan halaman Admin → Kehadiran sesuai desain yang disetujui: satu disclosure filter, temuan langsung terlihat sebagai kartu dua kolom, dan proses peninjauan melalui dialog.
+**Goal:** Merapikan halaman Admin → Kehadiran: empat metrik pemantauan, satu disclosure filter, finding aktif langsung terlihat sebagai kartu dua kolom tanpa filter internal, section finding dinamis, dan proses peninjauan melalui dialog.
 
 **Architecture:** Perubahan dibatasi pada halaman Volt Kehadiran, komponen filter admin yang sudah dipakai halaman tersebut, dan feature test halaman. Komponen filter menerima opsi grid serta slot actions tanpa mengubah default pemakai lain. Dialog menggunakan primitive modal proyek dan state Livewire yang terikat Alpine; domain finding, authorization, audit, serta query aktivitas tidak diubah.
 
@@ -14,7 +14,7 @@
 
 - Pertahankan guard halaman `isManager()`.
 - Pertahankan default rentang tanggal hari ini pada `Asia/Makassar`.
-- Perlu Perhatian tidak menggunakan disclosure/dropdown.
+- Perlu Ditinjau tidak menggunakan disclosure atau dropdown/filter internal; tampilkan semua finding aktif yang sesuai cakupan tanggal dan pegawai filter utama.\n- Section Perlu Ditinjau hanya muncul jika ada finding aktif; jika tidak ada, section dan komponennya tidak dirender.\n- Statistik terdiri dari Pegawai, Hadir (pegawai unik dengan catatan absensi), Perlu Ditinjau (finding aktif), dan Belum Ada.
 - Filter memiliki tepat satu disclosure; field dua kolom desktop dan satu kolom mobile.
 - Dialog Tinjau menggunakan modal shared `x-ui.modal`, bukan modal buatan baru.
 - Aktivitas Terbaru tetap full-width; pertahankan tabel desktop dan daftar mobile yang sudah ada.
@@ -25,7 +25,7 @@
 
 - Filter tidak lagi memiliki dua disclosure dan tombol reset tetap tersedia di dalam panel yang sama.
 - Filter grid dua kolom tidak mengubah pemakai `x-admin.attendance-filters` pada halaman lain.
-- Finding aktif maupun historis tetap terlihat, status dan konteks tidak hilang pada kartu.
+- Hanya finding aktif (Open dan InReview) yang ditampilkan; finding historis tidak ditampilkan di section ini. Status dan konteks tidak hilang pada kartu.\n- Tidak ada dropdown status/jenis/prioritas finding di section; tanggal dan pegawai mengikuti filter utama.\n- Section benar-benar hilang saat activeCount nol, sementara statistik Perlu Ditinjau tetap menampilkan angka nol.\n- Statistik Hadir menghitung pegawai unik, bukan jumlah event absensi.
 - Dialog menampilkan finding yang dipilih, mempertahankan input ketika validasi/server gagal, dan tertutup setelah aksi berhasil atau dibatalkan.
 - Mobile satu kolom; modal tetap dapat discroll dan ditutup dengan Escape/backdrop sesuai kontrak shared modal.
 
