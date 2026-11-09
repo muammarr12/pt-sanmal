@@ -405,7 +405,9 @@ it('renders a compact mobile disclosure for the admin attendance filters', funct
         ->assertSee('0 aktif')
         ->assertSee('aria-controls="admin-attendance-filter-controls"', false)
         ->assertSee('x-show="filtersOpen"', false)
-        ->assertSee('lg:grid-cols-5', false);
+        ->assertSee('sm:grid-cols-2 lg:grid-cols-2', false)
+        ->assertDontSee('lg:grid-cols-5', false)
+        ->assertDontSee('<x-admin.filter-panel', false);
 });
 
 it('keeps the active filter count visible while the filter controls are collapsed', function () {
@@ -574,10 +576,10 @@ it('renders the findings queue with a dynamic active count and a collapsed empty
         ->test('pages::admin.kehadiran')
         ->assertSee('Perlu Perhatian')
         ->assertSee('1')
-        ->assertSee('aria-controls="attendance-findings-content"', false)
-        ->assertSee('x-data="{ open: true }"', false)
-        ->assertSee('attendance-finding-desktop', false)
-        ->assertSee('attendance-finding-mobile-list', false)
+        ->assertDontSee('aria-controls="attendance-findings-content"', false)
+        ->assertDontSee('x-show="open"', false)
+        ->assertSee('attendance-finding-cards', false)
+        ->assertSee('grid-cols-1 md:grid-cols-2', false)
         ->assertSee('Pegawai Temuan');
 });
 
@@ -588,7 +590,8 @@ it('shows a clear empty state when no active findings match the current date', f
         ->test('pages::admin.kehadiran')
         ->assertSee('Perlu Perhatian')
         ->assertSee('Tidak ada temuan yang perlu ditinjau.')
-        ->assertSee('x-data="{ open: false }"', false);
+        ->assertDontSee('aria-controls="attendance-findings-content"', false)
+        ->assertDontSee('x-show="open"', false);
 });
 
 it('filters findings by status, rule, priority, date range, and employee', function () {
@@ -738,7 +741,7 @@ it('keeps the activity workspace available when the findings query fails', funct
         ->test('pages::admin.kehadiran')
         ->assertSee('Temuan tidak dapat dimuat saat ini.')
         ->assertSee('data-active-findings="unknown"', false)
-        ->assertSee('x-data="{ open: true }"', false)
+        ->assertDontSee('aria-controls="attendance-findings-content"', false)
         ->assertSee('wire:click="retryFindings"', false)
         ->assertSee('Aktivitas terbaru')
         ->assertDontSee('Tidak ada temuan yang perlu ditinjau.')
@@ -759,7 +762,7 @@ it('keeps historical findings visible when the active queue is empty', function 
         ->set('findingStatus', 'resolved')
         ->assertSee('data-finding-id="'.$finding->id.'"', false)
         ->assertSee('data-active-findings="0"', false)
-        ->assertSee('x-data="{ open: true }"', false);
+        ->assertDontSee('aria-controls="attendance-findings-content"', false);
 });
 
 it('preserves the review form and reports a recoverable message when a review write fails', function () {
@@ -787,7 +790,57 @@ it('preserves the review form and reports a recoverable message when a review wr
     $component
         ->call('resolveFinding', $finding->id)
         ->assertSee('Penyelesaian temuan gagal disimpan. Coba lagi.')
-        ->assertSee('Catatan penyelesaian');
+        ->assertSee('Catatan penyelesaian')
+        ->assertSet('showFindingReviewModal', true);
 
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::InReview);
+});
+
+
+it('keeps the filter disclosure singular and places reset beside its controls', function () {
+    $admin = attendancePageAdmin();
+
+    $html = Livewire::actingAs($admin)->test('pages::admin.kehadiran')->html();
+
+    expect(substr_count($html, 'aria-controls="admin-attendance-filter-controls"'))->toBe(1)
+        ->and($html)->toContain('sm:grid-cols-2 lg:grid-cols-2')
+        ->and($html)->not->toContain('x-admin.filter-panel')
+        ->and($html)->toContain('wire:click="resetAdditionalFilters"');
+});
+
+it('opens the shared review dialog for the selected finding and closes it on cancel', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Dialog Review');
+    $finding = attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString());
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->call('startFindingReview', $finding->id)
+        ->assertSet('reviewingFindingId', $finding->id)
+        ->assertSet('showFindingReviewModal', true)
+        ->assertSee('attendance-finding-review', false)
+        ->assertSee('role="dialog"', false)
+        ->assertSee('Pegawai Dialog Review')
+        ->assertSee('Catatan penyelesaian')
+        ->call('cancelFindingReview')
+        ->assertSet('reviewingFindingId', null)
+        ->assertSet('showFindingReviewModal', false)
+        ->assertDontSee('Catatan penyelesaian');
+});
+
+it('closes the review dialog after a successful resolution', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Dialog Selesai');
+    $finding = attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString());
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->call('startFindingReview', $finding->id)
+        ->set('findingNote', 'Sudah diverifikasi oleh admin.')
+        ->call('resolveFinding', $finding->id)
+        ->assertSet('reviewingFindingId', null)
+        ->assertSet('showFindingReviewModal', false)
+        ->assertSee('Temuan berhasil diselesaikan.');
+
+    expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::Resolved);
 });
