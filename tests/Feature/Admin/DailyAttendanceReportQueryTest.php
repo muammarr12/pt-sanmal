@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Services\DailyAttendanceAttentionService;
 use App\Services\DailyAttendanceReportQueryService;
 use Carbon\Carbon;
+use Livewire\Livewire;
 
 afterEach(function (): void {
     Carbon::setTestNow();
