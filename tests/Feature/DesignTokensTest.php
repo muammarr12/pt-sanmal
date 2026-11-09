@@ -25,20 +25,49 @@ test('employee dashboard uses employee dialect root class', function () {
         ->assertSee('dialect-employee', false);
 });
 
-test('active controls use a high-contrast navy accent while yellow stays a decorative accent', function () {
+test('sidebar active state uses a theme-aware soft active surface without a left accent', function () {
     $css = file_get_contents(resource_path('css/app.css'));
 
     expect($css)->toContain('--color-accent: #0e3b6b;');
     expect($css)->not->toContain('--color-accent: #e7a007;');
-    expect($css)->toContain('background-color: var(--color-sanmal-brand-blue) !important;');
-    expect($css)->toContain('background-color: var(--color-sanmal-surface-primary) !important;');
-    expect($css)->toContain('color: #0e3b6b !important;');
+    expect($css)->toContain('--sanmal-sidebar-active-bg:');
+    expect($css)->toContain('--sanmal-sidebar-active-fg:');
+    expect($css)->toContain('background-color: var(--sanmal-sidebar-active-bg) !important;');
+    expect($css)->toContain('color: var(--sanmal-sidebar-active-fg) !important;');
     expect($css)->toContain('--sanmal-sidebar-item-radius: .5rem;');
     expect($css)->toContain('border-radius: var(--sanmal-sidebar-item-radius);');
-    expect($css)->toContain('border-left: 3px solid var(--color-sanmal-brand-yellow) !important;');
+    expect($css)->toContain('border-left: 0 !important;');
+    expect($css)->not->toContain('border-left: 3px solid var(--color-sanmal-brand-yellow) !important;');
     expect($css)->toContain('.sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover');
     expect($css)->toContain('body .sanmal-sidebar-item.sanmal-sidebar-active:hover');
-    expect($css)->toContain('color: #ffffff !important;');
+    expect($css)->toContain('font-weight: 600;');
+});
+
+test('text links use dedicated theme-aware semantic tokens and visible focus', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain('--sanmal-link: #0e3b6b;');
+    expect($css)->toContain('--sanmal-link-hover: #092b4d;');
+    expect($css)->toContain('--sanmal-link: #b4c8dc;');
+    expect($css)->toContain('--sanmal-link-hover: #d5e6f7;');
+    expect($css)->toContain('.sanmal-link');
+    expect($css)->toContain('color: var(--sanmal-link);');
+    expect($css)->toContain('.sanmal-link:hover');
+    expect($css)->toContain('color: var(--sanmal-link-hover);');
+    expect($css)->toContain('.sanmal-link:focus-visible');
+    expect($css)->toContain('outline: 2px solid var(--sanmal-focus);');
+});
+
+test('decorative dashboard section icons use theme-aware neutral tokens', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+    $dashboard = file_get_contents(resource_path('views/pages/dashboard.blade.php'));
+
+    expect($css)->toContain('--sanmal-icon-neutral: #526579;');
+    expect($css)->toContain('--sanmal-icon-surface: #eaf0f6;');
+    expect($css)->toContain('--sanmal-icon-neutral: #b3c1d1;');
+    expect($css)->toContain('--sanmal-icon-surface: #1a293b;');
+    expect($dashboard)->toContain('text-sanmal-icon-neutral');
+    expect($dashboard)->toContain('bg-sanmal-icon-surface');
 });
 
 test('date and time controls use readable SanMal text tokens', function () {
