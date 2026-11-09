@@ -1,50 +1,129 @@
-# Instruksi untuk AI Coding Agent (Mode Redesign SanMal UI)
+# Instruksi untuk AI Coding Agent — SanMal
 
-Repository ini sedang dalam program redesain UI/UX menyeluruh. Acuan kerja bukan lagi finalisasi V1.
+Dokumen ini adalah instruksi kerja repository yang berlaku saat ini. Jika instruksi historis pada dokumen lain bertentangan dengan file source, workflow CI, atau keputusan terbaru owner, verifikasi faktanya dan ikuti keputusan terbaru yang eksplisit. Jangan membawa asumsi dari fase redesain sebelumnya ke pekerjaan baru.
 
-## 1. Cara memulai setiap tugas
+## 1. Memulai pekerjaan
 
-1. Pastikan branch `feature/ui-redesign` dan working tree.
-2. Periksa status dan commit terbaru.
-3. Baca spec `docs/superpowers/specs/2026-11-08-ui-redesign-design.md` dan handoff `docs/ui/redesign/HANDOFF.md`.
-4. Baca file implementasi, route, model, migration, test, komponen terkait sebelum mengubah.
-5. Bedakan fakta dari source, keputusan, rekomendasi, asumsi.
+1. Periksa branch, commit terbaru, dan status perubahan sebelum mengedit.
+2. Baca spec dan implementation plan yang secara langsung mengatur pekerjaan. Untuk standardisasi interaksi UI, acuan utamanya:
+   - `docs/superpowers/specs/2026-11-09-ui-interaction-standardization-design.md`
+   - `docs/superpowers/plans/2026-11-09-ui-interaction-standardization.md`
+3. Baca komponen, stylesheet, layout, route, test, dan dokumentasi teknis yang berkaitan dengan task. Jangan menganggap dokumentasi lama otomatis masih sesuai.
+4. Bedakan fakta dari source, keputusan owner, rekomendasi, dan asumsi. Catat setiap penyimpangan dari plan beserta alasannya.
+5. Jangan mengedit file di luar scope task kecuali dibutuhkan untuk menjaga kontrak atau memperbaiki ketidaksesuaian dokumentasi yang terbukti.
 
-## 2. Mode program redesain
+## 2. Arsitektur dan stack saat ini
 
-- Perubahan layout/komponen luas diizinkan di dalam scope fase yang sedang dikerjakan.
-- Kontrak terlindungi tetap tidak boleh dilanggar:
-  - authorization dan role;
-  - validasi dan field;
-  - Livewire property, action, event, lifecycle, binding, parameter;
-  - query, filter, sort, pagination, export;
-  - attendance session dan timestamp;
-  - kamera, GPS, watermark, upload;
-  - Clock In, Clock Out, lembur;
-  - overtime dua-dimensi status;
-  - audit trail dan data historis.
-- Setiap fase shippable; tidak ada half-skinned page yang dianggap selesai.
-- Gunakan komponen yang ada sebelum membuat yang baru.
+Versi yang berlaku ditentukan oleh `composer.json`, `package.json`, dan workflow CI. Saat instruksi ini diperbarui, stack utamanya:
 
-## 3. Arsitektur dan tampilan
+- PHP ^8.3 (CI menggunakan PHP 8.5).
+- Laravel ^13.17.
+- Livewire ^4.1, termasuk Native Livewire 4 Single-File Components.
+- Blade dan Alpine.js.
+- Flux UI ^2.13.1.
+- Tailwind CSS 4 dan Vite/Vite Plus.
+- Pest 5, Laravel Pint, Larastan/PHPStan.
+- MariaDB/MySQL; CI juga menjalankan suite SQLite in-memory.
 
-- Blade + Controller untuk halaman sederhana; Livewire 4 untuk state reaktif.
-- Native Livewire 4 SFC tetap pola yang valid.
-- Dua dialek: Admin "Instrumen Presisi", Employee "Hangat Operasional".
-- Light-only pada fase pertama; dark mode dihapus dari kode.
-- Bahasa UI konsisten Indonesia.
-- Aksesibilitas: teks ≥ 4.5:1, kontrol ≥ 3:1, target sentuh ≥ 44px (employee utama 48px), teks ≥ 12px.
+Gunakan Blade + Controller untuk halaman request/response sederhana, Livewire untuk state server yang reaktif, dan Alpine untuk interaksi lokal browser. Native Livewire 4 SFC adalah pola valid; jangan menyebutnya Volt kecuali source memang menggunakan Volt.
 
-## 4. Git workflow
+Pertahankan Flux untuk perilaku dan rendering komponen yang sudah disediakan. Gunakan `x-ui.*` sebagai API komponen reusable SanMal. Jangan membuat library komponen paralel atau mengganti Flux tanpa keputusan desain dan alasan teknis yang jelas.
 
-- Satu branch + satu PR: `feature/ui-redesign` ke `main`.
-- Commit per fase, kecil dan fokus.
-- Jangan merge sebelum QA fase tercatat dan owner menyetujui.
-- AGENTS.md ini tidak di-track git.
+## 3. Aturan desain UI yang berlaku
 
-## 5. Pengujian
+### Tema
 
-- Jalankan test relevan setiap perubahan.
-- Untuk PHP, jalankan Pint.
-- Verifikasi build frontend bila menyentuh CSS/JS/font.
-- Laporkan file berubah, kontrak dipertahankan, test dijalankan, keterbatasan.
+- **Light dan Dark sama-sama didukung.** Jangan menghapus dark mode, mengubah aplikasi menjadi Light-only, atau mengembalikan instruksi Light-only dari dokumen redesain lama.
+- Gunakan semantic tokens yang sudah ada di `resources/css/app.css` untuk warna surface, text, border, focus, dan status.
+- Jangan menambahkan warna hardcoded untuk state interaksi bersama jika semantic token yang sesuai sudah tersedia.
+- Pastikan hover, focus-visible, pressed, selected, invalid, dan disabled tetap terbaca di kedua tema.
+
+### Dialek dan layout
+
+- Admin: dialek **Instrumen Presisi**.
+- Employee: dialek **Hangat Operasional**.
+- Kedua dialek berbagi bahasa interaksi yang sama, tetapi tidak harus memiliki density, radius, atau komposisi layout yang identik.
+- Pertahankan struktur halaman dan responsive behavior yang ada kecuali perubahan tersebut secara eksplisit masuk scope desain yang disetujui.
+- Bahasa UI aplikasi konsisten dalam Bahasa Indonesia.
+
+### Komponen dan interaksi
+
+- Gunakan `x-ui.button`, `x-ui.field`, `x-ui.input`, `x-ui.select`, `x-ui.textarea`, `x-ui.checkbox`, `x-ui.modal`, dan primitive `x-ui.*` lain jika sesuai dengan semantik dan kontraknya.
+- Komponen reusable harus meneruskan atribut HTML, `wire:*`, `x-*`, `aria-*`, `data-*`, name, id, value, disabled, dan class tanpa kehilangan atau duplikasi.
+- Icon-only action wajib memiliki accessible name dan focus-visible yang jelas. Target sentuh kontrol interaktif mobile ditargetkan minimal 44 × 44 CSS px.
+- Focus indicator harus menggunakan token focus semantik, bukan dihilangkan.
+- Hover tidak boleh menyamar sebagai focus atau selected. State active/selected harus tetap persisten dan lebih jelas daripada hover.
+- Disabled control tidak boleh menampilkan affordance hover/pressed yang seolah-olah dapat digunakan.
+- Error harus tetap terlihat dan terhubung secara semantik ke field jika komponen mendukungnya.
+- Hormati `prefers-reduced-motion: reduce`; hilangkan transform non-esensial dan minimalkan durasi transisi.
+- Hindari `transition: all`; transisikan properti yang memang berubah saja.
+- Jangan menambahkan selector terhadap detail internal Flux yang tidak terdokumentasi sebelum memeriksa API dan DOM hasil render versi Flux yang terpasang.
+- Native date/time picker popup tetap dikendalikan browser; jangan mengklaim bisa menstandardisasi popup lintas platform.
+
+## 4. Kontrak yang dilindungi
+
+Jangan mengubah perilaku bisnis atau kontrak berikut dalam task UI tanpa persetujuan eksplisit:
+
+- Authentication, activation, authorization, role, policy, dan middleware.
+- Route, request method, validasi, nama field, payload, dan error handling.
+- Livewire public properties, action, event, lifecycle, binding, parameter, dan state transition.
+- Query, filter, sorting, pagination, export, serta isi data.
+- Attendance session, timestamp asli/efektif, clock-in, clock-out, dan data historis.
+- Kamera, GPS, watermark, upload, dan bukti absensi.
+- Overtime dua dimensi (approval state dan operational state), leave/request workflow, serta audit trail.
+
+Jangan memindahkan business logic ke komponen presentasi. Menyembunyikan tombol di UI bukan pengganti authorization di server.
+
+## 5. Git dan branch workflow
+
+- Untuk pekerjaan standardisasi interaksi UI ini, gunakan branch terisolasi `feature/ui-interaction-standardization` yang dibuat dari `feature/admin-attendance-monitoring`.
+- Jangan mengubah branch sumber atau PR #31 secara langsung untuk task ini.
+- Commit harus kecil, fokus, dan mengikuti task plan.
+- Jangan merge PR atau mengubah target/base branch tanpa persetujuan eksplisit owner.
+- Setelah implementasi dan verifikasi selesai, siapkan PR untuk review owner; PR tetap terbuka dan tidak di-merge.
+- `AGENTS.md` tercantum dalam `.gitignore`, tetapi file ini masih tracked pada branch tempat instruksi ini diperbarui. Jika mengubahnya, gunakan update pada file tracked tersebut; jangan menghapus pola ignore tanpa alasan tersendiri.
+
+## 6. Testing dan verification
+
+Ikuti Test-Driven Development untuk perubahan perilaku:
+
+1. Tambahkan satu test terfokus yang menangkap regresi/perilaku yang belum terpenuhi.
+2. Jalankan test dan amati kegagalan yang memang diharapkan (RED), bukan error setup atau typo.
+3. Implementasikan perubahan minimum.
+4. Jalankan test yang sama dan pastikan lulus (GREEN).
+5. Refactor hanya setelah GREEN dan ulangi test.
+6. Jalankan suite relevan dan periksa output penuh sebelum menyatakan task selesai.
+
+Perintah yang tersedia harus diperiksa pada `composer.json` / `package.json`. Script penting saat ini:
+
+~~~bash
+php artisan test
+composer lint:check
+composer types:check
+npm run build
+npm run ui:baseline
+~~~
+
+Workflow CI `.github/workflows/tests.yml` saat ini dipicu oleh pull request dan push ke `main`. CI memakai PHP 8.5, Node 22, MariaDB 11, menjalankan Pint untuk PHP yang berubah, static analysis, targeted attendance lifecycle tests, full MariaDB suite, dan SQLite suite. Repository-wide PHPStan diberi `continue-on-error: true` karena baseline debt; jangan menyamakan langkah tersebut dengan pemeriksaan targeted PHPStan yang wajib lulus.
+
+Jika tidak tersedia local checkout/runtime, jangan mengklaim telah menjalankan test, Pint, build, atau browser QA. Gunakan hasil CI yang benar-benar tersedia atau nyatakan keterbatasan secara eksplisit. Jangan mengarang hasil test.
+
+Browser visual QA harus mencakup Light/Dark dan viewport relevan bila browser runtime serta kredensial tersedia. Pemeriksaan keyboard dan reduced-motion juga harus dilakukan atau dicatat sebagai belum diverifikasi.
+
+## 7. Keamanan dan kehati-hatian
+
+- Jangan menampilkan, menyalin, atau memasukkan secret, token, password, credential, atau data pribadi ke commit, log, screenshot, maupun laporan.
+- Jangan menjalankan migration atau perintah setup yang berpotensi mengubah database berisi data tanpa memastikan target dan efeknya. `composer setup` menjalankan migration dengan `--force`.
+- Jangan menghapus file, branch, workflow, atau data yang sudah ada kecuali memang diminta dan dampaknya dipahami.
+- Jangan menganggap test baseline yang gagal sebagai regresi baru tanpa membandingkan hasil sebelum/sesudah.
+
+## 8. Pelaporan
+
+Untuk setiap task, catat:
+- File yang berubah dan alasan perubahan.
+- Test yang ditambahkan serta bukti RED → GREEN.
+- Test suite, formatter, static analysis, build, dan browser QA yang benar-benar dijalankan.
+- Kontrak yang diperiksa/dipertahankan.
+- Temuan baseline, keterbatasan environment, dan pekerjaan yang belum diverifikasi.
+
+Selesai mengubah source bukan berarti task selesai. Task hanya selesai jika completion criteria pada implementation plan terpenuhi dan hasilnya dapat direview owner.
