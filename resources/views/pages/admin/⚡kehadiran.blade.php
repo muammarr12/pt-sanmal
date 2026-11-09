@@ -770,7 +770,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         <x-ui.card padding="p-0" class="overflow-hidden">
             <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between ">
                 <div>
-                    <flux:heading size="lg" class="text-sanmal-text-primary">{{ __('Aktivitas terbaru') }}</flux:heading>
+                    <flux:heading size="lg" class="attendance-activity-heading text-sanmal-text-primary">{{ __('Aktivitas terbaru') }}</flux:heading>
                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
                         {{ number_format($records->total()) }} {{ __('catatan absensi') }}
                         @if ($notYetPresent?->isNotEmpty())
