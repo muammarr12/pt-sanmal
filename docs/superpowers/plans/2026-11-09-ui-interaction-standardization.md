@@ -103,31 +103,29 @@
 ### Task 4: Navigation, tables, feedback, and shell consistency
 
 **Files:**
-- Modify only where an actual mismatch is found: `resources/views/layouts/app/sidebar.blade.php`
-- Modify only where an actual mismatch is found: `resources/views/layouts/auth/simple.blade.php`
-- Modify shared feedback primitives only where needed: `resources/views/components/ui/badge.blade.php`, `resources/views/components/ui/flash-message.blade.php`, `resources/views/components/ui/empty-state.blade.php`
+- Modify: `resources/views/layouts/app/sidebar.blade.php`
+- Modify: `resources/views/layouts/auth/simple.blade.php`
 - Modify: `resources/css/app.css`
-- Test: `tests/Feature/UiBadgeComponentTest.php`
-- Test: `tests/Feature/UiFeedbackComponentsTest.php`
 - Test: `tests/Feature/EmployeeShellTest.php`
 - Test: `tests/Feature/AdminSidebarNotificationTest.php`
 - Test: `tests/Feature/AuthLayoutTest.php`
-- Test: existing table/page tests selected from the touched page family
+- Test: `tests/Feature/DesignTokensTest.php`
+- Regression: `tests/Feature/UiBadgeComponentTest.php`
+- Regression: `tests/Feature/UiFeedbackComponentsTest.php`
 
 **Interfaces:**
-- Consumes: Tasks 1–3 shared button, form, panel, dialog, focus, and motion contracts.
-- Produces: shared navigation/table/feedback interaction treatment across Admin, Employee, and Auth without changing role routing, layout density, page content, or domain behavior.
+- Consumes: Tasks 1–3 shared button, form, menu, dialog, focus, and motion contracts.
+- Produces: 44px touch targets for shared shell controls and coarse-pointer pagination/menu/toast actions; semantic toast surface; consistent focus-visible state for sidebar, pagination, and auth brand link. Existing badge, empty-state, callout, table, and role-specific layout behavior is preserved.
 
-- [ ] **Step 1: Audit remaining direct Flux/native controls** using targeted repository searches for `flux:button`, `flux:dropdown`, `flux:menu`, `flux:modal`, and native `<button` in shared layouts and representative Admin/Employee/Auth pages. Record which patterns are truly reusable and which are page-specific; do not perform a blind global replacement.
-- [ ] **Step 2: Add failing shell/feedback tests** for the mismatches found. Cover: active sidebar treatment remains persistent and stronger than hover; disabled pagination/action controls do not advertise hover behavior; feedback/badge semantic meaning remains unchanged; Auth theme control retains its accessible name; employee touch controls remain at least 44px where the shared shell currently exposes that contract.
-- [ ] **Step 3: Run the focused tests and verify RED.** Run: `php artisan test tests/Feature/UiBadgeComponentTest.php tests/Feature/UiFeedbackComponentsTest.php tests/Feature/EmployeeShellTest.php tests/Feature/AdminSidebarNotificationTest.php tests/Feature/AuthLayoutTest.php`. Expected: newly introduced assertions fail for the identified interaction gap while current role/route assertions pass.
-- [ ] **Step 4: Apply the shared interaction contract to shared shell and feedback elements.** Preserve active sidebar distinction, pagination current state, table status colors, badge semantics, toast/callout meaning, and existing layout density. Migrate a direct Flux/native control to `x-ui.button` only when its semantics and attributes are compatible and the change reduces duplication.
-- [ ] **Step 5: Verify Admin, Employee, and Auth rendered seams.** Run the tests from Step 3 plus targeted tests for each page family touched. Expected: role-specific shell assertions, route/content assertions, and interaction contracts all pass.
-- [ ] **Step 6: Run frontend build and repository verification.** Run: `npm run build`, `composer lint:check`, `composer types:check`, and `php artisan test`. Record pre-existing baseline failures by exact test name; do not attribute them to this change without evidence.
-- [ ] **Step 7: Perform browser QA when a browser runtime and test credentials are available.** Use the existing `npm run ui:baseline` workflow and targeted Playwright checks for Light/Dark at 360–390, 414–430, 768, 1024, and 1280–1440 px; inspect hover, keyboard focus, pressed, disabled, errors, dropdown, modal, and reduced motion. If the current environment cannot run browser tests or provide real credentials, record them as owner QA follow-ups rather than claiming completion.
-- [ ] **Step 8: Commit the final shell/feedback integration.** Commit: `feat(ui): align navigation and feedback interactions`.
+- [ ] **Step 1: Add failing touch-target and focus tests.** Extend `EmployeeShellTest` to assert both desktop and mobile theme controls render with `min-h-11 min-w-11`. Extend `AuthLayoutTest` to assert the auth theme control has the same target and the logo link uses the semantic focus token. Add CSS contract assertions for 44px coarse-pointer targets on pagination/menu/toast actions, pagination/sidebar focus-visible tokens, and semantic toast surface/border.
+- [ ] **Step 2: Run focused tests and verify RED.** Run: `php artisan test tests/Feature/EmployeeShellTest.php tests/Feature/AdminSidebarNotificationTest.php tests/Feature/AuthLayoutTest.php tests/Feature/DesignTokensTest.php tests/Feature/UiBadgeComponentTest.php tests/Feature/UiFeedbackComponentsTest.php`. Expected: new theme target and CSS assertions fail before implementation; existing role, badge, and empty-state contracts pass.
+- [ ] **Step 3: Standardize shared shell controls.** Replace the direct Flux theme-toggle buttons in desktop sidebar, mobile header, and Auth shell with `x-ui.button variant="ghost" size="sm" square`, preserving data-test IDs, Alpine appearance action, accessible labels, and icon visibility. Use `--sanmal-focus` for the Auth logo link. Do not change theme persistence or appearance logic.
+- [ ] **Step 4: Standardize coarse-pointer targets and focus.** Add 44 × 44 CSS px minimums for pagination controls, Flux menu items, and toast action/close controls under `@media (pointer: coarse)`. Add semantic focus-visible outlines to sidebar and pagination controls. Keep disabled pagination non-interactive and preserve current-page styling.
+- [ ] **Step 5: Align feedback surface and verify existing primitives.** Apply semantic card surface/border tokens to Flux toast panels. Keep badge semantics, empty-state surfaces, callout success/danger variants, table row hover aliases, and role-specific shell structure unchanged because their current wrappers/styles/tests already establish the shared contract.
+- [ ] **Step 6: Run focused tests and frontend build.** Run the tests from Step 2 and `npm run build`. Expected: shared shell touch targets, focus tokens, coarse-pointer controls, and toast surface assertions pass; badge/empty-state and role tests remain unchanged.
+- [ ] **Step 7: Run Pint if PHP changed, then commit.** Run: `vendor/bin/pint --test`. Commit: `feat(ui): align navigation and feedback interactions`.
 
----
+**Known limitation to report:** Flux 2.20.1's toast template renders its close button without an explicit accessible name and does not expose a prop to set one. Do not patch vendor files or replace Flux in this task. Record this as a follow-up requiring either an upstream Flux fix or a separately approved SanMal toast implementation.
 
 ## Completion Gate
 
