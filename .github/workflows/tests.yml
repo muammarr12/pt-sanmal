@@ -54,6 +54,7 @@ jobs:
           node-version: '22'
 
       - name: Setup Application
+        id: setup_application
         run: composer setup
 
       - name: Check formatting for changed PHP files
@@ -90,8 +91,20 @@ jobs:
         run: php artisan test
 
       - name: Run tests on SQLite
+        if: ${{ always() && steps.setup_application.outcome == 'success' && !cancelled() }}
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: ':memory:'
           DB_URL: ''
-        run: php artisan test
+        run: |
+          set +e
+          php artisan test
+          test_status=$?
+          set -e
+
+          if [ "$test_status" -ne 0 ]; then
+            echo "SQLite test failure diagnostics (application logs):"
+            find storage/logs -maxdepth 1 -type f -name '*.log' -print -exec tail -n 160 {} ;
+          fi
+
+          exit "$test_status"
