@@ -511,6 +511,41 @@ select:focus[data-flux-control] {
     }
 }
 
+
+/* Shared shell, pagination, and feedback interaction contracts. */
+[data-flux-pagination] :is(a, button):focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+.sanmal-sidebar-item[data-flux-sidebar-item]:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+[data-flux-toast-dialog] > div {
+    background-color: var(--sanmal-surface-card) !important;
+    border-color: var(--sanmal-border) !important;
+}
+
+@media (pointer: coarse) {
+    [data-flux-pagination] :is(a, button, [aria-disabled="true"]) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    [data-flux-menu-item] {
+        min-height: 44px;
+    }
+
+    [data-flux-toast-dialog] ui-close button,
+    [data-flux-toast-dialog] [data-flux-toast-action-button],
+    [data-flux-toast-dialog] [data-flux-toast-action-link] {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
 /* Keep Flux sidebar navigation icons visually consistent in expanded and collapsed states. */
 [data-flux-sidebar-item] svg {
     width: 1.25rem !important;

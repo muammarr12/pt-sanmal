@@ -21,9 +21,10 @@
                             :notifications="$latestSystemNotifications"
                             :unread-count="$unreadSystemNotifications"
                         />
-                        <flux:button
+                        <x-ui.button
                             variant="ghost"
                             size="sm"
+                            square
                             class="shrink-0"
                             data-test="sidebar-theme-toggle"
                             x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
@@ -32,7 +33,7 @@
                         >
                             <flux:icon name="sun" class="size-5" x-show="!$flux.dark" x-cloak />
                             <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
-                        </flux:button>
+                        </x-ui.button>
                     </div>
                 </div>
                 <flux:sidebar.collapse class="!opacity-100" />
@@ -149,9 +150,10 @@
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
                 <flux:spacer />
                 <div class="flex shrink-0 items-center gap-1">
-                    <flux:button
+                    <x-ui.button
                         variant="ghost"
                         size="sm"
+                        square
                         class="shrink-0"
                         data-test="mobile-theme-toggle"
                         x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
@@ -160,7 +162,7 @@
                     >
                         <flux:icon name="sun" class="size-5" x-show="!$flux.dark" x-cloak />
                         <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
-                    </flux:button>
+                    </x-ui.button>
                     <flux:dropdown position="bottom" align="start">
                         <flux:profile
                             :initials="$sidebarUser->initials()"
