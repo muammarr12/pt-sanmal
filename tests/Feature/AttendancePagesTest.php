@@ -16,6 +16,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 function userWithRole(UserRole $role, bool $withEmployee = true): User
 {
@@ -775,7 +776,7 @@ test('attendance calendar rejects malformed or impossible month values', functio
 
     foreach (['2026-1', '2026-13', '2026-00', '2026-11-01', 'not-a-month'] as $month) {
         expect(fn () => $instance->calendarIndicatorsForMonth($month))
-            ->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+            ->toThrow(HttpException::class);
     }
 });
 
@@ -787,7 +788,7 @@ test('attendance calendar selection rejects malformed and impossible date-only v
 
     foreach (['2026-2-03', '2026-02-30', '2026-13-01', 'not-a-date'] as $date) {
         expect(fn () => $instance->selectCalendarDate($date))
-            ->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+            ->toThrow(HttpException::class);
     }
 });
 
