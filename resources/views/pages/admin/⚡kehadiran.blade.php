@@ -515,9 +515,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         }
 
         .attendance-desktop-table thead th {
+            background-color: var(--color-sanmal-surface-secondary);
             color: var(--sanmal-text-primary);
             text-align: center;
             font-weight: 600;
+        }
+
+        .dark .attendance-desktop-table thead th {
+            background-color: var(--color-sanmal-surface-secondary-dark);
         }
 
         .attendance-desktop-table thead th button {
