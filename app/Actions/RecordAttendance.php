@@ -65,6 +65,7 @@ class RecordAttendance
             ->exists();
     }
 
+    /** @return Builder<Project> */
     public static function availableForAttendance(): Builder
     {
         return Project::query()
@@ -77,6 +78,7 @@ class RecordAttendance
             ->orderBy('name');
     }
 
+    /** @return Builder<Location> */
     public static function officeLocations(): Builder
     {
         return Location::query()->where('type', 'office')->where('is_active', true)->orderBy('name');
@@ -262,7 +264,7 @@ class RecordAttendance
                     ]);
                 }
 
-                if ($type === AttendanceType::ClockOut && $open !== null) {
+                if ($type === AttendanceType::ClockOut) {
                     $this->attendanceFindingDetector->closeForSession($open);
                 }
 
