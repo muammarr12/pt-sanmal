@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\DailyAttendanceStatus;
 use App\Models\Employee;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
