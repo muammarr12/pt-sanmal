@@ -535,13 +535,23 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         .attendance-desktop-table thead th {
             background-color: var(--color-sanmal-surface-secondary);
             color: var(--sanmal-text-primary);
-            text-align: center;
+            text-align: left;
             font-weight: 600;
         }
 
         .attendance-desktop-table tbody td {
-            text-align: center;
+            text-align: left;
             vertical-align: middle;
+        }
+
+        .attendance-desktop-table thead th:first-child,
+        .attendance-desktop-table tbody td:first-child {
+            padding-left: 1.25rem;
+        }
+
+        .attendance-desktop-table thead th:last-child,
+        .attendance-desktop-table tbody td:last-child {
+            padding-right: 1.25rem;
         }
 
         .dark .attendance-desktop-table thead th {
@@ -549,7 +559,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         }
 
         .attendance-desktop-table thead th button {
-            justify-content: center;
+            justify-content: flex-start;
             width: 100%;
             color: inherit;
         }
@@ -879,33 +889,33 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             <div class="attendance-desktop-table">
             <flux:table class="w-full" :paginate="$records" pagination:scroll-to="#attendance-records">
                     <flux:table.columns>
-                        <flux:table.column sortable :sorted="$sortBy === 'recorded_at'" :direction="$sortDirection" wire:click="sort('recorded_at')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-2 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Waktu') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'employee'" :direction="$sortDirection" wire:click="sort('employee')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-2 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Pegawai') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'type'" :direction="$sortDirection" wire:click="sort('type')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-2 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Jenis') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'work_type'" :direction="$sortDirection" wire:click="sort('work_type')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-2 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Kerja') }}</flux:table.column>
-                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-2 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Lokasi GPS') }}</flux:table.column>
-                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-2 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Foto') }}</flux:table.column>
-                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-2 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Koreksi waktu') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'recorded_at'" :direction="$sortDirection" wire:click="sort('recorded_at')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Waktu') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'employee'" :direction="$sortDirection" wire:click="sort('employee')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Pegawai') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'type'" :direction="$sortDirection" wire:click="sort('type')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Jenis') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'work_type'" :direction="$sortDirection" wire:click="sort('work_type')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Kerja') }}</flux:table.column>
+                        <flux:table.column align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Lokasi GPS') }}</flux:table.column>
+                        <flux:table.column align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Foto') }}</flux:table.column>
+                        <flux:table.column align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Koreksi waktu') }}</flux:table.column>
                     </flux:table.columns>
                     <flux:table.rows>
                         @forelse ($records as $record)
                             <flux:table.row :key="$record->id">
-                                <flux:table.cell data-label="Waktu" class="whitespace-normal px-2 py-3 sm:py-2">
+                                <flux:table.cell data-label="Waktu" class="whitespace-normal px-3 py-3 sm:py-2">
                                     <p class="font-medium text-[var(--sanmal-text-primary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y') }}</p>
                                     <p class="text-xs text-[var(--sanmal-text-secondary)]">{{ $record->effectiveRecordedAtLocal()->format('H:i T') }}</p>
                                     @if ($record->approvedCorrection)
                                         <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('Asli:') }} {{ $record->recordedAtLocal()->format('d M, H:i T') }}</p>
                                     @endif
                                 </flux:table.cell>
-                                <flux:table.cell data-label="Pegawai" class="px-2 py-3 sm:py-2" title="{{ $record->employee->user->name }}">
+                                <flux:table.cell data-label="Pegawai" class="px-3 py-3 sm:py-2" title="{{ $record->employee->user->name }}">
                                     <span class="block truncate font-medium text-[var(--sanmal-text-primary)]">{{ $record->employee->user->name }}</span>
                                 </flux:table.cell>
-                                <flux:table.cell data-label="Jenis" class="px-2 py-3 sm:py-2">
+                                <flux:table.cell data-label="Jenis" class="px-3 py-3 sm:py-2">
                                     <x-ui.badge :color="$record->type === AttendanceType::ClockIn ? 'green' : 'blue'">
                                         {{ $record->type->label() }}
                                     </x-ui.badge>
                                 </flux:table.cell>
-                                <flux:table.cell data-label="Jenis kerja / Project" class="whitespace-normal px-2 py-3 sm:py-2">
+                                <flux:table.cell data-label="Jenis kerja / Project" class="whitespace-normal px-3 py-3 sm:py-2">
                                     <p class="text-sm text-[var(--sanmal-text-primary)]">{{ $record->work_type->label() }}</p>
                                     @if ($record->project_name_snapshot)
                                         <div class="mt-1 max-w-full">
@@ -920,7 +930,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                         </div>
                                     @endif
                                 </flux:table.cell>
-                                <flux:table.cell data-label="Lokasi GPS" class="whitespace-normal px-2 py-3 sm:py-2">
+                                <flux:table.cell data-label="Lokasi GPS" class="whitespace-normal px-3 py-3 sm:py-2">
                                     @if ($record->latitude !== null && $record->longitude !== null)
                                         <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="block break-words text-sm leading-5 text-sanmal-brand-blue underline decoration-sanmal-brand-blue/30 underline-offset-2 transition hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue   ">
                                             <span class="sr-only">{{ __('Alamat tersimpan:') }}</span>
@@ -930,7 +940,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                         <span class="block break-words text-sm text-[var(--sanmal-text-muted)]">{{ $record->address_snapshot ?: '—' }}</span>
                                     @endif
                                 </flux:table.cell>
-                                <flux:table.cell data-label="Bukti foto" class="px-2 py-3 sm:py-2" align="center">
+                                <flux:table.cell data-label="Bukti foto" class="px-3 py-3 sm:py-2" align="start">
                                     @if ($record->selfie_path)
                                         <x-ui.photo-preview
                                             :src="route('admin.attendance.selfie', $record)"
@@ -947,7 +957,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                         —
                                     @endif
                                 </flux:table.cell>
-                                <flux:table.cell data-label="Koreksi" class="px-2 py-3 sm:py-2" align="center">
+                                <flux:table.cell data-label="Koreksi" class="px-3 py-3 sm:py-2" align="start">
                                     @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
                                         <flux:modal.trigger :name="'attendance-correction-'.$record->id">
                                             <x-ui.button type="button" size="sm" variant="outline">{{ __('Koreksi waktu') }}</x-ui.button>
@@ -960,7 +970,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                         @empty
                             @if ($notYetPresent === null || $notYetPresent->isEmpty())
                                 <flux:table.row>
-                                    <flux:table.cell colspan="7" class="px-2 py-3 sm:py-2">
+                                    <flux:table.cell colspan="7" class="px-3 py-3 sm:py-2">
                                         <x-admin.empty-state :message="__('Tidak ada catatan pada filter ini.')" />
                                     </flux:table.cell>
                                 </flux:table.row>
@@ -969,15 +979,15 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
                         @foreach (($notYetPresent ?? collect()) as $employee)
                             <flux:table.row :key="'not-present-'.$employee->id">
-                                <flux:table.cell data-label="Waktu" class="whitespace-nowrap px-2 py-3 sm:py-2">—</flux:table.cell>
-                                <flux:table.cell data-label="Pegawai" class="px-2 py-3 sm:py-2">{{ $employee->user->name }}</flux:table.cell>
-                                <flux:table.cell data-label="Jenis" class="px-2 py-3 sm:py-2">
+                                <flux:table.cell data-label="Waktu" class="whitespace-nowrap px-3 py-3 sm:py-2">—</flux:table.cell>
+                                <flux:table.cell data-label="Pegawai" class="px-3 py-3 sm:py-2">{{ $employee->user->name }}</flux:table.cell>
+                                <flux:table.cell data-label="Jenis" class="px-3 py-3 sm:py-2">
                                     <x-ui.badge color="amber">{{ __('Belum ada absensi') }}</x-ui.badge>
                                 </flux:table.cell>
-                                <flux:table.cell class="px-2 py-3 sm:py-2">—</flux:table.cell>
-                                <flux:table.cell class="px-2 py-3 sm:py-2">—</flux:table.cell>
-                                <flux:table.cell class="px-2 py-3 sm:py-2">—</flux:table.cell>
-                                <flux:table.cell class="px-2 py-3 sm:py-2">—</flux:table.cell>
+                                <flux:table.cell class="px-3 py-3 sm:py-2">—</flux:table.cell>
+                                <flux:table.cell class="px-3 py-3 sm:py-2">—</flux:table.cell>
+                                <flux:table.cell class="px-3 py-3 sm:py-2">—</flux:table.cell>
+                                <flux:table.cell class="px-3 py-3 sm:py-2">—</flux:table.cell>
                             </flux:table.row>
                         @endforeach
                     </flux:table.rows>
