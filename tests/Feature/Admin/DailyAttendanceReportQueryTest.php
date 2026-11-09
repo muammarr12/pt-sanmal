@@ -20,9 +20,16 @@ use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Services\DailyAttendanceAttentionService;
 use App\Services\DailyAttendanceReportQueryService;
+use Carbon\Carbon;
+
+afterEach(function (): void {
+    Carbon::setTestNow();
+});
 
 function dailyReportEmployee(string $name): Employee
 {
+    Carbon::setTestNow(Carbon::parse('2026-11-01 08:00:00', 'Asia/Makassar'));
+
     $user = User::factory()->create(['name' => $name]);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
