@@ -10,6 +10,7 @@ use Carbon\Carbon;
 
 afterEach(function (): void {
     Carbon::setTestNow();
+    Date::useDefault();
 });
 
 function historicalRosterEmployee(string $name = 'Pegawai Historis', UserRole $role = UserRole::Employee): Employee
@@ -126,6 +127,20 @@ it('does not introduce a role filter for employee records linked to admin accoun
     $service = app(EmployeeActivePeriodService::class);
 
     expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([$employee->id]);
+});
+
+
+it('accepts immutable Eloquent creation timestamps when reconstructing the historical roster', function () {
+    $employee = historicalRosterEmployee();
+
+    Date::use(CarbonImmutable::class);
+
+    expect($employee->user->fresh()->created_at)->toBeInstanceOf(CarbonImmutable::class);
+
+    $service = app(EmployeeActivePeriodService::class);
+
+    expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))
+        ->toBe([$employee->id]);
 });
 
 it('reports a data gap for an inactive account without transition history', function () {
