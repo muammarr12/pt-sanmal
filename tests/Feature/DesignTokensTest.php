@@ -153,7 +153,7 @@ test('button variants expose a distinct pressed state without enabling disabled 
 test('informational dashboard icons use neutral tokens while status and action icons keep semantic colors', function () {
     $dashboard = file_get_contents(resource_path('views/pages/dashboard.blade.php'));
 
-    expect(substr_count($dashboard, 'bg-sanmal-icon-surface text-sanmal-icon-neutral'))->toBe(4);
+    expect(substr_count($dashboard, 'bg-sanmal-icon-surface text-sanmal-icon-neutral'))->toBe(8);
     expect($dashboard)->toContain('bg-sanmal-icon-surface text-sanmal-warning-text');
     expect($dashboard)->toContain('dark:text-sanmal-brand-yellow-dark');
 });
