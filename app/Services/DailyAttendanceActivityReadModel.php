@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\AttendanceFindingStatus;
-use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
