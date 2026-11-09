@@ -936,3 +936,40 @@ it('provides class-driven dark theme tokens and visible shared pagination states
     expect($layout)->toContain('dark:bg-sanmal-surface-page-dark');
     expect($layout)->toContain('dark:bg-sanmal-surface-primary-dark');
 });
+
+it('keeps both attendance paginators stable while review fields are updated', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Pagination Review');
+
+    foreach (range(1, 31) as $number) {
+        AttendanceRecord::query()->create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => now()->subMinutes($number),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => CarbonImmutable::now('Asia/Makassar')->toDateString(),
+        ]);
+    }
+
+    foreach (range(1, 9) as $number) {
+        attendancePageFinding(
+            attendancePageEmployee('Pegawai Temuan Pagination '.$number),
+            CarbonImmutable::now('Asia/Makassar')->toDateString(),
+        );
+    }
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->call('setPage', 2)
+        ->call('setPage', 2, 'findingsPage')
+        ->assertSet('paginators.page', 2)
+        ->assertSet('paginators.findingsPage', 2)
+        ->set('findingNote', 'Catatan sedang diketik.')
+        ->assertSet('paginators.page', 2)
+        ->assertSet('paginators.findingsPage', 2)
+        ->set('findingDismissReason', 'Alasan sedang diketik.')
+        ->assertSet('paginators.page', 2)
+        ->assertSet('paginators.findingsPage', 2);
+});
+
