@@ -110,3 +110,13 @@ test('shared shell actions meet touch targets and use semantic focus and toast s
     expect($css)->toContain('[data-flux-toast-dialog] > div');
     expect($css)->toContain('var(--sanmal-surface-card)');
 });
+
+test('button variants expose a distinct pressed state without enabling disabled controls', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    foreach (['primary', 'secondary', 'danger', 'ghost'] as $variant) {
+        expect($css)->toContain(".sanmal-button-{$variant}:active:not(:disabled, [disabled])");
+    }
+
+    expect($css)->toContain('box-shadow: inset 0 1px 2px');
+});
