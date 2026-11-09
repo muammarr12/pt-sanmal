@@ -515,7 +515,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         }
 
         .attendance-desktop-table thead th {
-            background-color: var(--sanmal-surface-secondary);
             color: var(--sanmal-text-primary);
             text-align: center;
             font-weight: 600;
@@ -849,13 +848,13 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             <div class="attendance-desktop-table">
             <flux:table class="w-full" :paginate="$records" pagination:scroll-to="#attendance-records">
                     <flux:table.columns>
-                        <flux:table.column sortable :sorted="$sortBy === 'recorded_at'" :direction="$sortDirection" wire:click="sort('recorded_at')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Waktu') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'employee'" :direction="$sortDirection" wire:click="sort('employee')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Pegawai') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'type'" :direction="$sortDirection" wire:click="sort('type')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Jenis') }}</flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'work_type'" :direction="$sortDirection" wire:click="sort('work_type')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Kerja') }}</flux:table.column>
-                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Lokasi GPS') }}</flux:table.column>
-                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Foto') }}</flux:table.column>
-                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Koreksi waktu') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'recorded_at'" :direction="$sortDirection" wire:click="sort('recorded_at')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Waktu') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'employee'" :direction="$sortDirection" wire:click="sort('employee')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Pegawai') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'type'" :direction="$sortDirection" wire:click="sort('type')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Jenis') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$sortBy === 'work_type'" :direction="$sortDirection" wire:click="sort('work_type')" align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Kerja') }}</flux:table.column>
+                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Lokasi GPS') }}</flux:table.column>
+                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Foto') }}</flux:table.column>
+                        <flux:table.column align="center" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-center dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Koreksi waktu') }}</flux:table.column>
                     </flux:table.columns>
                     <flux:table.rows>
                         @forelse ($records as $record)
