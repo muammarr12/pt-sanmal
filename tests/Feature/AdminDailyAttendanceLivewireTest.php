@@ -128,7 +128,6 @@ it('forbids employee access to the Livewire daily recap page', function () {
         ->assertForbidden();
 });
 
-
 it('renders a semantic seven-column desktop attendance table', function () {
     $admin = dailyAttendancePageAdmin();
     dailyAttendancePageEmployee('Pegawai Tabel');
