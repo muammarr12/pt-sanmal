@@ -150,8 +150,9 @@ Tampilkan empat KPI dengan urutan tetap:
 - Satu baris empat kolom pada desktop lebar; dua kolom pada mobile.
 - Gunakan card/surface dan typography KPI yang sudah dipakai komponen ringkasan SanMal. Angka tabular, label ringkas, tanpa grafik/sparkline.
 - Perlu Perhatian = jumlah pegawai unik yang memiliki >= 1 aktivitas actionable. Jika berguna, jumlah aktivitas dapat ditampilkan sebagai teks sekunder di detail/filter, tetapi bukan angka KPI utama.
+- Belum Hadir = jumlah pegawai dengan status `NoRecord` saja; status `Absent` tidak dihitung dalam KPI.
 - KPI mengikuti tanggal dan filter yang berlaku; total dihitung atas seluruh hasil filter sebelum pagination.
-- Jangan mengasumsikan status `NoRecord` sama dengan `Absent`. Pemetaan KPI Belum Hadir wajib dikonfirmasi terhadap aturan bisnis/enum aktual pada Task 1 sebelum implementasi.
+- KPI **Belum Hadir** menghitung pegawai dengan status `DailyAttendanceStatus::NoRecord` (`no_record`) saja. Status `Absent` (`absent`) bukan sumber KPI; enum tersebut tetap tersedia untuk koreksi eksplisit admin. Jangan menganggap ketiadaan catatan sebagai bukti pegawai benar-benar tidak hadir.
 
 ### Toolbar filter
 
