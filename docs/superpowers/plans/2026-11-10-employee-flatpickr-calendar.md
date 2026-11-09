@@ -108,9 +108,10 @@
   - Add restrained transitions and disable non-essential motion under reduced-motion.
   - Avoid changing shared styles outside the picker scope.
 
-- [ ] **Step 6: Run focused frontend build**
+- [x] **Step 6: Run focused frontend build**
   - Run: `npm run build`
   - Expected: Vite build succeeds and Flatpickr assets are included.
+  - Verified locally on 2026-11-10: `npm run test:js` passed 11/11 tests; `npm run build` completed successfully in 6.85s; `npm install` reported 0 vulnerabilities.
 
 ### Task 3: Connect the picker to Employee Attendance data
 
@@ -191,4 +192,4 @@ Implemented and committed:
 - Imported Flatpickr base CSS and added SanMal token-based light/dark styles with reduced-motion handling.
 - Added Node's built-in test suite for the adapter contract and wired `npm run test:js` into `tests.yml`.
 
-**Verification pending:** the current workspace cannot execute repository commands. Run `npm run test:js` and `npm run build` locally after pulling the branch. Task 2 remains open until those logs are reviewed. Browser QA remains Task 4.
+**Local verification passed (2026-11-10):** `npm run test:js` passed 11/11 tests; `npm run build` completed successfully in 6.85s; `npm install` reported 0 vulnerabilities. Laravel Fonts emitted a non-blocking notice because optional `fontaine` is not installed. The CI JavaScript component-test step also passed. The overall CI run remains red because the MariaDB test stage reports 8 failures in existing `AdminAttendancePageTest`/`DashboardTest` assertions (474 passed, 2 skipped); these are outside this Employee calendar prototype and are not attributed to the adapter. Browser QA remains Task 4.
