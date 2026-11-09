@@ -46,18 +46,18 @@
 - Read: `resources/js/app.js`
 - Read: `resources/css/app.css`
 
-- [ ] **Step 1: Record the existing fallback contract**
+- [x] **Step 1: Record the existing fallback contract**
   - Identify the exact current weekly-strip markup, navigation handlers, indicator source, selected-date binding, and CSS dependencies.
   - Record which existing markup/state must remain untouched for fallback.
   - Do not remove the current weekly strip or its supporting state.
 
-- [ ] **Step 2: Validate Flatpickr's public extension surface**
+- [x] **Step 2: Validate Flatpickr's public extension surface**
   - Confirm the instance methods used by the adapter are documented public methods: `setDate`, `jumpToDate`, `changeMonth`, `redraw`, and `destroy` where applicable.
   - Use `onChange`, `onMonthChange`, `onYearChange`, `onDayCreate`, `onReady`, and `onDestroy` hooks as needed.
   - Do not use private implementation details such as `buildDays`, private DOM fields, or monkey-patching.
   - Prototype week navigation and date selection with a single instance. If this requires a second selection state or undocumented internals, mark the approach infeasible and stop the new weekly adapter work; preserve the old strip.
 
-- [ ] **Step 3: Document the feasibility decision**
+- [x] **Step 3: Document the feasibility decision**
   - Record the adapter seam, public methods/hooks used, and any limitation in the spec or a short implementation note.
   - Continue to Task 2 only if the weekly adapter is feasible without private internals. The monthly Flatpickr prototype may still proceed if only the weekly adapter is infeasible.
 
