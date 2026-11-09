@@ -928,7 +928,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 </flux:table.cell>
                             </flux:table.row>
                         @empty
-                            @if ($notYetPresent->isEmpty())
+                            @if ($notYetPresent === null || $notYetPresent->isEmpty())
                                 <flux:table.row>
                                     <flux:table.cell colspan="7" class="px-3 py-3 sm:py-2">
                                         <x-admin.empty-state :message="__('Tidak ada catatan pada filter ini.')" />
@@ -937,7 +937,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             @endif
                         @endforelse
 
-                        @foreach ($notYetPresent as $employee)
+                        @foreach (($notYetPresent ?? collect()) as $employee)
                             <flux:table.row :key="'not-present-'.$employee->id">
                                 <flux:table.cell data-label="Waktu" class="whitespace-nowrap px-3 py-3 sm:py-2">—</flux:table.cell>
                                 <flux:table.cell data-label="Pegawai" class="px-3 py-3 sm:py-2">{{ $employee->user->name }}</flux:table.cell>
