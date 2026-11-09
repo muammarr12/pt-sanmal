@@ -228,3 +228,22 @@ Dokumen ini adalah spesifikasi desain, bukan izin implementasi. Setelah persetuj
 4. policy scheduling sebagai milestone terpisah kecuali scope disetujui ulang.
 
 Tidak ada kode aplikasi yang diubah sebagai bagian dari penyusunan spesifikasi ini.
+
+
+
+## 16. Implementasi UI Task 5 — keputusan tambahan
+
+Keputusan yang dikonfirmasi saat eksekusi Task 5:
+
+- Saat halaman pertama kali dibuka, aktivitas dan temuan dibatasi pada tanggal hari ini berdasarkan zona waktu `Asia/Makassar`.
+- Penetapan tanggal dilakukan di server melalui `CarbonImmutable::now('Asia/Makassar')`; tanggal browser dan timezone server tidak menjadi sumber kebenaran.
+- Filter tanggal yang sudah ada berlaku untuk aktivitas dan temuan agar rentang data tetap konsisten. Filter pegawai yang sudah ada juga dipakai bersama.
+- Filter khusus temuan hanya mencakup status, rule, dan prioritas; tidak menambah kontrol tanggal/pegawai duplikat.
+- Status default antrean adalah aktif (`open` + `in_review`). Status selesai dan bukan masalah tetap dapat dicari melalui filter status.
+- Tombol Reset filter mengembalikan tanggal ke hari ini (WITA), mengosongkan filter aktivitas/temuan lain, dan mengembalikan status antrean ke aktif.
+- Panel Perlu Perhatian menampilkan badge jumlah temuan aktif yang dinamis. Panel terbuka secara default jika ada temuan aktif atau hasil histori sesuai filter; panel tertutup jika tidak ada hasil yang cocok. Query error membuka panel dan menyediakan aksi coba lagi. Tombol disclosure memakai elemen button, `aria-expanded`, dan `aria-controls`.
+- Kegagalan query temuan harus menampilkan status error khusus, bukan empty state yang memberi kesan query berhasil dan hasilnya nol. Aktivitas tetap dapat digunakan jika query temuan gagal; admin dapat mencoba query kembali.
+- Default date hari ini tidak dihitung sebagai filter tambahan aktif. Pemilihan tanggal historis tetap dihitung sebagai filter aktif.
+- Validasi catatan penyelesaian/alasan dismiss ditautkan ke field terkait. Kegagalan penyimpanan menampilkan pesan yang dapat dipulihkan tanpa menutup konteks review.
+- Detail durasi berjalan dihitung ulang dari waktu ClockIn efektif pada timezone sesi, bukan hanya memakai angka snapshot detector yang mungkin sudah kedaluwarsa.
+- Tidak ada library frontend baru. Gunakan Alpine.js dan Livewire yang sudah tersedia serta komponen UI SanMal.

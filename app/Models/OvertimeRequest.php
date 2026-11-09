@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property OvertimeState $state
+ * @property OvertimeApprovalStatus $approval_status
+ */
 #[Fillable([
     'employee_id',
     'session_date',
@@ -41,6 +45,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class OvertimeRequest extends Model
 {
+    /** @return array{session_date: 'date', scheduled_start_at: 'datetime', scheduled_end_at: 'datetime', final_start_at: 'datetime', final_end_at: 'datetime', finalized_at: 'datetime', photo_confirmed_at: 'datetime', reminder_sent_at: 'datetime', start_due_notified_at: 'datetime', completed_at: 'datetime', cancelled_at: 'datetime', decided_at: 'datetime', decision_seen_at: 'datetime', state: class-string<OvertimeState>, approval_status: class-string<OvertimeApprovalStatus>} */
     protected function casts(): array
     {
         return [
@@ -62,36 +67,46 @@ class OvertimeRequest extends Model
         ];
     }
 
+    /** @return BelongsTo<Employee, $this> */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function clockInRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'clock_in_record_id');
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function startRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'start_record_id');
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function clockOutRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'clock_out_record_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function finalizedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'finalized_by');
     }
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
     public function scopeAwaitingPhoto(Builder $query): Builder
     {
         return $query

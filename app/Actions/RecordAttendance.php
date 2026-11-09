@@ -12,6 +12,7 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\OvertimeRequest;
 use App\Models\Project;
+use App\Services\AttendanceFindingDetector;
 use App\Services\AttendanceTimezoneResolver;
 use App\Support\AttendanceEvidence;
 use App\Support\AttendanceSelfie;
@@ -27,6 +28,7 @@ class RecordAttendance
 
     public function __construct(
         private readonly AttendanceTimezoneResolver $timezoneResolver,
+        private readonly AttendanceFindingDetector $attendanceFindingDetector,
     ) {}
 
     /** Sesi kerja terakhir yang belum ditutup clock-out. Event mulai lembur tidak menutup sesi. */
@@ -63,6 +65,7 @@ class RecordAttendance
             ->exists();
     }
 
+    /** @return Builder<Project> */
     public static function availableForAttendance(): Builder
     {
         return Project::query()
@@ -75,6 +78,7 @@ class RecordAttendance
             ->orderBy('name');
     }
 
+    /** @return Builder<Location> */
     public static function officeLocations(): Builder
     {
         return Location::query()->where('type', 'office')->where('is_active', true)->orderBy('name');
@@ -218,7 +222,7 @@ class RecordAttendance
                     // Kaitkan pengajuan yang dibuat sebelum clock-in ke sesi pada tanggal target.
                     // Kaitkan jadwal yang mulai dalam jendela sesi teknis (maks. 24 jam),
                     // termasuk jadwal setelah tengah malam pada sesi yang sama.
-                    $sessionDate = $record->attendance_date->toDateString();
+                    $sessionDate = $record->effectiveAttendanceDate();
                     $dayStartUtc = $now->copy()->setTimezone($timezone)->startOfDay()->utc();
                     $dayEndUtc = $dayStartUtc->copy()->addDay();
 
@@ -260,6 +264,10 @@ class RecordAttendance
                     ]);
                 }
 
+                if ($type === AttendanceType::ClockOut) {
+                    $this->attendanceFindingDetector->closeForSession($open);
+                }
+
                 return $record;
             });
         } catch (\Throwable $exception) {
@@ -277,7 +285,7 @@ class RecordAttendance
     private function resolveTarget(?WorkType $workType, mixed $locationId, mixed $projectId): array
     {
         if ($workType === WorkType::Office) {
-            $location = self::officeLocations()->find($locationId);
+            $location = self::officeLocations()->whereKey($locationId)->first();
 
             if ($location === null) {
                 $this->fail('locationId', 'Lokasi kantor tidak valid.');
@@ -287,7 +295,7 @@ class RecordAttendance
         }
 
         if ($workType === WorkType::Onsite) {
-            $project = self::availableForAttendance()->find($projectId);
+            $project = self::availableForAttendance()->whereKey($projectId)->first();
 
             if ($project === null) {
                 $this->fail('projectId', 'Proyek tidak valid atau tidak tersedia untuk absensi.');

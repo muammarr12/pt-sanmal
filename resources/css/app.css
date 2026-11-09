@@ -6,6 +6,8 @@
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 
 @theme {
     --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -39,12 +41,22 @@
 
     /* SanMal light surfaces */
     --color-sanmal-surface-page: var(--sanmal-surface-page);
-    --color-sanmal-surface-sidebar: #cad6e2;
-    --color-sanmal-surface-primary: #f8fcff;
-    --color-sanmal-surface-card: #ffffff;
-    --color-sanmal-surface-secondary: #eaf0f6;
-    --color-sanmal-surface-inset: #e3ebf3;
+    --color-sanmal-surface-sidebar: var(--sanmal-surface-sidebar);
+    --color-sanmal-surface-primary: var(--sanmal-surface-primary);
+    --color-sanmal-surface-card: var(--sanmal-surface-card);
+    --color-sanmal-surface-secondary: var(--sanmal-surface-secondary);
+    --color-sanmal-surface-inset: var(--sanmal-surface-inset);
     --color-sanmal-border: var(--sanmal-border);
+
+    /* Dark surfaces shared by Flux variants and SanMal components. */
+    --color-sanmal-surface-page-dark: #0c1520;
+    --color-sanmal-surface-sidebar-dark: #0a111b;
+    --color-sanmal-surface-primary-dark: #131f2e;
+    --color-sanmal-surface-card-dark: #131f2e;
+    --color-sanmal-surface-secondary-dark: #1a293b;
+    --color-sanmal-surface-inset-dark: #1a293b;
+    --color-sanmal-surface-elevated-dark: #223449;
+    --color-sanmal-border-dark: #2b3d52;
 
     --color-accent: #0e3b6b;
     --color-accent-content: #0e3b6b;
@@ -64,11 +76,18 @@
     --color-sanmal-danger-text: var(--sanmal-danger-text);
     --color-sanmal-info-text: var(--sanmal-info-text);
     --color-sanmal-control-border: var(--sanmal-control-border);
+    --color-sanmal-icon-neutral: var(--sanmal-icon-neutral);
+    --color-sanmal-icon-surface: var(--sanmal-icon-surface);
 }
 
     :root {
     color-scheme: light;
     --sanmal-surface-page: #FAFBFC;
+    --sanmal-surface-sidebar: #cad6e2;
+    --sanmal-surface-primary: #f8fcff;
+    --sanmal-surface-card: #ffffff;
+    --sanmal-surface-secondary: #eaf0f6;
+    --sanmal-surface-inset: #e3ebf3;
     --sanmal-border: #DFE6EC;
     --sanmal-dialect-radius: .375rem;
     --sanmal-dialect-radius-lg: .5rem;
@@ -77,6 +96,12 @@
     --sanmal-font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --sanmal-font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
     --sanmal-focus: #0e3b6b;
+    --sanmal-link: #0e3b6b;
+    --sanmal-link-hover: #092b4d;
+    --sanmal-icon-neutral: #526579;
+    --sanmal-icon-surface: #eaf0f6;
+    --sanmal-sidebar-active-bg: #e3ebf3;
+    --sanmal-sidebar-active-fg: #0e3b6b;
     --sanmal-text-primary: #172033;
     --sanmal-text-secondary: #526579;
     --sanmal-text-muted: #5b6b80;
@@ -87,6 +112,38 @@
     --sanmal-warning-text: #8a4b08;
     --sanmal-danger-text: #991b1b;
     --sanmal-info-text: #10496d;
+}
+
+.dark {
+    color-scheme: dark;
+    --sanmal-surface-page: var(--color-sanmal-surface-page-dark);
+    --sanmal-surface-sidebar: var(--color-sanmal-surface-sidebar-dark);
+    --sanmal-surface-primary: var(--color-sanmal-surface-primary-dark);
+    --sanmal-surface-card: var(--color-sanmal-surface-card-dark);
+    --sanmal-surface-secondary: var(--color-sanmal-surface-secondary-dark);
+    --sanmal-surface-inset: var(--color-sanmal-surface-inset-dark);
+    --sanmal-border: var(--color-sanmal-border-dark);
+    --color-sanmal-border: #2b3d52;
+    --sanmal-focus: #8ab4e8;
+    --sanmal-link: #b4c8dc;
+    --sanmal-link-hover: #d5e6f7;
+    --sanmal-icon-neutral: #b3c1d1;
+    --sanmal-icon-surface: #1a293b;
+    --sanmal-sidebar-active-bg: #223449;
+    --sanmal-sidebar-active-fg: #b4c8dc;
+    --sanmal-text-primary: #e6edf5;
+    --sanmal-text-secondary: #b3c1d1;
+    --sanmal-text-muted: #8b9db1;
+    --sanmal-text-sidebar: #b3c1d1;
+    --sanmal-text-sidebar-muted: #8b9db1;
+    --sanmal-control-border: #5a7391;
+    --sanmal-success-text: #7fd6a0;
+    --sanmal-warning-text: #f0c065;
+    --sanmal-danger-text: #f59a9a;
+    --sanmal-info-text: #8ec5f0;
+    --color-accent: #8ab4e8;
+    --color-accent-content: #8ab4e8;
+    --color-accent-foreground: #0c1520;
 }
 
 
@@ -102,6 +159,12 @@
     body {
         color: var(--sanmal-text-primary);
     }
+}
+
+/* Flux headings should always follow the active SanMal text token, not OS dark-mode defaults. */
+.dialect-admin [data-flux-heading],
+.dialect-employee [data-flux-heading] {
+    color: var(--sanmal-text-primary) !important;
 }
 
 /* Flux field primitives: shared rhythm and readable labels without changing control behavior. */
@@ -131,6 +194,53 @@
     color: var(--sanmal-text-primary);
 }
 
+.dark [data-flux-control] {
+    background-color: var(--color-sanmal-surface-inset-dark);
+    border-color: var(--sanmal-control-border);
+    color: var(--sanmal-text-primary);
+}
+
+
+/* Shared form-control interactions. data-flux-control is verified against the locked Flux 2.20.1 source. */
+[data-flux-control] {
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+:is(input, textarea, select)[data-flux-control]:hover:not(:disabled):not([readonly]) {
+    background-color: var(--sanmal-surface-secondary);
+}
+
+:is(input, textarea)[data-flux-control]::placeholder {
+    color: var(--sanmal-text-muted) !important;
+    opacity: 1;
+}
+
+select[data-flux-select-native]:has(option.placeholder:checked) {
+    color: var(--sanmal-text-muted) !important;
+}
+
+[data-flux-control]:disabled {
+    cursor: not-allowed;
+}
+
+input[data-flux-control][readonly],
+textarea[data-flux-control][readonly] {
+    background-color: var(--sanmal-surface-inset);
+    cursor: text;
+}
+
+[data-flux-checkbox][data-invalid] {
+    outline: 2px solid var(--sanmal-danger-text);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-control] {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
 /* Native date/time controls must use the same foreground as the surface they sit on.
    This styles the input fields and WebKit date segments; the browser-owned popup
    calendar remains platform-controlled. */
@@ -141,6 +251,11 @@ input[type="month"] {
     color: var(--sanmal-text-primary);
     color-scheme: light;
     accent-color: var(--color-sanmal-brand-blue);
+}
+
+.dark :is(input[type="date"], input[type="datetime-local"], input[type="time"], input[type="month"]) {
+    color-scheme: dark;
+    accent-color: var(--sanmal-focus);
 }
 
 input[type="date"]::-webkit-datetime-edit,
@@ -165,6 +280,10 @@ select:focus[data-flux-control] {
     --tw-ring-offset-color: var(--color-sanmal-surface-primary);
 }
 
+.dark :is(input, textarea, select):focus[data-flux-control] {
+    --tw-ring-offset-color: var(--color-sanmal-surface-primary-dark);
+}
+
 
 @layer components {
     .sanmal-button-primary {
@@ -179,9 +298,21 @@ select:focus[data-flux-control] {
         border-color: var(--color-sanmal-brand-blue-dark) !important;
     }
 
+    .dark .sanmal-button-primary {
+        background-color: var(--color-sanmal-brand-yellow-dark) !important;
+        border-color: var(--color-sanmal-brand-yellow-dark) !important;
+        color: #172033 !important;
+    }
+
+    .dark .sanmal-button-primary:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+        border-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+    }
+
     .sanmal-button-primary:focus-visible,
     .sanmal-button-secondary:focus-visible,
-    .sanmal-button-danger:focus-visible {
+    .sanmal-button-danger:focus-visible,
+    .sanmal-button-ghost:focus-visible {
         outline: 2px solid var(--sanmal-focus) !important;
         outline-offset: 2px;
     }
@@ -191,7 +322,9 @@ select:focus[data-flux-control] {
     .sanmal-button-secondary:disabled,
     .sanmal-button-secondary[disabled],
     .sanmal-button-danger:disabled,
-    .sanmal-button-danger[disabled] {
+    .sanmal-button-danger[disabled],
+    .sanmal-button-ghost:disabled,
+    .sanmal-button-ghost[disabled] {
         cursor: not-allowed;
         opacity: 0.55;
     }
@@ -212,6 +345,33 @@ select:focus[data-flux-control] {
         box-shadow: inset 0 0 0 1px var(--color-sanmal-brand-blue);
     }
 
+    .dark .sanmal-button-secondary,
+    .dark .sanmal-button-secondary :where(*) {
+        background-color: transparent !important;
+        border-color: var(--sanmal-control-border) !important;
+        color: var(--sanmal-text-primary) !important;
+        box-shadow: none;
+    }
+
+    .dark .sanmal-button-secondary:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-inset-dark) !important;
+        border-color: var(--sanmal-control-border) !important;
+        color: var(--sanmal-text-primary) !important;
+    }
+
+    /* Ghost actions stay visually quiet until hover/focus, while retaining a shared theme-aware contract. */
+    .sanmal-button-ghost {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        color: var(--sanmal-text-secondary) !important;
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .sanmal-button-ghost:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-secondary) !important;
+        color: var(--sanmal-text-primary) !important;
+    }
+
     /* Keep secondary actions neutral; reserve yellow for the narrow brand accent line. */
 
     .sanmal-button-danger {
@@ -224,6 +384,70 @@ select:focus[data-flux-control] {
     .sanmal-button-danger:hover:not(:disabled, [disabled]) {
         background-color: #991b1b !important;
         border-color: #991b1b !important;
+    }
+
+    .dark .sanmal-button-danger {
+        background-color: #dc2626 !important;
+        border-color: #dc2626 !important;
+    }
+
+    .dark .sanmal-button-danger:hover:not(:disabled, [disabled]) {
+        background-color: #b91c1c !important;
+        border-color: #b91c1c !important;
+    }
+
+    /* Pressed feedback uses an inset surface, never an upward lift or layout movement. */
+    .sanmal-button-primary:active:not(:disabled, [disabled]),
+    .sanmal-button-secondary:active:not(:disabled, [disabled]),
+    .sanmal-button-danger:active:not(:disabled, [disabled]),
+    .sanmal-button-ghost:active:not(:disabled, [disabled]) {
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.16);
+    }
+
+    .sanmal-button-primary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-blue-dark) !important;
+        border-color: var(--color-sanmal-brand-blue-dark) !important;
+    }
+
+    .dark .sanmal-button-primary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+        border-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+    }
+
+    .sanmal-button-secondary:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-inset) !important;
+    }
+
+    .dark .sanmal-button-secondary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-elevated-dark) !important;
+    }
+
+    .sanmal-button-danger:active:not(:disabled, [disabled]) {
+        background-color: #7f1d1d !important;
+        border-color: #7f1d1d !important;
+    }
+
+    .dark .sanmal-button-danger:active:not(:disabled, [disabled]) {
+        background-color: #991b1b !important;
+        border-color: #991b1b !important;
+    }
+
+    .sanmal-button-ghost:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-inset) !important;
+    }
+
+    .dark .sanmal-button-ghost:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-elevated-dark) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sanmal-button-primary,
+        .sanmal-button-secondary,
+        .sanmal-button-danger,
+        .sanmal-button-ghost {
+            transition-duration: 0.01ms !important;
+            transition-delay: 0ms !important;
+        }
     }
 }
 
@@ -242,7 +466,9 @@ select:focus[data-flux-control] {
    These aliases keep older admin/employee views on the SanMal semantic palette
    while touched templates migrate to explicit tokens. Status colors are untouched. */
 .dialect-admin .text-zinc-900,
-.dialect-employee .text-zinc-900 { color: var(--sanmal-text-primary) !important; }
+.dialect-employee .text-zinc-900,
+.dialect-admin .text-zinc-800,
+.dialect-employee .text-zinc-800 { color: var(--sanmal-text-primary) !important; }
 .dialect-admin .text-zinc-700,
 .dialect-employee .text-zinc-700 { color: var(--sanmal-text-secondary) !important; }
 .dialect-admin .text-zinc-600,
@@ -275,12 +501,40 @@ select:focus[data-flux-control] {
 .dialect-admin .focus-visible\:outline-blue-600:focus-visible,
 .dialect-employee .focus-visible\:outline-blue-600:focus-visible { outline-color: var(--color-sanmal-brand-blue) !important; }
 
+/* Legacy neutral aliases must resolve to dark semantic surfaces, not remain light. */
+.dark .dialect-admin .bg-zinc-50,
+.dark .dialect-employee .bg-zinc-50,
+.dark .dialect-admin .bg-zinc-100,
+.dark .dialect-employee .bg-zinc-100 { background-color: var(--color-sanmal-surface-secondary-dark) !important; }
+
+.dark .dialect-admin .bg-white,
+.dark .dialect-employee .bg-white { background-color: var(--color-sanmal-surface-card-dark) !important; }
+
+.dark .dialect-admin .hover\:bg-zinc-50:hover,
+.dark .dialect-employee .hover\:bg-zinc-50:hover,
+.dark .dialect-admin .hover\:bg-zinc-100:hover,
+.dark .dialect-employee .hover\:bg-zinc-100:hover { background-color: var(--color-sanmal-surface-elevated-dark) !important; }
+
+.dark .dialect-admin .text-blue-700,
+.dark .dialect-employee .text-blue-700 { color: var(--sanmal-focus) !important; }
+
+.dark .dialect-admin .focus-visible\:outline-blue-600:focus-visible,
+.dark .dialect-employee .focus-visible\:outline-blue-600:focus-visible { outline-color: var(--sanmal-focus) !important; }
+
 /* Semantic badge colors: soft surfaces with readable foregrounds */
 .sanmal-badge-success { background-color: #e8f3ea !important; color: #1d6b32 !important; }
 .sanmal-badge-warning { background-color: #fff3df !important; color: #8a4b08 !important; }
 .sanmal-badge-danger { background-color: #fceaea !important; color: #991b1b !important; }
 .sanmal-badge-info { background-color: #e8f1f7 !important; color: #10496d !important; }
 .sanmal-badge-neutral { background-color: #e3ebf3 !important; color: #334155 !important; }
+
+/* Employee badges retain their soft-pill treatment with dark-specific surfaces.
+   Admin badges remain outlined chips through the more specific dialect rules below. */
+.dark .sanmal-badge-success { background-color: #12301f !important; color: var(--sanmal-success-text) !important; }
+.dark .sanmal-badge-warning { background-color: #33280f !important; color: var(--sanmal-warning-text) !important; }
+.dark .sanmal-badge-danger { background-color: #3a1a1e !important; color: var(--sanmal-danger-text) !important; }
+.dark .sanmal-badge-info { background-color: #142c44 !important; color: var(--sanmal-info-text) !important; }
+.dark .sanmal-badge-neutral { background-color: #1f2d3d !important; color: var(--sanmal-text-secondary) !important; }
 
 /* Admin dialect "Instrumen Presisi": semantic badges become outlined square chips.
    Employee dialect keeps the soft pill above — these overrides are scoped to .dialect-admin only. */
@@ -291,6 +545,64 @@ select:focus[data-flux-control] {
 .dialect-admin .sanmal-badge-neutral { background-color: transparent !important; color: var(--sanmal-text-secondary) !important; border: 1px solid var(--sanmal-border) !important; border-radius: .25rem; }
 
 
+
+
+/* Flux menu panel and keyboard focus use SanMal's semantic surface/focus tokens. */
+[data-flux-menu] {
+    background-color: var(--sanmal-surface-card) !important;
+    border-color: var(--sanmal-border) !important;
+}
+
+[data-flux-menu-item] {
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+[data-flux-menu-item]:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-menu-item] {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
+
+/* Shared shell, pagination, and feedback interaction contracts. */
+[data-flux-pagination] :is(a, button):focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+.sanmal-sidebar-item[data-flux-sidebar-item]:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+[data-flux-toast-dialog] > div {
+    background-color: var(--sanmal-surface-card) !important;
+    border-color: var(--sanmal-border) !important;
+}
+
+@media (pointer: coarse) {
+    [data-flux-pagination] :is(a, button, [aria-disabled="true"]) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    [data-flux-menu-item] {
+        min-height: 44px;
+    }
+
+    [data-flux-toast-dialog] ui-close button,
+    [data-flux-toast-dialog] [data-flux-toast-action-button],
+    [data-flux-toast-dialog] [data-flux-toast-action-link] {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
 
 /* Keep Flux sidebar navigation icons visually consistent in expanded and collapsed states. */
 [data-flux-sidebar-item] svg {
@@ -310,6 +622,12 @@ select:focus[data-flux-control] {
        display data (class font-mono di views), bukan untuk UI chrome. */
 }
 
+/* Employee's light dialect defaults must not override the active dark appearance. */
+.dark .dialect-employee {
+    --sanmal-surface-page: var(--color-sanmal-surface-page-dark);
+    --sanmal-border: var(--color-sanmal-border-dark);
+}
+
 .dialect-admin,
 .dialect-employee {
     font-family: var(--sanmal-font-body);
@@ -321,6 +639,12 @@ select:focus[data-flux-control] {
     --color-accent: #0e3b6b;
     --color-accent-content: #0e3b6b;
     --color-accent-foreground: #ffffff;
+}
+
+.dark .dialect-admin {
+    --color-accent: #8ab4e8;
+    --color-accent-content: #8ab4e8;
+    --color-accent-foreground: #0c1520;
 }
 
 /* Sidebar navigation inactive labels must meet 4.5:1 on the sidebar surface.
@@ -335,13 +659,85 @@ select:focus[data-flux-control] {
     color: var(--sanmal-text-sidebar) !important;
 }
 
-/* Active sidebar item — preserve white label in default, hover, and focus states. */
+/* Active sidebar item — soft theme-aware surface; icon and label share one semantic foreground. */
 body .sanmal-sidebar-item.sanmal-sidebar-active,
 body .sanmal-sidebar-item.sanmal-sidebar-active:hover,
 body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
-    background-color: var(--color-sanmal-brand-blue) !important;
-    color: #ffffff !important;
+    background-color: var(--sanmal-sidebar-active-bg) !important;
+    color: var(--sanmal-sidebar-active-fg) !important;
     font-weight: 600;
     border-radius: var(--sanmal-sidebar-item-radius);
-    border-left: 3px solid var(--color-sanmal-brand-yellow) !important;
+    border-left: 0 !important;
+}
+
+body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
+    color: inherit !important;
+}
+
+/* Standalone text links are explicit opt-ins; navigation and button-like links stay untouched. */
+.sanmal-link {
+    color: var(--sanmal-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.18em;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.sanmal-link:hover {
+    color: var(--sanmal-link-hover);
+    text-decoration-color: currentColor;
+}
+
+.sanmal-link:focus-visible {
+    border-radius: 0.125rem;
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sanmal-link {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
+/* Shared pagination: explicit separators and a high-contrast current-page state.
+   Cover both Flux table pagination and Livewire's standard pagination links. */
+[data-flux-pagination] {
+    border-top: 1px solid var(--color-sanmal-border) !important;
+}
+
+[data-flux-pagination] :is(a, button) {
+    border: 1px solid var(--color-sanmal-border) !important;
+    color: var(--sanmal-text-secondary) !important;
+}
+
+[data-flux-pagination] :is(a, button)[aria-current="page"],
+[data-flux-pagination] [aria-current="page"] {
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: var(--color-accent-foreground) !important;
+}
+
+[data-flux-pagination] [aria-current="page"] * {
+    color: inherit !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] :is(a, button, span[aria-current="page"]) {
+    border-color: var(--color-sanmal-border) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] :is(a, button) {
+    color: var(--sanmal-text-secondary) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] {
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: var(--color-accent-foreground) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
+    color: inherit !important;
 }
