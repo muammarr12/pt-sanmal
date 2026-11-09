@@ -676,7 +676,7 @@ body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
 
 /* Standalone text links are explicit opt-ins; navigation and button-like links stay untouched. */
 .sanmal-link {
-    color: var(--sanmal-link) !important;
+    color: var(--sanmal-link);
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
     text-decoration-color: currentColor;
@@ -685,7 +685,7 @@ body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
 }
 
 .sanmal-link:hover {
-    color: var(--sanmal-link-hover) !important;
+    color: var(--sanmal-link-hover);
     text-decoration-color: currentColor;
 }
 
