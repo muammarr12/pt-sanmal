@@ -919,6 +919,7 @@ it('provides class-driven dark theme tokens and visible shared pagination states
     $css = file_get_contents(resource_path('css/app.css'));
     $card = file_get_contents(resource_path('views/components/ui/card.blade.php'));
     $head = file_get_contents(resource_path('views/partials/head.blade.php'));
+    $layout = file_get_contents(resource_path('views/layouts/app/sidebar.blade.php'));
 
     expect($css)
         ->toContain('@custom-variant dark (&:where(.dark, .dark *));')
@@ -931,4 +932,6 @@ it('provides class-driven dark theme tokens and visible shared pagination states
 
     expect($card)->toContain('dark:bg-sanmal-surface-card-dark');
     expect($head)->toContain('@fluxAppearance');
+    expect($layout)->toContain('dark:bg-sanmal-surface-page-dark');
+    expect($layout)->toContain('dark:bg-sanmal-surface-primary-dark');
 });
