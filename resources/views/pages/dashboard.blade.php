@@ -14,7 +14,7 @@
             <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.85fr)]">
                 <section aria-labelledby="attendance-overview-heading" class="xl:h-full">
                     <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden">
-                        <div class="bg-sanmal-surface-sidebar px-5 py-5 text-[var(--sanmal-text-primary)] sm:px-6">
+                        <div class="bg-sanmal-surface-sidebar px-5 py-5 text-[var(--sanmal-text-primary)] dark:bg-sanmal-surface-sidebar-dark sm:px-6">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="min-w-0 flex-1">
                                     <p class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Kehadiran hari ini') }}</p>
@@ -23,7 +23,7 @@
                                     </h2>
                                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ __('pegawai aktif telah hadir') }}</p>
                                     <div
-                                        class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/70"
+                                        class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/70 dark:bg-sanmal-surface-elevated-dark"
                                         role="progressbar"
                                         aria-label="{{ __('Persentase kehadiran hari ini') }}"
                                         aria-valuemin="0"
