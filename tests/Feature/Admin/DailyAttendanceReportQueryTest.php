@@ -80,7 +80,8 @@ it('defaults the report date in WITA and restores filters from the query string'
             'present' => 0,
             'needs_attention' => 0,
             'no_record' => 0,
-        ]);
+        ])
+        ->assertViewHas('rows', fn ($rows): bool => str_contains($rows->url(2), 'date=2026-11-11'));
 });
 
 it('returns unique employee IDs across pending leave, overtime, correction, and finding activities', function () {
