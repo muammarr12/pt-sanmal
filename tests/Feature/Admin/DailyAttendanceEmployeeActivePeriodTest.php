@@ -91,6 +91,25 @@ it('ignores profile audit entries when the active state did not change', functio
     expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([$employee->id]);
 });
 
+it('uses the WITA calendar date for UTC audit timestamps', function () {
+    $employee = historicalRosterEmployee();
+
+    recordActiveTransition($employee->user, true, false, '2026-11-05 16:30:00 UTC');
+
+    $service = app(EmployeeActivePeriodService::class);
+
+    expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-05'))->toBe([])
+        ->and($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([$employee->id]);
+});
+
+it('does not include an employee before the account creation date', function () {
+    $employee = historicalRosterEmployee();
+
+    $service = app(EmployeeActivePeriodService::class);
+
+    expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-10-31'))->toBe([]);
+});
+
 it('does not use email verification as an employee roster condition', function () {
     $employee = historicalRosterEmployee();
     $employee->user->forceFill(['email_verified_at' => null])->save();
