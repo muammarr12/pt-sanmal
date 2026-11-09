@@ -59,6 +59,9 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 
 - Task 4 test-only commits `2bda3a5` and `951e2ff` add shell/auth theme-control touch-target checks and coarse-pointer/pagination/sidebar/toast CSS contracts. RED verification is pending.
 
+- Task 4 RED evidence: run [#42603030780](https://github.com/leonsmith128/pt-sanmal/actions/runs/42603030780), head `ff01bc2`, passed Pint and prior suites but failed the expected Auth theme-target/focus, Employee theme-target, and coarse-pointer/feedback CSS assertions. MariaDB suite: 470 passed, 5 failed (3 expected Task 4 regressions + 2 known DashboardTest baseline failures), 1 skipped.
+- Implemented x-ui.button square controls for sidebar desktop/mobile and Auth theme toggles, switched Auth logo focus to `--sanmal-focus`, and added coarse-pointer pagination/menu/toast targets, semantic toast surface, and sidebar/pagination focus outlines in commit `5a58cd0`. Latest-head CI verification pending.
+
 ## Task results
 
 Task 1: complete (RED #42599649964; GREEN/build #42600166180). Two pre-existing `DashboardTest` failures remain.
