@@ -61,8 +61,8 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'end_date' => $date,
         'reason' => 'Sedang sakit',
         'status' => LeaveRequestStatus::Pending,
-        'created_at' => Carbon::parse('2026-11-10 00:30:00', 'UTC'),
-        'updated_at' => Carbon::parse('2026-11-10 00:30:00', 'UTC'),
+        'created_at' => Carbon::parse('2026-11-09 17:30:00', 'UTC'),
+        'updated_at' => Carbon::parse('2026-11-09 17:30:00', 'UTC'),
     ]);
 
     $overtime = OvertimeRequest::query()->create([
@@ -131,7 +131,7 @@ it('builds a chronological daily activity timeline from batched attendance and r
         ->and(collect($readModel[$employee->id]['items'])->pluck('kind')->all())
         ->toBe(['leave_request', 'attendance', 'daily_status_correction', 'attendance_finding', 'attendance_correction', 'overtime'])
         ->and($readModel[$employee->id]['items'][0]['occurred_at']->toDateTimeString())
-        ->toBe('2026-11-10 08:30:00')
+        ->toBe('2026-11-10 01:30:00')
         ->and($readModel[$employee->id]['items'][0]['action_url'])
         ->toBe(route('admin.leave-requests.show', $leave))
         ->and($readModel[$employee->id]['items'][2]['status'])
