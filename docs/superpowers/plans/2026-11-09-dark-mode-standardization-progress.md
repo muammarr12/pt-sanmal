@@ -21,3 +21,23 @@ Task 3 GREEN: run #1973 (42568791099) confirmed all ThemeIsLightOnlyTest cases, 
 Tasks 4–5 GREEN: run #1973 confirmed the new desktop/mobile/auth theme control tests pass. AuthLayoutTest's obsolete light-only assertion was corrected in ff9ee6871394e061ac794493aad3af4ddc3591df; run #1976 (42569033854) confirmed AuthLayoutTest PASS.
 Task 6 RED: run #1977 (42569222097) confirmed legacy neutral utility contract initially failed; dark-specific aliases committed in c2a381095f69a8630a4bf458a0836caa7b90f36e. Run #1977 confirmed the neutral alias test PASS.
 Task 6 additional finding: dashboard Admin attendance overview had a light-only sidebar-colored header and progress track. Regression test committed at 6899689cffad032f1c578a043b8d7ccd0f7ac845; implementation committed at 7da36f5a64437ad95917e610ce28d8426d8cbf96. GREEN verification pending Actions #1979.
+
+Task 2 additional RED/GREEN: dynamic surface token contract failed in run #1981 (42569568006), then passed in run #1982 (42569738661) after commit dd572f5d6ab87daf11cd38b234505e3c9cb8b887. Surface utilities for sidebar, primary, card, secondary, and inset now resolve through active Light/Dark semantic variables; this also fixes token-based daily attendance cards without page-specific overrides.
+
+Task 3 additional RED/GREEN: filter-panel focus ring contract failed in run #1983 (42569986263), then passed in run #1984 (42570171094) after commit 48cfa5c5d7cfbb0edb316bb1fa58312ec930c95a. The collapsible admin filter control now uses the semantic focus token.
+
+Task 6: sampled current-branch Admin dashboard, Admin attendance monitoring, Admin daily recap, Employee attendance history, shared daily attendance card, and filter panel. Corrected dashboard overview and progress track; legacy neutral aliases and dynamic surface tokens now cover older neutral utilities and semantic card surfaces. Remaining view enumeration was bounded by the GitHub connector's lack of a branch tree/listing operation; no claim of exhaustive every-file audit.
+
+Task 7 verification at head 48cfa5c5d7cfbb0edb316bb1fa58312ec930c95a, Actions run #1984 (42570171094):
+- Changed PHP formatting: PASS.
+- Composer setup including npm install and npm run build: PASS.
+- Changed-code PHPStan: PASS ([OK] No errors).
+- Repository-wide PHPStan: existing baseline debt remains (step is continue-on-error; errors include pre-existing type issues outside this theme change).
+- ThemeIsLightOnlyTest: PASS.
+- AuthLayoutTest: PASS.
+- UiLayoutComponentsTest: PASS.
+- Full MariaDB suite: 462 passed, 2 failed, 1 skipped. The two failures are the same known baseline DashboardTest cases already present before this task. SQLite suite skipped because MariaDB suite exited non-zero.
+- Browser visual QA: NOT RUN; this connector-only environment has no browser/screenshot capability. Desktop collapsed-sidebar and mobile rendering still need visual confirmation.
+- PR #31 remains open and draft; not merged.
+
+Task 7 remains NOT READY TO CLOSE as fully green because of the two known baseline test failures and pending browser visual QA. No new theme-related feature test failures remain in run #1984.
