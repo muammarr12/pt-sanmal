@@ -404,3 +404,32 @@ test('deduplicates repeated requests for the same visible month', async () => {
 
     assert.equal(requestCount, 1);
 });
+
+
+test('returning to a loaded month invalidates an in-flight request for another month', async () => {
+    let resolveDecember;
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onMonthChange: (month) => {
+            if (month === '2026-11') {
+                return Promise.resolve({ '2026-11-10': 'present' });
+            }
+
+            return new Promise((resolve) => {
+                resolveDecember = resolve;
+            });
+        },
+    });
+
+    harness.component.init();
+    await harness.component.loadMonthIndicators('2026-11');
+    const december = harness.component.loadMonthIndicators('2026-12');
+
+    await harness.component.loadMonthIndicators('2026-11');
+    resolveDecember({ '2026-12-01': 'review' });
+    await december;
+
+    assert.deepEqual(harness.component.indicators, { '2026-11-10': 'present' });
+    assert.equal(harness.component.loadedMonthKey, '2026-11');
+    assert.equal(harness.component.loadingIndicators, false);
+});
