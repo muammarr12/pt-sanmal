@@ -6,15 +6,12 @@ test('login page renders navy brand backdrop on desktop', function () {
         ->assertSee('bg-sanmal-brand-blue', false);
 });
 
-test('login page is light-only (no dark mode UI)', function () {
+test('login page supports the shared dark appearance control', function () {
     $this->get(route('login'))
         ->assertOk()
-        ->assertDontSee('dark:bg-sanmal-', false)
-        ->assertDontSee('dark:border-sanmal-', false)
-        ->assertDontSee('dark:text-sanmal-', false)
-        ->assertDontSee('Ganti ke tema gelap', false)
-        ->assertDontSee('Ganti ke tema terang', false)
-        ->assertDontSee('mobile-theme-toggle', false)
-        ->assertDontSee('sidebar-theme-toggle', false)
-        ->assertDontSee('auth-theme-toggle', false);
+        ->assertSee('dark:bg-sanmal-', false)
+        ->assertSee('auth-theme-toggle', false)
+        ->assertSee('Ganti ke tema gelap', false)
+        ->assertSee('Ganti ke tema terang', false)
+        ->assertSee('$flux.appearance = $flux.dark ?', false);
 });
