@@ -100,7 +100,7 @@ class OvertimeRequest extends Model
     }
 
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      * @return Builder<self>
      */
     public function scopeAwaitingPhoto(Builder $query): Builder
