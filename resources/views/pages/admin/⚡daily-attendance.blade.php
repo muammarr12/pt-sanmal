@@ -315,8 +315,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                             @endforeach
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-sanmal-border">
-                        @foreach ($this->rows as $row)
+                    @foreach ($this->rows as $row)
                             @php
                                 $employee = $row['employee'];
                                 $daily = $row['daily'];
@@ -325,7 +324,8 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                                 $clockOut = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockOut);
                                 $employeeName = $employee->user?->name ?? 'Pegawai #'.$employee->id;
                             @endphp
-                            <tr wire:key="daily-attendance-desktop-{{ $employee->id }}" class="align-middle">
+                            <tbody wire:key="daily-attendance-desktop-{{ $employee->id }}" x-data="{ expanded: false }" class="divide-y divide-sanmal-border">
+                            <tr class="align-middle">
                                 <th scope="row" class="px-4 py-3 font-medium">
                                     <div class="flex min-w-0 items-center gap-3">
                                         <x-ui.avatar :name="$employeeName" size="sm" />
@@ -355,17 +355,79 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                                 <td class="px-4 py-3 font-mono tabular-nums text-sanmal-text-muted" title="{{ __('Durasi belum tersedia dari data yang tervalidasi.') }}">&mdash;</td>
                                 <td class="px-4 py-3">
                                     @if ($row['needs_attention'])
-                                        <x-ui.badge color="amber">{{ __('Perlu perhatian') }}</x-ui.badge>
+                                        <x-ui.badge color="amber">{{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
                                     @else
                                         <span class="text-sanmal-text-muted">&mdash;</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <x-ui.button type="button" variant="ghost" square size="sm" icon="chevron-down" :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])" aria-expanded="false" aria-controls="daily-attendance-detail-{{ $employee->id }}" />
+                                    <x-ui.button
+                                        type="button"
+                                        variant="ghost"
+                                        square
+                                        size="sm"
+                                        icon="chevron-down"
+                                        :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
+                                        x-on:click="expanded = ! expanded"
+                                        x-bind:aria-expanded="expanded"
+                                        x-bind:aria-label="expanded ? @js(__('Tutup aktivitas :name', ['name' => $employeeName])) : @js(__('Lihat aktivitas :name', ['name' => $employeeName]))"
+                                        aria-controls="daily-attendance-detail-{{ $employee->id }}"
+                                    />
                                 </td>
                             </tr>
+                            <tr
+                                id="daily-attendance-detail-{{ $employee->id }}"
+                                x-cloak
+                                x-show="expanded"
+                                class="bg-sanmal-surface-secondary"
+                            >
+                                <td colspan="7" class="px-4 py-4">
+                                    <section aria-label="{{ __('Aktivitas pada tanggal ini untuk :name', ['name' => $employeeName]) }}" class="rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card p-4">
+                                        <h3 class="text-sm font-semibold text-sanmal-text-primary">{{ __('Aktivitas pada tanggal ini') }}</h3>
+                                        @if (count($row['activity']['items']) > 0)
+                                            <ol class="mt-4 space-y-4">
+                                                @foreach ($row['activity']['items'] as $item)
+                                                    <li class="relative border-l border-sanmal-border pl-4">
+                                                        <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                                                            <div class="min-w-0">
+                                                                <p class="text-sm font-semibold text-sanmal-text-primary">{{ $item['label'] }}</p>
+                                                                <p class="mt-0.5 text-xs text-sanmal-text-secondary">
+                                                                    {{ match ($item['kind']) {
+                                                                        'attendance' => __('Absensi'),
+                                                                        'daily_status_correction' => __('Koreksi status harian'),
+                                                                        'leave_request' => __('Permohonan izin/cuti'),
+                                                                        'overtime' => __('Permohonan lembur'),
+                                                                        'attendance_correction' => __('Koreksi absensi'),
+                                                                        'attendance_finding' => __('Temuan absensi'),
+                                                                        default => __('Aktivitas pegawai'),
+                                                                    } }}
+                                                                    <span aria-hidden="true">·</span>
+                                                                    {{ $item['status'] }}
+                                                                </p>
+                                                            </div>
+                                                            <time class="shrink-0 font-mono text-xs tabular-nums text-sanmal-text-secondary" datetime="{{ $item['occurred_at']->toIso8601String() }}">
+                                                                {{ $item['occurred_at']->format('H:i') }} WITA
+                                                            </time>
+                                                        </div>
+                                                        @if (filled($item['description']))
+                                                            <p class="mt-2 text-sm leading-relaxed text-sanmal-text-secondary">{{ $item['description'] }}</p>
+                                                        @endif
+                                                        @if ($item['action_url'])
+                                                            <a href="{{ $item['action_url'] }}" class="sanmal-link mt-2 inline-flex text-sm font-medium">
+                                                                {{ $item['kind'] === 'attendance' ? __('Lihat bukti absensi') : __('Lihat detail') }}
+                                                            </a>
+                                                        @endif
+                                                    </li>
+                                                @endforeach
+                                            </ol>
+                                        @else
+                                            <p class="mt-3 text-sm text-sanmal-text-secondary">{{ __('Belum ada aktivitas tambahan pada tanggal ini.') }}</p>
+                                        @endif
+                                    </section>
+                                </td>
+                            </tr>
+                            </tbody>
                         @endforeach
-                    </tbody>
                 </table>
             </div>
 
@@ -379,7 +441,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                         $clockOut = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockOut);
                         $employeeName = $employee->user?->name ?? 'Pegawai #'.$employee->id;
                     @endphp
-                    <article wire:key="daily-attendance-mobile-{{ $employee->id }}" class="min-w-0 rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card p-4">
+                    <article wire:key="daily-attendance-mobile-{{ $employee->id }}" x-data="{ expanded: false }" class="min-w-0 rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card p-4">
                         <div class="flex min-w-0 items-start justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
                                 <x-ui.avatar :name="$employeeName" size="sm" />
@@ -413,10 +475,70 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                                     <x-ui.badge color="amber">{{ __('Perlu perhatian') }}</x-ui.badge>
                                 @endif
                             </div>
-                            <x-ui.button type="button" variant="ghost" size="sm" icon-trailing="chevron-down" :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])" aria-expanded="false" aria-controls="daily-attendance-mobile-detail-{{ $employee->id }}">
-                                {{ __('Lihat aktivitas') }}
+                            <x-ui.button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                icon-trailing="chevron-down"
+                                :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
+                                x-on:click="expanded = ! expanded"
+                                x-bind:aria-expanded="expanded"
+                                x-bind:aria-label="expanded ? @js(__('Tutup aktivitas :name', ['name' => $employeeName])) : @js(__('Lihat aktivitas :name', ['name' => $employeeName]))"
+                                aria-controls="daily-attendance-mobile-detail-{{ $employee->id }}"
+                            >
+                                <span x-show="! expanded">{{ __('Lihat aktivitas') }}</span>
+                                <span x-cloak x-show="expanded">{{ __('Tutup aktivitas') }}</span>
                             </x-ui.button>
                         </div>
+
+                        <section
+                            id="daily-attendance-mobile-detail-{{ $employee->id }}"
+                            x-cloak
+                            x-show="expanded"
+                            aria-label="{{ __('Aktivitas pada tanggal ini untuk :name', ['name' => $employeeName]) }}"
+                            class="mt-4 border-t border-sanmal-border pt-4"
+                        >
+                            <h3 class="text-sm font-semibold text-sanmal-text-primary">{{ __('Aktivitas pada tanggal ini') }}</h3>
+                            @if (count($row['activity']['items']) > 0)
+                                <ol class="mt-4 space-y-4">
+                                    @foreach ($row['activity']['items'] as $item)
+                                        <li class="relative border-l border-sanmal-border pl-4">
+                                            <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-semibold text-sanmal-text-primary">{{ $item['label'] }}</p>
+                                                    <p class="mt-0.5 text-xs text-sanmal-text-secondary">
+                                                        {{ match ($item['kind']) {
+                                                            'attendance' => __('Absensi'),
+                                                            'daily_status_correction' => __('Koreksi status harian'),
+                                                            'leave_request' => __('Permohonan izin/cuti'),
+                                                            'overtime' => __('Permohonan lembur'),
+                                                            'attendance_correction' => __('Koreksi absensi'),
+                                                            'attendance_finding' => __('Temuan absensi'),
+                                                            default => __('Aktivitas pegawai'),
+                                                        } }}
+                                                        <span aria-hidden="true">·</span>
+                                                        {{ $item['status'] }}
+                                                    </p>
+                                                </div>
+                                                <time class="shrink-0 font-mono text-xs tabular-nums text-sanmal-text-secondary" datetime="{{ $item['occurred_at']->toIso8601String() }}">
+                                                    {{ $item['occurred_at']->format('H:i') }} WITA
+                                                </time>
+                                            </div>
+                                            @if (filled($item['description']))
+                                                <p class="mt-2 text-sm leading-relaxed text-sanmal-text-secondary">{{ $item['description'] }}</p>
+                                            @endif
+                                            @if ($item['action_url'])
+                                                <a href="{{ $item['action_url'] }}" class="sanmal-link mt-2 inline-flex text-sm font-medium">
+                                                    {{ $item['kind'] === 'attendance' ? __('Lihat bukti absensi') : __('Lihat detail') }}
+                                                </a>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            @else
+                                <p class="mt-3 text-sm text-sanmal-text-secondary">{{ __('Belum ada aktivitas tambahan pada tanggal ini.') }}</p>
+                            @endif
+                        </section>
                     </article>
                 @endforeach
             </div>
