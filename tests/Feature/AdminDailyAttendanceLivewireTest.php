@@ -127,3 +127,71 @@ it('forbids employee access to the Livewire daily recap page', function () {
         ->test('pages::admin.daily-attendance')
         ->assertForbidden();
 });
+
+
+it('renders a semantic seven-column desktop attendance table', function () {
+    $admin = dailyAttendancePageAdmin();
+    dailyAttendancePageEmployee('Pegawai Tabel');
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('aria-label="Daftar rekap absensi harian"', false)
+        ->assertSee('<table', false)
+        ->assertSee('<th', false)
+        ->assertSee('Pegawai')
+        ->assertSee('Status')
+        ->assertSee('Masuk')
+        ->assertSee('Pulang')
+        ->assertSee('Durasi')
+        ->assertSee('Aktivitas')
+        ->assertSee('Detail');
+});
+
+it('renders an equivalent responsive employee card list for mobile', function () {
+    $admin = dailyAttendancePageAdmin();
+    dailyAttendancePageEmployee('Pegawai Mobile');
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('daily-attendance-mobile-list', false)
+        ->assertSee('Pegawai Mobile')
+        ->assertSee('Lihat aktivitas');
+});
+
+it('supports date navigation while preserving the other filters', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    Livewire::actingAs($admin)
+        ->withQueryParams([
+            'date' => '2026-11-10',
+            'q' => 'Andi',
+            'status' => DailyAttendanceStatus::Present->value,
+            'activity' => 'needs_attention',
+        ])
+        ->test('pages::admin.daily-attendance')
+        ->call('previousDay')
+        ->assertSet('date', '2026-11-09')
+        ->assertSet('search', 'Andi')
+        ->assertSet('status', DailyAttendanceStatus::Present->value)
+        ->assertSet('activity', 'needs_attention')
+        ->call('nextDay')
+        ->assertSet('date', '2026-11-10');
+});
+
+it('resets non-date filters without changing the selected report date', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    Livewire::actingAs($admin)
+        ->withQueryParams([
+            'date' => '2026-11-03',
+            'q' => 'Andi',
+            'status' => DailyAttendanceStatus::Present->value,
+            'activity' => 'needs_attention',
+        ])
+        ->test('pages::admin.daily-attendance')
+        ->call('resetFilters')
+        ->assertSet('date', '2026-11-03')
+        ->assertSet('search', '')
+        ->assertSet('status', '')
+        ->assertSet('activity', 'all');
+});
