@@ -722,7 +722,6 @@ test('attendance history does not expose a map link for unverified GPS coordinat
         ->and($response->getContent())->toContain('attendance-event-detail-title');
 });
 
-
 test('attendance calendar month indicators return a Monday-aligned 42-day map matching the weekly strip', function () {
     $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
 
