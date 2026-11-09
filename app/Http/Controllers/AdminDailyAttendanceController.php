@@ -38,11 +38,11 @@ class AdminDailyAttendanceController extends Controller
             'activity' => ['nullable', Rule::in(['all', 'needs_attention'])],
         ])->validate();
 
-        $date = $validated['date'];
+        $date = (string) $validated['date'];
         $search = trim((string) ($validated['q'] ?? ''));
         $search = $search !== '' ? $search : null;
-        $status = $validated['status'] ?? null;
-        $activity = $validated['activity'] ?? 'all';
+        $status = isset($validated['status']) ? (string) $validated['status'] : null;
+        $activity = (string) ($validated['activity'] ?? 'all');
 
         $report = $reportQuery->build($date, $search, $status, $activity);
 
