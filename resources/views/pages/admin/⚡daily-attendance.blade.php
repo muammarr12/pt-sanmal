@@ -183,7 +183,10 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
     #[Computed]
     public function exportOptions(): array
     {
-        $selected = CarbonImmutable::parse($this->date, self::TIMEZONE);
+        $date = Validator::make(['date' => $this->date], ['date' => ['required', 'date_format:Y-m-d']])->passes()
+            ? $this->date
+            : CarbonImmutable::now(self::TIMEZONE)->toDateString();
+        $selected = CarbonImmutable::parse($date, self::TIMEZONE);
 
         return ExportRangeOptions::make(
             'admin.daily-attendance.export',
@@ -260,7 +263,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                     />
                     @if ($search !== '')
                         <div class="mt-1 flex justify-end">
-                            <x-ui.button type="button" variant="ghost" size="xs" icon="x-mark" wire:click="$set('search', '')" :aria-label="__('Hapus pencarian')">
+                            <x-ui.button type="button" variant="ghost" size="sm" icon="x-mark" wire:click="$set('search', '')" :aria-label="__('Hapus pencarian')">
                                 {{ __('Hapus') }}
                             </x-ui.button>
                         </div>
@@ -273,9 +276,9 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                     label="{{ __('Status kehadiran') }}"
                     wire:model.live="status"
                 >
-                    <option value="">{{ __('Semua status') }}</option>
+                    <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>
                     @foreach ($this->filterOptions as $option)
-                        <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
+                        <flux:select.option value="{{ $option['value'] }}">{{ $option['label'] }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
 
@@ -284,8 +287,8 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                     label="{{ __('Aktivitas') }}"
                     wire:model.live="activity"
                 >
-                    <option value="all">{{ __('Semua aktivitas') }}</option>
-                    <option value="needs_attention">{{ __('Perlu perhatian') }}</option>
+                    <flux:select.option value="all">{{ __('Semua aktivitas') }}</flux:select.option>
+                    <flux:select.option value="needs_attention">{{ __('Perlu perhatian') }}</flux:select.option>
                 </x-ui.select>
             </div>
 
@@ -302,7 +305,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
             {{ __('Memuat rekap absensi...') }}
         </div>
 
-        @if ($this->rows->isNotEmpty())
+        @if ($this->rows->count() > 0)
             <div wire:loading.remove class="hidden overflow-hidden rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card lg:block">
                 <table aria-label="{{ __('Daftar rekap absensi harian') }}" class="w-full min-w-0 border-collapse text-left text-sm">
                     <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-sanmal-text-secondary">
