@@ -207,3 +207,71 @@ Reviewer harus menolak perubahan yang:
 8. menampilkan bukti atau action tanpa otorisasi existing.
 
 Screenshot/browser QA harus menyertakan: halaman default desktop, satu row expanded, mobile card expanded, no-results, dan light/dark. Catat viewport dan hasil aktual.
+
+
+## Task 1 — Hasil audit baseline (10 November 2026)
+
+Audit dilakukan pada source branch `feature/admin-daily-attendance-redesign` (yang membawa source `feature/ui-redesign`). Tidak ada perubahan production code.
+
+### A. Canonical UI ownership
+
+| Capability | Owner existing | Keputusan untuk Rekap Harian |
+|---|---|---|
+| Page container/rhythm | `x-ui.page` | Reuse. |
+| Admin page header | `x-admin.page-header` → `x-ui.page-header` | Reuse wrapper Admin yang sudah dipakai halaman saat ini. |
+| KPI/stat card | Belum ada primitive KPI khusus | Susun dari native semantic markup + `x-ui.card`; jangan membuat komponen stat generik untuk satu halaman. |
+| Surface/card | `x-ui.card` | Reuse hanya untuk surface yang memang perlu; jangan card-in-card. |
+| Status badge | `x-ui.badge` (Flux-backed) | Reuse; warna/label tetap dipetakan dari enum/domain, bukan di komponen generik. |
+| Employee identity | `x-ui.avatar` + markup identitas halaman | Reuse avatar; tidak ada employee identity card generik yang cocok untuk tabel baru. |
+| Search/input | `x-ui.input` → Flux input | Reuse. |
+| Select | `x-ui.select` → Flux select | Reuse. |
+| Date selection | `x-admin.date-calendar-filter` memakai native `input[type=date]` pada mobile dan `x-attendance.calendar` pada desktop | Visual/calendar primitive tersedia, tetapi wrapper saat ini submit GET ke route Rekap Harian dan bukan kontrol Livewire URL-state. Jangan reuse wrapper apa adanya untuk komponen Livewire; pertahankan pola visual dengan binding yang sesuai. |
+| Filter composition | `x-admin.filter-panel`, `x-admin.attendance-filters` | Filter panel dapat menjadi referensi layout. `attendance-filters` memiliki client/location/project/employee/type filters yang lebih luas dan tidak cocok dipasang utuh untuk scope filter halaman ini. |
+| Pagination | Paginator Laravel/Livewire melalui `links()` | Tidak ditemukan wrapper pagination SanMal khusus. Gunakan paginator native sesuai owner query yang dipilih. |
+| Flash/success/error | `x-admin.flash-message` → `x-ui.flash-message` | Reuse. Tidak ditemukan toast terpisah yang perlu dibuat. |
+| Empty state | `x-ui.empty-state` dan adapter `x-admin.empty-state` | Reuse; gunakan mode/semantics yang sesuai dengan tabel atau card list. |
+| Modal | `x-ui.modal` (Alpine shell) dan Flux modal | Keduanya tersedia. Koreksi status yang sekarang memakai Flux modal tetap pada flow existing kecuali desain/implementasi membuktikan perlu perubahan. |
+| Disclosure/accordion | Tidak ditemukan shared disclosure component | Gunakan native button + Alpine local state di row/card; jangan membuat abstraksi generik dari satu halaman. |
+| Table/list | Native semantic table dan native article/card composition | Tidak ada universal table wrapper; pilih native table untuk desktop sesuai design spec. |
+| Photo evidence | `x-ui.photo-preview` | Reuse jika bukti foto memang tersedia dan authorized. |
+
+Source branch memiliki primitive source di `resources/views/components/ui/`, adapter Admin di `resources/views/components/admin/`, dan attendance-specific composition di `resources/views/components/admin/attendance/`. Dokumentasi UI katalog/foundation ditemukan pada default branch `main`, tetapi belum ada di branch kerja ini; karena itu keputusan audit di atas dicocokkan langsung ke source branch, bukan menganggap dokumentasi main sebagai file yang sudah tersedia di branch.
+
+### B. Halaman sibling sebagai referensi
+
+- Halaman Admin Kehadiran adalah Livewire 4 Single-File Component: `resources/views/pages/admin/⚡kehadiran.blade.php`, diregistrasikan sebagai `Route::livewire('kehadiran', 'pages::admin.kehadiran')`.
+- Pola yang dapat diadopsi: `WithPagination`, computed properties untuk query, `updated()` untuk invalidasi computed state dan reset pagination, komponen `x-ui.*`/ `x-admin.*`, `x-ui.modal`, serta Alpine hanya untuk state presentasional.
+- Halaman tersebut juga memisahkan workspace temuan dari daftar aktivitas, memakai query aggregate/count terpisah, dan menangani kegagalan workspace temuan secara eksplisit.
+- Jangan menyalin filter client/location/project/work type atau pola daftar event-nya: kebutuhan Rekap Harian adalah satu pegawai per entri, bukan satu attendance record per baris.
+- Route admin berada di dalam middleware `auth`, `auth.session`, `EnsureUserIsActive`, `EnsurePasswordIsChanged`, dan role Admin/Superadmin. Pertahankan middleware/name route yang ada saat nanti mengubah route page.
+
+### C. Mapping sumber aktivitas, status, tanggal, dan tindakan
+
+| Aktivitas | Source + lifecycle yang ditemukan | Tanggal yang relevan | Tindakan existing |
+|---|---|---|---|
+| Bukti clock-in/out | `AttendanceRecord`; status harian disusun oleh `DailyAttendanceStatusService` | Tanggal sesi/anchor dan effective timestamp; laporan dapat memakai timezone `Asia/Makassar` | Detail bukti dan foto memakai route admin selfie yang dilindungi role middleware. |
+| Permohonan cuti/izin/sakit | `LeaveRequest`; enum `LeaveRequestStatus`: `pending`, `approved`, `rejected`, `cancelled`. Service status harian hanya memasukkan permohonan `approved` ke status kehadiran. | Rentang `start_date`–`end_date` yang overlap dengan tanggal laporan. | `admin.leave-requests.show`, `admin.leave-requests.decide`; lampiran melalui route admin permohonan yang sudah ada. |
+| Permohonan lembur | `OvertimeRequest`; dua dimensi berbeda: `approval_status` (`pending`, `approved`, `rejected`) dan `state` (`scheduled`, `awaiting_photo`, `in_progress`, `completed`, `cancelled`, `needs_review`). | Model memiliki `session_date`, jadwal, dan final range; jangan menyamakan `state` dengan approval status. | `admin.overtime-requests.show`, `admin.overtime-requests.decide`, `admin.overtime-requests.finalize`, serta photo-exception action. |
+| Permintaan koreksi absensi pegawai | `AttendanceCorrection`; lifecycle status tersimpan sebagai string `pending`, `approved`, `rejected`, `cancelled`. | `attendance_date` dan relasi record/session anchor. | `admin.attendance-corrections.show`, `admin.attendance-corrections.decide`, lampiran melalui route admin koreksi. |
+| Temuan absensi | `AttendanceFinding`; enum status `open`, `in_review`, `resolved`, `dismissed`; query halaman Kehadiran saat ini menganggap `open` dan `in_review` sebagai temuan aktif. | `context_date`; waktu deteksi/review adalah timestamp terpisah. | Livewire actions `startFindingReview`, `resolveFinding`, `dismissFinding` pada halaman Kehadiran melalui `ReviewAttendanceFinding`; policy mensyaratkan manager. |
+| Koreksi status harian oleh admin | `DailyStatusCorrection`; keputusan admin yang menjadi override final pada service status harian. Ini bukan permintaan pegawai yang menunggu keputusan. | `attendance_date`. | Form POST `admin.daily-attendance.correct`; audit log direkam. Jangan masukkan ke Perlu Perhatian sebagai pending request. |
+
+### D. Temuan status dan keputusan yang belum boleh diasumsikan
+
+1. `DailyAttendanceStatus::NoRecord` bernilai `no_record` dan label saat ini **“Belum ada data”**. Service mengembalikannya ketika tidak ada event aktual, tidak ada leave request approved, dan tidak ada koreksi admin.
+2. `DailyAttendanceStatus::Absent` bernilai `absent`, tetapi service tidak menyimpulkan status ini dari ketiadaan event; status tersebut tersedia sebagai opsi koreksi eksplisit admin.
+3. Maka `NoRecord` **tidak boleh otomatis disamakan dengan `Absent`**. KPI/label “Belum Hadir” pada desain belum dapat dipetakan secara aman sampai aturan hari kerja/pegawai yang wajib hadir untuk tanggal tersebut diverifikasi. Ini blocker domain untuk Task 2/3, bukan keputusan presentasi UI.
+4. Status utama `Present`, `Incomplete`, `Permission`, `Sick`, `Leave`, `Absent`, `NeedsReview`, dan `NoRecord` tetap mengikuti enum dan service. Jangan membuat status kehadiran baru dari badge aktivitas.
+5. `DailyAttendanceStatusService` saat ini menjalankan tiga pengambilan data batch untuk event, approved leave, dan daily status corrections; controller memanggil service hanya untuk page berisi 50 pegawai. KPI baru yang menghitung semua pegawai terfilter harus memakai aggregate/read model global yang terukur, bukan menjumlahkan paginator page atau memanggil service per pegawai.
+6. Controller Rekap Harian saat ini mengambil seluruh `Employee` dengan `user` tanpa filter status aktif; jangan diam-diam mengubah cakupan pegawai menjadi hanya akun aktif sebelum aturan domain disepakati.
+7. Durasi kerja tidak disediakan sebagai nilai siap pakai oleh service status harian saat ini. Jangan menampilkan angka durasi hasil perkiraan atau menjumlahkan rentang yang belum tervalidasi.
+
+### E. Keputusan implementasi hasil audit
+
+- Pertahankan domain service sebagai sumber kebenaran status; view/Blade tidak boleh menentukan status, durasi, atau actionable state.
+- Reuse primitive UI yang sudah tersedia. Tidak ada alasan saat ini untuk menambah package, primitive KPI generik, table wrapper generik, pagination wrapper, toast, atau disclosure component.
+- Gunakan Livewire 4 SFC sebagai pola referensi karena halaman Admin Kehadiran sudah memakai pola tersebut; URL filter harus mengikuti Livewire 4 `#[Url]` dan pagination reset yang didokumentasikan.
+- Alpine hanya mengelola disclosure open/close. Flux/komponen wrapper existing tetap memiliki controls/modal.
+- Jangan tampilkan foto/lokasi hanya karena relasi tersedia: gunakan route/policy/middleware existing dan verifikasi izin untuk setiap detail yang ditampilkan.
+
+**Status Task 1:** audit source dan UI ownership selesai. Tidak ada production code diubah. Sebelum Task 2, keputusan definisi KPI “Belum Hadir” harus dituntaskan karena source yang ada hanya membuktikan `NoRecord`, bukan absensi `Absent`.
