@@ -27,38 +27,38 @@
 ### Task 1: Dismissal reason boundary
 **Files:** app/Actions/ReviewAttendanceFinding.php; resources/views/pages/admin/⚡kehadiran.blade.php; tests/Feature/AdminAttendanceFindingReviewTest.php; tests/Feature/AdminAttendancePageTest.php.
 
-- [ ] Add action tests: 255 chars accepted/stored; 256 chars throws ValidationException under reason, finding remains active, no dismissal audit event.
-- [ ] Run focused action tests and verify RED for 256.
-- [ ] Validate trimmed reason server-side with Laravel required|string|max:255; preserve existing required message and reason key.
-- [ ] Verify x-ui.textarea forwards native attributes; add maxlength="255" and assert rendered HTML.
-- [ ] Run both focused test files and Pint; verify GREEN.
+- [x] Add action tests: 255 chars accepted/stored; 256 chars throws ValidationException under reason, finding remains active, no dismissal audit event.
+- [x] Run focused action tests and verify RED for 256.
+- [x] Validate trimmed reason server-side with Laravel required|string|max:255; preserve existing required message and reason key.
+- [x] Verify x-ui.textarea forwards native attributes; add maxlength="255" and assert rendered HTML.
+- [x] Run both focused test files and Pint; verify GREEN.
 
 ### Task 2: Livewire pagination isolation
 **Files:** resources/views/pages/admin/⚡kehadiran.blade.php; tests/Feature/AdminAttendancePageTest.php.
 
-- [ ] Add test with enough attendance records/findings to set default and findingsPage paginators to page 2.
-- [ ] Set findingNote and findingDismissReason; assert both page values stay 2 and only matching validation error clears.
-- [ ] Run focused test and verify RED.
-- [ ] Make updated($property) return after clearing validation for either review field. Only an explicit allowlist of attendance filters may unset records/notYetPresent/findingsWorkspace and reset default plus findingsPage.
-- [ ] Run AdminAttendancePageTest and Pint; verify GREEN and existing filter resets remain intact.
+- [x] Add test with enough attendance records/findings to set default and findingsPage paginators to page 2.
+- [x] Set findingNote and findingDismissReason; assert both page values stay 2 and only matching validation error clears.
+- [x] Run focused test and verify RED.
+- [x] Make updated($property) return after clearing validation for either review field. Only an explicit allowlist of attendance filters may unset records/notYetPresent/findingsWorkspace and reset default plus findingsPage.
+- [x] Run AdminAttendancePageTest and Pint; verify GREEN and existing filter resets remain intact.
 
 ### Task 3: Larastan and changed-code CI
 **Files:** app/Models/OvertimeRequest.php; app/Actions/RecordAttendance.php; app/Services/AttendanceFindingDetector.php; app/Actions/ReviewAttendanceFinding.php; .github/workflows/tests.yml.
 
-- [ ] Capture current PHPStan errors by analyzing OvertimeRequest, AttendanceFindingDetector, and ReviewAttendanceFinding.
-- [ ] Add a precise array-shape PHPDoc to OvertimeRequest::casts(): all date/datetime string casts and class-string<OvertimeState>/class-string<OvertimeApprovalStatus>.
-- [ ] Run targeted PHPStan on those three files and verify GREEN.
-- [ ] Replace hard-coded unrelated CI paths with a NUL-safe list of changed existing app/**/*.php files from BASE_SHA...GITHUB_SHA; print list; skip explicitly only if empty; pass every path to PHPStan. Keep this step fail-closed.
-- [ ] Push and inspect Actions logs to verify actual changed file list and result.
+- [x] Capture current PHPStan errors by analyzing OvertimeRequest, AttendanceFindingDetector, and ReviewAttendanceFinding.
+- [x] Add a precise array-shape PHPDoc to OvertimeRequest::casts(): all date/datetime string casts and class-string<OvertimeState>/class-string<OvertimeApprovalStatus>.
+- [x] Run targeted PHPStan on those three files and verify GREEN.
+- [x] Replace hard-coded unrelated CI paths with a NUL-safe list of changed existing app/**/*.php files from BASE_SHA...GITHUB_SHA; print list; skip explicitly only if empty; pass every path to PHPStan. Keep this step fail-closed.
+- [x] Push and inspect Actions logs to verify actual changed file list and result.
 
 ### Task 4: DashboardTest baseline classification
 **Files:** tests/Feature/DashboardTest.php only if a regression is proven.
 
-- [ ] Identify exact two failing tests and assertions from latest CI.
-- [ ] Run the same tests on the current PR base SHA in an isolated temporary branch/workflow context.
-- [ ] Run them on final PR head.
-- [ ] If base passes/head fails, trace dashboard diff and fix with TDD. If both fail, record base evidence.
-- [ ] Re-run both on final head.
+- [x] Identify exact two failing tests and assertions from latest CI.
+- [x] Run the same tests on the current PR base SHA in an isolated temporary branch/workflow context.
+- [x] Run them on final PR head.
+- [x] If base passes/head fails, trace dashboard diff and fix with TDD. If both fail, record base evidence.
+- [x] Re-run both on final head.
 
 ### Task 5: Final verification and handoff
 **Files:** docs/superpowers/progress/2026-11-09-attendance-finding-review-hardening.md; PR #31 description.
