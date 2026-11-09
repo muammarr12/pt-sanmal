@@ -5,6 +5,11 @@ use App\Enums\UserRole;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\User;
+use Carbon\Carbon;
+
+afterEach(function (): void {
+    Carbon::setTestNow();
+});
 
 function reportingUser(UserRole $role): User
 {
@@ -94,6 +99,8 @@ it('exports daily attendance XLSX without executable formulas', function () {
 });
 
 it('renders the daily attendance report with responsive employee presentation', function () {
+    Carbon::setTestNow(Carbon::parse('2026-11-01 08:00:00', 'Asia/Makassar'));
+
     $admin = reportingUser(UserRole::Admin);
     $employeeUser = User::factory()->create(['name' => 'Pegawai Uji']);
     Employee::query()->create(['user_id' => $employeeUser->id]);
@@ -130,6 +137,8 @@ it('logs out inactive administrators before they can access admin pages', functi
 });
 
 it('paginates daily attendance employees before calculating their status', function () {
+    Carbon::setTestNow(Carbon::parse('2026-11-01 08:00:00', 'Asia/Makassar'));
+
     $admin = reportingUser(UserRole::Admin);
 
     foreach (range(1, 51) as $number) {
