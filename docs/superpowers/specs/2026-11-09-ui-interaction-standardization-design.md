@@ -263,3 +263,40 @@ Improve link discoverability and reduce unnecessary brand-blue repetition in dec
 - Add focused regression tests for link tokens and exclusion boundaries, neutral icon token usage on representative Admin/Employee dashboard section icons, and active sidebar treatment (no left border; Light/Dark tokens; current state remains semantic).
 - Run focused tests, Pint when PHP changes, and `npm run build`.
 - Inspect Light and Dark states, expanded and collapsed sidebar, and narrow/desktop layouts in a real browser when available. If browser verification is unavailable, state that limitation rather than claiming visual QA.
+
+## Approved Follow-up Design — Consistent Informational Dashboard Icons
+
+Date: 2026-11-09  
+Approval: User approved applying the neutral informational-icon rule consistently across both Admin and Employee dashboards while preserving semantic status and action colors.
+
+### Intent
+
+Remove unnecessary brand-blue repetition from informational dashboard icons so both role dashboards share one clear visual rule. Both dashboards are rendered by `resources/views/pages/dashboard.blade.php`; this is a focused class/token migration, not a layout redesign.
+
+### Decisions
+
+1. Informational/decorative icons use `text-sanmal-icon-neutral`; icon containers use `bg-sanmal-icon-surface` where a dedicated surface is appropriate.
+2. Status icons retain semantic foreground colors. The Admin queue's `exclamation-triangle` for “Catatan perlu ditinjau” uses the existing `text-sanmal-warning-text` token.
+3. Action icons retain the color of their button/control, including the Employee dashboard's attendance shortcut and quick-access button icons.
+4. Existing neutral Employee section-heading icons remain unchanged.
+5. Chevron/navigation affordances retain their existing muted/navigation styling.
+
+### Scope and constraints
+
+- Modify only the shared dashboard Blade view and its focused regression test.
+- Do not change icon names, sizes, wrapper dimensions, spacing, layout, navigation, business logic, or behavior.
+- Reuse existing theme-aware tokens; do not introduce new colors or CSS tokens.
+- Preserve Light and Dark theme behavior.
+
+### Approaches
+
+- Recolor every dashboard icon neutral: rejected because it erases status and action semantics.
+- **Role-based icon treatment (selected):** neutral for informational decoration, semantic for status, interaction-colored for actions. This matches the existing design-system distinction and avoids over-coloring.
+- Add a new icon component abstraction: rejected as unnecessary for this small, view-local class consistency change.
+
+### Verification
+
+- Add a regression test that checks the Admin queue/activity and Employee activity icons use the neutral foreground/surface tokens, the review warning retains its warning token, and the attendance action remains brand/interaction colored.
+- Run the focused test through PR GitHub Actions and inspect the resulting RED then GREEN evidence.
+- Run build, Pint if Blade formatting is affected, targeted tests, and inspect the full CI result.
+- Browser visual QA is not claimed unless a browser runtime is available.
