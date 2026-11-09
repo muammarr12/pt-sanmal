@@ -4,7 +4,6 @@ use App\Actions\RecordAttendance;
 use App\Actions\ReviewAttendanceFinding;
 use Illuminate\Auth\Access\AuthorizationException;
 use App\Data\Attendance\AttendanceFilterData;
-use App\Enums\AttendanceFindingPriority;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
