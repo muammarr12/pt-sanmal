@@ -308,3 +308,27 @@ Review pada viewport desktop lebar, tablet, dan mobile sempit serta light/dark:
 - loading/empty/no-results/error tidak mengubah geometri halaman secara mengejutkan;
 - focus-visible, hover, active, disabled, busy, dan keyboard disclosure bekerja;
 - tampilan konsisten dengan satu halaman admin SanMal yang telah distandardisasi.
+
+
+### Task 1 — Cakupan pegawai berdasarkan periode keaktifan (klarifikasi 10 November 2026)
+
+Pemilik produk menetapkan bahwa keanggotaan pegawai pada Rekap Harian bersifat historis dan mengikuti tanggal laporan, bukan hanya nilai `users.is_active` saat ini.
+
+- Jika akun dinonaktifkan pada tanggal D, pegawai tetap termasuk dalam Rekap Harian untuk tanggal D (hari terakhir aktif), tetapi tidak ditampilkan mulai tanggal D+1.
+- Jika akun diaktifkan kembali pada tanggal R, pegawai kembali termasuk mulai tanggal R.
+- Dengan demikian, periode aktif bersifat inklusif pada tanggal aktivasi dan tanggal nonaktif terakhir. Untuk beberapa siklus aktif/nonaktif, keanggotaan tanggal laporan ditentukan dari transisi status yang berlaku pada tanggal tersebut.
+- Histori attendance, koreksi, cuti/izin/sakit, lembur, dan audit tidak dihapus atau diubah ketika akun dinonaktifkan.
+- Export historis harus menerapkan cakupan yang sama per tanggal dalam rentang export: pegawai disertakan pada tanggal yang berada dalam periode aktifnya, bukan sekadar berdasarkan status aktif saat export dijalankan.
+- Filter tanggal, daftar pegawai, pencarian, pagination, dan seluruh KPI wajib memakai employee set historis yang sama. KPI tetap dihitung sebelum pagination.
+- `email_verified_at` tidak menentukan keanggotaan pegawai. Akun yang aktif tetapi belum memverifikasi email tetap mengikuti periode aktifnya.
+- Jangan menambahkan filter role baru tanpa keputusan domain terpisah.
+
+**Sumber transisi dan batasan data:** `UpdateEmployee` saat ini mencatat perubahan `is_active` dalam `audit_logs.old_values` dan `new_values`, dengan `created_at` sebagai waktu transisi. Implementasi harus mengidentifikasi log transisi untuk user yang tepat dan membentuk interval keaktifan dari urutan perubahan tersebut. Jangan memakai `is_active` saat ini sebagai satu-satunya penentu histori. Sebelum implementasi, audit semua jalur yang dapat mengubah `is_active` dan pastikan transisinya tercatat. Jika ditemukan akun/riwayat yang tidak memiliki transisi audit yang dapat dipercaya, laporkan sebagai data gap dan jangan menebak tanggal nonaktif.
+
+**Acceptance tambahan:**
+- Pegawai aktif pada tanggal sebelum tanggal nonaktif tetap tampil ketika tanggal tersebut dipilih.
+- Pegawai tetap tampil pada tanggal nonaktifnya dan tidak tampil pada hari berikutnya.
+- Pegawai yang diaktifkan kembali muncul lagi mulai tanggal aktivasi kembali.
+- Perilaku di atas konsisten pada list, semua KPI, filter/search, pagination, dan export rentang tanggal.
+- Uji setidaknya satu siklus aktif → nonaktif → aktif kembali, serta beberapa siklus bila model data mendukungnya.
+- Data historis dan audit tidak dihapus/ditulis ulang oleh proses pembentukan roster historis.
