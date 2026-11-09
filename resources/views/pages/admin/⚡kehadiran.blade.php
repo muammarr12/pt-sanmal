@@ -48,6 +48,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     public string $findingRule = '';
     public string $findingPriority = '';
     public ?int $reviewingFindingId = null;
+    public bool $showFindingReviewModal = false;
     public string $findingNote = '';
     public string $findingDismissReason = '';
 
@@ -112,6 +113,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->findingRule = '';
         $this->findingPriority = '';
         $this->reviewingFindingId = null;
+        $this->showFindingReviewModal = false;
         $this->findingNote = '';
         $this->findingDismissReason = '';
         $this->resetValidation();
@@ -258,6 +260,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         }
 
         $this->reviewingFindingId = $findingId;
+        $this->showFindingReviewModal = true;
         $this->findingNote = '';
         $this->findingDismissReason = '';
         $this->resetValidation();
@@ -291,6 +294,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         }
 
         $this->reviewingFindingId = null;
+        $this->showFindingReviewModal = false;
         $this->findingNote = '';
         $this->findingDismissReason = '';
         $this->resetValidation();
@@ -325,6 +329,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         }
 
         $this->reviewingFindingId = null;
+        $this->showFindingReviewModal = false;
         $this->findingNote = '';
         $this->findingDismissReason = '';
         $this->resetValidation();
@@ -335,6 +340,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     public function cancelFindingReview(): void
     {
         $this->reviewingFindingId = null;
+        $this->showFindingReviewModal = false;
         $this->findingNote = '';
         $this->findingDismissReason = '';
         $this->resetValidation();
@@ -590,8 +596,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $findingWorkspace = $this->findingsWorkspace;
             $findings = $findingWorkspace['items'];
             $activeFindingCount = $findingWorkspace['activeCount'];
-            $shouldOpenFindingsPanel = $activeFindingCount > 0 || $findings->isNotEmpty() || $findingWorkspace['failed'];
-            $reviewingFinding = $findings->getCollection()->firstWhere('id', $reviewingFindingId);
+            $reviewingFinding = $reviewingFindingId
+                ? AttendanceFinding::query()->with(['employee.user', 'sessionAnchor.approvedCorrection'])->find($reviewingFindingId)
+                : null;
         @endphp
 
         <div class="grid grid-cols-3 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border">
