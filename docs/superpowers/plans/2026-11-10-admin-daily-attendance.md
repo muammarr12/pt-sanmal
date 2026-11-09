@@ -260,8 +260,8 @@ Source branch memiliki primitive source di `resources/views/components/ui/`, ada
 
 1. `DailyAttendanceStatus::NoRecord` bernilai `no_record` dan label saat ini **“Belum ada data”**. Service mengembalikannya ketika tidak ada event aktual, tidak ada leave request approved, dan tidak ada koreksi admin.
 2. `DailyAttendanceStatus::Absent` bernilai `absent`, tetapi service tidak menyimpulkan status ini dari ketiadaan event; status tersebut tersedia sebagai opsi koreksi eksplisit admin.
-3. Maka `NoRecord` **tidak boleh otomatis disamakan dengan `Absent`**. KPI/label “Belum Hadir” pada desain belum dapat dipetakan secara aman sampai aturan hari kerja/pegawai yang wajib hadir untuk tanggal tersebut diverifikasi. Ini blocker domain untuk Task 2/3, bukan keputusan presentasi UI.
-4. Status utama `Present`, `Incomplete`, `Permission`, `Sick`, `Leave`, `Absent`, `NeedsReview`, dan `NoRecord` tetap mengikuti enum dan service. Jangan membuat status kehadiran baru dari badge aktivitas.
+3. Keputusan pemilik produk (10 November 2026): KPI **Belum Hadir** menggunakan `NoRecord` saja. `Absent` tidak menjadi KPI dan tidak boleh disimpulkan dari ketiadaan event. `Absent` tetap ada sebagai status koreksi eksplisit admin. Jadi KPI tidak mengklaim pegawai terbukti mangkir; ia menghitung pegawai tanpa catatan absensi/leave/correction pada tanggal tersebut.
+4. Status utama `Present`, `Incomplete`, `Permission`, `Sick`, `Leave`, `Absent`, `NeedsReview`, dan `NoRecord` tetap mengikuti enum dan service. Jangan membuat status kehadiran baru dari badge aktivitas. `Absent` tetap valid untuk koreksi admin tetapi dikecualikan dari KPI Belum Hadir.
 5. `DailyAttendanceStatusService` saat ini menjalankan tiga pengambilan data batch untuk event, approved leave, dan daily status corrections; controller memanggil service hanya untuk page berisi 50 pegawai. KPI baru yang menghitung semua pegawai terfilter harus memakai aggregate/read model global yang terukur, bukan menjumlahkan paginator page atau memanggil service per pegawai.
 6. Controller Rekap Harian saat ini mengambil seluruh `Employee` dengan `user` tanpa filter status aktif; jangan diam-diam mengubah cakupan pegawai menjadi hanya akun aktif sebelum aturan domain disepakati.
 7. Durasi kerja tidak disediakan sebagai nilai siap pakai oleh service status harian saat ini. Jangan menampilkan angka durasi hasil perkiraan atau menjumlahkan rentang yang belum tervalidasi.
@@ -274,4 +274,18 @@ Source branch memiliki primitive source di `resources/views/components/ui/`, ada
 - Alpine hanya mengelola disclosure open/close. Flux/komponen wrapper existing tetap memiliki controls/modal.
 - Foto absensi ditayangkan melalui route admin selfie di dalam middleware role Admin/Superadmin. Koordinat GPS/alamat saat ini dibaca langsung dari `AttendanceRecord` pada halaman Kehadiran yang membatasi akses manager; tidak ditemukan policy/endpoint lokasi terpisah pada audit ini. Jika timeline menampilkan foto/lokasi, pertahankan batas manager-only dan jangan memperluas akses hanya karena data relasi tersedia.
 
-**Status Task 1:** audit source dan UI ownership selesai. Tidak ada production code diubah. Sebelum Task 2, keputusan definisi KPI “Belum Hadir” harus dituntaskan karena source yang ada hanya membuktikan `NoRecord`, bukan absensi `Absent`.
+**Status Task 1: complete — audit source, status lifecycle, route/action ownership, UI ownership, dan baseline selesai.** Keputusan KPI dari pemilik produk sudah diterapkan: `NoRecord` saja dihitung sebagai Belum Hadir; `Absent` dikecualikan dan hanya merupakan opsi koreksi eksplisit admin. Tidak ada production code diubah.
+
+
+### Task 1 — Penegasan hasil setelah klarifikasi pemilik produk
+
+- KPI **Belum Hadir** hanya menghitung `DailyAttendanceStatus::NoRecord` (`no_record`).
+- `DailyAttendanceStatus::Absent` (`absent`) tidak memiliki KPI dan tidak dihitung sebagai NoRecord; status ini tetap tersedia untuk koreksi eksplisit admin.
+- `NoRecord` diproduksi service ketika tidak ada attendance event, approved leave, atau daily status correction. Ini adalah “belum ada catatan”, bukan bukti ketidakhadiran.
+- KPI harus dihitung terhadap seluruh employee set yang memenuhi filter, sebelum pagination. Baseline controller saat ini mencakup seluruh Employee tanpa filter `user.is_active`; jangan mengubah cakupan ini secara diam-diam.
+- Catatan implementasi: test Task 2 harus membuktikan pegawai `NoRecord` masuk KPI, pegawai dengan koreksi `Absent` tidak masuk KPI Belum Hadir, dan status kehadiran utama tidak tertukar dengan actionable activity.
+
+### Task 1 — Referensi teknis Context7
+
+- Livewire `4.4.8`: full-page component menggunakan `Route::livewire()`, URL-bound properties menggunakan `#[Url]`, dan pagination memakai `WithPagination` dengan reset saat filter berubah. Rujukan: dokumentasi Livewire 4.x yang diambil melalui Context7.
+- Flux UI: komponen core yang terverifikasi mencakup input, select, modal, badge, button, toast, dll.; date picker dan pagination component tercantum sebagai Flux Pro. Untuk Rekap Harian, prioritaskan wrapper/primitive SanMal yang sudah ada dan jangan mengasumsikan date picker Flux tersedia sebelum lockfile dan source package dicek.
