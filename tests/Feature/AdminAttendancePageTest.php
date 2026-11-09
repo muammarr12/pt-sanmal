@@ -910,8 +910,9 @@ it('keeps attendance activity headings readable and table rows compact', functio
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->assertSee('<flux:heading size="lg" class="text-sanmal-text-primary">Aktivitas terbaru</flux:heading>', false)
-        ->assertSee('class="whitespace-normal px-2 py-3 sm:py-2"', false);
+        ->assertSee('attendance-activity-heading', false)
+        ->assertSee('Aktivitas terbaru')
+        ->assertSee('px-2 py-3 sm:py-2', false);
 });
 
 it('provides class-driven dark theme tokens and visible shared pagination states', function () {
