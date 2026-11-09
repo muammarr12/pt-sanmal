@@ -317,13 +317,16 @@ class DailyAttendanceActivityReadModel
      *     is_actionable: bool
      * }
      */
+    /**
+     * @param  class-string  $sourceType
+     */
     private function item(
         string $kind,
         string $label,
         CarbonInterface $occurredAt,
         string $status,
         ?string $description,
-        class-string $sourceType,
+        string $sourceType,
         int $sourceId,
         ?string $actionUrl,
         bool $isActionable = false,
