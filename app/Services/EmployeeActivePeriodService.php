@@ -111,13 +111,15 @@ class EmployeeActivePeriodService
                     continue;
                 }
 
-                if ($oldState !== $state || ! $log->created_at) {
+                $logCreatedAt = $log->created_at;
+
+                if ($oldState !== $state || ! ($logCreatedAt instanceof DateTimeInterface)) {
                     $dataGapEmployeeIds[] = $employee->id;
 
                     continue 2;
                 }
 
-                $transitionDate = $log->created_at->copy()->setTimezone($timezone)->toDateString();
+                $transitionDate = Carbon::instance($logCreatedAt)->setTimezone($timezone)->toDateString();
 
                 if ($transitionDate < $createdDate) {
                     $dataGapEmployeeIds[] = $employee->id;
