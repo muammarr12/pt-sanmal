@@ -35,8 +35,8 @@
 - Consumes: existing `setup_application` step outcome and MariaDB CI job.
 - Produces: a visible SQLite test step with non-blocking failure semantics.
 
-- [ ] **Step 1: Preserve the existing SQLite execution condition** so the suite runs after setup succeeds, even when MariaDB tests fail, and does not run after cancellation.
-- [ ] **Step 2: Add `continue-on-error: true` only to the SQLite step.**
-- [ ] **Step 3: Verify the workflow diff** confirms no MariaDB or other quality gate was made non-blocking.
-- [ ] **Step 4: Commit the workflow and plan** to `feature/admin-attendance-monitoring`.
+- [x] **Step 1: Preserve the existing SQLite execution condition** so the suite runs after setup succeeds, even when MariaDB tests fail, and does not run after cancellation.
+- [x] **Step 2: Add `continue-on-error: true` only to the SQLite step.**
+- [x] **Step 3: Verify the workflow diff** confirms no MariaDB or other quality gate was made non-blocking.
+- [x] **Step 4: Commit the workflow and plan** to `feature/admin-attendance-monitoring`.
 - [ ] **Step 5: Verify the new GitHub Actions run**: MariaDB remains required; SQLite result remains visible and its failure does not fail the job.
