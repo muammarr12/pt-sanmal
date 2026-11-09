@@ -599,7 +599,7 @@ it('renders the findings queue directly with a dynamic active count', function (
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->assertSee('Perlu Perhatian')
+        ->assertSee('Perlu Ditinjau')
         ->assertSee('1')
         ->assertDontSee('aria-controls="attendance-findings-content"', false)
         ->assertDontSee('x-show="open"', false)
@@ -613,7 +613,7 @@ it('hides the findings section entirely when no active findings match the curren
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->assertDontSee('Perlu Ditinjau')
+        ->assertDontSee('data-attendance-findings-section', false)
         ->assertDontSee('attendance-finding-cards', false)
         ->assertDontSee('Tidak ada temuan yang perlu ditinjau.');
 });
@@ -730,7 +730,7 @@ it('keeps the informational not-yet-present state separate from persisted findin
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->assertSee('Belum ada absensi')
-        ->assertDontSee('Perlu Ditinjau')
+        ->assertDontSee('data-attendance-findings-section', false)
         ->assertDontSee('attendance-finding-cards', false);
 });
 
@@ -751,13 +751,13 @@ it('keeps the activity workspace available when the findings query fails', funct
         ->test('pages::admin.kehadiran')
         ->assertSee('Temuan tidak dapat dimuat saat ini.')
         ->assertSee('data-active-findings="unknown"', false)
-        ->assertDontSee('Perlu Ditinjau')
+        ->assertDontSee('data-attendance-findings-section', false)
         ->assertSee('wire:click="retryFindings"', false)
         ->assertSee('Aktivitas terbaru')
         ->assertDontSee('Tidak ada temuan yang perlu ditinjau.')
         ->call('retryFindings')
         ->assertDontSee('Temuan tidak dapat dimuat saat ini.')
-        ->assertDontSee('Perlu Ditinjau');
+        ->assertDontSee('data-attendance-findings-section', false);
 });
 
 it('keeps historical findings visible when the active queue is empty', function () {
@@ -771,7 +771,7 @@ it('keeps historical findings visible when the active queue is empty', function 
         ->test('pages::admin.kehadiran')
         ->assertDontSee('data-finding-id="'.$finding->id.'"', false)
         ->assertSee('data-active-findings="0"', false)
-        ->assertDontSee('Perlu Ditinjau');
+        ->assertDontSee('data-attendance-findings-section', false);
 });
 
 it('preserves the review form and reports a recoverable message when a review write fails', function () {
