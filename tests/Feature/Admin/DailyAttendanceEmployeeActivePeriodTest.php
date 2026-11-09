@@ -98,8 +98,9 @@ it('uses the WITA calendar date for UTC audit timestamps', function () {
 
     $service = app(EmployeeActivePeriodService::class);
 
-    expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-05'))->toBe([])
-        ->and($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([$employee->id]);
+    expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-05'))->toBe([$employee->id])
+        ->and($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([$employee->id])
+        ->and($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-07'))->toBe([]);
 });
 
 it('does not include an employee before the account creation date', function () {
