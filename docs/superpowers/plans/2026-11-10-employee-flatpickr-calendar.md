@@ -75,25 +75,25 @@
 - Adapter owns exactly one Flatpickr instance and exposes narrowly scoped methods for open/close, selected-date synchronization, week navigation, indicator synchronization, and cleanup.
 - The adapter must not own attendance business rules or a second authoritative selected-date value.
 
-- [ ] **Step 1: Add dependency and locale imports**
+- [x] **Step 1: Add dependency and locale imports**
   - Add Flatpickr `4.6.13` to application dependencies.
   - Import Flatpickr base CSS and the Indonesian locale module (`flatpickr/dist/l10n/id.js`).
   - Use the Indonesian locale object with `firstDayOfWeek: 1`; first-day configuration belongs inside the locale object, not as a top-level Flatpickr option.
   - Do not import `weekSelectPlugin` as a substitute for the seven-day strip.
 
-- [ ] **Step 2: Implement one-instance lifecycle**
+- [x] **Step 2: Implement one-instance lifecycle**
   - Initialize on Alpine component init and store the returned instance.
   - Configure `mode: 'single'`, `dateFormat: 'Y-m-d'`, Indonesian locale, and `disableMobile: true` for consistent rendering.
   - Guard against duplicate initialization.
   - Destroy the instance during Alpine cleanup and ensure Livewire morphs do not orphan calendar DOM.
 
-- [ ] **Step 3: Implement monthly markers**
+- [x] **Step 3: Implement monthly markers**
   - Use `onDayCreate(dObj, dStr, fp, dayElem)`; derive the key with `fp.formatDate(dayElem.dateObj, 'Y-m-d')`.
   - Append a safe DOM marker based on the shared date-to-status map.
   - Preserve distinct `present`, `review`, `none`, and `null` semantics; unknown keys create no marker.
   - Use accessible status text; do not rely on color alone.
 
-- [ ] **Step 4: Implement the weekly presentation adapter only if Task 1 passed**
+- [x] **Step 4: Implement the weekly presentation adapter only if Task 1 passed**
   - Render a seven-day row as presentation markup, not as a second calendar engine.
   - Derive the visible week from the Flatpickr instance's current selected date.
   - Selecting a day calls `fp.setDate(...)` and then the existing Livewire selection callback.
@@ -102,7 +102,7 @@
   - Keep the legacy weekly strip available through an isolated fallback branch or temporary QA switch.
   - If synchronization becomes brittle, revert only the experimental weekly adapter and continue with the legacy strip.
 
-- [ ] **Step 5: Add theme-aware Flatpickr styles**
+- [x] **Step 5: Add theme-aware Flatpickr styles**
   - Override calendar surface, border, text, hover, selected, today, focus, navigation, and marker styles with SanMal CSS variables.
   - Keep light/dark changes CSS-driven; do not reinitialize Flatpickr on theme changes.
   - Add restrained transitions and disable non-essential motion under reduced-motion.
@@ -180,3 +180,15 @@
 ## Scope guard
 
 This plan intentionally stops after a validated Employee prototype. The future shared component family (single date, range, time, month, and week strip) and Admin integrations require a separate follow-up plan based on prototype findings. The existing weekly strip is not to be removed as part of this plan.
+
+
+### Task 2 implementation checkpoint — 2026-11-10
+
+Implemented and committed:
+- Pinned `flatpickr@4.6.13` in `package.json` and `package-lock.json`.
+- Registered the adapter through the existing Livewire-provided Alpine lifecycle; no second Alpine runtime.
+- Added `attendanceDatePicker(config)` with one-instance guard, public Flatpickr methods, date-only UTC week derivation, status marker rendering, synchronization, and destroy cleanup.
+- Imported Flatpickr base CSS and added SanMal token-based light/dark styles with reduced-motion handling.
+- Added Node's built-in test suite for the adapter contract and wired `npm run test:js` into `tests.yml`.
+
+**Verification pending:** the current workspace cannot execute repository commands. Run `npm run test:js` and `npm run build` locally after pulling the branch. Task 2 remains open until those logs are reviewed. Browser QA remains Task 4.
