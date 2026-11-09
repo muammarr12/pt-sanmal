@@ -77,11 +77,25 @@ jobs:
         run: composer types:check
 
       - name: Check static analysis for changed application code
-        run: >-
-          vendor/bin/phpstan analyse --no-progress
-          app/Http/Controllers/AdminAuditLogController.php
-          app/Http/Controllers/AdminLeaveRequestController.php
-          app/Http/Middleware/EnsureUserIsActive.php
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mapfile -d '' changed_app_files < <(
+            git diff --name-only -z "$BASE_SHA...$GITHUB_SHA" -- ':(glob)app/**/*.php' |
+              while IFS= read -r -d '' file; do
+                if [ -f "$file" ]; then
+                  printf '%s\\0' "$file"
+                fi
+              done
+          )
+
+          if [ "${#changed_app_files[@]}" -eq 0 ]; then
+            echo "No changed application PHP files to analyze."
+          else
+            echo "Changed application PHP files selected for PHPStan:"
+            printf ' - %s\\n' "${changed_app_files[@]}"
+            vendor/bin/phpstan analyse --no-progress "${changed_app_files[@]}"
+          fi
 
       - name: Run focused attendance finding lifecycle tests on MariaDB
         run: php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php tests/Feature/RecordAttendanceFindingLifecycleTest.php
