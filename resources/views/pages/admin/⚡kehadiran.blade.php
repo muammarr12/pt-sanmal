@@ -753,7 +753,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
                         <div class="grid gap-3 sm:grid-cols-2">
                             <x-ui.textarea name="findingNote" label="{{ __('Catatan penyelesaian') }}" rows="3" resize="none" wire:model="findingNote" />
-                            <x-ui.textarea name="findingDismissReason" label="{{ __('Alasan jika bukan masalah') }}" rows="3" resize="none" wire:model="findingDismissReason" />
+                            <x-ui.textarea name="findingDismissReason" label="{{ __('Alasan jika bukan masalah') }}" rows="3" resize="none" maxlength="255" wire:model="findingDismissReason" />
                         </div>
                     </div>
 
