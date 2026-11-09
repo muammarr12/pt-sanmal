@@ -467,6 +467,7 @@ new #[Title('Absensi')] class extends Component {
             :calendar-month-label="Carbon::parse($calendarMonth)->translatedFormat('F Y')"
             :today-date="now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()"
             :show-monthly-calendar="$showMonthlyCalendar"
+            :prototype="true"
         />
 
         {{-- Ringkasan waktu kerja --}}
