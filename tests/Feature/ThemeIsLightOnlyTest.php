@@ -85,3 +85,16 @@ test('admin attendance overview uses dark sidebar and progress track surfaces', 
         ->assertSee('dark:bg-sanmal-surface-sidebar-dark', false)
         ->assertSee('dark:bg-sanmal-surface-elevated-dark', false);
 });
+
+test('semantic surface utilities switch automatically with Flux dark appearance', function () {
+    $css = file_get_contents(base_path('resources/css/app.css'));
+
+    expect($css)
+        ->toContain('--color-sanmal-surface-sidebar: var(--sanmal-surface-sidebar);')
+        ->toContain('--color-sanmal-surface-primary: var(--sanmal-surface-primary);')
+        ->toContain('--color-sanmal-surface-card: var(--sanmal-surface-card);')
+        ->toContain('--color-sanmal-surface-secondary: var(--sanmal-surface-secondary);')
+        ->toContain('--color-sanmal-surface-inset: var(--sanmal-surface-inset);')
+        ->toContain('--sanmal-surface-card: var(--color-sanmal-surface-card-dark);')
+        ->toContain('--sanmal-surface-secondary: var(--color-sanmal-surface-secondary-dark);');
+});
