@@ -66,7 +66,7 @@ jobs:
               case "$file" in
                 app/*|tests/*|database/factories/*)
                   if [ -f "$file" ]; then
-                    printf '%s\\0' "$file"
+                    printf '%s\0' "$file"
                   fi
                   ;;
               esac
@@ -88,7 +88,7 @@ jobs:
             git diff --name-only -z "$BASE_SHA...$GITHUB_SHA" -- ':(glob)app/**/*.php' |
               while IFS= read -r -d '' file; do
                 if [ -f "$file" ]; then
-                  printf '%s\\0' "$file"
+                  printf '%s\0' "$file"
                 fi
               done
           )
@@ -97,7 +97,7 @@ jobs:
             echo "No changed application PHP files to analyze."
           else
             echo "Changed application PHP files selected for PHPStan:"
-            printf ' - %s\\n' "${changed_app_files[@]}"
+            printf ' - %s\n' "${changed_app_files[@]}"
             vendor/bin/phpstan analyse --no-progress "${changed_app_files[@]}"
           fi
 
