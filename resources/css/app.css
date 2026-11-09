@@ -373,6 +373,14 @@ select:focus[data-flux-control] {
 .sanmal-badge-info { background-color: #e8f1f7 !important; color: #10496d !important; }
 .sanmal-badge-neutral { background-color: #e3ebf3 !important; color: #334155 !important; }
 
+/* Employee badges retain their soft-pill treatment with dark-specific surfaces.
+   Admin badges remain outlined chips through the more specific dialect rules below. */
+.dark .sanmal-badge-success { background-color: #12301f !important; color: var(--sanmal-success-text) !important; }
+.dark .sanmal-badge-warning { background-color: #33280f !important; color: var(--sanmal-warning-text) !important; }
+.dark .sanmal-badge-danger { background-color: #3a1a1e !important; color: var(--sanmal-danger-text) !important; }
+.dark .sanmal-badge-info { background-color: #142c44 !important; color: var(--sanmal-info-text) !important; }
+.dark .sanmal-badge-neutral { background-color: #1f2d3d !important; color: var(--sanmal-text-secondary) !important; }
+
 /* Admin dialect "Instrumen Presisi": semantic badges become outlined square chips.
    Employee dialect keeps the soft pill above — these overrides are scoped to .dialect-admin only. */
 .dialect-admin .sanmal-badge-success { background-color: transparent !important; color: var(--sanmal-success-text) !important; border: 1px solid var(--sanmal-success-text) !important; border-radius: .25rem; }
