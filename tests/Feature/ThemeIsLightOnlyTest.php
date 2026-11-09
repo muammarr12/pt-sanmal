@@ -75,3 +75,13 @@ test('legacy neutral utilities resolve to dark surfaces in both authenticated di
         ->toContain('.dark .dialect-admin .text-blue-700')
         ->toContain('color: var(--sanmal-focus) !important;');
 });
+
+test('admin attendance overview uses dark sidebar and progress track surfaces', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin])->save();
+
+    $this->actingAs($user)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('dark:bg-sanmal-surface-sidebar-dark', false)
+        ->assertSee('dark:bg-sanmal-surface-elevated-dark', false);
+});
