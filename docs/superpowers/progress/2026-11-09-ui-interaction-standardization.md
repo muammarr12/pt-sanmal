@@ -40,6 +40,8 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 
 - Added CSS contract test in commit `e84a3e61aa3853f4c7b09c0e143fa3d201d3f63c` for verified Flux control markers, semantic hover/placeholder tokens, checkbox invalid marker, and reduced-motion support. The current Actions run #42600850569 started on the previous head `e5b526f`; a fresh run on the test commit is still required.
 
+- First CSS contract CI attempt (#42600943505) was blocked by a pre-existing extra blank line in `DesignTokensTest.php`; removed that unrelated formatting debt in commit `c2680e4`. Run #42601065095 still checked the previous head `479ff01`, so a fresh run on the corrected current head is required.
+
 ## Task results
 
 Task 1: complete (commits `96b0142`.. `28d835a`; RED confirmed by run #42599649964; GREEN and latest CSS/build verification by run #42600166180). Baseline: two known `DashboardTest` failures remain unchanged.
