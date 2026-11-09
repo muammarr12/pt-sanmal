@@ -73,12 +73,6 @@ jobs:
             done |
             xargs -0 -r vendor/bin/pint --test
 
-      - name: Run historical employee active-period tests on MariaDB
-        run: php artisan test tests/Feature/Admin/DailyAttendanceEmployeeActivePeriodTest.php
-
-      - name: Run focused attendance review regression tests on MariaDB
-        run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
-
       - name: Run repository-wide static analysis (existing baseline debt)
         continue-on-error: true
         run: composer types:check
@@ -103,6 +97,12 @@ jobs:
             printf ' - %s\n' "${changed_app_files[@]}"
             vendor/bin/phpstan analyse --no-progress "${changed_app_files[@]}"
           fi
+
+      - name: Run historical employee active-period tests on MariaDB
+        run: php artisan test tests/Feature/Admin/DailyAttendanceEmployeeActivePeriodTest.php
+
+      - name: Run focused attendance review regression tests on MariaDB
+        run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
 
       - name: Run focused attendance finding lifecycle tests on MariaDB
         run: php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php tests/Feature/RecordAttendanceFindingLifecycleTest.php
