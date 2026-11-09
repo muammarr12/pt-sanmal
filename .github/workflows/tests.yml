@@ -73,6 +73,9 @@ jobs:
             done |
             xargs -0 -r vendor/bin/pint --test
 
+      - name: Run historical employee active-period tests on MariaDB
+        run: php artisan test tests/Feature/Admin/DailyAttendanceEmployeeActivePeriodTest.php
+
       - name: Run focused attendance review regression tests on MariaDB
         run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
 
