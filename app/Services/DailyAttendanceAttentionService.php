@@ -12,7 +12,6 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class DailyAttendanceAttentionService
@@ -48,18 +47,13 @@ class DailyAttendanceAttentionService
                 OvertimeRequest::query()
                     ->whereIn('employee_id', $employeeIds)
                     ->whereDate('session_date', $reportDate)
-                    ->where(
-                        /** @param Builder<OvertimeRequest> $query */
-                        function (Builder $query): void {
+                    ->where(function ($query): void {
                         $query->where('state', OvertimeState::NeedsReview)
-                            ->orWhere(
-                                /** @param Builder<OvertimeRequest> $pending */
-                                function (Builder $pending): void {
+                            ->orWhere(function ($pending): void {
                                 $pending->where('approval_status', OvertimeApprovalStatus::Pending)
                                     ->where('state', '!=', OvertimeState::Cancelled);
-                                });
-                            },
-                    )
+                            });
+                    })
                     ->pluck('employee_id'),
             )
             ->concat(
