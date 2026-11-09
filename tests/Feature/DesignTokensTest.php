@@ -95,3 +95,18 @@ test('Flux menus use semantic surfaces and a visible keyboard focus token', func
     expect($css)->toContain('var(--sanmal-border)');
     expect($css)->toContain('var(--sanmal-focus)');
 });
+
+test('shared shell actions meet touch targets and use semantic focus and toast surfaces', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain('@media (pointer: coarse)');
+    expect($css)->toContain('[data-flux-pagination] :is(a, button, [aria-disabled="true"])');
+    expect($css)->toContain('[data-flux-menu-item]');
+    expect($css)->toContain('[data-flux-toast-dialog] ui-close button');
+    expect($css)->toContain('min-width: 44px;');
+    expect($css)->toContain('min-height: 44px;');
+    expect($css)->toContain('[data-flux-pagination] :is(a, button):focus-visible');
+    expect($css)->toContain('.sanmal-sidebar-item[data-flux-sidebar-item]:focus-visible');
+    expect($css)->toContain('[data-flux-toast-dialog] > div');
+    expect($css)->toContain('var(--sanmal-surface-card)');
+});
