@@ -566,6 +566,32 @@ it('defaults activity and finding date filters to today in WITA and excludes the
     }
 });
 
+it('renders four monitoring metrics and counts distinct employees with attendance records', function () {
+    $admin = attendancePageAdmin();
+    $first = attendancePageEmployee('Pegawai Statistik Satu');
+    $second = attendancePageEmployee('Pegawai Statistik Dua');
+
+    foreach ([$first, $first, $second] as $employee) {
+        AttendanceRecord::query()->create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => now(),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => CarbonImmutable::now('Asia/Makassar')->toDateString(),
+        ]);
+    }
+
+    $html = Livewire::actingAs($admin)->test('pages::admin.kehadiran')->html();
+
+    expect($html)->toContain('Pegawai')
+        ->toContain('Hadir')
+        ->toContain('Perlu Ditinjau')
+        ->toContain('Belum Ada')
+        ->toContain('grid-cols-2')
+        ->toContain('>2</p>');
+});
+
 it('renders the findings queue directly with a dynamic active count', function () {
     $admin = attendancePageAdmin();
     $employee = attendancePageEmployee('Pegawai Temuan');
@@ -582,55 +608,38 @@ it('renders the findings queue directly with a dynamic active count', function (
         ->assertSee('Pegawai Temuan');
 });
 
-it('shows a clear empty state when no active findings match the current date', function () {
+it('hides the findings section entirely when no active findings match the current date', function () {
     $admin = attendancePageAdmin();
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->assertSee('Perlu Perhatian')
-        ->assertSee('Tidak ada temuan yang perlu ditinjau.')
-        ->assertDontSee('aria-controls="attendance-findings-content"', false)
-        ->assertDontSee('x-show="open"', false);
+        ->assertDontSee('Perlu Ditinjau')
+        ->assertDontSee('attendance-finding-cards', false)
+        ->assertDontSee('Tidak ada temuan yang perlu ditinjau.');
 });
 
-it('filters findings by status, rule, priority, date range, and employee', function () {
+it('shows all active findings without secondary filters and respects the shared date and employee filters', function () {
     $admin = attendancePageAdmin();
     $alpha = attendancePageEmployee('Pegawai Finding Alpha');
     $beta = attendancePageEmployee('Pegawai Finding Beta');
 
-    $alphaOtherRule = attendancePageFinding($alpha, '2026-11-09', [
-        'rule_key' => 'manual_review_test',
-    ]);
-    $alphaRuleMatch = attendancePageFinding($alpha, '2026-11-09');
-    $betaResolved = attendancePageFinding($beta, '2026-11-09', [
-        'status' => AttendanceFindingStatus::Resolved,
-    ]);
-    attendancePageFinding($alpha, '2026-11-08', [
-        'status' => AttendanceFindingStatus::InReview,
-    ]);
+    $alphaFinding = attendancePageFinding($alpha, '2026-11-09');
+    $betaFinding = attendancePageFinding($beta, '2026-11-09');
+    $historical = attendancePageFinding($alpha, '2026-11-08');
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->set('dateFrom', '2026-11-09')
         ->set('dateTo', '2026-11-09')
-        ->set('findingStatus', 'resolved')
-        ->assertSee('Sesi terbuka lebih dari 12 jam')
-        ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
-        ->assertDontSee('data-finding-id="'.$alphaRuleMatch->id.'"', false)
-        ->set('findingRule', 'open_session_threshold')
-        ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
-        ->set('findingPriority', 'normal')
-        ->assertSee('data-finding-id="'.$betaResolved->id.'"', false)
+        ->assertSee('data-finding-id="'.$alphaFinding->id.'"', false)
+        ->assertSee('data-finding-id="'.$betaFinding->id.'"', false)
+        ->assertDontSee('data-finding-id="'.$historical->id.'"', false)
+        ->assertDontSee('Status temuan')
+        ->assertDontSee('Jenis temuan')
+        ->assertDontSee('Semua prioritas')
         ->set('employeeId', (string) $alpha->id)
-        ->assertDontSee('data-finding-id="'.$betaResolved->id.'"', false)
-        ->set('findingStatus', 'active')
-        ->set('findingRule', 'open_session_threshold')
-        ->assertSee('data-finding-id="'.$alphaRuleMatch->id.'"', false)
-        ->assertDontSee('data-finding-id="'.$alphaOtherRule->id.'"', false)
-        ->assertDontSee('data-finding-id="'.$betaResolved->id.'"', false)
-        ->assertSee('data-active-findings="1"', false);
-
-    expect($alphaRuleMatch->fresh()->status)->toBe(AttendanceFindingStatus::Open);
+        ->assertSee('data-finding-id="'.$alphaFinding->id.'"', false)
+        ->assertDontSee('data-finding-id="'.$betaFinding->id.'"', false);
 });
 
 it('shows effective clock-in, live duration, overtime context, and last detection for a finding', function () {
@@ -721,8 +730,8 @@ it('keeps the informational not-yet-present state separate from persisted findin
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->assertSee('Belum ada absensi')
-        ->assertSee('Tidak ada temuan yang perlu ditinjau.')
-        ->assertSee('Perlu Perhatian');
+        ->assertDontSee('Perlu Ditinjau')
+        ->assertDontSee('attendance-finding-cards', false);
 });
 
 it('keeps the activity workspace available when the findings query fails', function () {
@@ -742,13 +751,13 @@ it('keeps the activity workspace available when the findings query fails', funct
         ->test('pages::admin.kehadiran')
         ->assertSee('Temuan tidak dapat dimuat saat ini.')
         ->assertSee('data-active-findings="unknown"', false)
-        ->assertDontSee('aria-controls="attendance-findings-content"', false)
+        ->assertDontSee('Perlu Ditinjau')
         ->assertSee('wire:click="retryFindings"', false)
         ->assertSee('Aktivitas terbaru')
         ->assertDontSee('Tidak ada temuan yang perlu ditinjau.')
         ->call('retryFindings')
         ->assertDontSee('Temuan tidak dapat dimuat saat ini.')
-        ->assertSee('Tidak ada temuan yang perlu ditinjau.');
+        ->assertDontSee('Perlu Ditinjau');
 });
 
 it('keeps historical findings visible when the active queue is empty', function () {
@@ -760,10 +769,9 @@ it('keeps historical findings visible when the active queue is empty', function 
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->set('findingStatus', 'resolved')
-        ->assertSee('data-finding-id="'.$finding->id.'"', false)
+        ->assertDontSee('data-finding-id="'.$finding->id.'"', false)
         ->assertSee('data-active-findings="0"', false)
-        ->assertDontSee('aria-controls="attendance-findings-content"', false);
+        ->assertDontSee('Perlu Ditinjau');
 });
 
 it('preserves the review form and reports a recoverable message when a review write fails', function () {
