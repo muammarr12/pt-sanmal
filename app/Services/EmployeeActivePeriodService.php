@@ -60,7 +60,9 @@ class EmployeeActivePeriodService
             $logsByUser[(int) $log->auditable_id][] = $log;
         }
 
+        /** @var list<int> $activeEmployeeIds */
         $activeEmployeeIds = [];
+        /** @var list<int> $dataGapEmployeeIds */
         $dataGapEmployeeIds = [];
 
         foreach ($employees as $employee) {
