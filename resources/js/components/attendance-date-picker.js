@@ -8,7 +8,7 @@ const STATUS_LABELS = Object.freeze({
 });
 
 function parseDateOnly(value) {
-    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
         throw new TypeError('Date must use YYYY-MM-DD format.');
     }
 
@@ -39,7 +39,7 @@ function monthKeyFrom(year, monthIndex) {
 }
 
 function validateMonthKey(value) {
-    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}$/.test(value)) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}$/.test(value)) {
         throw new TypeError('Month must use YYYY-MM format.');
     }
 
