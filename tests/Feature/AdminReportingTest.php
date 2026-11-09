@@ -93,7 +93,7 @@ it('exports daily attendance XLSX without executable formulas', function () {
         ->toContain("'=HYPERLINK");
 });
 
-it('renders the daily attendance report with a reusable employee card', function () {
+it('renders the daily attendance report with responsive employee presentation', function () {
     $admin = reportingUser(UserRole::Admin);
     $employeeUser = User::factory()->create(['name' => 'Pegawai Uji']);
     Employee::query()->create(['user_id' => $employeeUser->id]);
@@ -101,11 +101,10 @@ it('renders the daily attendance report with a reusable employee card', function
     $this->actingAs($admin)
         ->get(route('admin.daily-attendance', ['date' => '2026-11-02']))
         ->assertOk()
-        ->assertSee('Rekap Absensi Harian')
+        ->assertSee('Rekap Harian')
         ->assertSee('Pegawai Uji')
-        ->assertSee('Koreksi status harian')
-        ->assertSee('name="date"', false)
-        ->assertSee('November 2026');
+        ->assertSee('Daftar rekap absensi harian')
+        ->assertSee('Lihat aktivitas');
 });
 
 it('logs out inactive users before they can access authenticated pages', function () {
