@@ -15,6 +15,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 class DailyAttendanceActivityReadModel
@@ -88,11 +89,16 @@ class DailyAttendanceActivityReadModel
         // by DailyAttendanceStatusService in a bounded batch. If a caller supplies
         // records without the correction relation loaded, load it for the whole
         // event collection once rather than triggering lazy loads per record.
-        $attendanceEvents = collect();
+        $attendanceEvents = new EloquentCollection;
 
         foreach ($employees as $employee) {
             $daily = $dailyStatuses[(int) $employee->id][$reportDate] ?? [];
-            $attendanceEvents = $attendanceEvents->concat($daily['events'] ?? collect());
+
+            foreach (($daily['events'] ?? collect()) as $event) {
+                if ($event instanceof AttendanceRecord) {
+                    $attendanceEvents->push($event);
+                }
+            }
         }
 
         $attendanceEvents->loadMissing('approvedCorrection');
