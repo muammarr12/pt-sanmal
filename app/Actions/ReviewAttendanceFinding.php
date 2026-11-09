@@ -73,9 +73,15 @@ final class ReviewAttendanceFinding
     public function dismiss(AttendanceFinding $finding, User $actor, string $reason): AttendanceFinding
     {
         $reason = trim($reason);
-        if ($reason === '') {
-            throw ValidationException::withMessages(['reason' => 'Alasan penolakan temuan wajib diisi.']);
-        }
+
+        Validator::make(
+            ['reason' => $reason],
+            ['reason' => ['required', 'string', 'max:255']],
+            [
+                'reason.required' => 'Alasan penolakan temuan wajib diisi.',
+                'reason.max' => 'Alasan penolakan temuan maksimal 255 karakter.',
+            ],
+        )->validate();
 
         $this->authorize($actor, 'dismiss', $finding);
 
