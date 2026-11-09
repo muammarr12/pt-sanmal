@@ -8,7 +8,7 @@ const STATUS_LABELS = Object.freeze({
 });
 
 function parseDateOnly(value) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
         throw new TypeError('Date must use YYYY-MM-DD format.');
     }
 
@@ -32,6 +32,24 @@ function formatDateOnly(date) {
         String(date.getUTCMonth() + 1).padStart(2, '0'),
         String(date.getUTCDate()).padStart(2, '0'),
     ].join('-');
+}
+
+function monthKeyFrom(year, monthIndex) {
+    return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+}
+
+function validateMonthKey(value) {
+    if (typeof value !== 'string' || !/^\\d{4}-\\d{2}$/.test(value)) {
+        throw new TypeError('Month must use YYYY-MM format.');
+    }
+
+    const [year, month] = value.split('-').map(Number);
+
+    if (month < 1 || month > 12) {
+        throw new RangeError('Month must be a valid calendar month.');
+    }
+
+    return value;
 }
 
 export function getWeekDates(value) {
@@ -61,9 +79,25 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
     return {
         instance: null,
         indicators: { ...(config.indicators ?? {}) },
+        isOpen: false,
+        loadingIndicators: false,
+        indicatorLoadError: false,
+        monthRequestSequence: 0,
 
         get selectedDate() {
             return selectedDateFrom(this.instance) ?? config.selectedDate ?? null;
+        },
+
+        get monthLabel() {
+            if (!this.selectedDate) {
+                return '';
+            }
+
+            return new Intl.DateTimeFormat('id-ID', {
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+            }).format(parseDateOnly(this.selectedDate));
         },
 
         get weekDates() {
@@ -73,6 +107,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         get weekDays() {
             return this.weekDates.map((date) => {
                 const parsedDate = parseDateOnly(date);
+                const indicator = this.indicators[date] ?? null;
 
                 return {
                     date,
@@ -82,6 +117,8 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                         timeZone: 'UTC',
                     }).format(parsedDate),
                     today: date === config.todayDate,
+                    indicator,
+                    statusLabel: STATUS_LABELS[indicator] ?? '',
                 };
             });
         },
@@ -96,6 +133,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                 dateFormat: 'Y-m-d',
                 defaultDate: config.selectedDate,
                 disableMobile: true,
+                positionElement: this.$refs.trigger,
                 locale: {
                     ...locale,
                     firstDayOfWeek: 1,
@@ -105,15 +143,72 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                         config.onSelect?.(dateString);
                     }
                 },
+                onMonthChange: (_selectedDates, _dateString, instance) => (
+                    this.loadVisibleMonth(instance)
+                ),
+                onYearChange: (_selectedDates, _dateString, instance) => (
+                    this.loadVisibleMonth(instance)
+                ),
                 onDayCreate: (_dateObject, _dateString, instance, dayElement) => {
                     this.renderDayIndicator(instance, dayElement);
                 },
                 onReady: (_selectedDates, _dateString, instance) => {
                     instance.calendarContainer?.classList.add('attendance-date-picker__calendar');
+
+                    if (instance.calendarContainer) {
+                        instance.calendarContainer.id = 'employee-attendance-flatpickr-calendar';
+                        instance.calendarContainer.setAttribute('role', 'dialog');
+                        instance.calendarContainer.setAttribute('aria-label', 'Pilih tanggal absensi');
+                    }
+
+                    return this.loadVisibleMonth(instance);
+                },
+                onOpen: () => {
+                    this.isOpen = true;
+                },
+                onClose: () => {
+                    this.isOpen = false;
+                    this.$refs?.trigger?.focus();
                 },
             });
 
             return this.instance;
+        },
+
+        loadVisibleMonth(instance = this.instance) {
+            if (!instance) {
+                return Promise.resolve();
+            }
+
+            return this.loadMonthIndicators(monthKeyFrom(instance.currentYear, instance.currentMonth));
+        },
+
+        async loadMonthIndicators(month) {
+            validateMonthKey(month);
+
+            const requestSequence = ++this.monthRequestSequence;
+            this.loadingIndicators = true;
+            this.indicatorLoadError = false;
+
+            try {
+                const indicators = await config.onMonthChange?.(month);
+
+                if (requestSequence !== this.monthRequestSequence) {
+                    return;
+                }
+
+                this.syncIndicators(indicators);
+                this.loadingIndicators = false;
+            } catch {
+                if (requestSequence !== this.monthRequestSequence) {
+                    return;
+                }
+
+                this.indicators = {};
+                this.loadingIndicators = false;
+                this.indicatorLoadError = true;
+                this.instance?.redraw();
+            }
         },
 
         selectDate(value) {
@@ -146,6 +241,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
 
         syncIndicators(indicators) {
             this.indicators = { ...(indicators ?? {}) };
+            this.indicatorLoadError = false;
             this.instance?.redraw();
         },
 
@@ -175,9 +271,13 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
 
         close() {
             this.instance?.close();
+            this.isOpen = false;
+            this.$refs?.trigger?.focus();
         },
 
         destroy() {
+            this.monthRequestSequence += 1;
+
             if (!this.instance) {
                 return;
             }
