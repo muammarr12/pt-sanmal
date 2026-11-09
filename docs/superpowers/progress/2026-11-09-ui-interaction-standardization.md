@@ -31,6 +31,13 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 
 - Latest branch changes `08dd0a9` (CSS interaction rules) and `28d835a` (ledger update) were committed after run #42599930940 started on head `b91a667`; that run therefore does not verify the CSS/build change. A new PR run on the current head is required.
 
+## Task 2: in progress
+
+- Source audit confirmed the installed dependency is Flux UI `v2.20.1` at `ee9ad7f` (from `composer.lock`).
+- Flux input, native select, and textarea source already set `aria-invalid="true"` and `data-invalid` from the Laravel error bag; their rendered controls also expose `data-flux-control`.
+- Flux checkbox source exposes `data-flux-control` and `data-flux-checkbox`, but does not map the error bag to invalid markers. This is the concrete implementation gap; the plan was narrowed accordingly.
+- Added test-only commit `e09527f9783effdabd6192f7c2695aafa91a2175` covering input/select/textarea markers and the missing checkbox invalid state, plus explicit invalid override. RED verification is pending a PR Actions run against this commit.
+
 ## Task results
 
-Task 1: complete (commits `96b0142`..`28d835a`; RED confirmed by run #42599649964; GREEN and latest CSS/build verification by run #42600166180). Baseline: two known `DashboardTest` failures remain unchanged.
+Task 1: complete (commits `96b0142`.. `28d835a`; RED confirmed by run #42599649964; GREEN and latest CSS/build verification by run #42600166180). Baseline: two known `DashboardTest` failures remain unchanged.
