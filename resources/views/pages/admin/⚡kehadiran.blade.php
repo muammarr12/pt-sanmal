@@ -65,28 +65,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     {
         if ($property === 'findingNote') {
             $this->resetValidation('findingNote');
-
-            return;
         }
 
         if ($property === 'findingDismissReason') {
             $this->resetValidation('findingDismissReason');
-
-            return;
-        }
-
-        if (! in_array($property, [
-            'dateFrom',
-            'dateTo',
-            'employeeId',
-            'clientId',
-            'locationId',
-            'projectId',
-            'search',
-            'attendanceType',
-            'workType',
-        ], true)) {
-            return;
         }
 
         unset($this->records, $this->notYetPresent, $this->findingsWorkspace);
