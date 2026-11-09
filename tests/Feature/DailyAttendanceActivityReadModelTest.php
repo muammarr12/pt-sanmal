@@ -1,0 +1,141 @@
+<?php
+
+use App\Enums\AttendanceType;
+use App\Enums\LeaveRequestStatus;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
+use App\Enums\UserRole;
+use App\Enums\WorkType;
+use App\Models\AttendanceCorrection;
+use App\Models\AttendanceRecord;
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
+use App\Models\OvertimeRequest;
+use App\Models\User;
+use App\Services\DailyAttendanceActivityReadModel;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+function dailyActivityEmployee(string $name): Employee
+{
+    $user = User::factory()->create(['name' => $name]);
+    $user->forceFill([
+        'role' => UserRole::Employee,
+        'is_active' => true,
+    ])->save();
+
+    return Employee::query()->create(['user_id' => $user->id]);
+}
+
+it('builds a chronological daily activity timeline from batched attendance and request sources', function () {
+    $employee = dailyActivityEmployee('Pegawai Timeline');
+    $date = '2026-11-10';
+
+    $attendance = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-10 01:02:00', 'UTC'),
+        'attendance_date' => $date,
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'gps',
+        'location_status' => 'captured',
+    ]);
+
+    $leaveType = LeaveType::query()->create([
+        'code' => 'sick',
+        'name' => 'Sakit',
+        'is_active' => true,
+    ]);
+
+    $leave = LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-11-09',
+        'end_date' => $date,
+        'reason' => 'Sedang sakit',
+        'status' => LeaveRequestStatus::Pending,
+        'created_at' => Carbon::parse('2026-11-10 00:30:00', 'UTC'),
+        'updated_at' => Carbon::parse('2026-11-10 00:30:00', 'UTC'),
+    ]);
+
+    $overtime = OvertimeRequest::query()->create([
+        'employee_id' => $employee->id,
+        'session_date' => $date,
+        'reason' => 'Penyelesaian pekerjaan',
+        'scheduled_start_at' => Carbon::parse('2026-11-10 10:00:00', 'UTC'),
+        'scheduled_end_at' => Carbon::parse('2026-11-10 12:00:00', 'UTC'),
+        'timezone' => 'Asia/Makassar',
+        'state' => OvertimeState::Scheduled,
+        'approval_status' => OvertimeApprovalStatus::Pending,
+    ]);
+
+    $correction = AttendanceCorrection::query()->create([
+        'employee_id' => $employee->id,
+        'requested_type' => AttendanceType::ClockOut->value,
+        'requested_recorded_at' => Carbon::parse('2026-11-10 10:00:00', 'UTC'),
+        'attendance_date' => $date,
+        'reason' => 'Lupa melakukan clock-out',
+        'status' => 'pending',
+        'created_at' => Carbon::parse('2026-11-10 03:00:00', 'UTC'),
+        'updated_at' => Carbon::parse('2026-11-10 03:00:00', 'UTC'),
+    ]);
+
+    $dailyStatuses = [
+        $employee->id => [
+            $date => [
+                'events' => collect([$attendance]),
+                'correction' => null,
+            ],
+        ],
+    ];
+
+    $readModel = app(DailyAttendanceActivityReadModel::class)
+        ->forEmployeesDate(collect([$employee]), $date, $dailyStatuses);
+
+    expect($readModel[$employee->id]['activity_count'])->toBe(4)
+        ->and($readModel[$employee->id]['actionable_count'])->toBe(3)
+        ->and($readModel[$employee->id]['needs_attention'])->toBeTrue()
+        ->and(collect($readModel[$employee->id]['items'])->pluck('kind')->all())
+        ->toBe(['leave_request', 'attendance', 'attendance_correction', 'overtime'])
+        ->and($readModel[$employee->id]['items'][0]['occurred_at']->toDateTimeString())
+        ->toBe('2026-11-10 08:30:00')
+        ->and($readModel[$employee->id]['items'][0]['action_url'])
+        ->toBe(route('admin.leave-requests.show', $leave))
+        ->and($readModel[$employee->id]['items'][2]['action_url'])
+        ->toBe(route('admin.attendance-corrections.show', $correction))
+        ->and($readModel[$employee->id]['items'][3]['action_url'])
+        ->toBe(route('admin.overtime-requests.show', $overtime));
+});
+
+it('keeps the number of activity queries constant as the employee collection grows', function () {
+    $oneEmployee = dailyActivityEmployee('Pegawai Satu');
+    $twoEmployee = dailyActivityEmployee('Pegawai Dua');
+    $date = '2026-11-10';
+    $readModel = app(DailyAttendanceActivityReadModel::class);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $readModel->forEmployeesDate(
+        collect([$oneEmployee]),
+        $date,
+        [],
+    );
+    $singleEmployeeQueryCount = count(DB::getQueryLog());
+
+    DB::flushQueryLog();
+
+    $readModel->forEmployeesDate(
+        collect([$oneEmployee, $twoEmployee]),
+        $date,
+        [],
+    );
+    $multipleEmployeeQueryCount = count(DB::getQueryLog());
+
+    DB::disableQueryLog();
+
+    expect($multipleEmployeeQueryCount)->toBe($singleEmployeeQueryCount)
+        ->and($singleEmployeeQueryCount)->toBe(4);
+});
