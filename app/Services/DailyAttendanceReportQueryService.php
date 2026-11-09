@@ -16,14 +16,14 @@ class DailyAttendanceReportQueryService
     public function __construct(
         private readonly EmployeeActivePeriodService $employeeActivePeriodService,
         private readonly DailyAttendanceStatusService $dailyAttendanceStatusService,
-        private readonly DailyAttendanceAttentionService $dailyAttendanceAttentionService,
+        private readonly DailyAttendanceActivityReadModel $dailyAttendanceActivityReadModel,
     ) {}
 
     /**
      * Build the complete filtered employee set and KPI values before pagination.
      *
      * @return array{
-     *     rows: Collection<int, array{employee: Employee, daily: array<string, mixed>, needs_attention: bool}>,
+     *     rows: Collection<int, array{employee: Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int, needs_attention: bool}, needs_attention: bool}>,
      *     metrics: array{total: int, present: int, needs_attention: int, no_record: int}
      * }
      */
@@ -82,20 +82,30 @@ class DailyAttendanceReportQueryService
             'Asia/Makassar',
         );
 
-        $attentionEmployeeIds = $this->dailyAttendanceAttentionService
-            ->employeeIdsForDate($employees, $reportDate);
-        $attentionIdSet = array_fill_keys($attentionEmployeeIds, true);
+        $activitiesByEmployee = $this->dailyAttendanceActivityReadModel->forEmployeesDate(
+            $employees,
+            $reportDate,
+            $dailyStatuses,
+        );
 
-        /** @var Collection<int, array{employee: Employee, daily: array<string, mixed>, needs_attention: bool}> $rows */
+        /** @var Collection<int, array{employee: Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int, needs_attention: bool}, needs_attention: bool}> $rows */
         $rows = $employees
-            ->map(function (Employee $employee) use ($dailyStatuses, $attentionIdSet, $reportDate) {
+            ->map(function (Employee $employee) use ($dailyStatuses, $activitiesByEmployee, $reportDate) {
                 $daily = $dailyStatuses[$employee->id][$reportDate]
                     ?? throw new LogicException('Status harian pegawai tidak tersedia untuk tanggal laporan.');
+
+                $activity = $activitiesByEmployee[$employee->id] ?? [
+                    'items' => [],
+                    'activity_count' => 0,
+                    'actionable_count' => 0,
+                    'needs_attention' => false,
+                ];
 
                 return [
                     'employee' => $employee,
                     'daily' => $daily,
-                    'needs_attention' => isset($attentionIdSet[$employee->id]),
+                    'activity' => $activity,
+                    'needs_attention' => $activity['needs_attention'],
                 ];
             })
             ->filter(function (array $row) use ($status, $activity): bool {
