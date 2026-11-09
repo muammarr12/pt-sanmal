@@ -42,6 +42,9 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 
 - First CSS contract CI attempt (#42600943505) was blocked by a pre-existing extra blank line in `DesignTokensTest.php`; removed that unrelated formatting debt in commit `c2680e4`. Run #42601065095 still checked the previous head `479ff01`, so a fresh run on the corrected current head is required.
 
+- RED evidence: GitHub Actions run [#42601130016](https://github.com/leonsmith128/pt-sanmal/actions/runs/42601130016), head `c2680e4`, passed Pint and static-analysis steps, then failed the new checkbox invalid-state test and CSS state-contract test as expected. The two known DashboardTest failures also remained; 465 tests passed, 1 skipped.
+- Implemented the checkbox invalid mapping and theme-aware control states in commit `0b12a29a778b7ff410b1295ee627c90979974c63`. Latest-head CI verification is pending.
+
 ## Task results
 
 Task 1: complete (commits `96b0142`.. `28d835a`; RED confirmed by run #42599649964; GREEN and latest CSS/build verification by run #42600166180). Baseline: two known `DashboardTest` failures remain unchanged.
