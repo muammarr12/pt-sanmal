@@ -14,6 +14,8 @@
         'sanmal-button-primary' => $variant === 'primary',
         'sanmal-button-secondary' => in_array($variant, ['outline', 'secondary'], true) && $attributes->get('color') === null,
         'sanmal-button-danger' => $variant === 'danger' && $attributes->get('color') === null,
+        'sanmal-button-ghost' => $variant === 'ghost',
+        'min-h-11 min-w-11' => $square,
     ];
 @endphp
 
