@@ -985,4 +985,3 @@ it('limits the dismissal reason textarea to the database column length', functio
 
     expect($html)->toContain('maxlength="255"');
 });
-
