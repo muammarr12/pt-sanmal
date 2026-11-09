@@ -127,6 +127,35 @@ it('requires a non-empty dismissal reason and records the reason in immutable au
         ->and($audit->new_values['reason'])->toBe('Clock-out dilakukan di luar aplikasi dan sudah diverifikasi.');
 });
 
+it('accepts a dismissal reason at the 255-character database limit', function () {
+    $actor = adminReviewActor(UserRole::Superadmin);
+    [$finding] = adminReviewFinding();
+    $reason = str_repeat('a', 255);
+
+    $dismissed = app(ReviewAttendanceFinding::class)->dismiss($finding, $actor, $reason);
+
+    expect($dismissed->closure_reason)->toBe($reason)
+        ->and($dismissed->status)->toBe(AttendanceFindingStatus::Dismissed)
+        ->and(AuditLog::query()->where('action', 'attendance_finding.dismissed')->sole()->new_values['reason'])->toBe($reason);
+});
+
+it('rejects a dismissal reason longer than 255 characters without changing the finding', function () {
+    $actor = adminReviewActor(UserRole::Superadmin);
+    [$finding] = adminReviewFinding();
+    $exception = null;
+
+    try {
+        app(ReviewAttendanceFinding::class)->dismiss($finding, $actor, str_repeat('a', 256));
+    } catch (ValidationException $caught) {
+        $exception = $caught;
+    }
+
+    expect($exception)->toBeInstanceOf(ValidationException::class)
+        ->and($exception->errors())->toHaveKey('reason')
+        ->and($finding->fresh()->status)->toBe(AttendanceFindingStatus::Open)
+        ->and(AuditLog::query()->where('action', 'attendance_finding.dismissed')->exists())->toBeFalse();
+});
+
 it('preserves attendance evidence and rejects invalid repeated transitions', function () {
     $actor = adminReviewActor(UserRole::Admin);
     [$finding, $session] = adminReviewFinding();
