@@ -144,6 +144,20 @@ it('accepts immutable Eloquent creation timestamps when reconstructing the histo
         ->toBe([$employee->id]);
 });
 
+it('accepts immutable audit timestamps when reconstructing the historical roster', function () {
+    $employee = historicalRosterEmployee();
+
+    Date::use(CarbonImmutable::class);
+    recordActiveTransition($employee->user, true, false, '2026-11-05 15:00:00');
+
+    expect(AuditLog::query()->firstOrFail()->created_at)->toBeInstanceOf(CarbonImmutable::class);
+
+    $service = app(EmployeeActivePeriodService::class);
+
+    expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-05'))->toBe([$employee->id])
+        ->and($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([]);
+});
+
 it('reports a data gap for an inactive account without transition history', function () {
     $employee = historicalRosterEmployee();
     $employee->user->forceFill(['is_active' => false])->save();
