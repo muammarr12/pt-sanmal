@@ -48,3 +48,18 @@ test('semantic dark tokens also override employee dialect surfaces', function ()
         ->toContain('--sanmal-surface-page: var(--color-sanmal-surface-page-dark);')
         ->toContain('--sanmal-border: var(--color-sanmal-border-dark);');
 });
+
+test('semantic feedback badges retain distinct dark theme treatments', function () {
+    $css = file_get_contents(base_path('resources/css/app.css'));
+
+    foreach (['success', 'warning', 'danger', 'info', 'neutral'] as $status) {
+        expect($css)->toContain(".dark .sanmal-badge-{$status}");
+    }
+
+    expect($css)
+        ->toContain('var(--sanmal-success-text)')
+        ->toContain('var(--sanmal-warning-text)')
+        ->toContain('var(--sanmal-danger-text)')
+        ->toContain('var(--sanmal-info-text)')
+        ->toContain('var(--sanmal-text-secondary)');
+});
