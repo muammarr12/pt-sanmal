@@ -79,6 +79,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
     return {
         instance: null,
         indicators: { ...(config.indicators ?? {}) },
+        todayDate: config.todayDate ?? null,
         isOpen: false,
         loadingIndicators: false,
         indicatorLoadError: false,
