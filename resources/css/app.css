@@ -6,6 +6,8 @@
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 
 @theme {
     --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -45,6 +47,16 @@
     --color-sanmal-surface-secondary: #eaf0f6;
     --color-sanmal-surface-inset: #e3ebf3;
     --color-sanmal-border: var(--sanmal-border);
+
+    /* Dark surfaces shared by Flux variants and SanMal components. */
+    --color-sanmal-surface-page-dark: #0c1520;
+    --color-sanmal-surface-sidebar-dark: #0a111b;
+    --color-sanmal-surface-primary-dark: #131f2e;
+    --color-sanmal-surface-card-dark: #131f2e;
+    --color-sanmal-surface-secondary-dark: #1a293b;
+    --color-sanmal-surface-inset-dark: #1a293b;
+    --color-sanmal-surface-elevated-dark: #223449;
+    --color-sanmal-border-dark: #2b3d52;
 
     --color-accent: #0e3b6b;
     --color-accent-content: #0e3b6b;
@@ -89,6 +101,25 @@
     --sanmal-info-text: #10496d;
 }
 
+.dark {
+    color-scheme: dark;
+    --color-sanmal-border: #2b3d52;
+    --sanmal-focus: #8ab4e8;
+    --sanmal-text-primary: #e6edf5;
+    --sanmal-text-secondary: #b3c1d1;
+    --sanmal-text-muted: #8b9db1;
+    --sanmal-text-sidebar: #b3c1d1;
+    --sanmal-text-sidebar-muted: #8b9db1;
+    --sanmal-control-border: #5a7391;
+    --sanmal-success-text: #7fd6a0;
+    --sanmal-warning-text: #f0c065;
+    --sanmal-danger-text: #f59a9a;
+    --sanmal-info-text: #8ec5f0;
+    --color-accent: #8ab4e8;
+    --color-accent-content: #8ab4e8;
+    --color-accent-foreground: #0c1520;
+}
+
 
 @layer base {
     *,
@@ -102,6 +133,12 @@
     body {
         color: var(--sanmal-text-primary);
     }
+}
+
+/* Flux headings should always follow the active SanMal text token, not OS dark-mode defaults. */
+.dialect-admin [data-flux-heading],
+.dialect-employee [data-flux-heading] {
+    color: var(--sanmal-text-primary) !important;
 }
 
 /* Flux field primitives: shared rhythm and readable labels without changing control behavior. */
@@ -179,6 +216,17 @@ select:focus[data-flux-control] {
         border-color: var(--color-sanmal-brand-blue-dark) !important;
     }
 
+    .dark .sanmal-button-primary {
+        background-color: var(--color-sanmal-brand-yellow-dark) !important;
+        border-color: var(--color-sanmal-brand-yellow-dark) !important;
+        color: #172033 !important;
+    }
+
+    .dark .sanmal-button-primary:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+        border-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+    }
+
     .sanmal-button-primary:focus-visible,
     .sanmal-button-secondary:focus-visible,
     .sanmal-button-danger:focus-visible {
@@ -212,6 +260,19 @@ select:focus[data-flux-control] {
         box-shadow: inset 0 0 0 1px var(--color-sanmal-brand-blue);
     }
 
+    .dark .sanmal-button-secondary {
+        background-color: transparent !important;
+        border-color: var(--sanmal-control-border) !important;
+        color: var(--sanmal-text-primary) !important;
+        box-shadow: none;
+    }
+
+    .dark .sanmal-button-secondary:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-inset-dark) !important;
+        border-color: var(--sanmal-control-border) !important;
+        color: var(--sanmal-text-primary) !important;
+    }
+
     /* Keep secondary actions neutral; reserve yellow for the narrow brand accent line. */
 
     .sanmal-button-danger {
@@ -224,6 +285,16 @@ select:focus[data-flux-control] {
     .sanmal-button-danger:hover:not(:disabled, [disabled]) {
         background-color: #991b1b !important;
         border-color: #991b1b !important;
+    }
+
+    .dark .sanmal-button-danger {
+        background-color: #dc2626 !important;
+        border-color: #dc2626 !important;
+    }
+
+    .dark .sanmal-button-danger:hover:not(:disabled, [disabled]) {
+        background-color: #b91c1c !important;
+        border-color: #b91c1c !important;
     }
 }
 
@@ -344,4 +415,44 @@ body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
     font-weight: 600;
     border-radius: var(--sanmal-sidebar-item-radius);
     border-left: 3px solid var(--color-sanmal-brand-yellow) !important;
+}
+
+/* Shared pagination: explicit separators and a high-contrast current-page state.
+   Cover both Flux table pagination and Livewire's standard pagination links. */
+[data-flux-pagination] {
+    border-top: 1px solid var(--color-sanmal-border) !important;
+}
+
+[data-flux-pagination] :is(a, button) {
+    border: 1px solid var(--color-sanmal-border) !important;
+    color: var(--sanmal-text-secondary) !important;
+}
+
+[data-flux-pagination] :is(a, button)[aria-current="page"],
+[data-flux-pagination] [aria-current="page"] {
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: var(--color-accent-foreground) !important;
+}
+
+[data-flux-pagination] [aria-current="page"] * {
+    color: inherit !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] :is(a, button, span[aria-current="page"]) {
+    border-color: var(--color-sanmal-border) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] :is(a, button) {
+    color: var(--sanmal-text-secondary) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] {
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: var(--color-accent-foreground) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
+    color: inherit !important;
 }
