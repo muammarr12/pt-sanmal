@@ -864,7 +864,7 @@ it('renders the attendance page description consistently with other admin pages'
         ->assertSee('Pantau aktivitas absensi pegawai, periksa temuan yang memerlukan peninjauan, dan kelola koreksi waktu kehadiran.');
 });
 
-it('uses centered high-contrast styling for every attendance table header', function () {
+it('centers attendance table headers and body cells consistently', function () {
     $html = Livewire::actingAs(attendancePageAdmin())
         ->test('pages::admin.kehadiran')
         ->html();
@@ -872,7 +872,10 @@ it('uses centered high-contrast styling for every attendance table header', func
     expect($html)
         ->toContain('attendance-table-heading')
         ->toContain('text-[var(--sanmal-text-primary)]')
-        ->toContain('text-center');
+        ->toContain('text-center')
+        ->toContain('.attendance-desktop-table tbody td')
+        ->toContain('text-align: center;')
+        ->toContain('vertical-align: middle;');
 });
 
 it('marks the not-yet-present metric unavailable when the current filters cannot calculate it', function () {
