@@ -41,25 +41,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class OvertimeRequest extends Model
 {
-    /**
-     * @return array{
-     *     session_date: 'date',
-     *     scheduled_start_at: 'datetime',
-     *     scheduled_end_at: 'datetime',
-     *     final_start_at: 'datetime',
-     *     final_end_at: 'datetime',
-     *     finalized_at: 'datetime',
-     *     photo_confirmed_at: 'datetime',
-     *     reminder_sent_at: 'datetime',
-     *     start_due_notified_at: 'datetime',
-     *     completed_at: 'datetime',
-     *     cancelled_at: 'datetime',
-     *     decided_at: 'datetime',
-     *     decision_seen_at: 'datetime',
-     *     state: class-string<OvertimeState>,
-     *     approval_status: class-string<OvertimeApprovalStatus>
-     * }
-     */
+    /** @return array{session_date: 'date', scheduled_start_at: 'datetime', scheduled_end_at: 'datetime', final_start_at: 'datetime', final_end_at: 'datetime', finalized_at: 'datetime', photo_confirmed_at: 'datetime', reminder_sent_at: 'datetime', start_due_notified_at: 'datetime', completed_at: 'datetime', cancelled_at: 'datetime', decided_at: 'datetime', decision_seen_at: 'datetime', state: class-string<OvertimeState>, approval_status: class-string<OvertimeApprovalStatus>} */
     protected function casts(): array
     {
         return [
