@@ -488,6 +488,29 @@ select:focus[data-flux-control] {
 
 
 
+
+/* Flux menu panel and keyboard focus use SanMal's semantic surface/focus tokens. */
+[data-flux-menu] {
+    background-color: var(--sanmal-surface-card) !important;
+    border-color: var(--sanmal-border) !important;
+}
+
+[data-flux-menu-item] {
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+[data-flux-menu-item]:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-menu-item] {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
 /* Keep Flux sidebar navigation icons visually consistent in expanded and collapsed states. */
 [data-flux-sidebar-item] svg {
     width: 1.25rem !important;
