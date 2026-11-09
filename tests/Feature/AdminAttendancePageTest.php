@@ -588,7 +588,8 @@ it('renders four monitoring metrics and counts distinct employees with attendanc
         ->toContain('Hadir')
         ->toContain('Perlu Ditinjau')
         ->toContain('Belum Ada')
-        ->toContain('grid-cols-2')
+        ->toContain('grid-cols-1')
+        ->toContain('sm:grid-cols-4')
         ->toContain('>2</p>');
 });
 
