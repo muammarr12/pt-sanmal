@@ -5,7 +5,7 @@ use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\EmployeeActivePeriodService;
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
 
 function historicalRosterEmployee(string $name = 'Pegawai Historis', UserRole $role = UserRole::Employee): Employee
 {
@@ -31,7 +31,7 @@ function recordActiveTransition(User $user, bool $old, bool $new, string $at): v
     $user->forceFill(['is_active' => $new])->save();
 }
 
-afterEach(function () {
+afterEach(function (): void {
     Carbon::setTestNow();
 });
 
