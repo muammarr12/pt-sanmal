@@ -52,6 +52,9 @@ PR: #32 (draft; targets `feature/admin-attendance-monitoring`)
 
 - Task 3 tests added in commit `3fe8ce7`: Flux menu marker characterization, modal accessible/focus/backdrop contract, modal reduced-motion regression, and stronger notification Escape/navigation assertions. PR head is `8ed6852`; a fresh Actions run on that test head is required because the currently queued runs were created against earlier plan commits.
 
+- Task 3 RED evidence: run [#42602133721](https://github.com/leonsmith128/pt-sanmal/actions/runs/42602133721), head `8ed6852`, passed Pint/static-analysis/focused attendance checks; MariaDB suite had 470 passed and 4 failures: the two known DashboardTest baseline failures plus the expected menu-token and modal reduced-motion regressions. Flux menu marker test and modal accessibility/backdrop tests passed.
+- Implemented semantic Flux menu panel/focus styling and paired all modal enter/leave transitions with `motion-reduce:transition-none` in commit `637057b`. Latest-head verification pending.
+
 ## Task results
 
 Task 1: complete (RED #42599649964; GREEN/build #42600166180). Two pre-existing `DashboardTest` failures remain.
