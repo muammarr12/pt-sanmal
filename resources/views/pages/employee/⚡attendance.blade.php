@@ -13,6 +13,7 @@ use App\Models\AttendanceRecord;
 use App\Models\OvertimeRequest;
 use App\Support\AttendanceEvidence;
 use Illuminate\Support\Carbon;
+use InvalidArgumentException;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -140,7 +141,7 @@ new #[Title('Absensi')] class extends Component {
     {
         try {
             $date = Carbon::createFromFormat('!'.$format, $value, RecordAttendance::DEFAULT_TIMEZONE);
-        } catch (\\InvalidArgumentException) {
+        } catch (InvalidArgumentException) {
             return null;
         }
 
