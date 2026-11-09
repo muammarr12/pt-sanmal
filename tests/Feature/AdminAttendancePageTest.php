@@ -904,3 +904,27 @@ it('explains the immediate effect of direct timestamp corrections in the correct
         ->assertSee('Koreksi akan langsung diterapkan setelah disimpan.')
         ->assertSee('Timestamp asli tetap tersimpan dan perubahan tercatat dalam audit log.');
 });
+
+it('keeps attendance activity headings readable and table rows compact', function () {
+    $admin = attendancePageAdmin();
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->assertSee('<flux:heading size="lg" class="text-sanmal-text-primary">Aktivitas terbaru</flux:heading>', false)
+        ->assertSee('class="whitespace-normal px-2 py-3 sm:py-2"', false);
+});
+
+it('provides class-driven dark theme tokens and visible shared pagination states', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+    $card = file_get_contents(resource_path('views/components/ui/card.blade.php'));
+
+    expect($css)
+        ->toContain('@custom-variant dark (&:where(.dark, .dark *));')
+        ->toContain('--color-sanmal-surface-card-dark: #131f2e;')
+        ->toContain('--sanmal-text-primary: #e6edf5;')
+        ->toContain('.dark .sanmal-button-secondary')
+        ->toContain('[data-flux-pagination]')
+        ->toContain('[aria-current="page"]');
+
+    expect($card)->toContain('dark:bg-sanmal-surface-card-dark');
+});
