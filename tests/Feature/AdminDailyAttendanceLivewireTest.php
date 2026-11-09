@@ -194,3 +194,58 @@ it('resets non-date filters without changing the selected report date', function
         ->assertSet('status', '')
         ->assertSet('activity', 'all');
 });
+
+it('renders the batched employee activity timeline in desktop and mobile disclosures', function () {
+    $admin = dailyAttendancePageAdmin();
+    $employee = dailyAttendancePageEmployee('Pegawai Dengan Timeline');
+    $leaveType = LeaveType::query()->create([
+        'code' => 'sakit-timeline',
+        'name' => 'Sakit',
+        'is_active' => true,
+    ]);
+    $leave = LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-11-10',
+        'end_date' => '2026-11-10',
+        'reason' => 'Sedang menjalani pemeriksaan.',
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+    $leave->forceFill([
+        'created_at' => Carbon::parse('2026-11-10 01:15:00', 'UTC'),
+        'updated_at' => Carbon::parse('2026-11-10 01:15:00', 'UTC'),
+    ])->saveQuietly();
+
+    $html = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('daily-attendance-detail-'.$employee->id, false)
+        ->assertSee('daily-attendance-mobile-detail-'.$employee->id, false)
+        ->assertSee('x-data="{ expanded: false }"', false)
+        ->assertSee('x-on:click="expanded = ! expanded"', false)
+        ->assertSee('x-bind:aria-expanded="expanded"', false)
+        ->assertSee('aria-controls="daily-attendance-detail-'.$employee->id.'"', false)
+        ->assertSee('aria-controls="daily-attendance-mobile-detail-'.$employee->id.'"', false)
+        ->assertSee('Aktivitas pada tanggal ini')
+        ->assertSee('Sakit')
+        ->assertSee('Menunggu persetujuan')
+        ->assertSee('Sedang menjalani pemeriksaan.')
+        ->assertSee('09:15')
+        ->assertSee(route('admin.leave-requests.show', $leave), false)
+        ->html();
+
+    expect(substr_count($html, 'x-on:click="expanded = ! expanded"'))->toBe(2)
+        ->and($html)->toContain('x-show="expanded"')
+        ->and($html)->not->toContain('wire:click="toggle');
+});
+
+it('renders a clear empty state inside each employee activity disclosure', function () {
+    $admin = dailyAttendancePageAdmin();
+    dailyAttendancePageEmployee('Pegawai Tanpa Aktivitas');
+
+    Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('Belum ada aktivitas tambahan pada tanggal ini.');
+});
+
