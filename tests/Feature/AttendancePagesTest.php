@@ -720,3 +720,86 @@ test('attendance history does not expose a map link for unverified GPS coordinat
     expect($payload['mapUrl'])->toBeNull()
         ->and($response->getContent())->toContain('attendance-event-detail-title');
 });
+
+
+test('attendance calendar month indicators return a Monday-aligned 42-day map matching the weekly strip', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+    $admin = userWithRole(UserRole::Admin);
+
+    DailyStatusCorrection::create([
+        'employee_id' => $employee->employee->id,
+        'attendance_date' => '2026-11-17',
+        'status' => DailyAttendanceStatus::Present,
+        'reason' => 'Koreksi administratif.',
+        'created_by' => $admin->id,
+    ]);
+
+    DailyStatusCorrection::create([
+        'employee_id' => $employee->employee->id,
+        'attendance_date' => '2026-11-18',
+        'status' => DailyAttendanceStatus::NeedsReview,
+        'reason' => 'Perlu ditinjau.',
+        'created_by' => $admin->id,
+    ]);
+
+    $component = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->set('selectedDate', '2026-11-18');
+
+    $instance = $component->instance();
+    $indicators = $instance->calendarIndicatorsForMonth('2026-11');
+    $weekIndicators = collect($instance->weekCalendarDays)
+        ->mapWithKeys(fn (array $day) => [$day['date'] => $day['indicator']])
+        ->all();
+
+    expect($indicators)
+        ->toHaveCount(42)
+        ->and(array_key_first($indicators))->toBe('2026-10-26')
+        ->and(array_key_last($indicators))->toBe('2026-12-06')
+        ->and($indicators['2026-11-17'])->toBe('present')
+        ->and($indicators['2026-11-18'])->toBe('review')
+        ->and($indicators['2026-11-19'])->toBe('none');
+
+    foreach ($weekIndicators as $date => $status) {
+        expect($indicators[$date])->toBe($status);
+    }
+});
+
+test('attendance calendar rejects malformed or impossible month values', function () {
+    $employee = userWithRole(UserRole::Employee);
+    $instance = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->instance();
+
+    foreach (['2026-1', '2026-13', '2026-00', '2026-11-01', 'not-a-month'] as $month) {
+        expect(fn () => $instance->calendarIndicatorsForMonth($month))
+            ->toThrow(\\Symfony\\Component\\HttpKernel\\Exception\\HttpException::class);
+    }
+});
+
+test('attendance calendar selection rejects malformed and impossible date-only values', function () {
+    $employee = userWithRole(UserRole::Employee);
+    $instance = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->instance();
+
+    foreach (['2026-2-03', '2026-02-30', '2026-13-01', 'not-a-date'] as $date) {
+        expect(fn () => $instance->selectCalendarDate($date))
+            ->toThrow(\\Symfony\\Component\\HttpKernel\\Exception\\HttpException::class);
+    }
+});
+
+test('attendance calendar selection accepts a valid date outside the legacy 42-day grid and updates the week', function () {
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->set('selectedDate', '2026-11-18')
+        ->call('selectCalendarDate', '2026-12-31')
+        ->assertSet('selectedDate', '2026-12-31')
+        ->assertSet('calendarMonth', '2026-12-01')
+        ->assertSet('showMonthlyCalendar', false)
+        ->assertSee('Kam', false);
+});
