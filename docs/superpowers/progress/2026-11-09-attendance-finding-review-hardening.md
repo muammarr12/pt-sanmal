@@ -16,13 +16,14 @@
 ### Task 1 — Dismissal length
 
 - RED: Actions run #2050 (commit `143d004`) ran the new 256-character test against the existing action. It failed with MariaDB SQLSTATE[22001], "Data too long for column 'closure_reason'", confirming the missing server-side validation.
+- The first implementation missed the Validator facade import; Actions #2058 exposed `Class "App\\Actions\\Validator" not found`. The import has since been added; GREEN is pending.
 - GREEN implementation committed: `ReviewAttendanceFinding::dismiss()` now trims then validates `required|string|max:255` with Laravel Validator and preserves `reason` error key; the UI dismissal textarea has `maxlength="255"`.
 - UI regression test added to assert the rendered maxlength. The first run containing that test (#2053) stopped at Pint due an extra blank line at EOF; file ending was normalized in commit `f1d66ce`. It has not yet had a passing test run.
 
 ### Task 2 — Pagination isolation
 
 - Regression test added in `AdminAttendancePageTest`: seeds 31 activity rows and 9 findings, moves both paginators to page 2, then edits review fields and expects both paginator states to remain on page 2.
-- Current branch intentionally has the old broad `updated()` hook restored while obtaining a test-first RED run. The final allowlisted hook implementation is pending.
+- RED: Actions #2058 (`da15d65`) ran the focused regression tests and proved the pagination defect: after setting both paginator states to page 2, editing a review field reset the page to 1. The final allowlisted hook implementation is now committed; GREEN is pending.
 - A focused CI step for `AdminAttendanceFindingReviewTest` and `AdminAttendancePageTest` was added before PHPStan to expose regression output even when the changed-code analysis is red.
 
 ### Task 3 — Larastan and changed-file PHPStan
@@ -30,7 +31,7 @@
 - CI changed-code step now discovers changed existing PHP files under `app/` using NUL-delimited git pathspec output, prints the selected list, and analyzes every path; it is fail-closed.
 - The first edit used double-escaped printf delimiters; corrected to actual NUL/newline printf escapes in commit `dc758c9`.
 - `OvertimeRequest::casts()` precise array-shape PHPDoc is pending.
-- The next CI run must confirm shell selection and reveal the exact errors before the cast annotation is applied.
+- RED: Actions #2057 (`dc758c9`) confirmed the NUL-safe selection and analyzed eight changed app files. It exposed 19 errors: OvertimeRequest enum/datetime cast inference, RecordAttendance builder generics and target return inference, direct attendance-date access, and detector enum nullsafe access. The run stopped at changed-code PHPStan as expected.
 
 ### Task 4 — DashboardTest baseline
 
@@ -42,7 +43,8 @@
 
 - #2050 — `143d004`: formatting, repository PHPStan, old changed-code check, focused finding lifecycle tests passed; MariaDB 478 passed, 3 failed, 1 skipped. The new 256-character test failed as expected with MariaDB truncation. Two DashboardTest failures remained.
 - #2053 — `c9c7ea0`: stopped at Pint because `AdminAttendancePageTest.php` had `single_blank_line_at_eof`; no test steps ran.
-- #2057 — `dc758c9`: pending/being inspected at time of ledger update.
+- #2057 — `dc758c9`: failed at changed-code PHPStan as expected; 19 errors across eight changed app files, exact list recorded above.
+- #2058 — `da15d65`: focused regression step ran; 46 passed, 5 failed. Failures included the expected pagination RED, plus the missing Validator import and existing review error-mapping tests failing as a consequence. UI maxlength assertion passed.
 
 ## Known limitations
 
