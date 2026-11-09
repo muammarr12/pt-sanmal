@@ -24,12 +24,12 @@ Membuat halaman Kehadiran lebih ringkas dan mudah dipindai tanpa mengurangi fung
 
 ## Keputusan desain
 
-- Pertahankan tiga metrik yang sudah ada; jangan menambah metrik baru dalam pekerjaan UI ini.
+- Tampilkan empat metrik ringkas: Pegawai, Hadir (jumlah pegawai unik dengan catatan pada cakupan filter), Perlu Ditinjau (jumlah finding aktif), dan Belum Ada. Nilai Perlu Ditinjau mengikuti cakupan tanggal dan pegawai yang sama dengan filter absensi.
 - Filter memiliki satu disclosure saja. Hapus wrapper collapsible di luar komponen filter; tata field dalam dua kolom pada desktop dan satu kolom pada layar kecil. Tombol Reset filter berada di dalam disclosure yang sama dan berdekatan dengan kontrol filter.
-- Perlu Perhatian tidak collapsible. Temuan aktif/hasil filter tampil langsung sebagai kartu dua kolom pada desktop dan satu kolom pada mobile. Setiap kartu menampilkan pegawai, alasan temuan, prioritas, status, tanggal/konteks ClockIn, durasi berjalan, konteks lembur, dan deteksi terakhir secukupnya.
+- Perlu Ditinjau tidak collapsible dan tidak memiliki dropdown/filter internal. Semua finding aktif (Open dan InReview) yang sesuai cakupan tanggal dan pegawai pada filter utama langsung tampil sebagai kartu dua kolom pada desktop dan satu kolom pada mobile. Section hanya dirender ketika jumlah finding aktif lebih dari nol; jika kosong, section dan seluruh komponennya disembunyikan. Setiap kartu menampilkan pegawai, alasan temuan, prioritas, status, tanggal/konteks ClockIn, durasi berjalan, konteks lembur, dan deteksi terakhir secukupnya.
 - Tombol **Tinjau/Lanjutkan** langsung membuka dialog peninjauan untuk temuan yang dipilih. Dialog memuat konteks temuan, catatan penyelesaian, alasan jika bukan masalah, serta tindakan yang sudah tersedia. Validasi, otorisasi, audit log, dan penanganan error tetap menggunakan action Livewire/server yang sekarang.
 - Aktivitas Terbaru tetap full-width dan mempertahankan tabel desktop, daftar mobile, pagination, sorting, export, detail, bukti foto/GPS, dan koreksi timestamp.
-- Pertahankan bahasa faktual; temuan bukan kesimpulan pelanggaran kebijakan.
+- Jika query finding gagal, tampilkan pesan error dan tindakan coba lagi secara terpisah tanpa mengarang kondisi kosong atau menyembunyikan kegagalan.\n- Pertahankan bahasa faktual; temuan bukan kesimpulan pelanggaran kebijakan.
 
 ## Non-goals dan batasan
 
