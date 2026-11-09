@@ -192,6 +192,13 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             validateMonthKey(month);
 
             if (this.loadedMonthKey === month && !this.indicatorLoadError) {
+                if (this.pendingMonthKey !== null) {
+                    this.monthRequestSequence += 1;
+                    this.pendingMonthKey = null;
+                    this.pendingMonthPromise = null;
+                    this.loadingIndicators = false;
+                }
+
                 return Promise.resolve();
             }
 
