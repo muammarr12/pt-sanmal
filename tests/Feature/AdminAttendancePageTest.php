@@ -567,7 +567,7 @@ it('defaults activity and finding date filters to today in WITA and excludes the
     }
 });
 
-it('renders the findings queue with a dynamic active count and a collapsed empty state', function () {
+it('renders the findings queue directly with a dynamic active count', function () {
     $admin = attendancePageAdmin();
     $employee = attendancePageEmployee('Pegawai Temuan');
     attendancePageFinding($employee, CarbonImmutable::now('Asia/Makassar')->toDateString());
@@ -579,7 +579,7 @@ it('renders the findings queue with a dynamic active count and a collapsed empty
         ->assertDontSee('aria-controls="attendance-findings-content"', false)
         ->assertDontSee('x-show="open"', false)
         ->assertSee('attendance-finding-cards', false)
-        ->assertSee('grid-cols-1 md:grid-cols-2', false)
+        ->assertSee('grid grid-cols-1 gap-3 md:grid-cols-2', false)
         ->assertSee('Pegawai Temuan');
 });
 
@@ -802,10 +802,13 @@ it('keeps the filter disclosure singular and places reset beside its controls', 
 
     $html = Livewire::actingAs($admin)->test('pages::admin.kehadiran')->html();
 
+    $controlsStart = strpos($html, 'id="admin-attendance-filter-controls"');
+    $resetAction = strpos($html, 'wire:click="resetAdditionalFilters"');
+
     expect(substr_count($html, 'aria-controls="admin-attendance-filter-controls"'))->toBe(1)
         ->and($html)->toContain('sm:grid-cols-2 lg:grid-cols-2')
-        ->and($html)->not->toContain('x-admin.filter-panel')
-        ->and($html)->toContain('wire:click="resetAdditionalFilters"');
+        ->and($controlsStart)->not->toBeFalse()
+        ->and($resetAction)->toBeGreaterThan($controlsStart);
 });
 
 it('opens the shared review dialog for the selected finding and closes it on cancel', function () {
