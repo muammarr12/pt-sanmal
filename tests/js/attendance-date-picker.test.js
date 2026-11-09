@@ -367,7 +367,7 @@ test('clears stale markers and exposes an error when the latest month request fa
 test('weekly presentation exposes the same indicator state and accessible labels', () => {
     const harness = createHarness({
         selectedDate: '2026-11-10',
-        indicators: { '2026-11-10': 'review' },
+        indicators: { '2026-11-10': 'review', '2026-11-11': 'unknown' },
     });
 
     harness.component.init();
@@ -376,4 +376,9 @@ test('weekly presentation exposes the same indicator state and accessible labels
 
     assert.equal(selectedDay.indicator, 'review');
     assert.equal(selectedDay.statusLabel, 'Perlu ditinjau');
+
+    const unknownDay = harness.component.weekDays.find((day) => day.date === '2026-11-11');
+
+    assert.equal(unknownDay.indicator, null);
+    assert.equal(unknownDay.statusLabel, '');
 });
