@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property OvertimeState $state
+ * @property OvertimeApprovalStatus $approval_status
+ */
 #[Fillable([
     'employee_id',
     'session_date',
