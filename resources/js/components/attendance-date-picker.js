@@ -168,7 +168,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                 },
                 onClose: () => {
                     this.isOpen = false;
-                    this.$refs?.trigger?.focus();
+                    this.$refs?.trigger?.focus?.();
                 },
             });
 
@@ -267,12 +267,13 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
 
         open() {
             this.instance?.open();
+            this.instance?.calendarContainer?.querySelector('.flatpickr-day.selected')?.focus();
         },
 
         close() {
             this.instance?.close();
             this.isOpen = false;
-            this.$refs?.trigger?.focus();
+            this.$refs?.trigger?.focus?.();
         },
 
         destroy() {
