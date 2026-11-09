@@ -285,7 +285,7 @@ class RecordAttendance
     private function resolveTarget(?WorkType $workType, mixed $locationId, mixed $projectId): array
     {
         if ($workType === WorkType::Office) {
-            $location = self::officeLocations()->find($locationId);
+            $location = self::officeLocations()->whereKey($locationId)->first();
 
             if ($location === null) {
                 $this->fail('locationId', 'Lokasi kantor tidak valid.');
@@ -295,7 +295,7 @@ class RecordAttendance
         }
 
         if ($workType === WorkType::Onsite) {
-            $project = self::availableForAttendance()->find($projectId);
+            $project = self::availableForAttendance()->whereKey($projectId)->first();
 
             if ($project === null) {
                 $this->fail('projectId', 'Proyek tidak valid atau tidak tersedia untuk absensi.');
