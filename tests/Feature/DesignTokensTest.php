@@ -41,7 +41,6 @@ test('active controls use a high-contrast navy accent while yellow stays a decor
     expect($css)->toContain('color: #ffffff !important;');
 });
 
-
 test('date and time controls use readable SanMal text tokens', function () {
     $css = file_get_contents(resource_path('css/app.css'));
 
