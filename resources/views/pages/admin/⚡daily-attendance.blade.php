@@ -147,7 +147,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
     }
 }; ?>
 
-<x-layouts::app :title="__('Rekap Absensi Harian')">
+<section class="w-full">
     <x-ui.page gap="4">
         <x-admin.page-header
             :title="__('Rekap Absensi Harian')"
@@ -240,4 +240,4 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
 
         {{ $this->rows->links() }}
     </x-ui.page>
-</x-layouts::app>
+</section>
