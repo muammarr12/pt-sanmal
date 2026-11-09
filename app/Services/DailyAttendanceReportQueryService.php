@@ -80,7 +80,7 @@ class DailyAttendanceReportQueryService
         $attentionIdSet = array_fill_keys($attentionEmployeeIds, true);
 
         $rows = $employees
-            ->map(function (Employee $employee) use ($dailyStatuses, $attentionIdSet, $reportDate): array {
+            ->map(function (Employee $employee) use ($dailyStatuses, $attentionIdSet, $reportDate) {
                 $daily = $dailyStatuses[$employee->id][$reportDate]
                     ?? throw new LogicException('Status harian pegawai tidak tersedia untuk tanggal laporan.');
 
