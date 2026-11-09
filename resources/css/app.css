@@ -103,6 +103,8 @@
 
 .dark {
     color-scheme: dark;
+    --sanmal-surface-page: var(--color-sanmal-surface-page-dark);
+    --sanmal-border: var(--color-sanmal-border-dark);
     --color-sanmal-border: #2b3d52;
     --sanmal-focus: #8ab4e8;
     --sanmal-text-primary: #e6edf5;
@@ -397,6 +399,12 @@ select:focus[data-flux-control] {
     /* Font antarmuka (body) dan display data (mono) diwariskan dari :root,
        agar konsisten antar dialek admin dan employee. IBM font hanya untuk
        display data (class font-mono di views), bukan untuk UI chrome. */
+}
+
+/* Employee's light dialect defaults must not override the active dark appearance. */
+.dark .dialect-employee {
+    --sanmal-surface-page: var(--color-sanmal-surface-page-dark);
+    --sanmal-border: var(--color-sanmal-border-dark);
 }
 
 .dialect-admin,
