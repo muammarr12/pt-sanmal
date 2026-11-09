@@ -10,7 +10,8 @@
 
 @php
     $controlId = $id ?? $name;
-    $isInvalid = $invalid ?? (filled($name) && $errors->has($name));
+    $errorBag = $errors ?? app('view')->shared('errors');
+    $isInvalid = $invalid ?? (filled($name) && $errorBag?->has($name));
     $ariaInvalid = $invalid === null
         ? ($attributes->get('aria-invalid') ?? ($isInvalid ? 'true' : null))
         : ($isInvalid ? 'true' : 'false');
