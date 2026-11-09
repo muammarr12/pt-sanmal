@@ -99,7 +99,6 @@ test('semantic surface utilities switch automatically with Flux dark appearance'
         ->toContain('--sanmal-surface-secondary: var(--color-sanmal-surface-secondary-dark);');
 });
 
-
 test('dark neutral hover and focus selectors use valid CSS escaping', function () {
     $css = file_get_contents(base_path('resources/css/app.css'));
 
