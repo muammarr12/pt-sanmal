@@ -36,7 +36,7 @@
 ### Task 4 — DashboardTest baseline
 
 - The two failures remain `employee dashboard presents a clear no-record state...` and `employee dashboard explains an open attendance session...`.
-- The dashboard Blade file blob at the PR base SHA and current branch was identical at inspection time, but that alone is not sufficient proof that the tests fail on base.
+- `DashboardTest.php` is byte-identical at PR base and current head. The dashboard Blade differs, but the inspected diff changes only visual theme/icon/link classes, not the expected strings. This makes a content regression less likely, but does not replace an actual base-SHA test run.
 - The GitHub Actions connector exposes PR-triggered runs only; no workflow-dispatch action is available. A direct base-SHA test run is still required. Do not label these failures baseline without that evidence.
 
 ## CI runs
@@ -45,6 +45,7 @@
 - #2053 — `c9c7ea0`: stopped at Pint because `AdminAttendancePageTest.php` had `single_blank_line_at_eof`; no test steps ran.
 - #2057 — `dc758c9`: failed at changed-code PHPStan as expected; 19 errors across eight changed app files, exact list recorded above.
 - #2058 — `da15d65`: focused regression step ran; 46 passed, 5 failed. Failures included the expected pagination RED, plus the missing Validator import and existing review error-mapping tests failing as a consequence. UI maxlength assertion passed.
+- #2068 — `317843`: Pint stopped before tests due `phpdoc_align` in the multiline OvertimeRequest cast shape. The annotation has been reformatted to the repository's one-line array-shape convention; verification pending.
 
 ## Known limitations
 
