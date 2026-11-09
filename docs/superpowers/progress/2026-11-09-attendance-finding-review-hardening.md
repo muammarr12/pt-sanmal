@@ -52,3 +52,13 @@
 - No local shell/worktree/browser is exposed in this session; no local commands or visual browser QA can be claimed.
 - Full MariaDB and SQLite verification must be performed by CI on the final head.
 - PR #31 must remain Draft until the required CI and browser QA gates are satisfied.
+
+
+### SQLite cross-check
+
+- #2079 — current hardening head: SQLite **475 passed, 7 failed, 2 skipped**.
+- #2080 — temporary PR #34 from pre-hardening PR #31 head `d33094b`: SQLite **471 passed, 7 failed, 2 skipped**.
+- Both runs have the exact same seven failures: five `AdminAttendancePageTest` finding-rendering tests and the two `DashboardTest` cases. The new 255/256 dismissal tests and pagination-isolation test pass on the current SQLite run.
+- This confirms the five SQLite finding-rendering failures predate this hardening follow-up and are already present in the original PR #31 head. They are not caused by the changes in this follow-up, but remain an unresolved PR #31 cross-database compatibility gap.
+- Temporary PR #34 was closed without merging. Temporary PR #33 was also closed without merging.
+- The temporary log-tail diagnostic produced no application log files and was removed. The durable CI change remains: SQLite runs even if MariaDB fails, provided application setup succeeded.
