@@ -881,7 +881,8 @@ it('marks the not-yet-present metric unavailable when the current filters cannot
         ->set('dateFrom', '2026-11-08')
         ->set('dateTo', '2026-11-09')
         ->assertSee('data-not-yet-present-count="unavailable"', false)
-        ->assertSee('>—</p>', false);
+        ->assertSee('>—</p>', false)
+        ->assertSee('Tersedia untuk satu tanggal tanpa filter tambahan.');
 });
 
 it('explains the immediate effect of direct timestamp corrections in the correction dialog', function () {
