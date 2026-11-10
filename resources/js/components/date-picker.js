@@ -116,7 +116,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
             this.instance = flatpickrFactory(this.$refs.input, {
                 mode,
                 dateFormat: DISPLAY_FORMAT,
-                defaultDate: mode === 'single' ? initialDates : initialDates,
+                defaultDate: initialDates,
                 minDate: minDate ?? undefined,
                 maxDate: maxDate ?? undefined,
                 allowInput: false,
@@ -258,6 +258,11 @@ export function createDatePicker(config = {}, dependencies = {}) {
         clear() {
             if (this.instance) {
                 this.instance.clear();
+
+                if (this.startValue || this.endValue) {
+                    this.syncSelection([], this.instance, true);
+                }
+
                 return;
             }
 
