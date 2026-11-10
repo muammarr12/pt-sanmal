@@ -62,7 +62,11 @@ function valuesFromDates(dates, mode, instance) {
 export function createDatePicker(config = {}, dependencies = {}) {
     const flatpickrFactory = dependencies.flatpickrFactory ?? flatpickr;
     const locale = dependencies.locale ?? Indonesian;
-    const mode = config.mode === 'range' ? 'range' : 'single';
+    const mode = config.mode ?? 'single';
+
+    if (!['single', 'range'].includes(mode)) {
+        throw new TypeError('Date picker mode must be single or range.');
+    }
 
     return {
         instance: null,
