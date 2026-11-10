@@ -1062,7 +1062,7 @@ input[data-date-picker-input][readonly]:disabled {
 
 .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-prev-month:hover,
 .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-next-month:hover {
-    background: var(--attendance-calendar-hover);
+    background: var(--sanmal-surface-secondary);
     color: var(--sanmal-text-primary);
 }
 
@@ -1075,7 +1075,7 @@ input[data-date-picker-input][readonly]:disabled {
 
 .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:hover,
 .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:focus {
-    background: var(--attendance-calendar-hover);
+    background: var(--sanmal-surface-secondary);
     border-color: var(--sanmal-border);
     color: var(--sanmal-text-primary);
 }
@@ -1090,15 +1090,15 @@ input[data-date-picker-input][readonly]:disabled {
 .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.selected:hover,
 .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.startRange:hover,
 .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.endRange:hover {
-    background: var(--attendance-calendar-selected);
-    border-color: var(--attendance-calendar-selected);
-    color: var(--attendance-calendar-selected-text);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-foreground);
 }
 
 .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.inRange {
-    background: var(--attendance-calendar-hover);
+    background: var(--sanmal-surface-secondary);
     border-color: transparent;
-    box-shadow: -5px 0 0 var(--attendance-calendar-hover), 5px 0 0 var(--attendance-calendar-hover);
+    box-shadow: -5px 0 0 var(--sanmal-surface-secondary), 5px 0 0 var(--sanmal-surface-secondary);
     color: var(--sanmal-text-primary);
 }
 
@@ -1133,7 +1133,7 @@ input[data-date-picker-input][readonly]:disabled {
 
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:hover,
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:focus {
-    background: var(--attendance-calendar-hover);
+    background: var(--sanmal-surface-secondary);
     border-color: var(--sanmal-border);
     color: var(--sanmal-text-primary);
 }
@@ -1144,15 +1144,15 @@ input[data-date-picker-input][readonly]:disabled {
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.selected:hover,
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.startRange:hover,
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.endRange:hover {
-    background: var(--attendance-calendar-selected);
-    border-color: var(--attendance-calendar-selected);
-    color: var(--attendance-calendar-selected-text);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-foreground);
 }
 
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.inRange {
-    background: var(--attendance-calendar-hover);
+    background: var(--sanmal-surface-secondary);
     border-color: transparent;
-    box-shadow: -5px 0 0 var(--attendance-calendar-hover), 5px 0 0 var(--attendance-calendar-hover);
+    box-shadow: -5px 0 0 var(--sanmal-surface-secondary), 5px 0 0 var(--sanmal-surface-secondary);
     color: var(--sanmal-text-primary);
 }
 
