@@ -1,8 +1,13 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use App\Models\Employee;
+use App\\Enums\\DailyAttendanceStatus;
+use App\\Enums\\OvertimeApprovalStatus;
+use App\\Enums\\OvertimeState;
+use App\\Models\\Employee;
+use App\\Models\\OvertimeRequest;
+use App\\Models\\RecordAttendance;
 
 class AttendanceCalendarService
 {
@@ -13,7 +18,8 @@ class AttendanceCalendarService
     /**
      * Return the compact status keys used by the employee attendance calendar.
      *
-     * Missing records remain "none"; they are never inferred to mean absence.
+     * Future dates without an approved schedule stay empty; approved leave and
+     * scheduled overtime remain visible before the date occurs.
      *
      * @return array<string, string|null>
      */
@@ -25,15 +31,35 @@ class AttendanceCalendarService
             $endDate,
         );
 
+        $today = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $scheduledOvertimeDates = OvertimeRequest::query()
+            ->where('employee_id', $employee->id)
+            ->whereDate('session_date', '>=', $startDate)
+            ->whereDate('session_date', '<=', $endDate)
+            ->where('approval_status', OvertimeApprovalStatus::Approved)
+            ->where('state', OvertimeState::Scheduled)
+            ->pluck('session_date')
+            ->map(fn ($date): string => $date->toDateString())
+            ->flip();
+
         return collect($statuses[$employee->id] ?? [])
-            ->mapWithKeys(fn (array $day, string $date) => [
-                $date => match ($day['status']) {
-                    'present' => 'present',
-                    'needs_review' => 'review',
-                    'no_record' => 'none',
+            ->mapWithKeys(function (array $day, string $date) use ($today, $scheduledOvertimeDates): array {
+                $status = $day['status'];
+
+                $indicator = match ($status) {
+                    DailyAttendanceStatus::Present->value => 'present',
+                    DailyAttendanceStatus::NeedsReview->value => 'review',
+                    DailyAttendanceStatus::Permission->value => 'permission',
+                    DailyAttendanceStatus::Leave->value => 'leave',
+                    DailyAttendanceStatus::Sick->value => 'sick',
+                    DailyAttendanceStatus::NoRecord->value => $date < $today
+                        ? 'none'
+                        : ($date > $today && $scheduledOvertimeDates->has($date) ? 'overtime' : null),
                     default => null,
-                },
-            ])
+                };
+
+                return [$date => $indicator];
+            })
             ->all();
     }
 }
