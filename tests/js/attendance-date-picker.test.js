@@ -654,3 +654,26 @@ test('omits inherited object keys as unknown monthly indicator states', () => {
         assert.equal(day.markers.length, 0);
     }
 });
+
+
+test('reloads month indicators when Livewire synchronizes selection into another month', async () => {
+    const requestedMonths = [];
+    const selected = [];
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onSelect: (date) => selected.push(date),
+        onMonthChange: async (month) => {
+            requestedMonths.push(month);
+
+            return { '2026-12-02': 'review' };
+        },
+    });
+
+    harness.component.init();
+    await harness.component.syncSelectedDate('2026-12-02');
+
+    assert.deepEqual(requestedMonths, ['2026-12']);
+    assert.deepEqual(harness.component.indicators, { '2026-12-02': 'review' });
+    assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-12-02');
+    assert.deepEqual(selected, []);
+});
