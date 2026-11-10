@@ -10,7 +10,7 @@ Implementation plan: `docs/superpowers/plans/2026-11-10-admin-employee-managemen
 
 Menyempurnakan tiga halaman manajemen pegawai Admin — index, create, dan edit — agar lebih ringkas, mudah dipindai, konsisten dengan dialek Admin **Instrumen Presisi**, dan tetap aman untuk alur pengelolaan akun pegawai.
 
-Pekerjaan ini adalah redesign presentasi dan interaksi antarmuka. Tidak ada perubahan business logic, kontrak request, query, otorisasi, lifecycle akun, atau skema database.
+Pekerjaan ini berfokus pada redesign presentasi dan interaksi. Scope extension yang disetujui owner pada 2026-11-10 mengizinkan Superadmin mengubah role akun Employee dan Admin melalui halaman Edit; perubahan divalidasi dan diaudit di server. Tidak ada perubahan skema database atau lifecycle aktivasi/credential.
 
 ## 2. Scope
 
@@ -23,8 +23,8 @@ In-scope:
 - Dokumentasi QA dan handoff fase.
 
 Out-of-scope:
-- Action, Model, migration, route, policy, dan service. Controller index boleh berubah terbatas untuk menerapkan sorting yang diizinkan; tidak ada perubahan business workflow.
-- Perubahan search semantics, filter semantics, pagination semantics, authorization, role assignment, employee number generation, activation, dan credential lifecycle. Pengecualian eksplisit: parameter sort/direction baru untuk empat kolom yang disetujui owner.
+- Migration, route, policy, dan service. Controller boleh berubah terbatas untuk role update yang disetujui dan sorting index. Action UpdateEmployee boleh menyimpan role serta audit old/new role; tidak ada perubahan lifecycle aktivasi/credential.
+- Perubahan search semantics, filter semantics, pagination semantics, employee number generation, activation, dan credential lifecycle. Pengecualian eksplisit: parameter sort/direction empat kolom serta perubahan role Employee/Admin oleh Superadmin pada halaman Edit.
 - Redesign halaman admin lain.
 - Perubahan global token, tema, atau shared primitive tanpa bukti bahwa owner canonical saat ini tidak memadai.
 
@@ -36,7 +36,7 @@ Out-of-scope:
 4. **Password sementara boleh ditampilkan kepada admin yang berwenang setelah tindakan eksplisit.** Setelah akun dibuat, admin perlu dapat mengambil password sementara dari halaman edit untuk mengirimkannya secara manual bila email aktivasi gagal/tidak diterima. Password tidak otomatis dimasukkan ke HTML awal atau flash session; gunakan endpoint reveal yang sudah ada.
 5. **Aksi keamanan tetap memakai endpoint dan method yang sekarang.** Rotate password dan resend activation tidak digabung ke form update dan tidak boleh membuat nested form.
 6. **Tidak ada migration.** Field phone sudah ada pada struktur data saat ini.
-7. **Form edit mengutamakan informasi yang dapat ditindaklanjuti.** Hilangkan helper text yang hanya menjelaskan perilaku sistem (misalnya employee number otomatis/read-only); perilaku tersebut disampaikan melalui kontrol readonly. Role aplikasi harus tampil sebagai field readonly yang konsisten dengan field lain. Submit perubahan harus meminta konfirmasi melalui `x-ui.modal` canonical sebelum request update dikirim.
+7. **Form edit mengutamakan informasi yang dapat ditindaklanjuti.** Hilangkan helper text yang hanya menjelaskan perilaku sistem (misalnya employee number otomatis/read-only); perilaku tersebut disampaikan melalui kontrol readonly. Role aplikasi tampil sebagai field select hanya bagi Superadmin yang mengedit akun Employee/Admin lain; untuk Admin, target Superadmin, atau akun sendiri, role tetap readonly. Role Superadmin tidak dapat dibuat/ditetapkan dari UI karena akun Superadmin tunggal dikelola melalui bootstrap/recovery terminal. Submit perubahan harus meminta konfirmasi melalui `x-ui.modal` canonical sebelum request update dikirim.
 
 ## 4. Prinsip desain
 
@@ -93,7 +93,7 @@ Tujuan: alur pembuatan akun dan data pegawai mudah dipahami, tanpa mengubah fiel
 - Pertahankan pemisahan konseptual informasi akun dan data pegawai, tetapi tata dalam satu form yang ringkas dengan section heading dan divider yang jelas.
 - Pada desktop, data pegawai boleh memakai dua kolom jika ruang memadai; pada mobile satu kolom.
 - Nomor pegawai tetap readonly dan mengikuti generator yang ada.
-- Pertahankan interaksi Alpine untuk pilihan role dan perubahan pilihan posisi yang bergantung pada role.
+- Pertahankan interaksi Alpine untuk pilihan role Employee/Admin dan perubahan pilihan posisi yang bergantung pada role. Role Superadmin tidak tersedia pada form create.
 - Phone input menggunakan semantic `type="tel"` jika tidak bertentangan dengan komponen canonical; jangan mengubah validasi atau format penyimpanan.
 - Pertahankan nullable behavior untuk tanggal bergabung.
 - Tampilkan helper/callout hanya jika membantu menjelaskan konsekuensi pilihan akun; hindari copy panjang dan redundan.
@@ -165,7 +165,7 @@ Verifikasi minimal:
 - [ ] Create tetap menyimpan data dengan field/validasi/role behavior yang sama.
 - [ ] Create responsive dan mempertahankan old input serta error states.
 - [ ] Edit menggunakan satu workspace dengan divider, bukan section cards terpisah.
-- [ ] Role aplikasi terbaca sebagai field readonly.
+- [ ] Role aplikasi dapat diubah Superadmin pada akun Employee/Admin lain; Admin tidak dapat mengubah role melalui UI maupun request langsung. Role Superadmin tetap terminal-only.
 - [ ] Helper text teknis yang sudah tersampaikan oleh perilaku kontrol dihilangkan.
 - [ ] Submit update menampilkan modal konfirmasi sebelum mengirim form.
 - [ ] Semua form tetap terpisah dengan benar; tidak ada nested forms.
@@ -173,7 +173,7 @@ Verifikasi minimal:
 - [ ] Field password mendukung show/hide melalui icon eye/eye-off dan memiliki accessible name serta focus state.
 - [ ] Admin dapat menyalin password untuk onboarding manual; clipboard fallback tetap tersedia.
 - [ ] Reveal/copy/fallback/rotate/resend tetap memakai endpoint dan lifecycle yang sudah ada.
-- [ ] Tidak ada perubahan backend atau migration yang tidak disetujui.
+- [ ] Perubahan backend terbatas pada role update Employee/Admin oleh Superadmin yang disetujui; tidak ada migration atau route baru.
 - [ ] Tidak ada page overflow pada 360px.
 - [ ] Light dan Dark menggunakan semantic tokens dengan kontras dan focus yang layak.
 - [ ] Feature tests, targeted static analysis, Pint, dan build yang relevan lulus.
