@@ -14,7 +14,7 @@ This document defines shared UI behavior. Domain rules remain authoritative in t
 | Typography | Global font tokens + numeric utility | Plus Jakarta Sans interface; IBM Plex Sans tabular data |
 | Buttons | Existing `x-ui.button` / Flux owner | Intent × emphasis, semantic action, busy/disabled/focus |
 | Form fields | Existing `x-ui.*` field wrappers / Flux | Label, description, error, value preservation, focus |
-| Date | Shared Flatpickr-backed datepicker | `single` and `range`; one visible field for ranges |
+| Date | `x-ui.date-picker` + `resources/js/components/date-picker.js` | `single` and `range`; one visible field for ranges, date-only hidden values and Livewire synchronization |
 | Week navigation | Existing Employee Week Date Strip | Remains separate from datepicker |
 | Theme | Flux Appearance in the shared head/shell + semantic CSS tokens | Flux owns preference and root appearance state; application tokens own visual roles |
 | Feedback | Existing session/Flux feedback owners | Persistent inline errors distinct from transient toast |
@@ -134,6 +134,14 @@ Before adding or materially changing a reusable capability, reviewers must verif
 - The picker must be keyboard operable, Escape-dismissible, focus-restoring, viewport-aware, and stable across Livewire DOM morphs.
 - Date-time, time, month, and week controls are inventoried separately and migrated only after their semantics and UX contract are explicit.
 - Employee Week Date Strip remains independent and synchronized only through its existing selected-date contract.
+- Public Blade owner: \`<x-ui.date-picker>\`. Single mode uses \`name\` and \`value\`; range mode requires distinct \`name\` and \`end-name\` plus \`value\` and \`end-value\`. The visible Flux input has no backend name; hidden inputs retain the original submitted endpoint names.
+- Livewire callers pass both \`start-model\` and \`end-model\` in range mode. The hidden endpoint inputs use \`wire:model.live\`; the Alpine adapter watches external model changes and updates Flatpickr without re-emitting input events. The visible input remains morphable so Livewire directives and disabled/error attributes continue to work.
+- Display is Indonesian locale with \`j F Y\`; range endpoints are separated by \`sampai\`. Backend serialization is always \`Y-m-d\`. Parse and format date-only values using local calendar fields, never \`new Date('YYYY-MM-DD')\` or UTC conversion.
+- Optional \`min-date\` and \`max-date\` are date-only strings. No global maximum/future-date restriction is introduced; the workflow owner supplies constraints.
+- The picker uses a readonly visible text input, Flatpickr keyboard interaction, explicit clear action, viewport-aware positioning, semantic disabled/required/invalid states, and an Indonesian accessible calendar label.
+- Empty ranges remain empty. A start-only value is restored as a partial selection; end-only, malformed, and reversed old values are preserved rather than silently reordered. Clear removes both endpoints. Both endpoint validation errors remain associated with the same field group.
+- The specialized \`x-attendance.calendar\` and Employee Week Date Strip remain separate domain calendar/navigation behavior; do not migrate them into the generic date-field component.
+
 
 ### Theme
 
