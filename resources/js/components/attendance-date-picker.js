@@ -153,6 +153,12 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             }
 
             trigger.setAttribute('aria-label', `Buka kalender bulan ${this.monthLabel}`);
+            const monthLabel = trigger.querySelector?.('[data-month-label]');
+
+            if (monthLabel) {
+                monthLabel.textContent = this.monthLabel;
+            }
+
             trigger.setAttribute('aria-haspopup', 'dialog');
             trigger.setAttribute('aria-expanded', String(this.isOpen));
             trigger.setAttribute('aria-controls', 'employee-attendance-flatpickr-calendar');
@@ -220,6 +226,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                 },
                 onChange: (_selectedDates, dateString) => {
                     if (dateString) {
+                        this.syncTriggerAttributes();
                         config.onSelect?.(dateString);
                     }
                 },
@@ -387,6 +394,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
 
             this.instance?.setDate(value, false, 'Y-m-d');
             this.instance?.jumpToDate(value, true);
+            this.syncTriggerAttributes();
 
             return this.loadVisibleMonth();
         },
