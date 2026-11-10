@@ -257,6 +257,84 @@ test('email change clears previous email verification and notifies the old addre
     );
 });
 
+test('superadmin can change an employee account role and role-specific position', function () {
+    $employee = pendingAccountEmployee();
+
+    $this->actingAs(accountManagementSuperadmin())
+        ->put(route('admin.employees.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'role' => 'admin',
+            'position' => 'supervisor',
+            'phone' => $employee->phone,
+            'joined_at' => null,
+            'is_active' => true,
+        ])
+        ->assertRedirect();
+
+    expect($employee->user->fresh()->role)->toBe(UserRole::Admin)
+        ->and($employee->fresh()->position)->toBe('supervisor');
+});
+
+test('superadmin can change an admin account back to employee with an employee position', function () {
+    $employee = pendingAccountEmployee();
+    $employee->user->forceFill(['role' => UserRole::Admin])->save();
+    $employee->update(['position' => 'supervisor']);
+
+    $this->actingAs(accountManagementSuperadmin())
+        ->put(route('admin.employees.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'role' => 'employee',
+            'position' => 'project_coordinator',
+            'phone' => $employee->phone,
+            'joined_at' => null,
+            'is_active' => true,
+        ])
+        ->assertRedirect();
+
+    expect($employee->user->fresh()->role)->toBe(UserRole::Employee)
+        ->and($employee->fresh()->position)->toBe('project_coordinator');
+});
+
+test('admin cannot change account role even when role is submitted directly', function () {
+    $employee = pendingAccountEmployee();
+
+    $this->actingAs(accountManagementAdmin())
+        ->from(route('admin.employees.edit', $employee))
+        ->put(route('admin.employees.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'role' => 'admin',
+            'position' => 'technician',
+            'phone' => $employee->phone,
+            'joined_at' => null,
+            'is_active' => true,
+        ])
+        ->assertSessionHasErrors('role');
+
+    expect($employee->user->fresh()->role)->toBe(UserRole::Employee);
+});
+
+test('superadmin cannot promote an account to the reserved superadmin role through employee management', function () {
+    $employee = pendingAccountEmployee();
+
+    $this->actingAs(accountManagementSuperadmin())
+        ->from(route('admin.employees.edit', $employee))
+        ->put(route('admin.employees.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'role' => 'superadmin',
+            'position' => 'technician',
+            'phone' => $employee->phone,
+            'joined_at' => null,
+            'is_active' => true,
+        ])
+        ->assertSessionHasErrors('role');
+
+    expect($employee->user->fresh()->role)->toBe(UserRole::Employee);
+});
+
 test('admin can rotate a temporary password and invalidate the previous activation link', function () {
     Notification::fake();
 
