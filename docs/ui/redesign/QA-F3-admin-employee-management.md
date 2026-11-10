@@ -6,7 +6,7 @@
 - Implementation branch: `feature/admin-employee-management-redesign-ui`
 - Base: `feature/admin-employee-management-redesign` (stacked on documentation PR #39)
 - Date: 2026-11-10
-- Status: **Implementation committed; automated checks partly pass; browser/build verification pending**
+- Status: **Initial implementation and edit-page refinement committed; automated checks for latest commits pending; browser/build verification pending**
 
 ## Changes reviewed
 
@@ -15,6 +15,10 @@
 - [x] Search field and controller query remain unchanged; phone is not added as a search key.
 - [x] Create form uses one compact workspace with section divider and semantic `type="tel"`.
 - [x] Edit form uses one workspace with dividers and sibling form boundaries.
+- [x] Removed redundant technical helper text from employee number and account status sections.
+- [x] Role application is rendered as a readonly field, consistent with editable fields.
+- [x] Save action opens the canonical `x-ui.modal` confirmation before submitting the existing update form.
+- [x] Mobile edit form uses tighter card/section spacing and compact two-column account status summary.
 - [x] Temporary password is fetched only after an explicit admin action; initial HTML contains no plaintext credential.
 - [x] Password field is masked by default, with accessible show/hide control and separate copy action.
 - [x] Existing reveal endpoint request contract remains POST, same-origin credentials, no-store, CSRF, and JSON accept.
@@ -55,7 +59,7 @@ The implementation run adds three passing PHP feature tests versus that base run
 
 - [ ] Run `npm run build` in the repository environment.
 - [ ] Exercise index/create/edit at 360px, 768px, and 1280px in Light and Dark.
-- [ ] Verify reveal, masked default, eye/eye-off toggle, clipboard success/fallback, resend, and rotate confirmation in a browser.
+- [ ] Verify save confirmation, keyboard submit, modal focus trap/restoration, reveal, masked default, eye/eye-off toggle, clipboard success/fallback, resend, and rotate confirmation in a browser.
 - [ ] Verify keyboard focus, touch targets, and reduced motion.
 - [ ] Recheck CI after PR #39 is merged and this stacked PR is retargeted to `feature/ui-redesign`.
 
