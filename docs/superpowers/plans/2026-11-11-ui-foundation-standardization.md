@@ -13,8 +13,8 @@
 ## Global Constraints
 
 - Plus Jakarta Sans is the single global sans-serif family for application UI text.
-- IBM Plex Mono remains the numeric/data font and must use tabular numerals for numeric data.
-- Do not apply IBM Plex Mono to ordinary prose, labels, buttons, or every numeric character in a sentence.
+- IBM Plex Sans is the numeric/data font and must use tabular numerals for numeric data.
+- Do not apply numeric-data styling to ordinary prose, labels, buttons, or every numeric character in a sentence.
 - `x-ui.page` owns responsive horizontal gutters and page-level vertical spacing; preserve default `7xl`, configurable `max-width`, and the existing direct-child `gap` option.
 - Initial page spacing to validate: `px-4 sm:px-6 lg:px-8` and `py-6 lg:py-8`.
 - Preserve Admin/Employee density and composition differences, semantic colors, and Light/Dark themes.
@@ -84,7 +84,7 @@
 - Produces: global UI text in Plus Jakarta Sans; a reusable numeric-data styling contract backed by IBM Plex Sans and tabular numerals.
 
 - [x] **Step 1: Add the typography contract test** `tests/Feature/UiTypographyContractTest.php`, named `uses_plus_jakarta_sans_for_ui_and_tabular_plex_sans_for_numeric_data`. It asserts the global sans/body tokens resolve to Plus Jakarta Sans, the numeric token is IBM Plex Sans, `.sanmal-numeric` applies tabular numerals, and the existing Vite font declaration includes the required weights.
-- [ ] **Step 2: Verify the RED→GREEN sequence locally (Task 7)** — the test-first checkpoint is commit `5459be06587ab6164e92397b8166b5d6c55f3778` (test added before CSS implementation). On the owner's local clone, fetch this branch, check out that commit detached, and run `php artisan test tests/Feature/UiTypographyContractTest.php` (expected RED because the global token is still IBM Plex Sans); then switch back to `feature/ui-foundation-standardization` and run the same command (expected GREEN). The GitHub-only environment cannot execute PHP, so neither result is claimed here.
+- [ ] **Step 2: Verify the RED→GREEN sequence locally (Task 7)** — the test-first checkpoint is commit `5459be06587ab6164e92397b8166b5d6c55f3778` (test added before CSS implementation). On the owner's local clone, fetch this branch, check out that commit detached, and run `php artisan test tests/Feature/UiTypographyContractTest.php` (expected RED because the `.sanmal-numeric` class and numeric token contract are not implemented at that checkpoint); then switch back to `feature/ui-foundation-standardization` and run the same command (expected GREEN). The GitHub-only environment cannot execute PHP, so neither result is claimed here.
 - [x] **Step 3: Update the existing tokens** in `resources/css/app.css`. Set `--font-sans` and `--sanmal-font-body` to Plus Jakarta Sans; use IBM Plex Sans for numeric data; add `.sanmal-numeric` with `font-family: var(--sanmal-font-numeric)` and `font-variant-numeric: tabular-nums`. No page-specific font declarations were added.
 - [x] **Step 4: Verify the Vite font pipeline** — source inspection confirms Plus Jakarta Sans is already declared in `vite.config.js` at weights 400, 500, 600, and 700. The declaration is unchanged. Generated local asset output remains pending `npm run build` in Task 7.
 - [ ] **Step 5: Record local verification** — Task 7 must run `php artisan test tests/Feature/UiTypographyContractTest.php` and `npm run build`. Expected after owner execution: PASS and generated font assets are present in `public/build/assets` without requiring browser requests to an unapproved font host.
