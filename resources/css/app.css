@@ -930,3 +930,30 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 .attendance-date-picker__week-marker.is-none {
     background: var(--sanmal-text-muted);
 }
+
+
+.attendance-date-picker__trigger {
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0 2.5rem 0 0.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--sanmal-text-primary);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    cursor: pointer;
+    text-align: left;
+}
+
+.attendance-date-picker__trigger:hover {
+    background: var(--sanmal-surface-secondary);
+}
+
+.attendance-date-picker__trigger:focus-visible {
+    outline: 2px solid var(--sanmal-brand-blue);
+    outline-offset: 2px;
+}
