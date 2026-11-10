@@ -89,6 +89,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         pendingMonthPromise: null,
         triggerElement: null,
         triggerKeydownHandler: null,
+        cleanupLivewire: [],
 
         get selectedDate() {
             return selectedDateFrom(this.instance) ?? config.selectedDate ?? null;
@@ -111,7 +112,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                         weekday: 'short',
                         timeZone: 'UTC',
                     }).format(parsedDate),
-                    today: date === config.todayDate,
+                    today: date === this.todayDate,
                     indicator,
                     statusLabel: STATUS_LABELS[indicator] ?? '',
                 };
@@ -151,6 +152,47 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             trigger.setAttribute('aria-expanded', String(this.isOpen));
             trigger.setAttribute('aria-controls', 'employee-attendance-flatpickr-calendar');
             trigger.setAttribute('aria-readonly', 'true');
+        },
+
+        bindLivewire(wire) {
+            if (this.cleanupLivewire.length > 0) {
+                return;
+            }
+
+            const cleanups = [];
+
+            if (typeof wire?.$watch === 'function') {
+                cleanups.push(
+                    wire.$watch('selectedDate', (value) => this.syncSelectedDate(value)),
+                    wire.$watch('todayDate', (value) => {
+                        this.todayDate = value;
+                    }),
+                );
+            }
+
+            if (typeof wire?.$on === 'function') {
+                cleanups.push(
+                    wire.$on('attendance-recorded', () => this.refreshVisibleMonthIndicators()),
+                );
+            }
+
+            this.cleanupLivewire = cleanups.filter((cleanup) => typeof cleanup === 'function');
+        },
+
+        refreshVisibleMonthIndicators() {
+            if (!this.instance) {
+                return Promise.resolve();
+            }
+
+            const month = monthKeyFrom(this.instance.currentYear, this.instance.currentMonth);
+
+            this.monthRequestSequence += 1;
+            this.pendingMonthKey = null;
+            this.pendingMonthPromise = null;
+            this.loadedMonthKey = null;
+            this.loadingIndicators = false;
+
+            return this.loadMonthIndicators(month);
         },
 
         init() {
@@ -354,6 +396,8 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                 return;
             }
 
+            this.cleanupLivewire.forEach((cleanup) => cleanup());
+            this.cleanupLivewire = [];
             this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
             this.triggerElement = null;
 
