@@ -63,7 +63,7 @@ The archived Component Catalog, Reusable Blade Components, Design Foundation, an
 | Filter toggle | `x-ui.filter-toggle` | controls, count, model, label; binds to caller-owned Alpine state. | `ReportUiComponentsTest.php` | Generic trigger only; caller owns state and panel. |
 | Export action | `x-ui.export-button` | href, options, summary, warning, label, confirmTitle, modalId; Flux dropdown plus confirmation modal when options exist. | `ReportUiComponentsTest.php` | Shared export interaction; page/controller owns export URL and data scope. |
 | Notification preview | `x-ui.notification-dropdown` | notifications, unreadCount; caller supplies user-scoped data; Alpine popover closes on outside click/Escape/navigation. | `NotificationDropdownTest.php` | Canonical notification popover; preserve user authorization and server-side read action. |
-| Photo preview | `x-ui.photo-preview` | src, alt, title, triggerLabel, downloadUrl, downloadName; trigger slot or image; dialog and optional download link. | No dedicated x-ui photo-preview test identified in focused UI set; attendance/profile tests may cover usage. | Generic photo dialog; distinct from attendance retake/upload adapter. |
+| Photo preview | `x-ui.photo-preview` | src, alt, title, triggerLabel, downloadUrl, downloadName; trigger slot or image; modal dialog uses Alpine Focus `x-trap.inert.noscroll` for focus containment, background isolation, scroll lock, and focus restoration; Escape/backdrop/close dismiss; close target is at least 44px. | `UiPhotoPreviewComponentTest.php` | Generic photo dialog; distinct from attendance retake/upload adapter. Browser keyboard/focus QA remains in Task 7. |
 
 ## Domain and composition owners
 
