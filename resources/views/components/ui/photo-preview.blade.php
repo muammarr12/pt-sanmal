@@ -45,9 +45,15 @@
         aria-labelledby="{{ $titleId }}"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
     >
-        <div
+        <section
+            id="{{ $previewId }}"
             x-on:click.stop
-            class="flex max-h-[calc(100dvh-2rem)] w-fit max-w-full flex-col rounded-xl border border-sanmal-border bg-sanmal-surface-card p-3 shadow-2xl  "
+            x-trap.inert.noscroll="previewOpen"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="{{ $titleId }}"
+            tabindex="-1"
+            class="flex max-h-[calc(100dvh-2rem)] w-fit max-w-full flex-col rounded-xl border border-sanmal-border bg-sanmal-surface-card p-3 shadow-2xl"
         >
             <div class="mb-2 flex items-center justify-between gap-4">
                 <span id="{{ $titleId }}" class="text-sm font-medium">{{ $title }}</span>
@@ -65,7 +71,7 @@
                     <button
                         type="button"
                         x-on:click="previewOpen = false"
-                        class="rounded-md p-1 text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-blue-600"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-blue-600"
                         aria-label="{{ __('Tutup pratinjau foto') }}"
                     >
                         <flux:icon name="x-mark" variant="micro" />
@@ -77,6 +83,6 @@
                 alt="{{ $alt }}"
                 class="block h-auto w-auto max-h-[calc(100dvh-7rem)] max-w-[calc(100vw-3.5rem)] rounded-lg object-contain"
             />
-        </div>
+        </section>
     </div>
 </div>
