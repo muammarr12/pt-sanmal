@@ -422,3 +422,16 @@ This is newer owner-supplied evidence and supersedes the earlier statement that 
 - No app-owned `resources/views/errors/**` directory or custom 403/404/500 Blade error view was found in the tracked tree. This means the repository currently has no discovered custom error-page UI to add to the 40-page application-owned matrix; framework/default error rendering remains environment-dependent and needs local HTTP smoke verification for 403, 404, and 500 behavior.
 - Fortify custom view callbacks are explicitly configured in `FortifyServiceProvider` for login, email verification, password confirmation, reset password, and password-reset-link request. Additional Auth pages (activation, first password change, approved reset, request password reset) are application-owned views and remain covered by route/controller reconciliation.
 
+
+
+### Owner-reported verification follow-up — 2026-11-11 (additional run)
+
+The owner supplied fresh output for these commands:
+
+- `php artisan test tests/Feature/UiFoundationBladeSyntaxTest.php` — PASS, 3 tests / 9 assertions.
+- `vendor/bin/pint --test tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/UiLayoutComponentsTest.php` — PASS, 2 files.
+- `npm run test:js` — PASS, 40 tests / 0 failures.
+
+The JavaScript output includes coverage for Flatpickr single-date behavior, initialization idempotence, date-only parsing and week arithmetic, Livewire synchronization, month indicator race handling, accessibility/focus behavior, WITA server date handling, Google Maps coordinate parsing, and temporary-password reveal/copy behavior.
+
+These are owner-provided terminal logs, not independently executed in this session. The local tested SHA is not included. They do not verify `tests/Feature/AdminProjectTest.php`, the proposed `admin.projects.show` route change, a production asset build, full PHP suite, full Pint, or browser QA in this run. Keep those statuses separate.
