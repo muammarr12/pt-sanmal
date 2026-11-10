@@ -125,7 +125,9 @@ export default function locationAddressPicker(config) {
                     this.status = 'URL berhasil dibaca, tetapi tidak memuat koordinat. Masukkan koordinat secara manual.';
                 }
             } catch (error) {
-                this.error = error.message || 'URL Google Maps tidak dapat diproses.';
+                if (requestedUrl === this.googleMapsUrl.trim()) {
+                    this.error = error.message || 'URL Google Maps tidak dapat diproses.';
+                }
             } finally {
                 this.resolvingUrl = false;
             }
@@ -173,7 +175,9 @@ export default function locationAddressPicker(config) {
                     this.status = 'Tidak ada alamat yang cocok. Kamu tetap dapat mengisi alamat secara manual.';
                 }
             } catch (error) {
-                this.error = error.message || 'Reverse geocoding tidak tersedia.';
+                if (requestedLatitude === this.latitude && requestedLongitude === this.longitude && addressRevision === this.addressRevision) {
+                    this.error = error.message || 'Reverse geocoding tidak tersedia.';
+                }
             } finally {
                 this.reverseGeocoding = false;
             }
