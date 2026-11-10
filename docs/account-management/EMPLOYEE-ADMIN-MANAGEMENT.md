@@ -60,7 +60,7 @@ Aturan pembuatan:
 | Membuat akun Employee | Ya | Tidak | Tidak |
 | Membuat akun Admin | Ya | Tidak | Tidak |
 | Menentukan role saat pembuatan akun | Ya | Tidak | Tidak |
-| Mengubah role akun yang sudah ada | Superadmin saja, jika kelak disediakan secara eksplisit | Tidak | Tidak |
+| Mengubah role akun Employee/Admin yang sudah ada | Ya, melalui halaman Edit | Tidak | Tidak |
 | Mengelola status akun Employee | Ya | Ya | Tidak |
 | Mengelola status akun Admin | Ya | Tidak | Tidak |
 | Menyetujui reset akun Employee | Ya | Ya | Tidak |
@@ -71,6 +71,9 @@ Ketentuan:
 
 - Hanya Superadmin yang boleh membuat akun baru, termasuk akun Admin. Pembuatan akun Employee dan Admin berada pada halaman/form yang sama.
 - Admin dapat mengelola data pegawai yang sudah ada sesuai route dan policy, tetapi tidak boleh membuat akun baru, mengangkat dirinya sendiri, atau mengubah role.
+- Superadmin dapat mengubah role akun Employee ↔ Admin melalui halaman Edit. Server memvalidasi role tujuan dan jabatan yang sesuai, serta mencatat role lama/baru pada Audit Log.
+- Role `Superadmin` tetap dikecualikan dari form create/edit. Akun Superadmin tunggal hanya dibuat melalui bootstrap terminal dan dipulihkan melalui recovery terminal; UI tidak dapat membuat atau mengangkat akun menjadi Superadmin.
+- Kontrol role tidak ditampilkan editable untuk akun sendiri atau target yang sudah ber-role Superadmin.
 - Role ditentukan dan divalidasi di server. Jangan menerima role mentah dari browser sebagai otorisasi.
 - Menyembunyikan tombol di UI bukan kontrol keamanan. GET, POST, dan setiap endpoint tindakan harus tetap dilindungi middleware/policy di backend.
 - Pembuatan akun Admin menghasilkan User ber-role Admin sekaligus Employee profile, dalam satu transaksi.

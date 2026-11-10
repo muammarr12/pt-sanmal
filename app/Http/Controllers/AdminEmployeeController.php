@@ -27,21 +27,37 @@ class AdminEmployeeController extends Controller
 {
     public function index(Request $request): View
     {
-        $employees = Employee::query()->with(['user.accountCredential', 'user.accountActivation'])
-            ->when(auth()->user()?->isAdmin(), fn ($query) => $query->whereHas('user', fn ($user) => $user->where('role', UserRole::Employee->value)))
+        $sortColumns = [
+            'account' => 'users.name',
+            'number' => 'employees.employee_number',
+            'role' => 'users.role',
+            'position' => 'employees.position',
+        ];
+        $sort = $request->string('sort')->toString();
+        $sort = array_key_exists($sort, $sortColumns) ? $sort : 'number';
+        $direction = $request->string('direction')->toString();
+        $direction = in_array($direction, ['asc', 'desc'], true) ? $direction : 'asc';
+
+        $employees = Employee::query()
+            ->select('employees.*')
+            ->join('users', 'users.id', '=', 'employees.user_id')
+            ->with('user')
+            ->when(auth()->user()?->isAdmin(), fn ($query) => $query->where('users.role', UserRole::Employee->value))
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = $request->string('q')->toString();
                 $query->where(fn ($q) => $q
-                    ->where('employee_number', 'like', "%{$term}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")));
+                    ->where('employees.employee_number', 'like', "%{$term}%")
+                    ->orWhere('users.name', 'like', "%{$term}%")
+                    ->orWhere('users.email', 'like', "%{$term}%"));
             })
-            ->when($request->status === 'active', fn ($query) => $query->whereHas('user', fn ($u) => $u->where('is_active', true)->where('must_change_password', false)))
-            ->when($request->status === 'pending', fn ($query) => $query->whereHas('user', fn ($u) => $u->where('is_active', true)->where('must_change_password', true)))
-            ->when($request->status === 'inactive', fn ($query) => $query->whereHas('user', fn ($u) => $u->where('is_active', false)))
-            ->orderBy('employee_number')
+            ->when($request->status === 'active', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', false))
+            ->when($request->status === 'pending', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', true))
+            ->when($request->status === 'inactive', fn ($query) => $query->where('users.is_active', false))
+            ->orderBy($sortColumns[$sort], $direction)
+            ->orderBy('employees.employee_number')
             ->paginate(20)->withQueryString();
 
-        return view('pages::admin.employees.index', compact('employees'));
+        return view('pages::admin.employees.index', compact('employees', 'sort', 'direction'));
     }
 
     public function create(EmployeeNumberGenerator $employeeNumberGenerator): View
@@ -86,11 +102,13 @@ class AdminEmployeeController extends Controller
         $this->authorizeAccountManagement($employee);
         $employee->load(['user.accountCredential', 'user.accountActivation']);
 
-        $positionEnum = $this->positionEnumForRole($employee->user->role);
+        $canManageRole = $this->canManageRole($employee);
 
         return view('pages::admin.employees.edit', [
             'employee' => $employee,
-            'positions' => $positionEnum::cases(),
+            'canManageRole' => $canManageRole,
+            'employeePositions' => EmployeePosition::cases(),
+            'adminPositions' => AdminPosition::cases(),
         ]);
     }
 
@@ -102,10 +120,19 @@ class AdminEmployeeController extends Controller
     ): RedirectResponse {
         $this->authorizeAccountManagement($employee);
         $oldEmail = $employee->user->email;
-        $positionEnum = $this->positionEnumForRole($employee->user->role);
+        $canManageRole = $this->canManageRole($employee);
+        $roleRules = $canManageRole
+            ? ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])]
+            : ['prohibited'];
+        $requestedRole = $canManageRole
+            ? (UserRole::tryFrom((string) $request->input('role')) ?? $employee->user->role)
+            : $employee->user->role;
+        $positionEnum = $this->positionEnumForRole($requestedRole);
         $positionRules = ['required', 'string'];
 
-        if ($employee->position !== null && $positionEnum::tryFrom($employee->position) === null) {
+        if ($requestedRole === $employee->user->role
+            && $employee->position !== null
+            && $positionEnum::tryFrom($employee->position) === null) {
             $positionRules[] = function (string $attribute, mixed $value, \Closure $fail) use ($employee, $positionEnum): void {
                 if ($value !== $employee->position && $positionEnum::tryFrom((string) $value) === null) {
                     $fail('Jabatan tidak valid untuk jenis akun ini.');
@@ -118,11 +145,16 @@ class AdminEmployeeController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($employee->user_id)],
+            'role' => $roleRules,
             'phone' => ['nullable', 'string', 'max:30'],
             'position' => $positionRules,
             'joined_at' => ['nullable', 'date'],
             'is_active' => ['required', 'boolean'],
         ]);
+
+        if (isset($data['role'])) {
+            $data['role'] = UserRole::from($data['role']);
+        }
 
         $emailChanged = $oldEmail !== $data['email'];
         $employee = $updateEmployee->handle($employee, $data);
@@ -152,6 +184,16 @@ class AdminEmployeeController extends Controller
         }
 
         return redirect()->route('admin.employees.edit', $employee)->with('status', 'Data akun diperbarui.');
+    }
+
+    private function canManageRole(Employee $employee): bool
+    {
+        $actor = auth()->user();
+
+        return $actor !== null
+            && $actor->isSuperadmin()
+            && ! $employee->user->isSuperadmin()
+            && $actor->id !== $employee->user_id;
     }
 
     private function authorizeAccountManagement(Employee $employee): void
