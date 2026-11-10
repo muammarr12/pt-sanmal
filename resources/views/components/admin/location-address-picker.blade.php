@@ -101,7 +101,7 @@
             {{ __('Mendukung DMS dari Google Maps dan Decimal Degrees. Contoh DMS: 5°12\'47.4&quot;S 119°33\'28.5&quot;E. Koordinat tersimpan sebagai Decimal Degrees.') }}
         </p>
 
-        <div x-cloak x-show="candidates.length > 1" class="space-y-2 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border p-3 dark:border-sanmal-border-dark">
+        <div x-cloak x-show="candidates.length > 0" class="space-y-2 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border p-3 dark:border-sanmal-border-dark">
             <p class="text-sm font-medium text-sanmal-text-primary">{{ __('Pilih koordinat yang sesuai dengan lokasi') }}</p>
             <template x-for="(candidate, index) in candidates" :key="candidate.latitude + ',' + candidate.longitude + index">
                 <button
