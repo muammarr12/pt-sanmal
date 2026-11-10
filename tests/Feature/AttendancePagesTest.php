@@ -744,3 +744,64 @@ test('admin weekly calendar keeps its Alpine navigation contract', function () {
         ->assertSee('x-on:click="$dispatch(\'admin-calendar-week\', { direction: 1 })"', false)
         ->assertDontSee('data-calendar-week-strip="employee"', false);
 });
+
+test('employee calendar hides future no-record indicators but keeps approved leave and scheduled overtime', function () {
+    $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+    $leaveType = LeaveType::create([
+        'code' => 'cuti',
+        'name' => 'Cuti',
+        'is_active' => true,
+    ]);
+    $sickType = LeaveType::create([
+        'code' => 'sakit',
+        'name' => 'Sakit',
+        'is_active' => true,
+    ]);
+
+    foreach ([
+        [$leaveType, '2026-11-11'],
+        [$sickType, '2026-11-12'],
+    ] as [$type, $date]) {
+        LeaveRequest::create([
+            'employee_id' => $employee->employee->id,
+            'leave_type_id' => $type->id,
+            'start_date' => $date,
+            'end_date' => $date,
+            'reason' => 'Pengajuan terjadwal.',
+            'status' => LeaveRequestStatus::Approved,
+        ]);
+    }
+
+    OvertimeRequest::create([
+        'employee_id' => $employee->employee->id,
+        'session_date' => '2026-11-13',
+        'clock_in_record_id' => null,
+        'reason' => 'Penyelesaian pekerjaan terjadwal.',
+        'scheduled_start_at' => Carbon::parse('2026-11-13 18:00:00', 'Asia/Makassar'),
+        'timezone' => 'Asia/Makassar',
+        'state' => OvertimeState::Scheduled,
+        'approval_status' => OvertimeApprovalStatus::Approved,
+    ]);
+
+    $indicators = app(\\App\\Services\\AttendanceCalendarService::class)
+        ->indicatorsForRange($employee->employee, '2026-11-10', '2026-11-13');
+
+    expect($indicators)
+        ->toHaveKey('2026-11-10', 'none')
+        ->toHaveKey('2026-11-11', 'leave')
+        ->toHaveKey('2026-11-12', 'sick')
+        ->toHaveKey('2026-11-13', 'overtime');
+});
+
+test('employee month and week date picker is one combined month trigger', function () {
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->assertSee('data-calendar-month-trigger', false)
+        ->assertSee('wire:click="openMonthlyCalendar"', false)
+        ->assertDontSee('aria-label="'.__('Buka kalender bulanan').'"', false);
+});
+
