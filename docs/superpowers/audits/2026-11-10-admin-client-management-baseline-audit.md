@@ -70,3 +70,14 @@ The product owner approved Leaflet + Geoapify Maps for the inline Location addre
 - Feature coverage added for autocomplete normalization, reverse geocoding, tile proxy, missing API key, validation bounds, and Admin-only authorization.
 
 The initial audit's blocked status accurately describes the state before the product owner approved the provider decision. Task 4 is now implemented in source; CI, build, and real-browser verification remain pending.
+
+## Decision update — 10 November 2026
+
+The inline Leaflet + Geoapify Maps implementation described in the earlier provider addendum has been superseded by the product owner. The final master Location workflow is text-first and coordinate-driven:
+
+- Leaflet, Geoapify raster tiles, address autocomplete, tile proxy, and map UI are removed.
+- The master Location record now stores an optional exact `google_maps_url` alongside address and paired nullable Decimal Degrees coordinates.
+- Long Maps URLs are parsed locally into place/viewport candidates; the admin must choose when more than one candidate exists.
+- Short Maps URLs are expanded server-side with redirect following disabled by default, a bounded redirect chain, and a strict HTTPS Google host allowlist.
+- DMS parsing uses `geo-coordinates-parser`; the database continues to store Decimal Degrees.
+- Geoapify remains only as optional reverse geocoding. The separate attendance reverse-geocoding and Nominatim fallback are unchanged.
