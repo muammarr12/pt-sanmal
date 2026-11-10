@@ -11,18 +11,17 @@
 
         <x-admin.flash-message />
 
-        <div x-data="{ rotateConfirmOpen: false }">
-            <x-ui.card padding="p-5 sm:p-6" class="overflow-hidden">
-                <section aria-labelledby="employee-account-status-heading" class="space-y-4">
+        <div x-data="{ rotateConfirmOpen: false, saveConfirmOpen: false }">
+            <x-ui.card padding="p-4 sm:p-6" class="overflow-hidden">
+                <section aria-labelledby="employee-account-status-heading" class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 id="employee-account-status-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Ringkasan akun') }}</h2>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ __('Status, verifikasi, dan aktivasi akun pegawai.') }}</p>
                         </div>
                         <x-admin.employee-status-badge :user="$employee->user" long />
                     </div>
 
-                    <dl class="grid gap-4 text-sm sm:grid-cols-2">
+                    <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
                         <x-ui.metadata-item
                             :label="__('Verifikasi email')"
                             label-class="text-sm text-[var(--sanmal-text-muted)]"
@@ -52,22 +51,16 @@
                         </x-ui.metadata-item>
                     </dl>
 
-                    <p class="text-xs text-[var(--sanmal-text-muted)]">
-                        {{ __('Status aktivasi akun dan verifikasi email merupakan dua hal terpisah. Pemilik akun dapat menyelesaikan aktivasi dengan tautan email atau password sementara dari admin.') }}
-                    </p>
                 </section>
 
-                <form method="POST" action="{{ route('admin.employees.update', $employee) }}" class="mt-5 space-y-5 border-t border-sanmal-border pt-5" novalidate>
+                <form x-ref="employeeUpdateForm" x-on:submit.prevent="saveConfirmOpen = true" method="POST" action="{{ route('admin.employees.update', $employee) }}" class="mt-4 space-y-4 border-t border-sanmal-border pt-4 sm:mt-5 sm:space-y-5 sm:pt-5" novalidate>
                     @csrf
                     @method('PUT')
 
-                    <section aria-labelledby="employee-login-data-heading" class="space-y-4">
-                        <div>
-                            <h2 id="employee-login-data-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Data akun') }}</h2>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ __('Informasi login dan identitas akun pegawai.') }}</p>
-                        </div>
+                    <section aria-labelledby="employee-login-data-heading" class="space-y-3">
+                        <h2 id="employee-login-data-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Data akun') }}</h2>
 
-                        <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+                        <div class="grid min-w-0 gap-3 sm:grid-cols-2">
                             <x-ui.input
                                 name="name"
                                 :label="__('Nama lengkap')"
@@ -85,23 +78,23 @@
                                 required
                             />
 
-                            <x-ui.metadata-item :label="__('Role aplikasi')">
-                                {{ $employee->user->role->label() }}
-                            </x-ui.metadata-item>
+                            <x-ui.input
+                                id="role_display"
+                                :label="__('Role aplikasi')"
+                                :value="$employee->user->role->label()"
+                                readonly
+                                aria-readonly="true"
+                            />
                         </div>
                     </section>
 
-                    <section aria-labelledby="employee-profile-data-heading" class="space-y-4 border-t border-sanmal-border pt-5">
-                        <div>
-                            <h2 id="employee-profile-data-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Data kepegawaian') }}</h2>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ __('Nomor identitas, kontak, jabatan, dan tanggal bergabung.') }}</p>
-                        </div>
+                    <section aria-labelledby="employee-profile-data-heading" class="space-y-3 border-t border-sanmal-border pt-4 sm:pt-5">
+                        <h2 id="employee-profile-data-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Data kepegawaian') }}</h2>
 
-                        <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+                        <div class="grid min-w-0 gap-3 sm:grid-cols-2">
                             <x-ui.input
                                 name="employee_number"
                                 :label="__('Nomor pegawai')"
-                                :description="__('Nomor pegawai dibuat otomatis dan tidak dapat diubah.')"
                                 :value="$employee->employee_number"
                                 readonly
                                 class="font-mono tabular-nums"
@@ -138,11 +131,8 @@
                         </div>
                     </section>
 
-                    <section aria-labelledby="employee-account-state-heading" class="space-y-4 border-t border-sanmal-border pt-5">
-                        <div>
-                            <h2 id="employee-account-state-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Status akses') }}</h2>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ __('Akun nonaktif tidak dapat menggunakan aplikasi. Data dan riwayat absensi tetap tersimpan.') }}</p>
-                        </div>
+                    <section aria-labelledby="employee-account-state-heading" class="space-y-3 border-t border-sanmal-border pt-4 sm:pt-5">
+                        <h2 id="employee-account-state-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Status akses') }}</h2>
 
                         <x-ui.select
                             name="is_active"
@@ -163,7 +153,7 @@
                         </x-ui.select>
                     </section>
 
-                    <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-5 sm:flex-row sm:justify-end">
+                    <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-4 sm:flex-row sm:justify-end sm:pt-5">
                         <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
                             {{ __('Batal') }}
                         </x-ui.button>
@@ -308,6 +298,27 @@
                     </section>
                 @endif
             </x-ui.card>
+
+            <x-ui.modal
+                id="save-employee-changes-dialog"
+                :title="__('Simpan perubahan?')"
+                model="saveConfirmOpen"
+                max-width="max-w-md"
+                describedby="save-employee-changes-description"
+            >
+                <p id="save-employee-changes-description" class="text-sm text-[var(--sanmal-text-secondary)]">
+                    {{ __('Perubahan data akun pegawai akan disimpan.') }}
+                </p>
+
+                <x-slot:actions>
+                    <x-ui.button type="button" variant="outline" class="w-full sm:w-auto" x-on:click="saveConfirmOpen = false">
+                        {{ __('Periksa kembali') }}
+                    </x-ui.button>
+                    <x-ui.button type="button" variant="primary" class="w-full sm:w-auto" x-on:click="$refs.employeeUpdateForm.submit()">
+                        {{ __('Simpan perubahan') }}
+                    </x-ui.button>
+                </x-slot:actions>
+            </x-ui.modal>
 
             @if ($employee->user->is_active && $employee->user->must_change_password && $employee->user->accountCredential)
                 <x-ui.modal
