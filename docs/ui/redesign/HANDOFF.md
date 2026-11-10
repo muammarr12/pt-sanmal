@@ -6,6 +6,7 @@ Mulai dari sini untuk pekerjaan F2–F6.
 
 - Design spec: `docs/superpowers/specs/2026-11-10-admin-employee-management-redesign-design.md`
 - Implementation plan: `docs/superpowers/plans/2026-11-10-admin-employee-management-redesign.md`
+- Audit report: `docs/ui/redesign/AUDIT-F3-admin-employee-management.md` — source/contract findings; no production code changed during audit.
 - Scope: Admin employee index, create, edit.
 - Product decisions: phone tampil di index saja dan tidak masuk search; desktop index dapat sort pada Akun, Nomor, Role, dan Jabatan (owner-approved scope extension 2026-11-10); edit memakai satu workspace dengan divider; Superadmin dapat mengubah role Employee/Admin dari Edit (bukan role Superadmin); credential tetap reveal on-demand.
 - Spec/plan berada pada branch `feature/admin-employee-management-redesign` (PR #39). Implementasi dikerjakan terpisah pada `feature/admin-employee-management-redesign-ui` sebagai PR bertingkat yang menargetkan branch dokumentasi sampai PR #39 digabungkan.
