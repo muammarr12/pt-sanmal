@@ -29,11 +29,11 @@
         aria-haspopup="dialog"
         aria-controls="{{ $panelId }}"
         aria-label="{{ __('Buka notifikasi') }}"
-        class="relative flex size-11 items-center justify-center rounded-full text-sanmal-text-secondary transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sanmal-focus) "
+        class="relative flex size-11 items-center justify-center rounded-full text-sanmal-text-secondary transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sanmal-focus)"
     >
         <flux:icon name="bell" class="size-5" />
         @if ($unreadCount > 0)
-            <span aria-hidden="true" class="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-sanmal-danger px-1 text-xs font-semibold leading-4 text-white tabular-nums">
+            <span aria-hidden="true" class="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-sanmal-danger px-1 text-xs font-semibold leading-4 text-white sanmal-numeric">
                 {{ $unreadCount > 99 ? '99+' : $unreadCount }}
             </span>
             <span class="sr-only">{{ __(':count belum dibaca', ['count' => $unreadCount]) }}</span>
@@ -52,9 +52,9 @@
         x-transition:leave-start="scale-100 opacity-100"
         x-transition:leave-end="scale-95 opacity-0"
         style="display: none;"
-        class="fixed right-2 top-16 z-[100] flex max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] origin-top-right flex-col overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-card shadow-xl   lg:absolute lg:right-0 lg:top-full lg:mt-2 lg:max-h-[min(32rem,calc(100dvh-6rem))] lg:w-[min(22rem,calc(100vw-2rem))]"
+        class="fixed right-2 top-16 z-[100] flex max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] origin-top-right flex-col overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-card shadow-xl lg:absolute lg:right-0 lg:top-full lg:mt-2 lg:max-h-[min(32rem,calc(100dvh-6rem))] lg:w-[min(22rem,calc(100vw-2rem))]"
     >
-        <div class="flex shrink-0 items-center justify-between gap-3 border-b border-sanmal-border px-4 py-3 ">
+        <div class="flex shrink-0 items-center justify-between gap-3 border-b border-sanmal-border px-4 py-3">
             <h2 class="text-base font-semibold text-sanmal-text-primary">{{ __('Notifikasi') }}</h2>
             @if ($unreadCount > 0)
                 <x-ui.badge color="sky">{{ __(':count belum dibaca', ['count' => $unreadCount]) }}</x-ui.badge>
@@ -68,12 +68,12 @@
                     $isResolved = ($data['event_status'] ?? null) === 'cancelled';
                     $isUnread = ! $notification->read_at;
                 @endphp
-                <form method="POST" action="{{ route('notifications.read', $notification) }}" class="border-b border-sanmal-border last:border-b-0 ">
+                <form method="POST" action="{{ route('notifications.read', $notification) }}" class="border-b border-sanmal-border last:border-b-0">
                     @csrf
                     @method('PATCH')
                     <button
                         type="submit"
-                        class="relative flex min-h-16 w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-sanmal-surface-secondary focus-visible:bg-sanmal-surface-secondary focus-visible:outline-none   {{ $isUnread ? 'bg-accent/5' : '' }}"
+                        class="relative flex min-h-16 w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-sanmal-surface-secondary focus-visible:bg-sanmal-surface-secondary focus-visible:outline-none {{ $isUnread ? 'bg-accent/5' : '' }}"
                     >
                         @if ($isUnread)
                             <span aria-hidden="true" class="absolute inset-y-0 left-0 w-0.5 bg-accent"></span>
@@ -95,7 +95,7 @@
                 </form>
             @empty
                 <div class="px-4 py-10 text-center">
-                    <span class="mx-auto flex size-10 items-center justify-center rounded-full bg-sanmal-surface-secondary text-sanmal-text-muted ">
+                    <span class="mx-auto flex size-10 items-center justify-center rounded-full bg-sanmal-surface-secondary text-sanmal-text-muted">
                         <flux:icon name="bell" class="size-5" />
                     </span>
                     <p class="mt-3 text-sm font-medium text-sanmal-text-primary">{{ __('Belum ada notifikasi') }}</p>
@@ -106,7 +106,7 @@
 
         <a
             href="{{ route('notifications.index') }}"
-            class="block shrink-0 border-t border-sanmal-border px-4 py-3.5 text-center text-sm font-medium text-accent transition-colors hover:bg-sanmal-surface-secondary hover:underline focus-visible:bg-sanmal-surface-secondary focus-visible:outline-none   "
+            class="block shrink-0 border-t border-sanmal-border px-4 py-3.5 text-center text-sm font-medium text-accent transition-colors hover:bg-sanmal-surface-secondary hover:underline focus-visible:bg-sanmal-surface-secondary focus-visible:outline-none"
         >
             {{ __('Lihat semua notifikasi') }}
         </a>
