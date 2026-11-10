@@ -19,6 +19,7 @@ it('compiles every blade view changed by ui foundation standardization into vali
         'pages/admin/audit-logs/index.blade.php',
         'pages/admin/clients/index.blade.php',
         'pages/admin/clients/show.blade.php',
+        'pages/admin/employees/create.blade.php',
         'pages/admin/employees/edit.blade.php',
         'pages/admin/employees/index.blade.php',
         'pages/admin/leave-requests/index.blade.php',
