@@ -27,7 +27,13 @@
 - [x] Feature tests cover phone display/search exclusion, edit workspace, initial password secrecy, four sortable columns, sort direction, invalid sort fallback, and filter persistence.
 - [x] JavaScript unit tests cover on-demand reveal request, default masked state, clipboard success, and manual fallback.
 
-## Employee index sorting scope extension\n\nOwner-approved on 2026-11-10: desktop table columns Akun, Nomor, Role, and Jabatan are sortable server-side. The controller maps four public sort keys to fixed qualified columns; direction is constrained to `asc`/`desc`. Invalid values fall back to Nomor ascending. Sort links preserve search/status filters, remove `page` when changing sort, and pagination preserves sort through `withQueryString()`. Telepon, Status, and Aksi remain non-sortable. Mobile cards consume the same ordered paginator results and do not add separate sort controls.\n\n## Automated verification
+## Employee index sorting scope extension\n\nOwner-approved on 2026-11-10: desktop table columns Akun, Nomor, Role, and Jabatan are sortable server-side. The controller maps four public sort keys to fixed qualified columns; direction is constrained to `asc`/`desc`. Invalid values fall back to Nomor ascending. Sort links preserve search/status filters, remove `page` when changing sort, and pagination preserves sort through `withQueryString()`. Telepon, Status, and Aksi remain non-sortable. Mobile cards consume the same ordered paginator results and do not add separate sort controls.\n\n## Sort indicator refinement (2026-11-10)
+
+- Replaced Unicode arrow characters in the four sortable table headers with native Flux icons: `chevron-up-down` for inactive columns, `chevron-up` for ascending, and `chevron-down` for descending.
+- Kept the existing ordinary GET links and server-side allowlisted sorting. Flux's Livewire table sorting action is not used because this index remains a request/response Blade + Controller page; adopting `wire:click` would change the interaction architecture and is unnecessary for a visual icon refinement.
+- Verified source contains Flux icon components for all four sortable headers and no arrow glyph characters. Runtime/browser rendering remains subject to CI/browser QA.
+
+## Automated verification
 
 Workflow: [GitHub Actions run #2435](https://github.com/leonsmith128/pt-sanmal/actions/runs/42812013554)
 
