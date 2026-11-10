@@ -139,7 +139,7 @@
                                     x-on:change="position = $event.target.value"
                                     x-bind:disabled="accountRole !== 'employee'"
                                 >
-                                    @if ($employee->user->role === \\App\\Enums\\UserRole::Employee && $employee->position && ! collect($employeePositions)->contains(fn ($item) => $item->value === $employee->position))
+                                    @if ($employee->user->role === \App\Enums\UserRole::Employee && $employee->position && ! collect($employeePositions)->contains(fn ($item) => $item->value === $employee->position))
                                         <flux:select.option value="{{ $employee->position }}">
                                             {{ __('Jabatan historis: :position', ['position' => $employee->positionLabel()]) }}
                                         </flux:select.option>
@@ -161,7 +161,7 @@
                                     x-on:change="position = $event.target.value"
                                     x-bind:disabled="accountRole !== 'admin'"
                                 >
-                                    @if ($employee->user->role === \\App\\Enums\\UserRole::Admin && $employee->position && ! collect($adminPositions)->contains(fn ($item) => $item->value === $employee->position))
+                                    @if ($employee->user->role === \App\Enums\UserRole::Admin && $employee->position && ! collect($adminPositions)->contains(fn ($item) => $item->value === $employee->position))
                                         <flux:select.option value="{{ $employee->position }}">
                                             {{ __('Jabatan historis: :position', ['position' => $employee->positionLabel()]) }}
                                         </flux:select.option>
