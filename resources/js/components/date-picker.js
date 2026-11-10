@@ -368,6 +368,10 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 this.instance.input.setAttribute('aria-invalid', 'true');
             } else if (this.hasEndOnlyInitialValue) {
                 this.instance.input.value = this.initialDisplayValue();
+
+                if (hadInvalidInitialValue && !config.serverInvalid) {
+                    this.instance.input.removeAttribute('aria-invalid');
+                }
             } else if (hadInvalidInitialValue && !config.serverInvalid) {
                 this.instance.input.removeAttribute('aria-invalid');
             }
