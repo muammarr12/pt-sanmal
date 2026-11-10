@@ -103,12 +103,12 @@
 - Consumes: current `maxWidth` default `7xl`, supported width presets, and `gap` default `4`.
 - Produces: `<x-ui.page max-width="7xl" gap="4">` as the single page-level container seam; `max-width` controls width while global gutters/vertical spacing remain invariant.
 
-- [ ] **Step 1: Add failing container tests** to `UiLayoutComponentsTest.php` for default `7xl`, `3xl` override, `full`, `px-4 sm:px-6 lg:px-8`, `py-6 lg:py-8`, preserved `gap-4/gap-6`, and forwarded caller attributes.
-- [ ] **Step 2: Record the red-phase result to verify locally** — document `php artisan test tests/Feature/UiLayoutComponentsTest.php` and the expected failure for the missing gutter/vertical-spacing contract for the owner-run verification in Task 7.
-- [ ] **Step 3: Implement the container contract** in `page.blade.php`. Keep max-width and gap mapping explicit; add the proposed responsive gutters and vertical rhythm as defaults owned by this component. Do not move the contract to `flux:main`.
-- [ ] **Step 4: Add page regression assertions** for representative narrow forms, full-width/dense data pages, and Employee pages with local wrappers. Remove only duplicate outer spacing that conflicts with the new contract; retain internal card/section/edge-to-edge spacing.
-- [ ] **Step 5: Record local verification** — add `php artisan test tests/Feature/UiLayoutComponentsTest.php` and `npm run ui:baseline` to Task 7's owner-run command list. Expected after owner execution: PASS with no duplicate gutters, clipped content, or horizontal overflow at mobile/tablet/desktop widths.
-- [ ] **Step 6: Commit** — `git add resources/views/components/ui/page.blade.php tests/Feature/UiLayoutComponentsTest.php <exact-audited-page-files> && git commit -m "feat: centralize page container spacing"`
+- [x] **Step 1: Add failing container tests** to `UiLayoutComponentsTest.php` for default `7xl`, `3xl` override, `full`, `px-4 sm:px-6 lg:px-8`, `py-6 lg:py-8`, preserved `gap-4/gap-6`, and forwarded caller attributes. Test-first commit: `7841f0b`.
+- [ ] **Step 2: Verify the red phase locally (Task 7)** — before the implementation commit `081966d`, the new assertions target gutter/vertical-spacing classes absent from `x-ui.page`. Owner should run the test-first checkpoint `7841f0b` expecting RED, then the implementation branch expecting GREEN. Runtime output remains pending.
+- [x] **Step 3: Implement the container contract** in `page.blade.php`. Keep max-width and gap mapping explicit; add responsive gutters and vertical rhythm as defaults owned by this component. Do not move the contract to `flux:main`. Implementation commit: `081966d`.
+- [x] **Step 4: Add page regression assertions** for representative narrow forms (`2xl`), full-width data (`full`), and Employee pages with local Alpine state/attributes. Audited representative Admin client create, Admin attendance dense page, Employee leave-request and attendance-history pages: outer page ownership already delegates to `x-ui.page`; no duplicate page-level gutters were removed. Internal card/section spacing and page-specific widths/gaps remain local.
+- [ ] **Step 5: Record local verification** — Task 7 owner-run commands: `php artisan test tests/Feature/UiLayoutComponentsTest.php` and `npm run ui:baseline`. Expected: PASS with no duplicate gutters, clipped content, or horizontal overflow at mobile/tablet/desktop widths. Runtime verification is pending.
+- [x] **Step 6: Commit** — test-first commit `7841f0b`; implementation commit `081966d`. No page templates needed migration in the audited sample because their outer page layout already delegates to `x-ui.page`.
 
 ### Task 4: Apply only evidence-backed reusable component contract improvements
 
