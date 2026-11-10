@@ -58,7 +58,8 @@ The canonical component is `x-ui.date-picker`, backed by `resources/js/component
 
 Pilot routes are deliberately limited to one range workflow and one single-date workflow so the owner can use the control before the remaining date-only fields are migrated:
 
-- `/admin/audit-log`: one visible range input; hidden GET values remain `from` and `to`.
+- `/admin/kehadiran`: one visible Livewire range input; hidden values remain `dateFrom` and `dateTo`, with WITA-today defaults.
+- `/admin/audit-log`: one visible GET range input; hidden values remain `from` and `to`.
 - `/admin/pegawai/create`: single `joined_at` date.
 - `/admin/pegawai/{employee}/edit`: single `joined_at` date.
 
@@ -74,13 +75,14 @@ npm run build
 Owner manual browser inspection (do not run Playwright yet; it is deferred at the owner's request):
 
 1. Sign in with a local Superadmin account.
-2. Open `/admin/audit-log`. Confirm the range is one visible input, choose both endpoints, submit, and verify the URL retains `from=YYYY-MM-DD` and `to=YYYY-MM-DD`. Clear the range and submit again; both query keys should be empty/absent without a stale value.
-3. Open `/admin/pegawai/create`. Choose a joined date, then submit with another required field intentionally missing. Confirm the validation response restores the selected date. Clear the optional date and confirm it remains empty.
-4. Open an existing local Employee at `/admin/pegawai/{employee}/edit`. Confirm the stored joined date is displayed and can be cleared. Do not save changes to production or non-disposable data.
-5. Test keyboard access: Tab to the input, Enter/Space to open, arrow navigation, Enter to select, Escape to close, and confirm focus returns to the input. Verify the clear action has an accessible name and is disabled with the field.
-6. Inspect the popup at 360px, 768px, and 1280px in Light and Dark. Check it remains in the viewport, range endpoints and in-range days are distinguishable, and text/control contrast is readable.
-7. Enable reduced motion and a coarse-pointer/touch viewport. Confirm transitions are reduced and day targets remain comfortably tappable.
-8. Reload after selecting dates and confirm values remain literal `Y-m-d`; no date shifts when the browser is in Asia/Makassar (WITA).
+2. Open `/admin/kehadiran`. Confirm the date range starts at the current WITA date. Select a start date, then an end date; verify the page remains interactive during Livewire updates and both hidden models reflect the selection. Clear both endpoints, then use Reset filter and confirm the range returns to WITA today.
+3. Open `/admin/audit-log`. Confirm the range is one visible input, choose both endpoints, submit, and verify the URL retains `from=YYYY-MM-DD` and `to=YYYY-MM-DD`. Clear the range and submit again; both query keys should be empty/absent without a stale value.
+4. Open `/admin/pegawai/create`. Choose a joined date, then submit with another required field intentionally missing. Confirm the validation response restores the selected date. Clear the optional date and confirm it remains empty.
+5. Open an existing local Employee at `/admin/pegawai/{employee}/edit`. Confirm the stored joined date is displayed and can be cleared. Do not save changes to production or non-disposable data.
+6. Test keyboard access: Tab to the input, Enter/Space to open, arrow navigation, Enter to select, Escape to close, and confirm focus returns to the input. Verify the clear action has an accessible name and is disabled with the field.
+7. Inspect the popup at 360px, 768px, and 1280px in Light and Dark. Check it remains in the viewport, range endpoints and in-range days are distinguishable, and text/control contrast is readable.
+8. Enable reduced motion and a coarse-pointer/touch viewport. Confirm transitions are reduced and day targets remain comfortably tappable.
+9. Reload after selecting dates and confirm values remain literal `Y-m-d`; no date shifts when the browser is in Asia/Makassar (WITA).
 
 Record browser/version, route, viewport, theme, local timezone, result, and the tested commit SHA. Report any issue before broad date-only page migration. This manual checkpoint does not claim Playwright, runtime, PHP, Pint, or build verification until the corresponding command is actually run.
 
