@@ -53,7 +53,7 @@ class AdminClientController extends Controller
     {
         $client->load(['locations' => fn ($query) => $query
             ->withCount(['projects', 'attendanceRecords'])
-            ->with(['projects' => fn ($projects) => $projects->orderBy('name')])
+            ->with(['projects' => fn ($projects) => $projects->orderBy('name')->limit(3)])
             ->orderBy('name')])->loadCount('projects');
 
         return view('pages::admin.clients.show', compact('client'));
