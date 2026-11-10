@@ -160,7 +160,7 @@ class GoogleMapsUrlResolver
     {
         $parts = parse_url($url);
 
-        if (! is_array($parts)) {
+        if (is_array($parts) === false) {
             return [];
         }
 
