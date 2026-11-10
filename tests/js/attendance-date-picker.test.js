@@ -550,6 +550,7 @@ test('binds Livewire date, today, and attendance-recorded updates with cleanup',
     assert.equal(bindingCount, 3);
     watchers.selectedDate('2026-12-31');
     assert.equal(harness.component.selectedDate, '2026-12-31');
+    assert.equal(requestCount, 1, 'changing the selected month loads its indicators');
 
     watchers.todayDate('2026-12-31');
     assert.equal(
@@ -558,7 +559,7 @@ test('binds Livewire date, today, and attendance-recorded updates with cleanup',
     );
 
     await events['attendance-recorded']();
-    assert.equal(requestCount, 1);
+    assert.equal(requestCount, 2, 'attendance-recorded forces a fresh request for the visible month');
 
     harness.component.destroy();
     assert.equal(cleanupCount, 3);
