@@ -435,3 +435,13 @@ The owner supplied fresh output for these commands:
 The JavaScript output includes coverage for Flatpickr single-date behavior, initialization idempotence, date-only parsing and week arithmetic, Livewire synchronization, month indicator race handling, accessibility/focus behavior, WITA server date handling, Google Maps coordinate parsing, and temporary-password reveal/copy behavior.
 
 These are owner-provided terminal logs, not independently executed in this session. The local tested SHA is not included. They do not verify `tests/Feature/AdminProjectTest.php`, the proposed `admin.projects.show` route change, a production asset build, full PHP suite, full Pint, or browser QA in this run. Keep those statuses separate.
+
+
+### Project show route — RED observed and minimal route change committed — 2026-11-11
+
+- Owner ran `php -l tests/Feature/AdminProjectTest.php`: PASS (no syntax errors).
+- Owner ran `php artisan test tests/Feature/AdminProjectTest.php`: expected RED observed. The new assertion `Route::has('admin.projects.show')` returned true, so the test failed with “Failed asserting that true is false”; the other 7 tests passed (44 assertions reported overall).
+- Owner ran `vendor/bin/pint --test tests/Feature/AdminProjectTest.php`: PASS (1 file).
+- This is a valid TDD RED: the test executed and failed for the intended reason, not a parse/setup error.
+- Minimal production change committed in `routes/web.php`: project resource now excludes both `destroy` and `show`, matching the owner-approved workflow and existing Location route convention. Commit: `11ce1fe3450c3056df3c6ef3677fd588a02b7282`.
+- GREEN is **not yet verified**. Owner must rerun `php artisan test tests/Feature/AdminProjectTest.php` and `vendor/bin/pint --test routes/web.php tests/Feature/AdminProjectTest.php` against the updated branch. Do not mark this route task complete until the focused test passes.
