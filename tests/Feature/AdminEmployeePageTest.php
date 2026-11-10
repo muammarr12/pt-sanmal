@@ -270,6 +270,42 @@ it('renders the employee data section heading across the two-column create form 
         ->assertSee('type="tel"', false);
 });
 
+it('keeps the create form concise and reserves superadmin creation for terminal bootstrap', function () {
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.create'))
+        ->assertOk()
+        ->assertSee('Jenis akun')
+        ->assertSee('value="employee"', false)
+        ->assertSee('value="admin"', false)
+        ->assertDontSee('value="superadmin"', false)
+        ->assertDontSee('Dibuat otomatis oleh sistem dan tidak dapat diubah.')
+        ->assertDontSee('Password sementara dibuat otomatis.');
+});
+
+it('shows role editing only to superadmin on employee edit pages', function () {
+    $employee = employeePageRecord('Pegawai Role Editable', 'EMP-ROLE-EDIT');
+
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('name="role"', false)
+        ->assertSee('value="employee"', false)
+        ->assertSee('value="admin"', false);
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('id="role_display"', false)
+        ->assertSee('readonly', false)
+        ->assertDontSee('name="role"', false);
+});
+
 it('requires an explicit confirmation before saving employee account changes', function () {
     $employee = employeePageRecord('Pegawai Konfirmasi', 'EMP-KONFIRMASI');
 
