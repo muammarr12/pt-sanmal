@@ -8,7 +8,7 @@ Scope: SanMal UI design-system standardization, reusable component contracts, sh
 
 ## Problem Statement
 
-SanMal has reusable `x-ui.*` Blade primitives, Livewire Flux, and semantic design tokens, but the complete reusable UI system has not yet been audited against one coherent set of visual, behavioral, accessibility, and responsive contracts. Typography and page-level spacing are two known examples, not the entire scope. The global sans font is currently IBM Plex Sans, while the agreed direction is Plus Jakarta Sans across the application. Numeric values need a deliberate, limited monospaced treatment rather than applying monospace to every number or every table cell.
+SanMal has reusable `x-ui.*` Blade primitives, Livewire Flux, and semantic design tokens, but the complete reusable UI system has not yet been audited against one coherent set of visual, behavioral, accessibility, and responsive contracts. Typography and page-level spacing are two known examples, not the entire scope. The global sans font is currently IBM Plex Sans, while the agreed direction is Plus Jakarta Sans across the application. Numeric values need a deliberate, limited tabular-numeral treatment rather than applying monospace to every number or every table cell.
 
 The shared `x-ui.page` wrapper currently provides centering, a max-width class, flex layout, and a configurable gap. It does not own responsive horizontal gutters or page-level vertical spacing. The application shell leaves `flux:main` at `p-0`, so page templates can own their outer spacing inconsistently. A global container contract should reduce page-by-page layout decisions while retaining deliberate width differences for dense or focused screens.
 
@@ -19,7 +19,7 @@ The Employee Flatpickr Date Picker has substantial JavaScript contract coverage,
 Standardize the SanMal UI design system through existing shared seams first, while allowing carefully evaluated additions where a real capability gap exists:
 
 1. Use Plus Jakarta Sans as the application-wide interface font across Admin, Employee, Auth, navigation, forms, buttons, labels, ordinary table content, and supporting text.
-2. Retain IBM Plex Mono only for data values where fixed-width digits improve scanning and comparison: metrics, times, durations, monetary values, identifiers, and reference codes. Pair it with tabular numerals through the shared `.sanmal-numeric` class. Ordinary prose and incidental numbers remain in Plus Jakarta Sans.
+2. Retain IBM Plex Sans only for data values where tabular digits improve scanning and comparison: metrics, times, durations, monetary values, identifiers, and reference codes. Pair it with tabular numerals through the shared `.sanmal-numeric` class. Ordinary prose and incidental numbers remain in Plus Jakarta Sans.
 3. Deepen `x-ui.page` into the shared page-container interface. It owns responsive horizontal gutters and vertical page spacing globally; `max-width` remains the primary per-page configuration. Its default width remains the current `7xl`, while a page may request a narrower supported width or `full`.
 4. Audit existing page wrappers before applying the container defaults. Remove or adapt only duplicate outer spacing that conflicts with the shared contract; preserve intentional internal card, section, and component spacing.
 5. Inventory and standardize reusable UI primitives across foundations, layout, actions, forms, data display, navigation, feedback, overlays, and date/time. Define a clear canonical owner and small, stable interface for each shared capability; preserve domain-specific variants when they serve real workflow differences.
@@ -34,9 +34,9 @@ Standardize the SanMal UI design system through existing shared seams first, whi
 1. As an Admin, I want the same readable interface typography across dashboards, tables, forms, and navigation, so that the application feels cohesive.
 2. As an Employee, I want the same typography across attendance, profile, history, and request screens, so that switching screens does not change the reading experience.
 3. As a user, I want labels, buttons, helper text, and ordinary table content to use one sans-serif family, so that the hierarchy comes from size, weight, and spacing rather than unrelated fonts.
-4. As an operational user, I want times and durations to use aligned monospaced digits, so that changing values are easier to compare.
+4. As an operational user, I want times and durations to use aligned tabular digits, so that changing values are easier to compare.
 5. As an Admin, I want important metrics and monetary values to use tabular numerals, so that columns and summary values remain visually stable.
-6. As a user, I want incidental numbers in sentences to remain in the normal interface font, so that monospaced styling is reserved for data rather than decoration.
+6. As a user, I want incidental numbers in sentences to remain in the normal interface font, so that tabular-numeral styling is reserved for data rather than decoration.
 7. As an Admin, I want dense data pages to be able to select a narrower maximum width, so that content does not stretch unnecessarily.
 8. As an Employee, I want focused pages to use an appropriate maximum width while retaining consistent outer gutters, so that the page remains comfortable on both mobile and desktop.
 9. As a user, I want page content to have consistent horizontal margins and vertical breathing room, so that navigation between screens feels predictable.
@@ -61,7 +61,7 @@ Standardize the SanMal UI design system through existing shared seams first, whi
 2. **Move all spacing to the application shell and remove page-level containers.** This is simple globally, but removes the useful per-page max-width control and risks changing pages with special composition. Rejected.
 3. **Use the existing `x-ui.page` as the shared container interface (selected).** Keep max-width configurable per page, add global responsive gutters and vertical page spacing, and audit existing local wrappers to prevent double spacing. Selected because it centralizes the contract while preserving page-specific width and internal composition.
 
-For typography, the selected direction is one global Plus Jakarta Sans family with selective IBM Plex Mono for data values. A second typography dialect per role is not part of this change.
+For typography, the selected direction is one global Plus Jakarta Sans family with selective IBM Plex Sans for numeric data values. A second typography dialect per role is not part of this change.
 
 ## Reusable UI System Audit Scope
 
@@ -136,10 +136,10 @@ This is a source-level audit of the active `feature/ui-redesign` branch at commi
 - Plus Jakarta Sans is the single global sans-serif family for application UI text.
 - Apply it through the existing global font token/theme configuration rather than adding page-specific font declarations.
 - Admin and Employee may retain their existing differences in density, radius, and layout composition; typography is shared.
-- IBM Plex Mono remains the numeric/data font.
+- IBM Plex Sans is the numeric/data font.
 - Use IBM Plex Mono selectively for metrics, time values, durations, monetary amounts, numeric summaries, identifiers, and reference codes where alignment or rapid comparison is useful. The shared `.sanmal-numeric` class applies `--sanmal-font-numeric` and `font-variant-numeric: tabular-nums`; do not add page-local font declarations.
 - Numeric data styling must use tabular numerals (CSS `font-variant-numeric: tabular-nums`, or the equivalent supported utility).
-- Do not apply monospace to ordinary prose, labels, buttons, or every numeric character in a sentence.
+- Do not apply IBM Plex Mono to ordinary prose, labels, buttons, or every numeric character in a sentence.
 - Implementation audit: `vite.config.js` already declares Plus Jakarta Sans through the existing Laravel Vite font integration with weights 400, 500, 600, and 700. Preserve that pipeline and verify generated local assets with `npm run build`; do not add a runtime dependency on an unapproved external font host.
 
 ### 2. Shared page-container interface
@@ -192,7 +192,7 @@ Testing must cover the shared UI contract and production deployment assumptions,
 Tests must verify externally visible contracts at the highest practical seam and should not rely solely on implementation-specific CSS source strings.
 
 1. Extend existing rendered Blade/layout tests to verify the global font contract is applied to application UI without changing role-specific layout behavior.
-2. Add/extend tests for the numeric-data presentation contract: the shared numeric style uses IBM Plex Mono and tabular numerals, while ordinary UI text remains Plus Jakarta Sans.
+2. Add/extend tests for the numeric-data presentation contract: the shared numeric style uses IBM Plex Sans and tabular numerals, while ordinary UI text remains Plus Jakarta Sans.
 3. Extend `x-ui.page` component tests to verify the default max-width, configured max-width overrides, responsive horizontal gutters, page-level vertical spacing, and preserved direct-child gap behavior.
 4. Add regression tests for representative pages with existing local wrappers to ensure global gutters are not duplicated and intentional internal spacing remains intact.
 5. Keep existing `tests/js/attendance-date-picker.test.js` as the behavioral contract for date math, selection, synchronization, indicators, async request ordering, accessible trigger state, focus restoration, and future-date selection.
