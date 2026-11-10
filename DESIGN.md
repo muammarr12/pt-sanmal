@@ -69,8 +69,11 @@ Extend canonical owners before introducing new component dialects. Use explicit,
 
 ## Date and time presentation
 
-- All app-owned date-only inputs use the shared Flatpickr datepicker.
+- All app-owned date-only inputs use the shared `x-ui.date-picker` Blade component backed by `resources/js/components/date-picker.js`.
 - The canonical datepicker supports `single` and `range` modes.
+- Display uses Indonesian month names and the `j F Y` format; range endpoints use the `sampai` separator. Hidden form/Livewire values remain `Y-m-d` and preserve the existing endpoint names.
+- Optional `min-date` / `max-date` constraints are workflow-owned; never impose a global future-date maximum.
+- Empty and partial range values must be restored without silently sorting invalid/reversed backend values. Clear removes both endpoints.
 - A date range is represented by one visible UI field while preserving the existing backend field names, values, validation, URL state, and timezone/date-only semantics.
 - Independent domain dates (for example, a start date and end date that represent separate attributes rather than a period filter) remain separate single-date fields.
 - Date-time, time, month, and week inputs must be inventoried separately and assigned an explicit owner; do not silently change their data semantics.
