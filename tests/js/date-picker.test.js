@@ -459,6 +459,21 @@ test('syncs external Livewire model changes without emitting another input event
     assert.equal(cleanupCount, 2);
 });
 
+test('clearing an end-only range removes its boundary state and hidden value', () => {
+    const harness = createHarness({
+        mode: 'range',
+        startValue: '',
+        endValue: '2026-11-15',
+    });
+
+    harness.component.init();
+    harness.component.clear();
+
+    assert.equal(harness.start.value, '');
+    assert.equal(harness.end.value, '');
+    assert.equal(harness.component.hasEndOnlyInitialValue, false);
+});
+
 test('clearing a selected date returns focus to the visible input', () => {
     const harness = createHarness({ mode: 'single' });
 
