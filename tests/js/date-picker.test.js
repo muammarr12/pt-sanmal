@@ -24,12 +24,14 @@ function ymdFromDate(date) {
 function createInput(value = '') {
     const attributes = {};
     const events = [];
+    let focusCalls = 0;
 
     return {
         value,
         disabled: false,
         attributes,
         events,
+        get focusCalls() { return focusCalls; },
         setAttribute(name, nextValue) {
             attributes[name] = nextValue;
         },
@@ -41,7 +43,7 @@ function createInput(value = '') {
 
             return true;
         },
-        focus() {},
+        focus() { focusCalls += 1; },
     };
 }
 
@@ -51,6 +53,21 @@ function createHarness(config = {}) {
     let destroyCalls = 0;
     let clearCalls = 0;
     const input = createInput();
+    const documentListeners = new Map();
+    const ownerDocument = {
+        addEventListener(name, callback, capture) {
+            documentListeners.set(name + ':' + capture, callback);
+        },
+        removeEventListener(name, callback, capture) {
+            const key = name + ':' + capture;
+
+            if (documentListeners.get(key) === callback) documentListeners.delete(key);
+        },
+        dispatchKeydown(event) {
+            documentListeners.get('keydown:true')?.(event);
+        },
+    };
+    input.ownerDocument = ownerDocument;
     const start = createInput(config.startValue ?? '');
     const end = createInput(config.endValue ?? '');
     const calendar = {
@@ -123,6 +140,8 @@ function createHarness(config = {}) {
         end,
         instance,
         calendar,
+        dispatchDocumentKeydown: (event) => ownerDocument.dispatchKeydown(event),
+        get documentListenerCount() { return documentListeners.size; },
         get options() { return options; },
         get factoryCalls() { return factoryCalls; },
         get destroyCalls() { return destroyCalls; },
@@ -232,6 +251,31 @@ test('selecting only the first range endpoint keeps the end value empty', () => 
 
     assert.equal(harness.start.value, '2026-11-10');
     assert.equal(harness.end.value, '');
+});
+
+test('Escape closes the popup and restores focus to the date input', () => {
+    const harness = createHarness({ mode: 'single' });
+
+    harness.component.init();
+    harness.component.open();
+    harness.dispatchDocumentKeydown({ key: 'Escape', target: harness.input });
+    harness.instance.close();
+
+    assert.equal(harness.component.isOpen, false);
+    assert.equal(harness.input.focusCalls, 1);
+
+    harness.component.destroy();
+    assert.equal(harness.documentListenerCount, 0);
+});
+
+test('closing from an outside interaction does not steal focus', () => {
+    const harness = createHarness({ mode: 'single' });
+
+    harness.component.init();
+    harness.component.open();
+    harness.instance.close();
+
+    assert.equal(harness.input.focusCalls, 0);
 });
 
 test('clear resets both range endpoints and emits model updates', () => {
