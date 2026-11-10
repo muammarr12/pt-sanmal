@@ -97,7 +97,7 @@
                                 <x-ui.metadata-item
                                     :label="__('Nomor pegawai')"
                                     label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                    value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)] font-mono tabular-nums"
+                                    value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
                                 >{{ $employee->employee_number ?: '—' }}</x-ui.metadata-item>
                                 <x-ui.metadata-item
                                     :label="__('Role')"
@@ -112,7 +112,7 @@
                                 <x-ui.metadata-item
                                     :label="__('Nomor telepon')"
                                     label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                    value-class="mt-0.5 break-all font-medium text-[var(--sanmal-text-primary)] font-mono tabular-nums"
+                                    value-class="mt-0.5 break-all font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
                                 >{{ $employee->phone ?: '—' }}</x-ui.metadata-item>
                             </dl>
 
@@ -200,8 +200,8 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="max-w-40 break-words px-3 py-2 font-mono tabular-nums">{{ $employee->employee_number ?: '—' }}</td>
-                                    <td class="max-w-36 break-all px-3 py-2 font-mono tabular-nums">{{ $employee->phone ?: '—' }}</td>
+                                    <td class="max-w-40 break-words px-3 py-2 sanmal-numeric">{{ $employee->employee_number ?: '—' }}</td>
+                                    <td class="max-w-36 break-all px-3 py-2 sanmal-numeric">{{ $employee->phone ?: '—' }}</td>
                                     <td class="px-3 py-2">{{ $employee->user->role->label() }}</td>
                                     <td class="max-w-56 break-words px-3 py-2">{{ $employee->positionLabel() ?: '—' }}</td>
                                     <td class="whitespace-nowrap px-3 py-2">
