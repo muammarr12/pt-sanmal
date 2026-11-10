@@ -127,3 +127,33 @@ Untuk setiap task, catat:
 - Temuan baseline, keterbatasan environment, dan pekerjaan yang belum diverifikasi.
 
 Selesai mengubah source bukan berarti task selesai. Task hanya selesai jika completion criteria pada implementation plan terpenuhi dan hasilnya dapat direview owner.
+
+## 9. Source editing and escaping safeguards
+
+These checks are mandatory whenever source files are edited through GitHub API, generated patches, scripts, or other non-local tooling. A successful file update/commit only proves that GitHub accepted text; it does **not** prove that the source parses or behaves correctly.
+
+### PHP namespace and string escaping
+
+- PHP source must contain the intended namespace separators, not transport-layer escaping. A fully qualified class name is written with **one literal leading backslash** and one separator between namespace segments, for example `\\Illuminate\\Support\\Facades\\Route` as displayed in Markdown (the PHP source itself is `\Illuminate\Support\Facades\Route`).
+- Prefer a normal `use Illuminate\Support\Facades\Route;` import followed by `Route::has(...)` in tests when practical. This reduces fragile fully qualified names inside generated content.
+- Never infer the final PHP source from a JavaScript/JSON string literal or Markdown representation. Inspect the actual saved file content after the write and count namespace separators in the resulting source.
+- When generating source through JavaScript strings, distinguish escaping in the generator from characters required in the destination file. Avoid hand-counting nested escapes; use a nowdoc/raw-template strategy or a simple import where possible.
+
+### Mandatory post-edit verification
+
+After every edit to PHP, Blade, Pest tests, or configuration:
+
+1. Re-fetch/read the exact saved file at the target branch and commit, not only the in-memory string sent to the API.
+2. Inspect the changed lines for malformed namespace separators, quotes, interpolation, Blade directives, Alpine expressions, and accidental literal escape characters.
+3. Run PHP syntax validation (`php -l path/to/file.php`) for every changed PHP/Pest file when a PHP runtime is available; run the focused Pest test after syntax passes.
+4. Run Laravel Pint check on changed PHP files.
+5. For Blade changes, run the relevant Blade compilation/render test and inspect the rendered browser console when applicable.
+6. If no runtime is available, say explicitly that syntax/test verification was not run. Do not mark the task verified or complete; ask the owner to run the exact command and report output.
+7. Never claim TDD RED was observed merely because a test was authored. Record RED only after the test was executed and failed for the expected assertion (not a parse error, setup error, or unrelated failure). Then implement and verify GREEN.
+8. Before committing, inspect the final diff (or re-fetched file plus base version) and perform a final source-format sanity check. After committing, fetch the committed file again and verify the exact saved content.
+
+### Regression prevention for generated edits
+
+- Add a small automated/static check or focused test when a recurring escaping failure can be detected mechanically.
+- Prefer minimal, isolated changes; do not bundle unrelated edits into the same commit.
+- Report separate statuses for content committed, syntax verified, focused test verified, and broader suite verified. These are not interchangeable.
