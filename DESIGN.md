@@ -56,6 +56,17 @@ Extend canonical owners before introducing new component dialects. Use explicit,
 - Cards, tables, navigation, feedback, dialogs, popovers, and date controls follow the maintained UX contract.
 - Loading, empty, no-results, error, and disabled states reserve stable geometry and do not cause content jumps.
 
+
+## Component ownership and variants
+
+- Flux supplies the underlying accessible UI primitives; the SanMal x-ui family is the preferred application-facing API where a wrapper already exists.
+- Domain component families (Admin, Employee, attendance, dashboard, and Auth) may own composition and domain mapping, but should reuse generic control behavior rather than fork it.
+- Keep deliberate interaction distinctions: Alpine-local dialogs use x-ui.modal; Livewire named dialogs use flux:modal; modal filter panels and inline disclosure filter cards remain separate patterns.
+- Button appearance combines a semantic intent with an emphasis level. Use the existing SanMal button variants and semantic tokens; do not add screen-local button styles or undocumented variants.
+- No universal table, generic link, generic loading, or generic popover wrapper is implied. Prefer semantic HTML or Flux when appropriate and document a repeated gap before creating a shared owner.
+- A domain-specific exception must preserve the shared accessibility, responsive, theme, reduced-motion, and interaction invariants and have a clear business reason.
+
+
 ## Date and time presentation
 
 - All app-owned date-only inputs use the shared Flatpickr datepicker.
