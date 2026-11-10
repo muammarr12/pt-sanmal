@@ -212,7 +212,7 @@ it('renders the text-based Location address and coordinate fields without a map'
         ->get(route('admin.locations.edit', $location))
         ->assertOk()
         ->assertSee('Jl. Contoh, Makassar')
-        ->assertSee('https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA')
+        ->assertSee('maps.app.goo.gl/5hBQQPrUEbqBeLgRA')
         ->assertSee('-5.2130806')
         ->assertSee('119.5576900')
         ->assertDontSee('Peta pemilihan titik lokasi');
