@@ -895,9 +895,10 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 
 @media (prefers-reduced-motion: reduce) {
     .flatpickr-calendar.attendance-date-picker__calendar *,
-    .attendance-date-picker__marker {
-        transition-duration: 0.01ms !important;
-        transition-delay: 0ms !important;
+    .attendance-date-picker__marker,
+    .attendance-date-picker__prototype button {
+        transition: none !important;
+        animation: none !important;
     }
 }
 
