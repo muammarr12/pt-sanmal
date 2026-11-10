@@ -872,7 +872,7 @@ test('employee weekly calendar disables future dates and forward navigation in t
         ->html();
 
     expect($html)
-        ->toMatch('/wire:click="selectDate\\(\\'2026-11-19\\'\\)"[^>]*disabled/')
+        ->toMatch("/wire:click=\"selectDate\\('2026-11-19'\\)\"[^>]*disabled/")
         ->and($html)->toMatch('/data-calendar-week-next[^>]*disabled/');
 });
 
