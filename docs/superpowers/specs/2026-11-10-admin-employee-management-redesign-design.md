@@ -32,7 +32,7 @@ Out-of-scope:
 1. **Nomor telepon hanya ditampilkan pada daftar pegawai.** Nomor telepon tidak ditambahkan ke search field, search query, atau parameter pencarian.
 2. **Form edit memakai satu workspace dengan divider.** Jangan memecah bagian edit menjadi beberapa kartu independen. Section boleh dikelompokkan secara visual melalui heading, divider, dan spacing.
 3. **Tidak ada perubahan kontrak backend.** Phone sudah tersedia di model, create/update Actions, validasi controller, dan kedua form. Perubahan index cukup presentasional.
-4. **Password sementara tidak boleh dirender ke HTML awal.** Nilainya hanya boleh diambil melalui endpoint reveal yang sudah ada setelah tindakan eksplisit admin.
+4. **Password sementara boleh ditampilkan kepada admin yang berwenang setelah tindakan eksplisit.** Setelah akun dibuat, admin perlu dapat mengambil password sementara dari halaman edit untuk mengirimkannya secara manual bila email aktivasi gagal/tidak diterima. Password tidak otomatis dimasukkan ke HTML awal atau flash session; gunakan endpoint reveal yang sudah ada.
 5. **Aksi keamanan tetap memakai endpoint dan method yang sekarang.** Rotate password dan resend activation tidak digabung ke form update dan tidak boleh membuat nested form.
 6. **Tidak ada migration.** Field phone sudah ada pada struktur data saat ini.
 
@@ -161,7 +161,9 @@ Verifikasi minimal:
 - [ ] Create responsive dan mempertahankan old input serta error states.
 - [ ] Edit menggunakan satu workspace dengan divider, bukan section cards terpisah.
 - [ ] Semua form tetap terpisah dengan benar; tidak ada nested forms.
-- [ ] Password sementara tidak hadir pada initial HTML.
+- [ ] Password sementara tidak hadir pada initial HTML/session flash; hanya diambil setelah tindakan admin yang eksplisit.
+- [ ] Field password mendukung show/hide melalui icon eye/eye-off dan memiliki accessible name serta focus state.
+- [ ] Admin dapat menyalin password untuk onboarding manual; clipboard fallback tetap tersedia.
 - [ ] Reveal/copy/fallback/rotate/resend tetap memakai endpoint dan lifecycle yang sudah ada.
 - [ ] Tidak ada perubahan backend atau migration yang tidak disetujui.
 - [ ] Tidak ada page overflow pada 360px.
@@ -174,7 +176,7 @@ Verifikasi minimal:
 | Risiko | Mitigasi |
 |---|---|
 | Phone secara tidak sengaja masuk search | Test negatif yang memastikan phone tidak memengaruhi hasil search; jangan ubah query builder |
-| Credential bocor saat redesign Edit | Pertahankan endpoint reveal; assert secret tidak ada di initial HTML |
+| Credential bocor saat redesign Edit | Plaintext tidak masuk initial HTML/session flash/log/storage; reveal hanya melalui endpoint terotorisasi setelah tindakan admin; assert initial response tidak mengandung secret |
 | Form security menjadi nested | Audit DOM/form boundaries; pertahankan masing-masing POST form sebagai sibling |
 | Perubahan markup mematahkan selector/Alpine | Pertahankan hooks, IDs, data attributes, dan Alpine contract |
 | Dark theme tertinggal | QA visual dan assertion state untuk Light/Dark |
@@ -185,5 +187,5 @@ Verifikasi minimal:
 - Tidak menambahkan phone ke search.
 - Tidak mengubah edit menjadi beberapa kartu.
 - Tidak mengubah backend hanya untuk memindahkan data phone ke index.
-- Tidak memunculkan temporary password pada create response atau initial edit markup.
+- Tidak mengirim plaintext temporary password melalui redirect/flash atau initial edit markup; password diambil setelah tindakan eksplisit admin dan dapat ditampilkan/disembunyikan pada field.
 - Tidak memperluas scope ke halaman data master lain.
