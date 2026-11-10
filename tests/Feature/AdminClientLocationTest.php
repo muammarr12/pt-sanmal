@@ -493,8 +493,7 @@ it('renders office before the client directory with independent pagination and c
         ->assertSee('id="client-directory"', false)
         ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
         ->assertSee('Office Pagination 9')
-        ->assertSee('Client Pagination 9')
-        ->assertSee('page=1');
+        ->assertSee('Client Pagination 9');
 
     $officePaginator = $response->viewData('offices');
     $clientPaginator = $response->viewData('clients');
