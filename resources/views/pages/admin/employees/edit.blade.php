@@ -90,7 +90,7 @@
                                 <x-ui.select
                                     name="role"
                                     :label="__('Role aplikasi')"
-                                    :value="old('role', $employee->user->role->value)"
+                                    x-bind:value="accountRole"
                                     x-on:change="accountRole = $event.target.value; position = accountRole === 'admin' ? 'staff_administration' : 'technician'"
                                 >
                                     <flux:select.option value="employee">{{ __('Employee') }}</flux:select.option>
