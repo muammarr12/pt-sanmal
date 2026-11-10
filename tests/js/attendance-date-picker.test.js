@@ -138,6 +138,11 @@ function createDayElement(date) {
 
     return {
         dateObj: dateFromYmd(date),
+        classList: {
+            values: [],
+            add(...values) { this.values.push(...values); },
+            remove(value) { this.values = this.values.filter((item) => item !== value); },
+        },
         ownerDocument: {
             createElement() {
                 return {
@@ -577,4 +582,21 @@ test('forces a fresh indicator request after an attendance mutation in the same 
 
     assert.equal(requestCount, 2);
     assert.deepEqual(harness.component.indicators, { '2026-11-10': 'present' });
+});
+
+
+test('marks today using the server-provided WITA date rather than browser-local today', () => {
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        todayDate: '2026-11-11',
+    });
+    const todayElement = createDayElement('2026-11-11');
+    const otherElement = createDayElement('2026-11-12');
+
+    harness.component.init();
+    harness.options.onDayCreate([], '', harness.instance, todayElement);
+    harness.options.onDayCreate([], '', harness.instance, otherElement);
+
+    assert.ok(todayElement.classList.values.includes('today'));
+    assert.equal(otherElement.classList.values.includes('today'), false);
 });
