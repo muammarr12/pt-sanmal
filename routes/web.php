@@ -101,7 +101,6 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('kehadiran/{record}/koreksi-waktu', [AdminAttendanceCorrectionController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
 
             Route::resource('clients', AdminClientController::class)->except(['destroy']);
-            Route::get('locations/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])\n                ->middleware('throttle:10,1')\n                ->name('locations.google-maps.resolve');\n            Route::get('locations/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
                 ->middleware('throttle:10,1')
                 ->name('locations.google-maps.resolve');
             Route::get('locations/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
