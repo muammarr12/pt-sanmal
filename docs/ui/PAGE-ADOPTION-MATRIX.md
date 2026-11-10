@@ -1,0 +1,124 @@
+# SanMal Application-wide Page Adoption Matrix
+
+**Source baseline:** `feature/ui-redesign` at `8aeb51895420831a2e50e0c9a075ea5445fc8c24`  
+**Working branch:** `feature/ui-foundation-standardization`  
+**Audit date:** 2026-11-11  
+**Scope:** every active rendered UI page discovered from routes, Fortify view configuration, controller view returns, Livewire page registrations, and the active page tree.
+
+## Status definitions
+
+- `not started`: page is inventoried but has not yet adopted the standardized foundation in this workstream.
+- `in progress`: migration is underway.
+- `adopted`: source uses the applicable canonical contracts and has focused regression coverage ready.
+- `locally verified`: owner has executed the recorded local tests/build/browser checks and supplied evidence tied to a commit.
+- `exception`: only with a concrete technical/product-design reason, explicit owner approval, and verification plan documented below.
+
+All rows start at `not started`. A source-level audit or existing historical QA note does not mark a row locally verified for this workstream.
+
+## Inventory method and coverage
+
+The inventory was reconciled against:
+
+- `routes/web.php` and `routes/settings.php`, including route names, middleware groups, resource registrations, redirects, and Livewire routes.
+- `app/Providers/FortifyServiceProvider.php` and `config/fortify.php` for framework-managed auth views/features.
+- Controller return-view references for dashboard, client, location, project, employee, correction, audit, leave, overtime, password-reset, attendance-history, and notification pages.
+- The current `resources/views/pages/**` tree and Livewire SFC page registrations.
+- `resources/views/layouts/**` for active shells.
+
+**Count:** 40 active route-backed UI page entries across Admin, shared authenticated, Employee, and Auth. Two route entries may use the same view (dashboard and personal dashboard). The count is route/page entries, not unique Blade filenames.
+
+## Admin pages
+
+| Route name | Path | Entry view / component | Shell | Current shared owners observed | Status | Local evidence |
+|---|---|---|---|---|---|---|
+| `admin.kehadiran` | `/admin/kehadiran` | `pages/admin/⚡kehadiran.blade.php` (Livewire SFC) | App sidebar shell (Livewire default layout) | x-ui.page, x-admin.page-header, x-admin.attendance-filters, x-ui.card/badge/modal/export-button/photo-preview; Flux table/modal | not started | Pending Task 7 |
+| `admin.clients.index` | `/admin/clients` | `pages/admin/clients/index.blade.php` | App | x-ui.page, x-admin.page-header, x-admin.flash-message, x-admin.filter-panel, x-ui.input/badge; x-admin.location-map-link | not started | Pending Task 7 |
+| `admin.clients.create` | `/admin/clients/create` | `pages/admin/clients/create.blade.php` | App | x-ui.page, x-ui.page-header, x-ui.card/input/textarea/button; Flux heading/text | not started | Pending Task 7 |
+| `admin.clients.show` | `/admin/clients/{client}` | `pages/admin/clients/show.blade.php` | App | x-ui.page, x-ui.card/badge/button; x-admin.location-map-link; Flux heading/text | not started | Pending Task 7 |
+| `admin.clients.edit` | `/admin/clients/{client}/edit` | `pages/admin/clients/edit.blade.php` | App | x-ui.page, x-ui.page-header, x-ui.card/input/textarea/button; Flux heading/text | not started | Pending Task 7 |
+| `admin.locations.create` | `/admin/locations/create` | `pages/admin/locations/create.blade.php` | App | x-ui.page, x-ui.page-header, x-ui.card/select/input; x-admin.location-address-picker | not started | Pending Task 7 |
+| `admin.locations.edit` | `/admin/locations/{location}/edit` | `pages/admin/locations/edit.blade.php` | App | x-ui.page, x-ui.page-header, x-ui.card/select/input; x-admin.location-address-picker | not started | Pending Task 7 |
+| `admin.projects.index` | `/admin/projects` | `pages/admin/projects/index.blade.php` | App | x-ui.page, x-admin.page-header/filter-panel, x-ui.input/select/card/badge/metadata-item | not started | Pending Task 7 |
+| `admin.projects.create` | `/admin/projects/create` | `pages/admin/projects/create.blade.php` | App | x-ui.page, x-ui.page-header; shared form is included through project form partial | not started | Pending Task 7 |
+| `admin.projects.edit` | `/admin/projects/{project}/edit` | `pages/admin/projects/edit.blade.php` | App | x-ui.page, x-ui.page-header; shared form is included through project form partial | not started | Pending Task 7 |
+| `admin.employees.index` | `/admin/pegawai` | `pages/admin/employees/index.blade.php` | App | x-ui.page, x-admin.page-header, x-ui.filter-toggle/filter-panel/input/select/card/avatar/metadata-item/empty-state; x-admin.employee-status-badge | not started | Pending Task 7 |
+| `admin.employees.create` | `/admin/pegawai/create` | `pages/admin/employees/create.blade.php` | App | x-ui.page, x-admin.page-header, x-ui.card/input/select/button | not started | Pending Task 7 |
+| `admin.employees.edit` | `/admin/pegawai/{employee}/edit` | `pages/admin/employees/edit.blade.php` | App | x-ui.page, x-admin.page-header, x-ui.card/input/select/button/modal/metadata-item/badge; x-admin.employee-status-badge | not started | Pending Task 7 |
+| `admin.attendance-corrections.index` | `/admin/koreksi-absensi` | `pages/admin/attendance-corrections/index.blade.php` | App | x-ui.page, x-admin.page-header/flash-message/filter-panel/empty-state; x-ui.card/badge | not started | Pending Task 7 |
+| `admin.attendance-corrections.show` | `/admin/koreksi-absensi/{attendanceCorrection}` | `pages/admin/attendance-corrections/show.blade.php` | App | x-ui.page, x-ui.page-header/button/card/metadata-item/badge/select/textarea; Flux callout | not started | Pending Task 7 |
+| `admin.password-reset-requests.index` | `/admin/permintaan-reset-password` | `pages/admin/password-reset-requests/index.blade.php` | App | x-ui.page, x-admin.page-header/flash-message; x-ui.card/badge/textarea/empty-state | not started | Pending Task 7 |
+| `admin.audit-logs.index` | `/admin/audit-log` | `pages/admin/audit-logs/index.blade.php` | App | x-ui.page, x-admin.page-header/flash-message/filter-panel; x-ui.input/button/card/empty-state/badge | not started | Pending Task 7 |
+| `admin.leave-requests.index` | `/admin/permohonan` | `pages/admin/leave-requests/index.blade.php` | App | x-ui.page, x-admin.page-header/flash-message/filter-panel; x-ui.card/metadata-item/empty-state; x-admin.request-status-badge | not started | Pending Task 7 |
+| `admin.leave-requests.show` | `/admin/permohonan/{leaveRequest}` | `pages/admin/leave-requests/show.blade.php` | App | x-ui.page, x-ui.page-header/button/badge/card/metadata-item/select/textarea; Flux modal/callout | not started | Pending Task 7 |
+| `admin.overtime-requests.index` | `/admin/lembur` | `pages/admin/overtime-requests/index.blade.php` | App | x-ui.page, x-admin.page-header/flash-message/filter-panel; x-ui.card/badge/button/empty-state | not started | Pending Task 7 |
+| `admin.overtime-requests.show` | `/admin/lembur/{overtimeRequest}` | `pages/admin/overtime-requests/show.blade.php` | App | x-ui.page, x-ui.page-header/button/card/badge/metadata-item/select/input/textarea | not started | Pending Task 7 |
+| `admin.daily-attendance` | `/admin/rekap-harian` | `pages/admin/⚡daily-attendance.blade.php` (Livewire SFC) | App sidebar shell (Livewire default layout) | x-ui.page, x-admin.page-header/filter-panel/flash-message; x-ui.export-button/button/card/avatar/badge/empty-state | not started | Pending Task 7 |
+
+## Shared authenticated and Employee pages
+
+| Route name | Path | Entry view / component | Shell | Current shared owners observed | Status | Local evidence |
+|---|---|---|---|---|---|---|
+| `dashboard` | `/dashboard` | `pages/dashboard.blade.php` | App | x-ui.page/page-header/button/card/badge/empty-state; x-employee.identity-header; x-dashboard stat/action cards; Flux icons | not started | Pending Task 7 |
+| `my-dashboard` | `/dashboard-saya` | `pages/dashboard.blade.php` (same view, personal dashboard route) | App | x-ui.page/page-header/button/card/badge; x-employee.identity-header; x-dashboard stat/action cards | not started | Pending Task 7 |
+| `profile.edit` | `/profil` | `pages/employee/⚡employee-profile.blade.php` (Livewire SFC) | App sidebar shell (Livewire default layout) | x-ui.page/page-header/card/photo-preview/avatar/field/button/input/metadata-item; Flux heading/callout | not started | Pending Task 7 |
+| `notifications.index` | `/notifikasi` | `pages/notifications/index.blade.php` | App | x-ui.page/page-header/button/flash-message/section/card/badge; Flux icons/heading/text | not started | Pending Task 7 |
+| `attendance` | `/absensi` | `pages/employee/⚡attendance.blade.php` (Livewire SFC) | App sidebar shell (Livewire default layout) | x-ui.page/button/badge/select/input/textarea; x-employee.identity-header; x-attendance calendar/time-summary/info-card/camera/photo-preview; Flux modal/callout | not started | Pending Task 7 |
+| `attendance-history.index` | `/riwayat-absensi` | `pages/employee/attendance-history/index.blade.php` | App | x-ui.page/page-header/card/export-button/filter-toggle/filter-panel/input/select/button/badge; Flux table/heading/text/icons | not started | Pending Task 7 |
+| `attendance-corrections.create` | `/koreksi-absensi/buat` | `pages/employee/attendance-corrections/create.blade.php` | App | x-ui.page/page-header/button/card/select/input/textarea; Flux callout/text | not started | Pending Task 7 |
+| `leave-requests.index` | `/permohonan` | `pages/employee/leave-requests/index.blade.php` | App | x-ui.page/page-header/button/flash-message/filter-toggle/export-button/filter-panel/input/select/card/badge; Flux icons/heading/text | not started | Pending Task 7 |
+| `leave-requests.create` | `/permohonan/buat` | `pages/employee/leave-requests/create.blade.php` | App | x-ui.page/page-header/button/card/select/input/textarea; Flux callout | not started | Pending Task 7 |
+| `overtime-requests.index` | `/lembur` | `pages/employee/overtime-requests/index.blade.php` | App | x-ui.page/page-header/button/flash-message/card/section/badge/input/textarea; Flux heading/text/icons | not started | Pending Task 7 |
+| `security.edit` | `/keamanan-akun` | `pages/settings/⚡security.blade.php` (Livewire SFC) | App sidebar shell (Livewire default layout) | x-ui.page/page-header/card/input/button; Flux heading/subheading/callout | not started | Pending Task 7 |
+
+## Authentication pages
+
+| Route name | Path | Entry view / component | Shell | Current shared owners observed | Status | Local evidence |
+|---|---|---|---|---|---|---|
+| `login` | `/login` | `pages/auth/login.blade.php` (Fortify view callback) | Auth simple | x-auth-header, x-auth-session-status, x-ui.input/checkbox/button; Flux link | not started | Pending Task 7 |
+| `verification.notice` | Fortify-managed email verification route | `pages/auth/verify-email.blade.php` (Fortify view callback) | Auth simple | x-auth-header, x-auth-session-status, x-ui.button; Flux callout | not started | Pending Task 7 |
+| `password.confirm` | Fortify-managed password confirmation route | `pages/auth/confirm-password.blade.php` (Fortify view callback) | Auth simple | x-auth-header, x-auth-session-status, x-ui.input/button | not started | Pending Task 7 |
+| `employee-activation.show` | `/aktivasi-akun/{token}` | `pages/auth/activate-account.blade.php` | Auth simple | x-ui.input/button | not started | Pending Task 7 |
+| `password-reset.request.create` | `/ajukan-reset-password` | `pages/auth/request-password-reset.blade.php` | Auth simple | x-auth-header, x-auth-session-status, x-ui.input/button; Flux link | not started | Pending Task 7 |
+| `password-reset.show` | `/reset-password-disetujui/{token}` | `pages/auth/reset-approved-password.blade.php` | Auth simple | x-auth-header, x-ui.input/button | not started | Pending Task 7 |
+| `account.password.first-change` | `/ganti-password-awal` | `pages/auth/first-password-change.blade.php` | App | x-ui.page/page-header/card/input/button | not started | Pending Task 7 |
+
+## Non-page routes, dormant views, and inventory anomalies
+
+These entries are recorded so they are not silently counted as active pages or silently omitted. They do not add to the 40 active rendered UI page entries above.
+
+| Source / route | Current finding | Inventory treatment |
+|---|---|---|
+| `admin.locations.index` | Resource index action redirects to `admin.clients.index`; Location management is surfaced through Client pages. | Redirect, not a separate rendered page. |
+| `admin.locations.show` | Resource route is registered, but `AdminLocationController` has no show method or matching show view in the source tree. | Route/handler anomaly; not counted as a rendered page until owner decides whether to implement, redirect, or remove the route. No change made in Task 1. |
+| `/up` | Health endpoint configured in bootstrap routing. | Health response, not a UI page. |
+| Root route / `home` | Redirects to `/login`. | Redirect, not a separate page. |
+| `Route::fallback` | Unauthenticated visitors redirect to login; authenticated visitors abort with 404. | System/error UI uses framework exception rendering; no custom error view found in the app page tree. Keep error rendering in the final QA inventory. |
+| `pages/admin/daily-attendance.blade.php` | Legacy controller view returned by `AdminDailyAttendanceController::daily`; that method is not mapped by the current route definitions. The active recap route is Livewire SFC `⚡daily-attendance.blade.php`. | Unrouted/legacy view candidate. Do not delete during inventory; resolve separately if source references change. |
+| `pages/admin/projects/_form.blade.php` | Shared partial included by project create/edit. | Supporting partial, not a route-backed page. |
+| `pages/auth/forgot-password.blade.php`, `pages/auth/reset-password.blade.php` | Fortify view callbacks are configured, but `config/fortify.php` currently enables only email verification in its features array; the app's active reset flow uses custom request/approved-reset routes and different views. | Dormant/unconfirmed Fortify views; not counted as active route-backed pages. Verify generated route availability locally before any cleanup. |
+| Registration / register | No registration page or application registration route found in the active page tree/routes; Fortify features array does not enable registration. | Not an omitted page. Product policy is admin-created accounts; no self-registration page is in the current active scope. |
+| Other exception statuses | No app-owned error templates found under the current view tree. | Laravel/framework-rendered error screens remain in final system-page QA; no app-specific view owner identified in Task 1. |
+
+## Adoption and exception ledger
+
+No exception has been approved in this audit. Do not create an exception merely because a page uses a different shell or composition.
+
+| Page / route | Contract not adopted | Technical or product-design reason | Owner approval | Verification method | Status |
+|---|---|---|---|---|---|
+| None recorded | — | — | — | — | — |
+
+## Existing browser baseline coverage
+
+The current `e2e/ui-baseline.spec.js` includes an Admin route set and an Employee route set and checks widths 360, 768, and 1280 pixels. It covers only a subset of the active inventory: it does not cover Auth pages, every create/edit/detail route, or every system/error screen. It is a baseline aid, not evidence of 100% page adoption or final QA.
+
+## Reconciliation rule
+
+Before Task 6 is considered complete:
+
+1. Reconcile every route that renders a UI page against one matrix row.
+2. Reconcile every matrix row against a real route and view/SFC.
+3. Keep redirects, action endpoints, downloads, health responses, and supporting partials classified separately.
+4. Resolve the Location show route anomaly and legacy daily-attendance view disposition, or document owner-approved exceptions where appropriate.
+5. Every active UI row must reach `adopted` before Task 7 local verification.
+6. Every row must reach `locally verified` or approved `exception` before Task 8 final QA starts.
+7. Final QA is not complete until every active page has been reviewed; representative pages alone do not satisfy the gate.
