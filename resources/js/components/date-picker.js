@@ -92,6 +92,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
         startValue: String(config.startValue ?? ''),
         endValue: mode === 'range' ? String(config.endValue ?? '') : '',
         hasInvalidInitialValue: false,
+        hasEndOnlyInitialValue: false,
         isOpen: false,
         livewireCleanups: [],
         livewireBound: false,
@@ -122,12 +123,14 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 .filter(Boolean)
                 .some((date) => isOutsideConstraints(date, minDate, maxDate));
 
-            if (hasInvalidStart || hasInvalidEnd || hasOutOfBoundsEndpoint || (!start && end) || (start && end && end < start)) {
+            if (hasInvalidStart || hasInvalidEnd || hasOutOfBoundsEndpoint || (start && end && end < start)) {
                 this.hasInvalidInitialValue = true;
+                this.hasEndOnlyInitialValue = false;
                 return [];
             }
 
             this.hasInvalidInitialValue = false;
+            this.hasEndOnlyInitialValue = !start && Boolean(end);
 
             if (start && end) return [start, end];
             if (start) return [start];
@@ -196,6 +199,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     if (this.hasInvalidInitialValue) {
                         instance.input.value = this.initialDisplayValue();
                         instance.input.setAttribute('aria-invalid', 'true');
+                    } else if (this.hasEndOnlyInitialValue) {
+                        instance.input.value = this.initialDisplayValue();
                     }
                 },
                 onOpen: () => {
@@ -212,6 +217,24 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     this.restoreFocusOnClose = false;
                 },
                 onChange: (selectedDates, _dateString, instance) => {
+                    if (mode === 'range' && this.hasEndOnlyInitialValue && selectedDates.length === 1) {
+                        const existingEnd = parseOptionalDate(this.endValue);
+                        const selectedStart = selectedDates[0];
+
+                        this.hasEndOnlyInitialValue = false;
+
+                        if (existingEnd && selectedStart <= existingEnd) {
+                            const completedRange = [selectedStart, existingEnd];
+
+                            this.restoreFocusOnClose = true;
+                            instance.setDate(completedRange, false);
+                            this.syncSelection(completedRange, instance, true);
+                            instance.close();
+
+                            return;
+                        }
+                    }
+
                     this.restoreFocusOnClose = mode === 'single'
                         ? selectedDates.length === 1
                         : selectedDates.length === 2;
@@ -343,6 +366,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
             if (this.hasInvalidInitialValue) {
                 this.instance.input.value = this.initialDisplayValue();
                 this.instance.input.setAttribute('aria-invalid', 'true');
+            } else if (this.hasEndOnlyInitialValue) {
+                this.instance.input.value = this.initialDisplayValue();
             } else if (hadInvalidInitialValue && !config.serverInvalid) {
                 this.instance.input.removeAttribute('aria-invalid');
             }
