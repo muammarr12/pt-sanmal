@@ -24,13 +24,14 @@ php artisan test tests/Feature/UiTypographyContractTest.php
 php artisan test tests/Feature/UiLayoutComponentsTest.php
 php artisan test tests/Feature/UiPhotoPreviewComponentTest.php
 php artisan test tests/Feature/UiNumericTypographyAdoptionTest.php
+php artisan test tests/Feature/AdminLocationRoutesTest.php
 php artisan test tests/Feature/AdminAttendancePageTest.php tests/Feature/AdminDailyAttendanceLivewireTest.php tests/Feature/AdminDailyAttendanceCalendarTest.php tests/Feature/EmployeeShellTest.php tests/Feature/AuthLayoutTest.php tests/Feature/AuthSharedDialectTest.php
 composer lint:check
 composer types:check
 php artisan test
 ```
 
-The first four tests cover global typography, the shared `x-ui.page` container, accessible photo-preview modal behavior, and numeric typography adoption. The additional page-family regression command covers Admin attendance, Employee shell, and Auth layout/shared dialect.
+The first four tests cover global typography, the shared `x-ui.page` container, accessible photo-preview modal behavior, and numeric typography adoption. `AdminLocationRoutesTest.php` protects the route contract: no standalone `admin.locations.show`, while Client-owned Location create/edit/store/update and redirect index routes remain registered. The additional page-family regression command covers Admin attendance, Employee shell, and Auth layout/shared dialect.
 
 For test-first RED→GREEN checkpoints:
 - Typography: test-first commit `5459be0`, implementation branch for GREEN.
@@ -142,7 +143,7 @@ Use existing local records for detail/edit routes. For create/edit workflows, ex
 | **/reset-password-disetujui/{token}** | Approved reset token states, password validation and submit feedback. |
 | **/ganti-password-awal** | App shell + narrow page container, new-password validation and save feedback. |
 
-The Location admin.locations.show route/controller mismatch is not included as a rendered page: the route is registered but no controller show method/view was found. It remains an owner decision before route reconciliation can be closed. The redirect route admin.locations.index, /up health endpoint, and framework fallback are not app-owned rendered page entries.
+The standalone `admin.locations.show` route is intentionally not registered: Location is managed from the Client context, and no separate detail page exists. `AdminLocationRoutesTest.php` protects this decision while retaining the existing Location create/edit and geocoding routes. The redirect route admin.locations.index, /up health endpoint, and framework fallback are not app-owned rendered page entries.
 
 ## Evidence ledger
 
