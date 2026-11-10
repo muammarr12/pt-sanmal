@@ -4,7 +4,7 @@
             :title="__('Master Data Client')"
             :description="__('Kelola Client, Site, dan kantor internal SanMal.')"
         >
-            <x-ui.button href="#office-internal" variant="ghost" icon="building-2">{{ __('Office Internal') }} <span class="tabular-nums">({{ number_format($offices->total()) }})</span></x-ui.button>
+            <x-ui.button href="#office-internal" variant="ghost">{{ __('Office Internal') }} <span class="tabular-nums">({{ number_format($offices->total()) }})</span></x-ui.button>
             <x-ui.button href="{{ route('admin.clients.create') }}" variant="primary" icon="plus">{{ __('Tambah Client') }}</x-ui.button>
         </x-admin.page-header>
 
