@@ -17,6 +17,7 @@ export default function locationAddressPicker(config) {
         reverseUrl: config.reverseUrl,
         tileUrl: config.tileUrl,
         suggestions: [],
+        noResults: false,
         searching: false,
         reverseGeocoding: false,
         mapError: false,
@@ -74,10 +75,13 @@ export default function locationAddressPicker(config) {
 
         addressChanged() {
             this.addressRevision += 1;
+            this.noResults = false;
+            this.searchError = '';
         },
 
         async search() {
             this.searchError = '';
+            this.noResults = false;
             this.suggestions = [];
 
             const query = this.address.trim();
@@ -106,6 +110,7 @@ export default function locationAddressPicker(config) {
                 const payload = await response.json();
                 if (query === this.address.trim()) {
                     this.suggestions = Array.isArray(payload.suggestions) ? payload.suggestions : [];
+                    this.noResults = this.suggestions.length === 0;
                 }
             } catch (error) {
                 if (error.name !== 'AbortError') {
@@ -204,6 +209,7 @@ export default function locationAddressPicker(config) {
             this.latitude = '';
             this.longitude = '';
             this.suggestions = [];
+            this.noResults = false;
             this.searchError = '';
             this.marker?.remove();
             this.marker = null;
