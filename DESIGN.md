@@ -69,7 +69,7 @@ Extend canonical owners before introducing new component dialects. Use explicit,
 
 ## Date and time presentation
 
-- All app-owned date-only inputs use the shared `x-ui.date-picker` Blade component backed by `resources/js/components/date-picker.js`.
+- The canonical owner for app-owned date-only inputs is the shared `x-ui.date-picker` Blade component backed by `resources/js/components/date-picker.js`; page adoption remains staged across T6–T8.
 - The canonical datepicker supports `single` and `range` modes.
 - Display uses Indonesian month names and the `j F Y` format; range endpoints use the `sampai` separator. Hidden form/Livewire values remain `Y-m-d` and preserve the existing endpoint names.
 - Optional `min-date` / `max-date` constraints are workflow-owned; never impose a global future-date maximum.
