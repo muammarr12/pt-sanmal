@@ -36,7 +36,9 @@ it('renders one visible range control and preserves both backend field names and
     ')
         ->assertSee('Periode absensi')
         ->assertSee('data-date-picker-mode="range"', false)
+        ->assertSee('data-date-picker-mode="range"', false)
         ->assertSee('data-date-picker-input', false)
+        ->assertDontSee('wire:ignore', false)
         ->assertSee('name="dateFrom"', false)
         ->assertSee('name="dateTo"', false)
         ->assertSee('value="2026-11-10"', false)
@@ -79,5 +81,7 @@ it('keeps the visible field disabled and required without disabling its semantic
     ')
         ->assertSee('required', false)
         ->assertSee('disabled', false)
-        ->assertSee('data-date-picker-input', false);
+        ->assertSee('data-date-picker-input', false)
+        ->assertSee('readonly', false)
+        ->assertSee('aria-required="true"', false);
 });
