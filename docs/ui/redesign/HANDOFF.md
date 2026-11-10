@@ -9,8 +9,8 @@ Mulai dari sini untuk pekerjaan F2–F6.
 - Audit report: `docs/ui/redesign/AUDIT-F3-admin-employee-management.md` — source/contract findings; no production code changed during audit.
 - Scope: Admin employee index, create, edit.
 - Product decisions: phone tampil di index saja dan tidak masuk search; desktop index dapat sort pada Akun, Nomor, Role, dan Jabatan (owner-approved scope extension 2026-11-10); edit memakai satu workspace dengan divider; Superadmin dapat mengubah role Employee/Admin dari Edit (bukan role Superadmin); credential tetap reveal on-demand.
-- Spec/plan berada pada branch `feature/admin-employee-management-redesign` (PR #39). Implementasi dikerjakan terpisah pada `feature/admin-employee-management-redesign-ui` sebagai PR bertingkat yang menargetkan branch dokumentasi sampai PR #39 digabungkan.
-- QA report: `docs/ui/redesign/QA-F3-admin-employee-management.md`. Browser QA dan command checks harus mengikuti bukti aktual; environment tanpa checkout/runtime ditandai NOT RUN.
+- Spec, plan, implementasi, dan audit remediation saat ini berada pada branch `feature/admin-employee-management-redesign` (PR #39). Perubahan implementasi telah menjadi bagian dari branch ini; tidak ada lagi asumsi PR implementasi bertingkat untuk task ini.
+- QA report: `docs/ui/redesign/QA-F3-admin-employee-management.md`. Audit remediation S-01–S-04 dan P-01 telah diterapkan; build dan browser QA tetap NOT RUN sampai tersedia environment runtime.
 
 ## Sumber resmi
 

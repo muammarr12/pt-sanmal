@@ -16,6 +16,8 @@
             saveConfirmOpen: false,
             accountRole: @js(old('role', $employee->user->role->value)),
             initialRole: @js($employee->user->role->value),
+            initialIsActive: @js((bool) $employee->user->is_active),
+            accountActive: @js((string) old('is_active', (int) $employee->user->is_active) === '1'),
             position: @js(old('position', $employee->position)),
         }">
             <x-ui.card padding="p-4 sm:p-6" class="overflow-hidden">
@@ -130,6 +132,7 @@
                             <div x-show="accountRole === 'employee'" x-cloak>
                                 <x-ui.select
                                     name="position"
+                                    id="employee-position"
                                     :label="__('Jabatan')"
                                     :value="old('position', $employee->position)"
                                     x-bind:value="position"
@@ -151,6 +154,7 @@
                             <div x-show="accountRole === 'admin'" x-cloak>
                                 <x-ui.select
                                     name="position"
+                                    id="admin-position"
                                     :label="__('Jabatan')"
                                     :value="old('position', $employee->position)"
                                     x-bind:value="position"
@@ -185,6 +189,7 @@
                         <x-ui.select
                             name="is_active"
                             :label="__('Status akun')"
+                            x-on:change="accountActive = $event.target.value === '1'"
                         >
                             <flux:select.option
                                 value="1"
@@ -240,15 +245,6 @@
                                 <span x-cloak x-show="copying">{{ __('Mengambil password...') }}</span>
                             </x-ui.button>
 
-                            <span
-                                x-cloak
-                                x-show="copied"
-                                class="text-sm font-medium text-sanmal-success-text"
-                                role="status"
-                                aria-live="polite"
-                            >
-                                {{ __('Password berhasil disalin.') }}
-                            </span>
                         </div>
 
                         <div x-cloak x-show="revealed" class="space-y-2">
@@ -348,8 +344,9 @@
                 describedby="save-employee-changes-description"
             >
                 <p id="save-employee-changes-description" class="text-sm text-[var(--sanmal-text-secondary)]">
-                    <span x-cloak x-show="accountRole !== initialRole">{{ __('Role akun akan diubah. Hak akses pengguna akan mengikuti role baru.') }}</span>
-                    <span x-cloak x-show="accountRole === initialRole">{{ __('Perubahan data akun akan disimpan.') }}</span>
+                    <span x-cloak x-show="initialIsActive && !accountActive">{{ __('Akun akan dinonaktifkan sehingga pengguna tidak dapat login atau menggunakan aplikasi. Tautan aktivasi dan reset password yang masih berlaku juga akan dibatalkan.') }}</span>
+                    <span x-cloak x-show="accountActive && accountRole !== initialRole">{{ __('Role akun akan diubah. Hak akses pengguna akan mengikuti role baru.') }}</span>
+                    <span x-cloak x-show="accountActive && accountRole === initialRole && !(initialIsActive && !accountActive)">{{ __('Perubahan data akun akan disimpan.') }}</span>
                 </p>
 
                 <x-slot:actions>

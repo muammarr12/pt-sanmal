@@ -41,7 +41,7 @@ class AdminEmployeeController extends Controller
         $employees = Employee::query()
             ->select('employees.*')
             ->join('users', 'users.id', '=', 'employees.user_id')
-            ->with(['user.accountCredential', 'user.accountActivation'])
+            ->with('user')
             ->when(auth()->user()?->isAdmin(), fn ($query) => $query->where('users.role', UserRole::Employee->value))
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = $request->string('q')->toString();
@@ -102,10 +102,7 @@ class AdminEmployeeController extends Controller
         $this->authorizeAccountManagement($employee);
         $employee->load(['user.accountCredential', 'user.accountActivation']);
 
-        $actor = auth()->user();
-        $canManageRole = $actor?->isSuperadmin()
-            && ! $employee->user->isSuperadmin()
-            && $actor->id !== $employee->user_id;
+        $canManageRole = $this->canManageRole($employee);
 
         return view('pages::admin.employees.edit', [
             'employee' => $employee,
@@ -123,10 +120,7 @@ class AdminEmployeeController extends Controller
     ): RedirectResponse {
         $this->authorizeAccountManagement($employee);
         $oldEmail = $employee->user->email;
-        $actor = auth()->user();
-        $canManageRole = $actor?->isSuperadmin()
-            && ! $employee->user->isSuperadmin()
-            && $actor->id !== $employee->user_id;
+        $canManageRole = $this->canManageRole($employee);
         $roleRules = $canManageRole
             ? ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])]
             : ['prohibited'];
@@ -190,6 +184,15 @@ class AdminEmployeeController extends Controller
         }
 
         return redirect()->route('admin.employees.edit', $employee)->with('status', 'Data akun diperbarui.');
+    }
+
+    private function canManageRole(Employee $employee): bool
+    {
+        $actor = auth()->user();
+
+        return $actor?->isSuperadmin() === true
+            && ! $employee->user->isSuperadmin()
+            && $actor->id !== $employee->user_id;
     }
 
     private function authorizeAccountManagement(Employee $employee): void

@@ -6,7 +6,7 @@
 - Implementation branch: `feature/admin-employee-management-redesign-ui`
 - Base: `feature/admin-employee-management-redesign` (stacked on documentation PR #39)
 - Date: 2026-11-10
-- Status: **Employee index sorting and Superadmin role-management scope implemented; CI for latest role-management commits pending; browser/build verification pending**
+- Status: **Audit findings S-01–S04 and P-01 remediated in source; targeted verification and browser/build QA still pending**
 
 ## Changes reviewed
 
@@ -72,3 +72,17 @@ The implementation run adds three passing PHP feature tests versus that base run
 ## Known limitation
 
 This report distinguishes passing targeted checks from the unrelated base-branch failures. It does not mark browser, build, or visual verification as passed. Keep this PR in draft until the remaining verification is completed.
+
+## Audit remediation — 2026-11-11
+
+- [x] S-01: Employee/Admin position controls now use distinct IDs while retaining the shared `name="position"` request field.
+- [x] S-02: Password reveal/copy/fallback feedback now uses one polite live region; the duplicate copied-success region was removed. Feedback never includes the password.
+- [x] S-03: Index eager-loads only `user`; credential and activation relations remain loaded on Edit where required.
+- [x] S-04: Role-management eligibility is centralized in one private controller method used by Edit and Update.
+- [x] P-01: Active → inactive confirmation now explains loss of application access and invalidation of outstanding activation/reset links. Backend lifecycle behavior is unchanged.
+- [x] P-02: PR description and handoff are synchronized with the implementation branch and audit remediation.
+- [ ] P-03: `npm run build` and browser QA at 360/768/1280, Light/Dark, keyboard/focus, and reduced motion remain NOT RUN because no local repository runtime/browser session is available.
+
+### Verification boundary
+
+The source changes and regression assertions are committed, but no local PHP/Node runtime was available to demonstrate RED → GREEN, run Pint/PHPStan, execute feature/JavaScript tests, or run the Vite build. The previous workflow #42848901771 remains a historical result for its own commit: JavaScript, Pint, and targeted PHPStan passed; focused attendance review and full MariaDB suite failed; SQLite suite passed. That workflow is not evidence for this remediation commit. New CI evidence must be checked after the branch update.

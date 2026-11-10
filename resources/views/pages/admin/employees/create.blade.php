@@ -64,6 +64,7 @@
                     <div x-show="accountRole === 'employee'" x-cloak>
                         <x-ui.select
                             name="position"
+                            id="employee-position"
                             :label="__('Jabatan Employee')"
                             :value="old('position')"
                             x-bind:value="position"
@@ -81,6 +82,7 @@
                     <div x-show="accountRole === 'admin'" x-cloak>
                         <x-ui.select
                             name="position"
+                            id="admin-position"
                             :label="__('Jabatan Admin')"
                             :value="old('position')"
                             x-bind:value="position"

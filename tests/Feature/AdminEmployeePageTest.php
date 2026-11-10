@@ -285,6 +285,48 @@ it('keeps the create form concise and reserves superadmin creation for terminal 
         ->assertDontSee('Password sementara dibuat otomatis.');
 });
 
+it('renders unique position control ids on the create page', function () {
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $content = $this->actingAs($superadmin)
+        ->get(route('admin.employees.create'))
+        ->assertOk()
+        ->getContent();
+
+    expect(substr_count($content, 'id="employee-position"'))->toBe(1)
+        ->and(substr_count($content, 'id="admin-position"'))->toBe(1)
+        ->and(substr_count($content, 'name="position"'))->toBe(2);
+});
+
+it('renders unique position control ids on the edit page and uses one password feedback live region', function () {
+    $employee = employeePageRecord('Pegawai Aksesibel', 'EMP-AKSESIBEL');
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $content = $this->actingAs($superadmin)
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->getContent();
+
+    expect(substr_count($content, 'id="employee-position"'))->toBe(1)
+        ->and(substr_count($content, 'id="admin-position"'))->toBe(1)
+        ->and(substr_count($content, 'name="position"'))->toBe(2)
+        ->and(substr_count($content, 'x-show="message"'))->toBe(1)
+        ->and($content)->not->toContain('x-show="copied"');
+});
+
+it('explains access and token consequences when an active account is deactivated', function () {
+    $employee = employeePageRecord('Pegawai Deaktivasi', 'EMP-DEAKTIVASI');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('initialIsActive && !accountActive', false)
+        ->assertSee('tidak dapat login atau menggunakan aplikasi')
+        ->assertSee('Tautan aktivasi dan reset password yang masih berlaku juga akan dibatalkan.');
+});
+
 it('shows role editing only to superadmin on employee edit pages', function () {
     $employee = employeePageRecord('Pegawai Role Editable', 'EMP-ROLE-EDIT');
 
@@ -316,6 +358,7 @@ it('requires an explicit confirmation before saving employee account changes', f
         ->assertSee('id="save-employee-changes-dialog"', false)
         ->assertSee('Simpan perubahan?')
         ->assertSee('Hak akses pengguna akan mengikuti role baru.')
+        ->assertSee('Akun akan dinonaktifkan', false)
         ->assertSee('Periksa kembali')
         ->assertSee('Simpan perubahan');
 });
