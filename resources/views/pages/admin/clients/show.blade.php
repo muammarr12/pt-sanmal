@@ -3,7 +3,7 @@
         <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <x-ui.button size="sm" variant="ghost" icon="arrow-left" href="{{ route('admin.clients.index') }}">{{ __('Kembali ke Master Data Client') }}</x-ui.button>
-                <p class="mt-4 font-mono text-xs font-medium tracking-wide tabular-nums text-sanmal-text-muted">{{ $client->code }}</p>
+                <p class="mt-4 sanmal-numeric text-xs font-medium tracking-wide text-sanmal-text-muted">{{ $client->code }}</p>
                 <flux:heading level="1" size="2xl" class="mt-1 text-sanmal-text-primary">{{ $client->name }}</flux:heading>
                 <flux:text class="mt-2 max-w-3xl text-sm leading-relaxed text-sanmal-text-secondary">{{ $client->address ?: __('Alamat Client belum diisi') }} <span aria-hidden="true">·</span> {{ $client->phone ?: __('Kontak belum diisi') }}</flux:text>
             </div>
@@ -20,19 +20,19 @@
             <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
             <div class="border-b border-sanmal-border py-3 dark:border-sanmal-border-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Total Site') }}</dt>
-                <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ $client->locations->count() }}</dd>
+                <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->count() }}</dd>
             </div>
             <div class="border-b border-sanmal-border py-3 dark:border-sanmal-border-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Site aktif') }}</dt>
-                <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ $client->locations->where('is_active', true)->count() }}</dd>
+                <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->where('is_active', true)->count() }}</dd>
             </div>
             <div class="border-b border-sanmal-border py-3 dark:border-sanmal-border-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Site nonaktif') }}</dt>
-                <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ $client->locations->where('is_active', false)->count() }}</dd>
+                <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->where('is_active', false)->count() }}</dd>
             </div>
             <div class="border-b border-sanmal-border py-3 dark:border-sanmal-border-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Total Project') }}</dt>
-                <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ number_format($client->projects_count) }}</dd>
+                <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ number_format($client->projects_count) }}</dd>
             </div>
             </dl>
         </section>
@@ -55,7 +55,7 @@
                                 <x-ui.badge :color="$location->is_active ? 'green' : 'neutral'">{{ $location->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge>
                             </div>
                             <p class="mt-1 break-words text-sm text-sanmal-text-secondary"><x-admin.location-map-link :address="$location->address" :google-maps-url="$location->google_maps_url" :latitude="$location->latitude" :longitude="$location->longitude" /></p>
-                            <p class="mt-2 text-xs tabular-nums text-sanmal-text-muted">{{ $location->timezone }} · {{ number_format($location->projects_count) }} Project · {{ number_format($location->attendance_records_count) }} catatan absensi</p>
+                            <p class="mt-2 text-xs sanmal-numeric text-sanmal-text-muted">{{ $location->timezone }} · {{ number_format($location->projects_count) }} Project · {{ number_format($location->attendance_records_count) }} catatan absensi</p>
                             @if ($location->latitude === null || $location->longitude === null)
                                 <p class="mt-2 text-sm text-sanmal-warning-text">{{ __('Koordinat belum lengkap; radius absensi belum dapat digunakan.') }}</p>
                             @else
@@ -68,7 +68,7 @@
                     <div class="mt-4 border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
                         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-semibold text-sanmal-text-primary">{{ __('Project di Site ini') }}</h4>
-                            <span class="text-xs tabular-nums text-sanmal-text-muted">{{ number_format($location->projects_count) }} {{ __('Project') }}</span>
+                            <span class="text-xs sanmal-numeric text-sanmal-text-muted">{{ number_format($location->projects_count) }} {{ __('Project') }}</span>
                         </div>
                         @if ($location->projects->isNotEmpty())
                             <ul class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
@@ -76,7 +76,7 @@
                                     <li class="flex flex-col gap-2.5 py-3 first:pt-1 sm:flex-row sm:items-center sm:justify-between">
                                         <div class="min-w-0">
                                             <p class="break-words text-sm font-semibold leading-snug text-sanmal-text-primary">{{ $project->name }}</p>
-                                            <p class="mt-0.5 font-mono text-xs tabular-nums text-sanmal-text-muted">{{ $project->code }} · {{ $project->project_type->label() }}</p>
+                                            <p class="mt-0.5 sanmal-numeric text-xs text-sanmal-text-muted">{{ $project->code }} · {{ $project->project_type->label() }}</p>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
                                             <x-ui.badge :color="$project->status === \App\Enums\ProjectStatus::Active ? 'green' : 'neutral'">{{ $project->status->label() }}</x-ui.badge>
