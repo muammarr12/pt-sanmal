@@ -120,6 +120,63 @@ it('validates reverse-geocoding coordinate bounds before calling Geoapify', func
     Http::assertNothingSent();
 });
 
+
+it('persists the exact Google Maps URL while allowing coordinates to remain optional', function () {
+    $admin = locationAddressAdmin();
+    $client = Client::query()->create([
+        'code' => 'CL-MAPS-URL',
+        'name' => 'Client Maps URL',
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.locations.store'), [
+            'client_id' => $client->id,
+            'name' => 'Site Maps URL',
+            'type' => 'site',
+            'address' => 'Jl. Contoh, Makassar',
+            'google_maps_url' => 'https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA',
+            'latitude' => '',
+            'longitude' => '',
+            'timezone' => 'Asia/Makassar',
+            'is_active' => '1',
+        ])
+        ->assertRedirect(route('admin.clients.show', $client));
+
+    $this->assertDatabaseHas('locations', [
+        'client_id' => $client->id,
+        'name' => 'Site Maps URL',
+        'google_maps_url' => 'https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA',
+        'latitude' => null,
+        'longitude' => null,
+    ]);
+});
+
+it('rejects an external URL when saving Location navigation data', function () {
+    $admin = locationAddressAdmin();
+    $client = Client::query()->create([
+        'code' => 'CL-MAPS-INVALID',
+        'name' => 'Client Maps Invalid',
+    ]);
+
+    $this->actingAs($admin)
+        ->from(route('admin.locations.create', ['client_id' => $client->id]))
+        ->post(route('admin.locations.store'), [
+            'client_id' => $client->id,
+            'name' => 'Site Invalid Maps URL',
+            'type' => 'site',
+            'address' => 'Jl. Contoh, Makassar',
+            'google_maps_url' => 'https://example.com/not-google-maps',
+            'latitude' => '',
+            'longitude' => '',
+            'timezone' => 'Asia/Makassar',
+            'is_active' => '1',
+        ])
+        ->assertRedirect(route('admin.locations.create', ['client_id' => $client->id]))
+        ->assertSessionHasErrors('google_maps_url');
+
+    $this->assertDatabaseMissing('locations', ['name' => 'Site Invalid Maps URL']);
+});
+
 it('renders the text-based Location address and coordinate fields without a map', function () {
     $admin = locationAddressAdmin();
     $client = Client::query()->create([
