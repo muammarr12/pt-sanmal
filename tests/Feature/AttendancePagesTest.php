@@ -808,7 +808,6 @@ test('attendance calendar selection accepts a valid date outside the legacy 42-d
         ->assertSee('Kam', false);
 });
 
-
 test('attendance calendar rejects future dates in both selection actions using WITA today', function () {
     $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
 
