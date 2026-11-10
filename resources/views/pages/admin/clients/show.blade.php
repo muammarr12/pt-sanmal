@@ -100,6 +100,7 @@
                 </article>
             @empty
                 <x-admin.empty-state :message="__('Client ini belum memiliki Site.')">
+                    <p>{{ __('Client ini belum memiliki Site.') }}</p>
                     <x-ui.button href="{{ route('admin.locations.create', ['client_id' => $client->id]) }}" variant="outline" icon="plus">{{ __('Tambah Site') }}</x-ui.button>
                 </x-admin.empty-state>
             @endforelse
