@@ -126,8 +126,6 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     this.restoreFocusOnClose = true;
                 }
             };
-            this.$refs.input.ownerDocument?.addEventListener('keydown', this.escapeHandler, true);
-
             this.instance = flatpickrFactory(this.$refs.input, {
                 mode,
                 dateFormat: DISPLAY_FORMAT,
@@ -174,6 +172,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     this.syncSelection(selectedDates, instance, true);
                 },
             });
+
+            this.$refs.input.ownerDocument?.addEventListener('keydown', this.escapeHandler, true);
 
             return this.instance;
         },
