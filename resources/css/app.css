@@ -626,8 +626,8 @@ select:focus[data-flux-control] {
     --sanmal-border: #E2EBF2;
     --sanmal-dialect-radius: .875rem;
     --sanmal-dialect-radius-lg: 1rem;
-    /* Font antarmuka diwariskan dari :root. Numeric data opts into
-       .sanmal-numeric; IBM Plex Mono is not used for UI chrome. */
+    /* Interface typography inherits from :root. Numeric data opts into
+       .sanmal-numeric; IBM Plex Mono remains available only through the generic mono utility. */
 }
 
 /* Numeric data uses IBM Plex Sans with stable-width digits for metrics, times, durations, and identifiers. */
