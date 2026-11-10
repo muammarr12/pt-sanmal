@@ -1075,3 +1075,30 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     outline: 2px solid var(--sanmal-brand-blue);
     outline-offset: 2px;
 }
+
+/* Leaflet location picker — stable geometry and theme-aware controls. */
+.location-address-picker__map {
+    min-height: 17rem;
+    height: clamp(17rem, 42vw, 22rem);
+    isolation: isolate;
+    z-index: 0;
+}
+
+.location-address-picker__map .leaflet-control-attribution {
+    font-size: 10px;
+}
+
+.location-address-picker__map .leaflet-control-zoom a {
+    color: var(--sanmal-text-primary);
+    background: var(--sanmal-surface-card);
+    border-color: var(--sanmal-border);
+}
+
+.location-address-picker__map .leaflet-control-zoom a:hover {
+    background: var(--sanmal-surface-secondary);
+}
+
+.location-address-picker__map .leaflet-control-zoom a:focus-visible {
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 2px;
+}
