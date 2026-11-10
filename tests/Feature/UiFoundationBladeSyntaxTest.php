@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Blade;
 it('compiles every blade view changed by ui foundation standardization into valid php', function () {
     $paths = [
         'components/admin/attendance/daily-employee-card.blade.php',
+        'components/admin/attendance-filters.blade.php',
         'components/attendance/calendar.blade.php',
         'components/attendance/time-summary.blade.php',
         'components/dashboard/action-card.blade.php',
