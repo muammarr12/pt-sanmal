@@ -75,29 +75,7 @@
                 required
             />
 
-            <x-ui.textarea
-                name="address"
-                :label="__('Alamat lengkap')"
-                :rows="3"
-            >{{ old('address') }}</x-ui.textarea>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-ui.input
-                    name="latitude"
-                    type="number"
-                    step="any"
-                    :label="__('Latitude')"
-                    :value="old('latitude')"
-                />
-
-                <x-ui.input
-                    name="longitude"
-                    type="number"
-                    step="any"
-                    :label="__('Longitude')"
-                    :value="old('longitude')"
-                />
-            </div>
+            <x-admin.location-address-picker />
 
             <x-ui.input
                 name="timezone"
