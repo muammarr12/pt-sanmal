@@ -37,3 +37,32 @@ it('uses the semantic focus token for the collapsible admin filter control', fun
         ->assertSee('focus-visible:ring-[var(--sanmal-focus)]', false)
         ->assertSee('Filter fields');
 });
+
+
+it('applies responsive global gutters and vertical rhythm to the page container', function () {
+    $this->blade('<x-ui.page><p>Page content</p></x-ui.page>')
+        ->assertSee('px-4 sm:px-6 lg:px-8', false)
+        ->assertSee('py-6 lg:py-8', false)
+        ->assertSee('max-w-7xl', false)
+        ->assertSee('gap-4', false)
+        ->assertSee('Page content');
+});
+
+it('keeps global page spacing when width and section gap are customized', function () {
+    $this->blade('<x-ui.page max-width="3xl" gap="6" id="employee-page" data-page="profile"><p>Employee content</p></x-ui.page>')
+        ->assertSee('max-w-3xl', false)
+        ->assertSee('px-4 sm:px-6 lg:px-8', false)
+        ->assertSee('py-6 lg:py-8', false)
+        ->assertSee('gap-6', false)
+        ->assertSee('id="employee-page"', false)
+        ->assertSee('data-page="profile"', false)
+        ->assertSee('Employee content');
+});
+
+it('supports full-width pages without opting out of global page spacing', function () {
+    $this->blade('<x-ui.page max-width="full"><p>Dense data</p></x-ui.page>')
+        ->assertSee('max-w-full', false)
+        ->assertSee('px-4 sm:px-6 lg:px-8', false)
+        ->assertSee('py-6 lg:py-8', false)
+        ->assertSee('Dense data');
+});
