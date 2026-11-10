@@ -55,15 +55,15 @@
                 class="mx-auto w-full max-w-4xl min-w-0 rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm"
             >
                 <div class="mb-2 flex items-center justify-between gap-2">
-                    <div class="flex min-w-0 shrink-0 items-center gap-1">
-                        <input x-ref="input" type="text" tabindex="-1" aria-hidden="true">
+                    <div class="flex min-w-0 items-center">
+                        <input x-ref="input" type="text" tabindex="-1" aria-hidden="true" class="sr-only">
                         <button
                             type="button"
                             x-on:click="open()"
-                            aria-label="{{ __('Buka kalender') }}"
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
+                            class="attendance-date-picker__trigger group inline-flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2 -ml-2 text-left transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
                         >
-                            <flux:icon name="calendar-days" variant="micro" />
+                            <span class="truncate text-sm font-semibold" x-text="monthLabel"></span>
+                            <flux:icon name="calendar-days" variant="outline" class="size-4 shrink-0 text-[var(--sanmal-text-secondary)] transition group-hover:text-[var(--sanmal-text-primary)]" />
                         </button>
                     </div>
 
@@ -75,27 +75,19 @@
                         >
                             {{ __('Hari ini') }}
                         </button>
-                        <button
-                            type="button"
-                            x-on:click="shiftWeek(-1)"
-                            aria-label="{{ __('Minggu sebelumnya') }}"
-                            class="flex size-9 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
-                        >
-                            <flux:icon name="chevron-left" variant="micro" />
-                        </button>
-                        <button
-                            type="button"
-                            x-on:click="shiftWeek(1)"
-                            x-bind:disabled="!canShiftWeek(1)"
-                            aria-label="{{ __('Minggu berikutnya') }}"
-                            class="flex size-9 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            <flux:icon name="chevron-right" variant="micro" />
-                        </button>
                     </div>
                 </div>
 
-                <div class="mx-auto grid max-w-3xl grid-cols-7 gap-1 text-center sm:gap-1.5">
+                <div class="mx-auto grid max-w-3xl grid-cols-[2rem_repeat(7,minmax(0,1fr))_2rem] items-center gap-1 text-center sm:gap-1.5">
+                    <button
+                        type="button"
+                        x-on:click="shiftWeek(-1)"
+                        x-bind:disabled="!canShiftWeek(-1)"
+                        aria-label="{{ __('Minggu sebelumnya') }}"
+                        class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        <flux:icon name="chevron-left" variant="micro" />
+                    </button>
                     <template x-for="day in weekDays" x-bind:key="day.date">
                         <button
                             type="button"
@@ -103,9 +95,9 @@
                             x-bind:aria-pressed="(selectedDate === day.date).toString()"
                             x-bind:disabled="day.disabled"
                             x-bind:class="{
-                                'bg-sanmal-brand-blue text-white dark:bg-sanmal-surface-primary-dark': selectedDate === day.date,
+                                'bg-[#0E3B6B] text-white': selectedDate === day.date,
                                 'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary': selectedDate !== day.date && !day.disabled,
-                                'ring-1 ring-sanmal-brand-blue dark:ring-sanmal-brand-blue-light': day.today && selectedDate !== day.date,
+                                'ring-1 ring-[#0E3B6B]': day.today && selectedDate !== day.date,
                                 'cursor-not-allowed opacity-40': day.disabled
                             }"
                             class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
@@ -124,6 +116,15 @@
                             <span class="sr-only" x-text="day.statusLabel"></span>
                         </button>
                     </template>
+                    <button
+                        type="button"
+                        x-on:click="shiftWeek(1)"
+                        x-bind:disabled="!canShiftWeek(1)"
+                        aria-label="{{ __('Minggu berikutnya') }}"
+                        class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        <flux:icon name="chevron-right" variant="micro" />
+                    </button>
                 </div>
 
                 <div class="mt-2 min-h-5 text-center" aria-live="polite">
