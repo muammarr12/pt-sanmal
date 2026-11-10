@@ -81,13 +81,16 @@ function createHarness(config = {}) {
     const start = createInput(config.startValue ?? '');
     const end = createInput(config.endValue ?? '');
     const calendar = {
+        attributes: {},
         classList: {
             values: [],
             add(value) {
                 this.values.push(value);
             },
         },
-        setAttribute() {},
+        setAttribute(name, value) {
+            this.attributes[name] = value;
+        },
     };
     const instance = {
         selectedDates: [],
@@ -209,6 +212,8 @@ test('initializes a single date with Indonesian locale and date-only constraints
     assert.equal(formatDateOnly(harness.options.minDate), '2026-11-01');
     assert.equal(formatDateOnly(harness.options.maxDate), '2026-11-30');
     assert.ok(harness.calendar.classList.values.includes('sanmal-date-picker__calendar'));
+    assert.equal(harness.calendar.attributes.role, 'dialog');
+    assert.equal(harness.calendar.attributes['aria-label'], 'Pilih tanggal');
 });
 
 test('initializes one visible range picker while preserving two backend values', () => {
