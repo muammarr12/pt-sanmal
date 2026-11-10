@@ -1007,6 +1007,19 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 
 
 
+input[data-date-picker-input][readonly] {
+    background-color: var(--color-sanmal-surface-primary);
+    cursor: pointer;
+}
+
+.dark input[data-date-picker-input][readonly] {
+    background-color: var(--color-sanmal-surface-primary-dark);
+}
+
+input[data-date-picker-input][readonly]:disabled {
+    cursor: not-allowed;
+}
+
 /* Shared SanMal Flatpickr control for single dates and semantic ranges. */
 .flatpickr-calendar.sanmal-date-picker__calendar {
     color-scheme: light;
