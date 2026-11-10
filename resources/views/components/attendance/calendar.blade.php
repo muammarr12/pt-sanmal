@@ -153,7 +153,7 @@
         <div class="flex shrink-0 items-center gap-0.5">
             @if ($interaction === 'livewire')
                 <x-ui.button size="sm" variant="ghost" icon="chevron-left" wire:click="shiftWeek(-1)" aria-label="{{ __('Minggu sebelumnya') }}" />
-                <x-ui.button size="sm" variant="ghost" icon="chevron-right" wire:click="shiftWeek(1)" aria-label="{{ __('Minggu berikutnya') }}" :disabled="$weekDays[0]['date'] >= Carbon\\Carbon::parse($todayDate)->startOfWeek(Carbon\\Carbon::MONDAY)->toDateString()" />
+                <x-ui.button size="sm" variant="ghost" icon="chevron-right" wire:click="shiftWeek(1)" aria-label="{{ __('Minggu berikutnya') }}" :disabled="$weekDays[0]['date'] >= \Carbon\Carbon::parse($todayDate)->startOfWeek(\Carbon\Carbon::MONDAY)->toDateString()" />
                 <x-ui.button size="sm" variant="ghost" wire:click="selectDate('{{ $todayDate }}')">{{ __('Hari ini') }}</x-ui.button>
             @else
                 <button type="button" x-on:click="$dispatch('admin-calendar-week', { direction: -1 })" aria-label="{{ __('Minggu sebelumnya') }}" class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary"><flux:icon name="chevron-left" variant="micro" /></button>
