@@ -843,7 +843,8 @@ test('attendance week navigation can move through the current week but not into 
         ->and($component->instance()->selectedDate)->toBe('2026-11-16');
 });
 
-test('employee attendance keeps the Flatpickr prototype and legacy calendar behind a reversible switch', function () {
+test('employee attendance keeps the Flatpickr prototype and legacy calendar behind a reversible Indonesian switch', function () {
+    $this->travelTo(Carbon::parse('2026-03-10 09:00:00', 'Asia/Makassar'));
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
@@ -854,6 +855,11 @@ test('employee attendance keeps the Flatpickr prototype and legacy calendar behi
         ->assertSee('calendarIndicatorsForMonth', false)
         ->assertSee('Gunakan kalender lama')
         ->assertSee('Coba kalender Flatpickr')
+        ->assertSee('attendance-date-picker__trigger', false)
+        ->assertSee('x-text="monthLabel"', false)
+        ->assertSee('shiftWeek(-1)', false)
+        ->assertSee('shiftWeek(1)', false)
+        ->assertSee('Maret 2026')
         ->assertSee('attendance-week-day-', false);
 });
 
