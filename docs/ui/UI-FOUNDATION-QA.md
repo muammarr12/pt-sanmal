@@ -24,6 +24,9 @@ php artisan test tests/Feature/UiTypographyContractTest.php
 php artisan test tests/Feature/UiLayoutComponentsTest.php
 php artisan test tests/Feature/UiPhotoPreviewComponentTest.php
 php artisan test tests/Feature/UiNumericTypographyAdoptionTest.php
+composer lint:check
+composer types:check
+php artisan test
 ```
 
 The first two tests cover global typography and the shared `x-ui.page` container. The photo-preview test covers dialog semantics, the Alpine Focus trap/inert/scroll-lock contract, Escape dismissal, accessible trigger, and the close target.
@@ -32,6 +35,7 @@ For test-first RED→GREEN checkpoints:
 - Typography: test-first commit `5459be0`, implementation branch for GREEN.
 - Page container: test-first commit `7841f0b`, implementation branch for GREEN.
 - Photo preview: test-first commit `b999620`, implementation branch for GREEN.
+- Numeric adoption: test-first commit `9e215d6`, implementation branch for GREEN.
 
 Run each focused test at its checkpoint expecting RED, then on the implementation branch expecting GREEN. Do not infer RED/GREEN from the commit sequence alone.
 
@@ -74,6 +78,70 @@ npm run ui:baseline
 ```
 
 This existing baseline covers only its documented Admin/Employee route subset and widths 360, 768, and 1280px; it is not full route coverage.
+
+
+## Page-by-page smoke checklist
+
+Inspect every route below at **360px, 768px, and 1280px**, in **Light and Dark**. On every page check Plus Jakarta Sans body typography, IBM Plex Sans tabular numerals where numeric data is shown, shared page gutters/vertical rhythm where x-ui.page owns the container, no horizontal overflow/clipping, readable hierarchy, visible focus, and stable loading/empty/error states. Auth simple pages intentionally use their own centered-card shell rather than x-ui.page.
+
+Use existing local records for detail/edit routes. For create/edit workflows, exercise required-field validation and preserve/back behavior; do not commit destructive or irreversible changes against real data. Use disposable local fixtures for approval/rejection or account-state mutations.
+
+### Admin (22 route entries)
+
+| Route | Critical checks |
+|---|---|
+| **/admin/kehadiran** | Attendance filters, responsive table/card layout, detail/photo preview, map/detail actions, export menu. |
+| **/admin/clients** | Client/Office sections, search/filter, responsive table/cards, location map links. |
+| **/admin/clients/create** | Narrow form width, labels/errors, required fields, cancel/back and submit feedback. |
+| **/admin/clients/{client}** | Client identity/code, counts, locations/projects, map links and back navigation. |
+| **/admin/clients/{client}/edit** | Prefilled values, validation, save/cancel, retained narrow form width. |
+| **/admin/locations/create** | Client association, address picker/map selection, timezone, validation and save feedback. |
+| **/admin/locations/{location}/edit** | Prefilled address/timezone, update validation and save/cancel. |
+| **/admin/projects** | Search/filter/status, project codes, counts, responsive list/table and detail navigation. |
+| **/admin/projects/create** | Shared project form partial, client/location choices, date/status validation. |
+| **/admin/projects/{project}/edit** | Prefilled project form, validation, save/cancel and client/location context. |
+| **/admin/pegawai** | Search/filter, employee identifiers/contact, status badges, pagination and actions. |
+| **/admin/pegawai/create** | Employee/Admin account mode, field validation, role-specific fields and save feedback. |
+| **/admin/pegawai/{employee}/edit** | Profile data, activation state, temporary-password reveal/copy, confirmation and modal focus. |
+| **/admin/koreksi-absensi** | Request filters, status/employee/date context, empty state and detail navigation. |
+| **/admin/koreksi-absensi/{attendanceCorrection}** | Original/requested timestamps, evidence context, decision controls, validation and feedback. |
+| **/admin/permintaan-reset-password** | Request status, user context, approve/reject feedback and empty state. |
+| **/admin/audit-log** | Search/date filters, read-only event details, timestamps and pagination. |
+| **/admin/permohonan** | Leave/request filters, employee/type/period/status and list density. |
+| **/admin/permohonan/{leaveRequest}** | Request period/reason/evidence, approval/rejection actions and confirmation/failure states. |
+| **/admin/lembur** | Overtime list/filter, schedule/status indicators and pagination. |
+| **/admin/lembur/{overtimeRequest}** | Scheduled/operational states, employee/timestamp details, allowed actions and feedback. |
+| **/admin/rekap-harian** | WITA date navigation, employee summary, filters, export and empty/loading states. |
+
+### Shared authenticated and Employee (11 route entries)
+
+| Route | Critical checks |
+|---|---|
+| **/dashboard** | Admin dashboard summary, numeric metrics, action cards and navigation. |
+| **/dashboard-saya** | Personal dashboard composition, identity/metrics and Employee-specific actions. |
+| **/profil** | Profile fields/photo preview, focus trap/focus return, save and validation feedback. |
+| **/notifikasi** | Read/unread state, pagination/empty state, notification navigation and feedback. |
+| **/absensi** | Employee identity, Flatpickr/Week Strip separation, date sync, camera/GPS permissions and safe attendance states. |
+| **/riwayat-absensi** | Summary metrics, filters, responsive records, detail dialog, photo preview and focus return. |
+| **/koreksi-absensi/buat** | Eligible event selection, form validation, evidence context and submit feedback. |
+| **/permohonan** | Combined request types, filters, reference/timestamp typography, responsive table/cards and navigation. |
+| **/permohonan/buat** | Request type, date range, required fields, validation and submit feedback. |
+| **/lembur** | Scheduled overtime context, request form, validation and state-specific actions. |
+| **/keamanan-akun** | Email/password controls, confirmation/re-auth flow, validation and feedback. |
+
+### Authentication (7 route entries)
+
+| Route | Critical checks |
+|---|---|
+| **/login** | Auth shell, password manager/autofill, validation/session errors and submit state. |
+| Fortify route name **verification.notice** | Verification status, resend action, session feedback and Auth shell. |
+| Fortify route name **password.confirm** | Password confirmation, validation and Auth shell. |
+| **/aktivasi-akun/{token}** | Valid/expired token states, new-password validation and submit feedback. |
+| **/ajukan-reset-password** | Reset request form, neutral privacy-safe response and validation. |
+| **/reset-password-disetujui/{token}** | Approved reset token states, password validation and submit feedback. |
+| **/ganti-password-awal** | App shell + narrow page container, new-password validation and save feedback. |
+
+The Location admin.locations.show route/controller mismatch is not included as a rendered page: the route is registered but no controller show method/view was found. It remains an owner decision before route reconciliation can be closed. The redirect route admin.locations.index, /up health endpoint, and framework fallback are not app-owned rendered page entries.
 
 ## Evidence ledger
 
