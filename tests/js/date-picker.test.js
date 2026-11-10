@@ -314,15 +314,19 @@ test('Enter and Space can open the date calendar from the focused input', () => 
     let prevented = 0;
 
     harness.component.init();
-    harness.dispatchInputKeydown({
-        key: 'Enter',
-        preventDefault() {
-            prevented += 1;
-        },
-    });
+    for (const key of ['Enter', ' ']) {
+        harness.dispatchInputKeydown({
+            key,
+            preventDefault() {
+                prevented += 1;
+            },
+        });
 
-    assert.equal(harness.component.isOpen, true);
-    assert.equal(prevented, 1);
+        assert.equal(harness.component.isOpen, true);
+        harness.instance.close();
+    }
+
+    assert.equal(prevented, 2);
 
     harness.component.destroy();
 });
