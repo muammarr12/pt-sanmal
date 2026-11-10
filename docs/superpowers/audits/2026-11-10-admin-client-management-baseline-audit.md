@@ -52,3 +52,21 @@
 ## Verification limitation
 
 The GitHub connector provides repository read/write operations but does not provide a local PHP/Node worktree or command execution in this session. No Pest, Pint, PHPStan, asset build, browser, or visual QA command has been run. CI results will be checked after source commits; browser QA still requires a real running application.
+
+
+## Post-audit provider decision — approved 10 November 2026
+
+The product owner approved Leaflet + Geoapify Maps for the inline Location address picker after the baseline audit.
+
+- Leaflet 1.9.4 is added as a pinned runtime dependency and bundled by Vite.
+- Geoapify Maps uses the osm-carto raster tile style.
+- Geoapify autocomplete and reverse geocoding are called through authenticated Laravel routes.
+- Map tiles are also proxied through an authenticated Laravel route and cached server-side. This avoids placing the existing API key in browser code, markup, or tile URLs.
+- All upstream requests use the existing server configuration: services.geoapify.key -> GEOAPIFY_API_KEY in the server .env. The repository .env file and secret value are not accessed or committed.
+- Autocomplete is limited to Indonesia and Indonesian result language; requests are debounced and superseded requests aborted.
+- Routes are protected by the existing Admin/Superadmin middleware group and have explicit throttles. Tile and geocoding failures leave manual address and paired coordinate entry available.
+- Map attribution names Geoapify and OpenStreetMap contributors.
+- AttendanceReverseGeocoder and its Nominatim fallback remain untouched and are not reused for master-data autocomplete.
+- Feature coverage added for autocomplete normalization, reverse geocoding, tile proxy, missing API key, validation bounds, and Admin-only authorization.
+
+The initial audit's blocked status accurately describes the state before the product owner approved the provider decision. Task 4 is now implemented in source; CI, build, and real-browser verification remain pending.
