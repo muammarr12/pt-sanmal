@@ -135,6 +135,14 @@ it('shows client sites and opens a location form with its client preselected', f
         'timezone' => 'Asia/Makassar',
         'is_active' => true,
     ]);
+    $project = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-CLIENT-SHOW',
+        'name' => 'Project Site Klien',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Pending,
+    ]);
 
     $this->actingAs($admin)
         ->get(route('admin.clients.index'))
@@ -151,9 +159,10 @@ it('shows client sites and opens a location form with its client preselected', f
         ->get(route('admin.clients.show', $client))
         ->assertOk()
         ->assertSee($site->name)
-        ->assertSee('sm:grid-cols-2 lg:grid-cols-3', false)
-        ->assertSee('bg-sanmal-surface-card', false)
-        ->assertSee('Tambah Location');
+        ->assertSee('Project Site Klien')
+        ->assertSee('Project di Site ini')
+        ->assertSee(route('admin.projects.edit', $project), false)
+        ->assertSee('Tambah Site');
 
     $this->actingAs($admin)
         ->get(route('admin.locations.create', ['client_id' => $client->id]))
@@ -453,4 +462,62 @@ it('renders office before the client directory with independent pagination and c
         ->assertOk()
         ->assertSee('Client Aggregate')
         ->assertDontSee('Office Pagination 1');
+});
+
+
+it('locks location owner and type controls when project history exists', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create(['code' => 'CL-LOCK-PROJECT', 'name' => 'Client Lock Project']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site With Project History',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-LOCK-PROJECT',
+        'name' => 'Project History Lock',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.locations.edit', $site))
+        ->assertOk()
+        ->assertSee('Pemilik dan jenis lokasi dikunci')
+        ->assertSee('name="client_id" value="'.$client->id.'"', false)
+        ->assertSee('name="type" value="site"', false)
+        ->assertDontSee('name="type" data-flux-control', false);
+});
+
+it('locks location owner and type controls when attendance history exists without projects', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create(['code' => 'CL-LOCK-ATTENDANCE', 'name' => 'Client Lock Attendance']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site With Attendance History',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    $employee = Employee::query()->create(['user_id' => User::factory()->create()->id]);
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Onsite,
+        'location_id' => $site->id,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => now('Asia/Makassar')->toDateString(),
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.locations.edit', $site))
+        ->assertOk()
+        ->assertSee('Pemilik dan jenis lokasi dikunci')
+        ->assertSee('name="client_id" value="'.$client->id.'"', false)
+        ->assertSee('name="type" value="site"', false);
 });
