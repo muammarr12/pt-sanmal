@@ -332,6 +332,20 @@ test('clear resets both range endpoints and emits model updates', () => {
     assert.equal(harness.end.value, '');
 });
 
+test('preserves an initial date outside configured bounds without preselecting it', () => {
+    const harness = createHarness({
+        mode: 'single',
+        startValue: '2026-10-31',
+        minDate: '2026-11-01',
+    });
+
+    harness.component.init();
+
+    assert.equal(harness.options.defaultDate, null);
+    assert.equal(harness.start.value, '2026-10-31');
+    assert.equal(harness.component.hasInvalidInitialValue, true);
+});
+
 test('preserves end-only and reversed range values instead of silently reordering them', () => {
     const endOnly = createHarness({
         mode: 'range',
