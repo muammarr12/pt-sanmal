@@ -89,9 +89,15 @@ Steps:
 10. Jangan menyimpan plaintext di localStorage/sessionStorage dan jangan menulisnya ke log.
 11. Gunakan confirmation UI canonical untuk rotate; jangan menambah native `confirm()`.
 12. Pertahankan pesan status/error yang sudah ada dan jangan menjadikan toast satu-satunya tempat untuk informasi penting.
+13. Hilangkan helper text yang hanya menjelaskan perilaku sistem dan sudah dapat dipahami melalui affordance kontrol (contoh: employee number readonly tidak memerlukan paragraf penjelas).
+14. Render role aplikasi sebagai `x-ui.input` readonly tanpa mengubah payload atau mengizinkan edit role.
+15. Intercept submit update untuk membuka canonical `x-ui.modal` konfirmasi; konfirmasi final mengirim form yang sama tanpa nested form atau perubahan route/method/payload.
 
 Acceptance:
 - Satu workspace dengan divider.
+- Informasi status ringkas dan tanpa helper text teknis redundan.
+- Role tampil sebagai readonly field.
+- Submit menampilkan konfirmasi modal sebelum request update.
 - Tidak ada nested forms.
 - Update data, resend, rotate, reveal/copy/fallback tetap bekerja.
 - Password bisa ditampilkan/disembunyikan lewat icon control dan disalin untuk onboarding manual.
