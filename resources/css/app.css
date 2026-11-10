@@ -112,8 +112,8 @@
     --sanmal-warning-text: #8a4b08;
     --sanmal-danger-text: #991b1b;
     --sanmal-info-text: #10496d;
-    --attendance-calendar-selected: var(--color-sanmal-brand-blue);
-    --attendance-calendar-selected-text: #ffffff;
+    --attendance-calendar-selected: var(--color-accent);
+    --attendance-calendar-selected-text: var(--color-accent-foreground);
     --attendance-calendar-hover: var(--sanmal-surface-secondary);
 }
 
@@ -147,8 +147,8 @@
     --color-accent: #8ab4e8;
     --color-accent-content: #8ab4e8;
     --color-accent-foreground: #0c1520;
-    --attendance-calendar-selected: var(--color-sanmal-brand-yellow-dark);
-    --attendance-calendar-selected-text: #172033;
+    --attendance-calendar-selected: var(--color-accent);
+    --attendance-calendar-selected-text: var(--color-accent-foreground);
     --attendance-calendar-hover: var(--color-sanmal-surface-elevated-dark);
 }
 
