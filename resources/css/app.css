@@ -112,6 +112,9 @@
     --sanmal-warning-text: #8a4b08;
     --sanmal-danger-text: #991b1b;
     --sanmal-info-text: #10496d;
+    --attendance-calendar-selected: var(--color-sanmal-brand-blue);
+    --attendance-calendar-selected-text: #ffffff;
+    --attendance-calendar-hover: var(--sanmal-surface-secondary);
 }
 
 .dark {
@@ -144,6 +147,9 @@
     --color-accent: #8ab4e8;
     --color-accent-content: #8ab4e8;
     --color-accent-foreground: #0c1520;
+    --attendance-calendar-selected: var(--color-sanmal-brand-yellow-dark);
+    --attendance-calendar-selected-text: #172033;
+    --attendance-calendar-hover: var(--color-sanmal-surface-elevated-dark);
 }
 
 
@@ -742,13 +748,72 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     color: inherit !important;
 }
 
+/* Shared attendance calendar states. Keep Week Strip and monthly picker on the same
+   semantic theme tokens; dark mode uses the SanMal dark primary (yellow), not light blue. */
+.attendance-calendar__week-day,
+.attendance-calendar__month-day {
+    color: var(--sanmal-text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.attendance-calendar__week-day:hover:not(.is-selected):not(:disabled),
+.attendance-calendar__month-day:hover:not(.is-selected):not(:disabled) {
+    color: var(--sanmal-text-primary);
+    background: var(--attendance-calendar-hover);
+}
+
+.attendance-calendar__week-day.is-selected,
+.attendance-calendar__month-day.is-selected {
+    color: var(--attendance-calendar-selected-text);
+    background: var(--attendance-calendar-selected);
+    border-color: var(--attendance-calendar-selected);
+}
+
+.attendance-calendar__week-day.is-selected:hover,
+.attendance-calendar__month-day.is-selected:hover {
+    color: var(--attendance-calendar-selected-text);
+    background: var(--attendance-calendar-selected);
+    border-color: var(--attendance-calendar-selected);
+}
+
+.attendance-calendar__week-day.is-today:not(.is-selected),
+.attendance-calendar__month-day.is-today:not(.is-selected) {
+    box-shadow: inset 0 0 0 1px var(--sanmal-focus);
+}
+
+.attendance-calendar__week-day:focus-visible,
+.attendance-calendar__month-day:focus-visible {
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 2px;
+}
+
+.attendance-calendar__week-day-label {
+    color: var(--sanmal-text-muted);
+}
+
+.attendance-calendar__week-day-label.is-selected {
+    color: inherit;
+    opacity: .88;
+}
+
+.attendance-calendar__month-day.is-outside-month:not(.is-selected) {
+    color: var(--sanmal-text-muted);
+}
+
+.attendance-calendar__week-day:disabled,
+.attendance-calendar__month-day:disabled {
+    cursor: not-allowed;
+    opacity: .4;
+}
+
 /* Employee attendance Flatpickr prototype. The calendar is rendered outside the
    component root, so the adapter adds this stable class through Flatpickr onReady. */
 .flatpickr-calendar.attendance-date-picker__calendar {
     color-scheme: light;
-    --attendance-calendar-hover: var(--sanmal-surface-secondary);
-    --attendance-calendar-selected: var(--color-sanmal-brand-blue);
-    --attendance-calendar-selected-text: #ffffff;
+    --attendance-calendar-hover: var(--attendance-calendar-hover);
+    --attendance-calendar-selected: var(--attendance-calendar-selected);
+    --attendance-calendar-selected-text: var(--attendance-calendar-selected-text);
     background: var(--sanmal-surface-card);
     border: 1px solid var(--sanmal-border);
     border-radius: 1rem;
