@@ -7,7 +7,7 @@ use App\\Enums\\OvertimeApprovalStatus;
 use App\\Enums\\OvertimeState;
 use App\\Models\\Employee;
 use App\\Models\\OvertimeRequest;
-use App\\Models\\RecordAttendance;
+use App\\Actions\\RecordAttendance;
 
 class AttendanceCalendarService
 {
