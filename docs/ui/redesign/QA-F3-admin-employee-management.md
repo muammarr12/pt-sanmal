@@ -6,13 +6,13 @@
 - Implementation branch: `feature/admin-employee-management-redesign-ui`
 - Base: `feature/admin-employee-management-redesign` (stacked on documentation PR #39)
 - Date: 2026-11-10
-- Status: **Initial implementation and edit-page refinement committed; automated checks for latest commits pending; browser/build verification pending**
+- Status: **Employee index sorting implemented and documented; automated checks for sorting commits pending; browser/build verification pending**
 
 ## Changes reviewed
 
 - [x] Phone shown in mobile cards and desktop table.
 - [x] Empty phone uses an em dash.
-- [x] Search field and controller query remain unchanged; phone is not added as a search key.
+- [x] Search semantics remain unchanged; phone is not added as a search key. Controller index query now uses a qualified users join to support the explicit sorting scope extension.
 - [x] Create form uses one compact workspace with section divider and semantic `type="tel"`.
 - [x] Edit form uses one workspace with dividers and sibling form boundaries.
 - [x] Removed redundant technical helper text from employee number and account status sections.
@@ -23,11 +23,11 @@
 - [x] Password field is masked by default, with accessible show/hide control and separate copy action.
 - [x] Existing reveal endpoint request contract remains POST, same-origin credentials, no-store, CSRF, and JSON accept.
 - [x] Rotation requires the existing app-owned confirmation modal.
-- [x] No controller, Action, Model, route, migration, query, authorization, or account-lifecycle changes.
-- [x] Feature tests cover phone display/search exclusion, edit workspace, and initial password secrecy.
+- [x] No Action, Model, route, migration, authorization, or account-lifecycle changes. Controller index query changed only to support allowlisted sorting; search and filter semantics are preserved.
+- [x] Feature tests cover phone display/search exclusion, edit workspace, initial password secrecy, four sortable columns, sort direction, invalid sort fallback, and filter persistence.
 - [x] JavaScript unit tests cover on-demand reveal request, default masked state, clipboard success, and manual fallback.
 
-## Automated verification
+## Employee index sorting scope extension\n\nOwner-approved on 2026-11-10: desktop table columns Akun, Nomor, Role, and Jabatan are sortable server-side. The controller maps four public sort keys to fixed qualified columns; direction is constrained to `asc`/`desc`. Invalid values fall back to Nomor ascending. Sort links preserve search/status filters, remove `page` when changing sort, and pagination preserves sort through `withQueryString()`. Telepon, Status, and Aksi remain non-sortable. Mobile cards consume the same ordered paginator results and do not add separate sort controls.\n\n## Automated verification
 
 Workflow: [GitHub Actions run #2435](https://github.com/leonsmith128/pt-sanmal/actions/runs/42812013554)
 
@@ -36,7 +36,7 @@ Workflow: [GitHub Actions run #2435](https://github.com/leonsmith128/pt-sanmal/a
 | JavaScript component tests | **PASS** | Includes temporary-password reveal/copy tests |
 | Pint changed PHP files | **PASS** | Changed feature test files are formatted |
 | PHPStan workflow checks | **PASS** | All configured targeted PHPStan jobs completed successfully |
-| `AdminEmployeePageTest` | **PASS** | Passed on MariaDB and SQLite |
+| `AdminEmployeePageTest` | **PASS (previous revision only)** | Earlier index/edit assertions passed on MariaDB and SQLite. New sorting assertions have not yet been executed in CI. |
 | `EmployeeAccountManagementTest` | **PASS** | Passed on MariaDB and SQLite |
 | Full MariaDB suite | **FAIL — baseline failures** | 5 failed, 543 passed, 1 skipped |
 | Full SQLite suite | **FAIL — baseline failures** | 10 failed, 537 passed, 2 skipped (workflow step itself reports success) |
@@ -58,7 +58,7 @@ The implementation run adds three passing PHP feature tests versus that base run
 ## Required follow-up before merge
 
 - [ ] Run `npm run build` in the repository environment.
-- [ ] Exercise index/create/edit at 360px, 768px, and 1280px in Light and Dark.
+- [ ] Exercise index/create/edit at 360px, 768px, and 1280px in Light and Dark; verify sortable header focus/hover/active states at desktop.
 - [ ] Verify save confirmation, keyboard submit, modal focus trap/restoration, reveal, masked default, eye/eye-off toggle, clipboard success/fallback, resend, and rotate confirmation in a browser.
 - [ ] Verify keyboard focus, touch targets, and reduced motion.
 - [ ] Recheck CI after PR #39 is merged and this stacked PR is retargeted to `feature/ui-redesign`.
