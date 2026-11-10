@@ -2,6 +2,7 @@
 
 it('uses_plus_jakarta_sans_for_ui_and_tabular_plex_mono_for_numeric_data', function () {
     $stylesheet = file_get_contents(resource_path('css/app.css'));
+    $viteConfig = file_get_contents(base_path('vite.config.js'));
 
     expect($stylesheet)
         ->toContain("--font-sans: 'Plus Jakarta Sans'")
@@ -10,4 +11,8 @@ it('uses_plus_jakarta_sans_for_ui_and_tabular_plex_mono_for_numeric_data', funct
         ->toContain('.sanmal-numeric {')
         ->toContain('font-family: var(--sanmal-font-numeric);')
         ->toContain('font-variant-numeric: tabular-nums;');
+
+    expect($viteConfig)
+        ->toContain("bunny('Plus Jakarta Sans'")
+        ->toContain('weights: [400, 500, 600, 700]');
 });
