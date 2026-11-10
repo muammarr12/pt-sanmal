@@ -356,6 +356,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     this.syncSelection([], this.instance, true);
                 }
 
+                this.instance.input.focus();
+
                 return;
             }
 
@@ -366,6 +368,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
             if (mode === 'range') {
                 this.writeHiddenValue(this.$refs?.end, '', true);
             }
+
+            this.$refs?.input?.focus();
         },
 
         destroy() {
