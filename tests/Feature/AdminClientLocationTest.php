@@ -492,9 +492,11 @@ it('renders office before the client directory with independent pagination and c
     expect($officePaginator->getPageName())->toBe('office_page')
         ->and($officePaginator->currentPage())->toBe(2)
         ->and($officePaginator->url(1))->toContain('office_page=1')
+        ->and($officePaginator->url(1))->toContain('page=2')
         ->and($clientPaginator->getPageName())->toBe('page')
         ->and($clientPaginator->currentPage())->toBe(2)
-        ->and($clientPaginator->url(1))->toContain('page=1');
+        ->and($clientPaginator->url(1))->toContain('page=1')
+        ->and($clientPaginator->url(1))->toContain('office_page=2');
 
     $this->actingAs($admin)
         ->get(route('admin.clients.index', ['q' => 'Site Aggregate Aktif']))
