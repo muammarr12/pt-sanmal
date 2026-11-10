@@ -48,6 +48,7 @@
 >
     <div
         x-data="datePicker(@js($pickerConfig))"
+        @if (filled($startModel) || filled($endModel)) x-init="bindLivewire($wire)" @endif
         data-date-picker-root
         data-date-picker-mode="{{ $mode }}"
         class="w-full min-w-0"
@@ -59,6 +60,7 @@
                     type="text"
                     :placeholder="$resolvedPlaceholder"
                     :required="$required"
+                    :aria-required="$required ? 'true' : null"
                     :disabled="$disabled"
                     :aria-invalid="$hasError ? 'true' : null"
                     readonly
@@ -74,8 +76,9 @@
                     x-cloak
                     x-show="hasValue"
                     x-on:click="clear()"
-                    aria-label="{{ __('Hapus tanggal') }}"
-                    title="{{ __('Hapus tanggal') }}"
+                    aria-label="{{ $mode === 'range' ? __('Hapus rentang tanggal') : __('Hapus tanggal') }}"
+                    title="{{ $mode === 'range' ? __('Hapus rentang tanggal') : __('Hapus tanggal') }}"
+                    @disabled($disabled)
                     class="sanmal-date-picker__clear flex size-9 shrink-0 items-center justify-center rounded-lg text-sanmal-text-muted transition hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                 >
                     <flux:icon name="x-mark" variant="micro" />
