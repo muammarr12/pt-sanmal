@@ -204,7 +204,7 @@ Implemented and committed on `feature/employee-flatpickr-calendar-prototype`:
 - Connected initial month loading and Flatpickr month/year hooks to the JSON action. Requests are deduplicated per month, stale responses are ignored, and returning to an already-loaded month invalidates an in-flight request for another month.
 - External Livewire `selectedDate` changes synchronize into the same Flatpickr instance with `triggerChange: false`; failed indicator retrieval clears markers and shows a non-blocking message while date selection remains available.
 - The weekly row and monthly markers use the same status vocabulary. Unknown keys are omitted; `none` remains distinct from `null`.
-- Added accessible dialog labeling, keyboard focus transfer into the selected day, Escape close/focus return, and a reversible legacy-calendar switch.
+- Added a visible, accessible Flatpickr alt-input month trigger with combobox/dialog semantics, Space/Enter keyboard support, Escape close/focus return, and a reversible legacy-calendar switch.
 
 **CI verification (run #2213, commit `08ec7aa6cae1cd801156e0278508b86a66b47100`):**
 - JavaScript adapter tests: 18/18 passed.
