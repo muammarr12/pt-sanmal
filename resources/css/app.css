@@ -848,6 +848,22 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     background: var(--color-sanmal-warning);
 }
 
+.attendance-date-picker__marker.is-permission {
+    background: var(--color-sky-500);
+}
+
+.attendance-date-picker__marker.is-leave {
+    background: var(--color-violet-500);
+}
+
+.attendance-date-picker__marker.is-sick {
+    background: var(--color-amber-500);
+}
+
+.attendance-date-picker__marker.is-overtime {
+    background: var(--color-blue-500);
+}
+
 .attendance-date-picker__marker.is-none {
     background: var(--sanmal-text-muted);
 }
@@ -928,6 +944,22 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 
 .attendance-date-picker__week-marker.is-review {
     background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__week-marker.is-permission {
+    background: var(--color-sky-500);
+}
+
+.attendance-date-picker__week-marker.is-leave {
+    background: var(--color-violet-500);
+}
+
+.attendance-date-picker__week-marker.is-sick {
+    background: var(--color-amber-500);
+}
+
+.attendance-date-picker__week-marker.is-overtime {
+    background: var(--color-blue-500);
 }
 
 .attendance-date-picker__week-marker.is-none {
