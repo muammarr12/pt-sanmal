@@ -288,6 +288,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
             this.startValue = values.start;
             this.endValue = values.end;
             this.hasInvalidInitialValue = false;
+            this.hasEndOnlyInitialValue = false;
 
             if (hadInvalidInitialValue && !config.serverInvalid) {
                 instance.input.removeAttribute('aria-invalid');
