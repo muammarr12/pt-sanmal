@@ -124,7 +124,6 @@ it('keeps employee search and account status filters working', function () {
         ->assertDontSee('Pegawai Aktif Filter');
 });
 
-
 it('sorts employee accounts by the selected sortable columns across the result set', function () {
     employeePageRecord('Zulu Account', 'EMP-020');
     employeePageRecord('Alpha Account', 'EMP-010');
