@@ -82,19 +82,26 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 **Deliverable:** One reusable datepicker for every app-owned date-only input, including one-field range filters.
 
-- [ ] Define the public Blade/Livewire interface after reviewing all field bindings and validation contracts.
-- [ ] Implement `single` and `range` modes through one canonical owner and one JS lifecycle adapter.
-- [ ] Use one visible input in range mode; retain current backend start/end values and names using the safest compatible binding strategy.
-- [ ] Centralize Indonesian locale, display format, serialization, placeholder, clear, constraints, disabled, invalid, and accessibility behavior.
-- [ ] Handle empty/partial ranges and restore values after validation.
-- [ ] Integrate safely with Alpine and Livewire morph/navigation; prevent duplicate instances/listeners and stale updates.
-- [ ] Preserve URL query state, defaults, date-only timezone semantics, and workflow-specific future-date behavior.
-- [ ] Keep Week Date Strip independent; verify selected-date synchronization.
-- [ ] Add unit/component/Livewire tests for single, range, clear, partial range, invalid value, validation round-trip, and morph lifecycle.
-- [ ] Add Playwright coverage for locale, keyboard, Escape/focus restoration, month navigation, popup collision, 360px/768px/1280px, Light/Dark, reduced motion, and range selection.
-- [ ] Migrate all inventoried date-only fields in later page adoption tasks; do not leave native date inputs behind without an approved exception.
+**Ruling (owner-directed sequencing):** Proceed with the reusable source foundation while T0's manual browser inspection is pending. The owner asked to defer Playwright and will inspect/use the new component directly in the browser before broad page migration. Keep existing page inputs unchanged until that initial manual check is accepted.
 
-**Acceptance:** All app-owned date-only fields use the canonical owner; semantic range filters use one visible field and preserve backend contracts; browser lifecycle is stable; Week Strip and domain date rules remain intact.
+**Source implementation checkpoint:**
+- [x] Define the public Blade/Livewire interface after reviewing all field bindings and validation contracts: x-ui.date-picker with single/range mode, endpoint names/values, constraints, state, and paired Livewire model props.
+- [x] Implement single and range modes through one generic Alpine/Flatpickr owner: resources/js/components/date-picker.js.
+- [x] Use one visible Flux input in range mode; hidden inputs retain both existing backend names and date-only values.
+- [x] Centralize Indonesian locale, j F Y display, Y-m-d serialization, sampai range separator, placeholder, clear, min/max constraints, disabled/invalid/required states, and calendar accessibility label.
+- [x] Preserve empty, start-only, end-only, malformed, and reversed initial values without silently reordering backend data.
+- [x] Add Alpine/Livewire model watchers and Alpine destroy cleanup; keep the visible input morphable rather than putting Livewire directives inside wire:ignore.
+- [x] Keep x-attendance.calendar and the Employee Week Date Strip separate from the generic date-only field.
+- [x] Add JS and Blade component test specifications for single/range, clear, partial/invalid values, endpoint synchronization, Livewire model updates, Escape focus restoration, and cleanup.
+
+**Pending verification/adoption:**
+- [ ] Run npm run test:js, focused Blade component/syntax tests, Pint, and the Vite build in the owner's local environment. Test specifications were authored, but RED/GREEN and runtime results were not observed in this environment.
+- [ ] Owner manual browser inspection of single and range controls, including selection, clear, validation restore, Livewire update, keyboard/Escape focus, popup placement, Light/Dark, reduced motion, and touch sizing. Playwright is deferred at the owner's request; do not mark browser QA passed.
+- [ ] Preserve query-string state, defaults, validation, and workflow-specific constraints during each page migration.
+- [ ] Verify Employee Week Date Strip synchronization only when the attendance workflow is adopted; the generic picker must not replace the Week Strip.
+- [ ] Migrate inventoried date-only fields in later T6–T8 page adoption tasks; native inputs remain in place until the owner accepts the foundation.
+
+**Acceptance:** All app-owned date-only fields use the canonical owner; semantic range filters use one visible field and preserve backend contracts; browser lifecycle is stable; Week Strip and domain date rules remain intact. The source implementation checkpoint alone does not satisfy acceptance.
 
 ## T3 — Diagnose and fix Light/Dark theme flicker
 
@@ -259,6 +266,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 |---|---|---|
 | T0 Baseline audit | In progress — Project show route anomaly closed by owner-reported focused GREEN; datepicker runtime, theme flicker, exhaustive color inventory, and fresh baseline evidence remain open | Local `route:list` reports 125 routes; Fortify registration confirmed. Project `show` excluded and `AdminProjectTest` + focused Pint reported PASS by owner (SHA/raw output not supplied). Owner also reports `UiFoundationBladeSyntaxTest`, focused Pint, `npm run test:js`, and browser QA on `/absensi` + `/admin/rekap-harian` passed; no tested SHA/raw output supplied, so not attributed to current head or CI. Six range + three active single-date contracts classified; browser theme-flicker reproduction and exhaustive color scan remain open. Historical CI run `42903460247` failed on earlier `0df0ad2`; see `docs/ui/UI-FOUNDATION-QA.md`. |
 | T1 Ownership/contracts | Complete — source-level ownership and interaction contracts finalized; runtime/browser QA deferred | Updated DESIGN.md, docs/ui/UX-CONTRACT.md, docs/ui/COMPONENT-OWNERSHIP.md, and AGENTS.md; GitHub source audit + Context7 Livewire/Flux docs. No app runtime or test command executed this turn. |
+| T2 Datepicker foundation | In progress — canonical single/range component and test specifications added; manual browser acceptance and page migration pending | x-ui.date-picker, resources/js/components/date-picker.js, tests/js/date-picker.test.js, tests/Feature/UiDatePickerComponentTest.php, UI-FOUNDATION-QA.md; no local tests/build/browser executed. |
 | T2 Datepicker single/range | Not started | — |
 | T3 Theme flicker | Not started | — |
 | T4 Semantic colors | Not started | — |
