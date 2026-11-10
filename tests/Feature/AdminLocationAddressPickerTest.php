@@ -85,7 +85,7 @@ it('proxies Geoapify map tiles without exposing the server API key', function ()
         ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
         ->assertOk()
         ->assertHeader('Content-Type', 'image/png')
-        ->assertSee('png-tile-content');
+        ->assertSee('png-tile-content')\n        ->assertDontSee('server-only-test-key');
 
     Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/v1/tile/osm-carto/12/2200/1343.png')
         && $request['apiKey'] === 'server-only-test-key');
