@@ -59,18 +59,22 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 ## T1 — Canonical component ownership and contracts
 
-**Blocked by:** T0.
+**Blocked by:** T0 for behavior-changing implementation. Source-level ownership and contract documentation may proceed while owner-performed browser inspection is pending.
+
+**Ruling (owner-directed sequencing):** Continue T1 as a documentation/source-audit task without changing component behavior. The owner will inspect the datepicker manually in the browser; the Playwright run is deferred because the local test requires Employee credentials that were not configured. Theme-flicker reproduction and exhaustive color inventory remain open in T0 and are not treated as resolved by this task.
 
 **Deliverable:** One maintained answer for which component owns each repeated UI capability and how it behaves.
 
-- [ ] Reconcile Flux, `x-ui.*`, `x-admin.*`, `x-employee.*`, `x-attendance.*`, `x-dashboard.*`, and Auth ownership.
-- [ ] Identify duplicate/overlapping owners and choose reuse, adapter, migration, or documented intentional distinction.
-- [ ] Finalize button intent × emphasis, field/error, feedback, overlay, table/list, filter, navigation, and loading state contracts.
-- [ ] Maintain `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, and `docs/ui/COMPONENT-OWNERSHIP.md`.
-- [ ] Define allowed domain variants and explicit exception policy.
-- [ ] Add review guidance to prevent new screen-local component drift.
+- [x] Reconcile Flux, x-ui.*, x-admin.*, x-employee.*, x-attendance.*, x-dashboard.*, and Auth ownership against current source.
+- [x] Identify duplicate/overlapping owners and choose reuse, compatibility adapter, intentional distinction, or no generic owner.
+- [x] Define button intent/emphasis mapping and field/error, feedback, overlay, table/list, filter, navigation, and loading state contracts without inventing new runtime APIs.
+- [x] Maintain DESIGN.md, docs/ui/UX-CONTRACT.md, and docs/ui/COMPONENT-OWNERSHIP.md.
+- [x] Define allowed domain variants and explicit exception policy.
+- [x] Add repository review guidance in AGENTS.md to prevent new screen-local component drift.
 
-**Acceptance:** No repeated capability used in upcoming migration has unresolved ownership; contracts map to actual source owners and tests.
+**Acceptance:** No repeated capability used in upcoming migration has unresolved ownership; contracts map to actual source owners and existing focused tests. Runtime accessibility/visual behavior remains subject to later owner browser QA and T9.
+
+**Verification boundary:** GitHub source inspection and current Livewire/Flux documentation were reviewed. No application runtime, PHP test, Pint, build, or browser test was executed in this environment.
 
 ## T2 — Shared Flatpickr datepicker: single and range
 
@@ -254,7 +258,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 | Task | Status | Evidence |
 |---|---|---|
 | T0 Baseline audit | In progress — Project show route anomaly closed by owner-reported focused GREEN; datepicker runtime, theme flicker, exhaustive color inventory, and fresh baseline evidence remain open | Local `route:list` reports 125 routes; Fortify registration confirmed. Project `show` excluded and `AdminProjectTest` + focused Pint reported PASS by owner (SHA/raw output not supplied). Owner also reports `UiFoundationBladeSyntaxTest`, focused Pint, `npm run test:js`, and browser QA on `/absensi` + `/admin/rekap-harian` passed; no tested SHA/raw output supplied, so not attributed to current head or CI. Six range + three active single-date contracts classified; browser theme-flicker reproduction and exhaustive color scan remain open. Historical CI run `42903460247` failed on earlier `0df0ad2`; see `docs/ui/UI-FOUNDATION-QA.md`. |
-| T1 Ownership/contracts | In progress: initial contracts drafted | This plan + UX contract |
+| T1 Ownership/contracts | Complete — source-level ownership and interaction contracts finalized; runtime/browser QA deferred | Updated DESIGN.md, docs/ui/UX-CONTRACT.md, docs/ui/COMPONENT-OWNERSHIP.md, and AGENTS.md; GitHub source audit + Context7 Livewire/Flux docs. No app runtime or test command executed this turn. |
 | T2 Datepicker single/range | Not started | — |
 | T3 Theme flicker | Not started | — |
 | T4 Semantic colors | Not started | — |
