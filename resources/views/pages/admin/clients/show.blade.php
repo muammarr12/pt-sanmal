@@ -51,7 +51,7 @@
                                 <h3 class="font-semibold text-sanmal-text-primary">{{ $location->name }}</h3>
                                 <x-ui.badge :color="$location->is_active ? 'green' : 'neutral'">{{ $location->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge>
                             </div>
-                            <p class="mt-1 break-words text-sm text-sanmal-text-secondary">{{ $location->address ?: 'Alamat belum diisi' }}</p>
+                            <p class="mt-1 break-words text-sm text-sanmal-text-secondary"><x-admin.location-map-link :address="$location->address" :latitude="$location->latitude" :longitude="$location->longitude" /></p>
                             <p class="mt-2 text-xs tabular-nums text-sanmal-text-muted">{{ $location->timezone }} · {{ number_format($location->projects_count) }} Project · {{ number_format($location->attendance_records_count) }} catatan absensi</p>
                             @if ($location->latitude === null || $location->longitude === null)
                                 <p class="mt-2 text-sm text-sanmal-warning-text">{{ __('Koordinat belum lengkap; radius absensi belum dapat digunakan.') }}</p>
