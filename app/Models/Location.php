@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  * @property bool $is_active
  * @property-read Client|null $client
  */
-#[Fillable(['client_id', 'name', 'type', 'address', 'latitude', 'longitude', 'timezone', 'is_active'])]
+#[Fillable(['client_id', 'name', 'type', 'address', 'google_maps_url', 'latitude', 'longitude', 'timezone', 'is_active'])]
 class Location extends Model
 {
     protected static function booted(): void
