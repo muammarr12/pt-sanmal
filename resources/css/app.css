@@ -854,7 +854,7 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day {
     position: relative;
-    color: var(--sanmal-text-primary);
+    color: var(--sanmal-text-secondary);
     border-radius: .625rem;
     max-width: 39px;
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
