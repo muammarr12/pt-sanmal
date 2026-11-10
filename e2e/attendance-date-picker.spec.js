@@ -24,6 +24,7 @@ test.describe('Employee attendance Flatpickr calendar', () => {
     test('navigates months, refreshes indicators, selects a future date, and restores focus', async ({ page }) => {
         await loginAs(page, process.env.EMPLOYEE_EMAIL, process.env.EMPLOYEE_PASSWORD);
         await page.goto('/absensi');
+        await expect(page.getByText('Memuat indikator absensi…')).toBeHidden();
 
         const { trigger, calendar } = await openCalendar(page);
         const previousMonth = await calendar.locator('.flatpickr-current-month .cur-month').textContent();
