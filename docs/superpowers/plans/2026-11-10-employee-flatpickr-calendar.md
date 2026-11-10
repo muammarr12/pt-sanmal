@@ -205,7 +205,7 @@ Implemented and committed on `feature/employee-flatpickr-calendar-prototype`:
 - The picker subtree uses `wire:ignore` so Livewire polling cannot remove Flatpickr-generated DOM. `bindLivewire()` watches `selectedDate` and WITA `todayDate`, listens for `attendance-recorded`, and unregisters all listeners on destroy. Clock-in/out dispatch that event so the visible month map is refreshed after a successful attendance mutation.
 - External Livewire `selectedDate` changes synchronize into the same Flatpickr instance with `triggerChange: false`; failed indicator retrieval clears markers and shows a non-blocking message while date selection remains available.
 - The weekly row and monthly markers use the shared status vocabulary: `present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, and `null`. Unknown keys are omitted; `none` remains distinct from `null`.
-- Added a visible, accessible Flatpickr alt-input month trigger with combobox/dialog semantics, Space/Enter keyboard support, Escape close/focus return, and a reversible legacy-calendar switch. Switching to the hidden legacy branch suppresses focus return to the now-hidden trigger and moves focus to the newly visible switch.
+- Added a visible native month button containing the Indonesian month/year label and calendar icon. The Flatpickr popup is positioned against that button and exposes dialog/expanded semantics without redundant combobox behavior. Native Space/Enter activation, Escape close/focus return, and the reversible legacy-calendar switch remain available. Switching to the hidden legacy branch suppresses focus return to the now-hidden trigger and moves focus to the newly visible switch.
 
 **CI verification (run #2240, commit `2a7ce0a38af84e2d00a987ac1c0d1d4bcd363cf6`):**
 - JavaScript adapter tests: 23/23 passed.
@@ -234,9 +234,18 @@ Implemented follow-up behavior in the Employee prototype:
 - Next-week navigation is disabled once the selected week reaches the current WITA week; the server action also rejects attempts to advance into a future week.
 - Date synchronization now uses `setDate()` plus public `jumpToDate()` so the selected date, visible month, and indicator request remain aligned.
 - The Today action follows the same synchronization path.
-- The month/year trigger is content-sized with a neighboring icon-only calendar button.
+- The month/year trigger is one content-sized button with the calendar icon inside it. Weekly navigation buttons sit at the far left/right of the seven-day row, and Today remains in the header.
+- Flatpickr month/weekday labels use the official Indonesian locale pack; the trigger month uses `Intl.DateTimeFormat('id-ID')`. The fallback explicitly applies Carbon locale `id` to month and weekday labels without changing the application-wide locale.
+- The month trigger's visible and accessible labels are synchronized after user selection and external Livewire date changes.
 - Attendance markers are larger and outlined while preserving the shared status tokens (`present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, `null`) and the `none`/`null` distinction.
 - Added JS regression coverage for date limits, week boundaries, visible-month synchronization, and Today; added Livewire feature coverage for future-date rejection and future-week navigation.
 - Outside-click dismissal remains on Flatpickr's native behavior pending real-browser reproduction; do not add a competing global listener without evidence.
 
 **Verification status (CI #2260):** JavaScript adapter tests passed 31/31; Pint formatting passed; `AttendancePagesTest` (including the new future-date and week-boundary cases) passed in the SQLite run. The MariaDB-focused Admin regression stage remains blocked by the known unrelated `AdminAttendancePageTest.php:924` assertion (`px-2 py-3 sm:py-2`, 50 passed / 1 failed); the full SQLite run also reports the existing Admin/Dashboard baseline failures. CI #2261 is running against the final compact-trigger CSS adjustment. Browser QA is still required for outside-click/touch dismissal, popup positioning, light/dark contrast, and responsive interaction. Keep PR #36 in Draft.
+
+
+**Prototype UX and locale alignment (PR #37 parity):**
+- Replaced the generated Flatpickr alt input with one native month button containing the month/year label and calendar icon.
+- Moved previous/next week controls to the far edges of the seven-day strip; kept Today in the header. The legacy fallback and Flatpickr presentation now share the same header/strip hierarchy.
+- Kept Indonesian localization explicit in Flatpickr (`Indonesian` locale, Monday-first), JavaScript month/weekday formatting (`id-ID`), and Employee Livewire fallback labels (Carbon `id`).
+- Added tests for Indonesian month names, locale weekday names, selected-date synchronization, and accessible native-button trigger semantics.
