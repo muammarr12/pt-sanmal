@@ -48,9 +48,12 @@ class AdminLocationController extends Controller
 
     public function edit(Location $location): View
     {
+        $hasHistory = $location->projects()->exists() || $location->attendanceRecords()->exists();
+
         return view('pages::admin.locations.edit', [
             'location' => $location,
             'clients' => Client::query()->orderBy('name')->get(),
+            'hasHistory' => $hasHistory,
         ]);
     }
 
