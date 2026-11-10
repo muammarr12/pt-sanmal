@@ -5,9 +5,11 @@ Dokumen ini adalah instruksi kerja repository yang berlaku saat ini. Jika instru
 ## 1. Memulai pekerjaan
 
 1. Periksa branch, commit terbaru, dan status perubahan sebelum mengedit.
-2. Baca spec dan implementation plan yang secara langsung mengatur pekerjaan. Untuk standardisasi interaksi UI, acuan utamanya:
-   - `docs/superpowers/specs/2026-11-09-ui-interaction-standardization-design.md`
-   - `docs/superpowers/plans/2026-11-09-ui-interaction-standardization.md`
+2. Baca spec dan implementation plan yang secara langsung mengatur pekerjaan. Untuk standardisasi UI/UX aplikasi saat ini, acuan utamanya:
+   - `docs/superpowers/specs/2026-11-11-application-wide-ui-standardization-design.md`
+   - `docs/superpowers/plans/2026-11-11-application-wide-ui-standardization.md`
+   - `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, dan `docs/ui/COMPONENT-OWNERSHIP.md`
+   Dokumen 2026-11-09 tetap menjadi konteks historis bila relevan, bukan instruksi branch/workflow yang mengalahkan plan aktif.
 3. Baca komponen, stylesheet, layout, route, test, dan dokumentasi teknis yang berkaitan dengan task. Jangan menganggap dokumentasi lama otomatis masih sesuai.
 4. Bedakan fakta dari source, keputusan owner, rekomendasi, dan asumsi. Catat setiap penyimpangan dari plan beserta alasannya.
 5. Jangan mengedit file di luar scope task kecuali dibutuhkan untuk menjaga kontrak atau memperbaiki ketidaksesuaian dokumentasi yang terbukti.
@@ -76,8 +78,8 @@ Jangan memindahkan business logic ke komponen presentasi. Menyembunyikan tombol 
 
 ## 5. Git dan branch workflow
 
-- Untuk pekerjaan standardisasi interaksi UI ini, gunakan branch terisolasi `feature/ui-interaction-standardization` yang dibuat dari `feature/admin-attendance-monitoring`.
-- Jangan mengubah branch sumber atau PR #31 secara langsung untuk task ini.
+- Untuk program standardisasi UI/UX aplikasi yang sedang berjalan, gunakan branch yang sudah disetujui pada implementation plan aktif: `feature/ui-foundation-standardization`, dengan PR #41 menargetkan `feature/ui-redesign`.
+- Jangan membuat branch atau worktree baru untuk program ini. Lanjutkan pada branch yang sama sampai owner mengubah keputusan tersebut.
 - Commit harus kecil, fokus, dan mengikuti task plan.
 - Jangan merge PR atau mengubah target/base branch tanpa persetujuan eksplisit owner.
 - Setelah implementasi dan verifikasi selesai, siapkan PR untuk review owner; PR tetap terbuka dan tidak di-merge.
@@ -157,3 +159,17 @@ After every edit to PHP, Blade, Pest tests, or configuration:
 - Add a small automated/static check or focused test when a recurring escaping failure can be detected mechanically.
 - Prefer minimal, isolated changes; do not bundle unrelated edits into the same commit.
 - Report separate statuses for content committed, syntax verified, focused test verified, and broader suite verified. These are not interchangeable.
+
+## 10. Canonical UI ownership and review guardrails
+
+Before adding, replacing, or materially changing repeated UI:
+
+1. Read docs/ui/COMPONENT-OWNERSHIP.md and docs/ui/UX-CONTRACT.md; inspect the current source and at least one sibling workflow.
+2. Prefer an existing x-ui.* owner for generic SanMal behavior. Flux is the underlying primitive library, not a reason to create a parallel wrapper. Use x-admin.*, x-employee.*, x-attendance.*, x-dashboard.*, and Auth components as domain composition/adapters.
+3. Do not create screen-local copies of buttons, fields, badges, dialogs, filters, empty states, feedback, tables, loading indicators, or navigation behavior when a canonical owner already covers the capability.
+4. Preserve intentional distinctions: Alpine-local x-ui.modal versus Livewire-owned flux:modal; modal x-ui.filter-panel versus inline x-admin.filter-panel; generic x-ui.photo-preview versus its attendance adapter; native/Flux tables versus domain record cards.
+5. If no owner fits, first document why existing owners are insufficient, the repeated use cases, the proposed public API, accessibility/state behavior, and focused verification. Add the owner to both the ownership map and UX contract in the same changeset.
+6. In review, verify semantic element choice, attribute/binding forwarding, accessible naming, keyboard/touch parity, focus and dismissal, default/hover/focus/active/disabled/busy/error states, Light/Dark, responsive behavior, and reduced motion as applicable.
+7. Keep domain enums, authorization, data mutation, validation, route/URL state, timezone, and Livewire business state outside generic presentation primitives. Domain adapters may map meaning; they must not redefine policy.
+8. Treat source-level ownership documentation as distinct from runtime verification. A component entry or markup assertion does not prove browser focus behavior, visual contrast, popup placement, or responsive usability.
+
