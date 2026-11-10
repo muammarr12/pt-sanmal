@@ -155,23 +155,42 @@ The standalone `admin.locations.show` route is intentionally not registered: Loc
 
 ### Date and time input inventory
 
-The current source search found **15 native date-only inputs in 9 app-owned Blade view/component files**:
+The source audit now finds **16 native date-only input occurrences across 10 app-owned Blade view/component files**: 15 are in active route-backed workflows across 9 files; one additional input is in the dormant legacy recap component used by an unrouted legacy view.
 
 | Source | Count | Initial classification |
 |---|---:|---|
-| `pages/admin/projects/_form.blade.php` | 2 | Project start/end — semantic range candidate |
-| `pages/admin/audit-logs/index.blade.php` | 2 | Independent from/to filters; verify URL/query contract |
-| `pages/employee/leave-requests/create.blade.php` | 2 | Leave start/end — semantic range candidate |
-| `components/admin/attendance-filters.blade.php` | 2 | Independent dateFrom/dateTo filters; preserve Livewire property names |
-| `components/admin/date-calendar-filter.blade.php` | 1 | Single selected recap date; mobile native input coexists with separate desktop Week Strip/calendar |
-| `pages/admin/employees/create.blade.php` | 1 | Employee hire/start date — single |
-| `pages/admin/employees/edit.blade.php` | 1 | Employee hire/start date — single |
+| `pages/admin/projects/_form.blade.php` | 2 | Project start_date / end_date — semantic range; preserve both POST names and old-input restoration |
+| `pages/admin/audit-logs/index.blade.php` | 2 | from / to GET filters — semantic range; preserve query keys and to >= from validation |
+| `pages/employee/leave-requests/create.blade.php` | 2 | Leave start_date / end_date — semantic range; preserve required POST fields and validation |
+| `components/admin/attendance-filters.blade.php` | 2 | dateFrom / dateTo — semantic range; preserve both Livewire properties, today/today default, and filter reset behavior |
+| `components/admin/date-calendar-filter.blade.php` | 1 | Single selected recap date in the dormant legacy recap view; preserve separate desktop Week Strip/calendar if reactivated |
+| `pages/admin/employees/create.blade.php` | 1 | Employee joined_at — single date |
+| `pages/admin/employees/edit.blade.php` | 1 | Employee joined_at — single date |
 | `pages/employee/leave-requests/index.blade.php` | 2 | Independent period filters; verify URL/query contract |
 | `pages/employee/attendance-history/index.blade.php` | 2 | Independent period filters; verify URL/query contract |
 
-The initial search also found **6 `datetime-local` inputs in 5 files**: Admin overtime detail (2), Employee overtime form (1), Employee attendance correction (1), Admin attendance correction modal (1), and Employee attendance view (1). These are not date-only fields and must not be migrated to date-only Flatpickr. No native `type="time"`, `type="month"`, or `type="week"` occurrences were found by the source search. This does not rule out date-like Flux fields or JavaScript-generated controls; those remain to be checked.
+| `pages/admin/⚡daily-attendance.blade.php` | 1 | Active Livewire recap date — single date; preserve Url query key date, WITA default, and Y-m-d validation |
+
+The six semantic range pairs are Project dates, Audit Log filters, Leave Request creation dates, Admin attendance filters, Employee request-list filters, and Employee attendance-history filters. The three active single-date fields are Employee joined_at on create/edit and the Livewire daily-recap date. The legacy date-calendar-filter is a fourth source-level single input but is outside the active route path because its Blade caller is unrouted.
+
+The initial search also found **6 datetime-local inputs in 5 files**: Admin overtime detail (2), Employee overtime form (1), Employee attendance correction (1), Admin attendance correction modal (1), and Employee attendance view (1). These are not date-only fields and must not be migrated to date-only Flatpickr. No native `type="time"`, `type="month"`, or `type="week"` occurrences were found by the source search. This does not rule out date-like Flux fields or JavaScript-generated controls; those remain to be checked.
 
 The current attendance datepicker is a specialized Employee attendance calendar with status indicators and Week Strip synchronization. It is not yet a general-purpose single/range owner. The Week Strip and the recap page's desktop calendar remain separate interaction patterns.
+
+### Date-range binding and URL contract review — 2026-11-11
+
+Static source inspection confirms that the six pairs are semantically related ranges rather than unrelated dates:
+
+- **Project create/edit:** visible controls currently submit start_date and end_date; controller validation requires valid dates and end_date >= start_date. The shared range adapter must serialize back into those exact field names and retain old input on validation failure.
+- **Employee leave request create:** start_date and end_date are both required; the controller validates end_date >= start_date and uses both values for overlap checks and persisted period fields. Do not change validation or overlap semantics.
+- **Admin Audit Log:** GET query keys are from and to; controller validates Y-m-d and to >= from, filters created_at inclusively, and the view restores values from the request. Preserve both query keys.
+- **Employee request list:** GET query keys are from and to; LeaveRequestController::validatedFilters() validates order and normalizes values. The page builds filter links from the current query and the controller pagination/export behavior depends on those values. Preserve both query keys and query-string pagination.
+- **Employee attendance history:** GET query keys are from and to; controller validates Y-m-d, enforces to >= from, and can apply a current-month default when both are absent. Export and daily status aggregation consume the normalized range. Preserve the empty/default behavior.
+- **Admin attendance filters:** public Livewire properties are dateFrom and dateTo; the page initializes both to WITA today, watches both properties to invalidate computed data/reset pagination, and passes them to AttendanceFilterData as from/to. The range adapter must update both properties atomically and preserve today/today reset behavior. These properties are not marked with Livewire Url attributes in the inspected SFC.
+- **Admin daily recap single date:** the active Livewire SFC uses a single date property marked with Livewire Url(except: ''), validates Y-m-d, defaults to WITA today, and uses that date for day navigation/report state. Keep it in single mode; do not convert it to a range.
+- **Employee hire date:** create/edit use one joined_at field each; keep single mode.
+
+All date-only serialization should remain a literal Y-m-d value; do not round-trip through a UTC timestamp or JavaScript Date parsing that can shift the calendar day. This is a source-level contract inventory, not runtime verification of validation restoration, Livewire synchronization, or URL behavior.
 
 ### Theme startup and flicker trace
 
@@ -216,7 +235,7 @@ These are historical baseline notes only. They were not rerun on this audit head
 ### Remaining T0 work
 
 - Finish route reconciliation with owner/local `php artisan route:list` evidence for Fortify-generated routes and resolve the registered-but-unimplemented `admin.projects.show` contract; the static 40-page matrix reconciliation and route anomaly are recorded above.
-- Inspect date-like Flux fields and all range bindings, URL query keys, validation restoration, and timezone handling.
+- Complete a repository-wide scan for date-like Flux/JS-generated fields and obtain owner-run tests for the range adapter paired values, validation restoration, Livewire updates, query preservation, and timezone behavior. Static binding contracts for all six range pairs and three active single fields are now recorded above.
 - Reproduce theme flicker in a real browser and identify whether it is initial paint, transitions, or component lifecycle.
 - Complete color/token scan across all active page and shared component views.
 - Obtain fresh owner-run focused tests/build/browser evidence and record exact outputs.
