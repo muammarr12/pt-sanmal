@@ -53,7 +53,6 @@ it('renders employee cards for narrower screens and a table for wide screens', f
         ->assertSee('Status akun');
 });
 
-
 it('shows phone numbers in mobile cards and the desktop table, with an explicit empty value', function () {
     employeePageRecord('Pegawai Dengan Telepon', 'EMP-TELPON', true, '0812345678901234567890');
     employeePageRecord('Pegawai Tanpa Telepon', 'EMP-TANPA-TELPON');
