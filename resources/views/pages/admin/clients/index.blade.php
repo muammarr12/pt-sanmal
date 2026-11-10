@@ -41,7 +41,7 @@
                     />
                 </div>
                 <div class="flex items-center gap-1.5 pb-px">
-                    <x-ui.button type="submit" size="base" icon="magnifying-glass" class="min-h-11">
+                    <x-ui.button type="submit" size="base" icon="magnifying-glass" aria-label="{{ __('Cari') }}" class="min-h-11 min-w-11">
                         <span class="hidden sm:inline">{{ __('Cari') }}</span>
                     </x-ui.button>
                     @if ($term !== '')
