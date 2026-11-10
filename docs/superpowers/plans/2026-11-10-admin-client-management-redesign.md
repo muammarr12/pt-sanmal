@@ -148,7 +148,7 @@
 
 ## Task 4: Inline Location Address Picker
 
-<badge>Blocked — provider decision required</badge>
+**Status: Blocked — provider decision required.**
 
 **Gate:** Task 0 found Geoapify reverse geocoding and Nominatim fallback only; no map renderer, tiles integration, or forward-geocoding endpoint exists. Task 4 must not proceed until map provider/tiles, attribution, rate limits, server-side key handling, and renderer/dependency are explicitly approved. Until then, retain manual address and coordinate inputs; do not render a placeholder map.
 
