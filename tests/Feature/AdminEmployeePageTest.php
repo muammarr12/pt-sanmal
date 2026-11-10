@@ -250,6 +250,24 @@ it('shows the long pending status label on the employee management page', functi
         ->assertDontSee('Status aktivasi akun dan verifikasi email merupakan dua hal terpisah');
 });
 
+it('uses the shared single-date picker for employee joined dates on create and edit', function () {
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+    $employee = employeePageRecord('Pegawai Datepicker', 'EMP-DATEPICKER');
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.create'))
+        ->assertOk()
+        ->assertSee('data-date-picker-mode="single"', false)
+        ->assertSee('name="joined_at"', false);
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('data-date-picker-mode="single"', false)
+        ->assertSee('name="joined_at"', false);
+});
+
 it('renders the employee data section heading across the two-column create form grid', function () {
     $superadmin = User::factory()->create();
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
