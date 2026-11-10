@@ -202,14 +202,15 @@ Implemented and committed on `feature/employee-flatpickr-calendar-prototype`:
 - Hardened `selectCalendarDate()` with strict `Y-m-d` parse/error/round-trip validation. Valid dates outside the old 42-day grid now update `selectedDate`, `calendarMonth`, and the existing computed-state invalidation; malformed and impossible dates return 422.
 - Enabled the Flatpickr presentation only on Employee Attendance. The existing weekly strip and monthly dialog markup remain intact behind a reversible prototype/fallback switch.
 - Connected initial month loading and Flatpickr month/year hooks to the JSON action. Requests are deduplicated per month, stale responses are ignored, and returning to an already-loaded month invalidates an in-flight request for another month.
+- The picker subtree uses `wire:ignore` so Livewire polling cannot remove Flatpickr-generated DOM. `bindLivewire()` watches `selectedDate` and WITA `todayDate`, listens for `attendance-recorded`, and unregisters all listeners on destroy. Clock-in/out dispatch that event so the visible month map is refreshed after a successful attendance mutation.
 - External Livewire `selectedDate` changes synchronize into the same Flatpickr instance with `triggerChange: false`; failed indicator retrieval clears markers and shows a non-blocking message while date selection remains available.
 - The weekly row and monthly markers use the same status vocabulary. Unknown keys are omitted; `none` remains distinct from `null`.
-- Added a visible, accessible Flatpickr alt-input month trigger with combobox/dialog semantics, Space/Enter keyboard support, Escape close/focus return, and a reversible legacy-calendar switch.
+- Added a visible, accessible Flatpickr alt-input month trigger with combobox/dialog semantics, Space/Enter keyboard support, Escape close/focus return, and a reversible legacy-calendar switch. Switching to the hidden legacy branch suppresses focus return to the now-hidden trigger and moves focus to the newly visible switch.
 
-**CI verification (run #2213, commit `08ec7aa6cae1cd801156e0278508b86a66b47100`):**
-- JavaScript adapter tests: 18/18 passed.
+**CI verification (run #2240, commit `2a7ce0a38af84e2d00a987ac1c0d1d4bcd363cf6`):**
+- JavaScript adapter tests: 23/23 passed.
 - Pint formatting check: passed.
-- Vite production build (run by `composer setup`): passed in 1.32s.
-- `AttendancePagesTest` passed as part of the full SQLite suite, including the new month payload, strict date validation, arbitrary-date selection, and fallback-switch tests.
-- The CI gate remains red before MariaDB-wide/static-analysis stages because the existing Admin attendance regression gate has 1 failure (50 passed), and the full SQLite suite reports 8 existing Admin/Dashboard failures (479 passed, 2 skipped). No `AttendancePagesTest` failures were reported.
+- Vite production build (run by `composer setup`): passed in 0.965s.
+- `AttendancePagesTest` passed as part of the full SQLite suite, including the month payload, strict date/NUL validation, arbitrary-date selection, and fallback-switch tests.
+- The CI gate remains red before MariaDB-wide/static-analysis stages because the existing Admin attendance regression gate has 1 failure (50 passed), and the full SQLite suite reports 8 Admin/Dashboard failures (479 passed, 2 skipped). No `AttendancePagesTest` failures were reported.
 - Browser QA remains Task 4; the PR remains draft and must not be merged before that review.
