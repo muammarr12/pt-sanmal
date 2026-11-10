@@ -16,14 +16,17 @@ class AdminClientController extends Controller
         $term = trim($request->string('q')->toString());
 
         $clients = Client::query()
-            ->with(['locations' => fn ($query) => $query
-                ->withCount(['projects', 'attendanceRecords'])
-                ->orderBy('name')])
-            ->withCount(['locations', 'projects'])
+            ->withCount([
+                'locations',
+                'locations as active_locations_count' => fn ($query) => $query->where('is_active', true),
+                'locations as inactive_locations_count' => fn ($query) => $query->where('is_active', false),
+                'projects',
+            ])
             ->when($term !== '', fn ($query) => $query->where(function ($nested) use ($term): void {
                 $nested->where('code', 'like', "%{$term}%")
                     ->orWhere('name', 'like', "%{$term}%")
                     ->orWhere('phone', 'like', "%{$term}%")
+                    ->orWhere('address', 'like', "%{$term}%")
                     ->orWhereHas('locations', fn ($locations) => $locations
                         ->where('name', 'like', "%{$term}%")
                         ->orWhere('address', 'like', "%{$term}%"));
@@ -40,7 +43,8 @@ class AdminClientController extends Controller
                     ->orWhere('address', 'like', "%{$term}%");
             }))
             ->orderBy('name')
-            ->get();
+            ->paginate(10, ['*'], 'office_page')
+            ->withQueryString();
 
         return view('pages::admin.clients.index', compact('clients', 'offices', 'term'));
     }
@@ -49,6 +53,7 @@ class AdminClientController extends Controller
     {
         $client->load(['locations' => fn ($query) => $query
             ->withCount(['projects', 'attendanceRecords'])
+            ->with(['projects' => fn ($projects) => $projects->orderBy('name')])
             ->orderBy('name')])->loadCount('projects');
 
         return view('pages::admin.clients.show', compact('client'));
