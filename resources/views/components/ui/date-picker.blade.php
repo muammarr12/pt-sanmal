@@ -53,6 +53,7 @@
         'startModel' => $startModel,
         'endModel' => $endModel,
         'calendarLabel' => $calendarLabel ?? $label ?? __('Pilih tanggal'),
+        'calendarId' => $controlId.'-calendar',
         'serverInvalid' => $hasError,
     ];
 @endphp
@@ -83,6 +84,9 @@
                     :disabled="$disabled"
                     :aria-invalid="$hasError ? 'true' : null"
                     :invalid="$hasError"
+                    :aria-controls="$controlId.'-calendar'"
+                    aria-haspopup="dialog"
+                    x-bind:aria-expanded="isOpen.toString()"
                     readonly
                     x-ref="input"
                     data-date-picker-input
