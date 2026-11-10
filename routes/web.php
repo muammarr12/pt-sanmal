@@ -100,7 +100,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('kehadiran/{record}/koreksi-waktu', [AdminAttendanceCorrectionController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
 
             Route::resource('clients', AdminClientController::class)->except(['destroy']);
-            Route::resource('locations', AdminLocationController::class)->except(['destroy']);
+            Route::get('locations/address-autocomplete', [AdminLocationGeocodingController::class, 'autocomplete'])\n                ->middleware('throttle:60,1')\n                ->name('locations.address-autocomplete');\n            Route::get('locations/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])\n                ->middleware('throttle:30,1')\n                ->name('locations.address-reverse');\n            Route::get('locations/map-tiles/{z}/{x}/{y}.png', AdminLocationMapTileController::class)\n                ->whereNumber('z')\n                ->whereNumber('x')\n                ->whereNumber('y')\n                ->middleware('throttle:180,1')\n                ->name('locations.map-tile');\n\n            Route::resource('locations', AdminLocationController::class)->except(['destroy']);
             Route::resource('projects', AdminProjectController::class)->except(['destroy']);
 
             // Pembuatan akun pegawai baru: Superadmin saja. Admin tetap mengelola pegawai yang sudah ada.
