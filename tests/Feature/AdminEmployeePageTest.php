@@ -210,7 +210,6 @@ it('renders the employee data section heading across the two-column create form 
         ->assertSee('type="tel"', false);
 });
 
-
 it('requires an explicit confirmation before saving employee account changes', function () {
     $employee = employeePageRecord('Pegawai Konfirmasi', 'EMP-KONFIRMASI');
 
