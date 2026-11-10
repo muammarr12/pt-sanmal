@@ -50,7 +50,8 @@
     $controlId = $id ?? $name;
     $startValue = old($name, $value ?? '');
     $endValue = $mode === 'range' ? old($endName, $endValue ?? '') : '';
-    $hasError = $showError && ($errors->has($name) || ($mode === 'range' && filled($endName) && $errors->has($endName)));
+    $errorBag = $errors ?? null;
+    $hasError = $showError && (($errorBag?->has($name) ?? false) || ($mode === 'range' && filled($endName) && ($errorBag?->has($endName) ?? false)));
     $resolvedPlaceholder = $placeholder ?? ($mode === 'range' ? __('Pilih rentang tanggal') : __('Pilih tanggal'));
     $pickerConfig = [
         'mode' => $mode,
