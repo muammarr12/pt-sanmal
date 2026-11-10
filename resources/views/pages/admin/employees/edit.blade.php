@@ -15,6 +15,7 @@
             rotateConfirmOpen: false,
             saveConfirmOpen: false,
             accountRole: @js(old('role', $employee->user->role->value)),
+            initialRole: @js($employee->user->role->value),
             position: @js(old('position', $employee->position)),
         }">
             <x-ui.card padding="p-4 sm:p-6" class="overflow-hidden">
@@ -347,7 +348,8 @@
                 describedby="save-employee-changes-description"
             >
                 <p id="save-employee-changes-description" class="text-sm text-[var(--sanmal-text-secondary)]">
-                    {{ __('Perubahan data akun pegawai akan disimpan.') }}
+                    <span x-show="accountRole !== initialRole">{{ __('Role akun akan diubah. Hak akses pengguna akan mengikuti role baru.') }}</span>
+                    <span x-show="accountRole === initialRole">{{ __('Perubahan data akun akan disimpan.') }}</span>
                 </p>
 
                 <x-slot:actions>
