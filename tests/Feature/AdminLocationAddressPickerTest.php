@@ -89,10 +89,14 @@ it('reverse geocodes coordinates through the server-side Geoapify key', function
         ->assertOk()
         ->assertExactJson(['address' => 'Makassar, Sulawesi Selatan, Indonesia']);
 
-    Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/v1/geocode/reverse')
-        && $request['apiKey'] === 'server-only-test-key'
-        && (float) $request['lat'] === -5.147665
-        && (float) $request['lon'] === 119.432732);
+    Http::assertSent(function (ClientRequest $request): bool {
+        parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+
+        return str_contains($request->url(), '/v1/geocode/reverse')
+            && ($query['apiKey'] ?? null) === 'server-only-test-key'
+            && (float) ($query['lat'] ?? 0) === -5.147665
+            && (float) ($query['lon'] ?? 0) === 119.432732;
+    });
 });
 
 it('does not call Geoapify when the server API key is missing', function () {
