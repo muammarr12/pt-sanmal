@@ -489,14 +489,17 @@ it('renders office before the client directory with independent pagination and c
     $officePaginator = $response->viewData('offices');
     $clientPaginator = $response->viewData('clients');
 
+    parse_str(parse_url($officePaginator->url(1), PHP_URL_QUERY) ?? '', $officeQuery);
+    parse_str(parse_url($clientPaginator->url(1), PHP_URL_QUERY) ?? '', $clientQuery);
+
     expect($officePaginator->getPageName())->toBe('office_page')
         ->and($officePaginator->currentPage())->toBe(2)
-        ->and($officePaginator->url(1))->toContain('office_page=1')
-        ->and($officePaginator->url(1))->toContain('page=2')
+        ->and($officeQuery['office_page'])->toBe('1')
+        ->and($officeQuery['page'])->toBe('2')
         ->and($clientPaginator->getPageName())->toBe('page')
         ->and($clientPaginator->currentPage())->toBe(2)
-        ->and($clientPaginator->url(1))->toContain('page=1')
-        ->and($clientPaginator->url(1))->toContain('office_page=2');
+        ->and($clientQuery['page'])->toBe('1')
+        ->and($clientQuery['office_page'])->toBe('2');
 
     $this->actingAs($admin)
         ->get(route('admin.clients.index', ['q' => 'Site Aggregate Aktif']))
