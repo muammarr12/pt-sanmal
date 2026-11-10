@@ -23,6 +23,12 @@
     };
 @endphp
 
-<div {{ $attributes->class(["mx-auto flex w-full {$maxWidthClass} flex-col {$gapClass}"]) }}>
+<div
+    {{ $attributes->class([
+        "mx-auto flex w-full {$maxWidthClass} flex-col {$gapClass}",
+        'px-4 sm:px-6 lg:px-8',
+        'py-6 lg:py-8',
+    ]) }}
+>
     {{ $slot }}
 </div>
