@@ -406,3 +406,19 @@ This is newer owner-supplied evidence and supersedes the earlier statement that 
 | 2026-11-11 | local environment; SHA not supplied | `vendor/bin/pint --test tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/UiLayoutComponentsTest.php` | PASS (owner-reported) | Focused formatting verification. |
 | 2026-11-11 | local environment; SHA not supplied | `npm run test:js` | PASS (owner-reported) | JavaScript test suite. |
 | 2026-11-11 | local browser; SHA not supplied | `/absensi`, `/admin/rekap-harian` | PASS (owner-reported) | Calendar and desktop/mobile disclosure checks; no Alpine SyntaxError in console. |
+
+
+### Project resource route reconciliation — 2026-11-11
+
+- The current resource declaration registers the conventional `admin.projects.show` endpoint because it uses `Route::resource('projects', AdminProjectController::class)->except(['destroy'])`.
+- `AdminProjectController` implements `index`, `create`, `store`, `edit`, and `update`; it has no `show` action. No project show Blade view exists in the active page tree.
+- Repository code search found project route usage for `index`, `create`, `store`, `edit`, and `update`; no `admin.projects.show` caller was found. The index page exposes project details through an inline `<details>` disclosure, so a separate show route is not currently part of the observed workflow.
+- Owner decision: do not create a new detail page; exclude `show` from the resource declaration, matching the existing explicit exclusion of unused resource actions elsewhere (for example Location excludes `show`).
+- Regression test added first in `tests/Feature/AdminProjectTest.php`: `does not register an unused project show route` (commit `4f6c25c`). The route declaration change is not yet applied because this GitHub-only editing session cannot execute the required RED→GREEN test locally. The test's expected RED result has not been observed; do not claim TDD or route fix complete until the owner runs it and confirms the route is absent after the production change.
+
+### System/error page tree reconciliation — 2026-11-11
+
+- The current tracked `resources/views/pages/**` tree contains the Admin, Employee, shared authenticated, and Auth page families recorded in the adoption matrix.
+- No app-owned `resources/views/errors/**` directory or custom 403/404/500 Blade error view was found in the tracked tree. This means the repository currently has no discovered custom error-page UI to add to the 40-page application-owned matrix; framework/default error rendering remains environment-dependent and needs local HTTP smoke verification for 403, 404, and 500 behavior.
+- Fortify custom view callbacks are explicitly configured in `FortifyServiceProvider` for login, email verification, password confirmation, reset password, and password-reset-link request. Additional Auth pages (activation, first password change, approved reset, request password reset) are application-owned views and remain covered by route/controller reconciliation.
+
