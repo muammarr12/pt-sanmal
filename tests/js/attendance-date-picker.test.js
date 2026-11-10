@@ -537,9 +537,9 @@ test('binds Livewire date, today, and attendance-recorded updates with cleanup',
     watchers.selectedDate('2026-12-31');
     assert.equal(harness.component.selectedDate, '2026-12-31');
 
-    watchers.todayDate('2026-11-11');
+    watchers.todayDate('2026-12-31');
     assert.equal(
-        harness.component.weekDays.find((day) => day.date === '2026-11-11').today,
+        harness.component.weekDays.find((day) => day.date === '2026-12-31').today,
         true,
     );
 
