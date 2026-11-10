@@ -1020,6 +1020,10 @@ input[data-date-picker-input][readonly]:disabled {
     cursor: not-allowed;
 }
 
+input[data-date-picker-input][readonly]:hover:not(:disabled) {
+    background-color: var(--sanmal-surface-secondary);
+}
+
 /* Shared SanMal Flatpickr control for single dates and semantic ranges. */
 .flatpickr-calendar.sanmal-date-picker__calendar {
     color-scheme: light;
