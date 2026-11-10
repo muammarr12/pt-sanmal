@@ -13,11 +13,11 @@ class GoogleMapsUrlResolver
      */
     public function resolve(string $url): ?array
     {
-        if (! self::isAllowedUrl($url)) {
+        if (self::isAllowedUrl($url) === false) {
             return null;
         }
 
-        if (! self::isShortUrl($url)) {
+        if (self::isShortUrl($url) === false) {
             return $this->uniqueCandidates($this->extractCandidates($url));
         }
 
@@ -49,7 +49,7 @@ class GoogleMapsUrlResolver
 
                 $nextUrl = $this->absoluteRedirectUrl($currentUrl, $location);
 
-                if ($nextUrl === null || ! self::isAllowedUrl($nextUrl)) {
+                if ($nextUrl === null || self::isAllowedUrl($nextUrl) === false) {
                     return null;
                 }
 
