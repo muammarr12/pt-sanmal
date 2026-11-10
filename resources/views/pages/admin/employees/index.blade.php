@@ -138,14 +138,48 @@
                     aria-label="{{ __('Tabel manajemen akun; geser horizontal untuk melihat seluruh kolom') }}"
                     tabindex="0"
                 >
+                    @php
+                        $currentSort = request()->query('sort', 'number');
+                        $currentDirection = request()->query('direction', 'asc');
+                        $sortQuery = request()->query();
+                        unset($sortQuery['page']);
+                        $sortUrl = function (string $column) use ($currentSort, $currentDirection, $sortQuery): string {
+                            $direction = $currentSort === $column && $currentDirection === 'asc' ? 'desc' : 'asc';
+
+                            return route('admin.employees.index', array_merge($sortQuery, [
+                                'sort' => $column,
+                                'direction' => $direction,
+                            ]));
+                        };
+                    @endphp
                     <table class="min-w-[60rem] w-full text-sm">
                         <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
-                                <th scope="col" class="px-3 py-2">{{ __('Akun') }}</th>
-                                <th scope="col" class="px-3 py-2">{{ __('Nomor') }}</th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'account' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('account') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan akun') }}">
+                                        {{ __('Akun') }}
+                                        <span aria-hidden="true">{{ $currentSort === 'account' ? ($currentDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                    </a>
+                                </th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'number' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('number') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan nomor pegawai') }}">
+                                        {{ __('Nomor') }}
+                                        <span aria-hidden="true">{{ $currentSort === 'number' ? ($currentDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                    </a>
+                                </th>
                                 <th scope="col" class="px-3 py-2">{{ __('Telepon') }}</th>
-                                <th scope="col" class="px-3 py-2">{{ __('Role') }}</th>
-                                <th scope="col" class="px-3 py-2">{{ __('Jabatan') }}</th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'role' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('role') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan role') }}">
+                                        {{ __('Role') }}
+                                        <span aria-hidden="true">{{ $currentSort === 'role' ? ($currentDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                    </a>
+                                </th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'position' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('position') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan jabatan') }}">
+                                        {{ __('Jabatan') }}
+                                        <span aria-hidden="true">{{ $currentSort === 'position' ? ($currentDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                    </a>
+                                </th>
                                 <th scope="col" class="px-3 py-2">{{ __('Status') }}</th>
                                 <th scope="col" class="px-3 py-2"><span class="sr-only">{{ __('Aksi') }}</span></th>
                             </tr>
