@@ -24,12 +24,13 @@ php artisan test tests/Feature/UiTypographyContractTest.php
 php artisan test tests/Feature/UiLayoutComponentsTest.php
 php artisan test tests/Feature/UiPhotoPreviewComponentTest.php
 php artisan test tests/Feature/UiNumericTypographyAdoptionTest.php
+php artisan test tests/Feature/AdminAttendancePageTest.php tests/Feature/AdminDailyAttendanceLivewireTest.php tests/Feature/AdminDailyAttendanceCalendarTest.php tests/Feature/EmployeeShellTest.php tests/Feature/AuthLayoutTest.php tests/Feature/AuthSharedDialectTest.php
 composer lint:check
 composer types:check
 php artisan test
 ```
 
-The first two tests cover global typography and the shared `x-ui.page` container. The photo-preview test covers dialog semantics, the Alpine Focus trap/inert/scroll-lock contract, Escape dismissal, accessible trigger, and the close target.
+The first four tests cover global typography, the shared `x-ui.page` container, accessible photo-preview modal behavior, and numeric typography adoption. The additional page-family regression command covers Admin attendance, Employee shell, and Auth layout/shared dialect.
 
 For test-first RED→GREEN checkpoints:
 - Typography: test-first commit `5459be0`, implementation branch for GREEN.
