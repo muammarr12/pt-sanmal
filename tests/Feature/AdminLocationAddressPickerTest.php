@@ -1,0 +1,134 @@
+<?php
+
+use App\\Enums\\UserRole;
+use App\\Models\\User;
+use Illuminate\\Http\\Client\\Request as ClientRequest;
+use Illuminate\\Support\\Facades\\Http;
+
+function locationPickerAdmin(): User
+{
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    return $user;
+}
+
+it('returns normalized Indonesian Geoapify address suggestions to administrators', function () {
+    config()->set('services.geoapify.key', 'server-only-test-key');
+
+    Http::fake([
+        'api.geoapify.com/v1/geocode/autocomplete*' => Http::response([
+            'features' => [
+                ['properties' => [
+                    'formatted' => 'Jalan AP Pettarani, Makassar, Indonesia',
+                    'lat' => -5.1612,
+                    'lon' => 119.4362,
+                ]],
+                ['properties' => [
+                    'formatted' => 'Jalan Urip Sumoharjo, Makassar, Indonesia',
+                    'lat' => -5.1431,
+                    'lon' => 119.4234,
+                ]],
+            ],
+        ]),
+    ]);
+
+    $this->actingAs(locationPickerAdmin())
+        ->getJson(route('admin.locations.address-autocomplete', ['query' => 'Jalan AP Pettarani']))
+        ->assertOk()
+        ->assertJsonPath('suggestions.0.label', 'Jalan AP Pettarani, Makassar, Indonesia')
+        ->assertJsonPath('suggestions.0.latitude', -5.1612)
+        ->assertJsonPath('suggestions.0.longitude', 119.4362)
+        ->assertJsonCount(2, 'suggestions');
+
+    Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/v1/geocode/autocomplete')
+        && $request['apiKey'] === 'server-only-test-key'
+        && $request['filter'] === 'countrycode:id'
+        && $request['lang'] === 'id');
+});
+
+it('reverse geocodes a selected map point through the server-side Geoapify key', function () {
+    config()->set('services.geoapify.key', 'server-only-test-key');
+
+    Http::fake([
+        'api.geoapify.com/v1/geocode/reverse*' => Http::response([
+            'features' => [
+                ['properties' => ['formatted' => 'Makassar, Sulawesi Selatan, Indonesia']],
+            ],
+        ]),
+    ]);
+
+    $this->actingAs(locationPickerAdmin())
+        ->getJson(route('admin.locations.address-reverse', [
+            'latitude' => '-5.147665',
+            'longitude' => '119.432732',
+        ]))
+        ->assertOk()
+        ->assertExactJson(['address' => 'Makassar, Sulawesi Selatan, Indonesia']);
+
+    Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/v1/geocode/reverse')
+        && $request['apiKey'] === 'server-only-test-key'
+        && (float) $request['lat'] === -5.147665
+        && (float) $request['lon'] === 119.432732);
+});
+
+it('proxies Geoapify map tiles without exposing the server API key', function () {
+    config()->set('services.geoapify.key', 'server-only-test-key');
+
+    Http::fake([
+        'maps.geoapify.com/v1/tile/osm-carto/12/2200/1343.png*' => Http::response('png-tile-content', 200, [
+            'Content-Type' => 'image/png',
+        ]),
+    ]);
+
+    $this->actingAs(locationPickerAdmin())
+        ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/png')
+        ->assertSee('png-tile-content');
+
+    Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/v1/tile/osm-carto/12/2200/1343.png')
+        && $request['apiKey'] === 'server-only-test-key');
+});
+
+it('does not call Geoapify when the server API key is missing', function () {
+    config()->set('services.geoapify.key', null);
+
+    $this->actingAs(locationPickerAdmin())
+        ->getJson(route('admin.locations.address-autocomplete', ['query' => 'Jalan AP Pettarani']))
+        ->assertStatus(503);
+
+    Http::assertNothingSent();
+});
+
+it('validates address search and coordinate bounds before calling Geoapify', function () {
+    config()->set('services.geoapify.key', 'server-only-test-key');
+
+    $this->actingAs(locationPickerAdmin())
+        ->getJson(route('admin.locations.address-autocomplete', ['query' => 'Jl']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('query');
+
+    $this->actingAs(locationPickerAdmin())
+        ->getJson(route('admin.locations.address-reverse', [
+            'latitude' => 120,
+            'longitude' => 200,
+        ]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['latitude', 'longitude']);
+
+    Http::assertNothingSent();
+});
+
+it('keeps location address search restricted to administrators', function () {
+    $employee = User::factory()->create();
+    $employee->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    $this->actingAs($employee)
+        ->getJson(route('admin.locations.address-autocomplete', ['query' => 'Jalan AP Pettarani']))
+        ->assertForbidden();
+
+    $this->actingAs($employee)
+        ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
+        ->assertForbidden();
+});
