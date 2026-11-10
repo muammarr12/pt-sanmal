@@ -13,6 +13,8 @@ it('renders a single-date picker with a localized visible control and a date-onl
         ->assertSee('for="joined_at"', false)
         ->assertSee('id="joined_at"', false)
         ->assertSee('data-date-picker-input', false)
+        ->assertSee('aria-haspopup="dialog"', false)
+        ->assertSee('x-bind:aria-expanded="isOpen.toString()"', false)
         ->assertSee('type="hidden"', false)
         ->assertSee('name="joined_at"', false)
         ->assertSee('value="2026-11-10"', false)
