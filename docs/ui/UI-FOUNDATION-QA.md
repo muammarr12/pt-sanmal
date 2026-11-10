@@ -198,9 +198,24 @@ Historical owner-provided QA recorded:
 
 These are historical baseline notes only. They were not rerun on this audit head and must not be reported as current pass/fail evidence.
 
+### Route and page-tree reconciliation — 2026-11-11
+
+**Audited branch/head:** `feature/ui-foundation-standardization` / `7c7993999e1eeda20999b77bb24b7fcafd728eaf`  
+**Sources:** `routes/web.php`, `routes/settings.php`, `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`, the recursive repository tree, page controllers, and `docs/ui/PAGE-ADOPTION-MATRIX.md`. Laravel 13 and Livewire 4 routing guidance was checked against current Context7 docs. This is static source reconciliation; generated runtime routes still need local `route:list` evidence.
+
+- The matrix's **40 active rendered page entries** reconcile structurally to 22 Admin, 11 shared authenticated/Employee, and 7 Auth entries. The five Livewire full-page SFCs in the page tree match the five explicit `Route::livewire()` registrations in the two route files: Admin attendance, Admin daily attendance, Employee attendance, Employee profile, and settings security.
+- The root route and Location index are redirects, `/up` is a health endpoint, and the fallback redirects guests or aborts authenticated requests. These are not additional app-owned page views.
+- The Admin Location resource is intentionally limited to index/create/store/edit/update, with index redirecting to Client management and no standalone show route. The existing `AdminLocationRoutesTest` protects this contract.
+- **New route anomaly — Project show:** `Route::resource('projects', AdminProjectController::class)->except(['destroy'])` registers the standard `show` endpoint (`GET /admin/projects/{project}`, route name `admin.projects.show`). However, `AdminProjectController` has no `show()` method and the page tree has no Project detail view. The adoption matrix currently lists only Project index/create/edit and omits this registered endpoint. The existing `AdminProjectTest` covers index/create/store/edit/update but not show. This is an exposed route with no corresponding controller action/page, not a confirmed user-facing page. **Do not silently add a page or remove the route during the audit**; resolve its intended contract with the owner before T0 closure or implementation.
+- `AdminDailyAttendanceController::daily()` still returns the legacy `pages::admin.daily-attendance` view, but no route in the current `routes/web.php` maps to that method. The active recap route is the Livewire SFC. Keep the legacy view/controller method as an unresolved cleanup candidate; no deletion in T0.
+- Fortify view callbacks configure login, verification, password confirmation, forgot-password, and reset-password views. The current Fortify feature list enables email verification only; the application’s custom password-reset request/approved-reset routes use separate views. The forgot/reset callbacks and corresponding Blade files are therefore treated as dormant/unconfirmed until local generated-route inspection proves otherwise. Do not count them as active page entries or delete them based on static inspection alone.
+- The page tree contains five full-page Livewire SFCs, the 40 matrix page entries, supporting partials, and the identified legacy/dormant views. No app-owned error template was found; framework-rendered error pages remain in the later system-page QA scope.
+
+**T0 route audit status:** source-level matrix reconciliation is substantially complete, but the generated Fortify route list and the `admin.projects.show` anomaly remain unresolved. The 40-page count must not be described as a complete count of all registered GET endpoints.
+
 ### Remaining T0 work
 
-- Reconcile every active route against current route registrations, Livewire page registrations, Auth/Fortify callbacks, and the page adoption matrix.
+- Finish route reconciliation with owner/local `php artisan route:list` evidence for Fortify-generated routes and resolve the registered-but-unimplemented `admin.projects.show` contract; the static 40-page matrix reconciliation and route anomaly are recorded above.
 - Inspect date-like Flux fields and all range bindings, URL query keys, validation restoration, and timezone handling.
 - Reproduce theme flicker in a real browser and identify whether it is initial paint, transitions, or component lifecycle.
 - Complete color/token scan across all active page and shared component views.
