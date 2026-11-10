@@ -264,7 +264,7 @@ The existing matrix count remains **40 app-owned rendered page entries** as curr
 
 ### Remaining T0 work
 
-- Fortify-generated route registration is now confirmed by local `php artisan route:list`; resolve the registered `admin.projects.show` action by product decision and a request-level dispatch test. The 40-page matrix remains a rendered-page inventory, not a count of all 125 registered endpoints.
+- Fortify-generated route registration is confirmed by local `php artisan route:list`. The unsupported `admin.projects.show` route is now excluded by owner decision and protected by `AdminProjectTest`; owner-reported focused test + Pint GREEN closes this route anomaly. The 40-page matrix remains a rendered-page inventory, not a count of all 125 registered endpoints.
 - Obtain owner-run tests for the range adapter paired values, validation restoration, Livewire updates, query preservation, and timezone behavior. Current Flux and tracked JavaScript date-control paths have been inspected; runtime DOM verification remains open.
 - Reproduce theme flicker in a real browser and identify whether it is initial paint, transitions, or component lifecycle.
 - Finish the exhaustive color/token scan across remaining active Admin/Employee/Auth views and shared components; targeted findings from the central stylesheet, shared attendance/UI components, and affected workflow views are recorded above.
@@ -414,7 +414,7 @@ This is newer owner-supplied evidence and supersedes the earlier statement that 
 - `AdminProjectController` implements `index`, `create`, `store`, `edit`, and `update`; it has no `show` action. No project show Blade view exists in the active page tree.
 - Repository code search found project route usage for `index`, `create`, `store`, `edit`, and `update`; no `admin.projects.show` caller was found. The index page exposes project details through an inline `<details>` disclosure, so a separate show route is not currently part of the observed workflow.
 - Owner decision: do not create a new detail page; exclude `show` from the resource declaration, matching the existing explicit exclusion of unused resource actions elsewhere (for example Location excludes `show`).
-- Regression test added first in `tests/Feature/AdminProjectTest.php`: `does not register an unused project show route` (commit `4f6c25c`). The route declaration change is not yet applied because this GitHub-only editing session cannot execute the required RED→GREEN test locally. The test's expected RED result has not been observed; do not claim TDD or route fix complete until the owner runs it and confirms the route is absent after the production change.
+- Regression test added first in `tests/Feature/AdminProjectTest.php`: `does not register an unused project show route`. The expected RED was observed locally (1 failed / 7 passed / 44 assertions; failure was `Route::has('admin.projects.show')` remaining true). Production route exclusion was then committed in `routes/web.php` using `except(['destroy', 'show'])`. Owner has now confirmed the focused test and Pint command both pass (GREEN); raw output and tested local SHA were not supplied, so this is owner-reported local verification, not CI evidence.
 
 ### System/error page tree reconciliation — 2026-11-11
 
@@ -445,3 +445,16 @@ These are owner-provided terminal logs, not independently executed in this sessi
 - This is a valid TDD RED: the test executed and failed for the intended reason, not a parse/setup error.
 - Minimal production change committed in `routes/web.php`: project resource now excludes both `destroy` and `show`, matching the owner-approved workflow and existing Location route convention. Commit: `11ce1fe3450c3056df3c6ef3677fd588a02b7282`.
 - GREEN is **not yet verified**. Owner must rerun `php artisan test tests/Feature/AdminProjectTest.php` and `vendor/bin/pint --test routes/web.php tests/Feature/AdminProjectTest.php` against the updated branch. Do not mark this route task complete until the focused test passes.
+
+
+### Project route focused verification — owner confirmation 2026-11-11
+
+The owner confirmed both commands passed after the route exclusion commit:
+
+- `php artisan test tests/Feature/AdminProjectTest.php` — PASS (GREEN; owner-reported; raw output and tested SHA not supplied).
+- `vendor/bin/pint --test routes/web.php tests/Feature/AdminProjectTest.php` — PASS (owner-reported; raw output and tested SHA not supplied).
+
+The test had previously produced the expected RED against the registered resource route. The production declaration now excludes both `destroy` and `show`. This closes the Project show route-registration anomaly for T0. It does not constitute full Project workflow/browser QA.
+
+| 2026-11-11 | local environment; SHA not supplied | `php artisan test tests/Feature/AdminProjectTest.php` | PASS (owner-reported) | Project resource route regression test; GREEN after excluding show. |
+| 2026-11-11 | local environment; SHA not supplied | `vendor/bin/pint --test routes/web.php tests/Feature/AdminProjectTest.php` | PASS (owner-reported) | Formatting verification for route and regression test. |
