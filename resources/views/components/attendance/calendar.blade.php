@@ -94,11 +94,7 @@
                             x-on:click="selectDate(day.date)"
                             x-bind:aria-pressed="(selectedDate === day.date).toString()"
                             x-bind:disabled="day.disabled"
-                            x-bind:class="{
-                                'is-selected': selectedDate === day.date,
-                                'is-today': day.today && selectedDate !== day.date,
-                                'is-disabled': day.disabled
-                            }"
+                            x-bind:class="{ 'is-selected': selectedDate === day.date, 'is-today': day.today && !== 'is-disabled': day.disabled }"
                             class="attendance-calendar__week-day flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition"
                         >
                             <span
@@ -106,7 +102,7 @@
                                 class="attendance-calendar__week-day-label text-xs"
                                 x-text="day.label"
                             ></span>
-                            <span class="text-base font-semibold tabular-nums" x-text="day.day"></span>
+                            <span class="text-base font-semibold sanmal-numeric" x-text="day.day"></span>
                             <span
                                 x-show="day.indicator"
                                 x-bind:class="`attendance-date-picker__week-marker is-${day.indicator}`"
@@ -139,7 +135,7 @@
 
         <div x-show="!useFlatpickrPrototype" x-cloak>
 @endif
-<div class="mx-auto w-full max-w-4xl min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm  ' }}">
+<div class="mx-auto w-full max-w-4xl min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm ' }}">
     <div class="mb-2 flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center">
             @if ($interaction === 'livewire')
@@ -202,10 +198,10 @@
                     x-on:click="$dispatch('admin-calendar-select', { date: '{{ $day['date'] }}' })"
                 @endif
                 aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                class="attendance-calendar__week-day flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition {{ $selectedDate === $day['date'] ? 'is-selected' : '' }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'is-today' : '' }}"
+                class="attendance-calendar__week-day flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition {{ $selectedDate === $day['date'] ? 'is-selected' : '' }} $day['today'] && !== 'is-today'"
             >
                 <span class="attendance-calendar__week-day-label text-xs {{ $selectedDate === $day['date'] ? 'is-selected' : '' }}">{{ $day['label'] }}</span>
-                <span class="text-base font-semibold tabular-nums">{{ $day['day'] }}</span>
+                <span class="text-base font-semibold sanmal-numeric">{{ $day['day'] }}</span>
                 <x-attendance.calendar-indicator :status="$day['indicator'] ?? null" />
             </button>
         @endforeach
@@ -230,7 +226,7 @@
         wire:click.self="closeMonthlyCalendar"
         x-on:keydown.escape.window="$wire.closeMonthlyCalendar()"
     >
-        <section id="attendance-month-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="attendance-month-calendar-title" class="w-full max-w-md rounded-2xl bg-sanmal-surface-card p-4 text-[var(--sanmal-text-primary)] shadow-2xl  sm:p-5">
+        <section id="attendance-month-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="attendance-month-calendar-title" class="w-full max-w-md rounded-2xl bg-sanmal-surface-card p-4 text-[var(--sanmal-text-primary)] shadow-2xl sm:p-5">
             <div class="mb-4 flex items-center justify-between gap-3">
                 <flux:heading id="attendance-month-calendar-title" size="lg">{{ $calendarMonthLabel }}</flux:heading>
                 <div class="flex items-center gap-1">
@@ -249,9 +245,9 @@
                         wire:key="attendance-month-day-{{ $day['date'] }}"
                         wire:click="selectCalendarDate('{{ $day['date'] }}')"
                         aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                        class="attendance-calendar__month-day flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition {{ $selectedDate === $day['date'] ? 'is-selected font-semibold' : '' }} {{ ! $day['inMonth'] && $selectedDate !== $day['date'] ? 'is-outside-month' : '' }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'is-today' : '' }}"
+                        class="attendance-calendar__month-day flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition {{ $selectedDate === $day['date'] ? 'is-selected font-semibold' : '' }} ! $day['inMonth'] && !== 'is-outside-month' $day['today'] 'is-today'"
                     >
-                        <span class="tabular-nums">{{ $day['day'] }}</span>
+                        <span class="sanmal-numeric">{{ $day['day'] }}</span>
                         <x-attendance.calendar-indicator :status="$day['indicator']" />
                     </button>
                 @endforeach
