@@ -68,15 +68,15 @@
 **Files:** no source changes.  
 **Interfaces:** produces a verified inventory of routes, components, tests, Project edit link, and map provider ownership for Tasks 1–4.
 
-- [ ] **Step 1: Confirm branch and baseline.** Verify current branch is `feature/admin-client-management-redesign`, compare it with `feature/ui-redesign`, and record the exact base/head SHAs.
-- [ ] **Step 2: Inspect route/controller/model contracts.** Read the Client, Location, Project controllers/models and `routes/web.php`; record route names, methods, validation fields, redirect destinations, and model history guards.
-- [ ] **Step 3: Inspect canonical UI owners.** Read the actual APIs for `x-ui.page`, page header, card, button, badge, filter panel, flash message, empty state, Flux table/select, and the active Admin shell.
-- [ ] **Step 4: Inspect current feature tests.** Read `tests/Feature/AdminClientLocationTest.php` and related Project tests; identify factories/fixtures and existing assertions that must be updated without deleting business assertions.
-- [ ] **Step 5: Audit Project edit navigation.** Verify `admin.projects.edit` route, controller binding, and Admin/Superadmin authorization before exposing Project edit links.
-- [ ] **Step 6: Audit map ownership/provider.** Inspect current map libraries, Geoapify configuration names (never print secret values), attendance reverse-geocode endpoint, rate limits, provider terms, attribution, and server/browser key exposure.
-- [ ] **Step 7: Record the baseline.** Add a short audit note to the PR description or progress section; list unresolved map/provider constraints explicitly.
+- [x] **Step 1: Confirm branch and baseline.** Verify current branch is `feature/admin-client-management-redesign`, compare it with `feature/ui-redesign`, and record the exact base/head SHAs.
+- [x] **Step 2: Inspect route/controller/model contracts.** Read the Client, Location, Project controllers/models and `routes/web.php`; record route names, methods, validation fields, redirect destinations, and model history guards.
+- [x] **Step 3: Inspect canonical UI owners.** Read the actual APIs for `x-ui.page`, page header, card, button, badge, filter panel, flash message, empty state, Flux table/select, and the active Admin shell.
+- [x] **Step 4: Inspect current feature tests.** Read `tests/Feature/AdminClientLocationTest.php` and related Project tests; identify factories/fixtures and existing assertions that must be updated without deleting business assertions.
+- [x] **Step 5: Audit Project edit navigation.** Verify `admin.projects.edit` route, controller binding, and Admin/Superadmin authorization before exposing Project edit links.
+- [x] **Step 6: Audit map ownership/provider.** Inspect current map libraries, Geoapify configuration names (never print secret values), attendance reverse-geocode endpoint, rate limits, provider terms, attribution, and server/browser key exposure.
+- [x] **Step 7: Record the baseline.** Add a short audit note to the PR description or progress section; list unresolved map/provider constraints explicitly.
 
-**Acceptance:** no source change; every later task has a known canonical owner and route/test contract. Stop Task 4 if the provider/security owner is unresolved.
+**Acceptance:** no source change; every later task has a known canonical owner and route/test contract. Task 0 audit recorded at `docs/superpowers/audits/2026-11-10-admin-client-management-baseline-audit.md`. Task 4 remains blocked until map tiles/provider/attribution/rate-limit/key-exposure policy is resolved.
 
 ## Task 1: Client directory and Office discoverability
 
