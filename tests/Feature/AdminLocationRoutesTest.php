@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\\Support\\Facades\\Route;
+use Illuminate\Support\Facades\Route;
 
 it('does not register a standalone location detail route', function () {
     expect(Route::has('admin.locations.show'))->toBeFalse();
