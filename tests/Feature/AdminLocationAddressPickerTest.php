@@ -1,9 +1,9 @@
 <?php
 
-use App\\Enums\\UserRole;
-use App\\Models\\User;
-use Illuminate\\Http\\Client\\Request as ClientRequest;
-use Illuminate\\Support\\Facades\\Http;
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Support\Facades\Http;
 
 function locationPickerAdmin(): User
 {
