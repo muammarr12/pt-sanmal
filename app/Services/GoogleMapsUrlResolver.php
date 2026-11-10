@@ -17,6 +17,10 @@ class GoogleMapsUrlResolver
             return null;
         }
 
+        if (! self::isShortUrl($url)) {
+            return $this->uniqueCandidates($this->extractCandidates($url));
+        }
+
         $originalUrl = $url;
         $currentUrl = $url;
         $visited = [];
@@ -72,6 +76,22 @@ class GoogleMapsUrlResolver
             ];
         }
 
+        return $this->uniqueCandidates($candidates);
+    }
+
+    private static function isShortUrl(string $url): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return in_array($host, ['maps.app.goo.gl', 'goo.gl'], true);
+    }
+
+    /**
+     * @param list<array{latitude:float,longitude:float,label:string,source_label:string}> $candidates
+     * @return list<array{latitude:float,longitude:float,label:string,source_label:string}>
+     */
+    private function uniqueCandidates(array $candidates): array
+    {
         $unique = [];
 
         foreach ($candidates as $candidate) {
