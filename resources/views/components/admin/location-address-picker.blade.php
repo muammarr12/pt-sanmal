@@ -27,6 +27,7 @@
             maxlength="2000"
             autocomplete="street-address"
             x-model="address"
+            x-on:input="addressRevision += 1"
             aria-describedby="location-address-help"
             class="w-full rounded-[var(--sanmal-dialect-radius)] border border-sanmal-control-border bg-sanmal-surface-primary px-3 py-2.5 text-sm text-sanmal-text-primary shadow-sm outline-none transition focus:border-sanmal-brand-blue focus:ring-2 focus:ring-sanmal-brand-blue/20 dark:bg-sanmal-surface-inset-dark"
             placeholder="{{ __('Masukkan alamat lengkap lokasi') }}"
@@ -52,6 +53,7 @@
             inputmode="url"
             autocomplete="url"
             x-model="googleMapsUrl"
+            x-on:input="candidates = []; status = ''; error = ''"
             class="w-full rounded-[var(--sanmal-dialect-radius)] border border-sanmal-control-border bg-sanmal-surface-primary px-3 py-2.5 text-sm text-sanmal-text-primary shadow-sm outline-none transition focus:border-sanmal-brand-blue focus:ring-2 focus:ring-sanmal-brand-blue/20 dark:bg-sanmal-surface-inset-dark"
             placeholder="https://www.google.com/maps/place/..."
         >
