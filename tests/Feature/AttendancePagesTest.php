@@ -773,7 +773,7 @@ test('attendance calendar rejects malformed or impossible month values', functio
         ->test('pages::employee.attendance')
         ->instance();
 
-    foreach (['2026-1', '2026-13', '2026-00', '2026-11-01', 'not-a-month', '2026-11'."\\0"] as $month) {
+    foreach (['2026-1', '2026-13', '2026-00', '2026-11-01', 'not-a-month', '2026-11'."\0"] as $month) {
         expect(fn () => $instance->calendarIndicatorsForMonth($month))
             ->toThrow(HttpException::class);
     }
@@ -785,7 +785,7 @@ test('attendance calendar selection rejects malformed and impossible date-only v
         ->test('pages::employee.attendance')
         ->instance();
 
-    foreach (['2026-2-03', '2026-02-30', '2026-13-01', 'not-a-date', '2026-11-10'."\\0"] as $date) {
+    foreach (['2026-2-03', '2026-02-30', '2026-13-01', 'not-a-date', '2026-11-10'."\0"] as $date) {
         expect(fn () => $instance->selectCalendarDate($date))
             ->toThrow(HttpException::class);
     }
