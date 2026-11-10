@@ -31,7 +31,7 @@ class LocationAddressGeocoder
                     return null;
                 }
 
-                $features = data_get($response->json(), 'features', []);
+                $features = data_get($response->json(), 'results', data_get($response->json(), 'features', []));
 
                 return collect($features)
                     ->map(function (array $feature): ?array {
@@ -81,7 +81,8 @@ class LocationAddressGeocoder
                     return null;
                 }
 
-                $address = data_get($response->json(), 'features.0.properties.formatted');
+                $payload = $response->json();
+                $address = data_get($payload, 'results.0.formatted', data_get($payload, 'features.0.properties.formatted'));
 
                 return is_string($address) && $address !== ''
                     ? mb_substr($address, 0, 500)
