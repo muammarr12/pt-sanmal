@@ -90,6 +90,7 @@
                 <x-admin.empty-state
                     :message="$term !== '' ? 'Tidak ada Office yang cocok dengan pencarian.' : 'Belum ada Office Internal SanMal.'"
                 >
+                    <p>{{ $term !== '' ? 'Tidak ada Office yang cocok dengan pencarian.' : 'Belum ada Office Internal SanMal.' }}</p>
                     <x-ui.button href="{{ route('admin.locations.create', ['type' => 'office']) }}" variant="outline" icon="plus">{{ __('Tambah Office') }}</x-ui.button>
                 </x-admin.empty-state>
             @endif
@@ -170,6 +171,7 @@
                 </div>
             @else
                 <x-admin.empty-state :message="$term !== '' ? 'Tidak ada Client yang cocok dengan pencarian.' : 'Belum ada Client terdaftar.'">
+                    <p>{{ $term !== '' ? 'Tidak ada Client yang cocok dengan pencarian.' : 'Belum ada Client terdaftar.' }}</p>
                     <x-ui.button href="{{ route('admin.clients.create') }}" variant="outline" icon="plus">{{ __('Tambah Client') }}</x-ui.button>
                 </x-admin.empty-state>
             @endif
