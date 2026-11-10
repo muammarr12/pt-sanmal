@@ -113,7 +113,7 @@
 
 **Interfaces**
 - `Client::locations` is the grouping source.
-- Each Location includes `projects`, `projects_count`, and `attendance_records_count`.
+- Each Location includes up to 3 eager-loaded `projects`, full `projects_count`, and `attendance_records_count`.
 - Each Project link uses the verified existing route from Task 0; no new detail route.
 
 - [x] **Step 1: Add feature tests for grouped Project data.** Create one Client with two Sites and Projects assigned to each; assert each Project appears in the correct Site group and exactly once.
