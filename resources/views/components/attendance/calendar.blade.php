@@ -94,7 +94,7 @@
                             x-on:click="selectDate(day.date)"
                             x-bind:aria-pressed="(selectedDate === day.date).toString()"
                             x-bind:disabled="day.disabled"
-                            x-bind:class="{ 'is-selected': selectedDate === day.date, 'is-today': day.today && !== 'is-disabled': day.disabled }"
+                            x-bind:class="{ 'is-selected': selectedDate === day.date, 'is-today': day.today, 'is-disabled': day.disabled }"
                             class="attendance-calendar__week-day flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition"
                         >
                             <span
@@ -198,7 +198,7 @@
                     x-on:click="$dispatch('admin-calendar-select', { date: '{{ $day['date'] }}' })"
                 @endif
                 aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                class="attendance-calendar__week-day flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition {{ $selectedDate === $day['date'] ? 'is-selected' : '' }} $day['today'] && !== 'is-today'"
+                class="attendance-calendar__week-day flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition {{ $selectedDate === $day['date'] ? 'is-selected' : '' }} {{ ($day['today'] ?? false) ? 'is-today' : '' }}"
             >
                 <span class="attendance-calendar__week-day-label text-xs {{ $selectedDate === $day['date'] ? 'is-selected' : '' }}">{{ $day['label'] }}</span>
                 <span class="text-base font-semibold sanmal-numeric">{{ $day['day'] }}</span>
@@ -245,7 +245,7 @@
                         wire:key="attendance-month-day-{{ $day['date'] }}"
                         wire:click="selectCalendarDate('{{ $day['date'] }}')"
                         aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                        class="attendance-calendar__month-day flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition {{ $selectedDate === $day['date'] ? 'is-selected font-semibold' : '' }} ! $day['inMonth'] && !== 'is-outside-month' $day['today'] 'is-today'"
+                        class="attendance-calendar__month-day flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition {{ $selectedDate === $day['date'] ? 'is-selected font-semibold' : '' }} {{ ! ($day['inMonth'] ?? true) ? 'is-outside-month' : '' }} {{ ($day['today'] ?? false) ? 'is-today' : '' }}"
                     >
                         <span class="sanmal-numeric">{{ $day['day'] }}</span>
                         <x-attendance.calendar-indicator :status="$day['indicator']" />
