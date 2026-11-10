@@ -31,8 +31,14 @@ function createHarness(config = {}) {
     let triggerFocusCalls = 0;
     const triggerAttributes = {};
     const triggerListeners = {};
+    const monthLabelElement = { textContent: '' };
     const trigger = {
         focus() { triggerFocusCalls += 1; },
+        querySelector(selector) {
+            assert.equal(selector, '[data-month-label]');
+
+            return monthLabelElement;
+        },
         setAttribute(name, value) { triggerAttributes[name] = value; },
         removeAttribute(name) { delete triggerAttributes[name]; },
         addEventListener(name, callback) { triggerListeners[name] = callback; },
@@ -118,6 +124,9 @@ function createHarness(config = {}) {
         trigger,
         triggerAttributes,
         triggerListeners,
+        get monthLabelText() {
+            return monthLabelElement.textContent;
+        },
         get options() {
             return options;
         },
@@ -373,6 +382,16 @@ test('formats the selected month trigger in Indonesian without changing the date
 
     assert.equal(harness.component.monthLabel, 'November 2026');
     assert.equal(harness.component.selectedDate, '2026-11-10');
+});
+
+test('updates the visible and accessible month trigger when Livewire synchronizes the selected date', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+    harness.component.syncSelectedDate('2026-03-10');
+
+    assert.equal(harness.monthLabelText, 'Maret 2026');
+    assert.equal(harness.triggerAttributes['aria-label'], 'Buka kalender bulan Maret 2026');
 });
 
 test('loads the initially visible month and redraws after the response', async () => {
