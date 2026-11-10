@@ -135,11 +135,11 @@ it('keeps location address search restricted to administrators', function () {
 
 it('renders the shared inline address picker on Location create and edit forms', function () {
     $admin = locationPickerAdmin();
-    $client = \\App\\Models\\Client::query()->create([
+    $client = \App\Models\Client::query()->create([
         'code' => 'CL-ADDRESS-PICKER',
         'name' => 'Client Address Picker',
     ]);
-    $location = \\App\\Models\\Location::query()->create([
+    $location = \App\Models\Location::query()->create([
         'client_id' => $client->id,
         'name' => 'Site Address Picker',
         'type' => 'site',
