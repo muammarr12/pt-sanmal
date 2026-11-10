@@ -9,7 +9,7 @@ class GoogleMapsUrlResolver
     private const MAX_REDIRECTS = 6;
 
     /**
-     * @return list<array{latitude:float,longitude:float,label:string,source_label:string}>
+     * @return list<array{latitude:float,longitude:float,label:string,source_label:string}>|null
      */
     public function resolve(string $url): ?array
     {
@@ -21,11 +21,10 @@ class GoogleMapsUrlResolver
             return $this->uniqueCandidates($this->extractCandidates($url));
         }
 
-        $originalUrl = $url;
         $currentUrl = $url;
         $visited = [];
 
-        for ($redirect = 0; $redirect <= self::MAX_REDIRECTS; $redirect++) {
+        foreach (range(0, self::MAX_REDIRECTS) as $redirect) {
             if (isset($visited[$currentUrl])) {
                 return null;
             }
@@ -66,15 +65,9 @@ class GoogleMapsUrlResolver
         }
 
         $candidates = [
+            ...$this->extractCandidates($url),
             ...$this->extractCandidates($currentUrl),
         ];
-
-        if ($originalUrl !== $currentUrl) {
-            $candidates = [
-                ...$this->extractCandidates($originalUrl),
-                ...$candidates,
-            ];
-        }
 
         return $this->uniqueCandidates($candidates);
     }
@@ -86,32 +79,25 @@ class GoogleMapsUrlResolver
         return in_array($host, ['maps.app.goo.gl', 'goo.gl'], true);
     }
 
-    /**
-     * @param list<array{latitude:float,longitude:float,label:string,source_label:string}> $candidates
-     * @return list<array{latitude:float,longitude:float,label:string,source_label:string}>
-     */
-    private function uniqueCandidates(array $candidates): array
-    {
-        $unique = [];
-
-        foreach ($candidates as $candidate) {
-            $key = number_format($candidate['latitude'], 7, '.', '').','.number_format($candidate['longitude'], 7, '.', '');
-            $unique[$key] ??= $candidate;
-        }
-
-        return array_values($unique);
-    }
-
     public static function isAllowedUrl(string $url): bool
     {
         $parts = parse_url($url);
 
-        if (is_array($parts) === false
-            || strtolower($parts['scheme'] ?? '') !== 'https'
-            || isset($parts['user'])
-            || isset($parts['pass'])
-            || (isset($parts['port']) && (int) $parts['port'] !== 443)
-        ) {
+        if (is_array($parts) === false) {
+            return false;
+        }
+
+        if (strtolower($parts['scheme'] ?? '') === 'https') {
+            // Continue validating the host and optional port.
+        } else {
+            return false;
+        }
+
+        if (isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+
+        if (isset($parts['port']) && in_array((int) $parts['port'], [443], true) === false) {
             return false;
         }
 
@@ -169,41 +155,43 @@ class GoogleMapsUrlResolver
         $segments = explode('!', $path);
         $pendingLabel = null;
 
-        for ($index = 0; $index < count($segments); $index++) {
-            $segment = $segments[$index];
-
+        foreach ($segments as $index => $segment) {
             if (str_starts_with($segment, '2s')) {
                 $pendingLabel = str_replace('+', ' ', rawurldecode(substr($segment, 2)));
 
                 continue;
             }
 
-            if (str_starts_with($segment, '3d') && isset($segments[$index + 1]) && str_starts_with($segments[$index + 1], '4d')) {
-                $latitude = substr($segment, 2);
-                $longitude = substr($segments[$index + 1], 2);
+            $nextSegment = $segments[$index + 1] ?? null;
 
-                $this->appendCandidate(
-                    $candidates,
-                    $latitude,
-                    $longitude,
+            if (str_starts_with($segment, '3d') && is_string($nextSegment) && str_starts_with($nextSegment, '4d')) {
+                $candidate = $this->makeCandidate(
+                    substr($segment, 2),
+                    substr($nextSegment, 2),
                     $pendingLabel ?: 'Tempat di Google Maps',
                     'Koordinat tempat',
                 );
 
+                if (is_array($candidate)) {
+                    $candidates[] = $candidate;
+                }
+
                 $pendingLabel = null;
-                $index++;
             }
         }
 
-        if (preg_match_all('/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/', $path, $matches, PREG_SET_ORDER)) {
+        if (preg_match_all('/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/', $path, $matches, PREG_SET_ORDER) > 0) {
             foreach ($matches as $match) {
-                $this->appendCandidate(
-                    $candidates,
+                $candidate = $this->makeCandidate(
                     $match[1],
                     $match[2],
                     'Pusat tampilan peta',
                     'Pusat tampilan peta',
                 );
+
+                if (is_array($candidate)) {
+                    $candidates[] = $candidate;
+                }
             }
         }
 
@@ -214,14 +202,17 @@ class GoogleMapsUrlResolver
                 continue;
             }
 
-            if (preg_match('/^\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*$/', $query[$key], $match)) {
-                $this->appendCandidate(
-                    $candidates,
+            if (preg_match('/^\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*$/', $query[$key], $match) === 1) {
+                $candidate = $this->makeCandidate(
                     $match[1],
                     $match[2],
                     'Koordinat dari parameter URL',
                     'Parameter URL',
                 );
+
+                if (is_array($candidate)) {
+                    $candidates[] = $candidate;
+                }
             }
         }
 
@@ -229,26 +220,42 @@ class GoogleMapsUrlResolver
     }
 
     /**
-     * @param list<array{latitude:float,longitude:float,label:string,source_label:string}> $candidates
+     * @return array{latitude:float,longitude:float,label:string,source_label:string}|null
      */
-    private function appendCandidate(array &$candidates, mixed $latitude, mixed $longitude, string $label, string $sourceLabel): void
+    private function makeCandidate(mixed $latitude, mixed $longitude, string $label, string $sourceLabel): ?array
     {
         if (is_numeric($latitude) === false || is_numeric($longitude) === false) {
-            return;
+            return null;
         }
 
         $latitude = (float) $latitude;
         $longitude = (float) $longitude;
 
-        if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
-            return;
+        if ($latitude >= -90 && $latitude <= 90 && $longitude >= -180 && $longitude <= 180) {
+            return [
+                'latitude' => $latitude,
+                'longitude' => $longitude,
+                'label' => mb_substr($label, 0, 160),
+                'source_label' => $sourceLabel,
+            ];
         }
 
-        $candidates[] = [
-            'latitude' => $latitude,
-            'longitude' => $longitude,
-            'label' => mb_substr($label, 0, 160),
-            'source_label' => $sourceLabel,
-        ];
+        return null;
+    }
+
+    /**
+     * @param list<array{latitude:float,longitude:float,label:string,source_label:string}> $candidates
+     * @return list<array{latitude:float,longitude:float,label:string,source_label:string}>
+     */
+    private function uniqueCandidates(array $candidates): array
+    {
+        $unique = [];
+
+        foreach ($candidates as $candidate) {
+            $key = number_format($candidate['latitude'], 7, '.', '').','.number_format($candidate['longitude'], 7, '.', '');
+            $unique[$key] ??= $candidate;
+        }
+
+        return array_values($unique);
     }
 }
