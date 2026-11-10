@@ -50,6 +50,25 @@ function parseOptionalDate(value) {
     }
 }
 
+function parseConstraintDate(value, name) {
+    if (value === null || value === undefined || value === '') {
+        return null;
+    }
+
+    try {
+        return parseDateOnly(String(value));
+    } catch {
+        throw new TypeError(name + ' must use YYYY-MM-DD format.');
+    }
+}
+
+function isOutsideConstraints(date, minDate, maxDate) {
+    return Boolean(
+        (minDate && date < minDate)
+        || (maxDate && date > maxDate)
+    );
+}
+
 function valuesFromDates(dates, mode, instance) {
     const selected = (dates ?? []).map((date) => instance.formatDate(date, DATE_ONLY_FORMAT));
 
@@ -89,13 +108,21 @@ export function createDatePicker(config = {}, dependencies = {}) {
             const end = parseOptionalDate(this.endValue);
             const hasInvalidStart = Boolean(this.startValue) && !start;
             const hasInvalidEnd = Boolean(this.endValue) && !end;
+            const minDate = parseConstraintDate(config.minDate, 'minDate');
+            const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
 
             if (mode === 'single') {
-                this.hasInvalidInitialValue = hasInvalidStart;
-                return start && !hasInvalidStart ? start : null;
+                this.hasInvalidInitialValue = hasInvalidStart
+                    || Boolean(start && isOutsideConstraints(start, minDate, maxDate));
+
+                return start && !this.hasInvalidInitialValue ? start : null;
             }
 
-            if (hasInvalidStart || hasInvalidEnd || (!start && end) || (start && end && end < start)) {
+            const hasOutOfBoundsEndpoint = [start, end]
+                .filter(Boolean)
+                .some((date) => isOutsideConstraints(date, minDate, maxDate));
+
+            if (hasInvalidStart || hasInvalidEnd || hasOutOfBoundsEndpoint || (!start && end) || (start && end && end < start)) {
                 this.hasInvalidInitialValue = true;
                 return [];
             }
@@ -119,8 +146,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 : '';
 
             const initialDates = this.initialDates;
-            const minDate = parseOptionalDate(config.minDate);
-            const maxDate = parseOptionalDate(config.maxDate);
+            const minDate = parseConstraintDate(config.minDate, 'minDate');
+            const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
 
             this.escapeHandler = (event) => {
                 const calendar = this.instance?.calendarContainer;
