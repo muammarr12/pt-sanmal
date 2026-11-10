@@ -303,12 +303,20 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 instance.input.removeAttribute('aria-invalid');
             }
 
-            this.writeHiddenValue(this.$refs.start, values.start, notify);
+            const canDeferRangeUpdate = notify
+                && mode === 'range'
+                && typeof this.livewire?.set === 'function'
+                && config.startModel
+                && config.endModel;
+
+            this.writeHiddenValue(this.$refs.start, values.start, notify && !canDeferRangeUpdate);
 
             if (mode === 'range') {
-                this.writeHiddenValue(this.$refs.end, values.end, notify);
+                this.writeHiddenValue(this.$refs.end, values.end, notify && !canDeferRangeUpdate);
 
-                if (notify && this.livewire && config.startModel && config.endModel) {
+                if (canDeferRangeUpdate) {
+                    this.livewire.set(config.startModel, values.start, false);
+                    this.livewire.set(config.endModel, values.end, false);
                     this.livewire.$refresh?.();
                 }
             }
