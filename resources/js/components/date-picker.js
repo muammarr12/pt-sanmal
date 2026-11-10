@@ -69,8 +69,8 @@ function isOutsideConstraints(date, minDate, maxDate) {
     );
 }
 
-function valuesFromDates(dates, mode, instance) {
-    const selected = (dates ?? []).map((date) => instance.formatDate(date, DATE_ONLY_FORMAT));
+function valuesFromDates(dates, mode) {
+    const selected = (dates ?? []).map(formatDateOnly);
 
     return {
         start: selected[0] ?? '',
@@ -277,7 +277,9 @@ export function createDatePicker(config = {}, dependencies = {}) {
             return this.startValue;
         },
 
-        syncSelection(selectedDates, instance = this.instance, notify = false) {
+        syncSelection(selectedDates, notify = false) {
+            const instance = this.instance;
+
             if (!instance) {
                 return;
             }
