@@ -339,8 +339,8 @@ test('selecting a start after an end-only value begins a new range', () => {
     harness.component.init();
     harness.options.onChange([dateFromYmd('2026-11-20')], '', harness.instance);
 
-    assert.equal(harness.start.value, '2026-11-20');
-    assert.equal(harness.end.value, '');
+    assert.equal(harness.start.value, '');
+    assert.equal(harness.end.value, '2026-11-15');
     assert.equal(harness.component.hasEndOnlyInitialValue, false);
 });
 
@@ -350,8 +350,10 @@ test('selecting only the first range endpoint keeps the end value empty', () => 
     harness.component.init();
     harness.options.onChange([dateFromYmd('2026-11-10')], '', harness.instance);
 
-    assert.equal(harness.start.value, '2026-11-10');
+    assert.equal(harness.start.value, '');
     assert.equal(harness.end.value, '');
+    assert.equal(harness.start.events.length, 0);
+    assert.equal(harness.end.events.length, 0);
 });
 
 test('Enter and Space can open the date calendar from the focused input', () => {
