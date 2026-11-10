@@ -72,8 +72,11 @@ export default function locationAddressPicker(config) {
                 && Number.isFinite(Number(this.longitude));
         },
 
-        async search() {
+        addressChanged() {
             this.addressRevision += 1;
+        },
+
+        async search() {
             this.searchError = '';
             this.suggestions = [];
 
@@ -85,7 +88,8 @@ export default function locationAddressPicker(config) {
             }
 
             this.searchController?.abort();
-            this.searchController = new AbortController();
+            const controller = new AbortController();
+            this.searchController = controller;
             this.searching = true;
 
             try {
@@ -94,7 +98,7 @@ export default function locationAddressPicker(config) {
 
                 const response = await fetch(url, {
                     headers: { Accept: 'application/json' },
-                    signal: this.searchController.signal,
+                    signal: controller.signal,
                 });
 
                 if (!response.ok) throw new Error('Pencarian alamat tidak tersedia.');
@@ -108,7 +112,7 @@ export default function locationAddressPicker(config) {
                     this.searchError = error.message || 'Pencarian alamat tidak tersedia.';
                 }
             } finally {
-                this.searching = false;
+                if (this.searchController === controller) this.searching = false;
             }
         },
 
@@ -162,7 +166,8 @@ export default function locationAddressPicker(config) {
             if (!this.hasCoordinates()) return;
 
             this.reverseController?.abort();
-            this.reverseController = new AbortController();
+            const controller = new AbortController();
+            this.reverseController = controller;
             this.reverseGeocoding = true;
             const revision = this.addressRevision;
 
@@ -173,7 +178,7 @@ export default function locationAddressPicker(config) {
 
                 const response = await fetch(url, {
                     headers: { Accept: 'application/json' },
-                    signal: this.reverseController.signal,
+                    signal: controller.signal,
                 });
 
                 if (!response.ok) throw new Error('Alamat titik ini belum dapat ditemukan.');
@@ -187,7 +192,7 @@ export default function locationAddressPicker(config) {
                     this.searchError = error.message || 'Alamat titik ini belum dapat ditemukan.';
                 }
             } finally {
-                this.reverseGeocoding = false;
+                if (this.reverseController === controller) this.reverseGeocoding = false;
             }
         },
 
