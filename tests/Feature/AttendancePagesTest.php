@@ -732,7 +732,7 @@ test('employee weekly calendar keeps its existing seven dates between week navig
         ->assertSee('wire:click="shiftWeek(-1)"', false)
         ->assertSee('wire:click="shiftWeek(1)"', false)
         ->assertSee('wire:click="openMonthlyCalendar"', false)
-        ->assertSee('aria-label="'.__('Buka kalender bulanan').'"', false)
+        ->assertSee('data-calendar-month-trigger', false)
         ->assertSee(__('Hari ini'));
 });
 
