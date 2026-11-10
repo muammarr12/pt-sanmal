@@ -1,6 +1,6 @@
 import { convert } from 'geo-coordinates-parser';
 
-const DECIMAL_PAIR = /^\\s*(-?\\d+(?:\\.\\d+)?)\\s*[,;]\\s*(-?\\d+(?:\\.\\d+)?)\\s*$/;
+const DECIMAL_PAIR = /^\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*$/;
 
 export function parseCoordinateInput(value) {
     const input = String(value ?? '').trim();
