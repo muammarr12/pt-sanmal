@@ -35,6 +35,7 @@ Out-of-scope:
 4. **Password sementara boleh ditampilkan kepada admin yang berwenang setelah tindakan eksplisit.** Setelah akun dibuat, admin perlu dapat mengambil password sementara dari halaman edit untuk mengirimkannya secara manual bila email aktivasi gagal/tidak diterima. Password tidak otomatis dimasukkan ke HTML awal atau flash session; gunakan endpoint reveal yang sudah ada.
 5. **Aksi keamanan tetap memakai endpoint dan method yang sekarang.** Rotate password dan resend activation tidak digabung ke form update dan tidak boleh membuat nested form.
 6. **Tidak ada migration.** Field phone sudah ada pada struktur data saat ini.
+7. **Form edit mengutamakan informasi yang dapat ditindaklanjuti.** Hilangkan helper text yang hanya menjelaskan perilaku sistem (misalnya employee number otomatis/read-only); perilaku tersebut disampaikan melalui kontrol readonly. Role aplikasi harus tampil sebagai field readonly yang konsisten dengan field lain. Submit perubahan harus meminta konfirmasi melalui `x-ui.modal` canonical sebelum request update dikirim.
 
 ## 4. Prinsip desain
 
@@ -107,6 +108,9 @@ Layout:
 - Kelompokkan informasi akun, data pegawai, status/verifikasi/aktivasi, serta keamanan akun sesuai kondisi data.
 - Pertahankan footer/action area yang jelas untuk menyimpan perubahan atau kembali.
 - Status dan ringkasan akun tidak boleh membuat pengguna mengira informasi read-only dapat diedit.
+- Hilangkan deskripsi teknis/redundan; tampilkan status secara ringkas dengan label yang mudah dipindai.
+- Role aplikasi ditampilkan sebagai field readonly, bukan metadata teks biasa.
+- Submit update membuka modal konfirmasi app-owned sebelum form dikirim; modal memakai canonical `x-ui.modal`.
 
 Form boundaries:
 - Form update tetap terpisah dari form POST untuk resend activation dan rotate temporary password.
@@ -160,6 +164,9 @@ Verifikasi minimal:
 - [ ] Create tetap menyimpan data dengan field/validasi/role behavior yang sama.
 - [ ] Create responsive dan mempertahankan old input serta error states.
 - [ ] Edit menggunakan satu workspace dengan divider, bukan section cards terpisah.
+- [ ] Role aplikasi terbaca sebagai field readonly.
+- [ ] Helper text teknis yang sudah tersampaikan oleh perilaku kontrol dihilangkan.
+- [ ] Submit update menampilkan modal konfirmasi sebelum mengirim form.
 - [ ] Semua form tetap terpisah dengan benar; tidak ada nested forms.
 - [ ] Password sementara tidak hadir pada initial HTML/session flash; hanya diambil setelah tindakan admin yang eksplisit.
 - [ ] Field password mendukung show/hide melalui icon eye/eye-off dan memiliki accessible name serta focus state.
