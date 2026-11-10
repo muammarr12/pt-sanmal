@@ -27,18 +27,34 @@ class AdminEmployeeController extends Controller
 {
     public function index(Request $request): View
     {
-        $employees = Employee::query()->with(['user.accountCredential', 'user.accountActivation'])
-            ->when(auth()->user()?->isAdmin(), fn ($query) => $query->whereHas('user', fn ($user) => $user->where('role', UserRole::Employee->value)))
+        $sortColumns = [
+            'account' => 'users.name',
+            'number' => 'employees.employee_number',
+            'role' => 'users.role',
+            'position' => 'employees.position',
+        ];
+        $sort = $request->string('sort')->toString();
+        $sort = array_key_exists($sort, $sortColumns) ? $sort : 'number';
+        $direction = $request->string('direction')->toString();
+        $direction = in_array($direction, ['asc', 'desc'], true) ? $direction : 'asc';
+
+        $employees = Employee::query()
+            ->select('employees.*')
+            ->join('users', 'users.id', '=', 'employees.user_id')
+            ->with(['user.accountCredential', 'user.accountActivation'])
+            ->when(auth()->user()?->isAdmin(), fn ($query) => $query->where('users.role', UserRole::Employee->value))
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = $request->string('q')->toString();
                 $query->where(fn ($q) => $q
-                    ->where('employee_number', 'like', "%{$term}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")));
+                    ->where('employees.employee_number', 'like', "%{$term}%")
+                    ->orWhere('users.name', 'like', "%{$term}%")
+                    ->orWhere('users.email', 'like', "%{$term}%"));
             })
-            ->when($request->status === 'active', fn ($query) => $query->whereHas('user', fn ($u) => $u->where('is_active', true)->where('must_change_password', false)))
-            ->when($request->status === 'pending', fn ($query) => $query->whereHas('user', fn ($u) => $u->where('is_active', true)->where('must_change_password', true)))
-            ->when($request->status === 'inactive', fn ($query) => $query->whereHas('user', fn ($u) => $u->where('is_active', false)))
-            ->orderBy('employee_number')
+            ->when($request->status === 'active', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', false))
+            ->when($request->status === 'pending', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', true))
+            ->when($request->status === 'inactive', fn ($query) => $query->where('users.is_active', false))
+            ->orderBy($sortColumns[$sort], $direction)
+            ->orderBy('employees.employee_number')
             ->paginate(20)->withQueryString();
 
         return view('pages::admin.employees.index', compact('employees'));
