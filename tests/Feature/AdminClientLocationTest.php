@@ -481,6 +481,8 @@ it('renders office before the client directory with independent pagination and c
         ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
         ->assertSee('Office Pagination 9')
         ->assertSee('Client Pagination 9')
+        ->assertSee('2 aktif')
+        ->assertSee('1 nonaktif')
         ->assertSee('office_page=1')
         ->assertSee('page=1');
 
@@ -547,4 +549,30 @@ it('locks location owner and type controls when attendance history exists withou
         ->assertSee('Pemilik dan jenis lokasi dikunci')
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
         ->assertSee('name="type" value="site"', false);
+});
+
+
+it('keeps client create and edit addresses text-only without gps fields', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create([
+        'code' => 'CL-TEXT-ADDRESS',
+        'name' => 'Client Text Address',
+        'address' => 'Jl. Contoh, Makassar',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.create'))
+        ->assertOk()
+        ->assertSee('name="address"', false)
+        ->assertDontSee('name="latitude"', false)
+        ->assertDontSee('name="longitude"', false)
+        ->assertDontSee('address-picker');
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.edit', $client))
+        ->assertOk()
+        ->assertSee('name="address"', false)
+        ->assertDontSee('name="latitude"', false)
+        ->assertDontSee('name="longitude"', false)
+        ->assertDontSee('address-picker');
 });
