@@ -59,7 +59,7 @@
                                 @foreach ($offices as $office)
                                     <tr class="align-middle">
                                         <th scope="row" class="px-4 py-3 font-medium text-sanmal-text-primary">{{ $office->name }}</th>
-                                        <td class="max-w-sm px-4 py-3 text-sanmal-text-secondary">{{ $office->address ?: 'Alamat belum diisi' }}</td>
+                                        <td class="max-w-sm px-4 py-3 text-sanmal-text-secondary"><x-admin.location-map-link :address="$office->address" :latitude="$office->latitude" :longitude="$office->longitude" /></td>
                                         <td class="px-4 py-3 whitespace-nowrap tabular-nums text-sanmal-text-secondary">{{ $office->timezone }}</td>
                                         <td class="px-4 py-3 whitespace-nowrap tabular-nums">{{ number_format($office->attendance_records_count) }}</td>
                                         <td class="px-4 py-3"><x-ui.badge :color="$office->is_active ? 'green' : 'neutral'">{{ $office->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge></td>
@@ -79,7 +79,7 @@
                                     <h3 class="font-medium text-sanmal-text-primary">{{ $office->name }}</h3>
                                     <x-ui.badge :color="$office->is_active ? 'green' : 'neutral'">{{ $office->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge>
                                 </div>
-                                <p class="mt-1 break-words text-sm text-sanmal-text-secondary">{{ $office->address ?: 'Alamat belum diisi' }}</p>
+                                <p class="mt-1 break-words text-sm text-sanmal-text-secondary"><x-admin.location-map-link :address="$office->address" :latitude="$office->latitude" :longitude="$office->longitude" /></p>
                                 <p class="mt-1 text-xs tabular-nums text-sanmal-text-muted">{{ $office->timezone }} · {{ number_format($office->attendance_records_count) }} {{ __('catatan absensi') }}</p>
                             </div>
                             <x-ui.button size="sm" variant="ghost" href="{{ route('admin.locations.edit', $office) }}">{{ __('Edit') }}</x-ui.button>
