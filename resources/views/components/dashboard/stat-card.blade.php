@@ -10,7 +10,7 @@
         <flux:text>{{ $label }}</flux:text>
     </div>
 
-    <p class="mt-3 text-center text-3xl font-semibold tabular-nums text-zinc-900 ">
+    <p class="mt-3 text-center text-3xl font-semibold sanmal-numeric text-zinc-900">
         {{ number_format($value) }}
     </p>
 </x-ui.card>
