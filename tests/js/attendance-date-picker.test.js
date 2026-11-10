@@ -28,6 +28,17 @@ function createHarness(config = {}) {
     let closeCalls = 0;
     let redrawCalls = 0;
     let triggerFocusCalls = 0;
+    const triggerAttributes = {};
+    const triggerListeners = {};
+    const trigger = {
+        focus() { triggerFocusCalls += 1; },
+        setAttribute(name, value) { triggerAttributes[name] = value; },
+        removeAttribute(name) { delete triggerAttributes[name]; },
+        addEventListener(name, callback) { triggerListeners[name] = callback; },
+        removeEventListener(name, callback) {
+            if (triggerListeners[name] === callback) delete triggerListeners[name];
+        },
+    };
 
     const instance = {
         selectedDates: [],
@@ -42,6 +53,9 @@ function createHarness(config = {}) {
             }
         },
         formatDate: ymdFromDate,
+        set(option, value) {
+            options[option] = value;
+        },
         jumpToDate() {},
         open() {
             openCalls += 1;
@@ -72,11 +86,24 @@ function createHarness(config = {}) {
         locale: { firstDayOfWeek: 0, weekdays: { shorthand: [], longhand: [] }, months: { shorthand: [], longhand: [] } },
     });
 
-    component.$refs = { input: {}, trigger: { focus() { triggerFocusCalls += 1; } } };
+    component.$refs = {
+        input: {
+            parentElement: {
+                querySelector(selector) {
+                    assert.equal(selector, '.attendance-date-picker__trigger');
+
+                    return trigger;
+                },
+            },
+        },
+    };
 
     return {
         component,
         instance,
+        trigger,
+        triggerAttributes,
+        triggerListeners,
         get options() {
             return options;
         },
@@ -307,7 +334,10 @@ test('uses the visible trigger as the Flatpickr positioning element', () => {
 
     harness.component.init();
 
-    assert.equal(harness.options.positionElement, harness.component.$refs.trigger);
+    assert.equal(harness.options.altInput, true);
+    assert.equal(harness.options.altFormat, 'F Y');
+    assert.equal(harness.options.altInputClass, 'attendance-date-picker__trigger');
+    assert.equal(harness.options.positionElement, harness.trigger);
 });
 
 test('loads the initially visible month and redraws after the response', async () => {
@@ -439,30 +469,33 @@ test('returning to a loaded month invalidates an in-flight request for another m
 });
 
 
-test('moves focus into the selected day and returns it to the trigger on close', () => {
+test('exposes an accessible month trigger with keyboard open and focus return', () => {
     const harness = createHarness({ selectedDate: '2026-11-10' });
-    let selectedDayFocusCalls = 0;
-
-    harness.instance.calendarContainer = {
-        querySelector(selector) {
-            assert.equal(selector, '.flatpickr-day.selected');
-
-            return {
-                focus() {
-                    selectedDayFocusCalls += 1;
-                },
-            };
-        },
-    };
 
     harness.component.init();
-    harness.component.open();
 
-    assert.equal(selectedDayFocusCalls, 1);
+    assert.equal(harness.triggerAttributes['aria-label'], 'Pilih tanggal absensi');
+    assert.equal(harness.triggerAttributes.role, 'combobox');
+    assert.equal(harness.triggerAttributes['aria-haspopup'], 'dialog');
+    assert.equal(harness.triggerAttributes['aria-expanded'], 'false');
+    assert.equal(harness.triggerAttributes['aria-controls'], 'employee-attendance-flatpickr-calendar');
+
+    let prevented = false;
+    harness.triggerListeners.keydown({
+        key: ' ',
+        preventDefault() {
+            prevented = true;
+        },
+    });
+
+    assert.equal(prevented, true);
+    assert.equal(harness.openCalls, 1);
     assert.equal(harness.component.isOpen, true);
+    assert.equal(harness.triggerAttributes['aria-expanded'], 'true');
 
     harness.component.close();
 
     assert.equal(harness.component.isOpen, false);
+    assert.equal(harness.triggerAttributes['aria-expanded'], 'false');
     assert.equal(harness.triggerFocusCalls, 1);
 });
