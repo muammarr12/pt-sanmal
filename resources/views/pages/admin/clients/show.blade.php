@@ -69,7 +69,7 @@
                         </div>
                         @if ($location->projects->isNotEmpty())
                             <ul class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
-                                @foreach ($location->projects as $project)
+                                @foreach ($location->projects->take(3) as $project)
                                     <li class="flex flex-col gap-2 py-3 first:pt-1 sm:flex-row sm:items-center sm:justify-between">
                                         <div class="min-w-0">
                                             <p class="break-words text-sm font-medium text-sanmal-text-primary">{{ $project->name }}</p>
@@ -82,6 +82,17 @@
                                     </li>
                                 @endforeach
                             </ul>
+                            @if ($location->projects->count() > 3)
+                                <div class="mt-2 flex justify-end">
+                                    <x-ui.button
+                                        size="sm"
+                                        variant="ghost"
+                                        href="{{ route('admin.projects.index', ['client_id' => $client->id, 'location_id' => $location->id]) }}"
+                                    >
+                                        {{ __('Lihat semua Project') }} ({{ number_format($location->projects->count()) }})
+                                    </x-ui.button>
+                                </div>
+                            @endif
                         @else
                             <p class="py-2 text-sm text-sanmal-text-muted">{{ __('Belum ada Project pada Site ini.') }}</p>
                         @endif
