@@ -26,7 +26,7 @@
 - Every active UI page is in scope: all Admin, Employee, Auth, and other discovered page families; no silent exclusions.
 - Track every active UI page in `docs/ui/PAGE-ADOPTION-MATRIX.md` with route, audience, entry view/layout, adoption status, and evidence.
 - Exceptions require a specific technical or product-design reason, explicit owner approval, and documentation in the page matrix.
-- GitHub Connector environment has no repository workspace/runtime; owner runs PHP/JS tests, asset build, and browser tests locally and supplies outputs for review.
+- GitHub Connector environment has no repository workspace/runtime; the implementation agent authors tests before implementation but does not execute commands. Owner runs PHP/JS tests, asset build, and browser tests locally in Task 7 and supplies outputs for review.
 - Final cross-page QA occurs only after local verification evidence is reviewed and every active UI page is adopted or has an approved exception.
 - Use the current branch `feature/ui-foundation-standardization`; implementation PR targets `feature/ui-redesign`, remains open, and is not merged without owner approval.
 
@@ -84,7 +84,7 @@
 - [ ] **Step 2: Run the focused test** — `php artisan test tests/Feature/UiTypographyContractTest.php`. Expected: FAIL against the current IBM Plex Sans global token.
 - [ ] **Step 3: Update the existing tokens** in `resources/css/app.css`. Set the global sans token/theme to Plus Jakarta Sans; retain IBM Plex Mono for numeric data; add one small reusable numeric-data utility/class with `font-variant-numeric: tabular-nums`. Do not add page-specific font declarations.
 - [ ] **Step 4: Verify the Vite font pipeline** — Plus Jakarta Sans is already declared in `vite.config.js`; retain that declaration and existing local build output. Change the font declaration only if the inventory proves a missing weight or build issue.
-- [ ] **Step 5: Run focused test and build** — `php artisan test tests/Feature/UiTypographyContractTest.php` and `npm run build`. Expected: PASS and generated font assets are present in `public/build/assets` without requiring browser requests to an unapproved font host.
+- [ ] **Step 5: Record local verification** — add `php artisan test tests/Feature/UiTypographyContractTest.php` and `npm run build` to Task 7's owner-run command list. Expected after owner execution: PASS and generated font assets are present in `public/build/assets` without requiring browser requests to an unapproved font host.
 - [ ] **Step 6: Commit** — `git add resources/css/app.css vite.config.js tests/Feature/UiTypographyContractTest.php && git commit -m "feat: standardize SanMal UI typography"`
 
 ### Task 3: Deepen the shared `x-ui.page` container contract
@@ -103,7 +103,7 @@
 - [ ] **Step 2: Run the focused layout test** — `php artisan test tests/Feature/UiLayoutComponentsTest.php`. Expected: FAIL for the missing gutter/vertical-spacing contract.
 - [ ] **Step 3: Implement the container contract** in `page.blade.php`. Keep max-width and gap mapping explicit; add the proposed responsive gutters and vertical rhythm as defaults owned by this component. Do not move the contract to `flux:main`.
 - [ ] **Step 4: Add page regression assertions** for representative narrow forms, full-width/dense data pages, and Employee pages with local wrappers. Remove only duplicate outer spacing that conflicts with the new contract; retain internal card/section/edge-to-edge spacing.
-- [ ] **Step 5: Run layout tests and browser baseline** — `php artisan test tests/Feature/UiLayoutComponentsTest.php` and `npm run ui:baseline`. Expected: PASS with no duplicate gutters, clipped content, or horizontal overflow at mobile/tablet/desktop widths.
+- [ ] **Step 5: Record local verification** — add `php artisan test tests/Feature/UiLayoutComponentsTest.php` and `npm run ui:baseline` to Task 7's owner-run command list. Expected after owner execution: PASS with no duplicate gutters, clipped content, or horizontal overflow at mobile/tablet/desktop widths.
 - [ ] **Step 6: Commit** — `git add resources/views/components/ui/page.blade.php tests/Feature/UiLayoutComponentsTest.php <exact-audited-page-files> && git commit -m "feat: centralize page container spacing"`
 
 ### Task 4: Apply only evidence-backed reusable component contract improvements
@@ -119,9 +119,9 @@
 
 - [ ] **Step 1: Select one independently reviewable gap** from the ownership map. Prioritize accessibility/keyboard behavior, attribute forwarding, disabled/loading/error states, focus management, or theme contrast where the audit found a real defect.
 - [ ] **Step 2: Add the failing component test** to the existing test file for that owner. Assert the user-visible contract, including forwarded `wire:*`, `x-*`, `aria-*`, `data-*`, `name`, `id`, `value`, disabled, and class attributes where relevant.
-- [ ] **Step 3: Run the focused test** — `php artisan test <exact-focused-test-file>`. Expected: FAIL for the selected behavior, not a setup failure.
+- [ ] **Step 3: Record the red-phase command and assertion** — document `php artisan test <exact-focused-test-file>` and the expected failing behavior for the owner to execute locally during Task 7; do not claim a test result from the connector-only environment.
 - [ ] **Step 4: Deepen the canonical owner** with the smallest interface change that resolves the gap. Preserve Flux when it already owns the required behavior; retain domain-specific adapters when their semantics differ. Do not create a generic table, overlay, or form abstraction solely to reduce markup.
-- [ ] **Step 5: Run focused test plus the owner regression suite** — expected PASS in Light/Dark and keyboard/accessibility-relevant assertions.
+- [ ] **Step 5: Record owner regression commands and assertions** — add the focused test and owner regression suite to Task 7's local verification checklist; expected after owner execution: PASS in Light/Dark and keyboard/accessibility-relevant assertions.
 - [ ] **Step 6: Update ownership evidence and commit** — record the canonical interface and test evidence, then commit the focused change. Repeat this task cycle for each separately reviewable gap; do not bundle unrelated component families into one large refactor.
 
 ### Task 5: Complete Flatpickr browser QA without changing the Week Strip contract
@@ -136,12 +136,12 @@
 
 **Interfaces:**
 - Consumes: existing `createAttendanceDatePicker(config, dependencies)`, parent Livewire selected-date state, month-indicator callback, and the existing weekly presentation.
-- Produces: browser-verified Flatpickr behavior with the Week Strip still derived from and separate from the calendar picker.
+- Produces: Playwright coverage and a reproducible local browser-QA procedure for Flatpickr, with the Week Strip still separate from the calendar picker. Browser verification is not claimed until the owner runs it in Task 7.
 
-- [ ] **Step 1: Run the existing JavaScript contract suite** — `npm run test:js`. Expected: PASS, including asynchronous request ordering, focus restoration, accessible trigger state, and future-date selectability.
+- [ ] **Step 1: Inspect the existing JavaScript contract suite** — confirm it covers asynchronous request ordering, focus restoration, accessible trigger state, and future-date selectability; add `npm run test:js` to Task 7's owner-run command list rather than claiming execution here.
 - [ ] **Step 2: Add Playwright coverage** for open/close, month navigation, date selection, Livewire synchronization, indicator refresh, keyboard access, focus restoration, and popup positioning/clipping. Keep date fixtures deterministic.
-- [ ] **Step 3: Run the focused browser test** — `npx playwright test e2e/attendance-date-picker.spec.js`. Expected: PASS in Light and Dark at a narrow mobile and desktop viewport.
-- [ ] **Step 4: Verify reduced motion and touch sizing** — test `prefers-reduced-motion: reduce` and coarse-pointer date-cell sizing; record browser and viewport.
+- [ ] **Step 3: Record the focused browser command** — add `npx playwright test e2e/attendance-date-picker.spec.js` to Task 7. Expected after owner execution: PASS in Light and Dark at a narrow mobile and desktop viewport.
+- [ ] **Step 4: Add reduced-motion and touch-size assertions/checklist items** — cover `prefers-reduced-motion: reduce` and coarse-pointer date-cell sizing; the owner records browser and viewport during Task 7.
 - [ ] **Step 5: Verify protected date/week behavior** — assert future dates remain selectable and weekly navigation/presentation remains the existing implementation. Do not introduce `maxDate`, replace the Week Strip, or merge its interface into Flatpickr.
 - [ ] **Step 6: Prepare local browser verification instructions and commit** — record exact browser test command, required local environment/setup, target viewports/themes, and expected assertions in the QA evidence section. The owner runs it locally; until results are supplied, mark browser QA `not run` rather than treating Node tests as equivalent.
 
@@ -160,7 +160,7 @@
 - [ ] **Step 1: Group all matrix rows into reviewable migration batches** — group by active shell/page family (Admin, Employee, Auth, system/other) and dependency on shared layouts. Preserve the complete row list; batching must not remove pages from scope.
 - [ ] **Step 2: Migrate each batch to canonical owners** — replace duplicated patterns only where the ownership map identifies a canonical owner; apply global typography and `x-ui.page` defaults; remove only conflicting duplicate outer spacing. Retain legitimate domain variants, page-specific max-width, density, and composition.
 - [ ] **Step 3: Add or extend page-family regression tests** — assert each migrated family renders the expected shared shell/typography/container and preserves its route-specific controls, accessible attributes, and interaction semantics. Do not change routes, authorization, validation, or domain state.
-- [ ] **Step 4: Verify each batch locally** — run the exact focused PHP/JS tests for the changed family. Mark rows `adopted` only after code review and focused checks are ready; do not mark them `locally verified` until the owner supplies local execution evidence in Task 7.
+- [ ] **Step 4: Review each batch and prepare focused commands** — confirm changed files have focused tests and record the exact PHP/JS commands for Task 7. Mark rows `adopted` only after code review and test coverage are ready; do not mark them `locally verified` until the owner supplies execution evidence in Task 7.
 - [ ] **Step 5: Resolve all remaining matrix rows** — repeat Steps 2–4 until every active UI page is `adopted` or has an explicitly approved and fully documented `exception`. No `not started` or `in progress` rows may remain.
 - [ ] **Step 6: Reconcile route inventory and commit by coherent batch** — verify every rendered UI route maps to a matrix row and every row maps back to a real route/view. Commit each independently reviewable batch with its focused tests and matrix updates.
 
