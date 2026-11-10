@@ -217,7 +217,7 @@
                 data-calendar-week-next
                 wire:click="shiftWeek(1)"
                 aria-label="{{ __('Minggu berikutnya') }}"
-                @disabled(\\Illuminate\\Support\\Carbon::parse($selectedDate)->addWeek()->startOfWeek(\\Illuminate\\Support\\Carbon::MONDAY)->toDateString() > $todayDate)
+                @disabled(\Illuminate\\Support\\Carbon::parse($selectedDate)->addWeek()->startOfWeek(\Illuminate\\Support\\Carbon::MONDAY)->toDateString() > $todayDate)
                 class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
             >
                 <flux:icon name="chevron-right" variant="micro" />
