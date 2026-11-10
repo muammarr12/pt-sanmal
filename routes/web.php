@@ -103,6 +103,9 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::resource('clients', AdminClientController::class)->except(['destroy']);
                 ->middleware('throttle:10,1')
                 ->name('locations.google-maps.resolve');
+            Route::get('locations/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
+                ->middleware('throttle:10,1')
+                ->name('locations.google-maps.resolve');
             Route::get('locations/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
                 ->middleware('throttle:30,1')
                 ->name('locations.address-reverse');
