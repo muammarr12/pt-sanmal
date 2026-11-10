@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AttendanceType;
+use App\Services\AttendanceCalendarService;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
@@ -788,7 +789,7 @@ test('employee calendar hides future no-record indicators but keeps approved lea
         'approval_status' => OvertimeApprovalStatus::Approved,
     ]);
 
-    $indicators = app(\\App\\Services\\AttendanceCalendarService::class)
+    $indicators = app(AttendanceCalendarService::class)
         ->indicatorsForRange($employee->employee, '2026-11-10', '2026-11-14');
 
     expect($indicators)
