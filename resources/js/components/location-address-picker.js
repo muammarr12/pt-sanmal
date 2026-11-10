@@ -116,9 +116,7 @@ export default function locationAddressPicker(config) {
                 this.candidates = Array.isArray(payload.candidates) ? payload.candidates : [];
 
                 if (this.candidates.length === 1) {
-                    const candidate = this.candidates[0];
-                    this.setCoordinates(candidate.latitude, candidate.longitude);
-                    this.status = `Koordinat ditemukan dari ${candidate.source_label}. Periksa sebelum disimpan.`;
+                    this.status = 'Satu kandidat koordinat ditemukan. Pilih untuk menerapkannya.';
                 } else if (this.candidates.length > 1) {
                     this.status = 'Beberapa koordinat ditemukan. Pilih titik lokasi yang benar.';
                 } else {
