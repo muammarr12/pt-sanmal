@@ -508,6 +508,7 @@ test('exposes an accessible month trigger with keyboard open and focus return', 
 test('binds Livewire date, today, and attendance-recorded updates with cleanup', async () => {
     let requestCount = 0;
     let cleanupCount = 0;
+    let bindingCount = 0;
     const watchers = {};
     const events = {};
     const harness = createHarness({
@@ -521,8 +522,9 @@ test('binds Livewire date, today, and attendance-recorded updates with cleanup',
     });
 
     harness.component.init();
-    harness.component.bindLivewire({
+    const wire = {
         $watch(name, callback) {
+            bindingCount += 1;
             watchers[name] = callback;
 
             return () => {
@@ -530,14 +532,18 @@ test('binds Livewire date, today, and attendance-recorded updates with cleanup',
             };
         },
         $on(name, callback) {
+            bindingCount += 1;
             events[name] = callback;
 
             return () => {
                 cleanupCount += 1;
             };
         },
-    });
+    };
+    harness.component.bindLivewire(wire);
+    harness.component.bindLivewire(wire);
 
+    assert.equal(bindingCount, 3);
     watchers.selectedDate('2026-12-31');
     assert.equal(harness.component.selectedDate, '2026-12-31');
 
