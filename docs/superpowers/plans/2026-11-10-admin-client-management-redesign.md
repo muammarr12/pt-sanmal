@@ -1,321 +1,241 @@
-# Admin Client & Location Management Redesign — Implementation Plan
+# Admin Client & Location Management Redesign Implementation Plan
 
-Date: 2026-11-10  
-Repository: leonsmith128/pt-sanmal  
-Base: `feature/ui-redesign`  
-Branch: `feature/admin-client-management-redesign`  
-Design spec: `docs/superpowers/specs/2026-11-10-admin-client-management-redesign-design.md`  
-Status: Approved plan; documentation committed before implementation
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-## Objective
+**Goal:** Redesign the Admin Client master-data experience so Client, Site, Project, and Office Internal are easy to scan and manage without changing their domain contracts.
 
-Deliver the approved Client/Site/Office management redesign in small, reviewable tasks. Preserve existing Laravel Controller + Blade architecture and all domain/authorization/history contracts. Do not start implementation until this plan and the paired design spec are the active references.
+**Architecture:** Keep the existing Laravel Controller + Blade routes and shared SanMal UI primitives. Prepare aggregate/eager-loaded data in controllers, render Client/Site/Project relationships in Blade, and add a shared inline Location address picker only after the current provider/library/security contract is verified.
 
-## Repository workflow
+**Tech Stack:** PHP 8.3+, Laravel 13, Blade, Tailwind CSS 4, Flux UI 2, Pest, Laravel Pint, Larastan/PHPStan, existing JavaScript/map dependencies only.
 
-- Keep all work on `feature/admin-client-management-redesign`.
-- PR target is `feature/ui-redesign`; do not target `main` or merge automatically.
-- Commit each task in focused commits.
-- Re-check branch HEAD and file blob SHA before every GitHub write.
-- Do not rewrite or replace unrelated files.
-- Keep the PR open for owner review; do not merge without explicit approval.
-- The PR begins as documentation/specification-only. Implementation commits are added to the same branch after the design contract is reviewed.
+**Spec:** `docs/superpowers/specs/2026-11-10-admin-client-management-redesign-design.md`
 
-## Initial source inventory
+## Global Constraints
 
-### Application code
-- `app/Http/Controllers/AdminClientController.php`
-- `app/Http/Controllers/AdminLocationController.php`
-- `app/Http/Controllers/AdminProjectController.php`
-- `app/Models/Client.php`
-- `app/Models/Location.php`
-- `app/Models/Project.php`
-- `resources/views/pages/admin/clients/index.blade.php`
-- `resources/views/pages/admin/clients/show.blade.php`
-- `resources/views/pages/admin/clients/create.blade.php`
-- `resources/views/pages/admin/clients/edit.blade.php`
-- `resources/views/pages/admin/locations/create.blade.php`
-- `resources/views/pages/admin/locations/edit.blade.php`
-- `resources/views/pages/admin/projects/index.blade.php`
-- `routes/web.php`
-- Existing UI primitives under `resources/views/components/ui` and `resources/views/components/admin`
+- Base branch: `feature/ui-redesign`; work branch: `feature/admin-client-management-redesign`; PR target: `feature/ui-redesign`.
+- Admin uses the existing Instrumen Presisi dialect; preserve Light and Dark semantic tokens and the existing shell.
+- Client has no active/inactive status; never add one.
+- Office is a Location with `type=office` and `client_id=null`; Site is a Location with `type=site` and a required Client.
+- A Project belongs to one Client and one Site; show it under that Site.
+- Client address remains text-only; do not add Client GPS fields.
+- Location latitude/longitude remain an optional pair with current bounds and IANA timezone validation.
+- Location type/Client owner cannot change after Project or attendance history exists; the model invariant remains authoritative.
+- Preserve routes, HTTP methods, validation, authorization, redirects, flash messages, attendance evidence, and historical snapshots.
+- No schema migration, new map vendor, or new frontend dependency without an explicit audit and approval.
+- Blade must not issue database queries; eager-load/count data in controllers.
+- Do not claim tests, Pint, PHPStan, build, or browser QA ran unless their actual output is available.
 
-### Tests to locate/extend
-- Existing Client/Location feature tests, including `tests/Feature/AdminClientLocationTest.php` if still present.
-- Component tests for any shared component changed or extracted.
-- Existing Project tests that assert Location ownership and eligibility.
-- Existing route/authorization tests for Admin and Superadmin access.
+## Review Focus
 
-### Provider/configuration audit before map work
-- `config/services.php`
-- `.env.example` (names only; never expose secret values)
-- Current map/geocoding JavaScript and CSS dependencies in `package.json` / `resources/js`.
-- `AttendanceReverseGeocodeController` and its provider/rate-limit/authorization contract.
-- Current map provider terms and server-side key handling, if documented.
+1. Independent `page` and `office_page` pagination must not reset or overwrite each other; test both query parameters together.
+2. A search may match a Client/Site but not an Office (or vice versa); each section must show its own correct empty/no-results state.
+3. A Site with either latitude or longitude missing must show GPS-not-ready; zero-valued coordinates must not be treated as missing.
+4. Location history may exist through Projects, AttendanceRecords, or both; owner/type must lock for either history source.
+5. Map/geocoding requests may return out of order or fail after manual edits; stale/error responses must not overwrite the user's current address or coordinate pair.
 
-## Task 0 — Baseline and canonical ownership audit
+---
 
-**Purpose:** establish current truth before modifying markup.
+## Repository File Map
 
-1. Confirm branch HEAD, compare base/head, and verify no unrelated changes are in the working branch.
-2. Re-read the approved design spec and current Admin visual foundation/token source.
-3. Inspect all source paths above and relevant tests.
-4. Inspect `x-ui.page`, `x-ui.page-header`, `x-ui.card`, `x-ui.button`, `x-ui.badge`, `x-admin.filter-panel`, flash/empty-state, and Flux table/select behavior.
-5. Confirm the active sidebar route labels and existing Admin navigation hierarchy; do not add a duplicate navigation destination without evidence.
-6. Inventory route names, controller validation, redirect destinations, and ownership/history invariants.
-7. Confirm whether Project edit route and its authorization are suitable for a nested Project link.
-8. Confirm no existing reusable map/address owner already satisfies the inline picker contract.
+**Existing files expected to change**
+- `app/Http/Controllers/AdminClientController.php` — Client/Site aggregates, Office pagination, detail eager loading.
+- `app/Http/Controllers/AdminLocationController.php` — prepare Location history state for edit; preserve validation.
+- `resources/views/pages/admin/clients/index.blade.php` — responsive Client directory and distinct Office section.
+- `resources/views/pages/admin/clients/show.blade.php` — Client summary and Project-by-Site workspace.
+- `resources/views/pages/admin/locations/edit.blade.php` — history-locked ownership/type fields.
+- `resources/views/pages/admin/locations/create.blade.php` — inline Address Picker integration if provider gate passes.
+- `resources/views/pages/admin/clients/create.blade.php` and `edit.blade.php` — only if shared form alignment needs a focused change.
+- `tests/Feature/AdminClientLocationTest.php` — existing feature coverage to extend.
+- Component tests under `tests/Feature/View/Components/` only if a shared component is extracted; locate exact existing test naming before creating a new file.
 
-**Deliverables**
-- A concise audit note in the task progress section or PR description.
-- Explicitly recorded gaps between spec and current source.
+**Potential files, conditional on Task 0**
+- `resources/views/components/admin/address-picker.blade.php` — only if a reusable map/address owner does not already exist.
+- `resources/js/components/address-picker.js` — only if existing map integration needs a dedicated module.
+- `resources/js/app.js` — only if the new module requires registration.
+- `config/services.php` or a narrowly scoped controller/route — only if a safe server-side geocoding proxy is required and approved.
+- `package.json` / lockfile — no change unless an existing provider/library cannot meet the approved contract and the user approves a dependency.
 
-**Acceptance**
-- No source changes in this task.
-- Every component/route/data owner used by subsequent tasks is identified.
-- Any conflicting domain contract is escalated before implementation.
+**Existing files to inspect but not change by default**
+- `app/Models/Client.php`, `Location.php`, `Project.php` — domain invariants.
+- `app/Http/Controllers/AdminProjectController.php` — existing Project routes/authorization.
+- `routes/web.php` — existing resource routes.
+- `resources/views/components/ui/*`, `resources/views/components/admin/*` — canonical UI owners.
+- `resources/views/layouts/app/sidebar.blade.php` — existing navigation hierarchy; no shell redesign.
+- `config/services.php`, `.env.example`, `AttendanceReverseGeocodeController.php`, `resources/js/*`, `package.json` — provider and map audit.
 
-## Task 1 — Client directory and Office Internal discoverability
+## Task 0: Baseline and canonical-owner audit
 
-**Files likely to change**
-- `app/Http/Controllers/AdminClientController.php`
-- `resources/views/pages/admin/clients/index.blade.php`
-- Focused Client/Location feature tests.
+**Files:** no source changes.  
+**Interfaces:** produces a verified inventory of routes, components, tests, Project edit link, and map provider ownership for Tasks 1–4.
 
-**Backend/data preparation**
-1. Keep Client pagination at the established 20 unless a verified project-wide convention requires otherwise.
-2. Add constrained Site counts: total, active, inactive; do not introduce Client status.
-3. Keep aggregate Project count.
-4. Keep current search predicates for Client code/name/phone and Site name/address.
-5. Keep Office search predicates for Office name/address.
-6. Paginate Offices independently with a separate query parameter (proposed `office_page`) and a deliberate page size (proposed 10); preserve query string and ensure Reset clears both paginator states.
-7. Do not eager-load every Project on the index; counts only.
-8. Verify query count and absence of N+1.
+- [ ] **Step 1: Confirm branch and baseline.** Verify current branch is `feature/admin-client-management-redesign`, compare it with `feature/ui-redesign`, and record the exact base/head SHAs.
+- [ ] **Step 2: Inspect route/controller/model contracts.** Read the Client, Location, Project controllers/models and `routes/web.php`; record route names, methods, validation fields, redirect destinations, and model history guards.
+- [ ] **Step 3: Inspect canonical UI owners.** Read the actual APIs for `x-ui.page`, page header, card, button, badge, filter panel, flash message, empty state, Flux table/select, and the active Admin shell.
+- [ ] **Step 4: Inspect current feature tests.** Read `tests/Feature/AdminClientLocationTest.php` and related Project tests; identify factories/fixtures and existing assertions that must be updated without deleting business assertions.
+- [ ] **Step 5: Audit Project edit navigation.** Verify `admin.projects.edit` route, controller binding, and Admin/Superadmin authorization before exposing Project edit links.
+- [ ] **Step 6: Audit map ownership/provider.** Inspect current map libraries, Geoapify configuration names (never print secret values), attendance reverse-geocode endpoint, rate limits, provider terms, attribution, and server/browser key exposure.
+- [ ] **Step 7: Record the baseline.** Add a short audit note to the PR description or progress section; list unresolved map/provider constraints explicitly.
 
-**UI implementation**
-1. Update header description to describe Client and Office management without implying Office belongs to Client.
-2. Add a visible “Office Internal” jump link/count in the page header.
-3. Move Office Internal into a distinct top-level section before the Client directory; assign `id="office-internal"`.
-4. Include “Tambah Office” in section header and empty state.
-5. Use an independent Office list/table with name, address, timezone, active status, attendance count, and Edit.
-6. Render Client records as a semantic desktop/tablet table with mobile cards; retain all specified fields and actions.
-7. Keep Client and Office records visually separate. Never show Office as a Client row.
-8. Preserve search/reset semantics and all existing route names.
+**Acceptance:** no source change; every later task has a known canonical owner and route/test contract. Stop Task 4 if the provider/security owner is unresolved.
 
-**Tests**
-- Search by Client code/name/phone.
-- Search by Site name/address.
-- Search by Office name/address.
-- Client counts: total/active/inactive Sites and Project count.
-- Independent Client and Office pagination parameters; query string preserved.
-- Empty Client vs no Client matches.
-- Empty Office vs no Office matches.
-- Office quick-jump target and add route are present in rendered page.
-- Authorization and existing CRUD route tests remain green.
+## Task 1: Client directory and Office discoverability
 
-**Acceptance**
-- Desktop and mobile information parity.
-- Office is findable from the page header and appears before the Client list.
-- Office pagination does not reset Client page and vice versa.
-- No Client active status introduced.
+**Files:**
+- Modify: `app/Http/Controllers/AdminClientController.php`
+- Modify: `resources/views/pages/admin/clients/index.blade.php`
+- Test: `tests/Feature/AdminClientLocationTest.php`
 
-## Task 2 — Client detail and Project-by-Site workspace
+**Interfaces**
+- Controller index view data retains `clients`, `offices`, and `term`.
+- Client paginator remains named `page`, 20 records per page.
+- Office paginator uses `office_page`, proposed 10 records per page.
+- Client row data exposes total Site, active Site, inactive Site, and Project counts.
 
-**Files likely to change**
-- `app/Http/Controllers/AdminClientController.php`
-- `resources/views/pages/admin/clients/show.blade.php`
-- Focused Client/Project feature tests.
+- [ ] **Step 1: Add failing feature tests for Client aggregate counts.** Create a Client with active and inactive Sites and Projects; assert rendered counts and assert no Client active-status label is introduced.
+- [ ] **Step 2: Run the focused test to confirm RED.** Run `php artisan test tests/Feature/AdminClientLocationTest.php --filter="client.*count"` (use the final test name created in Step 1). Expected: failure because the new count data/markup is absent.
+- [ ] **Step 3: Implement constrained aggregate counts in `AdminClientController@index`.** Use `withCount`/conditional count subqueries for all Sites, active Sites, inactive Sites, and Projects; do not eager-load Project rows on the index.
+- [ ] **Step 4: Add failing tests for independent Office pagination and query preservation.** Create more Offices than one page; request `?page=2&office_page=2&q=...`; assert both paginator links retain the other paginator and `q`.
+- [ ] **Step 5: Run the pagination test to confirm RED.** Run the focused new test; expected: current unpaginated Office collection does not satisfy the paginator contract.
+- [ ] **Step 6: Implement Office pagination.** Replace the unbounded Office collection with a paginator named `office_page`; retain Office name/address search and stable name ordering. Keep Client pagination at 20 and preserve query strings.
+- [ ] **Step 7: Add failing tests for Office discoverability and section separation.** Assert header jump link targets `#office-internal`, Office section appears before Client directory, Add Office link is present, and Office is not rendered as a Client row.
+- [ ] **Step 8: Run discoverability test to confirm RED.** Run the new focused test and verify the current page order/link fails the intended assertion.
+- [ ] **Step 9: Implement the index UI.** Add Office header jump link/count; render Office Internal as its own top-level section before Client records; provide independent empty/no-results states and Add Office action; render Client semantic table on desktop and equivalent mobile cards.
+- [ ] **Step 10: Add/retain search coverage.** Test Client code/name/phone, Site name/address, and Office name/address independently; reset clears query and returns both paginators to page one.
+- [ ] **Step 11: Run focused verification.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: all tests in this file pass.
+- [ ] **Step 12: Commit Task 1.** `git add app/Http/Controllers/AdminClientController.php resources/views/pages/admin/clients/index.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "feat: improve admin client directory and office discovery"`.
 
-**Data preparation**
-1. Eager-load each Client Location.
-2. Per Location, eager-load Projects with only required fields and the existing enum casts.
-3. Keep `projects_count` and `attendance_records_count` counts.
-4. Add Client total/active/inactive Site aggregates.
-5. Ensure nested Project rows use actual Site ownership; do not infer grouping from Project Client only.
-6. Verify the query count is bounded as Site count grows.
+## Task 2: Client detail and Project-by-Site workspace
 
-**UI implementation**
-1. Create the Client identity header with code, name, address, and phone.
-2. Add Edit Client and primary Add Site actions.
-3. Add summary metrics: total Site, active Site, inactive Site, total Project.
-4. Render one Site workspace per Location, showing address, status, timezone, Project/attendance counts, GPS readiness, and Edit.
-5. Render Project names/codes/type/status inside the corresponding Site group.
-6. Use a simple inset/divided Project list, not nested Project cards.
-7. Add the specified no-Site and no-Project empty states.
-8. Do not add tabs, a separate Project panel, or Office records.
+**Files:**
+- Modify: `app/Http/Controllers/AdminClientController.php`
+- Modify: `resources/views/pages/admin/clients/show.blade.php`
+- Test: `tests/Feature/AdminClientLocationTest.php`
 
-**Tests**
-- Client with multiple Sites and Projects in more than one Site.
-- Project appears exactly under its owning Site.
-- Project status/type labels map from existing enum values.
-- Site counts and Client Project total remain accurate.
-- GPS warning appears only when either coordinate is missing.
-- Empty Site and empty Project states.
-- Existing edit/add Site links route correctly.
+**Interfaces**
+- `Client::locations` is the grouping source.
+- Each Location includes `projects`, `projects_count`, and `attendance_records_count`.
+- Each Project link uses the verified existing route from Task 0; no new detail route.
 
-**Acceptance**
-- Project grouping is unambiguous and does not duplicate Projects.
-- No N+1 query introduced.
-- No new Project detail route or workflow.
+- [ ] **Step 1: Add failing tests for grouped Project data.** Create one Client with two Sites and Projects assigned to each; assert each Project appears in the correct Site group and exactly once.
+- [ ] **Step 2: Run the focused test to confirm RED.** Run the new grouped Project test; expected: current detail view does not render Project rows.
+- [ ] **Step 3: Eager-load Project rows for each Site.** Update `AdminClientController@show` to load Locations with required Project fields and existing casts, plus Project and AttendanceRecord counts. Keep all query construction in the controller.
+- [ ] **Step 4: Add failing tests for summary metrics and GPS readiness.** Assert total/active/inactive Site counts, Client Project total, warning when either coordinate is null, and no warning for valid zero-valued coordinate data.
+- [ ] **Step 5: Run summary/GPS tests to confirm RED.** Run the focused test; expected: current summary and detail markup lack the new metrics.
+- [ ] **Step 6: Implement Client detail composition.** Add identity header, Edit Client/Add Site actions, summary metrics, Site records with address/status/timezone/counts/GPS readiness, and Project list inside each Site. Use a simple divided/inset list, not nested Project cards.
+- [ ] **Step 7: Add empty-state tests.** Cover Client with no Site and Site with no Project; verify Add Site action remains available.
+- [ ] **Step 8: Run focused tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: all Client/Location feature tests pass.
+- [ ] **Step 9: Commit Task 2.** `git add app/Http/Controllers/AdminClientController.php resources/views/pages/admin/clients/show.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "feat: show client projects grouped by site"`.
 
-## Task 3 — Location ownership/history lock
+## Task 3: Location ownership/type history lock
 
-**Files likely to change**
-- `app/Http/Controllers/AdminLocationController.php`
-- `resources/views/pages/admin/locations/edit.blade.php`
-- `tests/Feature/AdminClientLocationTest.php` or current equivalent.
+**Files:**
+- Modify: `app/Http/Controllers/AdminLocationController.php`
+- Modify: `resources/views/pages/admin/locations/edit.blade.php`
+- Test: `tests/Feature/AdminClientLocationTest.php`
 
-**Implementation**
-1. Prepare a single `hasHistory` value based on existence of Projects or AttendanceRecords.
-2. When `hasHistory` is true, render type and Client owner as read-only values; do not render editable selectors.
-3. Explain why ownership/type are locked.
-4. When no history exists, retain current editable controls and ownership constraints.
-5. Keep name, address, coordinates, timezone, and active status editable subject to current validation.
-6. Do not weaken model event guards or controller validation.
+**Interfaces**
+- Controller supplies boolean `hasHistory` derived from `projects()->exists() || attendanceRecords()->exists()`.
+- The model's existing `updating` guard remains unchanged and authoritative.
 
-**Tests**
-- Location without history can still change owner/type subject to valid pairing.
-- Location with Project history cannot change owner/type.
-- Location with AttendanceRecord history cannot change owner/type.
-- Existing model-level validation still rejects crafted invalid updates.
-- Other editable fields remain updateable when history exists.
+- [ ] **Step 1: Add failing tests for Project-history lock.** Edit a Location with Project history; assert owner/type are rendered as read-only and the explanatory copy is present.
+- [ ] **Step 2: Add failing tests for AttendanceRecord-only history.** Create attendance history without Project history; assert the same read-only behavior.
+- [ ] **Step 3: Run the new tests to confirm RED.** Run both focused tests; expected: current edit form still renders owner/type selectors.
+- [ ] **Step 4: Prepare `hasHistory` in `AdminLocationController@edit`.** Evaluate the two existence checks once and pass the boolean to the view.
+- [ ] **Step 5: Implement conditional owner/type presentation.** When `hasHistory` is true, show current type and owner as read-only values with the exact explanatory message from the spec; otherwise retain existing selectors.
+- [ ] **Step 6: Add failing server-invariant test if not already covered.** Submit a crafted PUT request changing type/owner for a historical Location; assert validation failure and unchanged database values.
+- [ ] **Step 7: Run history-lock and invariant tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: both UI and model invariants pass.
+- [ ] **Step 8: Commit Task 3.** `git add app/Http/Controllers/AdminLocationController.php resources/views/pages/admin/locations/edit.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "fix: lock location ownership after operational history"`.
 
-**Acceptance**
-- UI and model invariants agree.
-- No change to historical attendance snapshots or Project ownership.
+## Task 4: Inline Location Address Picker
 
-## Task 4 — Inline Location Address Picker
+**Gate:** Task 0 must confirm the provider, map library, attribution, rate limit, and secret-handling model. If unresolved, do not build a dead map placeholder; retain current manual fields and report the blocker.
 
-**This task is conditional on Task 0 provider audit. Do not begin map implementation if provider/security/ownership is unresolved.**
+**Files (only after audit):**
+- Create candidate: `resources/views/components/admin/address-picker.blade.php`
+- Create candidate: `resources/js/components/address-picker.js`
+- Modify: Location create/edit Blade views
+- Modify: `resources/js/app.js` only if required
+- Modify config/controller/route only if an approved server-side provider proxy is necessary
+- Test: existing Client/Location feature tests plus a focused component/browser test where the repository supports it
 
-**Files potentially involved**
-- New shared component under `resources/views/components/admin/` (candidate `address-picker.blade.php`).
-- Location create/edit Blade views.
-- A focused JS module under `resources/js/components/` if existing map stack requires it.
-- `resources/js/app.js` only if registration is needed.
-- Server endpoint/controller only if a safe master-data geocoding proxy is required and separately verified.
-- Component/feature tests and package manifest only if a dependency is approved.
+**Interfaces**
+- Form field names remain `address`, `latitude`, `longitude`.
+- Coordinate pair remains nullable but atomic: both null or both valid.
+- The candidate component is presentational and does not own persistence, validation policy, or authorization.
 
-**Audit gate**
-1. Identify the current map library and map tile provider, if any.
-2. Inspect Geoapify/service configuration and current secret handling.
-3. Inspect attendance reverse-geocode endpoint; determine whether it can safely support master-data use or must remain separate.
-4. Check provider terms, rate limits, CORS, attribution, and production key restrictions.
-5. Confirm whether the app already has a reusable map/marker module.
-6. Prefer existing dependencies/provider. No new vendor or package without a documented reason.
+- [ ] **Step 1: Record provider audit result.** Document chosen existing provider/library, attribution, server/browser key exposure, timeout/rate-limit handling, and why the attendance reverse-geocode endpoint is or is not reusable.
+- [ ] **Step 2: Add failing tests for current form value preservation and coordinate pair validation.** Assert old input and edit values render; assert one coordinate without the other is rejected.
+- [ ] **Step 3: Run tests to confirm RED only for any newly required behavior.** Existing coordinate validation may already pass; do not force a false RED. Record existing passing coverage and add tests only for missing behavior.
+- [ ] **Step 4: Define the minimal picker API.** Use only props/slots required by verified map behavior; do not add a generic map abstraction. Client text-only address fields must not render this map variant.
+- [ ] **Step 5: Implement inline map and address selection.** Keep address and coordinate state synchronized; suggestion selection updates all values; marker updates coordinates; clear action clears both coordinates.
+- [ ] **Step 6: Preserve manual fallback.** Manual address/coordinate entry remains usable if map tiles/geocoding fail, timeout, rate limit, or return no result.
+- [ ] **Step 7: Protect against stale async responses.** Ensure older autocomplete/reverse-geocode responses cannot overwrite newer query state or a manually edited address.
+- [ ] **Step 8: Add tests for no-results/provider-error/manual fallback and stale response.** Use the project's existing JS/component test harness; if none exists, document the missing automated harness and cover behavior in browser QA without claiming automated coverage.
+- [ ] **Step 9: Verify keyboard alternative and mobile geometry.** Marker placement must not be drag-only; map has stable height/aspect ratio and Save/Cancel remain reachable.
+- [ ] **Step 10: Run focused tests and build.** Run `php artisan test tests/Feature/AdminClientLocationTest.php` and `npm run build`; expected: exit code 0. Run Pint/PHPStan if PHP files changed.
+- [ ] **Step 11: Commit Task 4.** Commit only the provider-backed picker files and tests with message `feat: add inline location address picker`.
 
-**Implementation**
-1. Implement inline map in Location create/edit; never modal.
-2. Bind address, latitude, and longitude as one coherent UI state.
-3. Keep manual coordinate entry as a first-class fallback.
-4. Ensure suggestion selection updates address and both coordinates atomically.
-5. Ensure marker movement updates coordinates; provide keyboard/pointer alternative to drag.
-6. Reverse geocoding is best-effort and must not overwrite manual address edits after failure or stale response.
-7. Clear coordinates as a pair.
-8. Restore old input/current values on edit and validation failure.
-9. Use a stable map container aspect ratio/min-height to avoid layout shift.
-10. Keep save/cancel actions reachable on mobile; no page-wide horizontal overflow.
-11. Handle loading, no results, provider errors, timeout, rate limit, and offline state.
-12. Never expose private API keys in the browser.
+## Task 5: Client form consistency, final QA, and documentation
 
-**Tests**
-- Address and coordinate values are submitted together.
-- Coordinate pair validation.
-- Manual entry works without geocoding.
-- Empty/no-result/provider-error state preserves values.
-- Stale search response cannot overwrite a newer selection.
-- Clear action clears coordinate pair.
-- Keyboard-accessible marker alternative exists.
-- Provider secret is not embedded in compiled JS.
+**Files:**
+- Modify Client create/edit only if a demonstrated form inconsistency remains.
+- Modify Location create/edit for final picker/form alignment.
+- Modify spec/plan progress only for verified deviations or outcomes.
+- Test: `tests/Feature/AdminClientLocationTest.php` and related route/Project tests.
 
-**Acceptance**
-- Inline map is usable on desktop and mobile.
-- Manual fallback remains fully functional.
-- No attendance reverse-geocode behavior is changed.
-
-## Task 5 — Client form consistency and final responsive QA
-
-**Files likely to change**
-- Client create/edit Blade views only if shared form consistency needs a focused adjustment.
-- Location create/edit views for final layout alignment.
-- Relevant tests and documentation.
-
-**Implementation**
-1. Keep Client address as plain text input/textarea.
-2. Do not add Client GPS/map fields.
-3. Align form width, labels, field spacing, errors, and action order with existing SanMal form primitives.
-4. Ensure Location inline picker and timezone/status fields form a coherent sequence.
-5. Keep Cancel as navigation and Save as submit.
-6. Preserve old input and server error association.
-
-**QA matrix**
-- Viewports: 360, 390, 430, 768, 1024, 1280, 1440.
-- Themes: Light and Dark.
-- Inputs: keyboard-only, visible focus, touch, long names/address, empty values, validation failures.
-- Lists: empty, no results, independent pagination, long Client/Site/Project names.
-- Map: initial load, no result, timeout/error, manual fallback, clear, edit existing pin, keyboard alternative.
-- Motion: reduced-motion preference.
-- Navigation: header jump link to Office; back/detail/edit/add flows.
-- Accessibility: table headers, responsive parity, icon names, anchor focus, status text.
-
-**Engineering checks**
-- Run focused Pest tests for each task.
-- Run Pint on changed PHP.
-- Run targeted PHPStan for changed controllers/services where configured.
-- Run relevant full Feature suite.
-- Run `npm run build`.
-- Run browser QA if a browser/runtime and valid test credentials are available.
-- Do not claim unrun checks. Record exact commands/results and unresolved risks.
-
-**Acceptance**
-- Spec acceptance criteria are met.
-- No unrelated page or global shell changes.
-- Diff reviewed for route, authorization, validation, historical data, N+1, and responsive regressions.
-- PR remains unmerged until owner approval.
+- [ ] **Step 1: Add failing tests for Client address contract.** Assert Client create/edit expose address as text input/textarea and do not render latitude, longitude, or map controls.
+- [ ] **Step 2: Run the test to confirm the contract.** If it already passes, record it as existing behavior and do not change Client schema or form data.
+- [ ] **Step 3: Align Client form primitives only where needed.** Keep code/name/address/phone fields, existing validation, old input, and redirect behavior unchanged.
+- [ ] **Step 4: Run focused feature tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: pass.
+- [ ] **Step 5: Run formatting and static analysis.** Run `vendor/bin/pint --test` (or repository's documented formatter command) and targeted PHPStan configured for changed controllers; expected: no new formatting/static-analysis findings.
+- [ ] **Step 6: Run relevant broader tests.** Run the relevant Admin/Project feature test files, then the full suite if environment/time permits; record exact counts and skipped tests.
+- [ ] **Step 7: Run production asset build.** Run `npm run build`; expected: exit code 0.
+- [ ] **Step 8: Perform browser QA.** Verify Light/Dark at 360, 390/430, 768, 1024, 1280, 1440; test keyboard/focus, search, both paginators, empty/no-results, long names/addresses, validation, provider failure/manual fallback, and reduced motion. Record only actually observed results.
+- [ ] **Step 9: Inspect diff and regressions.** Confirm no unrelated shell/token/routes/schema/authorization/attendance snapshot changes; inspect query count and responsive accessibility parity.
+- [ ] **Step 10: Update progress and PR body.** Mark only verified tasks complete; record unrun checks and map provider risks. Keep PR open and unmerged pending owner review.
+- [ ] **Step 11: Commit final QA/docs.** `git add <verified changed files> && git commit -m "docs: record client management redesign verification"`.
 
 ## Dependency order
 
 ```text
-Task 0 — baseline/canonical audit
-   |
-   v
+Task 0 — baseline/canonical-owner audit
+  |
+  v
 Task 1 — Client directory + Office separation/discoverability
-   |
-   v
+  |
+  v
 Task 2 — Client detail + Project grouped by Site
-   |
-   v
+  |
+  v
 Task 3 — Location owner/type history lock
-   |
-   v
-Task 4 — provider audit -> inline Address Picker
-   |
-   v
-Task 5 — Client form consistency + full QA/docs
+  |
+  v
+Task 4 — provider/security audit -> inline Address Picker
+  |
+  v
+Task 5 — Client form consistency + final QA/docs
 ```
 
-Task 4 can proceed after Task 0 and may be developed in parallel with Task 2/3 only if the map/provider owner is resolved. Do not merge a UI that exposes a map affordance with a nonfunctional or insecure provider integration.
+Task 4 may proceed after Task 0 only if provider/security ownership is resolved. Do not ship a map affordance with a nonfunctional or insecure provider integration.
 
 ## Rollback and compatibility
 
 - Each task is a focused commit and can be reverted independently.
-- No schema migration is planned.
-- Existing route names and HTTP methods remain stable.
-- Existing Client and Location records remain readable/editable under current validation.
-- If map provider work is blocked, ship Tasks 1–3 and 5 without a map UI; retain manual address/coordinate fields. Do not ship a dead map placeholder.
-- If Project eager-loading creates an unacceptable payload, use a measured alternative only after profiling; do not silently omit Projects from a Site.
+- No schema migration is expected.
+- Existing route names, methods, validation, and redirects remain stable.
+- If map provider work is blocked, ship Tasks 1–3 and 5 with the existing manual Location address/coordinate fields; do not ship an inert map placeholder.
+- If eager-loading Project rows produces an unacceptable payload, measure first and choose a bounded alternative without silently omitting Project visibility.
 
 ## Definition of Done
 
-- [ ] Approved spec and plan are the active references.
-- [ ] Task 0 source/component/route/test audit recorded.
-- [ ] Client directory responsive parity complete.
-- [ ] Office section is distinct, above Client list, and reachable by header jump link.
-- [ ] Independent Client and Office pagination/search states work.
-- [ ] Client detail groups Project under each Site.
-- [ ] Location history lock matches model invariants.
-- [ ] Inline Address Picker is implemented only after provider/security audit.
+- [ ] Task 0 audit and canonical owners recorded.
+- [ ] Client directory table/cards preserve information parity.
+- [ ] Office is a distinct top-level section before Client directory and reachable from header.
+- [ ] Client and Office search/pagination states remain independent.
+- [ ] Client detail groups every Project under its owning Site.
+- [ ] Location owner/type controls lock when either history source exists.
+- [ ] Inline map is implemented only after provider/security gate; manual fallback works.
 - [ ] Client address remains text-only.
-- [ ] Relevant tests, Pint, PHPStan, build, and browser QA results recorded honestly.
-- [ ] No regressions to auth, authorization, attendance, GPS evidence, Project eligibility, or history.
+- [ ] Focused tests, Pint, targeted PHPStan, broader tests, build, and browser QA are recorded honestly.
+- [ ] No regressions to auth, authorization, Project eligibility, attendance evidence, GPS snapshots, or history.
 - [ ] PR reviewed and explicitly approved by owner; no automatic merge.
