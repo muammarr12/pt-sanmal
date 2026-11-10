@@ -19,7 +19,7 @@ The Employee Flatpickr Date Picker has substantial JavaScript contract coverage,
 Standardize the SanMal UI design system through existing shared seams first, while allowing carefully evaluated additions where a real capability gap exists:
 
 1. Use Plus Jakarta Sans as the application-wide interface font across Admin, Employee, Auth, navigation, forms, buttons, labels, ordinary table content, and supporting text.
-2. Retain IBM Plex Mono only for data values where fixed-width digits improve scanning and comparison: metrics, times, durations, monetary values, identifiers, and reference codes. Pair it with tabular numerals. Ordinary prose and incidental numbers remain in Plus Jakarta Sans.
+2. Retain IBM Plex Mono only for data values where fixed-width digits improve scanning and comparison: metrics, times, durations, monetary values, identifiers, and reference codes. Pair it with tabular numerals through the shared `.sanmal-numeric` class. Ordinary prose and incidental numbers remain in Plus Jakarta Sans.
 3. Deepen `x-ui.page` into the shared page-container interface. It owns responsive horizontal gutters and vertical page spacing globally; `max-width` remains the primary per-page configuration. Its default width remains the current `7xl`, while a page may request a narrower supported width or `full`.
 4. Audit existing page wrappers before applying the container defaults. Remove or adapt only duplicate outer spacing that conflicts with the shared contract; preserve intentional internal card, section, and component spacing.
 5. Inventory and standardize reusable UI primitives across foundations, layout, actions, forms, data display, navigation, feedback, overlays, and date/time. Define a clear canonical owner and small, stable interface for each shared capability; preserve domain-specific variants when they serve real workflow differences.
@@ -137,10 +137,10 @@ This is a source-level audit of the active `feature/ui-redesign` branch at commi
 - Apply it through the existing global font token/theme configuration rather than adding page-specific font declarations.
 - Admin and Employee may retain their existing differences in density, radius, and layout composition; typography is shared.
 - IBM Plex Mono remains the numeric/data font.
-- Use IBM Plex Mono selectively for metrics, time values, durations, monetary amounts, numeric summaries, identifiers, and reference codes where alignment or rapid comparison is useful.
+- Use IBM Plex Mono selectively for metrics, time values, durations, monetary amounts, numeric summaries, identifiers, and reference codes where alignment or rapid comparison is useful. The shared `.sanmal-numeric` class applies `--sanmal-font-numeric` and `font-variant-numeric: tabular-nums`; do not add page-local font declarations.
 - Numeric data styling must use tabular numerals (CSS `font-variant-numeric: tabular-nums`, or the equivalent supported utility).
 - Do not apply monospace to ordinary prose, labels, buttons, or every numeric character in a sentence.
-- Before implementation, verify how the current font assets are loaded and whether Plus Jakarta Sans is already available locally. Prefer the repository's existing font-loading approach; do not introduce a runtime dependency on an unapproved external font host.
+- Implementation audit: `vite.config.js` already declares Plus Jakarta Sans through the existing Laravel Vite font integration with weights 400, 500, 600, and 700. Preserve that pipeline and verify generated local assets with `npm run build`; do not add a runtime dependency on an unapproved external font host.
 
 ### 2. Shared page-container interface
 
