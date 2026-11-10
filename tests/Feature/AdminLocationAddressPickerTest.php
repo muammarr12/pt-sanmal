@@ -126,7 +126,6 @@ it('validates reverse-geocoding coordinate bounds before calling Geoapify', func
     Http::assertNothingSent();
 });
 
-
 it('persists the exact Google Maps URL while allowing coordinates to remain optional', function () {
     $admin = locationAddressAdmin();
     $client = Client::query()->create([
