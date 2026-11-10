@@ -343,3 +343,25 @@ Source references: `app/Services/EmployeeActivePeriodService.php` (creation date
 | Attendance compact row class (one failure) | Confirmed `px-2` expected vs `px-3` actual | Decide intended density from approved UI baseline; update test or class deliberately |
 
 **No implementation changes are justified by this audit alone.** The four daily-recap failures have a concrete likely fixture cause. The findings-query failures need the exact exception, and the compact-row discrepancy needs a visual-contract decision. Do not mark the ten failures resolved until the owner reruns the corrected tests and supplies output tied to a commit SHA.
+
+### Browser console triage — Alpine attendance expressions (owner log, 2026-11-10)
+
+The owner supplied browser-log output from two pages:
+
+- `/absensi`: Alpine reports `Unexpected token '!=='` while evaluating the weekly date button class expression.
+- `/admin/rekap-harian`: Alpine reports `Invalid or unexpected token` for the employee activity disclosure's dynamic `aria-label`.
+
+Source inspection on `feature/ui-foundation-standardization` confirmed the defects:
+
+1. `resources/views/components/attendance/calendar.blade.php` contained an invalid Alpine object entry (`day.today && !== ...`) in the Flatpickr prototype week strip. The same shared component also had malformed server-rendered class fragments for the Livewire week strip and monthly calendar; PHP array expressions had been appended as literal text instead of Blade conditionals.
+2. `resources/views/pages/admin/⚡daily-attendance.blade.php` embedded Blade `@js(...)` directives inside an Alpine ternary expression for both desktop and mobile disclosure labels. This produced a JavaScript expression that Alpine could not parse.
+
+**Changes committed on the existing branch (no new branch/worktree):**
+
+- `9d345fcefa332b76e52874ee3477631961c6edac` — add source-contract regression tests in `UiFoundationBladeSyntaxTest`.
+- `8063d261718044f26787845da51f0019c4d46ed0` — repair all three attendance calendar class bindings using valid Alpine object syntax and Blade conditional class expressions.
+- `0df0ad235b80a6d05945a69ccc65480dfb1fd1db` — move translated disclosure labels into Alpine `x-data` using `@js`, then bind `aria-label` to `labels.close` / `labels.open`.
+
+The test additions cover the malformed calendar tokens and the unsafe disclosure interpolation. Static re-fetch of the branch confirms the malformed fragments are absent and the expected expressions are present.
+
+**Verification limitation:** no local PHP/Pest/browser runtime is available through the GitHub source connection. CI for head `0df0ad235b80a6d05945a69ccc65480dfb1fd1db` was observed in progress (workflow run `42903460247`); no passing result is claimed yet. Owner should rerun the focused test and reload both routes with DevTools Console open after CI completes. Also verify the Monthly Calendar Picker and Week Strip in both employee and admin contexts because they share the corrected Blade component.
