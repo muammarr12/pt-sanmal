@@ -44,8 +44,8 @@ it('renders the admin attendance date filter as one Livewire range picker', func
         ->toContain('data-date-picker-mode="range"')
         ->toContain('name="dateFrom"')
         ->toContain('name="dateTo"')
-        ->toContain('wire:model.live="dateFrom"')
-        ->toContain('wire:model.live="dateTo"')
+        ->toContain('wire:model="dateFrom"')
+        ->toContain('wire:model="dateTo"')
         ->toContain('value="'.$today.'"')
         ->not->toContain('type="date"');
 });
@@ -60,8 +60,24 @@ it('reflects Livewire date range model updates in both hidden endpoint values', 
     expect($html)
         ->toContain('value="2026-11-10"')
         ->toContain('value="2026-11-15"')
-        ->toContain('wire:model.live="dateFrom"')
-        ->toContain('wire:model.live="dateTo"');
+        ->toContain('wire:model="dateFrom"')
+        ->toContain('wire:model="dateTo"');
+});
+
+
+it('restores the selected attendance date range from the URL query string', function () {
+    $html = Livewire::withQueryParams([
+        'dateFrom' => '2026-11-01',
+        'dateTo' => '2026-11-11',
+    ])->actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->assertSet('dateFrom', '2026-11-01')
+        ->assertSet('dateTo', '2026-11-11')
+        ->html();
+
+    expect($html)
+        ->toContain('value="2026-11-01"')
+        ->toContain('value="2026-11-11"');
 });
 
 it('shows employees without attendance only for a single-day unfiltered view', function () {
