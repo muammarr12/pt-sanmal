@@ -51,22 +51,10 @@
                 x-on:attendance-calendar-fallback.window="close()"
                 class="mx-auto w-full max-w-4xl min-w-0 rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm"
             >
-                <input x-ref="input" type="text" tabindex="-1" aria-hidden="true" class="sr-only">
-
                 <div class="mb-2 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <button
-                            x-ref="trigger"
-                            type="button"
-                            x-on:click="open()"
-                            x-bind:aria-expanded="isOpen.toString()"
-                            aria-haspopup="dialog"
-                            aria-controls="employee-attendance-flatpickr-calendar"
-                            class="-ml-2 inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg px-2 text-left text-[var(--sanmal-text-primary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
-                        >
-                            <flux:heading size="sm" x-text="monthLabel">{{ $selectedMonthLabel }}</flux:heading>
-                            <flux:icon name="calendar-days" variant="micro" class="text-[var(--sanmal-text-muted)]" />
-                        </button>
+                    <div class="relative min-w-0 flex-1">
+                        <input x-ref="input" type="text" tabindex="-1" aria-hidden="true">
+                        <flux:icon name="calendar-days" variant="micro" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--sanmal-text-muted)]" />
                     </div>
 
                     <div class="flex shrink-0 items-center gap-0.5">
