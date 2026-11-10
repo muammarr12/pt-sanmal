@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\Client;
+use App\Models\Location;
 use App\Models\User;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Http;
@@ -135,11 +137,11 @@ it('keeps location address search restricted to administrators', function () {
 
 it('renders the shared inline address picker on Location create and edit forms', function () {
     $admin = locationPickerAdmin();
-    $client = \App\Models\Client::query()->create([
+    $client = Client::query()->create([
         'code' => 'CL-ADDRESS-PICKER',
         'name' => 'Client Address Picker',
     ]);
-    $location = \App\Models\Location::query()->create([
+    $location = Location::query()->create([
         'client_id' => $client->id,
         'name' => 'Site Address Picker',
         'type' => 'site',
