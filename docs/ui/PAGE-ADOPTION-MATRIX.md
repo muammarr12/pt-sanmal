@@ -90,7 +90,7 @@ These entries are recorded so they are not silently counted as active pages or s
 | Source / route | Current finding | Inventory treatment |
 |---|---|---|
 | `admin.locations.index` | Resource index action redirects to `admin.clients.index`; Location management is surfaced through Client pages. | Redirect, not a separate rendered page. |
-| `admin.locations.show` | Resource route is registered, but `AdminLocationController` has no show method or matching show view in the source tree. | Route/handler anomaly; not counted as a rendered page until owner decides whether to implement, redirect, or remove the route. No change made in Task 1. |
+| `admin.locations.show` | Excluded from the Location resource route because Location is managed in the Client context and has no separate detail page. | Not registered; no standalone Location detail route is part of the application contract. |
 | `/up` | Health endpoint configured in bootstrap routing. | Health response, not a UI page. |
 | Root route / `home` | Redirects to `/login`. | Redirect, not a separate page. |
 | `Route::fallback` | Unauthenticated visitors redirect to login; authenticated visitors abort with 404. | System/error UI uses framework exception rendering; no custom error view found in the app page tree. Keep error rendering in the final QA inventory. |
@@ -104,7 +104,7 @@ These entries are recorded so they are not silently counted as active pages or s
 
 All 40 active rendered page routes are now marked `adopted`. The six Auth simple pages intentionally retain the canonical Auth shell's centered-card layout instead of `x-ui.page`; they still inherit the global Plus Jakarta Sans token and use the shared `x-ui.*` controls. This is an applicable shell contract, not an exception.
 
-The three additional inventory entries are not rendered page routes: `admin.locations.index` redirects to Client management, `/up` is a health response, and `Route::fallback` delegates error rendering to Laravel. These are not UI page adoption rows. The `admin.locations.show` route/controller mismatch remains a separate unresolved route anomaly; no route or controller was changed without owner direction.
+The three additional inventory entries are not rendered page routes: `admin.locations.index` redirects to Client management, `/up` is a health response, and `Route::fallback` delegates error rendering to Laravel. These are not UI page adoption rows. The unsupported `admin.locations.show` route was removed from the Location resource registration with `except(['destroy', 'show'])`, following owner approval. Client-owned Location create/edit and geocoding routes remain available.
 
 No UI layout exception has been requested or approved. Do not create an exception merely because a page uses a different shell or composition.
 
@@ -123,7 +123,7 @@ Before Task 6 is considered complete:
 1. Reconcile every route that renders a UI page against one matrix row.
 2. Reconcile every matrix row against a real route and view/SFC.
 3. Keep redirects, action endpoints, downloads, health responses, and supporting partials classified separately.
-4. Resolve the Location show route anomaly and legacy daily-attendance view disposition, or document owner-approved exceptions where appropriate.
+4. Reconcile the Location show route anomaly (resolved by excluding `show` from the resource route with owner approval) and keep the legacy daily-attendance view disposition documented for separate review.
 5. Every active UI row must reach `adopted` before Task 7 local verification.
 6. Every row must reach `locally verified` or approved `exception` before Task 8 final QA starts.
 7. Final QA is not complete until every active page has been reviewed; representative pages alone do not satisfy the gate.
