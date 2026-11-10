@@ -8,7 +8,7 @@ use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
-function locationPickerAdmin(): User
+function locationAddressAdmin(): User
 {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
@@ -16,41 +16,59 @@ function locationPickerAdmin(): User
     return $user;
 }
 
-it('returns normalized Indonesian Geoapify address suggestions to administrators', function () {
-    config()->set('services.geoapify.key', 'server-only-test-key');
+it('extracts named place coordinates and map center from a long Google Maps URL', function () {
+    $longUrl = 'https://www.google.com/maps/place/PT+SANMAL+CALIBRATION+LABORATORY/@-5.2134724,119.5581911,18.51z/data=!4m16!1m9!3m8!1s0x2dbee6805619ab53:0x1a769fd63d709f0b!2sPenjahit+Sinar+Wahyu!8m2!3d-5.2124759!4d119.5552975!9m1!1b1!16s%2Fg%2F11gg999bhg!3m5!1s0x2dbee71504f232cf:0xd664d2faf285b4e0!2sPT+SANMAL+CALIBRATION+LABORATORY!8m2!3d-5.2130806!4d119.55769!16s%2Fg%2F11mrtyy4ff?entry=ttu';
 
     Http::fake([
-        'api.geoapify.com/v1/geocode/autocomplete*' => Http::response([
-            'results' => [
-                [
-                    'formatted' => 'Jalan AP Pettarani, Makassar, Indonesia',
-                    'lat' => -5.1612,
-                    'lon' => 119.4362,
-                ],
-                [
-                    'formatted' => 'Jalan Urip Sumoharjo, Makassar, Indonesia',
-                    'lat' => -5.1431,
-                    'lon' => 119.4234,
-                ],
-            ],
-        ]),
+        'www.google.com/maps/*' => Http::response('', 200),
     ]);
 
-    $this->actingAs(locationPickerAdmin())
-        ->getJson(route('admin.locations.address-autocomplete', ['query' => 'Jalan AP Pettarani']))
+    $this->actingAs(locationAddressAdmin())
+        ->getJson(route('admin.locations.google-maps.resolve', ['url' => $longUrl]))
         ->assertOk()
-        ->assertJsonPath('suggestions.0.label', 'Jalan AP Pettarani, Makassar, Indonesia')
-        ->assertJsonPath('suggestions.0.latitude', -5.1612)
-        ->assertJsonPath('suggestions.0.longitude', 119.4362)
-        ->assertJsonCount(2, 'suggestions');
-
-    Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/v1/geocode/autocomplete')
-        && $request['apiKey'] === 'server-only-test-key'
-        && $request['filter'] === 'countrycode:id'
-        && $request['lang'] === 'id');
+        ->assertJsonPath('candidates.0.label', 'Penjahit Sinar Wahyu')
+        ->assertJsonPath('candidates.0.latitude', -5.2124759)
+        ->assertJsonPath('candidates.0.longitude', 119.5552975)
+        ->assertJsonPath('candidates.1.label', 'PT SANMAL CALIBRATION LABORATORY')
+        ->assertJsonPath('candidates.1.latitude', -5.2130806)
+        ->assertJsonPath('candidates.1.longitude', 119.55769)
+        ->assertJsonPath('candidates.2.source_label', 'Pusat tampilan peta')
+        ->assertJsonPath('candidates.2.latitude', -5.2134724)
+        ->assertJsonPath('candidates.2.longitude', 119.5581911);
 });
 
-it('reverse geocodes a selected map point through the server-side Geoapify key', function () {
+it('expands a Google Maps short URL before extracting coordinates', function () {
+    $expandedUrl = 'https://www.google.com/maps/place/PT+SANMAL/@-5.2130806,119.55769,18z/data=!3d-5.2130806!4d119.55769';
+
+    Http::fake([
+        'maps.app.goo.gl/*' => Http::response('', 302, ['Location' => $expandedUrl]),
+        'www.google.com/maps/*' => Http::response('', 200),
+    ]);
+
+    $this->actingAs(locationAddressAdmin())
+        ->getJson(route('admin.locations.google-maps.resolve', [
+            'url' => 'https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA',
+        ]))
+        ->assertOk()
+        ->assertJsonPath('candidates.0.latitude', -5.2130806)
+        ->assertJsonPath('candidates.0.longitude', 119.55769);
+
+    Http::assertSentCount(2);
+});
+
+it('rejects non-Google URLs before making an outbound request', function () {
+    Http::fake();
+
+    $this->actingAs(locationAddressAdmin())
+        ->getJson(route('admin.locations.google-maps.resolve', ['url' => 'https://example.com/location']))
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'Gunakan URL Google Maps yang valid dan aman.');
+
+    Http::assertNothingSent();
+});
+
+it('reverse geocodes coordinates through the server-side Geoapify key', function () {
+    Cache::flush();
     config()->set('services.geoapify.key', 'server-only-test-key');
 
     Http::fake([
@@ -61,7 +79,7 @@ it('reverse geocodes a selected map point through the server-side Geoapify key',
         ]),
     ]);
 
-    $this->actingAs(locationPickerAdmin())
+    $this->actingAs(locationAddressAdmin())
         ->getJson(route('admin.locations.address-reverse', [
             'latitude' => '-5.147665',
             'longitude' => '119.432732',
@@ -75,56 +93,23 @@ it('reverse geocodes a selected map point through the server-side Geoapify key',
         && (float) $request['lon'] === 119.432732);
 });
 
-it('proxies and caches Geoapify map tiles as text-safe base64', function () {
-    config()->set('services.geoapify.key', 'server-only-test-key');
-
-    $tileContents = "\x89PNG\x0D\x0A\x1A\x0A\x00\x00\x00\x0DIHDR";
-
-    Http::fake([
-        'maps.geoapify.com/v1/tile/osm-carto/12/2200/1343.png*' => Http::response($tileContents, 200, [
-            'Content-Type' => 'image/png',
-        ]),
-    ]);
-
-    $admin = locationPickerAdmin();
-
-    $this->actingAs($admin)
-        ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
-        ->assertOk()
-        ->assertHeader('Content-Type', 'image/png')
-        ->assertContent($tileContents)
-        ->assertDontSee('server-only-test-key');
-
-    expect(Cache::get('geoapify:tiles:osm-carto:base64:v2:12:2200:1343'))
-        ->toBe(base64_encode($tileContents));
-
-    $this->actingAs($admin)
-        ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
-        ->assertOk()
-        ->assertContent($tileContents);
-
-    Http::assertSentCount(1);
-});
-
 it('does not call Geoapify when the server API key is missing', function () {
     config()->set('services.geoapify.key', null);
 
-    $this->actingAs(locationPickerAdmin())
-        ->getJson(route('admin.locations.address-autocomplete', ['query' => 'Jalan AP Pettarani']))
+    $this->actingAs(locationAddressAdmin())
+        ->getJson(route('admin.locations.address-reverse', [
+            'latitude' => '-5.147665',
+            'longitude' => '119.432732',
+        ]))
         ->assertStatus(503);
 
     Http::assertNothingSent();
 });
 
-it('validates address search and coordinate bounds before calling Geoapify', function () {
+it('validates reverse-geocoding coordinate bounds before calling Geoapify', function () {
     config()->set('services.geoapify.key', 'server-only-test-key');
 
-    $this->actingAs(locationPickerAdmin())
-        ->getJson(route('admin.locations.address-autocomplete', ['query' => 'Jl']))
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors('query');
-
-    $this->actingAs(locationPickerAdmin())
+    $this->actingAs(locationAddressAdmin())
         ->getJson(route('admin.locations.address-reverse', [
             'latitude' => 120,
             'longitude' => 200,
@@ -135,32 +120,20 @@ it('validates address search and coordinate bounds before calling Geoapify', fun
     Http::assertNothingSent();
 });
 
-it('keeps location address search restricted to administrators', function () {
-    $employee = User::factory()->create();
-    $employee->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
-
-    $this->actingAs($employee)
-        ->getJson(route('admin.locations.address-autocomplete', ['query' => 'Jalan AP Pettarani']))
-        ->assertForbidden();
-
-    $this->actingAs($employee)
-        ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
-        ->assertForbidden();
-});
-
-it('renders the shared inline address picker on Location create and edit forms', function () {
-    $admin = locationPickerAdmin();
+it('renders the text-based Location address and coordinate fields without a map', function () {
+    $admin = locationAddressAdmin();
     $client = Client::query()->create([
-        'code' => 'CL-ADDRESS-PICKER',
-        'name' => 'Client Address Picker',
+        'code' => 'CL-ADDRESS-FORM',
+        'name' => 'Client Address Form',
     ]);
     $location = Location::query()->create([
         'client_id' => $client->id,
-        'name' => 'Site Address Picker',
+        'name' => 'Site Address Form',
         'type' => 'site',
-        'address' => 'Jalan AP Pettarani, Makassar',
-        'latitude' => '-5.1612000',
-        'longitude' => '119.4362000',
+        'address' => 'Jl. Contoh, Makassar',
+        'google_maps_url' => 'https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA',
+        'latitude' => '-5.2130806',
+        'longitude' => '119.5576900',
         'timezone' => 'Asia/Makassar',
         'is_active' => true,
     ]);
@@ -168,16 +141,20 @@ it('renders the shared inline address picker on Location create and edit forms',
     $this->actingAs($admin)
         ->get(route('admin.locations.create', ['client_id' => $client->id]))
         ->assertOk()
-        ->assertSee('Peta pemilihan titik lokasi')
         ->assertSee('name="address"', false)
+        ->assertSee('name="google_maps_url"', false)
+        ->assertSee('id="location-coordinate-input"', false)
         ->assertSee('name="latitude"', false)
-        ->assertSee('name="longitude"', false);
+        ->assertSee('name="longitude"', false)
+        ->assertDontSee('Peta pemilihan titik lokasi')
+        ->assertDontSee('location-address-picker__map');
 
     $this->actingAs($admin)
         ->get(route('admin.locations.edit', $location))
         ->assertOk()
-        ->assertSee('Peta pemilihan titik lokasi')
-        ->assertSee('Jalan AP Pettarani, Makassar')
-        ->assertSee('-5.1612000')
-        ->assertSee('119.4362000');
+        ->assertSee('Jl. Contoh, Makassar')
+        ->assertSee('https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA')
+        ->assertSee('-5.2130806')
+        ->assertSee('119.5576900')
+        ->assertDontSee('Peta pemilihan titik lokasi');
 });
