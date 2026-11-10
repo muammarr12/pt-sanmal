@@ -553,3 +553,25 @@ Do not include without a separate product decision:
 - Pint, relevant PHPStan, targeted Pest tests, full relevant test suite, and production build are run where environment permits.
 - Browser QA covers light/dark, 360, 390/430, 768, 1024, 1280/1440, keyboard, focus, empty/no-results, form errors, map provider failure, and reduced motion.
 - All unrun checks are reported as unverified; no claim of browser QA from source inspection alone.
+
+## Implementation revision — coordinate-first, text-only Location address workflow
+
+**Supersedes D11 and the earlier inline-map provider contract above.** Leaflet + Geoapify Maps was initially approved, then deliberately withdrawn after real-world address completeness and map reliability were evaluated. Do not implement the older inline-map diagrams or Leaflet behavior.
+
+### Current Location input contract
+
+- Address: editable full-text field and the primary display text.
+- Google Maps URL: optional, persisted exactly in `locations.google_maps_url`. Display views render the full address as the link text and use this saved URL as the destination. For legacy rows without a saved URL, a coordinate-based Google Maps search URL may be generated as a fallback.
+- Coordinates: optional latitude/longitude pair persisted as Decimal Degrees. Coordinates are required together for geofence readiness, not for saving the Location record.
+- Coordinate input accepts DMS and Decimal Degrees. Use `geo-coordinates-parser` for DMS conversion, validate latitude [-90, 90] and longitude [-180, 180], and store only Decimal Degrees.
+- Long Google Maps URLs are parsed locally. `!3dLAT!4dLNG` pairs represent place candidates; `@LAT,LNG` represents the map viewport center; supported query coordinate pairs are also candidates. Multiple candidates must be shown with their source/label and explicitly selected by the admin. Never auto-select the first candidate.
+- Short Google Maps URLs (`maps.app.goo.gl` and `goo.gl`) are expanded by a Laravel service with redirects disabled, a bounded redirect count, timeout, and HTTPS host allowlist validation at every hop. Do not use a Puppeteer-based unshortener dependency. If expansion is unavailable, preserve the URL and allow manual coordinates.
+- Geoapify is used only for optional reverse geocoding from confirmed coordinates. Its API key remains server-side. Reverse-geocoding failure must not block address editing or Location saving.
+- Remove Leaflet, Geoapify map tiles, Geoapify address autocomplete, map attribution, map tile proxy, and all associated browser assets/routes/controllers.
+- Do not modify the independent attendance reverse-geocoder or its Nominatim fallback.
+
+### Revised verification
+
+- Feature tests cover named place vs viewport extraction, short-link redirects, redirect host rejection, reverse geocoding, URL persistence/allowlist validation, and create/edit form rendering without a map.
+- JavaScript tests cover DMS parsing, decimal input, and coordinate bounds.
+- Browser QA must verify desktop/mobile form layout, keyboard access, candidate selection, address/URL persistence without coordinates, reverse-geocoding failure fallback, and that address links open the saved Maps URL.
