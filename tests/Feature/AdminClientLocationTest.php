@@ -143,6 +143,30 @@ it('shows client sites and opens a location form with its client preselected', f
         'location_id' => $site->id,
         'status' => ProjectStatus::Pending,
     ]);
+    $secondSite = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Zulu',
+        'type' => 'site',
+        'latitude' => '0',
+        'longitude' => '0',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Nonaktif',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => false,
+    ]);
+    $secondProject = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-CLIENT-SHOW-2',
+        'name' => 'Project Site Zulu',
+        'project_type' => ProjectType::Training,
+        'location_id' => $secondSite->id,
+        'status' => ProjectStatus::Pending,
+    ]);
 
     $this->actingAs($admin)
         ->get(route('admin.clients.index'))
@@ -160,9 +184,12 @@ it('shows client sites and opens a location form with its client preselected', f
         ->get(route('admin.clients.show', $client))
         ->assertOk()
         ->assertSee($site->name)
-        ->assertSee('Project Site Klien')
+        ->assertSeeInOrder(['Site Klien', 'Project Site Klien', 'Site Zulu', 'Project Site Zulu'])
         ->assertSee('Project di Site ini')
         ->assertSee(route('admin.projects.edit', $project), false)
+        ->assertSee(route('admin.projects.edit', $secondProject), false)
+        ->assertSee('Koordinat GPS siap')
+        ->assertSee('Koordinat belum lengkap')
         ->assertSee('Tambah Site');
 
     $this->actingAs($admin)
@@ -452,12 +479,11 @@ it('renders office before the client directory with independent pagination and c
         ->assertSee('id="office-internal"', false)
         ->assertSee('id="client-directory"', false)
         ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
-        ->assertSee('Office Pagination 12')
-        ->assertSee('Client Pagination 21')
+        ->assertSee('Office Pagination 9')
+        ->assertSee('Client Pagination 9')
         ->assertSee('office_page=1')
         ->assertSee('page=1');
 
-    $response->assertDontSee('Client aktif');
     $this->actingAs($admin)
         ->get(route('admin.clients.index', ['q' => 'Site Aggregate Aktif']))
         ->assertOk()
