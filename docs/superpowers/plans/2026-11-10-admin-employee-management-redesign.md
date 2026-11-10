@@ -82,17 +82,20 @@ Steps:
 3. Gunakan divider dan spacing; jangan membuat section cards terpisah.
 4. Form update, resend activation, dan rotate password harus menjadi form sibling, tidak nested.
 5. Pertahankan kondisi render untuk status dan security section.
-6. Pertahankan reveal password on-demand; jangan memasukkan secret ke initial HTML atau client storage.
-7. Pertahankan fetch security contract: POST, same-origin credentials, no-store, CSRF, Accept JSON.
-8. Pastikan copy success dan fallback manual dapat digunakan keyboard/screen reader.
-9. Gunakan confirmation UI canonical untuk rotate; jangan menambah native `confirm()`.
-10. Pertahankan pesan status/error yang sudah ada dan jangan menjadikan toast satu-satunya tempat untuk informasi penting.
+6. Setelah create berhasil, superadmin diarahkan ke edit page; sediakan field password sementara yang dapat diisi melalui reveal endpoint hanya setelah tindakan eksplisit. Jangan kirim plaintext melalui redirect/flash atau initial HTML.
+7. Tambahkan kontrol show/hide pada field dengan icon eye/eye-off, accessible name dinamis, focus-visible, dan target sentuh yang layak. Field dapat ditampilkan agar admin bisa menyalin password dan mengirimkannya secara manual bila email aktivasi gagal/tidak diterima.
+8. Sediakan aksi copy terpisah. Pertahankan fetch security contract: POST, same-origin credentials, no-store, CSRF, Accept JSON.
+9. Pastikan copy success dan fallback manual dapat digunakan keyboard/screen reader; feedback tidak boleh memuat nilai password.
+10. Jangan menyimpan plaintext di localStorage/sessionStorage dan jangan menulisnya ke log.
+11. Gunakan confirmation UI canonical untuk rotate; jangan menambah native `confirm()`.
+12. Pertahankan pesan status/error yang sudah ada dan jangan menjadikan toast satu-satunya tempat untuk informasi penting.
 
 Acceptance:
 - Satu workspace dengan divider.
 - Tidak ada nested forms.
 - Update data, resend, rotate, reveal/copy/fallback tetap bekerja.
-- Tidak ada secret di initial HTML.
+- Password bisa ditampilkan/disembunyikan lewat icon control dan disalin untuk onboarding manual.
+- Tidak ada plaintext secret di initial HTML, redirect/flash, log, atau client storage.
 
 ## Task 4 — Regression tests and security checks
 
@@ -107,7 +110,9 @@ Required assertions:
 - Create validation and old input.
 - Role-dependent position behavior.
 - Admin authorization on all relevant routes.
-- Temporary password is absent from initial HTML.
+- Temporary password is absent from initial HTML and redirect/flash; it is fetched only after explicit admin action.
+- Show/hide password control uses accessible eye/eye-off icon state.
+- Admin can copy the temporary password for manual onboarding when activation email is not delivered.
 - Reveal endpoint requires the correct authorization/CSRF/method and returns no-store response.
 - Rotation invalidates old temporary credential according to current lifecycle.
 - Resend activation preserves current token/link lifecycle.
