@@ -307,7 +307,6 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         close() {
             this.instance?.close();
             this.isOpen = false;
-            this.$refs?.trigger?.focus?.();
         },
 
         destroy() {
