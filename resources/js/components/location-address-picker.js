@@ -1,184 +1,147 @@
-import L from 'leaflet';
-import markerIconUrl from 'leaflet/dist/images/marker-icon.png';
-import markerIconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
-import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png';
-import 'leaflet/dist/leaflet.css';
+import { convert } from 'geo-coordinates-parser';
 
-delete L.Icon.Default.prototype._getIconUrl;
+const DECIMAL_PAIR = /^\\s*(-?\\d+(?:\\.\\d+)?)\\s*[,;]\\s*(-?\\d+(?:\\.\\d+)?)\\s*$/;
 
-L.Icon.Default.mergeOptions({
-    iconUrl: markerIconUrl,
-    iconRetinaUrl: markerIconRetinaUrl,
-    shadowUrl: markerShadowUrl,
-});
+export function parseCoordinateInput(value) {
+    const input = String(value ?? '').trim();
+
+    if (!input) {
+        throw new Error('Masukkan koordinat DMS atau Decimal Degrees.');
+    }
+
+    let latitude;
+    let longitude;
+    const decimalMatch = input.match(DECIMAL_PAIR);
+
+    if (decimalMatch) {
+        latitude = Number(decimalMatch[1]);
+        longitude = Number(decimalMatch[2]);
+    } else {
+        const parsed = convert(input, 7);
+        latitude = Number(parsed.decimalLatitude);
+        longitude = Number(parsed.decimalLongitude);
+    }
+
+    if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+        throw new Error('Latitude harus berada di antara -90 dan 90.');
+    }
+
+    if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+        throw new Error('Longitude harus berada di antara -180 dan 180.');
+    }
+
+    return {
+        latitude: latitude.toFixed(7),
+        longitude: longitude.toFixed(7),
+    };
+}
 
 export default function locationAddressPicker(config) {
     return {
         address: config.initialAddress ?? '',
+        googleMapsUrl: config.initialGoogleMapsUrl ?? '',
         latitude: config.initialLatitude ?? '',
         longitude: config.initialLongitude ?? '',
-        autocompleteUrl: config.autocompleteUrl,
+        coordinateInput: '',
+        resolveUrl: config.resolveUrl,
         reverseUrl: config.reverseUrl,
-        tileUrl: config.tileUrl,
-        suggestions: [],
-        noResults: false,
-        searching: false,
+        candidates: [],
+        resolvingUrl: false,
         reverseGeocoding: false,
-        mapError: false,
-        searchError: '',
-        map: null,
-        marker: null,
-        searchController: null,
-        reverseController: null,
-        addressRevision: 0,
-
-        init() {
-            this.$nextTick(() => this.initMap());
-        },
-
-        initMap() {
-            if (!this.$refs.map || this.map) return;
-
-            const hasCoordinates = this.hasCoordinates();
-            const initialPoint = hasCoordinates
-                ? [Number(this.latitude), Number(this.longitude)]
-                : [-5.147665, 119.432732];
-
-            this.map = L.map(this.$refs.map, {
-                scrollWheelZoom: false,
-                zoomControl: true,
-            }).setView(initialPoint, hasCoordinates ? 16 : 12);
-
-            const tiles = L.tileLayer(this.tileUrl, {
-                minZoom: 3,
-                maxZoom: 20,
-                attribution: '&copy; <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
-            }).addTo(this.map);
-
-            tiles.on('tileerror', () => {
-                this.mapError = true;
-            });
-
-            this.map.on('click', (event) => {
-                this.setPoint(event.latlng.lat, event.latlng.lng, true);
-            });
-
-            if (hasCoordinates) {
-                this.updateMarker(initialPoint[0], initialPoint[1]);
-            }
-
-            this.$nextTick(() => this.map?.invalidateSize());
-        },
+        error: '',
+        status: '',
 
         hasCoordinates() {
-            return this.latitude !== '' && this.latitude !== null
-                && this.longitude !== '' && this.longitude !== null
-                && Number.isFinite(Number(this.latitude))
-                && Number.isFinite(Number(this.longitude));
+            if (this.latitude === '' || this.longitude === '') return false;
+
+            const latitude = Number(this.latitude);
+            const longitude = Number(this.longitude);
+
+            return Number.isFinite(latitude)
+                && Number.isFinite(longitude)
+                && latitude >= -90 && latitude <= 90
+                && longitude >= -180 && longitude <= 180;
         },
 
-        addressChanged() {
-            this.addressRevision += 1;
-            this.noResults = false;
-            this.searchError = '';
+        parseCoordinates() {
+            this.error = '';
+            this.status = '';
+
+            try {
+                const point = parseCoordinateInput(this.coordinateInput);
+                this.setCoordinates(point.latitude, point.longitude);
+                this.status = 'Koordinat berhasil dikonversi ke Decimal Degrees.';
+            } catch (error) {
+                this.error = error.message || 'Format koordinat tidak dikenali.';
+            }
         },
 
-        async search() {
-            this.searchError = '';
-            this.noResults = false;
-            this.suggestions = [];
+        setCoordinates(latitude, longitude) {
+            this.latitude = Number(latitude).toFixed(7);
+            this.longitude = Number(longitude).toFixed(7);
+            this.coordinateInput = `${this.latitude}, ${this.longitude}`;
+            this.candidates = [];
+            this.error = '';
+        },
 
-            const query = this.address.trim();
-            if (query.length < 3) {
-                this.searchController?.abort();
-                this.searching = false;
+        async resolveGoogleMapsUrl() {
+            this.error = '';
+            this.status = '';
+            this.candidates = [];
+
+            if (!this.googleMapsUrl.trim()) {
+                this.error = 'Tempel URL Google Maps terlebih dahulu.';
                 return;
             }
 
-            this.searchController?.abort();
-            const controller = new AbortController();
-            this.searchController = controller;
-            this.searching = true;
+            this.resolvingUrl = true;
 
             try {
-                const url = new URL(this.autocompleteUrl, window.location.origin);
-                url.searchParams.set('query', query);
+                const url = new URL(this.resolveUrl, window.location.origin);
+                url.searchParams.set('url', this.googleMapsUrl.trim());
 
                 const response = await fetch(url, {
                     headers: { Accept: 'application/json' },
-                    signal: controller.signal,
                 });
-
-                if (!response.ok) throw new Error('Pencarian alamat tidak tersedia.');
-
                 const payload = await response.json();
-                if (query === this.address.trim()) {
-                    this.suggestions = Array.isArray(payload.suggestions) ? payload.suggestions : [];
-                    this.noResults = this.suggestions.length === 0;
+
+                if (!response.ok) {
+                    throw new Error(payload.message || 'URL Google Maps tidak dapat diproses.');
+                }
+
+                this.candidates = Array.isArray(payload.candidates) ? payload.candidates : [];
+
+                if (this.candidates.length === 1) {
+                    const candidate = this.candidates[0];
+                    this.setCoordinates(candidate.latitude, candidate.longitude);
+                    this.status = `Koordinat ditemukan dari ${candidate.source_label}. Periksa sebelum disimpan.`;
+                } else if (this.candidates.length > 1) {
+                    this.status = 'Beberapa koordinat ditemukan. Pilih titik lokasi yang benar.';
+                } else {
+                    this.status = 'URL berhasil dibaca, tetapi tidak memuat koordinat. Masukkan koordinat secara manual.';
                 }
             } catch (error) {
-                if (error.name !== 'AbortError') {
-                    this.searchError = error.message || 'Pencarian alamat tidak tersedia.';
-                }
+                this.error = error.message || 'URL Google Maps tidak dapat diproses.';
             } finally {
-                if (this.searchController === controller) this.searching = false;
+                this.resolvingUrl = false;
             }
         },
 
-        chooseSuggestion(suggestion) {
-            this.addressRevision += 1;
-            this.address = suggestion.label;
-            this.latitude = Number(suggestion.latitude).toFixed(7);
-            this.longitude = Number(suggestion.longitude).toFixed(7);
-            this.suggestions = [];
-            this.searchController?.abort();
-            this.updateMarker(Number(this.latitude), Number(this.longitude), 17);
-        },
-
-        setPoint(latitude, longitude, resolveAddress = false) {
-            this.latitude = Number(latitude).toFixed(7);
-            this.longitude = Number(longitude).toFixed(7);
-            this.updateMarker(Number(this.latitude), Number(this.longitude), 17);
-
-            if (resolveAddress) this.reverseGeocode();
-        },
-
-        updateMarker(latitude, longitude, zoom = null) {
-            if (!this.map) return;
-
-            const point = [latitude, longitude];
-
-            if (!this.marker) {
-                this.marker = L.marker(point, { draggable: true }).addTo(this.map);
-                this.marker.on('dragend', () => {
-                    const position = this.marker.getLatLng();
-                    this.setPoint(position.lat, position.lng, true);
-                });
-            } else {
-                this.marker.setLatLng(point);
-            }
-
-            if (zoom !== null) this.map.setView(point, zoom);
-        },
-
-        syncMarkerFromInputs() {
-            if (!this.hasCoordinates()) {
-                this.marker?.remove();
-                this.marker = null;
-                return;
-            }
-
-            this.updateMarker(Number(this.latitude), Number(this.longitude), 16);
+        chooseCandidate(candidate) {
+            this.setCoordinates(candidate.latitude, candidate.longitude);
+            this.status = `Menggunakan ${candidate.source_label}. Pastikan titik ini adalah lokasi yang benar.`;
         },
 
         async reverseGeocode() {
-            if (!this.hasCoordinates()) return;
+            this.error = '';
+            this.status = '';
 
-            this.reverseController?.abort();
-            const controller = new AbortController();
-            this.reverseController = controller;
+            if (!this.hasCoordinates()) {
+                this.error = 'Isi latitude dan longitude yang valid terlebih dahulu.';
+                return;
+            }
+
             this.reverseGeocoding = true;
-            const revision = this.addressRevision;
 
             try {
                 const url = new URL(this.reverseUrl, window.location.origin);
@@ -187,45 +150,24 @@ export default function locationAddressPicker(config) {
 
                 const response = await fetch(url, {
                     headers: { Accept: 'application/json' },
-                    signal: controller.signal,
                 });
-
-                if (!response.ok) throw new Error('Alamat titik ini belum dapat ditemukan.');
-
                 const payload = await response.json();
-                if (revision === this.addressRevision && payload.address) {
+
+                if (!response.ok) {
+                    throw new Error(payload.message || 'Alamat dari koordinat tidak ditemukan.');
+                }
+
+                if (payload.address) {
                     this.address = payload.address;
+                    this.status = 'Alamat berhasil ditemukan. Periksa dan koreksi jika diperlukan.';
+                } else {
+                    this.status = 'Tidak ada alamat yang cocok. Kamu tetap dapat mengisi alamat secara manual.';
                 }
             } catch (error) {
-                if (error.name !== 'AbortError') {
-                    this.searchError = error.message || 'Alamat titik ini belum dapat ditemukan.';
-                }
+                this.error = error.message || 'Reverse geocoding tidak tersedia.';
             } finally {
-                if (this.reverseController === controller) this.reverseGeocoding = false;
+                this.reverseGeocoding = false;
             }
-        },
-
-        clearLocation() {
-            this.addressRevision += 1;
-            this.searchController?.abort();
-            this.reverseController?.abort();
-            this.address = '';
-            this.latitude = '';
-            this.longitude = '';
-            this.suggestions = [];
-            this.noResults = false;
-            this.searchError = '';
-            this.marker?.remove();
-            this.marker = null;
-            this.map?.setView([-5.147665, 119.432732], 12);
-        },
-
-        destroy() {
-            this.searchController?.abort();
-            this.reverseController?.abort();
-            this.map?.remove();
-            this.map = null;
-            this.marker = null;
         },
     };
 }
