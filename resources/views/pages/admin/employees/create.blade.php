@@ -7,7 +7,7 @@
         <x-admin.flash-message />
 
         <x-ui.card padding="p-5 sm:p-6" class="overflow-hidden">
-            <form method="POST" action="{{ route('admin.employees.store') }}" class="space-y-5" x-data="{ accountRole: @js(old('role', 'employee')) }" novalidate>
+            <form method="POST" action="{{ route('admin.employees.store') }}" class="space-y-5" x-data="{ accountRole: @js(old('role', 'employee')), position: @js(old('position', 'technician')) }" novalidate>
                 @csrf
 
                 <fieldset class="grid min-w-0 gap-4">
@@ -33,7 +33,7 @@
                         name="role"
                         :label="__('Jenis akun')"
                         :value="old('role', 'employee')"
-                        x-on:change="accountRole = $event.target.value"
+                        x-on:change="accountRole = $event.target.value; position = accountRole === 'admin' ? 'staff_administration' : 'technician'"
                     >
                         <flux:select.option value="employee">{{ __('Employee') }}</flux:select.option>
                         <flux:select.option value="admin">{{ __('Admin') }}</flux:select.option>
@@ -66,6 +66,8 @@
                             name="position"
                             :label="__('Jabatan Employee')"
                             :value="old('position')"
+                            x-bind:value="position"
+                            x-on:change="position = $event.target.value"
                             x-bind:disabled="accountRole !== 'employee'"
                         >
                             @foreach ($employeePositions as $position)
@@ -81,6 +83,8 @@
                             name="position"
                             :label="__('Jabatan Admin')"
                             :value="old('position')"
+                            x-bind:value="position"
+                            x-on:change="position = $event.target.value"
                             x-bind:disabled="accountRole !== 'admin'"
                         >
                             @foreach ($adminPositions as $position)
