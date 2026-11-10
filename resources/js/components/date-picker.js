@@ -193,10 +193,15 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 return;
             }
 
+            const hadInvalidInitialValue = this.hasInvalidInitialValue;
             const values = valuesFromDates(selectedDates, mode, instance);
             this.startValue = values.start;
             this.endValue = values.end;
             this.hasInvalidInitialValue = false;
+
+            if (hadInvalidInitialValue) {
+                instance.input.removeAttribute('aria-invalid');
+            }
 
             this.writeHiddenValue(this.$refs.start, values.start, notify);
 
@@ -263,13 +268,14 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 return;
             }
 
+            const hadInvalidInitialValue = this.hasInvalidInitialValue;
             const dates = this.initialDates;
             this.instance.setDate(dates ?? [], false);
 
             if (this.hasInvalidInitialValue) {
                 this.instance.input.value = this.initialDisplayValue();
                 this.instance.input.setAttribute('aria-invalid', 'true');
-            } else {
+            } else if (hadInvalidInitialValue) {
                 this.instance.input.removeAttribute('aria-invalid');
             }
         },
