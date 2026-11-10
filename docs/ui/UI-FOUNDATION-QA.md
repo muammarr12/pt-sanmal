@@ -193,9 +193,9 @@ The standalone `admin.locations.show` route is intentionally not registered: Loc
 **PR:** [#41](https://github.com/leonsmith128/pt-sanmal/pull/41), Draft, base `feature/ui-redesign`.  
 **Method:** GitHub source inspection and Context7 documentation review. No application runtime, browser, PHP test, Pint, PHPStan, or Vite build was executed in this audit.
 
-### Date and time input inventory
+### Date and time input inventory — pre-T2 baseline
 
-The source audit now finds **16 date-only input declarations across 10 app-owned Blade view/component files**: 15 are in active route-backed workflows across 9 files; one additional native input is in the dormant legacy recap component used by an unrouted legacy view. The Admin attendance pair is declared through `x-ui.input` (which renders `flux:input`) rather than a literal native `<input>` tag.
+The initial source audit (before the shared datepicker pilot) found **16 date-only input declarations across 10 app-owned Blade view/component files**: 15 were in active route-backed workflows across 9 files; one additional native input was in the dormant legacy recap component used by an unrouted legacy view. The table below preserves that baseline inventory, not the current post-pilot count. The Admin attendance pair is declared through `x-ui.input` (which renders `flux:input`) rather than a literal native `<input>` tag.
 
 | Source | Count | Initial classification |
 |---|---:|---|
@@ -215,7 +215,16 @@ The six semantic range pairs are Project dates, Audit Log filters, Leave Request
 
 The source inventory also found **6 `datetime-local` inputs in 5 files**: Admin overtime detail (2), Employee overtime form (1), Employee attendance correction (1), Admin attendance correction modal (1), and Employee attendance view (1). These are not date-only fields and must not be migrated to date-only Flatpickr. No native `type="time"`, `type="month"`, or `type="week"` occurrences were found by the source search. This does not rule out date-like Flux fields or JavaScript-generated controls; those remain to be checked.
 
-The current attendance datepicker is a specialized Employee attendance calendar with status indicators and Week Strip synchronization. It is not yet a general-purpose single/range owner. The Week Strip and the recap page's desktop calendar remain separate interaction patterns.
+After the T2 pilot integration, generic date-only fields are owned by `x-ui.date-picker` (`single` and `range`) and `resources/js/components/date-picker.js`. The pilot now uses that owner for Admin Attendance (`dateFrom` / `dateTo` Livewire range), Admin Audit Log (`from` / `to` GET range), and Employee `joined_at` on create/edit (single). These are deliberately limited pilot adopters; the remaining project, leave-request, Employee request/history, and Admin daily-recap date controls remain on their existing owners until T6–T8 adoption. The specialized `x-attendance.calendar`, Employee Week Date Strip, and recap page's desktop calendar remain separate interaction patterns.
+
+### Post-T2 pilot source inventory update — 2026-11-11
+
+The four pilot pages replace six original date-only input declarations with three `x-ui.date-picker` instances:
+- Admin Attendance: two hidden backend endpoint values (`dateFrom`, `dateTo`) behind one visible range control.
+- Admin Audit Log: two hidden GET endpoint values (`from`, `to`) behind one visible range control.
+- Employee create/edit: one hidden `joined_at` value behind one visible single-date control on each page.
+
+The pre-T2 table above remains the baseline used to plan adoption. After these pilot replacements, the source inventory leaves **9 active native date-only declarations** (Project 2, Employee Leave Request create 2, Employee request list 2, Employee attendance history 2, Admin daily recap 1) plus **1 dormant legacy declaration**. The shared picker adds its own hidden endpoint inputs; those are intentionally `type="hidden"` and are not additional visible date controls.
 
 ### Date-range binding and URL contract review — 2026-11-11
 
