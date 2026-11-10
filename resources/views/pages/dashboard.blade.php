@@ -243,7 +243,7 @@
                             </div>
 
                             @if ($showTimeDetails)
-                                <dl class="grid {{ $employeeDashboard['todayDurationMinutes'] !== null && $todayStatus['status'] 'needs_review' ? 'grid-cols-3' : 'grid-cols-2' }} divide-x divide-sanmal-border">
+                                <dl class="grid {{ $employeeDashboard['todayDurationMinutes'] !== null && $todayStatus['status'] !== 'needs_review' ? 'grid-cols-3' : 'grid-cols-2' }} divide-x divide-sanmal-border">
                                     <div class="min-w-0 pr-2 sm:pr-6">
                                         <dt class="text-xs font-medium leading-5 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Jam masuk') }}</dt>
                                         <dd class="mt-2 text-xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">
