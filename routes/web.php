@@ -10,6 +10,8 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmployeeController;
 use App\Http\Controllers\AdminLeaveRequestController;
 use App\Http\Controllers\AdminLocationController;
+use App\Http\Controllers\AdminLocationGeocodingController;
+use App\Http\Controllers\AdminLocationMapTileController;
 use App\Http\Controllers\AdminOvertimeRequestController;
 use App\Http\Controllers\AdminPasswordResetRequestController;
 use App\Http\Controllers\AdminProjectController;
