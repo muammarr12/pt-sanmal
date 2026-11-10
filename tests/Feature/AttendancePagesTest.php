@@ -804,6 +804,37 @@ test('attendance calendar selection accepts a valid date outside the legacy 42-d
         ->assertSee('Kam', false);
 });
 
+
+test('attendance calendar rejects future dates in both selection actions using WITA today', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+    $component = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->set('selectedDate', '2026-11-17');
+
+    expect(fn () => $component->instance()->selectCalendarDate('2026-11-19'))
+        ->toThrow(HttpException::class);
+
+    expect(fn () => $component->instance()->selectDate('2026-11-19'))
+        ->toThrow(HttpException::class);
+});
+
+test('attendance week navigation can move through the current week but not into a future week', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->set('selectedDate', '2026-11-10')
+        ->call('shiftWeek', 1)
+        ->assertSet('selectedDate', '2026-11-16')
+        ->call('shiftWeek', 1)
+        ->assertStatus(422)
+        ->assertSet('selectedDate', '2026-11-16');
+});
+
 test('employee attendance keeps the Flatpickr prototype and legacy calendar behind a reversible switch', function () {
     $employee = userWithRole(UserRole::Employee);
 
