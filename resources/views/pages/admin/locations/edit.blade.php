@@ -71,29 +71,11 @@
                 </x-ui.select>
             @endunless
 
-            <x-ui.textarea
-                name="address"
-                :label="__('Alamat lengkap')"
-                :rows="3"
-            >{{ old('address', $location->address) }}</x-ui.textarea>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-ui.input
-                    name="latitude"
-                    type="number"
-                    step="any"
-                    :label="__('Latitude')"
-                    :value="old('latitude', $location->latitude)"
-                />
-
-                <x-ui.input
-                    name="longitude"
-                    type="number"
-                    step="any"
-                    :label="__('Longitude')"
-                    :value="old('longitude', $location->longitude)"
-                />
-            </div>
+            <x-admin.location-address-picker
+                :address="$location->address"
+                :latitude="$location->latitude"
+                :longitude="$location->longitude"
+            />
 
             <x-ui.input
                 name="timezone"
