@@ -54,8 +54,6 @@ class LocationAddressGeocoder
                     ->values()
                     ->all();
             } catch (\\Throwable $exception) {
-                report($exception);
-
                 return null;
             }
         });
