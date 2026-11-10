@@ -677,18 +677,8 @@ test('uses the WITA today as Flatpickr maxDate and updates the constraint reacti
 
     assert.equal(harness.options.maxDate, '2026-11-18');
 
-    harness.component.bindLivewire({
-        $watch(name, callback) {
-            if (name === 'todayDate') this.updateToday = callback;
-            return () => {};
-        },
-    });
-    // Rebind through a single watcher contract without relying on browser-local time.
-    harness.component.cleanupLivewire = [];
-    const updated = createHarness({ selectedDate: '2026-11-10', todayDate: '2026-11-18' });
-    updated.component.init();
     let updateToday;
-    updated.component.bindLivewire({
+    harness.component.bindLivewire({
         $watch(name, callback) {
             if (name === 'todayDate') updateToday = callback;
             return () => {};
@@ -696,7 +686,78 @@ test('uses the WITA today as Flatpickr maxDate and updates the constraint reacti
     });
     updateToday('2026-11-19');
 
-    assert.equal(updated.options.maxDate, '2026-11-19');
+    assert.equal(harness.options.maxDate, '2026-11-19');
+});
+
+test('syncing a selected date also jumps the visible calendar month without dispatching selection', async () => {
+    const requestedMonths = [];
+    const selected = [];
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onSelect: (date) => selected.push(date),
+        onMonthChange: async (month) => {
+            requestedMonths.push(month);
+            return { '2026-12-02': 'review' };
+        },
+    });
+
+    harness.component.init();
+    await harness.component.syncSelectedDate('2026-12-02');
+
+    assert.equal(harness.instance.currentMonth, 11);
+    assert.equal(harness.instance.currentYear, 2026);
+    assert.deepEqual(requestedMonths, ['2026-12']);
+    assert.deepEqual(selected, []);
+});
+
+test('week navigation cannot advance beyond the WITA current week', () => {
+    const selected = [];
+    const harness = createHarness({
+        selectedDate: '2026-11-17',
+        todayDate: '2026-11-18',
+        onSelect: (date) => selected.push(date),
+    });
+
+    harness.component.init();
+
+    assert.equal(harness.component.canShiftWeek(1), false);
+    harness.component.shiftWeek(1);
+    assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-11-17');
+    assert.deepEqual(selected, []);
+
+    assert.equal(harness.component.canShiftWeek(-1), true);
+    harness.component.shiftWeek(-1);
+    assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-11-09');
+    assert.deepEqual(selected, ['2026-11-09']);
+});
+
+test('selecting today moves both the selected date and the visible month', () => {
+    const harness = createHarness({
+        selectedDate: '2026-10-12',
+        todayDate: '2026-11-18',
+    });
+
+    harness.component.init();
+    harness.component.selectDate(harness.component.todayDate);
+
+    assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-11-18');
+    assert.equal(harness.instance.currentMonth, 10);
+    assert.equal(harness.instance.currentYear, 2026);
+});
+
+test('weekly dates after WITA today are marked disabled', () => {
+    const harness = createHarness({
+        selectedDate: '2026-11-18',
+        todayDate: '2026-11-18',
+    });
+
+    harness.component.init();
+
+    const futureDay = harness.component.weekDays.find((day) => day.date === '2026-11-19');
+    const today = harness.component.weekDays.find((day) => day.date === '2026-11-18');
+
+    assert.equal(futureDay.disabled, true);
+    assert.equal(today.disabled, false);
 });
 
 test('syncing a selected date also jumps the visible calendar month without dispatching selection', async () => {
