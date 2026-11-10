@@ -2,7 +2,6 @@
     <x-ui.page max-width="2xl">
         <x-admin.page-header
             :title="__('Tambah Akun')"
-            :description="__('Buat akun Employee atau Admin beserta data kepegawaiannya.')"
         />
 
         <x-admin.flash-message />
@@ -49,7 +48,6 @@
                     <x-ui.input
                         name="employee_number"
                         :label="__('Nomor pegawai')"
-                        :description="__('Dibuat otomatis oleh sistem dan tidak dapat diubah.')"
                         :value="$employeeNumberPreview"
                         readonly
                     />
@@ -101,11 +99,6 @@
                     />
                 </fieldset>
 
-                <div class="border-t border-sanmal-border pt-5">
-                    <flux:callout variant="warning">
-                        {{ __('Password sementara dibuat otomatis. Tautan aktivasi dikirim ke email akun; jika email gagal, admin dapat mengambil password sementara dari halaman edit akun.') }}
-                    </flux:callout>
-                </div>
 
                 <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-5 sm:flex-row sm:justify-end">
                     <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
