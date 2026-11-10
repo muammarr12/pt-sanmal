@@ -92,7 +92,7 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [x] Preserve empty, start-only, end-only, malformed, and reversed initial values without silently reordering backend data.
 - [x] Add Alpine/Livewire model watchers and Alpine destroy cleanup; keep the visible input morphable rather than putting Livewire directives inside wire:ignore.
 - [x] Keep x-attendance.calendar and the Employee Week Date Strip separate from the generic date-only field.
-- [x] Integrate a deliberately small browser pilot: Audit Log GET range and Employee joined_at single-date fields on create/edit; all other date-only fields remain unchanged.
+- [x] Integrate a deliberately small browser pilot: Admin Attendance Livewire range, Audit Log GET range, and Employee joined_at single-date fields on create/edit; all other date-only fields remain unchanged.
 - [x] Add JS and Blade component test specifications for single/range, clear, partial/invalid values, endpoint synchronization, Livewire model updates, Escape focus restoration, and cleanup.
 
 **Pending verification/adoption:**
@@ -267,7 +267,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 |---|---|---|
 | T0 Baseline audit | In progress — Project show route anomaly closed by owner-reported focused GREEN; datepicker runtime, theme flicker, exhaustive color inventory, and fresh baseline evidence remain open | Local `route:list` reports 125 routes; Fortify registration confirmed. Project `show` excluded and `AdminProjectTest` + focused Pint reported PASS by owner (SHA/raw output not supplied). Owner also reports `UiFoundationBladeSyntaxTest`, focused Pint, `npm run test:js`, and browser QA on `/absensi` + `/admin/rekap-harian` passed; no tested SHA/raw output supplied, so not attributed to current head or CI. Six range + three active single-date contracts classified; browser theme-flicker reproduction and exhaustive color scan remain open. Historical CI run `42903460247` failed on earlier `0df0ad2`; see `docs/ui/UI-FOUNDATION-QA.md`. |
 | T1 Ownership/contracts | Complete — source-level ownership and interaction contracts finalized; runtime/browser QA deferred | Updated DESIGN.md, docs/ui/UX-CONTRACT.md, docs/ui/COMPONENT-OWNERSHIP.md, and AGENTS.md; GitHub source audit + Context7 Livewire/Flux docs. No app runtime or test command executed this turn. |
-| T2 Datepicker foundation | In progress — canonical single/range component, regression specifications, and three pilot page integrations added; owner manual browser acceptance pending | x-ui.date-picker, resources/js/components/date-picker.js, Audit Log range pilot, Employee joined_at create/edit single-date pilots; no local tests/build/browser executed. |
+| T2 Datepicker foundation | In progress — canonical single/range component, regression specifications, and three pilot page integrations added; owner manual browser acceptance pending | x-ui.date-picker, resources/js/components/date-picker.js, Admin Attendance Livewire range pilot, Audit Log GET range pilot, Employee joined_at create/edit single-date pilots; no local tests/build/browser executed. |
 | T2 Datepicker single/range | Not started | — |
 | T3 Theme flicker | Not started | — |
 | T4 Semantic colors | Not started | — |
