@@ -47,6 +47,8 @@ function createHarness(config = {}) {
         setDate(value, triggerChange) {
             const date = typeof value === 'string' ? dateFromYmd(value) : value;
             this.selectedDates = [date];
+            this.currentYear = date.getUTCFullYear();
+            this.currentMonth = date.getUTCMonth();
 
             if (triggerChange) {
                 options.onChange([date], ymdFromDate(date), this);
@@ -77,6 +79,8 @@ function createHarness(config = {}) {
         factoryCalls += 1;
         options = nextOptions;
         instance.selectedDates = [dateFromYmd(nextOptions.defaultDate)];
+        instance.currentYear = instance.selectedDates[0].getUTCFullYear();
+        instance.currentMonth = instance.selectedDates[0].getUTCMonth();
 
         return instance;
     };
