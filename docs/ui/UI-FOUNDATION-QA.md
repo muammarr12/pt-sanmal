@@ -147,6 +147,65 @@ Use existing local records for detail/edit routes. For create/edit workflows, ex
 
 The standalone `admin.locations.show` route is intentionally not registered: Location is managed from the Client context, and no separate detail page exists. `AdminLocationRoutesTest.php` protects this decision while retaining the existing Location create/edit and geocoding routes. The redirect route admin.locations.index, /up health endpoint, and framework fallback are not app-owned rendered page entries.
 
+## T0 source audit — 2026-11-11
+
+**Audited branch/head:** `feature/ui-foundation-standardization` / `5cd24be377a4679211c87a5f7082b4e5cf90b695`  
+**PR:** [#41](https://github.com/leonsmith128/pt-sanmal/pull/41), Draft, base `feature/ui-redesign`.  
+**Method:** GitHub source inspection and Context7 documentation review. No application runtime, browser, PHP test, Pint, PHPStan, or Vite build was executed in this audit.
+
+### Date and time input inventory
+
+The current source search found **15 native date-only inputs in 9 app-owned Blade view/component files**:
+
+| Source | Count | Initial classification |
+|---|---:|---|
+| `pages/admin/projects/_form.blade.php` | 2 | Project start/end — semantic range candidate |
+| `pages/admin/audit-logs/index.blade.php` | 2 | Independent from/to filters; verify URL/query contract |
+| `pages/employee/leave-requests/create.blade.php` | 2 | Leave start/end — semantic range candidate |
+| `components/admin/attendance-filters.blade.php` | 2 | Independent dateFrom/dateTo filters; preserve Livewire property names |
+| `components/admin/date-calendar-filter.blade.php` | 1 | Single selected recap date; mobile native input coexists with separate desktop Week Strip/calendar |
+| `pages/admin/employees/create.blade.php` | 1 | Employee hire/start date — single |
+| `pages/admin/employees/edit.blade.php` | 1 | Employee hire/start date — single |
+| `pages/employee/leave-requests/index.blade.php` | 2 | Independent period filters; verify URL/query contract |
+| `pages/employee/attendance-history/index.blade.php` | 2 | Independent period filters; verify URL/query contract |
+
+The initial search also found **6 `datetime-local` inputs in 5 files**: Admin overtime detail (2), Employee overtime form (1), Employee attendance correction (1), Admin attendance correction modal (1), and Employee attendance view (1). These are not date-only fields and must not be migrated to date-only Flatpickr. No native `type="time"`, `type="month"`, or `type="week"` occurrences were found by the source search. This does not rule out date-like Flux fields or JavaScript-generated controls; those remain to be checked.
+
+The current attendance datepicker is a specialized Employee attendance calendar with status indicators and Week Strip synchronization. It is not yet a general-purpose single/range owner. The Week Strip and the recap page's desktop calendar remain separate interaction patterns.
+
+### Theme startup and flicker trace
+
+- Both authenticated and Auth shells include `resources/views/partials/head.blade.php`.
+- That partial emits `@vite([...app.css, app.js])` followed by `@fluxAppearance` inside `<head>`.
+- Flux's current appearance implementation reads `localStorage['flux.appearance']` (default `system`) and applies the root appearance; the app toggles via `$flux.appearance`.
+- Tailwind uses a class-based `.dark` selector. App CSS defines light tokens on `:root` and dark overrides on `.dark`.
+- CSS contains targeted color transitions for controls/links and existing Flatpickr reduced-motion handling; no global transition suppression was found in the inspected base rules.
+- **No proven root cause yet:** the bootstrap placement is a timing risk worth reproducing, but static inspection cannot distinguish first-paint FOUC from intentional transition animation or Livewire/Alpine reinitialization. Browser evidence is required before changing the startup sequence.
+
+### Initial semantic-color drift
+
+The central stylesheet defines a substantial semantic token set, but the source search still finds residual legacy utilities in active views/components, including `text-red-*`, `bg-red-*`, `text-blue-*`, and `bg-blue-*` in attendance camera, Employee overtime/leave/attendance/history, and Admin leave/overtime/attendance-correction surfaces. These usages need contextual classification (error, warning, destructive action, informational link, selected state) before replacement. The CSS also contains several direct hex values in button/badge variants and a second Employee dialect surface override; these are not automatically defects, but need to be checked for token ownership and duplication.
+
+### Regression triage
+
+Historical owner-provided QA recorded:
+- JS tests and asset build passed at that earlier checkpoint.
+- Numeric typography adoption failed on the dashboard stat card.
+- Admin attendance/daily attendance feature tests had failures around findings queue, URL filter state, and activity timeline.
+- Pint reported a formatting issue in `UiLayoutComponentsTest.php`.
+- PHPStan worker exit 255 was associated with the turbo extension and is not evidence of an application type error.
+- Playwright checks were blocked by missing local credentials/environment.
+
+These are historical baseline notes only. They were not rerun on this audit head and must not be reported as current pass/fail evidence.
+
+### Remaining T0 work
+
+- Reconcile every active route against current route registrations, Livewire page registrations, Auth/Fortify callbacks, and the page adoption matrix.
+- Inspect date-like Flux fields and all range bindings, URL query keys, validation restoration, and timezone handling.
+- Reproduce theme flicker in a real browser and identify whether it is initial paint, transitions, or component lifecycle.
+- Complete color/token scan across all active page and shared component views.
+- Obtain fresh owner-run focused tests/build/browser evidence and record exact outputs.
+
 ## Evidence ledger
 
 | Date | Commit SHA | Command / browser | Result | Notes |
