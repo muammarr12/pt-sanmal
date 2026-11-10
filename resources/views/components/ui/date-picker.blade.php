@@ -24,6 +24,10 @@
         throw new \InvalidArgumentException('The date picker mode must be single or range.');
     }
 
+    if (blank($label)) {
+        throw new \InvalidArgumentException('The date picker requires an accessible field label.');
+    }
+
     if ($mode === 'range' && blank($endName)) {
         throw new \InvalidArgumentException('The range date picker requires an endName.');
     }
