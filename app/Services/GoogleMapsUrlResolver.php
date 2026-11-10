@@ -87,9 +87,9 @@ class GoogleMapsUrlResolver
             return false;
         }
 
-        if (strtolower($parts['scheme'] ?? '') === 'https') {
-            // Continue validating the host and optional port.
-        } else {
+        $schemeIsHttps = strtolower($parts['scheme'] ?? '') === 'https';
+
+        if ($schemeIsHttps === false) {
             return false;
         }
 
