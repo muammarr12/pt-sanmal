@@ -31,8 +31,6 @@ class AdminLocationMapTileController extends Controller
 
                 return $response->body();
             } catch (\\Throwable $exception) {
-                report($exception);
-
                 return null;
             }
         });
