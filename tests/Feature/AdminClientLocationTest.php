@@ -125,6 +125,9 @@ it('shows client sites and opens a location form with its client preselected', f
         'client_id' => $client->id,
         'name' => 'Site Klien',
         'type' => 'site',
+        'address' => 'Jalan AP Pettarani, Makassar',
+        'latitude' => '-5.147665',
+        'longitude' => '119.432732',
         'timezone' => 'Asia/Makassar',
         'is_active' => true,
     ]);
@@ -132,6 +135,9 @@ it('shows client sites and opens a location form with its client preselected', f
         'client_id' => null,
         'name' => 'Kantor Internal Modul',
         'type' => 'office',
+        'address' => 'Jalan Urip Sumoharjo, Makassar',
+        'latitude' => '-5.143100',
+        'longitude' => '119.423400',
         'timezone' => 'Asia/Makassar',
         'is_active' => true,
     ]);
@@ -178,12 +184,16 @@ it('shows client sites and opens a location form with its client preselected', f
         ->assertSee('Office Internal SanMal')
         ->assertSee('Daftar Client')
         ->assertSee('Kantor Internal Modul')
+        ->assertSee('Jalan Urip Sumoharjo, Makassar')
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=-5.143100%2C119.423400', false)
         ->assertDontSee('Site Klien');
 
     $this->actingAs($admin)
         ->get(route('admin.clients.show', $client))
         ->assertOk()
         ->assertSee($site->name)
+        ->assertSee('Jalan AP Pettarani, Makassar')
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=-5.147665%2C119.432732', false)
         ->assertSeeInOrder(['Site Klien', 'Project Site Klien', 'Site Zulu', 'Project Site Zulu'])
         ->assertSee('Project di Site ini')
         ->assertSee('Total Site')
