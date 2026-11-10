@@ -109,6 +109,11 @@
                                     label-class="text-xs text-[var(--sanmal-text-muted)]"
                                     value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)]"
                                 >{{ $employee->positionLabel() ?: '—' }}</x-ui.metadata-item>
+                                <x-ui.metadata-item
+                                    :label="__('Nomor telepon')"
+                                    label-class="text-xs text-[var(--sanmal-text-muted)]"
+                                    value-class="mt-0.5 break-all font-medium text-[var(--sanmal-text-primary)] font-mono tabular-nums"
+                                >{{ $employee->phone ?: '—' }}</x-ui.metadata-item>
                             </dl>
 
                             <div class="mt-auto border-t border-sanmal-border pt-3">
@@ -133,11 +138,12 @@
                     aria-label="{{ __('Tabel manajemen akun; geser horizontal untuk melihat seluruh kolom') }}"
                     tabindex="0"
                 >
-                    <table class="min-w-[52rem] w-full text-sm">
+                    <table class="min-w-[60rem] w-full text-sm">
                         <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
                                 <th scope="col" class="px-3 py-2">{{ __('Akun') }}</th>
                                 <th scope="col" class="px-3 py-2">{{ __('Nomor') }}</th>
+                                <th scope="col" class="px-3 py-2">{{ __('Telepon') }}</th>
                                 <th scope="col" class="px-3 py-2">{{ __('Role') }}</th>
                                 <th scope="col" class="px-3 py-2">{{ __('Jabatan') }}</th>
                                 <th scope="col" class="px-3 py-2">{{ __('Status') }}</th>
@@ -158,6 +164,7 @@
                                         </div>
                                     </td>
                                     <td class="max-w-40 break-words px-3 py-2 font-mono tabular-nums">{{ $employee->employee_number ?: '—' }}</td>
+                                    <td class="max-w-36 break-all px-3 py-2 font-mono tabular-nums">{{ $employee->phone ?: '—' }}</td>
                                     <td class="px-3 py-2">{{ $employee->user->role->label() }}</td>
                                     <td class="max-w-56 break-words px-3 py-2">{{ $employee->positionLabel() ?: '—' }}</td>
                                     <td class="whitespace-nowrap px-3 py-2">

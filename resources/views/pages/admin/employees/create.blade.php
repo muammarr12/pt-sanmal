@@ -7,8 +7,8 @@
 
         <x-admin.flash-message />
 
-        <x-ui.card padding="p-5 sm:p-6">
-            <form method="POST" action="{{ route('admin.employees.store') }}" class="space-y-6" x-data="{ accountRole: @js(old('role', 'employee')) }">
+        <x-ui.card padding="p-5 sm:p-6" class="overflow-hidden">
+            <form method="POST" action="{{ route('admin.employees.store') }}" class="space-y-5" x-data="{ accountRole: @js(old('role', 'employee')) }" novalidate>
                 @csrf
 
                 <fieldset class="grid min-w-0 gap-4">
@@ -41,7 +41,7 @@
                     </x-ui.select>
                 </fieldset>
 
-                <fieldset class="grid min-w-0 gap-4 sm:grid-cols-2">
+                <fieldset class="grid min-w-0 gap-4 border-t border-sanmal-border pt-5 sm:grid-cols-2">
                     <legend class="mb-1 text-sm font-semibold text-[var(--sanmal-text-primary)] sm:col-span-2">
                         {{ __('Data kepegawaian') }}
                     </legend>
@@ -56,6 +56,9 @@
 
                     <x-ui.input
                         name="phone"
+                        type="tel"
+                        autocomplete="tel"
+                        inputmode="tel"
                         :label="__('Nomor telepon')"
                         :value="old('phone')"
                     />
@@ -98,11 +101,13 @@
                     />
                 </fieldset>
 
-                <flux:callout variant="warning">
-                    {{ __('Password sementara dibuat otomatis. Tautan aktivasi dikirim ke email akun; jika email gagal, admin dapat menyalin password sementara dari halaman detail akun.') }}
-                </flux:callout>
+                <div class="border-t border-sanmal-border pt-5">
+                    <flux:callout variant="warning">
+                        {{ __('Password sementara dibuat otomatis. Tautan aktivasi dikirim ke email akun; jika email gagal, admin dapat mengambil password sementara dari halaman edit akun.') }}
+                    </flux:callout>
+                </div>
 
-                <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-5 sm:flex-row sm:justify-end">
                     <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
                         {{ __('Batal') }}
                     </x-ui.button>

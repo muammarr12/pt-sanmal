@@ -15,7 +15,7 @@ function employeePageAdmin(): User
     return $user;
 }
 
-function employeePageRecord(string $name, string $number, bool $active = true): Employee
+function employeePageRecord(string $name, string $number, bool $active = true, ?string $phone = null): Employee
 {
     $user = User::factory()->create(['name' => $name]);
     $user->forceFill([
@@ -27,6 +27,7 @@ function employeePageRecord(string $name, string $number, bool $active = true): 
         'user_id' => $user->id,
         'position' => 'technician',
         'employee_number' => $number,
+        'phone' => $phone,
     ]);
 }
 
@@ -50,6 +51,31 @@ it('renders employee cards for narrower screens and a table for wide screens', f
         ->assertSee(route('admin.employees.edit', $employee), false)
         ->assertSee('Cari akun')
         ->assertSee('Status akun');
+});
+
+
+it('shows phone numbers in mobile cards and the desktop table, with an explicit empty value', function () {
+    employeePageRecord('Pegawai Dengan Telepon', 'EMP-TELPON', true, '0812345678901234567890');
+    employeePageRecord('Pegawai Tanpa Telepon', 'EMP-TANPA-TELPON');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.index'))
+        ->assertOk()
+        ->assertSee('Nomor telepon')
+        ->assertSee('Telepon')
+        ->assertSee('0812345678901234567890')
+        ->assertSee('Pegawai Tanpa Telepon')
+        ->assertSee('—');
+});
+
+it('does not include phone numbers in employee search', function () {
+    employeePageRecord('Pegawai Kontak Rahasia', 'EMP-KONTAK', true, '081299887766');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.index', ['q' => '081299887766']))
+        ->assertOk()
+        ->assertSee('Belum ada akun yang sesuai dengan filter.')
+        ->assertDontSee('Pegawai Kontak Rahasia');
 });
 
 it('shows role and position as separate values for Employee and Admin accounts', function () {

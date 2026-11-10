@@ -386,8 +386,11 @@ test('admin employee detail exposes account status and a protected temporary-pas
         ->assertOk()
         ->assertSee('Status akun')
         ->assertSee('Belum terverifikasi')
-        ->assertSee('Salin password sementara')
-        ->assertSee('password-sementara');
+        ->assertSee('Tampilkan password sementara')
+        ->assertSee('Salin password')
+        ->assertSee('password-sementara')
+        ->assertSee("passwordVisible ? 'text' : 'password'", false)
+        ->assertDontSee('temporary-password-value');
 });
 
 test('admin employee index labels pending accounts consistently on desktop and mobile', function () {

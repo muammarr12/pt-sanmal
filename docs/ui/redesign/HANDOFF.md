@@ -8,7 +8,8 @@ Mulai dari sini untuk pekerjaan F2–F6.
 - Implementation plan: `docs/superpowers/plans/2026-11-10-admin-employee-management-redesign.md`
 - Scope: Admin employee index, create, edit.
 - Product decisions: phone tampil di index saja dan tidak masuk search; edit memakai satu workspace dengan divider; credential tetap reveal on-demand.
-- Dokumentasi task ini dibuat pada branch `feature/admin-employee-management-redesign`; PR dokumentasi menargetkan `feature/ui-redesign`. Implementasi belum dimulai dan harus dipisah ke perubahan/PR implementasi setelah spec direview.
+- Spec/plan berada pada branch `feature/admin-employee-management-redesign` (PR #39). Implementasi dikerjakan terpisah pada `feature/admin-employee-management-redesign-ui` sebagai PR bertingkat yang menargetkan branch dokumentasi sampai PR #39 digabungkan.
+- QA report: `docs/ui/redesign/QA-F3-admin-employee-management.md`. Browser QA dan command checks harus mengikuti bukti aktual; environment tanpa checkout/runtime ditandai NOT RUN.
 
 ## Sumber resmi
 
