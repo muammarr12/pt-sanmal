@@ -405,6 +405,21 @@ test('syncs external Livewire model changes without emitting another input event
     assert.equal(cleanupCount, 2);
 });
 
+test('cleans up safely when Livewire watchers do not return callbacks', () => {
+    const harness = createHarness({
+        mode: 'range',
+        startModel: 'dateFrom',
+        endModel: 'dateTo',
+    });
+
+    harness.component.init();
+    harness.component.bindLivewire({
+        $watch() {},
+    });
+
+    assert.doesNotThrow(() => harness.component.destroy());
+});
+
 test('does not duplicate instances and destroys the Flatpickr instance on cleanup', () => {
     const harness = createHarness({ mode: 'single', startValue: '2026-11-10' });
 
