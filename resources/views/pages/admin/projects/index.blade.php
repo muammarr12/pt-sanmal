@@ -50,7 +50,7 @@
                                 <div class="min-w-0">
                                     <p class="break-words font-semibold text-[var(--sanmal-text-primary)]">{{ $project->name }}</p>
                                     <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                                        <span class="font-mono text-xs tabular-nums text-[var(--sanmal-text-muted)]">{{ $project->code }}</span>
+                                        <span class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $project->code }}</span>
                                         <x-ui.badge size="sm" color="blue">{{ $project->project_type->label() }}</x-ui.badge>
                                     </div>
                                 </div>
@@ -76,7 +76,7 @@
                             </dl>
 
                             <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border pt-2 text-xs">
-                                <span class="text-[var(--sanmal-text-secondary)] tabular-nums">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
+                                <span class="text-[var(--sanmal-text-secondary)] sanmal-numeric">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
                                 <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue">
                                     {{ __('Detail proyek') }}
                                     <flux:icon name="chevron-down" variant="micro" class="transition-transform group-open:rotate-180" />
@@ -88,7 +88,7 @@
                             <x-ui.metadata-item
                                 :label="__('Periode mulai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                value-class="mt-0.5 font-medium tabular-nums"
+                                value-class="mt-0.5 font-medium sanmal-numeric"
                             >
                                 @if ($project->start_date)
                                     <time datetime="{{ $project->start_date->toIso8601String() }}">{{ $project->start_date->format('d M Y') }}</time>
@@ -99,7 +99,7 @@
                             <x-ui.metadata-item
                                 :label="__('Periode selesai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                value-class="mt-0.5 font-medium tabular-nums"
+                                value-class="mt-0.5 font-medium sanmal-numeric"
                             >
                                 @if ($project->end_date)
                                     <time datetime="{{ $project->end_date->toIso8601String() }}">{{ $project->end_date->format('d M Y') }}</time>
