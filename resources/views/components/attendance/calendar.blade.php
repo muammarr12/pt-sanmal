@@ -40,6 +40,7 @@
 
         <div x-show="useFlatpickrPrototype" x-cloak>
             <div
+                wire:ignore
                 x-data="attendanceDatePicker({
                     selectedDate: @js($selectedDate),
                     todayDate: @js($todayDate),
@@ -47,7 +48,7 @@
                     onSelect: (date) => $wire.selectCalendarDate(date),
                     onMonthChange: (month) => $wire.calendarIndicatorsForMonth(month),
                 })"
-                x-init="$wire.$watch('selectedDate', (value) => syncSelectedDate(value))"
+                x-init="bindLivewire($wire)"
                 x-on:attendance-calendar-fallback.window="close()"
                 class="mx-auto w-full max-w-4xl min-w-0 rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm"
             >
