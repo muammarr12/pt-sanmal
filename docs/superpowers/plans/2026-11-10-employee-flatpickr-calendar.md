@@ -125,25 +125,25 @@
 - Keep `selectCalendarDate(string $date)` as the server-authoritative selection action; validate a real date by strict `Y-m-d` parse/round-trip, then update `selectedDate` and invalidate the same computed state as today.
 - Existing weekly strip continues to receive `weekCalendarDays` unchanged.
 
-- [ ] **Step 1: Add feature tests for the month indicator payload**
+- [x] **Step 1: Add feature tests for the month indicator payload**
   - Assert the returned map uses the same `AttendanceCalendarService` statuses as `weekCalendarDays`.
   - Assert invalid month input is rejected.
   - Assert a month payload includes the Monday-aligned 42-day calendar grid.
   - Assert malformed/nonexistent date selection is rejected and a valid arbitrary date updates `selectedDate` and the visible week.
 
-- [ ] **Step 2: Implement server month-range retrieval**
+- [x] **Step 2: Implement server month-range retrieval**
   - Validate the month parameter with exact `Y-m` parse/round-trip.
   - Calculate the first Monday on/before the month start and the inclusive end 41 days later.
   - Return `attendanceIndicatorsForRange()` for that range; do not calculate statuses per date and do not mutate selected-date state while fetching a month map.
 
-- [ ] **Step 3: Connect selection and month indicators**
+- [x] **Step 3: Connect selection and month indicators**
   - Configure Flatpickr's `onChange` to call `selectCalendarDate(date)`.
   - Configure `onMonthChange`/initialization to request one month-range indicator map, then redraw the picker.
   - Apply only the latest month response; an older response must not replace markers for the currently visible month.
   - Synchronize external Livewire date changes into the same Flatpickr instance without dispatching a second selection.
   - Keep the existing weekly strip functional and unchanged while the new presentation is evaluated.
 
-- [ ] **Step 4: Verify feature tests**
+- [x] **Step 4: Verify feature tests**
   - Run: `php artisan test tests/Feature/AttendancePagesTest.php`
   - Expected: all attendance page tests pass, including the new date-picker and indicator assertions.
 
@@ -193,3 +193,23 @@ Implemented and committed:
 - Added Node's built-in test suite for the adapter contract and wired `npm run test:js` into `tests.yml`.
 
 **Local verification passed (2026-11-10):** `npm run test:js` passed 11/11 tests; `npm run build` completed successfully in 6.85s; `npm install` reported 0 vulnerabilities. Laravel Fonts emitted a non-blocking notice because optional `fontaine` is not installed. The CI JavaScript component-test step also passed. The overall CI run remains red because the MariaDB test stage reports 8 failures in existing `AdminAttendancePageTest`/`DashboardTest` assertions (474 passed, 2 skipped); these are outside this Employee calendar prototype and are not attributed to the adapter. Browser QA remains Task 4.
+
+
+### Task 3 implementation checkpoint — 2026-11-10
+
+Implemented and committed on `feature/employee-flatpickr-calendar-prototype`:
+- Added the Livewire `#[Json]` action `calendarIndicatorsForMonth(string $month): array`. It strictly parses `Y-m`, calculates a Monday-aligned 42-day grid in `RecordAttendance::DEFAULT_TIMEZONE`, and delegates all status calculation to the existing `AttendanceCalendarService`.
+- Hardened `selectCalendarDate()` with strict `Y-m-d` parse/error/round-trip validation. Valid dates outside the old 42-day grid now update `selectedDate`, `calendarMonth`, and the existing computed-state invalidation; malformed and impossible dates return 422.
+- Enabled the Flatpickr presentation only on Employee Attendance. The existing weekly strip and monthly dialog markup remain intact behind a reversible prototype/fallback switch.
+- Connected initial month loading and Flatpickr month/year hooks to the JSON action. Requests are deduplicated per month, stale responses are ignored, and returning to an already-loaded month invalidates an in-flight request for another month.
+- External Livewire `selectedDate` changes synchronize into the same Flatpickr instance with `triggerChange: false`; failed indicator retrieval clears markers and shows a non-blocking message while date selection remains available.
+- The weekly row and monthly markers use the same status vocabulary. Unknown keys are omitted; `none` remains distinct from `null`.
+- Added accessible dialog labeling, keyboard focus transfer into the selected day, Escape close/focus return, and a reversible legacy-calendar switch.
+
+**CI verification (run #2213, commit `08ec7aa6cae1cd801156e0278508b86a66b47100`):**
+- JavaScript adapter tests: 18/18 passed.
+- Pint formatting check: passed.
+- Vite production build (run by `composer setup`): passed in 1.32s.
+- `AttendancePagesTest` passed as part of the full SQLite suite, including the new month payload, strict date validation, arbitrary-date selection, and fallback-switch tests.
+- The CI gate remains red before MariaDB-wide/static-analysis stages because the existing Admin attendance regression gate has 1 failure (50 passed), and the full SQLite suite reports 8 existing Admin/Dashboard failures (479 passed, 2 skipped). No `AttendancePagesTest` failures were reported.
+- Browser QA remains Task 4; the PR remains draft and must not be merged before that review.
