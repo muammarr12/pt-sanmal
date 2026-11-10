@@ -63,6 +63,8 @@ it('renders the audit log with accessible table navigation and shared filters', 
         ->assertSee('name="action"', false)
         ->assertSee('name="from"', false)
         ->assertSee('name="to"', false)
+        ->assertSee('data-date-picker-mode="range"', false)
+        ->assertSee('Pilih rentang tanggal')
         ->assertSee('role="region"', false)
         ->assertSee('aria-label="Daftar catatan audit"', false)
         ->assertSee('Belum ada catatan audit.');
