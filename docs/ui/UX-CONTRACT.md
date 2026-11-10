@@ -33,6 +33,7 @@ Flux is the underlying component implementation. The SanMal-facing API is the ex
 |---|---|---|
 | Action/link button | x-ui.button over flux:button | Use href for navigation and button semantics for actions. Preserve forwarded wire, Alpine, ARIA, data, native and class attributes. |
 | Field shell and common controls | x-ui.field, x-ui.input, x-ui.select, x-ui.textarea, x-ui.checkbox | The field shell owns label, description and error presentation; the control owns its native value/binding. Specialized controls without a SanMal wrapper may use Flux/native controls with explicit label/error association. |
+| Date-only input | x-ui.date-picker + resources/js/components/date-picker.js | Single/range; one visible field for ranges, two hidden Y-m-d endpoint values, paired Livewire models, Indonesian locale and date-only parsing. |
 | Generic status | x-ui.badge | Domain enums/adapters own domain label and tone mapping. |
 | Surface | x-ui.card | Use anchor semantics when the card itself navigates; otherwise use a non-interactive surface. |
 | Page composition | x-ui.page, x-ui.page-header, x-ui.section | Page owns outer width/gutters/vertical rhythm; sections own their internal composition. |
