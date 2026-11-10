@@ -38,6 +38,7 @@ new #[Title('Absensi')] class extends Component {
     public $selfie = null;
     public string $selfieSource = 'camera';
     public string $selectedDate = '';
+    public string $todayDate = '';
     public string $calendarMonth = '';
     public bool $showMonthlyCalendar = false;
     public string $overtimeReason = '';
@@ -59,10 +60,16 @@ new #[Title('Absensi')] class extends Component {
         // Superadmin (tanpa profil pegawai) dan akun nonaktif tidak boleh absen.
         abort_unless($user->is_active && $user->employee, 403);
 
-        $this->selectedDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->selectedDate = $this->todayDate;
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
         $this->locationId = $this->officeLocations->first()?->id;
         $this->projectId = $this->projects->first()?->id;
+    }
+
+    public function hydrate(): void
+    {
+        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
     }
 
     #[Computed]
@@ -418,6 +425,10 @@ new #[Title('Absensi')] class extends Component {
         $this->reset('latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt', 'selfie', 'selfieSource');
         unset($this->openSession, $this->history, $this->overtimeRequest, $this->selectedDateOvertimeRequests, $this->hasClockInToday);
 
+        if ($attendanceType !== AttendanceType::OvertimeStart) {
+            $this->dispatch('attendance-recorded');
+        }
+
         Flux::modal('confirm-attendance')->close();
 
         Flux::toast(
@@ -465,7 +476,7 @@ new #[Title('Absensi')] class extends Component {
             :selected-date="$selectedDate"
             :selected-month-label="Carbon::parse($selectedDate)->translatedFormat('F Y')"
             :calendar-month-label="Carbon::parse($calendarMonth)->translatedFormat('F Y')"
-            :today-date="now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()"
+            :today-date="$todayDate"
             :show-monthly-calendar="$showMonthlyCalendar"
             :prototype="true"
         />
