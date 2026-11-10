@@ -1056,7 +1056,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             </div>
                             <label class="grid gap-1 text-sm">
                                 <span class="font-medium">{{ __('Waktu efektif') }}</span>
-                                <input type="datetime-local" name="recorded_at_local" required value="{{ $record->effectiveRecordedAtLocal()->format('Y-m-d\\TH:i') }}" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm">
+                                <input type="datetime-local" name="recorded_at_local" required value="{{ $record->effectiveRecordedAtLocal()->format('Y-m-d\TH:i') }}" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm">
                             </label>
                             <label class="grid gap-1 text-sm">
                                 <span class="font-medium">{{ __('Alasan wajib') }}</span>
