@@ -100,6 +100,8 @@ export EMPLOYEE_PASSWORD='your-local-password'
 npx playwright test e2e/attendance-date-picker.spec.js
 ```
 
+**Do not execute the command below during the current T2 checkpoint.** It is retained for a later owner-approved E2E pass after the manual pilot inspection and credential setup are complete.
+
 The focused Playwright spec covers:
 - Opening/closing Flatpickr and month navigation.
 - Month-indicator refresh through the Livewire update request.
