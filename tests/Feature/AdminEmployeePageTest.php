@@ -315,6 +315,7 @@ it('requires an explicit confirmation before saving employee account changes', f
         ->assertSee('x-on:submit.prevent="saveConfirmOpen = true"', false)
         ->assertSee('id="save-employee-changes-dialog"', false)
         ->assertSee('Simpan perubahan?')
+        ->assertSee('Hak akses pengguna akan mengikuti role baru.')
         ->assertSee('Periksa kembali')
         ->assertSee('Simpan perubahan');
 });
