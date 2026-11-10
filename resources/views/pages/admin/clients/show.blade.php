@@ -65,7 +65,7 @@
                     <div class="mt-4 border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
                         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-medium text-sanmal-text-primary">{{ __('Project di Site ini') }}</h4>
-                            <span class="text-xs tabular-nums text-sanmal-text-muted">{{ number_format($location->projects->count()) }} {{ __('Project') }}</span>
+                            <span class="text-xs tabular-nums text-sanmal-text-muted">{{ number_format($location->projects_count) }} {{ __('Project') }}</span>
                         </div>
                         @if ($location->projects->isNotEmpty())
                             <ul class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
@@ -82,14 +82,14 @@
                                     </li>
                                 @endforeach
                             </ul>
-                            @if ($location->projects->count() > 3)
+                            @if ($location->projects_count > 3)
                                 <div class="mt-2 flex justify-end">
                                     <x-ui.button
                                         size="sm"
                                         variant="ghost"
                                         href="{{ route('admin.projects.index', ['client_id' => $client->id, 'location_id' => $location->id]) }}"
                                     >
-                                        {{ __('Lihat semua Project') }} ({{ number_format($location->projects->count()) }})
+                                        {{ __('Lihat semua Project') }} ({{ number_format($location->projects_count) }})
                                     </x-ui.button>
                                 </div>
                             @endif
