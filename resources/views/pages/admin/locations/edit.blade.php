@@ -19,10 +19,16 @@
         <form
             method="POST"
             action="{{ route('admin.locations.update', $location) }}"
-            class="space-y-4"
+            class="space-y-6"
         >
             @csrf
             @method('PUT')
+
+            <section aria-labelledby="location-identity-heading" class="space-y-3">
+                <div>
+                    <flux:heading id="location-identity-heading" level="2" size="lg">{{ __('Informasi lokasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Periksa identitas dan pemilik lokasi sebelum memperbarui data.') }}</flux:text>
+                </div>
 
             @if ($hasHistory)
                 <input type="hidden" name="client_id" value="{{ $location->client_id ?? '' }}">
@@ -71,6 +77,8 @@
                 </x-ui.select>
             @endunless
 
+            </section>
+
             <x-admin.location-address-picker
                 :address="$location->address"
                 :google-maps-url="$location->google_maps_url"
@@ -78,6 +86,11 @@
                 :longitude="$location->longitude"
             />
 
+            <section aria-labelledby="location-settings-heading" class="space-y-3 border-t border-sanmal-border pt-5 dark:border-sanmal-border-dark">
+                <div>
+                    <flux:heading id="location-settings-heading" level="2" size="lg">{{ __('Pengaturan lokasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Atur zona waktu dan status operasional lokasi.') }}</flux:text>
+                </div>
             <x-ui.input
                 name="timezone"
                 :label="__('Timezone lokasi')"
@@ -102,7 +115,9 @@
                 </flux:select.option>
             </x-ui.select>
 
-            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            </section>
+
+            <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-5 sm:flex-row sm:justify-end dark:border-sanmal-border-dark">
                 <x-ui.button
                     :href="$location->client_id ? route('admin.clients.show', $location->client_id) : route('admin.clients.index')"
                     variant="outline"
