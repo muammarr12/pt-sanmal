@@ -140,7 +140,7 @@ new #[Title('Absensi')] class extends Component {
     {
         try {
             $date = Carbon::createFromFormat('!'.$format, $value, RecordAttendance::DEFAULT_TIMEZONE);
-        } catch (\InvalidArgumentException) {
+        } catch (\InvalidArgumentException|\ValueError) {
             return null;
         }
 
