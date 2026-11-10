@@ -80,7 +80,7 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 **Blocked by:** T0, T1.
 
-**Deliverable:** One reusable datepicker for every app-owned date-only input, including one-field range filters.
+**Deliverable:** One reusable single/range datepicker foundation plus a deliberately small pilot. Complete migration of the remaining app-owned date-only fields belongs to T6–T8 after the owner accepts the foundation in manual browser QA.
 
 **Ruling (owner-directed sequencing):** Proceed with the reusable source foundation while T0's manual browser inspection is pending. The owner asked to defer Playwright and will inspect/use the new component directly in the browser before broad page migration. Keep all non-pilot date-only fields unchanged until that initial manual check is accepted.
 
@@ -102,7 +102,9 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [ ] Verify Employee Week Date Strip synchronization only when the attendance workflow is adopted; the generic picker must not replace the Week Strip.
 - [ ] Migrate inventoried date-only fields in later T6–T8 page adoption tasks; native inputs remain in place until the owner accepts the foundation.
 
-**Acceptance:** All app-owned date-only fields use the canonical owner; semantic range filters use one visible field and preserve backend contracts; browser lifecycle is stable; Week Strip and domain date rules remain intact. The source implementation checkpoint alone does not satisfy acceptance.
+**T2 foundation acceptance:** The canonical owner supports single and range modes; the pilot workflows preserve existing field names, values, validation/query/Livewire contracts; focused JS/Blade tests and build pass; and the owner accepts manual browser behavior. Full app-wide adoption is intentionally deferred to T6–T8. The Week Strip and domain date rules remain intact. The source implementation checkpoint alone does not satisfy acceptance.
+
+**Static review note — 2026-11-11:** Re-read the current date-picker JS owner, Blade component, focused JS/Blade tests, CSS theme/reduced-motion/touch rules, and all four pilot integrations. The source contracts are internally consistent with the public single/range API and protected backend names. No production code was changed in this review. Local tests, Pint, build, and manual browser behavior remain unverified; the Playwright credential failure is an environment/setup failure and is not evidence of a datepicker defect.
 
 ## T3 — Diagnose and fix Light/Dark theme flicker
 
