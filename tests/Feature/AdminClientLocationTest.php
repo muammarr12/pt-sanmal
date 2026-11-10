@@ -577,3 +577,31 @@ it('keeps client create and edit addresses text-only without gps fields', functi
         ->assertDontSee('name="longitude"', false)
         ->assertDontSee('address-picker');
 });
+
+it('prevents changing location owner or type after project history exists', function () {
+    $client = Client::query()->create(['code' => 'CL-PROJECT-HISTORY', 'name' => 'Client Project History']);
+    $otherClient = Client::query()->create(['code' => 'CL-PROJECT-HISTORY-OTHER', 'name' => 'Client Other']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Project History',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-OWNER-LOCK',
+        'name' => 'Project Owner Lock',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    expect(fn () => $site->update(['client_id' => $otherClient->id]))
+        ->toThrow(ValidationException::class);
+    expect(fn () => $site->update(['type' => 'office', 'client_id' => null]))
+        ->toThrow(ValidationException::class);
+
+    expect($site->fresh()->client_id)->toBe($client->id)
+        ->and($site->fresh()->type)->toBe('site');
+});
