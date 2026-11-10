@@ -24,17 +24,33 @@
             @csrf
             @method('PUT')
 
-            <x-ui.select name="client_id" :label="__('Pemilik lokasi')">
-                <flux:select.option value="">{{ __('Internal Sanmal') }}</flux:select.option>
-                @foreach ($clients as $client)
-                    <flux:select.option
-                        value="{{ $client->id }}"
-                        :selected="(string) old('client_id', $location->client_id) === (string) $client->id"
-                    >
-                        {{ $client->name }} ({{ $client->code }})
-                    </flux:select.option>
-                @endforeach
-            </x-ui.select>
+            @if ($hasHistory)
+                <input type="hidden" name="client_id" value="{{ $location->client_id ?? '' }}">
+                <input type="hidden" name="type" value="{{ $location->type }}">
+
+                <div class="space-y-2 rounded-xl border border-sanmal-border bg-sanmal-surface-secondary p-3 dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark">
+                    <div>
+                        <p class="text-xs font-medium text-sanmal-text-muted">{{ __('Pemilik lokasi') }}</p>
+                        <p class="text-sm font-medium text-sanmal-text-primary">{{ $location->client ? $location->client->name.' ('.$location->client->code.')' : __('Office Internal SanMal') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-sanmal-text-muted">{{ __('Jenis lokasi') }}</p>
+                        <p class="text-sm font-medium text-sanmal-text-primary">{{ $location->type === 'office' ? __('Office Internal') : __('Site / lapangan') }}</p>
+                    </div>
+                    <p class="text-sm text-sanmal-text-secondary">{{ __('Pemilik dan jenis lokasi dikunci karena lokasi ini sudah memiliki riwayat Project atau absensi. Data historis harus tetap terhubung dengan lokasi yang sama.') }}</p>
+                </div>
+            @else
+                <x-ui.select name="client_id" :label="__('Pemilik lokasi')">
+                    <flux:select.option value="">{{ __('Internal Sanmal') }}</flux:select.option>
+                    @foreach ($clients as $client)
+                        <flux:select.option
+                            value="{{ $client->id }}"
+                            :selected="(string) old('client_id', $location->client_id) === (string) $client->id"
+                        >
+                            {{ $client->name }} ({{ $client->code }})
+                        </flux:select.option>
+                    @endforeach
+                </x-ui.select>
 
             <x-ui.input
                 name="name"
@@ -43,14 +59,16 @@
                 required
             />
 
-            <x-ui.select name="type" :label="__('Jenis lokasi')">
-                <flux:select.option value="office" :selected="old('type', $location->type) === 'office'">
-                    {{ __('Kantor') }}
-                </flux:select.option>
-                <flux:select.option value="site" :selected="old('type', $location->type) === 'site'">
-                    {{ __('Site / lapangan') }}
-                </flux:select.option>
-            </x-ui.select>
+            @unless ($hasHistory)
+                <x-ui.select name="type" :label="__('Jenis lokasi')">
+                    <flux:select.option value="office" :selected="old('type', $location->type) === 'office'">
+                        {{ __('Kantor') }}
+                    </flux:select.option>
+                    <flux:select.option value="site" :selected="old('type', $location->type) === 'site'">
+                        {{ __('Site / lapangan') }}
+                    </flux:select.option>
+                </x-ui.select>
+            @endunless
 
             <x-ui.textarea
                 name="address"
