@@ -254,6 +254,7 @@ it('uses the shared single-date picker for employee joined dates on create and e
     $superadmin = User::factory()->create();
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
     $employee = employeePageRecord('Pegawai Datepicker', 'EMP-DATEPICKER');
+    $employee->forceFill(['joined_at' => '2026-11-10'])->save();
 
     $this->actingAs($superadmin)
         ->get(route('admin.employees.create'))
@@ -265,7 +266,8 @@ it('uses the shared single-date picker for employee joined dates on create and e
         ->get(route('admin.employees.edit', $employee))
         ->assertOk()
         ->assertSee('data-date-picker-mode="single"', false)
-        ->assertSee('name="joined_at"', false);
+        ->assertSee('name="joined_at"', false)
+        ->assertSee('value="2026-11-10"', false);
 });
 
 it('restores the joined date after a validation redirect to employee creation', function () {
