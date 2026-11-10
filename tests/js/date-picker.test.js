@@ -132,12 +132,6 @@ function createHarness(config = {}) {
     };
     const component = createDatePicker(config, {
         flatpickrFactory,
-        locale: {
-            firstDayOfWeek: 0,
-            rangeSeparator: ' to ',
-            weekdays: { shorthand: [], longhand: [] },
-            months: { shorthand: [], longhand: [] },
-        },
         createInputEvent: () => ({ type: 'input', bubbles: true }),
     });
 
@@ -209,6 +203,7 @@ test('initializes a single date with Indonesian locale and date-only constraints
     assert.equal(harness.options.allowInput, false);
     assert.equal(harness.options.disableMobile, true);
     assert.equal(harness.options.locale.firstDayOfWeek, 1);
+    assert.equal(harness.options.locale.months.longhand[0], 'Januari');
     assert.equal(harness.options.rangeSeparator, ' sampai ');
     assert.equal(formatDateOnly(harness.options.defaultDate), '2026-11-10');
     assert.equal(formatDateOnly(harness.options.minDate), '2026-11-01');
