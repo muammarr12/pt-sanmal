@@ -59,7 +59,7 @@
                                 @foreach ($offices as $office)
                                     <tr class="align-middle">
                                         <th scope="row" class="px-4 py-3 font-medium text-sanmal-text-primary">{{ $office->name }}</th>
-                                        <td class="max-w-sm px-4 py-3 text-sanmal-text-secondary"><x-admin.location-map-link :address="$office->address" :latitude="$office->latitude" :longitude="$office->longitude" /></td>
+                                        <td class="max-w-sm px-4 py-3 text-sanmal-text-secondary"><x-admin.location-map-link :address="$office->address" :google-maps-url="$office->google_maps_url" :latitude="$office->latitude" :longitude="$office->longitude" /></td>
                                         <td class="px-4 py-3 whitespace-nowrap tabular-nums text-sanmal-text-secondary">{{ $office->timezone }}</td>
                                         <td class="px-4 py-3 whitespace-nowrap tabular-nums">{{ number_format($office->attendance_records_count) }}</td>
                                         <td class="px-4 py-3"><x-ui.badge :color="$office->is_active ? 'green' : 'neutral'">{{ $office->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge></td>
