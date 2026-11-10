@@ -38,7 +38,6 @@ it('uses the semantic focus token for the collapsible admin filter control', fun
         ->assertSee('Filter fields');
 });
 
-
 it('applies responsive global gutters and vertical rhythm to the page container', function () {
     $this->blade('<x-ui.page><p>Page content</p></x-ui.page>')
         ->assertSee('px-4 sm:px-6 lg:px-8', false)
@@ -67,7 +66,6 @@ it('supports full-width pages without opting out of global page spacing', functi
         ->assertSee('py-6 lg:py-8', false)
         ->assertSee('Dense data');
 });
-
 
 it('keeps narrow form pages constrained while applying the shared outer spacing', function () {
     $this->blade('<x-ui.page max-width="2xl" gap="5" class="!max-w-2xl"><p>Narrow form</p></x-ui.page>')
