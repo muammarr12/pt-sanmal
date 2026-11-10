@@ -1,0 +1,108 @@
+@props([
+    'name',
+    'endName' => null,
+    'id' => null,
+    'mode' => 'single',
+    'label' => null,
+    'description' => null,
+    'value' => null,
+    'endValue' => null,
+    'placeholder' => null,
+    'minDate' => null,
+    'maxDate' => null,
+    'calendarLabel' => null,
+    'startModel' => null,
+    'endModel' => null,
+    'clearable' => true,
+    'required' => false,
+    'disabled' => false,
+    'showError' => true,
+])
+
+@php
+    $mode = $mode === 'range' ? 'range' : 'single';
+    $controlId = $id ?? $name;
+    $startValue = old($name, $value ?? '');
+    $endValue = $mode === 'range' ? old($endName, $endValue ?? '') : '';
+    $hasError = $showError && ($errors->has($name) || ($mode === 'range' && filled($endName) && $errors->has($endName)));
+    $resolvedPlaceholder = $placeholder ?? ($mode === 'range' ? __('Pilih rentang tanggal') : __('Pilih tanggal'));
+    $pickerConfig = [
+        'mode' => $mode,
+        'startValue' => (string) $startValue,
+        'endValue' => (string) $endValue,
+        'minDate' => $minDate,
+        'maxDate' => $maxDate,
+        'startModel' => $startModel,
+        'endModel' => $endModel,
+        'calendarLabel' => $calendarLabel ?? $label ?? __('Pilih tanggal'),
+    ];
+@endphp
+
+<x-ui.field
+    :name="$name"
+    :id="$controlId"
+    :label="$label"
+    :description="$description"
+    :show-error="$showError"
+>
+    <div
+        x-data="datePicker(@js($pickerConfig))"
+        data-date-picker-root
+        data-date-picker-mode="{{ $mode }}"
+        class="w-full min-w-0"
+    >
+        <div class="flex min-w-0 items-center gap-2">
+            <div wire:ignore class="min-w-0 flex-1">
+                <flux:input
+                    :id="$controlId"
+                    type="text"
+                    :placeholder="$resolvedPlaceholder"
+                    :required="$required"
+                    :disabled="$disabled"
+                    :aria-invalid="$hasError ? 'true' : null"
+                    x-ref="input"
+                    data-date-picker-input
+                    {{ $attributes->class(['w-full']) }}
+                />
+            </div>
+
+            @if ($clearable)
+                <button
+                    type="button"
+                    x-cloak
+                    x-show="hasValue"
+                    x-on:click="clear()"
+                    aria-label="{{ __('Hapus tanggal') }}"
+                    title="{{ __('Hapus tanggal') }}"
+                    class="flex size-9 shrink-0 items-center justify-center rounded-lg text-sanmal-text-muted transition hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                >
+                    <flux:icon name="x-mark" variant="micro" />
+                </button>
+            @endif
+        </div>
+
+        <input
+            x-ref="start"
+            type="hidden"
+            name="{{ $name }}"
+            value="{{ $startValue }}"
+            @if (filled($startModel)) wire:model.live="{{ $startModel }}" @endif
+            @disabled($disabled)
+        />
+
+        @if ($mode === 'range')
+            <input
+                x-ref="end"
+                type="hidden"
+                name="{{ $endName }}"
+                value="{{ $endValue }}"
+                @if (filled($endModel)) wire:model.live="{{ $endModel }}" @endif
+                @disabled($disabled)
+            />
+
+            @if ($showError && filled($endName))
+                <flux:error :name="$endName" />
+            @endif
+        @endif
+    </div>
+</x-ui.field>
