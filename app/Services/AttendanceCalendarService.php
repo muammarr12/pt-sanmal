@@ -46,15 +46,25 @@ class AttendanceCalendarService
             ->mapWithKeys(function (array $day, string $date) use ($today, $scheduledOvertimeDates): array {
                 $status = $day['status'];
 
+                if ($date > $today) {
+                    $indicator = match ($status) {
+                        DailyAttendanceStatus::Permission->value => 'permission',
+                        DailyAttendanceStatus::Leave->value => 'leave',
+                        DailyAttendanceStatus::Sick->value => 'sick',
+                        DailyAttendanceStatus::NoRecord->value => $scheduledOvertimeDates->has($date) ? 'overtime' : null,
+                        default => null,
+                    };
+
+                    return [$date => $indicator];
+                }
+
                 $indicator = match ($status) {
                     DailyAttendanceStatus::Present->value => 'present',
                     DailyAttendanceStatus::NeedsReview->value => 'review',
                     DailyAttendanceStatus::Permission->value => 'permission',
                     DailyAttendanceStatus::Leave->value => 'leave',
                     DailyAttendanceStatus::Sick->value => 'sick',
-                    DailyAttendanceStatus::NoRecord->value => $date < $today
-                        ? 'none'
-                        : ($date > $today && $scheduledOvertimeDates->has($date) ? 'overtime' : null),
+                    DailyAttendanceStatus::NoRecord->value => 'none',
                     default => null,
                 };
 
