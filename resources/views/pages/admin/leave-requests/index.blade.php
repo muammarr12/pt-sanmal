@@ -30,7 +30,7 @@
                 <a
                     href="{{ route('admin.leave-requests.index', $pillParams) }}"
                     @if ($isActive) aria-current="page" @endif
-                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs  ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary    shadow-xs' }}"
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary shadow-xs' }}"
                 >
                     @if ($statusValue === 'pending')
                         <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-amber-500' }}"></span>
@@ -59,11 +59,11 @@
                             </div>
                             <x-admin.request-status-badge :status="$item->status" />
                         </div>
-                        <dl class="grid grid-cols-2 gap-3 border-t border-sanmal-border pt-3 text-sm ">
-                            <x-ui.metadata-item :label="__('Periode')" value-class="mt-0.5 font-medium tabular-nums">
+                        <dl class="grid grid-cols-2 gap-3 border-t border-sanmal-border pt-3 text-sm">
+                            <x-ui.metadata-item :label="__('Periode')" value-class="mt-0.5 font-medium sanmal-numeric">
                                 {{ $item->start_date->format('d/m/Y') }} – {{ $item->end_date->format('d/m/Y') }}
                             </x-ui.metadata-item>
-                            <x-ui.metadata-item :label="__('Diajukan')" value-class="mt-0.5 font-mono text-xs text-[var(--sanmal-text-muted)]">
+                            <x-ui.metadata-item :label="__('Diajukan')" value-class="mt-0.5 sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">
                                 {{ $item->created_at->format('d/m/Y H:i') }}
                             </x-ui.metadata-item>
                         </dl>
@@ -82,7 +82,7 @@
         <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
             <div class="overflow-x-auto" role="region" aria-label="{{ __('Daftar permohonan; geser horizontal untuk melihat seluruh kolom') }}" tabindex="0">
                 <table class="w-full text-left text-sm">
-                    <thead class="bg-sanmal-surface-secondary text-xs uppercase tracking-wide text-[var(--sanmal-text-muted)] ">
+                    <thead class="bg-sanmal-surface-secondary text-xs uppercase tracking-wide text-[var(--sanmal-text-muted)]">
                         <tr>
                             <th class="px-3 py-2">{{ __('Pegawai') }}</th>
                             <th class="px-3 py-2">{{ __('Jenis') }}</th>
@@ -92,9 +92,9 @@
                             <th class="px-3 py-2 text-right">{{ __('Detail') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-sanmal-border ">
+                    <tbody class="divide-y divide-sanmal-border">
                         @forelse ($requests as $item)
-                            <tr class="transition-colors hover:bg-sanmal-surface-secondary/40 ">
+                            <tr class="transition-colors hover:bg-sanmal-surface-secondary/40">
                                 <td class="px-3 py-2 font-medium text-[var(--sanmal-text-primary)]">
                                     {{ $item->employee?->user?->name ?? 'Pegawai #'.$item->employee_id }}
                                 </td>
@@ -102,7 +102,7 @@
                                 <td class="whitespace-nowrap px-3 py-2 text-[var(--sanmal-text-secondary)]">
                                     {{ $item->start_date->format('d/m/Y') }} &ndash; {{ $item->end_date->format('d/m/Y') }}
                                 </td>
-                                <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-[var(--sanmal-text-muted)]">
+                                <td class="whitespace-nowrap px-3 py-2 sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">
                                     {{ $item->created_at->format('d/m/Y H:i') }}
                                 </td>
                                 <td class="whitespace-nowrap px-3 py-2">
