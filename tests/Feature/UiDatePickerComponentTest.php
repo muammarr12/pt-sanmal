@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\View\ViewException;
+
 it('renders a single-date picker with a localized visible control and a date-only backend value', function () {
     $this->blade('
         <x-ui.date-picker
@@ -53,13 +55,13 @@ it('renders one visible range control and preserves both backend field names and
 });
 
 it('requires an accessible field label', function () {
-    $this->expectException(\Illuminate\View\ViewException::class);
+    $this->expectException(ViewException::class);
 
     $this->blade('<x-ui.date-picker name="joined_at" />');
 });
 
 it('requires distinct endpoint names for range mode', function () {
-    $this->expectException(\Illuminate\View\ViewException::class);
+    $this->expectException(ViewException::class);
 
     $this->blade('
         <x-ui.date-picker
