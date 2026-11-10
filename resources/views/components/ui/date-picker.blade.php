@@ -32,8 +32,12 @@
         throw new \InvalidArgumentException('The range date picker requires distinct endpoint names.');
     }
 
-    if ($mode === 'single' && filled($endModel)) {
-        throw new \InvalidArgumentException('The single date picker does not accept an endModel.');
+    if ($mode === 'single' && (filled($endName) || filled($endValue) || filled($endModel))) {
+        throw new \InvalidArgumentException('The single date picker does not accept range endpoint props.');
+    }
+
+    if ($mode === 'range' && filled($startModel) && $startModel === $endModel) {
+        throw new \InvalidArgumentException('The range date picker requires distinct Livewire model names.');
     }
 
     if ($mode === 'range' && (filled($startModel) !== filled($endModel))) {
