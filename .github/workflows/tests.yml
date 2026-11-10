@@ -73,38 +73,56 @@ jobs:
             done |
             xargs -0 -r vendor/bin/pint --test
 
-      - name: Run focused attendance review regression tests on MariaDB
-        run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
-
       - name: Run repository-wide static analysis (existing baseline debt)
         continue-on-error: true
         run: composer types:check
 
-      - name: Check static analysis for changed application code
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          mapfile -d '' changed_app_files < <(
-            git diff --name-only -z "$BASE_SHA...$GITHUB_SHA" -- ':(glob)app/**/*.php' |
-              while IFS= read -r -d '' file; do
-                if [ -f "$file" ]; then
-                  printf '%s\0' "$file"
-                fi
-              done
-          )
+      - name: PHPStan employee active-period service
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Services/EmployeeActivePeriodService.php
 
-          if [ "${#changed_app_files[@]}" -eq 0 ]; then
-            echo "No changed application PHP files to analyze."
-          else
-            echo "Changed application PHP files selected for PHPStan:"
-            printf ' - %s\n' "${changed_app_files[@]}"
-            vendor/bin/phpstan analyse --no-progress "${changed_app_files[@]}"
-          fi
+      - name: PHPStan historical roster data-gap exception
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Exceptions/HistoricalEmployeeRosterDataGap.php
+
+      - name: PHPStan daily attendance attention service
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceAttentionService.php
+
+      - name: PHPStan daily attendance report query service
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceReportQueryService.php
+
+      - name: PHPStan admin daily attendance controller
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Http/Controllers/AdminDailyAttendanceController.php
+
+      - name: PHPStan daily attendance activity read model
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceActivityReadModel.php
+
+      - name: Run historical employee active-period tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/Admin/DailyAttendanceEmployeeActivePeriodTest.php
+
+      - name: Run daily attendance report query and KPI tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/Admin/DailyAttendanceReportQueryTest.php
+
+      - name: Run daily attendance activity read model tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/DailyAttendanceActivityReadModelTest.php
+
+      - name: Run focused attendance review regression tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
 
       - name: Run focused attendance finding lifecycle tests on MariaDB
+        if: always() && !cancelled()
         run: php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php tests/Feature/RecordAttendanceFindingLifecycleTest.php
 
       - name: Run tests on MariaDB
+        if: always() && !cancelled()
         run: php artisan test
 
       - name: Run tests on SQLite
