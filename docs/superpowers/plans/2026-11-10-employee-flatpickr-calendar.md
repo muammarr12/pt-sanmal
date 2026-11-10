@@ -224,3 +224,19 @@ Implemented and committed on `feature/employee-flatpickr-calendar-prototype`:
 - CI run #2246: JavaScript adapter tests **26/26 passed**; changed-PHP Pint check **passed**; `AttendancePagesTest` **passed** in the SQLite suite, including the new calendar payload and strict date-selection tests.
 - CI remains red on unrelated Admin/Dashboard baseline assertions: MariaDB focused `AdminAttendancePageTest` has 1 failure (50 passed), caused by the existing assertion at line 924 expecting `px-2 py-3 sm:py-2`; full SQLite suite reports 8 Admin/Dashboard failures (479 passed, 2 skipped). No Employee `AttendancePagesTest` failures were reported.
 - Task 3 implementation and its focused Employee feature tests are complete. Task 4 browser QA remains open; PR #36 must stay draft and unmerged until browser QA and explicit prototype approval.
+
+
+### Calendar behavior hardening checkpoint — 2026-11-10
+
+Implemented follow-up behavior in the Employee prototype:
+- Flatpickr `maxDate` is initialized and reactively updated from the server-provided WITA `todayDate`.
+- Future dates are disabled in the week strip and rejected by both `selectDate()` and `selectCalendarDate()`.
+- Next-week navigation is disabled once the selected week reaches the current WITA week; the server action also rejects attempts to advance into a future week.
+- Date synchronization now uses `setDate()` plus public `jumpToDate()` so the selected date, visible month, and indicator request remain aligned.
+- The Today action follows the same synchronization path.
+- The month/year trigger is content-sized with a neighboring icon-only calendar button.
+- Attendance markers are larger and outlined while preserving semantic status tokens and the `none`/`null` distinction.
+- Added JS regression coverage for date limits, week boundaries, visible-month synchronization, and Today; added Livewire feature coverage for future-date rejection and future-week navigation.
+- Outside-click dismissal remains on Flatpickr's native behavior pending real-browser reproduction; do not add a competing global listener without evidence.
+
+**Verification status:** CI run is pending. Browser QA is still required for the outside-click/touch dismissal, popup positioning, light/dark contrast, and responsive interaction. Keep PR #36 in Draft.
