@@ -90,6 +90,7 @@ These entries are recorded so they are not silently counted as active pages or s
 | Source / route | Current finding | Inventory treatment |
 |---|---|---|
 | `admin.locations.index` | Resource index action redirects to `admin.clients.index`; Location management is surfaced through Client pages. | Redirect, not a separate rendered page. |
+| `admin.projects.show` | `Route::resource('projects', AdminProjectController::class)->except(['destroy'])` registers `GET /admin/projects/{project}`, but the controller has no `show()` method and no Project detail view exists. Existing `AdminProjectTest` does not cover this endpoint. | Registered route anomaly, not a confirmed rendered page; owner decision required before adding a detail page or constraining the resource route. Do not silently alter it during T0. |
 | `admin.locations.show` | Excluded from the Location resource route because Location is managed in the Client context and has no separate detail page. | Not registered; no standalone Location detail route is part of the application contract. |
 | `/up` | Health endpoint configured in bootstrap routing. | Health response, not a UI page. |
 | Root route / `home` | Redirects to `/login`. | Redirect, not a separate page. |
