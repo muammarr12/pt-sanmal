@@ -148,34 +148,39 @@
 
 ## Task 4: Inline Location Address Picker
 
-**Status: Blocked — provider decision required.**
+**Status: Implemented in source; automated CI and browser verification pending.**
 
-**Gate:** Task 0 found Geoapify reverse geocoding and Nominatim fallback only; no map renderer, tiles integration, or forward-geocoding endpoint exists. Task 4 must not proceed until map provider/tiles, attribution, rate limits, server-side key handling, and renderer/dependency are explicitly approved. Until then, retain manual address and coordinate inputs; do not render a placeholder map.
+**Approved provider contract:** Leaflet 1.9.4 + Geoapify Maps (osm-carto) tiles and Geoapify Geocoding API. Reuse the existing server-side GEOAPIFY_API_KEY via Laravel proxy endpoints. Never expose the key through Vite, HTML, JSON, browser URLs, or logs. Keep attendance reverse-geocoding and its Nominatim fallback separate.
 
-**Files (only after audit):**
-- Create candidate: `resources/views/components/admin/address-picker.blade.php`
-- Create candidate: `resources/js/components/address-picker.js`
-- Modify: Location create/edit Blade views
-- Modify: `resources/js/app.js` only if required
-- Modify config/controller/route only if an approved server-side provider proxy is necessary
-- Test: existing Client/Location feature tests plus a focused component/browser test where the repository supports it
+**Files changed**
+- Create: resources/views/components/admin/location-address-picker.blade.php
+- Create: resources/js/components/location-address-picker.js
+- Create: app/Services/LocationAddressGeocoder.php
+- Create: app/Http/Controllers/AdminLocationGeocodingController.php
+- Create: app/Http/Controllers/AdminLocationMapTileController.php
+- Modify: resources/views/pages/admin/locations/create.blade.php
+- Modify: resources/views/pages/admin/locations/edit.blade.php
+- Modify: resources/js/app.js, resources/css/app.css
+- Modify: routes/web.php, package.json, package-lock.json, .env.example
+- Create: tests/Feature/AdminLocationAddressPickerTest.php
 
 **Interfaces**
-- Form field names remain `address`, `latitude`, `longitude`.
-- Coordinate pair remains nullable but atomic: both null or both valid.
-- The candidate component is presentational and does not own persistence, validation policy, or authorization.
+- Form field names remain address, latitude, and longitude.
+- Coordinate pair remains nullable but atomic; existing controller validation remains authoritative.
+- Client create/edit never uses the map component and stays text-only.
+- Browser calls authenticated same-origin routes for autocomplete, reverse geocoding, and tile images.
 
-- [ ] **Step 1: Record provider audit result.** Document chosen existing provider/library, attribution, server/browser key exposure, timeout/rate-limit handling, and why the attendance reverse-geocode endpoint is or is not reusable.
-- [ ] **Step 2: Add failing tests for current form value preservation and coordinate pair validation.** Assert old input and edit values render; assert one coordinate without the other is rejected.
-- [ ] **Step 3: Run tests to confirm RED only for any newly required behavior.** Existing coordinate validation may already pass; do not force a false RED. Record existing passing coverage and add tests only for missing behavior.
-- [ ] **Step 4: Define the minimal picker API.** Use only props/slots required by verified map behavior; do not add a generic map abstraction. Client text-only address fields must not render this map variant.
-- [ ] **Step 5: Implement inline map and address selection.** Keep address and coordinate state synchronized; suggestion selection updates all values; marker updates coordinates; clear action clears both coordinates.
-- [ ] **Step 6: Preserve manual fallback.** Manual address/coordinate entry remains usable if map tiles/geocoding fail, timeout, rate limit, or return no result.
-- [ ] **Step 7: Protect against stale async responses.** Ensure older autocomplete/reverse-geocode responses cannot overwrite newer query state or a manually edited address.
-- [ ] **Step 8: Add tests for no-results/provider-error/manual fallback and stale response.** Use the project's existing JS/component test harness; if none exists, document the missing automated harness and cover behavior in browser QA without claiming automated coverage.
-- [ ] **Step 9: Verify keyboard alternative and mobile geometry.** Marker placement must not be drag-only; map has stable height/aspect ratio and Save/Cancel remain reachable.
-- [ ] **Step 10: Run focused tests and build.** Run `php artisan test tests/Feature/AdminClientLocationTest.php` and `npm run build`; expected: exit code 0. Run Pint/PHPStan if PHP files changed.
-- [ ] **Step 11: Commit Task 4.** Commit only the provider-backed picker files and tests with message `feat: add inline location address picker`.
+- [x] **Step 1: Record provider audit and approval.** Provider, tile style, attribution, API key boundary, cache, timeout, and rate-limit behavior recorded in the design spec and audit addendum.
+- [x] **Step 2: Preserve existing values and coordinate validation.** Existing Location forms retain old input and edit values through component props; existing paired-coordinate validation remains unchanged.
+- [x] **Step 3: Define the minimal shared picker API.** Component accepts only address/latitude/longitude values; it does not own persistence, domain validation, or authorization.
+- [x] **Step 4: Implement inline Leaflet map and address selection.** Suggestions update address + coordinates; map click/marker drag updates coordinates; marker and viewport remain synchronized.
+- [x] **Step 5: Preserve manual fallback.** Address and coordinates remain directly editable if tiles/geocoding fail; no map result is required to save.
+- [x] **Step 6: Protect against stale async responses.** Superseded requests are aborted; address revision prevents a late reverse response from replacing a manual edit.
+- [x] **Step 7: Keep Geoapify key server-side.** Laravel proxies all tile and geocoding requests; key is not serialized to browser config. Tile and geocoding endpoints are authenticated and throttled.
+- [x] **Step 8: Add endpoint feature tests.** Cover normalized autocomplete results, reverse geocoding, tile proxy, missing key, input bounds, and Admin-only authorization. Browser interaction/stale-response coverage remains a QA item.
+- [ ] **Step 9: Verify keyboard alternative, map geometry, and mobile behavior in a real browser.** Source provides coordinate fields as a non-drag alternative; runtime QA remains pending.
+- [ ] **Step 10: Run focused tests, Pint, PHPStan, and production asset build.** Run php artisan test tests/Feature/AdminLocationAddressPickerTest.php, related Client/Location tests, vendor/bin/pint --test, targeted PHPStan, and npm run build; record actual output.
+- [x] **Step 11: Add Task 4 implementation and provider decision to the PR.** No secret value or actual .env file is committed.
 
 ## Task 5: Client form consistency, final QA, and documentation
 
@@ -218,14 +223,14 @@ Task 4 — provider/security audit -> inline Address Picker
 Task 5 — Client form consistency + final QA/docs
 ```
 
-Task 4 may proceed after Task 0 only if provider/security ownership is resolved. Do not ship a map affordance with a nonfunctional or insecure provider integration.
+Task 4 provider/security ownership is approved and the source implementation is present. Do not mark the PR ready until CI and browser QA verify map tiles, geocoding, fallback, keyboard operation, and responsive behavior.
 
 ## Rollback and compatibility
 
 - Each task is a focused commit and can be reverted independently.
 - No schema migration is expected.
 - Existing route names, methods, validation, and redirects remain stable.
-- If map provider work is blocked, ship Tasks 1–3 and 5 with the existing manual Location address/coordinate fields; do not ship an inert map placeholder.
+- If Geoapify is unavailable at runtime, manual Location address/coordinate entry remains usable; do not require a successful lookup to save.
 - If eager-loading Project rows produces an unacceptable payload, measure first and choose a bounded alternative without silently omitting Project visibility.
 
 ## Definition of Done
