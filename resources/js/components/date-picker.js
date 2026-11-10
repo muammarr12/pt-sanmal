@@ -1,0 +1,288 @@
+import flatpickr from 'flatpickr';
+import { Indonesian } from 'flatpickr/dist/l10n/id.js';
+
+const DATE_ONLY_FORMAT = 'Y-m-d';
+const DISPLAY_FORMAT = 'j F Y';
+const RANGE_SEPARATOR = ' sampai ';
+
+export function parseDateOnly(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        throw new TypeError('Date must use YYYY-MM-DD format.');
+    }
+
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+
+    if (
+        date.getFullYear() !== year
+        || date.getMonth() !== month - 1
+        || date.getDate() !== day
+    ) {
+        throw new RangeError('Date must be a valid calendar date.');
+    }
+
+    return date;
+}
+
+export function formatDateOnly(date) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+        throw new TypeError('A valid Date instance is required.');
+    }
+
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+}
+
+function parseOptionalDate(value) {
+    if (value === null || value === undefined || value === '') {
+        return null;
+    }
+
+    try {
+        return parseDateOnly(value);
+    } catch {
+        return null;
+    }
+}
+
+function valuesFromDates(dates, mode, instance) {
+    const selected = (dates ?? []).map((date) => instance.formatDate(date, DATE_ONLY_FORMAT));
+
+    return {
+        start: selected[0] ?? '',
+        end: mode === 'range' ? selected[1] ?? '' : '',
+    };
+}
+
+export function createDatePicker(config = {}, dependencies = {}) {
+    const flatpickrFactory = dependencies.flatpickrFactory ?? flatpickr;
+    const locale = dependencies.locale ?? Indonesian;
+    const mode = config.mode === 'range' ? 'range' : 'single';
+
+    return {
+        instance: null,
+        startValue: String(config.startValue ?? ''),
+        endValue: mode === 'range' ? String(config.endValue ?? '') : '',
+        hasInvalidInitialValue: false,
+        isOpen: false,
+        livewireCleanups: [],
+        livewireBound: false,
+
+        get hasValue() {
+            return Boolean(this.startValue || this.endValue);
+        },
+
+        get initialDates() {
+            const start = parseOptionalDate(this.startValue);
+            const end = parseOptionalDate(this.endValue);
+            const hasInvalidStart = Boolean(this.startValue) && !start;
+            const hasInvalidEnd = Boolean(this.endValue) && !end;
+
+            if (mode === 'single') {
+                this.hasInvalidInitialValue = hasInvalidStart;
+                return start && !hasInvalidStart ? start : null;
+            }
+
+            if (hasInvalidStart || hasInvalidEnd || (!start && end) || (start && end && end < start)) {
+                this.hasInvalidInitialValue = true;
+                return [];
+            }
+
+            this.hasInvalidInitialValue = false;
+
+            if (start && end) return [start, end];
+            if (start) return [start];
+
+            return [];
+        },
+
+        init() {
+            if (this.instance || !this.$refs?.input || !this.$refs?.start) {
+                return this.instance;
+            }
+
+            this.startValue = String(this.$refs.start.value ?? this.startValue);
+            this.endValue = mode === 'range'
+                ? String(this.$refs.end?.value ?? this.endValue)
+                : '';
+
+            const initialDates = this.initialDates;
+            const minDate = parseOptionalDate(config.minDate);
+            const maxDate = parseOptionalDate(config.maxDate);
+
+            this.instance = flatpickrFactory(this.$refs.input, {
+                mode,
+                dateFormat: DISPLAY_FORMAT,
+                defaultDate: mode === 'single' ? initialDates : initialDates,
+                minDate: minDate ?? undefined,
+                maxDate: maxDate ?? undefined,
+                allowInput: false,
+                disableMobile: true,
+                clickOpens: true,
+                position: 'auto',
+                locale: {
+                    ...locale,
+                    firstDayOfWeek: 1,
+                    rangeSeparator: RANGE_SEPARATOR,
+                },
+                onReady: (_selectedDates, _dateString, instance) => {
+                    instance.calendarContainer?.classList.add('sanmal-date-picker__calendar');
+                    instance.calendarContainer?.setAttribute('role', 'dialog');
+                    instance.calendarContainer?.setAttribute(
+                        'aria-label',
+                        config.calendarLabel ?? 'Pilih tanggal',
+                    );
+
+                    if (this.hasInvalidInitialValue) {
+                        instance.input.value = this.initialDisplayValue();
+                        instance.input.setAttribute('aria-invalid', 'true');
+                    }
+                },
+                onOpen: () => {
+                    this.isOpen = true;
+                },
+                onClose: () => {
+                    this.isOpen = false;
+                },
+                onChange: (selectedDates, _dateString, instance) => {
+                    this.syncSelection(selectedDates, instance, true);
+                },
+            });
+
+            this.bindLivewire();
+
+            return this.instance;
+        },
+
+        initialDisplayValue() {
+            if (mode === 'single') {
+                return this.startValue;
+            }
+
+            if (this.startValue && this.endValue) {
+                return this.startValue + RANGE_SEPARATOR + this.endValue;
+            }
+
+            return this.startValue || this.endValue;
+        },
+
+        syncSelection(selectedDates, instance = this.instance, notify = false) {
+            if (!instance) {
+                return;
+            }
+
+            const values = valuesFromDates(selectedDates, mode, instance);
+            this.startValue = values.start;
+            this.endValue = values.end;
+            this.hasInvalidInitialValue = false;
+
+            this.writeHiddenValue(this.$refs.start, values.start, notify);
+
+            if (mode === 'range') {
+                this.writeHiddenValue(this.$refs.end, values.end, notify);
+            }
+
+            config.onChange?.(mode === 'range' ? values : values.start);
+        },
+
+        writeHiddenValue(input, value, notify) {
+            if (!input) {
+                return;
+            }
+
+            const changed = String(input.value ?? '') !== value;
+            input.value = value;
+
+            if (changed && notify) {
+                const event = dependencies.createInputEvent
+                    ? dependencies.createInputEvent()
+                    : new Event('input', { bubbles: true });
+
+                input.dispatchEvent(event);
+            }
+        },
+
+        bindLivewire() {
+            const wire = this.$wire;
+
+            if (this.livewireBound || typeof wire?.$watch !== 'function') {
+                return;
+            }
+
+            this.livewireBound = true;
+
+            if (config.startModel) {
+                this.livewireCleanups.push(
+                    wire.$watch(config.startModel, (value) => {
+                        this.startValue = String(value ?? '');
+                        this.syncFromLivewire();
+                    }),
+                );
+            }
+
+            if (mode === 'range' && config.endModel) {
+                this.livewireCleanups.push(
+                    wire.$watch(config.endModel, (value) => {
+                        this.endValue = String(value ?? '');
+                        this.syncFromLivewire();
+                    }),
+                );
+            }
+        },
+
+        syncFromLivewire() {
+            this.writeHiddenValue(this.$refs.start, this.startValue, false);
+
+            if (mode === 'range') {
+                this.writeHiddenValue(this.$refs.end, this.endValue, false);
+            }
+
+            if (!this.instance) {
+                return;
+            }
+
+            const dates = this.initialDates;
+            this.instance.setDate(dates ?? [], false);
+
+            if (this.hasInvalidInitialValue) {
+                this.instance.input.value = this.initialDisplayValue();
+                this.instance.input.setAttribute('aria-invalid', 'true');
+            } else {
+                this.instance.input.removeAttribute('aria-invalid');
+            }
+        },
+
+        clear() {
+            if (this.instance) {
+                this.instance.clear();
+                return;
+            }
+
+            this.startValue = '';
+            this.endValue = '';
+            this.writeHiddenValue(this.$refs?.start, '', true);
+
+            if (mode === 'range') {
+                this.writeHiddenValue(this.$refs?.end, '', true);
+            }
+        },
+
+        destroy() {
+            this.livewireCleanups.forEach((cleanup) => cleanup());
+            this.livewireCleanups = [];
+            this.livewireBound = false;
+
+            const instance = this.instance;
+            this.instance = null;
+            instance?.destroy();
+            this.isOpen = false;
+        },
+    };
+}
+
+export default function datePicker(config = {}) {
+    return createDatePicker(config);
+}
