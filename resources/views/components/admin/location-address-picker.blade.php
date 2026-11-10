@@ -78,9 +78,11 @@
         <p id="location-address-help" class="text-xs leading-relaxed text-sanmal-text-muted">
             {{ __('Ketik minimal 3 karakter untuk mencari alamat. Pilih hasil untuk mengisi koordinat, atau klik peta dan geser pin. Alamat juga dapat diisi manual.') }}
         </p>
-        @error('address')
-            <p id="location-address-error" class="text-sm text-sanmal-danger-text">{{ $message }}</p>
-        @enderror
+        <div id="location-address-error">
+            @error('address')
+                <p class="text-sm text-sanmal-danger-text">{{ $message }}</p>
+            @enderror
+        </div>
         <p x-cloak x-show="searching" class="text-xs text-sanmal-text-muted" role="status">
             {{ __('Mencari alamat…') }}
         </p>
@@ -99,7 +101,7 @@
         <div
             x-ref="map"
             class="location-address-picker__map overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-inset dark:border-sanmal-border-dark"
-            role="application"
+            role="region"
             aria-label="{{ __('Peta pemilihan titik lokasi') }}"
         ></div>
 
