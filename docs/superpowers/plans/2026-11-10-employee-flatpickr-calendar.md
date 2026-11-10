@@ -14,7 +14,7 @@
 
 - Use `RecordAttendance::DEFAULT_TIMEZONE` (`Asia/Makassar`) for attendance-date calculations.
 - Send date-only values as `Y-m-d`; do not serialize calendar dates with `toISOString()`.
-- Preserve the exact AttendanceCalendarService indicator keys: `present`, `review`, `none`, and `null`.
+- Preserve the shared AttendanceCalendarService indicator keys: `present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, and `null`.
 - `none` and `null` must not be conflated.
 - Alpine is provided by Livewire; do not install or initialize another Alpine runtime.
 - Flatpickr styles must use SanMal semantic tokens and respond to the root `.dark` class without reinitialization.
@@ -90,7 +90,7 @@
 - [x] **Step 3: Implement monthly markers**
   - Use `onDayCreate(dObj, dStr, fp, dayElem)`; derive the key with `fp.formatDate(dayElem.dateObj, 'Y-m-d')`.
   - Append a safe DOM marker based on the shared date-to-status map.
-  - Preserve distinct `present`, `review`, `none`, and `null` semantics; unknown keys create no marker.
+  - Preserve distinct `present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, and `null` semantics; unknown keys create no marker.
   - Use accessible status text; do not rely on color alone.
 
 - [x] **Step 4: Implement the weekly presentation adapter only if Task 1 passed**
@@ -164,7 +164,7 @@
   - Light and dark theme: inspect closed and open picker; toggle theme while open.
   - Keyboard: Tab to trigger, Enter/Space to open, arrows to navigate, Enter to select, Escape to close and return focus.
   - Motion: emulate reduced motion and confirm transitions are suppressed.
-  - Data: compare markers between weekly strip and monthly picker for present/review/none dates; confirm null/unknown values do not create misleading markers.
+  - Data: compare markers between weekly strip and monthly picker for present/review/permission/leave/sick/overtime/none dates; confirm null/unknown values do not create misleading markers.
   - Verify the legacy weekly strip remains available as a fallback.
 
 - [ ] **Step 3: Record prototype findings and choose**
@@ -204,7 +204,7 @@ Implemented and committed on `feature/employee-flatpickr-calendar-prototype`:
 - Connected initial month loading and Flatpickr month/year hooks to the JSON action. Requests are deduplicated per month, stale responses are ignored, and returning to an already-loaded month invalidates an in-flight request for another month.
 - The picker subtree uses `wire:ignore` so Livewire polling cannot remove Flatpickr-generated DOM. `bindLivewire()` watches `selectedDate` and WITA `todayDate`, listens for `attendance-recorded`, and unregisters all listeners on destroy. Clock-in/out dispatch that event so the visible month map is refreshed after a successful attendance mutation.
 - External Livewire `selectedDate` changes synchronize into the same Flatpickr instance with `triggerChange: false`; failed indicator retrieval clears markers and shows a non-blocking message while date selection remains available.
-- The weekly row and monthly markers use the same status vocabulary. Unknown keys are omitted; `none` remains distinct from `null`.
+- The weekly row and monthly markers use the shared status vocabulary: `present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, and `null`. Unknown keys are omitted; `none` remains distinct from `null`.
 - Added a visible, accessible Flatpickr alt-input month trigger with combobox/dialog semantics, Space/Enter keyboard support, Escape close/focus return, and a reversible legacy-calendar switch. Switching to the hidden legacy branch suppresses focus return to the now-hidden trigger and moves focus to the newly visible switch.
 
 **CI verification (run #2240, commit `2a7ce0a38af84e2d00a987ac1c0d1d4bcd363cf6`):**
@@ -235,7 +235,7 @@ Implemented follow-up behavior in the Employee prototype:
 - Date synchronization now uses `setDate()` plus public `jumpToDate()` so the selected date, visible month, and indicator request remain aligned.
 - The Today action follows the same synchronization path.
 - The month/year trigger is content-sized with a neighboring icon-only calendar button.
-- Attendance markers are larger and outlined while preserving semantic status tokens and the `none`/`null` distinction.
+- Attendance markers are larger and outlined while preserving the shared status tokens (`present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, `null`) and the `none`/`null` distinction.
 - Added JS regression coverage for date limits, week boundaries, visible-month synchronization, and Today; added Livewire feature coverage for future-date rejection and future-week navigation.
 - Outside-click dismissal remains on Flatpickr's native behavior pending real-browser reproduction; do not add a competing global listener without evidence.
 
