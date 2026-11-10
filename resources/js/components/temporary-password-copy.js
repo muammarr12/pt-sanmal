@@ -8,7 +8,6 @@
 export default function temporaryPasswordCopy({ url, csrf }) {
     return {
         copying: false,
-        copied: false,
         revealed: false,
         passwordVisible: false,
         manualPassword: '',
@@ -57,7 +56,6 @@ export default function temporaryPasswordCopy({ url, csrf }) {
             }
 
             this.copying = true;
-            this.copied = false;
             this.message = '';
             this.manualPassword = '';
             this.revealed = false;
@@ -99,13 +97,11 @@ export default function temporaryPasswordCopy({ url, csrf }) {
                 return;
             }
 
-            this.copied = false;
 
             try {
                 const success = await this.copyText(this.manualPassword);
 
                 if (success) {
-                    this.copied = true;
                     this.message = 'Password berhasil disalin ke clipboard.';
                 } else {
                     this.passwordVisible = true;
