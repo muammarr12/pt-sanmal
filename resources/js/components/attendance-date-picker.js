@@ -168,6 +168,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                     wire.$watch('selectedDate', (value) => this.syncSelectedDate(value)),
                     wire.$watch('todayDate', (value) => {
                         this.todayDate = value;
+                        this.instance?.redraw();
                     }),
                 );
             }
@@ -364,6 +365,13 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
 
         renderDayIndicator(instance, dayElement) {
             const date = instance.formatDate(dayElement.dateObj, 'Y-m-d');
+
+            if (date === this.todayDate) {
+                dayElement.classList.add('today');
+            } else {
+                dayElement.classList.remove('today');
+            }
+
             const status = this.indicators[date];
             const label = STATUS_LABELS[status];
 
