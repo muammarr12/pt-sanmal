@@ -43,7 +43,7 @@ class GoogleMapsUrlResolver
             if (in_array($response->status(), [301, 302, 303, 307, 308], true)) {
                 $location = $response->header('Location');
 
-                if (! is_string($location) || $location === '' || $redirect === self::MAX_REDIRECTS) {
+                if (is_string($location) === false || $location === '' || $redirect === self::MAX_REDIRECTS) {
                     return null;
                 }
 
@@ -58,7 +58,7 @@ class GoogleMapsUrlResolver
                 continue;
             }
 
-            if (! $response->successful()) {
+            if ($response->successful() === false) {
                 return null;
             }
 
@@ -106,7 +106,7 @@ class GoogleMapsUrlResolver
     {
         $parts = parse_url($url);
 
-        if (! is_array($parts)
+        if (is_array($parts) === false
             || strtolower($parts['scheme'] ?? '') !== 'https'
             || isset($parts['user'])
             || isset($parts['pass'])
@@ -133,7 +133,7 @@ class GoogleMapsUrlResolver
 
         $base = parse_url($baseUrl);
 
-        if (! is_array($base) || ! isset($base['host'])) {
+        if (is_array($base) === false || isset($base['host']) === false) {
             return null;
         }
 
@@ -210,7 +210,7 @@ class GoogleMapsUrlResolver
         parse_str($parts['query'] ?? '', $query);
 
         foreach (['query', 'q', 'destination'] as $key) {
-            if (! isset($query[$key]) || ! is_string($query[$key])) {
+            if (isset($query[$key]) === false || is_string($query[$key]) === false) {
                 continue;
             }
 
@@ -233,7 +233,7 @@ class GoogleMapsUrlResolver
      */
     private function appendCandidate(array &$candidates, mixed $latitude, mixed $longitude, string $label, string $sourceLabel): void
     {
-        if (! is_numeric($latitude) || ! is_numeric($longitude)) {
+        if (is_numeric($latitude) === false || is_numeric($longitude) === false) {
             return;
         }
 
