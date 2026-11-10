@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminLocationMapTileController extends Controller
@@ -26,11 +27,22 @@ class AdminLocationMapTileController extends Controller
                 );
 
                 if (! $response->successful() || ! str_starts_with((string) $response->header('Content-Type'), 'image/png')) {
+                    Log::warning('Geoapify map tile request failed.', [
+                        'status' => $response->status(),
+                        'content_type' => $response->header('Content-Type'),
+                        'zoom' => $z,
+                    ]);
+
                     return null;
                 }
 
                 return base64_encode($response->body());
             } catch (\Throwable $exception) {
+                Log::warning('Geoapify map tile request threw an exception.', [
+                    'exception' => $exception::class,
+                    'zoom' => $z,
+                ]);
+
                 return null;
             }
         });
