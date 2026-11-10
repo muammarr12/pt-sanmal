@@ -138,6 +138,21 @@ test('parses and serializes date-only values without UTC conversion', () => {
     assert.throws(() => parseDateOnly('2026-2-03'), /YYYY-MM-DD/);
 });
 
+test('selecting a single date updates only its named backend value', () => {
+    const harness = createHarness({
+        mode: 'single',
+        startValue: '',
+    });
+
+    harness.component.init();
+    harness.options.onChange([dateFromYmd('2026-11-12')], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-11-12');
+    assert.equal(harness.end.value, '');
+    assert.deepEqual(harness.start.events, [{ type: 'input', bubbles: true }]);
+    assert.equal(harness.end.events.length, 0);
+});
+
 test('initializes a single date with Indonesian locale and date-only constraints', () => {
     const harness = createHarness({
         mode: 'single',
@@ -282,7 +297,7 @@ test('syncs external Livewire model changes without emitting another input event
         endModel: 'dateTo',
     });
 
-    harness.component.$wire = {
+    const wire = {
         $watch(name, callback) {
             watchers[name] = callback;
 
@@ -292,6 +307,7 @@ test('syncs external Livewire model changes without emitting another input event
         },
     };
     harness.component.init();
+    harness.component.bindLivewire(wire);
     watchers.dateFrom('2026-11-12');
     watchers.dateTo('2026-11-18');
 
