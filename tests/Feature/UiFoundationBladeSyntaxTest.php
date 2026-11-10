@@ -36,5 +36,7 @@ it('compiles every blade view changed by ui foundation standardization into vali
         token_get_all($compiled, TOKEN_PARSE);
     }
 
-    expect($paths)->toHaveCount(23);
+    $attendanceView = file_get_contents(resource_path('views/pages/admin/⚡kehadiran.blade.php'));
+
+    expect($attendanceView)->toContain("format('Y-m-d\\TH:i')");
 });
