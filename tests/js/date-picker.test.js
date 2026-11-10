@@ -265,6 +265,40 @@ test('selecting a range synchronizes both hidden fields and notifies Livewire in
     assert.deepEqual(harness.end.events, [{ type: 'input', bubbles: true }]);
 });
 
+test('selecting a start before an existing end completes an end-only range', () => {
+    const harness = createHarness({
+        mode: 'range',
+        startValue: '',
+        endValue: '2026-11-15',
+    });
+
+    harness.component.init();
+    harness.options.onChange([dateFromYmd('2026-11-10')], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-11-10');
+    assert.equal(harness.end.value, '2026-11-15');
+    assert.deepEqual(harness.instance.selectedDates.map(formatDateOnly), [
+        '2026-11-10',
+        '2026-11-15',
+    ]);
+    assert.equal(harness.input.focusCalls, 1);
+});
+
+test('selecting a start after an end-only value begins a new range', () => {
+    const harness = createHarness({
+        mode: 'range',
+        startValue: '',
+        endValue: '2026-11-15',
+    });
+
+    harness.component.init();
+    harness.options.onChange([dateFromYmd('2026-11-20')], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-11-20');
+    assert.equal(harness.end.value, '');
+    assert.equal(harness.component.hasEndOnlyInitialValue, false);
+});
+
 test('selecting only the first range endpoint keeps the end value empty', () => {
     const harness = createHarness({ mode: 'range' });
 
@@ -358,6 +392,9 @@ test('preserves end-only and reversed range values instead of silently reorderin
     assert.deepEqual(endOnly.options.defaultDate, []);
     assert.equal(endOnly.start.value, '');
     assert.equal(endOnly.end.value, '2026-11-15');
+    assert.equal(endOnly.component.hasInvalidInitialValue, false);
+    assert.equal(endOnly.component.hasEndOnlyInitialValue, true);
+    assert.equal(endOnly.input.value, 'Sampai 15 November 2026');
 
     const reversed = createHarness({
         mode: 'range',
