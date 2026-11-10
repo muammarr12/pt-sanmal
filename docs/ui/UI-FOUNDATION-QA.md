@@ -32,7 +32,7 @@ composer types:check
 php artisan test
 ```
 
-The first four tests cover global typography, the shared `x-ui.page` container, accessible photo-preview modal behavior, and numeric typography adoption. `AdminLocationRoutesTest.php` protects the route contract: no standalone `admin.locations.show`, while Client-owned Location create/edit/store/update and redirect index routes remain registered. The additional page-family regression command covers Admin attendance, Employee shell, and Auth layout/shared dialect. `UiFoundationBladeSyntaxTest.php` compiles all 24 Blade templates changed in this branch and passes the generated PHP through `token_get_all(..., TOKEN_PARSE)` to catch syntax errors before runtime; it also guards the single-backslash `Y-m-d\\TH:i` DateTime format.
+The first four tests cover global typography, the shared `x-ui.page` container, accessible photo-preview modal behavior, and numeric typography adoption. `AdminLocationRoutesTest.php` protects the route contract: no standalone `admin.locations.show`, while Client-owned Location create/edit/store/update and redirect index routes remain registered. The additional page-family regression command covers Admin attendance, Employee shell, and Auth layout/shared dialect. `UiFoundationBladeSyntaxTest.php` compiles all 25 Blade templates changed in this branch and passes the generated PHP through `token_get_all(..., TOKEN_PARSE)` to catch syntax errors before runtime; it also guards the single-backslash `Y-m-d\\TH:i` DateTime format.
 
 For test-first RED→GREEN checkpoints:
 - Typography: test-first commit `5459be0`, implementation branch for GREEN.
@@ -67,8 +67,8 @@ Run the new focused tests and asset checks locally:
 
 ```bash
 npm run test:js
-php artisan test tests/Feature/UiDatePickerComponentTest.php tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/AdminReportingTest.php tests/Feature/AdminEmployeePageTest.php
-vendor/bin/pint --test resources/views/components/ui/date-picker.blade.php resources/views/pages/admin/audit-logs/index.blade.php resources/views/pages/admin/employees/create.blade.php resources/views/pages/admin/employees/edit.blade.php tests/Feature/UiDatePickerComponentTest.php tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/AdminReportingTest.php tests/Feature/AdminEmployeePageTest.php
+php artisan test tests/Feature/UiDatePickerComponentTest.php tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/AdminReportingTest.php tests/Feature/AdminEmployeePageTest.php tests/Feature/AdminAttendancePageTest.php
+vendor/bin/pint --test resources/views/components/ui/date-picker.blade.php resources/views/components/admin/attendance-filters.blade.php resources/views/pages/admin/audit-logs/index.blade.php resources/views/pages/admin/employees/create.blade.php resources/views/pages/admin/employees/edit.blade.php resources/views/pages/admin/⚡kehadiran.blade.php tests/Feature/UiDatePickerComponentTest.php tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/AdminReportingTest.php tests/Feature/AdminEmployeePageTest.php tests/Feature/AdminAttendancePageTest.php
 npm run build
 ```
 
