@@ -157,7 +157,9 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     || calendar?.contains?.(event.target);
 
                 if (event.key === 'Escape' && this.isOpen && targetIsInsidePicker) {
+                    event.preventDefault();
                     this.restoreFocusOnClose = true;
+                    this.instance?.close();
                 }
             };
             this.inputKeydownHandler = (event) => {
