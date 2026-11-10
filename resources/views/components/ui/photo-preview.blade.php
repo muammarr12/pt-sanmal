@@ -39,11 +39,8 @@
         x-transition.opacity
         x-on:click.self="previewOpen = false"
         x-on:keydown.escape.window="previewOpen = false"
-        id="{{ $previewId }}"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="{{ $titleId }}"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+        role="presentation"
+        class="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4"
     >
         <section
             id="{{ $previewId }}"
