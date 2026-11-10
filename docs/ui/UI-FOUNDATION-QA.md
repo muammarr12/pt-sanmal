@@ -25,6 +25,7 @@ php artisan test tests/Feature/UiLayoutComponentsTest.php
 php artisan test tests/Feature/UiPhotoPreviewComponentTest.php
 php artisan test tests/Feature/UiNumericTypographyAdoptionTest.php
 php artisan test tests/Feature/AdminLocationRoutesTest.php
+php artisan test tests/Feature/UiFoundationBladeSyntaxTest.php
 php artisan test tests/Feature/AdminAttendancePageTest.php tests/Feature/AdminDailyAttendanceLivewireTest.php tests/Feature/AdminDailyAttendanceCalendarTest.php tests/Feature/EmployeeShellTest.php tests/Feature/AuthLayoutTest.php tests/Feature/AuthSharedDialectTest.php
 composer lint:check
 composer types:check
