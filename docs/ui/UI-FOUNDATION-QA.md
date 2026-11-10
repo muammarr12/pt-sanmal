@@ -91,7 +91,9 @@ Record browser/version, route, viewport, theme, local timezone, result, and the 
 Owner decision: defer Playwright for the initial T2 datepicker inspection. Use the manual pilot checklist above first; do not treat the previous credential-configuration failure as a datepicker behavior failure. The existing Employee attendance spec remains available for a later explicitly requested run.
 
 
-Start the local app server, then export credentials and run:
+**Do not execute this command during the current T2 checkpoint.** It is retained for a later owner-approved E2E pass after the manual pilot inspection and credential setup are complete.
+
+When the owner explicitly approves the later E2E pass, start the local app server, then export credentials and run:
 
 ```bash
 export BASE_URL=http://127.0.0.1:8000
@@ -100,7 +102,6 @@ export EMPLOYEE_PASSWORD='your-local-password'
 npx playwright test e2e/attendance-date-picker.spec.js
 ```
 
-**Do not execute the command below during the current T2 checkpoint.** It is retained for a later owner-approved E2E pass after the manual pilot inspection and credential setup are complete.
 
 The focused Playwright spec covers:
 - Opening/closing Flatpickr and month navigation.
