@@ -138,11 +138,6 @@ function createDayElement(date) {
 
     return {
         dateObj: dateFromYmd(date),
-        classList: {
-            values: [],
-            add(...values) { this.values.push(...values); },
-            remove(value) { this.values = this.values.filter((item) => item !== value); },
-        },
         ownerDocument: {
             createElement() {
                 return {
@@ -159,7 +154,11 @@ function createDayElement(date) {
                 };
             },
         },
-        classList: { add() {} },
+        classList: {
+            values: [],
+            add(...values) { this.values.push(...values); },
+            remove(value) { this.values = this.values.filter((item) => item !== value); },
+        },
         setAttribute(name, value) {
             attributes[name] = value;
         },
