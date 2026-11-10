@@ -110,6 +110,113 @@ Do not add tabs for Site/Project in this iteration. A Project is shown in the co
 
 ## 5. Detailed UI contract
 
+### 5.0 Composition wireframes
+
+These wireframes define hierarchy and relationships, not final pixel measurements or sample data.
+
+**Master Data Client — desktop**
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Master Data Client                                  [Office Internal · 4]    │
+│ Kelola Client, Site, dan kantor internal SanMal.          [ + Tambah Client ]│
+├──────────────────────────────────────────────────────────────────────────────┤
+│ [ Cari kode/nama Client, Site, alamat, atau Office... ] [Cari] [Reset]      │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ OFFICE INTERNAL SANMAL                                      [ + Tambah Office]│
+│ Lokasi kantor internal tidak terikat pada Client.                           │
+│ Nama Office       Alamat                   Zona waktu    Status   Absensi Aksi│
+│ Kantor Makassar   ...                      Asia/Makassar Aktif    124      Edit│
+│ Kantor Jakarta    ...                      Asia/Jakarta  Aktif     36      Edit│
+├──────────────────────────────────────────────────────────────────────────────┤
+│ DAFTAR CLIENT                                              24 Client         │
+│ Client                 Kontak       Site             Project          Aksi    │
+│ PT Contoh              ...          3 (2 aktif)      5                Detail  │
+│   CL-001                            1 nonaktif                        Edit    │
+│ PT Lain                ...          1 (1 aktif)      2                Detail  │
+│   CL-002                                                             Edit    │
+│                                                              [Pagination]    │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Master Data Client — mobile**
+
+```text
+┌───────────────────────────────┐
+│ Master Data Client            │
+│ [Office Internal · 4]         │
+│ [ + Tambah Client ]           │
+├───────────────────────────────┤
+│ [Cari Client / Site / Office] │
+├───────────────────────────────┤
+│ OFFICE INTERNAL SANMAL        │
+│ [ + Tambah Office ]           │
+│ Kantor Makassar      [Aktif]  │
+│ Alamat · Asia/Makassar        │
+│ 124 catatan absensi    [Edit] │
+├───────────────────────────────┤
+│ DAFTAR CLIENT                 │
+│ PT Contoh                     │
+│ CL-001                        │
+│ Kontak: ...                   │
+│ Site 3 · 2 aktif · 1 nonaktif │
+│ Project 5                     │
+│ [Detail Client]        [Edit] │
+└───────────────────────────────┘
+```
+
+**Client detail — Site is the parent context for Project**
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ‹ Master Data Client                                                        │
+│ CL-001 · PT Contoh                   [Edit Client] [ + Tambah Site ]        │
+│ Alamat Client · Telepon                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ 3 Site              2 Aktif              1 Nonaktif             5 Project   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ SITE MILIK CLIENT                                                           │
+│ ┌────────────────────────────────────────────────────────────────────────┐ │
+│ │ Site Makassar                                      [Aktif] [Edit Site] │ │
+│ │ Alamat lengkap · Asia/Makassar                                         │ │
+│ │ 3 Project · 82 catatan absensi · GPS siap                              │ │
+│ │ PROJECT DI SITE INI                                                     │ │
+│ │ PRJ-001 · Kalibrasi alat                     [Aktif] [Edit Project]     │ │
+│ │ PRJ-002 · Pelatihan                           [Pending] [Edit Project]  │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ ┌────────────────────────────────────────────────────────────────────────┐ │
+│ │ Site Gowa                                           [Nonaktif] [Edit]  │ │
+│ │ Alamat belum diisi · Asia/Makassar                                     │ │
+│ │ 2 Project · 14 catatan absensi · Koordinat belum diatur               │ │
+│ │ PRJ-003 · ...                                                          │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Location form — inline address picker**
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│ Nama lokasi                                                   │
+│ [ Site Makassar___________________________________________ ]  │
+│ Alamat lengkap                                                │
+│ [ Cari alamat atau ketik manual__________________________ ]  │
+│ [ Hasil saran alamat bila tersedia                         ]  │
+│ ┌──────────────────────────────────────────────────────────┐ │
+│ │                                                          │ │
+│ │                 PETA INLINE                              │ │
+│ │                    [PIN]                                 │ │
+│ │                                                          │ │
+│ └──────────────────────────────────────────────────────────┘ │
+│ Koordinat (dapat diedit manual)                               │
+│ Latitude [ -5.xxxxxxxx ]  Longitude [ 119.xxxxxxxx ]         │
+│ Status: Koordinat lengkap / belum diatur / lookup gagal       │
+│ Zona waktu [ Asia/Makassar______________________________ ]    │
+│ Status [ Aktif ▾ ]                                            │
+│                                      [Batal] [Simpan Location]│
+└──────────────────────────────────────────────────────────────┘
+```
+
 ### 5.1 Client directory — desktop/tablet
 
 Use a semantic table at the breakpoint where the available content width supports all columns without compressing labels. The table is read-oriented; do not use ARIA grid semantics.
