@@ -404,6 +404,8 @@ test('preserves end-only and reversed range values instead of silently reorderin
     reversed.component.init();
 
     assert.deepEqual(reversed.options.defaultDate, []);
+    assert.equal(reversed.component.hasInvalidInitialValue, true);
+    assert.equal(reversed.component.hasEndOnlyInitialValue, false);
     assert.equal(reversed.start.value, '2026-11-20');
     assert.equal(reversed.end.value, '2026-11-10');
 });
