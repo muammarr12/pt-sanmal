@@ -219,3 +219,36 @@ it('denies employees access to project management pages', function () {
         ->get(route('admin.projects.index'))
         ->assertForbidden();
 });
+
+it('filters the project directory by a selected site', function () {
+    $client = projectClient('CL-SITE-FILTER');
+    $firstSite = projectSite($client, 'Site Filter A');
+    $secondSite = projectSite($client, 'Site Filter B');
+    $firstProject = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-SITE-FILTER-A',
+        'name' => 'Project Filter A',
+        'project_type' => ProjectType::Service,
+        'location_id' => $firstSite->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-SITE-FILTER-B',
+        'name' => 'Project Filter B',
+        'project_type' => ProjectType::Training,
+        'location_id' => $secondSite->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    $this->actingAs(projectAdminUser())
+        ->get(route('admin.projects.index', [
+            'client_id' => $client->id,
+            'location_id' => $firstSite->id,
+        ]))
+        ->assertOk()
+        ->assertSee($firstProject->name)
+        ->assertDontSee('Project Filter B')
+        ->assertSee('Site Filter A')
+        ->assertDontSee('Site Filter B');
+});
