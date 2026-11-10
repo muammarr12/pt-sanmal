@@ -40,13 +40,13 @@
                             @if (! $employee->user->must_change_password)
                                 {{ __('Selesai') }}
                             @elseif ($employee->user->accountActivation?->consumed_at)
-                                {{ __('Tautan sudah digunakan') }}
+                                {{ __('Tautan digunakan') }}
                             @elseif ($employee->user->accountActivation?->isUsable())
-                                <time class="tabular-nums" datetime="{{ $employee->user->accountActivation->expires_at->toIso8601String() }}">{{ __('Tautan berlaku sampai :date', ['date' => $employee->user->accountActivation->expires_at->format('d M Y H:i')]) }}</time>
+                                <time class="tabular-nums" datetime="{{ $employee->user->accountActivation->expires_at->toIso8601String() }}">{{ __('Aktif sampai :date', ['date' => $employee->user->accountActivation->expires_at->format('d M Y H:i')]) }}</time>
                             @elseif ($employee->user->is_active)
-                                {{ __('Tautan belum tersedia atau sudah kedaluwarsa') }}
+                                {{ __('Tautan tidak tersedia') }}
                             @else
-                                {{ __('Akun dinonaktifkan') }}
+                                {{ __('Nonaktif') }}
                             @endif
                         </x-ui.metadata-item>
                     </dl>
@@ -175,7 +175,7 @@
                         <div>
                             <h2 id="temporary-password-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Password sementara') }}</h2>
                             <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">
-                                {{ __('Ambil password hanya saat diperlukan. Anda dapat menampilkannya untuk disalin dan menyampaikannya secara manual bila email aktivasi tidak diterima.') }}
+                                {{ __('Gunakan jika pegawai belum menerima email aktivasi.') }}
                             </p>
                         </div>
 
@@ -247,9 +247,6 @@
                                 </x-ui.button>
                             </div>
 
-                            <p id="temporary-password-help" class="text-xs text-[var(--sanmal-text-muted)]">
-                                {{ __('Password disembunyikan secara default. Gunakan ikon mata untuk menampilkannya. Nilai ini hanya tersedia sementara di halaman ini.') }}
-                            </p>
                         </div>
 
                         <p
@@ -267,9 +264,6 @@
                     <section aria-labelledby="employee-activation-actions-heading" class="mt-5 space-y-4 border-t border-sanmal-border pt-5">
                         <div>
                             <h2 id="employee-activation-actions-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Tindakan aktivasi') }}</h2>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">
-                                {{ __('Kirim ulang tautan jika email sebelumnya gagal atau tautan kedaluwarsa. Rotasi akan mengganti password sementara yang lama.') }}
-                            </p>
                         </div>
 
                         <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
