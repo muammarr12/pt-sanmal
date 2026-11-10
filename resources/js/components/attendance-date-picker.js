@@ -87,6 +87,8 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         loadedMonthKey: null,
         pendingMonthKey: null,
         pendingMonthPromise: null,
+        triggerElement: null,
+        triggerKeydownHandler: null,
 
         get selectedDate() {
             return selectedDateFrom(this.instance) ?? config.selectedDate ?? null;
@@ -128,6 +130,41 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             });
         },
 
+        getTriggerElement() {
+            return this.$refs?.input?.parentElement?.querySelector('.attendance-date-picker__trigger') ?? null;
+        },
+
+        syncTriggerAttributes() {
+            const trigger = this.getTriggerElement();
+
+            if (this.triggerElement !== trigger) {
+                this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
+                this.triggerElement = trigger;
+
+                this.triggerKeydownHandler ??= (event) => {
+                    if (event.key === ' ') {
+                        event.preventDefault();
+                        this.open();
+                    }
+                };
+
+                this.triggerElement?.addEventListener?.('keydown', this.triggerKeydownHandler);
+            }
+
+            if (!trigger) {
+                return;
+            }
+
+            trigger.removeAttribute('aria-hidden');
+            trigger.setAttribute('tabindex', '0');
+            trigger.setAttribute('aria-label', 'Pilih tanggal absensi');
+            trigger.setAttribute('role', 'combobox');
+            trigger.setAttribute('aria-haspopup', 'dialog');
+            trigger.setAttribute('aria-expanded', String(this.isOpen));
+            trigger.setAttribute('aria-controls', 'employee-attendance-flatpickr-calendar');
+            trigger.setAttribute('aria-readonly', 'true');
+        },
+
         init() {
             if (this.instance || !this.$refs?.input) {
                 return this.instance;
@@ -136,9 +173,11 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             this.instance = flatpickrFactory(this.$refs.input, {
                 mode: 'single',
                 dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'F Y',
+                altInputClass: 'attendance-date-picker__trigger',
                 defaultDate: config.selectedDate,
                 disableMobile: true,
-                positionElement: this.$refs.trigger,
                 locale: {
                     ...locale,
                     firstDayOfWeek: 1,
@@ -166,16 +205,28 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                         instance.calendarContainer.setAttribute('aria-label', 'Pilih tanggal absensi');
                     }
 
+                    this.syncTriggerAttributes();
+
                     return this.loadVisibleMonth(instance);
                 },
                 onOpen: () => {
                     this.isOpen = true;
+                    this.syncTriggerAttributes();
                 },
                 onClose: () => {
                     this.isOpen = false;
-                    this.$refs?.trigger?.focus?.();
+                    this.syncTriggerAttributes();
+                    this.triggerElement?.focus?.();
                 },
             });
+
+            const trigger = this.getTriggerElement();
+
+            if (trigger) {
+                this.instance.set('positionElement', trigger);
+            }
+
+            this.syncTriggerAttributes();
 
             return this.instance;
         },
@@ -301,7 +352,6 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
 
         open() {
             this.instance?.open();
-            this.instance?.calendarContainer?.querySelector('.flatpickr-day.selected')?.focus();
         },
 
         close() {
@@ -315,6 +365,9 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             if (!this.instance) {
                 return;
             }
+
+            this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
+            this.triggerElement = null;
 
             const instance = this.instance;
             this.instance = null;
