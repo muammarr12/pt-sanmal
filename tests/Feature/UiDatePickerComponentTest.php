@@ -16,7 +16,7 @@ it('renders a single-date picker with a localized visible control and a date-onl
         ->assertSee('type="hidden"', false)
         ->assertSee('name="joined_at"', false)
         ->assertSee('value="2026-11-10"', false)
-        ->assertSee('mode', false)
+        ->assertSee('data-date-picker-mode="single"', false)
         ->assertDontSee('type="date"', false);
 });
 
@@ -35,6 +35,7 @@ it('renders one visible range control and preserves both backend field names and
         />
     ')
         ->assertSee('Periode absensi')
+        ->assertSee('data-date-picker-mode="range"', false)
         ->assertSee('data-date-picker-input', false)
         ->assertSee('name="dateFrom"', false)
         ->assertSee('name="dateTo"', false)
