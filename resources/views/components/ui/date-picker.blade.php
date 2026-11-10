@@ -52,7 +52,7 @@
         class="w-full min-w-0"
     >
         <div class="flex min-w-0 items-center gap-2">
-            <div wire:ignore class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1">
                 <flux:input
                     :id="$controlId"
                     type="text"
@@ -60,6 +60,7 @@
                     :required="$required"
                     :disabled="$disabled"
                     :aria-invalid="$hasError ? 'true' : null"
+                    readonly
                     x-ref="input"
                     data-date-picker-input
                     {{ $attributes->class(['w-full']) }}
