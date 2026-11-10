@@ -128,7 +128,7 @@ new #[Title('Absensi')] class extends Component {
 
         return collect(range(0, 6))->map(fn (int $offset) => [
             'date' => $start->copy()->addDays($offset)->toDateString(),
-            'label' => $start->copy()->addDays($offset)->translatedFormat('D'),
+            'label' => $start->copy()->addDays($offset)->locale('id')->translatedFormat('D'),
             'day' => $start->copy()->addDays($offset)->format('j'),
             'today' => $start->copy()->addDays($offset)->isSameDay($today),
         ])->all();
@@ -489,8 +489,8 @@ new #[Title('Absensi')] class extends Component {
             :week-days="$this->weekCalendarDays"
             :month-days="$this->monthDays"
             :selected-date="$selectedDate"
-            :selected-month-label="Carbon::parse($selectedDate)->translatedFormat('F Y')"
-            :calendar-month-label="Carbon::parse($calendarMonth)->translatedFormat('F Y')"
+            :selected-month-label="Carbon::parse($selectedDate)->locale('id')->translatedFormat('F Y')"
+            :calendar-month-label="Carbon::parse($calendarMonth)->locale('id')->translatedFormat('F Y')"
             :today-date="$todayDate"
             :show-monthly-calendar="$showMonthlyCalendar"
             :prototype="true"
