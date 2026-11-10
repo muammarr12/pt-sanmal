@@ -52,6 +52,12 @@ it('renders one visible range control and preserves both backend field names and
         ->assertDontSee('type="date"', false);
 });
 
+it('requires an accessible field label', function () {
+    $this->expectException(InvalidArgumentException::class);
+
+    $this->blade('<x-ui.date-picker name="joined_at" />');
+});
+
 it('requires distinct endpoint names for range mode', function () {
     $this->expectException(InvalidArgumentException::class);
 
