@@ -360,7 +360,21 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         syncSelectedDate(value) {
             parseDateOnly(value);
 
+            const previousMonth = this.instance
+                ? monthKeyFrom(this.instance.currentYear, this.instance.currentMonth)
+                : null;
+
             this.instance?.setDate(value, false, 'Y-m-d');
+
+            const nextMonth = this.instance
+                ? monthKeyFrom(this.instance.currentYear, this.instance.currentMonth)
+                : null;
+
+            if (nextMonth && nextMonth !== previousMonth) {
+                return this.loadVisibleMonth();
+            }
+
+            return Promise.resolve();
         },
 
         syncIndicators(indicators) {
