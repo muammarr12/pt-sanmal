@@ -108,7 +108,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
                 ->middleware('throttle:30,1')
                 ->name('locations.address-reverse');
 
-            Route::resource('locations', AdminLocationController::class)->except(['destroy']);
+            Route::resource('locations', AdminLocationController::class)->except(['destroy', 'show']);
             Route::resource('projects', AdminProjectController::class)->except(['destroy']);
 
             // Pembuatan akun pegawai baru: Superadmin saja. Admin tetap mengelola pegawai yang sudah ada.
