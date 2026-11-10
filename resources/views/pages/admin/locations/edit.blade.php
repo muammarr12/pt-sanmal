@@ -73,6 +73,7 @@
 
             <x-admin.location-address-picker
                 :address="$location->address"
+                :google-maps-url="$location->google_maps_url"
                 :latitude="$location->latitude"
                 :longitude="$location->longitude"
             />
