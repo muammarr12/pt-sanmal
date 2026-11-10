@@ -348,8 +348,8 @@
                 describedby="save-employee-changes-description"
             >
                 <p id="save-employee-changes-description" class="text-sm text-[var(--sanmal-text-secondary)]">
-                    <span x-show="accountRole !== initialRole">{{ __('Role akun akan diubah. Hak akses pengguna akan mengikuti role baru.') }}</span>
-                    <span x-show="accountRole === initialRole">{{ __('Perubahan data akun akan disimpan.') }}</span>
+                    <span x-cloak x-show="accountRole !== initialRole">{{ __('Role akun akan diubah. Hak akses pengguna akan mengikuti role baru.') }}</span>
+                    <span x-cloak x-show="accountRole === initialRole">{{ __('Perubahan data akun akan disimpan.') }}</span>
                 </p>
 
                 <x-slot:actions>
