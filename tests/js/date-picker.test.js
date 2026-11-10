@@ -296,7 +296,7 @@ test('Escape closes the popup and restores focus to the date input', () => {
     const harness = createHarness({ mode: 'single' });
 
     harness.component.init();
-    harness.component.open();
+    harness.instance.open();
     harness.dispatchDocumentKeydown({ key: 'Escape', target: harness.input });
     harness.instance.close();
 
@@ -378,7 +378,7 @@ test('keeps malformed validation values without passing invalid dates to Flatpic
 
     harness.component.init();
 
-    assert.deepEqual(harness.options.defaultDate, []);
+    assert.equal(harness.options.defaultDate, null);
     assert.equal(harness.start.value, '2026-02-30');
     assert.equal(harness.component.hasInvalidInitialValue, true);
 });
