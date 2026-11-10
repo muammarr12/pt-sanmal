@@ -228,7 +228,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
                             this.restoreFocusOnClose = true;
                             instance.setDate(completedRange, false);
-                            this.syncSelection(completedRange, instance, true);
+                            this.syncSelection(completedRange, true);
                             instance.close();
 
                             return;
@@ -239,7 +239,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
                         ? selectedDates.length === 1
                         : selectedDates.length === 2;
 
-                    this.syncSelection(selectedDates, instance, true);
+                    this.syncSelection(selectedDates, true);
                 },
             });
 
@@ -283,7 +283,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
             }
 
             const hadInvalidInitialValue = this.hasInvalidInitialValue;
-            const values = valuesFromDates(selectedDates, mode, instance);
+            const values = valuesFromDates(selectedDates, mode);
             this.startValue = values.start;
             this.endValue = values.end;
             this.hasInvalidInitialValue = false;
@@ -382,7 +382,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 this.instance.clear();
 
                 if (this.startValue || this.endValue) {
-                    this.syncSelection([], this.instance, true);
+                    this.syncSelection([], true);
                 }
 
                 this.instance.input.focus();
