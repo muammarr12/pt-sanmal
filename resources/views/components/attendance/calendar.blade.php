@@ -17,7 +17,7 @@
             ->all();
     @endphp
 
-    <div x-data="{ useFlatpickrPrototype: true }" class="w-full">
+    <div x-data="{ useFlatpickrPrototype: true }" class="attendance-date-picker__prototype w-full">
         <div class="mb-2 flex justify-end">
             <button
                 type="button"
