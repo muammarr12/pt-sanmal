@@ -332,10 +332,17 @@ test('Escape closes the popup and restores focus to the date input', () => {
 
     harness.component.init();
     harness.instance.open();
-    harness.dispatchDocumentKeydown({ key: 'Escape', target: harness.input });
-    harness.instance.close();
+    let prevented = 0;
+    harness.dispatchDocumentKeydown({
+        key: 'Escape',
+        target: harness.input,
+        preventDefault() {
+            prevented += 1;
+        },
+    });
 
     assert.equal(harness.component.isOpen, false);
+    assert.equal(prevented, 1);
     assert.equal(harness.input.focusCalls, 1);
 
     harness.component.destroy();
