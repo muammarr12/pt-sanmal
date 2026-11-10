@@ -204,7 +204,7 @@
                     x-on:click="$dispatch('admin-calendar-select', { date: '{{ $day['date'] }}' })"
                 @endif
                 aria-pressed="{{ $selectedDate === $day['date'] ? 'true' : 'false' }}"
-                class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] text-white' : 'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary ' }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B]' : '' }}"
+                class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ $selectedDate === $day['date'] ? 'bg-[#0E3B6B] text-white' : 'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary ' }} {{ $day['today'] && $selectedDate !== $day['date'] ? 'ring-1 ring-[#0E3B6B]' : '' }} {{ $interaction === 'livewire' && $day['date'] > $todayDate ? 'cursor-not-allowed opacity-40' : '' }}"
             >
                 <span class="text-xs {{ $selectedDate === $day['date'] ? 'opacity-85' : 'text-[var(--sanmal-text-muted)]' }}">{{ $day['label'] }}</span>
                 <span class="text-base font-semibold tabular-nums">{{ $day['day'] }}</span>
@@ -217,7 +217,7 @@
                 data-calendar-week-next
                 wire:click="shiftWeek(1)"
                 aria-label="{{ __('Minggu berikutnya') }}"
-                @disabled(Carbon::parse($selectedDate)->addWeek()->startOfWeek(Carbon::MONDAY)->toDateString() > $todayDate)
+                @disabled(\\Illuminate\\Support\\Carbon::parse($selectedDate)->addWeek()->startOfWeek(\\Illuminate\\Support\\Carbon::MONDAY)->toDateString() > $todayDate)
                 class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
             >
                 <flux:icon name="chevron-right" variant="micro" />
