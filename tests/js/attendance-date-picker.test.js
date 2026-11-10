@@ -519,26 +519,20 @@ test('returning to a loaded month invalidates an in-flight request for another m
 });
 
 
-test('exposes an accessible month trigger with keyboard open and focus return', () => {
+test('exposes the native month button as an accessible dialog trigger and restores focus', () => {
     const harness = createHarness({ selectedDate: '2026-11-10' });
 
     harness.component.init();
 
-    assert.equal(harness.triggerAttributes['aria-label'], 'Pilih tanggal absensi');
-    assert.equal(harness.triggerAttributes.role, 'combobox');
+    assert.equal(harness.triggerAttributes['aria-label'], 'Buka kalender bulan November 2026');
+    assert.equal(harness.triggerAttributes.role, undefined);
+    assert.equal(harness.triggerAttributes.tabindex, undefined);
     assert.equal(harness.triggerAttributes['aria-haspopup'], 'dialog');
     assert.equal(harness.triggerAttributes['aria-expanded'], 'false');
     assert.equal(harness.triggerAttributes['aria-controls'], 'employee-attendance-flatpickr-calendar');
 
-    let prevented = false;
-    harness.triggerListeners.keydown({
-        key: ' ',
-        preventDefault() {
-            prevented = true;
-        },
-    });
+    harness.component.open();
 
-    assert.equal(prevented, true);
     assert.equal(harness.openCalls, 1);
     assert.equal(harness.component.isOpen, true);
     assert.equal(harness.triggerAttributes['aria-expanded'], 'true');
@@ -549,8 +543,6 @@ test('exposes an accessible month trigger with keyboard open and focus return', 
     assert.equal(harness.triggerAttributes['aria-expanded'], 'false');
     assert.equal(harness.triggerFocusCalls, 1);
 });
-
-
 test('binds Livewire date, today, and attendance-recorded updates with cleanup', async () => {
     let requestCount = 0;
     let cleanupCount = 0;
@@ -660,24 +652,6 @@ test('can close for the hidden fallback branch without stealing focus from its s
     assert.equal(harness.triggerFocusCalls, 1);
 });
 
-
-test('opens the month picker with Enter from the visible keyboard trigger', () => {
-    const harness = createHarness({ selectedDate: '2026-11-10' });
-
-    harness.component.init();
-
-    let prevented = false;
-    harness.triggerListeners.keydown({
-        key: 'Enter',
-        preventDefault() {
-            prevented = true;
-        },
-    });
-
-    assert.equal(prevented, true);
-    assert.equal(harness.openCalls, 1);
-    assert.equal(harness.component.isOpen, true);
-});
 
 test('omits inherited object keys as unknown monthly indicator states', () => {
     const harness = createHarness({
