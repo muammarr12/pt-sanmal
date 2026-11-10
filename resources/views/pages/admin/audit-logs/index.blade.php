@@ -15,17 +15,13 @@
                     :value="request('action')"
                     placeholder="leave.approved"
                 />
-                <x-ui.input
-                    type="date"
+                <x-ui.date-picker
+                    mode="range"
                     name="from"
-                    :label="__('Dari tanggal')"
+                    end-name="to"
+                    :label="__('Rentang tanggal')"
                     :value="request('from')"
-                />
-                <x-ui.input
-                    type="date"
-                    name="to"
-                    :label="__('Sampai tanggal')"
-                    :value="request('to')"
+                    :end-value="request('to')"
                 />
                 <x-ui.button type="submit" variant="outline">
                     {{ __('Filter') }}
