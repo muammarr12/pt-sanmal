@@ -11,7 +11,9 @@ export function parseDateOnly(value) {
     }
 
     const [year, month, day] = value.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
+    const date = new Date(0);
+    date.setFullYear(year, month - 1, day);
+    date.setHours(0, 0, 0, 0);
 
     if (
         date.getFullYear() !== year
@@ -116,6 +118,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
             this.instance = flatpickrFactory(this.$refs.input, {
                 mode,
                 dateFormat: DISPLAY_FORMAT,
+                rangeSeparator: RANGE_SEPARATOR,
                 defaultDate: initialDates,
                 minDate: minDate ?? undefined,
                 maxDate: maxDate ?? undefined,
@@ -162,11 +165,27 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 return this.startValue;
             }
 
+            const formatDisplayDate = (value) => {
+                const date = parseOptionalDate(value);
+
+                return date
+                    ? new Intl.DateTimeFormat('id-ID', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                    }).format(date)
+                    : value;
+            };
+
             if (this.startValue && this.endValue) {
-                return this.startValue + RANGE_SEPARATOR + this.endValue;
+                return formatDisplayDate(this.startValue) + RANGE_SEPARATOR + formatDisplayDate(this.endValue);
             }
 
-            return this.startValue || this.endValue;
+            if (this.endValue) {
+                return 'Sampai ' + formatDisplayDate(this.endValue);
+            }
+
+            return this.startValue;
         },
 
         syncSelection(selectedDates, instance = this.instance, notify = false) {
