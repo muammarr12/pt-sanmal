@@ -428,7 +428,6 @@ it('enforces location ownership and project status constraints in the database',
     ]))->toThrow(QueryException::class);
 });
 
-
 it('renders office before the client directory with independent pagination and client site aggregates', function () {
     $admin = clientLocationAdminUser();
     $client = Client::query()->create([
@@ -497,7 +496,6 @@ it('renders office before the client directory with independent pagination and c
         ->assertDontSee('Office Pagination 1');
 });
 
-
 it('locks location owner and type controls when project history exists', function () {
     $admin = clientLocationAdminUser();
     $client = Client::query()->create(['code' => 'CL-LOCK-PROJECT', 'name' => 'Client Lock Project']);
@@ -554,7 +552,6 @@ it('locks location owner and type controls when attendance history exists withou
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
         ->assertSee('name="type" value="site"', false);
 });
-
 
 it('keeps client create and edit addresses text-only without gps fields', function () {
     $admin = clientLocationAdminUser();
