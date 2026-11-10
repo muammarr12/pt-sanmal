@@ -1,6 +1,6 @@
 @props([
     'address' => null,
-    'latitude' => null,
+    'googleMapsUrl' => null,\n    'latitude' => null,
     'longitude' => null,
 ])
 
