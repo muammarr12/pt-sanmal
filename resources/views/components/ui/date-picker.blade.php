@@ -76,6 +76,7 @@
                     :aria-required="$required ? 'true' : null"
                     :disabled="$disabled"
                     :aria-invalid="$hasError ? 'true' : null"
+                    :invalid="$hasError"
                     readonly
                     x-ref="input"
                     data-date-picker-input
