@@ -469,6 +469,8 @@ test('attendance page orders calendar, time summary, status cards, and one atten
 });
 
 test('attendance calendar opens a monthly grid and synchronizes the selected date back to the week', function () {
+    $this->travelTo(Carbon::parse('2026-12-03 12:00:00', 'Asia/Makassar'));
+
     $employee = userWithRole(UserRole::Employee);
 
     $component = Livewire::actingAs($employee)
@@ -792,6 +794,8 @@ test('attendance calendar selection rejects malformed and impossible date-only v
 });
 
 test('attendance calendar selection accepts a valid date outside the legacy 42-day grid and updates the week', function () {
+    $this->travelTo(Carbon::parse('2027-01-01 12:00:00', 'Asia/Makassar'));
+
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
