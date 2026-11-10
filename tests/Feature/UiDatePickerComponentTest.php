@@ -44,6 +44,7 @@ it('renders one visible range control and preserves both backend field names and
         ->assertSee('value="2026-11-15"', false)
         ->assertSee('wire:model.live="dateFrom"', false)
         ->assertSee('wire:model.live="dateTo"', false)
+        ->assertSee('x-init="bindLivewire($wire)"', false)
         ->assertSee('wire:loading.attr="disabled"', false)
         ->assertDontSee('type="date"', false);
 });
