@@ -140,7 +140,7 @@ Before adding or materially changing a reusable capability, reviewers must verif
 - Display is Indonesian locale with \`j F Y\`; range endpoints are separated by \`sampai\`. Backend serialization is always \`Y-m-d\`. Parse and format date-only values using local calendar fields, never \`new Date('YYYY-MM-DD')\` or UTC conversion.
 - Optional \`min-date\` and \`max-date\` are date-only strings. No global maximum/future-date restriction is introduced; the workflow owner supplies constraints.
 - The picker uses a readonly visible text input, Flatpickr keyboard interaction, Escape/selection focus restoration, explicit clear action, viewport-aware positioning, semantic disabled/required/invalid states, and a dialog relationship exposed through aria-haspopup, aria-expanded, aria-controls, and an Indonesian accessible calendar label.
-- Empty ranges remain empty. A start-only value is restored as a partial selection; end-only, malformed, and reversed old values are preserved rather than silently reordered. Clear removes both endpoints. Both endpoint validation errors remain associated with the same field group.
+- Empty ranges remain empty. A start-only value is restored as the selected start; an end-only value is restored as an end boundary and selecting an earlier start completes that range. Malformed, out-of-bounds, and reversed old values are preserved rather than silently reordered and are exposed as invalid. Clear removes both endpoints. Both endpoint validation errors remain associated with the same field group.
 - The specialized \`x-attendance.calendar\` and Employee Week Date Strip remain separate domain calendar/navigation behavior; do not migrate them into the generic date-field component.
 
 
