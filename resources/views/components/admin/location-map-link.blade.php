@@ -12,7 +12,7 @@
         : ($hasCoordinates
             ? 'https://www.google.com/maps/search/?'.http_build_query([
                 'api' => 1,
-                'query' => $latitude.','.$longitude,
+                'query' => number_format((float) $latitude, 6, '.', '').','.number_format((float) $longitude, 6, '.', ''),
             ])
             : null);
 @endphp
