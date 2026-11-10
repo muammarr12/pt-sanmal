@@ -811,9 +811,6 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
    component root, so the adapter adds this stable class through Flatpickr onReady. */
 .flatpickr-calendar.attendance-date-picker__calendar {
     color-scheme: light;
-    --attendance-calendar-hover: var(--attendance-calendar-hover);
-    --attendance-calendar-selected: var(--attendance-calendar-selected);
-    --attendance-calendar-selected-text: var(--attendance-calendar-selected-text);
     background: var(--sanmal-surface-card);
     border: 1px solid var(--sanmal-border);
     border-radius: 1rem;
@@ -945,9 +942,6 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
    color-scheme also makes the native month selector and number controls match the theme. */
 .dark .flatpickr-calendar.attendance-date-picker__calendar {
     color-scheme: dark;
-    --attendance-calendar-hover: var(--color-sanmal-surface-elevated-dark);
-    --attendance-calendar-selected: var(--color-sanmal-brand-yellow-dark);
-    --attendance-calendar-selected-text: #172033;
     background: var(--sanmal-surface-card);
     border-color: var(--sanmal-border);
     box-shadow: 0 16px 40px rgb(0 0 0 / 0.36);
