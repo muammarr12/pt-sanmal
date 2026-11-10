@@ -178,8 +178,11 @@ it('preserves employee filters while sorting and safely falls back for invalid s
         ->assertSee('Pegawai Filter Z')
         ->assertSee('name="q"', false)
         ->assertSee('name="status"', false)
-        ->assertSee('sort=employee_number', false)
-        ->assertSee('direction=asc', false);
+        ->assertSee('aria-sort="ascending"', false)
+        ->assertSee('q=EMP-FILTER', false)
+        ->assertSee('status=active', false)
+        ->assertSee('sort=number', false)
+        ->assertSee('direction=desc', false);
 });
 
 it('shows an empty state when no employees match the filters', function () {
