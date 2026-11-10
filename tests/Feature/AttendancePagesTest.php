@@ -789,13 +789,14 @@ test('employee calendar hides future no-record indicators but keeps approved lea
     ]);
 
     $indicators = app(\\App\\Services\\AttendanceCalendarService::class)
-        ->indicatorsForRange($employee->employee, '2026-11-10', '2026-11-13');
+        ->indicatorsForRange($employee->employee, '2026-11-10', '2026-11-14');
 
     expect($indicators)
         ->toHaveKey('2026-11-10', 'none')
         ->toHaveKey('2026-11-11', 'leave')
         ->toHaveKey('2026-11-12', 'sick')
-        ->toHaveKey('2026-11-13', 'overtime');
+        ->toHaveKey('2026-11-13', 'overtime')
+        ->toHaveKey('2026-11-14', null);
 });
 
 test('employee month and week date picker is one combined month trigger', function () {
