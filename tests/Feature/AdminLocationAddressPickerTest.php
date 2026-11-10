@@ -35,6 +35,8 @@ it('extracts named place coordinates and map center from a long Google Maps URL'
         ->assertJsonPath('candidates.2.source_label', 'Pusat tampilan peta')
         ->assertJsonPath('candidates.2.latitude', -5.2134724)
         ->assertJsonPath('candidates.2.longitude', 119.5581911);
+
+    Http::assertNothingSent();
 });
 
 it('expands a Google Maps short URL before extracting coordinates', function () {
