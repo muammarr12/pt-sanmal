@@ -186,8 +186,8 @@
 - Test: `tests/Feature/AdminClientLocationTest.php` and related route/Project tests.
 
 - [x] **Step 1: Add feature tests for Client address contract.** Assert Client create/edit expose address as text input/textarea and do not render latitude, longitude, or map controls.
-- [ ] **Step 2: Run the test to confirm the contract.** If it already passes, record it as existing behavior and do not change Client schema or form data.
-- [ ] **Step 3: Align Client form primitives only where needed.** Keep code/name/address/phone fields, existing validation, old input, and redirect behavior unchanged.
+- [x] **Step 2: Verify the text-only Client address contract.** Existing create/edit forms satisfy it; the feature assertion passed in the previous CI run. If it already passes, record it as existing behavior and do not change Client schema or form data.
+- [x] **Step 3: Keep existing Client form primitives.** Existing forms already use shared `x-ui` controls and do not expose GPS fields; no source change was needed. Keep code/name/address/phone fields, existing validation, old input, and redirect behavior unchanged.
 - [ ] **Step 4: Run focused feature tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: pass.
 - [ ] **Step 5: Run formatting and static analysis.** Run `vendor/bin/pint --test` (or repository's documented formatter command) and targeted PHPStan configured for changed controllers; expected: no new formatting/static-analysis findings.
 - [ ] **Step 6: Run relevant broader tests.** Run the relevant Admin/Project feature test files, then the full suite if environment/time permits; record exact counts and skipped tests.
