@@ -6,7 +6,7 @@
 - Implementation branch: `feature/admin-employee-management-redesign-ui`
 - Base: `feature/admin-employee-management-redesign` (stacked on documentation PR #39)
 - Date: 2026-11-10
-- Status: **Employee index sorting implemented and documented; automated checks for sorting commits pending; browser/build verification pending**
+- Status: **Employee index sorting and Superadmin role-management scope implemented; CI for latest role-management commits pending; browser/build verification pending**
 
 ## Changes reviewed
 
@@ -16,15 +16,15 @@
 - [x] Create form uses one compact workspace with section divider and semantic `type="tel"`.
 - [x] Edit form uses one workspace with dividers and sibling form boundaries.
 - [x] Removed redundant technical helper text from employee number and account status sections.
-- [x] Role application is rendered as a readonly field, consistent with editable fields.
+- [x] Role field is editable only for Superadmin when editing another Employee/Admin account; Admin, self-account, and Superadmin targets remain readonly. Superadmin assignment remains terminal-only.
 - [x] Save action opens the canonical `x-ui.modal` confirmation before submitting the existing update form.
 - [x] Mobile edit form uses tighter card/section spacing and compact two-column account status summary.
 - [x] Temporary password is fetched only after an explicit admin action; initial HTML contains no plaintext credential.
 - [x] Password field is masked by default, with accessible show/hide control and separate copy action.
 - [x] Existing reveal endpoint request contract remains POST, same-origin credentials, no-store, CSRF, and JSON accept.
 - [x] Rotation requires the existing app-owned confirmation modal.
-- [x] No Action, Model, route, migration, authorization, or account-lifecycle changes. Controller index query changed only to support allowlisted sorting; search and filter semantics are preserved.
-- [x] Feature tests cover phone display/search exclusion, edit workspace, initial password secrecy, four sortable columns, sort direction, invalid sort fallback, and filter persistence.
+- [x] Role update scope extension: controller validates role and position for Superadmin only; `UpdateEmployee` persists role and records old/new role in AuditLog. No Model, route, migration, or account-lifecycle change.
+- [x] Feature tests cover phone display/search exclusion, edit workspace, initial password secrecy, four sortable columns, sort direction, invalid sort fallback, filter persistence, Superadmin role switching, Admin role-change denial, reserved Superadmin role denial, and concise create copy.
 - [x] JavaScript unit tests cover on-demand reveal request, default masked state, clipboard success, and manual fallback.
 
 ## Employee index sorting scope extension\n\nOwner-approved on 2026-11-10: desktop table columns Akun, Nomor, Role, and Jabatan are sortable server-side. The controller maps four public sort keys to fixed qualified columns; direction is constrained to `asc`/`desc`. Invalid values fall back to Nomor ascending. Sort links preserve search/status filters, remove `page` when changing sort, and pagination preserves sort through `withQueryString()`. Telepon, Status, and Aksi remain non-sortable. Mobile cards consume the same ordered paginator results and do not add separate sort controls.\n\n## Sort indicator refinement (2026-11-10)
@@ -33,7 +33,7 @@
 - Kept the existing ordinary GET links and server-side allowlisted sorting. Flux's Livewire table sorting action is not used because this index remains a request/response Blade + Controller page; adopting `wire:click` would change the interaction architecture and is unnecessary for a visual icon refinement.
 - Verified source contains Flux icon components for all four sortable headers and no arrow glyph characters. Runtime/browser rendering remains subject to CI/browser QA.
 
-## Automated verification
+## Superadmin role-management scope extension (2026-11-10)\n\n- Superadmin may switch Employee ↔ Admin on another account's Edit page. Position options switch to the target role's enum and default to a valid position when role changes.\n- Admin role requests are rejected server-side (`prohibited`), even if manually submitted.\n- `superadmin` is not an allowed role in employee create/update UI; bootstrap/recovery terminal flow and the single-Superadmin invariant remain unchanged. Self-role changes and editing a Superadmin target's role are blocked.\n- Create page copy is shortened: redundant page description, employee-number helper text, and long password/activation callout are removed.\n\n## Automated verification
 
 Workflow: [GitHub Actions run #2435](https://github.com/leonsmith128/pt-sanmal/actions/runs/42812013554)
 
