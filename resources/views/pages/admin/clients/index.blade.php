@@ -11,7 +11,7 @@
                     icon="building-office-2"
                     class="min-h-11 shrink-0"
                 >
-                    {{ __('Office') }} <span class="tabular-nums">({{ number_format($offices->total()) }})</span>
+                    {{ __('Office') }} <span class="sanmal-numeric">({{ number_format($offices->total()) }})</span>
                 </x-ui.button>
                 <x-ui.button
                     href="{{ route('admin.clients.create') }}"
@@ -89,8 +89,8 @@
                                     <tr class="align-middle">
                                         <th scope="row" class="px-4 py-3 font-medium text-sanmal-text-primary">{{ $office->name }}</th>
                                         <td class="max-w-sm px-4 py-3 text-sanmal-text-secondary"><x-admin.location-map-link :address="$office->address" :google-maps-url="$office->google_maps_url" :latitude="$office->latitude" :longitude="$office->longitude" /></td>
-                                        <td class="px-4 py-3 whitespace-nowrap tabular-nums text-sanmal-text-secondary">{{ $office->timezone }}</td>
-                                        <td class="px-4 py-3 whitespace-nowrap tabular-nums">{{ number_format($office->attendance_records_count) }}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap sanmal-numeric text-sanmal-text-secondary">{{ $office->timezone }}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap sanmal-numeric">{{ number_format($office->attendance_records_count) }}</td>
                                         <td class="px-4 py-3"><x-ui.badge :color="$office->is_active ? 'green' : 'neutral'">{{ $office->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge></td>
                                         <td class="px-4 py-3 text-right"><x-ui.button size="sm" variant="ghost" href="{{ route('admin.locations.edit', $office) }}">{{ __('Edit') }}</x-ui.button></td>
                                     </tr>
@@ -127,7 +127,7 @@
                                 @else
                                     <p class="text-sm text-sanmal-text-muted">{{ __('Alamat belum diisi') }}</p>
                                 @endif
-                                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-sanmal-text-muted">
+                                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sanmal-numeric text-sanmal-text-muted">
                                     <span>{{ $office->timezone }}</span>
                                     <span>{{ number_format($office->attendance_records_count) }} {{ __('catatan absensi') }}</span>
                                 </div>
@@ -174,17 +174,17 @@
                                     <tr class="align-middle">
                                         <th scope="row" class="max-w-xs px-4 py-3">
                                             <a href="{{ route('admin.clients.show', $client) }}" class="font-medium text-sanmal-text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">{{ $client->name }}</a>
-                                            <p class="mt-0.5 font-mono text-xs tabular-nums text-sanmal-text-muted">{{ $client->code }}</p>
+                                            <p class="mt-0.5 sanmal-numeric text-xs text-sanmal-text-muted">{{ $client->code }}</p>
                                             @if ($client->address)
                                                 <p class="mt-1 line-clamp-2 text-xs text-sanmal-text-secondary">{{ $client->address }}</p>
                                             @endif
                                         </th>
                                         <td class="px-4 py-3 text-sanmal-text-secondary">{{ $client->phone ?: '—' }}</td>
-                                        <td class="px-4 py-3 tabular-nums">
+                                        <td class="px-4 py-3 sanmal-numeric">
                                             <span class="font-medium">{{ $client->locations_count }}</span>
                                             <span class="block text-xs text-sanmal-text-muted">{{ $client->active_locations_count }} {{ __('aktif') }} · {{ $client->inactive_locations_count }} {{ __('nonaktif') }}</span>
                                         </td>
-                                        <td class="px-4 py-3 tabular-nums">{{ number_format($client->projects_count) }}</td>
+                                        <td class="px-4 py-3 sanmal-numeric">{{ number_format($client->projects_count) }}</td>
                                         <td class="px-4 py-3 text-right whitespace-nowrap">
                                             <x-ui.button size="sm" variant="ghost" href="{{ route('admin.clients.edit', $client) }}">{{ __('Edit') }}</x-ui.button>
                                             <x-ui.button size="sm" variant="outline" href="{{ route('admin.clients.show', $client) }}">{{ __('Detail') }}</x-ui.button>
@@ -207,7 +207,7 @@
                                     >
                                         {{ $client->name }}
                                     </a>
-                                    <p class="mt-1 font-mono text-xs tabular-nums text-sanmal-text-muted">{{ $client->code }}</p>
+                                    <p class="mt-1 sanmal-numeric text-xs text-sanmal-text-muted">{{ $client->code }}</p>
                                 </div>
                                 <x-ui.button
                                     size="sm"
@@ -229,7 +229,7 @@
                             <dl class="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-sanmal-surface-secondary p-3 dark:bg-sanmal-surface-secondary-dark">
                                 <div class="min-w-0">
                                     <dt class="text-xs text-sanmal-text-muted">{{ __('Site') }}</dt>
-                                    <dd class="mt-0.5 font-medium tabular-nums text-sanmal-text-primary">
+                                    <dd class="mt-0.5 font-medium sanmal-numeric text-sanmal-text-primary">
                                         {{ $client->locations_count }}
                                     </dd>
                                     <p class="mt-0.5 text-xs leading-snug text-sanmal-text-muted">
@@ -238,7 +238,7 @@
                                 </div>
                                 <div class="min-w-0 border-s border-sanmal-border ps-3 dark:border-sanmal-border-dark">
                                     <dt class="text-xs text-sanmal-text-muted">{{ __('Project') }}</dt>
-                                    <dd class="mt-0.5 font-medium tabular-nums text-sanmal-text-primary">{{ number_format($client->projects_count) }}</dd>
+                                    <dd class="mt-0.5 font-medium sanmal-numeric text-sanmal-text-primary">{{ number_format($client->projects_count) }}</dd>
                                 </div>
                             </dl>
 
