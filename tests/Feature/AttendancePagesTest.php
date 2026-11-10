@@ -720,3 +720,27 @@ test('attendance history does not expose a map link for unverified GPS coordinat
     expect($payload['mapUrl'])->toBeNull()
         ->and($response->getContent())->toContain('attendance-event-detail-title');
 });
+
+test('employee weekly calendar keeps its existing seven dates between week navigation controls', function () {
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->assertSee('data-calendar-week-strip="employee"', false)
+        ->assertSee('data-calendar-week-previous', false)
+        ->assertSee('data-calendar-week-next', false)
+        ->assertSee('wire:click="shiftWeek(-1)"', false)
+        ->assertSee('wire:click="shiftWeek(1)"', false)
+        ->assertSee('wire:click="openMonthlyCalendar"', false)
+        ->assertSee('aria-label="'.__('Buka kalender bulanan').'"', false)
+        ->assertSee(__('Hari ini'));
+});
+
+test('admin weekly calendar keeps its Alpine navigation contract', function () {
+    $this->actingAs(userWithRole(UserRole::Admin))
+        ->get(route('admin.daily-attendance'))
+        ->assertOk()
+        ->assertSee('x-on:click="$dispatch(\'admin-calendar-week\', { direction: -1 })"', false)
+        ->assertSee('x-on:click="$dispatch(\'admin-calendar-week\', { direction: 1 })"', false)
+        ->assertDontSee('data-calendar-week-strip="employee"', false);
+});
