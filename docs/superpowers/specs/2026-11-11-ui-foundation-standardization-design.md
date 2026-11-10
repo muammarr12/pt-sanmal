@@ -1,0 +1,153 @@
+# SanMal UI Foundation Standardization — Design
+
+Date: 2026-11-11  
+Repository: leonsmith128/pt-sanmal  
+Source branch: `feature/ui-redesign`  
+Working branch: `feature/ui-foundation-standardization`  
+Scope: Shared typography, page container, numeric-data presentation, and Flatpickr Date Picker QA
+
+## Problem Statement
+
+SanMal has reusable `x-ui.*` Blade primitives and semantic design tokens, but typography and page-level spacing are not yet governed by one consistent global contract. The global sans font is currently IBM Plex Sans, while the agreed direction is Plus Jakarta Sans across the application. Numeric values need a deliberate, limited monospaced treatment rather than applying monospace to every number or every table cell.
+
+The shared `x-ui.page` wrapper currently provides centering, a max-width class, flex layout, and a configurable gap. It does not own responsive horizontal gutters or page-level vertical spacing. The application shell leaves `flux:main` at `p-0`, so page templates can own their outer spacing inconsistently. A global container contract should reduce page-by-page layout decisions while retaining deliberate width differences for dense or focused screens.
+
+The Employee Flatpickr Date Picker has substantial JavaScript contract coverage, but browser-level QA is still outstanding. The earlier Week Strip experiment was not accepted; the existing Week Strip implementation must remain in place and must not be replaced by Flatpickr.
+
+## Solution
+
+Standardize the shared UI foundation through the existing design-system seam:
+
+1. Use Plus Jakarta Sans as the application-wide interface font across Admin, Employee, Auth, navigation, forms, buttons, labels, ordinary table content, and supporting text.
+2. Retain IBM Plex Mono only for data values where fixed-width digits improve scanning and comparison: metrics, times, durations, monetary values, identifiers, and reference codes. Pair it with tabular numerals. Ordinary prose and incidental numbers remain in Plus Jakarta Sans.
+3. Deepen `x-ui.page` into the shared page-container interface. It owns responsive horizontal gutters and vertical page spacing globally; `max-width` remains the primary per-page configuration. Its default width remains the current `7xl`, while a page may request a narrower supported width or `full`.
+4. Audit existing page wrappers before applying the container defaults. Remove or adapt only duplicate outer spacing that conflicts with the shared contract; preserve intentional internal card, section, and component spacing.
+5. Keep Flatpickr Date Picker as an independent calendar/date-selection component and perform browser QA against its existing contract. Retain the current Week Strip implementation unchanged.
+
+## User Stories
+
+1. As an Admin, I want the same readable interface typography across dashboards, tables, forms, and navigation, so that the application feels cohesive.
+2. As an Employee, I want the same typography across attendance, profile, history, and request screens, so that switching screens does not change the reading experience.
+3. As a user, I want labels, buttons, helper text, and ordinary table content to use one sans-serif family, so that the hierarchy comes from size, weight, and spacing rather than unrelated fonts.
+4. As an operational user, I want times and durations to use aligned monospaced digits, so that changing values are easier to compare.
+5. As an Admin, I want important metrics and monetary values to use tabular numerals, so that columns and summary values remain visually stable.
+6. As a user, I want incidental numbers in sentences to remain in the normal interface font, so that monospaced styling is reserved for data rather than decoration.
+7. As an Admin, I want dense data pages to be able to select a narrower maximum width, so that content does not stretch unnecessarily.
+8. As an Employee, I want focused pages to use an appropriate maximum width while retaining consistent outer gutters, so that the page remains comfortable on both mobile and desktop.
+9. As a user, I want page content to have consistent horizontal margins and vertical breathing room, so that navigation between screens feels predictable.
+10. As a user on a phone, I want the page container gutters to adapt to the viewport, so that content does not touch the screen edge or waste too much space.
+11. As a user, I want page-level spacing to be consistent without changing intentional spacing inside cards and sections, so that the layout remains clear rather than overly loose.
+12. As a user, I want Light and Dark appearances to preserve the same typography and layout rhythm, so that changing themes does not change the information structure.
+13. As an Employee, I want the Flatpickr Date Picker to open, navigate, and select dates reliably in supported browsers, so that I can inspect attendance dates.
+14. As an Employee, I want the date picker to keep its selected month/date synchronized with the existing Livewire state, so that the calendar does not become stale after attendance updates.
+15. As an Employee, I want future dates to remain inspectable/selectable where the current request workflow requires it, so that scheduled requests are not hidden by an arbitrary today boundary.
+16. As an Employee, I want the existing Week Strip to remain unchanged, so that a previously rejected experiment is not reintroduced as a replacement.
+
+## Approaches Considered
+
+1. **Page-by-page typography and spacing fixes.** This avoids changing shared primitives, but repeats decisions across templates and allows new pages to drift. Rejected because the goal is application-wide consistency.
+2. **Move all spacing to the application shell and remove page-level containers.** This is simple globally, but removes the useful per-page max-width control and risks changing pages with special composition. Rejected.
+3. **Use the existing `x-ui.page` as the shared container interface (selected).** Keep max-width configurable per page, add global responsive gutters and vertical page spacing, and audit existing local wrappers to prevent double spacing. Selected because it centralizes the contract while preserving page-specific width and internal composition.
+
+For typography, the selected direction is one global Plus Jakarta Sans family with selective IBM Plex Mono for data values. A second typography dialect per role is not part of this change.
+
+## Current-State Audit
+
+This is a source-level audit of the active `feature/ui-redesign` branch at commit `8aeb51895420831a2e50e0c9a075ea5445fc8c24`. It is not a claim that every page has been enumerated or that browser QA has been performed.
+
+- The global Tailwind `--font-sans` currently points to IBM Plex Sans.
+- The root `--sanmal-font-body` token also points to IBM Plex Sans.
+- The root `--sanmal-font-numeric` token and `--font-mono` point to IBM Plex Mono.
+- `x-ui.page` currently defaults to `maxWidth = 7xl` and `gap = 4`; it maps selected max-width values to Tailwind classes and renders a centered full-width flex column. It has no global horizontal gutter or page-level vertical padding.
+- The application layout renders `flux:main` with `p-0`; page templates therefore retain responsibility for outer spacing today.
+- `package.json` includes Flatpickr 4.6.13 and a Node test script. The existing `tests/js/attendance-date-picker.test.js` covers date calculations, selection, week navigation, synchronization, attendance indicators, request races, accessible trigger state, focus restoration, and future-date selectability.
+- The current Flatpickr tests explicitly preserve future date selection; do not add a max-date restriction as part of visual QA.
+- The current source and test contracts distinguish the Flatpickr calendar from the weekly presentation derived from the selected date. The existing Week Strip experiment is not an approved replacement.
+- The repository's `AGENTS.md` contains a branch instruction for a previous UI-interaction task. This task follows the owner's more recent explicit direction to branch from `feature/ui-redesign`; do not rewrite or merge the previous interaction task as part of this scope.
+
+## Implementation Decisions
+
+### 1. Typography
+
+- Plus Jakarta Sans is the single global sans-serif family for application UI text.
+- Apply it through the existing global font token/theme configuration rather than adding page-specific font declarations.
+- Admin and Employee may retain their existing differences in density, radius, and layout composition; typography is shared.
+- IBM Plex Mono remains the numeric/data font.
+- Use IBM Plex Mono selectively for metrics, time values, durations, monetary amounts, numeric summaries, identifiers, and reference codes where alignment or rapid comparison is useful.
+- Numeric data styling must use tabular numerals (CSS `font-variant-numeric: tabular-nums`, or the equivalent supported utility).
+- Do not apply monospace to ordinary prose, labels, buttons, or every numeric character in a sentence.
+- Before implementation, verify how the current font assets are loaded and whether Plus Jakarta Sans is already available locally. Prefer the repository's existing font-loading approach; do not introduce a runtime dependency on an unapproved external font host.
+
+### 2. Shared page-container interface
+
+- `x-ui.page` is the primary shared seam for page-level container behavior.
+- `max-width` is the primary per-page configuration. Preserve `7xl` as the default and support the width values already exposed by the component; add other values only when an audited page needs them.
+- Responsive horizontal gutters and page-level vertical spacing are global defaults owned by `x-ui.page`.
+- Proposed initial gutter rhythm for implementation validation: `px-4 sm:px-6 lg:px-8`.
+- Proposed initial vertical page spacing for implementation validation: `py-6 lg:py-8`.
+- Keep the existing `gap` option as spacing between direct page sections; do not conflate it with outer page padding.
+- Pages may override `max-width` without opting out of global gutters or vertical spacing. A full-width page uses `max-width="full"`.
+- The default `max-width` remains `7xl` unless the audit demonstrates a stronger existing application-wide default.
+- Audit page templates that already use `x-ui.page` and templates with equivalent local outer wrappers. Migrate only the wrappers required for a consistent contract.
+- Avoid double gutters or vertical padding. Internal card padding, section gaps, table scroll wrappers, and intentional edge-to-edge regions remain local.
+- Do not apply new page gutters blindly at `flux:main` if pages already own their layout; the shared component is the intended owner.
+
+### 3. Flatpickr Date Picker QA
+
+- Flatpickr Date Picker remains a separate date-selection component; it is not a replacement for the Week Strip.
+- Preserve the current selected-date and visible-month synchronization contract with Livewire.
+- Preserve server-provided WITA `todayDate` behavior where it currently marks today.
+- Preserve future-date selection/inspection; do not set a `maxDate` boundary as part of this work.
+- Verify open/close, month navigation, date selection, keyboard access, focus restoration, responsive positioning, clipping/stacking, Light/Dark appearance, and reduced-motion behavior in a real browser when the environment supports it.
+- Check that asynchronous attendance-indicator responses do not overwrite newer month state and that attendance-recorded updates refresh the visible month.
+- Record browser and viewport details. If browser execution is unavailable, report the QA as not run; unit tests are not a substitute for browser verification.
+
+### 4. Week Strip protection
+
+- Retain the existing Week Strip implementation and behavior.
+- Do not replace Week Strip with Flatpickr, merge the two interfaces, or revive the rejected Week Strip experiment/switch.
+- Any future Week Strip redesign requires a separate user-approved specification.
+
+### 5. Scope protection
+
+- Preserve Admin/Employee layout dialect differences other than the shared typography decision.
+- Preserve Light and Dark themes and existing semantic color tokens.
+- Do not change routes, authorization, validation, Livewire public state/actions/events, attendance calculations, data queries, or request workflows.
+- Do not change calendar business rules or date semantics.
+
+## Testing Decisions
+
+Tests must verify externally visible contracts at the highest practical seam and should not rely solely on implementation-specific CSS source strings.
+
+1. Extend existing rendered Blade/layout tests to verify the global font contract is applied to application UI without changing role-specific layout behavior.
+2. Add/extend tests for the numeric-data presentation contract: the shared numeric style uses IBM Plex Mono and tabular numerals, while ordinary UI text remains Plus Jakarta Sans.
+3. Extend `x-ui.page` component tests to verify the default max-width, configured max-width overrides, responsive horizontal gutters, page-level vertical spacing, and preserved direct-child gap behavior.
+4. Add regression tests for representative pages with existing local wrappers to ensure global gutters are not duplicated and intentional internal spacing remains intact.
+5. Keep existing `tests/js/attendance-date-picker.test.js` as the behavioral contract for date math, selection, synchronization, indicators, async request ordering, accessible trigger state, focus restoration, and future-date selection.
+6. Run the existing JavaScript tests and relevant Blade feature tests, then run the frontend build. Run Pint only if PHP files change.
+7. Perform browser QA for Flatpickr in Light and Dark at narrow mobile and desktop widths, including keyboard navigation, focus restoration, open/close, month switching, selected date synchronization, indicator refresh, reduced motion, and popup positioning/clipping.
+8. Perform visual checks for representative Admin and Employee pages at mobile, tablet, and desktop widths to verify the shared container without erasing role-specific layout differences.
+9. Report browser QA separately from unit/feature tests. If no browser runtime is available, state that the visual/interaction QA remains outstanding.
+
+Prior art includes the existing `tests/js/attendance-date-picker.test.js`, rendered Blade component tests, shared layout tests, and the repository's existing UI baseline Playwright suite. Extend those seams before introducing new test abstractions.
+
+## Out of Scope
+
+- Replacing the existing Week Strip with Flatpickr or redesigning Week Strip behavior.
+- Changing attendance capture, clock-in/out, attendance calculations, overtime, leave, camera, GPS, watermark, upload, or audit behavior.
+- Changing route definitions, authorization, validation rules, Livewire domain state, request payloads, or database schema.
+- Replacing Flux UI or introducing a parallel design-system component library.
+- Forcing Admin and Employee into identical density, radius, or responsive composition.
+- Reworking page information architecture or redesigning every page's content hierarchy.
+- Changing semantic colors, brand palette, or Light/Dark theme behavior.
+- Applying IBM Plex Mono to ordinary prose or all numbers indiscriminately.
+- Claiming Flatpickr browser QA has passed based only on Node tests or source inspection.
+
+## Further Notes
+
+- This is a project-sized design because it changes shared typography and page layout behavior and includes a browser QA gate for a reusable calendar interaction.
+- The agreed design seam is `x-ui.page` for page container behavior and the existing global font tokens for typography. Prefer extending these interfaces rather than adding a second layout or typography system.
+- The gutter and vertical spacing values above are proposed defaults to validate against representative pages; implementation should adjust only if source inventory or visual QA demonstrates a concrete collision.
+- The source-level audit is partial. The implementation plan must begin with a targeted inventory of `x-ui.page` usages, equivalent local page wrappers, font-loading assets, and representative Admin/Employee/Auth shells before changing global styles.
+- The working branch was created from the verified `feature/ui-redesign` head. The implementation PR should target `feature/ui-redesign`, remain open, and not be merged without explicit owner approval.
+- No product code has been changed by this design. The design must be approved before the implementation plan is finalized and before implementation begins.
