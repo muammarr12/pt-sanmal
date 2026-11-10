@@ -183,6 +183,10 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 },
                 onReady: (_selectedDates, _dateString, instance) => {
                     instance.calendarContainer?.classList.add('sanmal-date-picker__calendar');
+                    instance.calendarContainer?.setAttribute(
+                        'id',
+                        config.calendarId ?? 'sanmal-date-picker-calendar',
+                    );
                     instance.calendarContainer?.setAttribute('role', 'dialog');
                     instance.calendarContainer?.setAttribute(
                         'aria-label',
