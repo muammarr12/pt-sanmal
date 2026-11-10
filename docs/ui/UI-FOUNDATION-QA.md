@@ -365,3 +365,27 @@ Source inspection on `feature/ui-foundation-standardization` confirmed the defec
 The test additions cover the malformed calendar tokens and the unsafe disclosure interpolation. Static re-fetch of the branch confirms the malformed fragments are absent and the expected expressions are present.
 
 **Verification limitation:** no local PHP/Pest/browser runtime is available through the GitHub source connection. CI for head `0df0ad235b80a6d05945a69ccc65480dfb1fd1db` was observed in progress (workflow run `42903460247`); no passing result is claimed yet. Owner should rerun the focused test and reload both routes with DevTools Console open after CI completes. Also verify the Monthly Calendar Picker and Week Strip in both employee and admin contexts because they share the corrected Blade component.
+
+
+### CI follow-up — Alpine fix verification attempt
+
+Workflow run [#2492](https://github.com/leonsmith128/pt-sanmal/actions/runs/42903460247) ran against code-fix commit `0df0ad235b80a6d05945a69ccc65480dfb1fd1db` and **failed**. This is not a clean verification of the final branch head because the workflow ran before two subsequent test/style corrections.
+
+Observed results:
+
+- JavaScript component tests: **40 passed**.
+- Targeted PHPStan checks for the daily attendance services/controller/read model: **all passed**.
+- Historical employee active-period tests: **12 passed**.
+- Daily attendance report query tests: **8 passed**.
+- Daily attendance activity read-model tests: **2 passed**.
+- Focused attendance review + Admin Attendance page tests: **50 passed, 1 failed**. The only failure is the already-known compact activity-row spacing assertion at `tests/Feature/AdminAttendancePageTest.php:924`: expected `px-2 py-3 sm:py-2`, actual markup uses `px-3 py-3 sm:py-2`. Findings-queue behavior tests passed in this run.
+- Attendance finding lifecycle tests: **4 passed**.
+- Pint failed because the new regression test had a PHP parse error at line 49 and `UiLayoutComponentsTest.php` had extra blank lines.
+- Full MariaDB and SQLite suites could not complete because the regression test parse error prevented test discovery/execution.
+
+Follow-up corrections on the same branch:
+
+- `d80a1469c7e6c285df14552520dc24ead0711732` — rewrote Blade-source assertions using PHP nowdoc / non-interpolated fragments; a standalone PHP syntax check of the added test snippet reports no syntax errors.
+- `a1aeb59a624c4d98177007d508047c1db1a3a7eb` — removed the extra blank lines flagged by Pint.
+
+**Current verification status:** the failed workflow belongs to the earlier SHA `0df0ad2`; the latest branch head is `a1aeb59`, and GitHub has not supplied a new workflow/status result for that head. Do not treat run #2492 as a pass or as a definitive result for the latest test source. The compact-row spacing contract remains open pending the intended density decision and a rerun. Browser-console confirmation for `/absensi` and `/admin/rekap-harian` also remains open.
