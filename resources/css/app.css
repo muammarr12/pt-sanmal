@@ -800,7 +800,7 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:hover,
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:focus {
-    background: var(--sanmal-surface-secondary);
+    background: var(--attendance-calendar-hover);
     border-color: var(--sanmal-border);
     color: var(--sanmal-text-primary);
 }
@@ -920,10 +920,7 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     color: var(--attendance-calendar-selected-text);
 }
 
-.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:hover,
-.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:hover {
-    background: var(--color-sanmal-surface-elevated-dark);
-}
+
 
 @media (pointer: coarse) {
     .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day {
