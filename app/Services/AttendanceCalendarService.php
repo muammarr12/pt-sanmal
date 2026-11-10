@@ -40,7 +40,7 @@ class AttendanceCalendarService
             ->where('approval_status', OvertimeApprovalStatus::Approved)
             ->where('state', OvertimeState::Scheduled)
             ->pluck('session_date')
-            ->map(fn ($date): string => \\Illuminate\\Support\\Carbon::parse($date)->toDateString())
+            ->map(fn ($date): string => Carbon::parse($date)->toDateString())
             ->flip();
 
         return collect($statuses[$employee->id] ?? [])
