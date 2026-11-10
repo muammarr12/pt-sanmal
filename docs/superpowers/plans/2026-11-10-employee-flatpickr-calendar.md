@@ -214,3 +214,13 @@ Implemented and committed on `feature/employee-flatpickr-calendar-prototype`:
 - `AttendancePagesTest` passed as part of the full SQLite suite, including the month payload, strict date/NUL validation, arbitrary-date selection, and fallback-switch tests.
 - The CI gate remains red before MariaDB-wide/static-analysis stages because the existing Admin attendance regression gate has 1 failure (50 passed), and the full SQLite suite reports 8 Admin/Dashboard failures (479 passed, 2 skipped). No `AttendancePagesTest` failures were reported.
 - Browser QA remains Task 4; the PR remains draft and must not be merged before that review.
+
+
+### Task 3 verification follow-up — 2026-11-10
+
+- CI run #2245 exposed one JavaScript test expectation error in `binds Livewire date, today, and attendance-recorded updates with cleanup`: the test changed the selected date into another month (which correctly loads that month's indicators) and then dispatched `attendance-recorded` (which correctly forces a second fresh request). The assertion incorrectly expected one total request.
+- Updated the test to assert both distinct refresh paths: one request after cross-month Livewire date synchronization, then a second request after `attendance-recorded`. No production behavior was changed.
+- Follow-up commit: `29582bb0869f1b47b1eff5be46ac519d72a51fe4`.
+- CI run #2246: JavaScript adapter tests **26/26 passed**; changed-PHP Pint check **passed**; `AttendancePagesTest` **passed** in the SQLite suite, including the new calendar payload and strict date-selection tests.
+- CI remains red on unrelated Admin/Dashboard baseline assertions: MariaDB focused `AdminAttendancePageTest` has 1 failure (50 passed), caused by the existing assertion at line 924 expecting `px-2 py-3 sm:py-2`; full SQLite suite reports 8 Admin/Dashboard failures (479 passed, 2 skipped). No Employee `AttendancePagesTest` failures were reported.
+- Task 3 implementation and its focused Employee feature tests are complete. Task 4 browser QA remains open; PR #36 must stay draft and unmerged until browser QA and explicit prototype approval.
