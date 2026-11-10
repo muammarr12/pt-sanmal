@@ -4,6 +4,10 @@ import { Indonesian } from 'flatpickr/dist/l10n/id.js';
 const STATUS_LABELS = Object.freeze({
     present: 'Hadir',
     review: 'Perlu ditinjau',
+    permission: 'Izin',
+    leave: 'Cuti',
+    sick: 'Sakit',
+    overtime: 'Lembur terjadwal',
     none: 'Tidak ada catatan absensi',
 });
 
