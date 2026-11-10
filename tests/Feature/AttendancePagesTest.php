@@ -758,6 +758,11 @@ test('employee calendar hides future no-record indicators but keeps approved lea
         'name' => 'Cuti',
         'is_active' => true,
     ]);
+    $permissionType = LeaveType::create([
+        'code' => 'izin',
+        'name' => 'Izin',
+        'is_active' => true,
+    ]);
     $sickType = LeaveType::create([
         'code' => 'sakit',
         'name' => 'Sakit',
@@ -766,7 +771,8 @@ test('employee calendar hides future no-record indicators but keeps approved lea
 
     foreach ([
         [$leaveType, '2026-11-11'],
-        [$sickType, '2026-11-12'],
+        [$permissionType, '2026-11-12'],
+        [$sickType, '2026-11-13'],
     ] as [$type, $date]) {
         LeaveRequest::create([
             'employee_id' => $employee->employee->id,
@@ -780,24 +786,25 @@ test('employee calendar hides future no-record indicators but keeps approved lea
 
     OvertimeRequest::create([
         'employee_id' => $employee->employee->id,
-        'session_date' => '2026-11-13',
+        'session_date' => '2026-11-14',
         'clock_in_record_id' => null,
         'reason' => 'Penyelesaian pekerjaan terjadwal.',
-        'scheduled_start_at' => Carbon::parse('2026-11-13 18:00:00', 'Asia/Makassar'),
+        'scheduled_start_at' => Carbon::parse('2026-11-14 18:00:00', 'Asia/Makassar'),
         'timezone' => 'Asia/Makassar',
         'state' => OvertimeState::Scheduled,
         'approval_status' => OvertimeApprovalStatus::Approved,
     ]);
 
     $indicators = app(AttendanceCalendarService::class)
-        ->indicatorsForRange($employee->employee, '2026-11-10', '2026-11-14');
+        ->indicatorsForRange($employee->employee, '2026-11-10', '2026-11-15');
 
     expect($indicators)
         ->toHaveKey('2026-11-10', 'none')
         ->toHaveKey('2026-11-11', 'leave')
-        ->toHaveKey('2026-11-12', 'sick')
-        ->toHaveKey('2026-11-13', 'overtime')
-        ->toHaveKey('2026-11-14', null);
+        ->toHaveKey('2026-11-12', 'permission')
+        ->toHaveKey('2026-11-13', 'sick')
+        ->toHaveKey('2026-11-14', 'overtime')
+        ->toHaveKey('2026-11-15', null);
 });
 
 test('employee month and week date picker is one combined month trigger', function () {
