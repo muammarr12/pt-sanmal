@@ -93,12 +93,23 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         pendingMonthKey: null,
         pendingMonthPromise: null,
         triggerElement: null,
-        triggerKeydownHandler: null,
         cleanupLivewire: [],
         livewireBound: false,
 
         get selectedDate() {
             return selectedDateFrom(this.instance) ?? config.selectedDate ?? null;
+        },
+
+        get monthLabel() {
+            if (!this.selectedDate) {
+                return '';
+            }
+
+            return new Intl.DateTimeFormat('id-ID', {
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+            }).format(parseDateOnly(this.selectedDate));
         },
 
         get weekDates() {
@@ -134,31 +145,17 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             const trigger = this.getTriggerElement();
 
             if (this.triggerElement !== trigger) {
-                this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
                 this.triggerElement = trigger;
-
-                this.triggerKeydownHandler ??= (event) => {
-                    if (event.key === ' ' || event.key === 'Enter') {
-                        event.preventDefault();
-                        this.open();
-                    }
-                };
-
-                this.triggerElement?.addEventListener?.('keydown', this.triggerKeydownHandler);
             }
 
             if (!trigger) {
                 return;
             }
 
-            trigger.removeAttribute('aria-hidden');
-            trigger.setAttribute('tabindex', '0');
-            trigger.setAttribute('aria-label', 'Pilih tanggal absensi');
-            trigger.setAttribute('role', 'combobox');
+            trigger.setAttribute('aria-label', `Buka kalender bulan ${this.monthLabel}`);
             trigger.setAttribute('aria-haspopup', 'dialog');
             trigger.setAttribute('aria-expanded', String(this.isOpen));
             trigger.setAttribute('aria-controls', 'employee-attendance-flatpickr-calendar');
-            trigger.setAttribute('aria-readonly', 'true');
         },
 
         bindLivewire(wire) {
@@ -213,9 +210,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             this.instance = flatpickrFactory(this.$refs.input, {
                 mode: 'single',
                 dateFormat: 'Y-m-d',
-                altInput: true,
-                altFormat: 'F Y',
-                altInputClass: 'attendance-date-picker__trigger',
+                altInput: false,
                 defaultDate: config.selectedDate,
                 maxDate: config.todayDate,
                 disableMobile: true,
@@ -458,7 +453,6 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             instance?.destroy();
             this.restoreFocusOnClose = true;
 
-            this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
             this.triggerElement = null;
         },
     };
