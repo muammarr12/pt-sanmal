@@ -3,6 +3,8 @@
     'values' => [],
     'options' => [],
     'gridClass' => 'sm:grid-cols-2 lg:grid-cols-5',
+    'dateFrom' => '',
+    'dateTo' => '',
 ])
 
 @php
@@ -32,8 +34,18 @@
     </div>
 
     @if (in_array('date', $filters, true))
-        <x-ui.input name="dateFrom" size="sm" type="date" wire:model.live="dateFrom" :label="__('Dari tanggal')" class="w-full min-w-0" />
-        <x-ui.input name="dateTo" size="sm" type="date" wire:model.live="dateTo" :label="__('Sampai tanggal')" class="w-full min-w-0" />
+        <x-ui.date-picker
+            mode="range"
+            name="dateFrom"
+            end-name="dateTo"
+            size="sm"
+            :label="__('Rentang tanggal')"
+            :value="$dateFrom"
+            :end-value="$dateTo"
+            start-model="dateFrom"
+            end-model="dateTo"
+            class="w-full min-w-0"
+        />
     @endif
     @if (in_array('client', $filters, true))
         <x-ui.select name="clientId" size="sm" wire:model.live="clientId" :label="__('Client')" class="w-full min-w-0">
