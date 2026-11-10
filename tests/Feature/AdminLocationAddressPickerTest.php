@@ -132,3 +132,37 @@ it('keeps location address search restricted to administrators', function () {
         ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
         ->assertForbidden();
 });
+
+it('renders the shared inline address picker on Location create and edit forms', function () {
+    $admin = locationPickerAdmin();
+    $client = \\App\\Models\\Client::query()->create([
+        'code' => 'CL-ADDRESS-PICKER',
+        'name' => 'Client Address Picker',
+    ]);
+    $location = \\App\\Models\\Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Address Picker',
+        'type' => 'site',
+        'address' => 'Jalan AP Pettarani, Makassar',
+        'latitude' => '-5.1612000',
+        'longitude' => '119.4362000',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.locations.create', ['client_id' => $client->id]))
+        ->assertOk()
+        ->assertSee('Peta pemilihan titik lokasi')
+        ->assertSee('name="address"', false)
+        ->assertSee('name="latitude"', false)
+        ->assertSee('name="longitude"', false);
+
+    $this->actingAs($admin)
+        ->get(route('admin.locations.edit', $location))
+        ->assertOk()
+        ->assertSee('Peta pemilihan titik lokasi')
+        ->assertSee('Jalan AP Pettarani, Makassar')
+        ->assertSee('-5.1612000')
+        ->assertSee('119.4362000');
+});
