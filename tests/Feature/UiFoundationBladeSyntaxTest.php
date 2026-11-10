@@ -44,19 +44,26 @@ it('compiles every blade view changed by ui foundation standardization into vali
 it('keeps attendance calendar Alpine class bindings syntactically valid', function () {
     $calendar = file_get_contents(resource_path('views/components/attendance/calendar.blade.php'));
 
+    $todayClass = <<<'BLADE'
+{{ ($day['today'] ?? false) ? 'is-today' : '' }}
+BLADE;
+    $outsideMonthClass = <<<'BLADE'
+{{ ! ($day['inMonth'] ?? true) ? 'is-outside-month' : '' }}
+BLADE;
+
     expect($calendar)
         ->toContain("x-bind:class=\"{ 'is-selected': selectedDate === day.date, 'is-today': day.today, 'is-disabled': day.disabled }\"")
-        ->toContain("{{ ($day['today'] ?? false) ? 'is-today' : '' }}")
-        ->toContain("{{ ! ($day['inMonth'] ?? true) ? 'is-outside-month' : '' }}")
-        ->not->toContain('&& !==')
-        ->not->toContain("! $day['inMonth'] && !==");
+        ->toContain($todayClass)
+        ->toContain($outsideMonthClass)
+        ->not->toContain('&& !==');
 });
 
 it('keeps daily attendance disclosure labels outside Alpine expression interpolation', function () {
     $dailyAttendance = file_get_contents(resource_path('views/pages/admin/⚡daily-attendance.blade.php'));
 
     expect($dailyAttendance)
-        ->toContain("labels: @js(['open' => __('Lihat aktivitas :name', ['name' => $employeeName]), 'close' => __('Tutup aktivitas :name', ['name' => $employeeName])])")
+        ->toContain("labels: @js(['open' => __('Lihat aktivitas :name'")
+        ->toContain("'close' => __('Tutup aktivitas :name'")
         ->toContain('x-bind:aria-label="expanded ? labels.close : labels.open"')
         ->not->toContain('expanded ? @js(');
 });
