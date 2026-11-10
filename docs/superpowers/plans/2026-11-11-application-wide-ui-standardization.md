@@ -253,7 +253,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 
 | Task | Status | Evidence |
 |---|---|---|
-| T0 Baseline audit | In progress — static source audit partial; runtime reproduction and full route/color reconciliation pending | Branch/head, date-input, theme bootstrap, token, and historical QA findings recorded in `docs/ui/UI-FOUNDATION-QA.md` |
+| T0 Baseline audit | In progress — local route registration and focused test evidence received; Project show dispatch, Livewire failures, browser reproduction, and exhaustive color scan remain open | Local `route:list` reports 125 routes; Fortify registration confirmed; focused QA: 67 passed / 11 failed across separate invocations. Details and limitations in `docs/ui/UI-FOUNDATION-QA.md`. |
 | T1 Ownership/contracts | In progress: initial contracts drafted | This plan + UX contract |
 | T2 Datepicker single/range | Not started | — |
 | T3 Theme flicker | Not started | — |
@@ -265,4 +265,4 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 | T9 Application-wide QA | Not started | — |
 | T10 Docs/finalization | Not started | — |
 
-This is a plan, not implementation evidence. Existing page adoption statuses and owner-reported historical test results remain unchanged until re-audited against the current head.
+This is a plan, not implementation evidence. The newly supplied local QA is owner-provided runtime evidence, but its tested commit SHA was not included; do not attribute it to the current GitHub head without confirmation. Existing page adoption statuses remain unchanged until re-audited against the current head.
