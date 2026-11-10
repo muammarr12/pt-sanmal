@@ -74,7 +74,7 @@
                     x-on:click="clear()"
                     aria-label="{{ __('Hapus tanggal') }}"
                     title="{{ __('Hapus tanggal') }}"
-                    class="flex size-9 shrink-0 items-center justify-center rounded-lg text-sanmal-text-muted transition hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                    class="sanmal-date-picker__clear flex size-9 shrink-0 items-center justify-center rounded-lg text-sanmal-text-muted transition hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                 >
                     <flux:icon name="x-mark" variant="micro" />
                 </button>
