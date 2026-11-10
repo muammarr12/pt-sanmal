@@ -294,15 +294,19 @@ test('indicator synchronization redraws the existing instance without reinitiali
     assert.equal(harness.factoryCalls, 1);
 });
 
-test('day markers preserve present, review, and none while omitting null and unknown states', () => {
+test('day markers render every supported attendance indicator and omit null and unknown states', () => {
     const harness = createHarness({
         selectedDate: '2026-11-10',
         indicators: {
             '2026-11-01': 'present',
             '2026-11-02': 'review',
             '2026-11-03': 'none',
-            '2026-11-04': null,
-            '2026-11-05': 'unexpected',
+            '2026-11-04': 'permission',
+            '2026-11-05': 'leave',
+            '2026-11-06': 'sick',
+            '2026-11-07': 'overtime',
+            '2026-11-08': null,
+            '2026-11-09': 'unexpected',
         },
     });
 
@@ -312,6 +316,10 @@ test('day markers preserve present, review, and none while omitting null and unk
         ['2026-11-01', 'present', 'Hadir'],
         ['2026-11-02', 'review', 'Perlu ditinjau'],
         ['2026-11-03', 'none', 'Tidak ada catatan absensi'],
+        ['2026-11-04', 'permission', 'Izin'],
+        ['2026-11-05', 'leave', 'Cuti'],
+        ['2026-11-06', 'sick', 'Sakit'],
+        ['2026-11-07', 'overtime', 'Lembur terjadwal'],
     ];
 
     for (const [date, status, label] of expected) {
@@ -323,14 +331,13 @@ test('day markers preserve present, review, and none while omitting null and unk
         assert.equal(day.attributes['aria-label'], `${date}, ${label}`);
     }
 
-    for (const date of ['2026-11-04', '2026-11-05']) {
+    for (const date of ['2026-11-08', '2026-11-09']) {
         const day = createDayElement(date);
         harness.options.onDayCreate(null, null, harness.instance, day);
 
         assert.equal(day.markers.length, 0);
     }
 });
-
 test('open, close, and destroy delegate to the same Flatpickr instance', () => {
     const harness = createHarness({ selectedDate: '2026-11-10' });
 
@@ -415,26 +422,41 @@ test('clears stale markers and exposes an error when the latest month request fa
     assert.equal(ymdFromDate(harness.instance.selectedDates[0]), '2026-11-10');
 });
 
-test('weekly presentation exposes the same indicator state and accessible labels', () => {
+test('weekly presentation exposes supported indicators and accessible labels', () => {
     const harness = createHarness({
         selectedDate: '2026-11-10',
-        indicators: { '2026-11-10': 'review', '2026-11-11': 'unknown' },
+        indicators: {
+            '2026-11-10': 'review',
+            '2026-11-11': 'permission',
+            '2026-11-12': 'leave',
+            '2026-11-13': 'sick',
+            '2026-11-14': 'overtime',
+            '2026-11-15': 'unknown',
+        },
     });
 
     harness.component.init();
 
-    const selectedDay = harness.component.weekDays.find((day) => day.date === '2026-11-10');
+    const expected = [
+        ['2026-11-10', 'review', 'Perlu ditinjau'],
+        ['2026-11-11', 'permission', 'Izin'],
+        ['2026-11-12', 'leave', 'Cuti'],
+        ['2026-11-13', 'sick', 'Sakit'],
+        ['2026-11-14', 'overtime', 'Lembur terjadwal'],
+    ];
 
-    assert.equal(selectedDay.indicator, 'review');
-    assert.equal(selectedDay.statusLabel, 'Perlu ditinjau');
+    for (const [date, indicator, statusLabel] of expected) {
+        const day = harness.component.weekDays.find((item) => item.date === date);
 
-    const unknownDay = harness.component.weekDays.find((day) => day.date === '2026-11-11');
+        assert.equal(day.indicator, indicator);
+        assert.equal(day.statusLabel, statusLabel);
+    }
+
+    const unknownDay = harness.component.weekDays.find((day) => day.date === '2026-11-15');
 
     assert.equal(unknownDay.indicator, null);
     assert.equal(unknownDay.statusLabel, '');
 });
-
-
 test('deduplicates repeated requests for the same visible month', async () => {
     let requestCount = 0;
     const harness = createHarness({
