@@ -13,7 +13,7 @@
 
 
 @theme {
-    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
     --color-zinc-50: #fafafa;
@@ -96,7 +96,7 @@
     --sanmal-dialect-radius-lg: .5rem;
     /* Shared sidebar navigation shape: slightly rounder than the admin base radius. */
     --sanmal-sidebar-item-radius: .5rem;
-    --sanmal-font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --sanmal-font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --sanmal-font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
     --sanmal-focus: #0e3b6b;
     --sanmal-link: #0e3b6b;
@@ -626,9 +626,14 @@ select:focus[data-flux-control] {
     --sanmal-border: #E2EBF2;
     --sanmal-dialect-radius: .875rem;
     --sanmal-dialect-radius-lg: 1rem;
-    /* Font antarmuka (body) dan display data (mono) diwariskan dari :root,
-       agar konsisten antar dialek admin dan employee. IBM font hanya untuk
-       display data (class font-mono di views), bukan untuk UI chrome. */
+    /* Font antarmuka diwariskan dari :root. Numeric data opts into
+       .sanmal-numeric; IBM Plex Mono is not used for UI chrome. */
+}
+
+/* Numeric data only: stable-width digits for metrics, times, durations, and identifiers. */
+.sanmal-numeric {
+    font-family: var(--sanmal-font-numeric);
+    font-variant-numeric: tabular-nums;
 }
 
 /* Employee's light dialect defaults must not override the active dark appearance. */
