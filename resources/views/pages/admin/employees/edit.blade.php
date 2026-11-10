@@ -131,7 +131,8 @@
                                     name="position"
                                     :label="__('Jabatan')"
                                     :value="old('position', $employee->position)"
-                                    x-model="position"
+                                    x-bind:value="position"
+                                    x-on:change="position = $event.target.value"
                                     x-bind:disabled="accountRole !== 'employee'"
                                 >
                                     @if ($employee->user->role === \\App\\Enums\\UserRole::Employee && $employee->position && ! collect($employeePositions)->contains(fn ($item) => $item->value === $employee->position))
@@ -151,7 +152,8 @@
                                     name="position"
                                     :label="__('Jabatan')"
                                     :value="old('position', $employee->position)"
-                                    x-model="position"
+                                    x-bind:value="position"
+                                    x-on:change="position = $event.target.value"
                                     x-bind:disabled="accountRole !== 'admin'"
                                 >
                                     @if ($employee->user->role === \\App\\Enums\\UserRole::Admin && $employee->position && ! collect($adminPositions)->contains(fn ($item) => $item->value === $employee->position))
