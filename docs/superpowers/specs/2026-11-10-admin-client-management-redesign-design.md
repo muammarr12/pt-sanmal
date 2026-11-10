@@ -5,7 +5,7 @@ Repository: leonsmith128/pt-sanmal
 Base branch: feature/ui-redesign  
 Work branch: feature/admin-client-management-redesign  
 Scope: Admin master data — Client, Site (Location type = site), Office Internal (Location type = office), and Project visibility  
-Status: Approved product/design direction; specification only, implementation not started
+Status: Approved product/design direction; implementation in progress
 
 ## 1. Purpose and product outcome
 
@@ -34,6 +34,7 @@ This is an Admin workflow: desktop/tablet information-first, mobile-friendly. It
 | D8 | Location coordinates remain an optional pair | Latitude and longitude are both empty or both valid; preserve current validation |
 | D9 | Location ownership/type is immutable after Project or attendance history exists | UI must explain and lock the fields when history exists; backend remains authoritative |
 | D10 | Existing CRUD routes and business contracts are retained | No Livewire migration, route renaming, schema redesign, or domain rewrite |
+| D11 | Leaflet + Geoapify Maps are approved | Leaflet 1.9.4 renders the inline map; Geoapify osm-carto tiles and Geocoding API are accessed through authenticated Laravel endpoints using the existing server-side GEOAPIFY_API_KEY. The key is never emitted to browser code or markup. |
 
 ## 2A. Approaches considered
 
@@ -51,7 +52,7 @@ The existing implementation already has one Client index, one Client detail page
 | Address selection | B. Inline map inside Location form | Context stays visible; takes vertical space, especially on mobile | **Selected** |
 | Address selection | C. Manual address and coordinates only | Lowest dependency/security cost, but does not provide the requested map-based selection | Retained only as a failure/manual fallback |
 
-The selected choices were approved by the product owner in the conversation on 10 November 2026. The map provider, library, and server-side key strategy remain implementation audit decisions, not pre-approved vendor choices.
+The selected product choices were approved by the product owner in the conversation on 10 November 2026. The provider implementation decision was subsequently approved: Leaflet 1.9.4 + Geoapify Maps (osm-carto) with a server-side proxy backed by the existing GEOAPIFY_API_KEY.
 
 ## 3. Verified domain and implementation facts
 
@@ -392,6 +393,31 @@ Follow existing SanMal design foundation and actual runtime tokens:
 
 No bespoke typeface, palette, chart, illustration, tabs, or global navigation redesign is part of this work.
 
+## 5.4 Location address picker — provider and behavior contract
+
+**Approved provider decision**
+
+- Renderer: Leaflet 1.9.4, bundled through Vite and imported from the leaflet package.
+- Tiles: Geoapify Maps raster tiles, style osm-carto.
+- Geocoding: Geoapify Address Autocomplete and Reverse Geocoding APIs, Indonesian language (lang=id) and Indonesia country filter (countrycode:id).
+- Credential: reuse the existing Laravel config('services.geoapify.key'), sourced from server .env variable GEOAPIFY_API_KEY. Do not add a VITE_ alias and do not expose the key in HTML, JSON responses, JavaScript, logs, or browser network requests to Geoapify.
+- Transport: browser requests same-origin authenticated Admin endpoints. Laravel proxies geocoding and map tiles to Geoapify; map tiles are cached server-side for seven days. Autocomplete responses are cached five minutes; reverse geocoding one day.
+- Rate limits: autocomplete 60 requests/minute, reverse geocoding 30 requests/minute, map tile proxy 180 requests/minute per route throttle policy. Debounce autocomplete by 350 ms and abort superseded requests.
+- Attribution: show Geoapify and OpenStreetMap contributor attribution inside the map.
+- Fallback: manual address and paired coordinate inputs remain usable when provider lookup or map tiles fail. No Nominatim fallback is used for master-data autocomplete; existing attendance reverse-geocoding behavior remains separate.
+- Default map center when coordinates are absent: Makassar; do not persist the center until the user chooses a point.
+
+**Interaction contract**
+
+1. Typing at least three characters requests suggestions. Selecting a suggestion updates address, latitude, longitude, marker, and map viewport as one selection.
+2. Clicking the map places/moves the marker and requests reverse geocoding. Dragging the marker is supported but is not the only way to place it.
+3. Latitude and longitude can be edited manually; changing either updates the marker when the pair is valid.
+4. Clearing the location clears address and both coordinates together.
+5. Provider failures, empty results, and invalid coordinates are communicated inline; no browser dialogs.
+6. A stale autocomplete/reverse response must not overwrite a newer query or manually edited address.
+7. Leaflet instance and pending requests are disposed/aborted when the component is destroyed.
+8. Map geometry remains stable on mobile and desktop; map is inline, never a modal.
+
 ## 6. Interaction and state contract
 
 | Element | Interaction | Required behavior |
@@ -484,7 +510,7 @@ Do not include without a separate product decision:
 - Dashboard KPIs/charts/trends unrelated to Client/Site/Office counts.
 - Bulk delete, bulk status, bulk export, or destructive Client/Location operations.
 - Rework of global sidebar/navbar or design tokens.
-- New map/geocoding vendor or dependency before audit.
+- Any map/geocoding provider other than the approved Leaflet + Geoapify combination.
 - Changes to GPS attendance radius calculation, attendance evidence, or historical snapshots.
 - New role/permission rules.
 
