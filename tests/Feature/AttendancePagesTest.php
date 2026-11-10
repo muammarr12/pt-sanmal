@@ -810,6 +810,8 @@ test('employee attendance keeps the Flatpickr prototype and legacy calendar behi
     Livewire::actingAs($employee)
         ->test('pages::employee.attendance')
         ->assertSee('attendanceDatePicker', false)
+        ->assertSee('bindLivewire($wire)', false)
+        ->assertSee('wire:ignore', false)
         ->assertSee('calendarIndicatorsForMonth', false)
         ->assertSee('Gunakan kalender lama')
         ->assertSee('Coba kalender Flatpickr')
