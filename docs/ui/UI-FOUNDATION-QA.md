@@ -298,3 +298,48 @@ The owner supplied these focused results from the local environment:
 - Across the three invocations, this is **67 passed and 11 failed** (10 failures in the combined command plus the separate numeric typography failure). Do not conflate the grouped-command summary with the separate numeric test.
 
 **Triage status:** the numeric typography failure has a concrete, narrow source-level expectation and can be handled as a T0 regression. The ten Livewire/attendance failures identify mismatches between expected output/state and rendered output, but the supplied logs alone do not establish whether implementation behavior regressed, tests became stale, or fixtures/setup changed. Keep them open; inspect the exact tests, SFCs, fixtures, and tested commit before changing production code. No JS tests, asset build, Pint, PHPStan, full suite, or browser run was included in this upload.
+### Deep source audit — Livewire attendance failures (2026-11-11)
+
+Scope: read-only comparison of the currently committed tests, Livewire SFCs, query/read-model services, and current Livewire 4 documentation. No production/test code was changed and no test command could be executed through the GitHub source connector. This audit uses branch head `d08dfd62262f00404904582a8765263341c26195`; the owner's local test SHA remains unknown.
+
+#### A. `AdminDailyAttendanceLivewireTest` — four failures have a strong fixture-date explanation
+
+The current `DailyAttendanceReportQueryService::build()` always calls `EmployeeActivePeriodService::activeEmployeeIdsForDate()` before building rows. The active-period service defines the first active period as beginning on the user's `created_at` calendar date (in `Asia/Makassar`) and excludes a report date earlier than that creation date. This is intentional historical-roster behavior.
+
+Four failing tests use a fixed report date of **2026-11-10** while creating their employee fixtures with `User::factory()` at the test's current clock, without freezing or backdating `created_at`:
+
+- `restores the selected date and combined filters from URL query parameters` — lines 44–47, report date at lines 74–80.
+- `resets Livewire pagination when a URL-bound filter changes` — lines 89–105; 51 employees are created at current time, then the report date is set to 2026-11-10.
+- `renders the batched employee activity timeline in desktop and mobile disclosures` — lines 198–235; employee is created at current time, while URL date is fixed to 2026-11-10.
+- `renders a clear empty state inside each employee activity disclosure` — lines 244–251; employee is created at current time, while URL date is fixed to 2026-11-10.
+
+Given the current date of 2026-11-11, those fixtures are created one calendar day after the selected report date. The historical roster service therefore excludes them, which explains why the URL/search result, page-two result, timeline disclosure, and per-employee empty state are absent. This is a **test fixture clock/data problem**, not evidence that the production URL binding, pagination reset, or disclosure markup is missing.
+
+Recommended test-only correction (not applied): freeze the Laravel/Carbon test clock to a consistent date before creating the employee fixtures, or explicitly set the fixture user's `created_at` to 2026-11-10 (with `is_active=true`) so the user is historically active on the selected report date. Keep the report date and assertions unchanged. Ensure the test clock reset runs after each test. Re-run the four tests before changing production code.
+
+Source references: `app/Services/EmployeeActivePeriodService.php` (creation date initializes `activeFrom`; report dates before it are not active), `app/Services/DailyAttendanceReportQueryService.php` (historical roster is applied before status/activity read models), and `tests/Feature/AdminDailyAttendanceLivewireTest.php` (the four fixture/date combinations above).
+
+#### B. `AdminDailyAttendanceLivewireTest` — implementation contracts checked
+
+- URL state is declared with `#[Url]` for `date`, `status`, and `activity`, and `#[Url(as: 'q')]` for `search`; the tests use `withQueryParams()` with matching keys. Livewire 4.4.8 documentation confirms that `withQueryParams()` simulates URL parameters and `#[Url]` initializes component properties from the query string. The repository declares Livewire `^4.1`; verify against the installed lockfile version when executing locally.
+- The `updated(string $property)` hook handles the four filter properties, calls `resetPage()`, validates the changed property, and invalidates the computed `report`. No source-level omission was found for the pagination-reset contract.
+- Desktop and mobile disclosure markup, `aria-controls`, Alpine expanded state, the timeline heading, and the per-employee empty-state copy are present in the SFC. The timeline read model includes date-scoped leave requests and converts timestamps to `Asia/Makassar`; the test's `2026-11-10 01:15 UTC` timestamp should render as `09:15 WITA`.
+- These source checks do not substitute for a successful rendered-output test. The fixture-date explanation above accounts for the four reported failures more directly than a missing implementation does.
+
+#### C. `AdminAttendancePageTest` — five findings-queue failures remain unproven; one spacing assertion is a definite source mismatch
+
+- The current SFC contains the expected `data-finding-id`, `data-active-findings`, `data-attendance-findings-section`, `.attendance-finding-cards`, and grid classes. The findings queue is rendered when the query succeeds and `activeCount > 0`.
+- `findingsWorkspace()` wraps both the count and paginator queries in a broad `catch (Throwable)`. On any query failure it reports the exception, returns `failed=true`, and the Blade view intentionally renders `data-active-findings="unknown"` plus a retry message instead of the findings section/cards. This fallback can explain a cluster of missing finding attributes even though the normal markup exists, but the underlying exception is not present in the supplied summary. Inspect the Laravel test log / reported exception for the exact cause; do not remove the fallback or weaken assertions.
+- The default-date test freezes `CarbonImmutable` and creates findings for the matching WITA date. Other findings tests use `CarbonImmutable::now('Asia/Makassar')` for their finding dates. Static inspection does not reveal a consistent date-scope mismatch for these five failures; the exact assertion output and exception log are required to distinguish query fallback, fixture drift, or a local checkout mismatch.
+- One failure is confirmed as a test/source class mismatch: `keeps attendance activity headings readable and table rows compact` expects `px-2 py-3 sm:py-2`, while the current SFC emits `px-3 py-3 sm:py-2` on the activity table cells. This is a stale exact-class assertion or a real spacing regression depending on the intended approved visual contract. No change is made until the desired density is confirmed; the assertion must not be broadened blindly.
+
+#### D. Triage decision
+
+| Failure group | Audit conclusion | Next evidence/action |
+|---|---|---|
+| Daily recap URL restore + pagination | Strongly explained by fixtures created on 2026-11-11 but queried for 2026-11-10 under historical active-period rules | Correct fixture clock/date only, then rerun the four tests |
+| Daily recap timeline + empty state | Same historical fixture-date issue explains employee rows not being present | Correct fixture clock/date only, then rerun the two rendering tests |
+| Attendance findings queue (five failures) | Normal markup exists; broad query catch can suppress it if the findings query throws. Root exception not available in supplied output | Inspect reported exception in Laravel test log and verify the tested local SHA |
+| Attendance compact row class (one failure) | Confirmed `px-2` expected vs `px-3` actual | Decide intended density from approved UI baseline; update test or class deliberately |
+
+**No implementation changes are justified by this audit alone.** The four daily-recap failures have a concrete likely fixture cause. The findings-query failures need the exact exception, and the compact-row discrepancy needs a visual-contract decision. Do not mark the ten failures resolved until the owner reruns the corrected tests and supplies output tied to a commit SHA.
