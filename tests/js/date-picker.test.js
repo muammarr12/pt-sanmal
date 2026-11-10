@@ -250,28 +250,28 @@ test('a partial range preserves its first endpoint until the second is selected'
     assert.equal(harness.end.value, '');
 });
 
-test('range selection defers both values and applies every completed range in one Livewire refresh', () => {
-    const watchers = {};
-    const setCalls = [];
-    let refreshCalls = 0;
+test('range selection applies both endpoints atomically on every completed range', () => {
+    const calls = [];
     const harness = createHarness({
         mode: 'range',
         startValue: '2026-11-01',
         endValue: '2026-11-05',
         startModel: 'dateFrom',
         endModel: 'dateTo',
+        rangeAction: 'applyDateRange',
     });
     const wire = {
-        $watch(name, callback) {
-            watchers[name] = callback;
-
+        $watch() {
             return () => {};
         },
-        $set(name, value, defer) {
-            setCalls.push({ name, value, defer });
+        $call(...args) {
+            calls.push(args);
+        },
+        $set() {
+            assert.fail('Range endpoints must not be synchronized as separate property updates.');
         },
         $refresh() {
-            refreshCalls += 1;
+            assert.fail('Range selection must use one atomic server action, not a separate refresh.');
         },
     };
 
@@ -285,9 +285,7 @@ test('range selection defers both values and applies every completed range in on
         harness.instance.open();
         harness.options.onChange([dateFromYmd(start)], '', harness.instance);
 
-        assert.equal(harness.start.value, start === '2026-11-10' ? '2026-11-01' : '2026-11-10');
-        assert.equal(harness.end.value, end === '2026-11-15' ? '2026-11-05' : '2026-11-15');
-        assert.equal(refreshCalls, end === '2026-11-15' ? 0 : 1);
+        assert.equal(calls.length, start === '2026-11-10' ? 0 : 1);
 
         harness.options.onChange([
             dateFromYmd(start),
@@ -296,14 +294,12 @@ test('range selection defers both values and applies every completed range in on
 
         assert.equal(harness.start.value, start);
         assert.equal(harness.end.value, end);
-        assert.equal(refreshCalls, end === '2026-11-15' ? 1 : 2);
+        assert.equal(calls.length, start === '2026-11-10' ? 1 : 2);
     }
 
-    assert.deepEqual(setCalls, [
-        { name: 'dateFrom', value: '2026-11-10', defer: false },
-        { name: 'dateTo', value: '2026-11-15', defer: false },
-        { name: 'dateFrom', value: '2026-11-12', defer: false },
-        { name: 'dateTo', value: '2026-11-18', defer: false },
+    assert.deepEqual(calls, [
+        ['applyDateRange', '2026-11-10', '2026-11-15'],
+        ['applyDateRange', '2026-11-12', '2026-11-18'],
     ]);
     assert.equal(harness.start.events.length, 0);
     assert.equal(harness.end.events.length, 0);
