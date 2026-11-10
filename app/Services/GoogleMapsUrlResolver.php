@@ -244,7 +244,7 @@ class GoogleMapsUrlResolver
     }
 
     /**
-     * @param list<array{latitude:float,longitude:float,label:string,source_label:string}> $candidates
+     * @param  list<array{latitude:float,longitude:float,label:string,source_label:string}> $candidates
      * @return list<array{latitude:float,longitude:float,label:string,source_label:string}>
      */
     private function uniqueCandidates(array $candidates): array
