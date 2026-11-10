@@ -49,13 +49,14 @@ it('applies responsive global gutters and vertical rhythm to the page container'
 });
 
 it('keeps global page spacing when width and section gap are customized', function () {
-    $this->blade('<x-ui.page max-width="3xl" gap="6" id="employee-page" data-page="profile"><p>Employee content</p></x-ui.page>')
+    $this->blade('<x-ui.page max-width="3xl" gap="6" id="employee-page" data-page="profile" x-data="{ filterOpen: false }"><p>Employee content</p></x-ui.page>')
         ->assertSee('max-w-3xl', false)
         ->assertSee('px-4 sm:px-6 lg:px-8', false)
         ->assertSee('py-6 lg:py-8', false)
         ->assertSee('gap-6', false)
         ->assertSee('id="employee-page"', false)
         ->assertSee('data-page="profile"', false)
+        ->assertSee('x-data="{ filterOpen: false }"', false)
         ->assertSee('Employee content');
 });
 
@@ -65,4 +66,14 @@ it('supports full-width pages without opting out of global page spacing', functi
         ->assertSee('px-4 sm:px-6 lg:px-8', false)
         ->assertSee('py-6 lg:py-8', false)
         ->assertSee('Dense data');
+});
+
+
+it('keeps narrow form pages constrained while applying the shared outer spacing', function () {
+    $this->blade('<x-ui.page max-width="2xl" gap="5" class="!max-w-2xl"><p>Narrow form</p></x-ui.page>')
+        ->assertSee('max-w-2xl', false)
+        ->assertSee('px-4 sm:px-6 lg:px-8', false)
+        ->assertSee('py-6 lg:py-8', false)
+        ->assertSee('gap-5', false)
+        ->assertSee('Narrow form');
 });
