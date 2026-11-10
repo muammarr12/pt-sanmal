@@ -20,7 +20,9 @@
 ])
 
 @php
-    $mode = $mode === 'range' ? 'range' : 'single';
+    if (! in_array($mode, ['single', 'range'], true)) {
+        throw new \\InvalidArgumentException('The date picker mode must be single or range.');
+    }
 
     if ($mode === 'range' && blank($endName)) {
         throw new \InvalidArgumentException('The range date picker requires an endName.');
@@ -28,6 +30,10 @@
 
     if ($mode === 'range' && $name === $endName) {
         throw new \InvalidArgumentException('The range date picker requires distinct endpoint names.');
+    }
+
+    if ($mode === 'single' && filled($endModel)) {
+        throw new \\InvalidArgumentException('The single date picker does not accept an endModel.');
     }
 
     if ($mode === 'range' && (filled($startModel) !== filled($endModel))) {
