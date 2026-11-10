@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\\Support\\Facades\\Blade;
+use Illuminate\Support\Facades\Blade;
 
 it('compiles every blade view changed by ui foundation standardization into valid php', function () {
     $paths = [
