@@ -16,7 +16,7 @@ class AdminLocationMapTileController extends Controller
 
         abort_if(! is_string($apiKey) || $apiKey === '', 503, 'Layanan peta belum dikonfigurasi.');
 
-        $cacheKey = "geoapify:tiles:osm-carto:{$z}:{$x}:{$y}";
+        $cacheKey = "geoapify:tiles:osm-carto:base64:v2:{$z}:{$x}:{$y}";
 
         $tile = Cache::remember($cacheKey, now()->addDays(7), function () use ($z, $x, $y, $apiKey): ?string {
             try {
@@ -29,7 +29,7 @@ class AdminLocationMapTileController extends Controller
                     return null;
                 }
 
-                return $response->body();
+                return base64_encode($response->body());
             } catch (\Throwable $exception) {
                 return null;
             }
@@ -37,7 +37,11 @@ class AdminLocationMapTileController extends Controller
 
         abort_if(! is_string($tile) || $tile === '', 502, 'Tile peta tidak tersedia.');
 
-        return response($tile, 200, [
+        $tileContents = base64_decode($tile, true);
+
+        abort_if($tileContents === false, 502, 'Tile peta tidak valid.');
+
+        return response($tileContents, 200, [
             'Content-Type' => 'image/png',
             'Cache-Control' => 'private, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
