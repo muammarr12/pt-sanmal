@@ -1,7 +1,7 @@
 # Implementation Plan — Admin Employee Management Redesign
 
 Tanggal: 2026-11-10
-Status: Implementation in progress; owner-approved index sorting extension added 2026-11-10
+Status: Implementation in progress; owner-approved index sorting and Superadmin role-management extensions added 2026-11-10
 Design spec: `docs/superpowers/specs/2026-11-10-admin-employee-management-redesign-design.md`
 Target implementation branch: dibuat dari branch desain yang telah disetujui; jangan implementasi pada PR dokumentasi ini.
 
@@ -62,6 +62,7 @@ Steps:
 5. Pertahankan employee number readonly/generator dan role-dependent position behavior.
 6. Pertahankan joined_at nullable dan old input.
 7. Tambahkan/ubah tests hanya untuk regression yang relevan; tidak mengubah validasi bisnis.
+8. Copy tetap ringkas: hapus deskripsi halaman, helper text employee number, dan callout panjang yang mengulang perilaku yang sudah jelas dari alur create → edit.
 
 Acceptance:
 - Create valid dan invalid flows tetap sama.
@@ -90,13 +91,15 @@ Steps:
 11. Gunakan confirmation UI canonical untuk rotate; jangan menambah native `confirm()`.
 12. Pertahankan pesan status/error yang sudah ada dan jangan menjadikan toast satu-satunya tempat untuk informasi penting.
 13. Hilangkan helper text yang hanya menjelaskan perilaku sistem dan sudah dapat dipahami melalui affordance kontrol (contoh: employee number readonly tidak memerlukan paragraf penjelas).
-14. Render role aplikasi sebagai `x-ui.input` readonly tanpa mengubah payload atau mengizinkan edit role.
-15. Intercept submit update untuk membuka canonical `x-ui.modal` konfirmasi; konfirmasi final mengirim form yang sama tanpa nested form atau perubahan route/method/payload.
+14. Role aplikasi: render `x-ui.select` untuk Superadmin saat mengedit akun Employee/Admin lain; opsi hanya Employee dan Admin. Admin, akun sendiri, dan target role Superadmin tetap readonly. Tidak ada jalur UI untuk membuat/mengangkat akun menjadi Superadmin.
+15. Saat Superadmin mengubah role, validasi server memakai enum posisi yang sesuai role baru. UI mengganti posisi ke default valid untuk role baru agar tidak mengirim jabatan lintas-role.
+16. `UpdateEmployee` menyimpan role dalam transaksi dan mencatat role lama/baru di audit trail. Request Admin yang menyertakan `role` harus ditolak, bukan diabaikan diam-diam.
+17. Intercept submit update untuk membuka canonical `x-ui.modal` konfirmasi; konfirmasi final mengirim form yang sama tanpa nested form atau perubahan route/method/payload.
 
 Acceptance:
 - Satu workspace dengan divider.
 - Informasi status ringkas dan tanpa helper text teknis redundan.
-- Role tampil sebagai readonly field.
+- Role tampil sebagai select yang bisa diubah Superadmin untuk akun Employee/Admin; tidak dapat diubah Admin atau untuk akun Superadmin/sendiri.
 - Submit menampilkan konfirmasi modal sebelum request update.
 - Tidak ada nested forms.
 - Update data, resend, rotate, reveal/copy/fallback tetap bekerja.
@@ -169,11 +172,17 @@ Before opening implementation PR:
 - Report tests, static checks, build, browser QA, and any unverified risk.
 - Open PR targeting the approved integration branch; leave it open for owner review.
 
+## Owner-approved scope extension — Superadmin role management (2026-11-10)
+
+Superadmin dapat mengubah role akun Employee dan Admin melalui form Edit. Server hanya menerima `employee` atau `admin` dari Superadmin; role tidak dapat diubah oleh Admin. Akun sendiri dan target ber-role Superadmin tidak menampilkan kontrol role editable. Superadmin tidak dapat dibuat atau ditetapkan melalui UI; bootstrap/recovery terminal dan invariant satu Superadmin tetap berlaku. Pergantian role disimpan bersama perubahan profil dan dicatat pada audit old/new values. Position harus valid untuk role tujuan.
+
 ## Owner-approved scope extension — index sorting\n\nPermintaan owner 2026-11-10 menyetujui sorting server-side pada Akun, Nomor, Role, dan Jabatan. Pengecualian ini menggantikan larangan sort pada Task 1 di plan awal; tidak membuka perubahan search semantics, filter, pagination, atau business behavior lainnya.\n\n## Definition of Done
 
 - [ ] Index shows phone in desktop and mobile, empty state is explicit.
 - [ ] Search semantics are unchanged and phone is excluded.\n- [ ] Akun, Nomor, Role, dan Jabatan sortable dengan allowlist, arah naik/turun, `aria-sort`, filter persistence, dan pagination yang konsisten.
-- [ ] Create layout is compact, responsive, and behavior-preserving.
+- [ ] Create layout is compact, responsive, dan tidak memuat helper/callout teknis redundan.
+- [ ] Superadmin dapat mengubah role Employee ↔ Admin; posisi divalidasi terhadap role baru dan perubahan tercatat di audit log.
+- [ ] Admin tidak dapat mengubah role melalui UI maupun request langsung; role Superadmin tetap terminal-only.
 - [ ] Edit uses one workspace with dividers.
 - [ ] No nested forms and no credential leakage.
 - [ ] Security actions preserve existing endpoint and lifecycle contracts.
