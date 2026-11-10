@@ -47,7 +47,7 @@
                 autocomplete="off"
                 maxlength="2000"
                 x-model="address"
-                x-on:input.debounce.350ms="search()"
+                x-on:input="addressChanged()"\n                x-on:input.debounce.350ms="search()"
                 x-on:keydown.escape="suggestions = []"
                 aria-describedby="location-address-help location-address-error"
                 class="w-full rounded-[var(--sanmal-dialect-radius)] border border-sanmal-control-border bg-sanmal-surface-primary px-3 py-2.5 text-sm text-sanmal-text-primary shadow-sm outline-none transition focus:border-sanmal-brand-blue focus:ring-2 focus:ring-sanmal-brand-blue/20 dark:bg-sanmal-surface-inset-dark"
