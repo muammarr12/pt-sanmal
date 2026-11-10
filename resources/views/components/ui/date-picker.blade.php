@@ -71,6 +71,7 @@
                     :id="$controlId"
                     type="text"
                     :placeholder="$resolvedPlaceholder"
+                    icon:leading="calendar-days"
                     :required="$required"
                     :aria-required="$required ? 'true' : null"
                     :disabled="$disabled"
