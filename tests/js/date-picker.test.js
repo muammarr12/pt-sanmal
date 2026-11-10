@@ -168,6 +168,16 @@ test('parses and serializes date-only values without UTC conversion', () => {
     assert.throws(() => parseDateOnly('2026-2-03'), /YYYY-MM-DD/);
 });
 
+test('single-date selection returns focus when Flatpickr closes', () => {
+    const harness = createHarness({ mode: 'single' });
+
+    harness.component.init();
+    harness.options.onChange([dateFromYmd('2026-11-12')], '', harness.instance);
+    harness.instance.close();
+
+    assert.equal(harness.input.focusCalls, 1);
+});
+
 test('selecting a single date updates only its named backend value', () => {
     const harness = createHarness({
         mode: 'single',
