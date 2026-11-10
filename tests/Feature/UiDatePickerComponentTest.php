@@ -52,6 +52,18 @@ it('renders one visible range control and preserves both backend field names and
         ->assertDontSee('type="date"', false);
 });
 
+it('requires distinct endpoint names for range mode', function () {
+    $this->expectException(InvalidArgumentException::class);
+
+    $this->blade('
+        <x-ui.date-picker
+            mode="range"
+            name="from"
+            label="Periode"
+        />
+    ');
+});
+
 it('renders validation errors for both endpoints of a range', function () {
     $this->withViewErrors([
         'from' => 'Tanggal awal wajib diisi.',
