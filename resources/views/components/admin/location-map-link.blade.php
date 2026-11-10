@@ -1,23 +1,26 @@
 @props([
     'address' => null,
-    'googleMapsUrl' => null,\n    'latitude' => null,
+    'googleMapsUrl' => null,
+    'latitude' => null,
     'longitude' => null,
 ])
 
 @php
     $hasCoordinates = filled($latitude) && filled($longitude);
-    $googleMapsUrl = $hasCoordinates
-        ? 'https://www.google.com/maps/search/?'.http_build_query([
-            'api' => 1,
-            'query' => $latitude.','.$longitude,
-        ])
-        : null;
+    $destinationUrl = filled($googleMapsUrl)
+        ? $googleMapsUrl
+        : ($hasCoordinates
+            ? 'https://www.google.com/maps/search/?'.http_build_query([
+                'api' => 1,
+                'query' => $latitude.','.$longitude,
+            ])
+            : null);
 @endphp
 
 @if (filled($address))
-    @if ($googleMapsUrl)
+    @if ($destinationUrl)
         <a
-            href="{{ $googleMapsUrl }}"
+            href="{{ $destinationUrl }}"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="{{ __('Buka :address di Google Maps (tab baru)', ['address' => $address]) }}"
