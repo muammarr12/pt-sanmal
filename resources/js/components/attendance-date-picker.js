@@ -401,20 +401,16 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
 
         destroy() {
             this.monthRequestSequence += 1;
-
-            if (!this.instance) {
-                return;
-            }
-
             this.cleanupLivewire.forEach((cleanup) => cleanup());
             this.cleanupLivewire = [];
             this.livewireBound = false;
-            this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
-            this.triggerElement = null;
 
             const instance = this.instance;
             this.instance = null;
-            instance.destroy();
+            instance?.destroy();
+
+            this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
+            this.triggerElement = null;
         },
     };
 }
