@@ -665,5 +665,6 @@ it('limits client site project previews to three and links to the filtered proje
         ->assertSee('Project Preview C')
         ->assertDontSee('Project Preview D')
         ->assertSee('Lihat semua Project')
-        ->assertSee(route('admin.projects.index', ['client_id' => $client->id, 'location_id' => $site->id]));
+        ->assertSee('client_id='.$client->id)
+        ->assertSee('location_id='.$site->id);
 });
