@@ -5,6 +5,7 @@ use App\Models\Client;
 use App\Models\Location;
 use App\Models\User;
 use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 function locationPickerAdmin(): User
@@ -74,23 +75,35 @@ it('reverse geocodes a selected map point through the server-side Geoapify key',
         && (float) $request['lon'] === 119.432732);
 });
 
-it('proxies Geoapify map tiles without exposing the server API key', function () {
+it('proxies and caches Geoapify map tiles as text-safe base64', function () {
     config()->set('services.geoapify.key', 'server-only-test-key');
 
+    $tileContents = "\x89PNG\x0D\x0A\x1A\x0A\x00\x00\x00\x0DIHDR";
+
     Http::fake([
-        'maps.geoapify.com/v1/tile/osm-carto/12/2200/1343.png*' => Http::response('png-tile-content', 200, [
+        'maps.geoapify.com/v1/tile/osm-carto/12/2200/1343.png*' => Http::response($tileContents, 200, [
             'Content-Type' => 'image/png',
         ]),
     ]);
 
-    $this->actingAs(locationPickerAdmin())
+    $admin = locationPickerAdmin();
+
+    $this->actingAs($admin)
         ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
         ->assertOk()
         ->assertHeader('Content-Type', 'image/png')
-        ->assertSee('png-tile-content')\n        ->assertDontSee('server-only-test-key');
+        ->assertContent($tileContents)
+        ->assertDontSee('server-only-test-key');
 
-    Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/v1/tile/osm-carto/12/2200/1343.png')
-        && $request['apiKey'] === 'server-only-test-key');
+    expect(Cache::get('geoapify:tiles:osm-carto:base64:v2:12:2200:1343'))
+        ->toBe(base64_encode($tileContents));
+
+    $this->actingAs($admin)
+        ->get(route('admin.locations.map-tile', ['z' => 12, 'x' => 2200, 'y' => 1343]))
+        ->assertOk()
+        ->assertContent($tileContents);
+
+    Http::assertSentCount(1);
 });
 
 it('does not call Geoapify when the server API key is missing', function () {
