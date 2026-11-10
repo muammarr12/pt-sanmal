@@ -87,8 +87,6 @@ class LocationAddressGeocoder
                     ? mb_substr($address, 0, 500)
                     : null;
             } catch (\Throwable $exception) {
-                report($exception);
-
                 return null;
             }
         });
