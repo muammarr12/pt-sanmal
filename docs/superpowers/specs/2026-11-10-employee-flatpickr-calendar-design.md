@@ -105,7 +105,7 @@ This is a focused Employee prototype, not the rollout of the entire shared date/
 ### Monthly presentation
 
 - One standard Flatpickr single-date calendar grid.
-- Indonesian locale, Monday as first day of week.
+- Indonesian locale (`id-ID` / Flatpickr `Indonesian`), Monday as first day of week. Month names and weekday labels in both prototype and fallback are explicitly Indonesian.
 - Stored/selected date format is `Y-m-d`; visible labels remain Indonesian and human-readable.
 - `onDayCreate` adds a marker for the date using the shared status map. Use DOM APIs and text/ARIA attributes; do not interpolate untrusted HTML.
 - Marker labels remain available to assistive technology. Color is supplementary and never the only status signal.
@@ -120,7 +120,7 @@ This is a focused Employee prototype, not the rollout of the entire shared date/
 - The weekly presentation is derived from the selected date, not from the month currently visible in Flatpickr.
 - Previous-week navigation remains available. Next-week navigation is available only when the next Monday is not later than WITA today; it is disabled at the current week.
 - The Today action and external Livewire selected-date synchronization update both the selected date and Flatpickr's visible month through public instance APIs (`setDate` and `jumpToDate`).
-- The month trigger remains content-sized, with the month/year label and a neighboring icon-only calendar action.
+- The month trigger is one content-sized native button containing the localized month/year label and calendar icon. It uses a dialog popup relationship without redundant combobox semantics.
 - Attendance markers retain the shared `present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, and `null` semantics. Small markers are enlarged and outlined for clearer contrast in light and dark themes.
 - Outside-click dismissal must retain Flatpickr's native behavior. Do not add a second document-level dismissal listener unless browser reproduction proves the native behavior fails.
 
