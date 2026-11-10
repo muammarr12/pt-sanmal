@@ -420,6 +420,17 @@ test('syncs external Livewire model changes without emitting another input event
     assert.equal(cleanupCount, 2);
 });
 
+test('clearing a selected date returns focus to the visible input', () => {
+    const harness = createHarness({ mode: 'single' });
+
+    harness.component.init();
+    harness.options.onChange([dateFromYmd('2026-11-12')], '', harness.instance);
+    harness.component.clear();
+
+    assert.equal(harness.start.value, '');
+    assert.equal(harness.input.focusCalls, 1);
+});
+
 test('cleans up safely when Livewire watchers do not return callbacks', () => {
     const harness = createHarness({
         mode: 'range',
