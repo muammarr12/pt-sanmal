@@ -812,35 +812,42 @@ test('attendance calendar selection accepts a valid date outside the legacy 42-d
         ->assertSee('Kam', false);
 });
 
-test('attendance calendar rejects future dates in both selection actions using WITA today', function () {
+test('attendance calendar allows selecting valid future dates from both selection actions', function () {
     $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
 
     $employee = userWithRole(UserRole::Employee);
-    $component = Livewire::actingAs($employee)
+
+    Livewire::actingAs($employee)
         ->test('pages::employee.attendance')
-        ->set('selectedDate', '2026-11-17');
-
-    expect(fn () => $component->instance()->selectCalendarDate('2026-11-19'))
-        ->toThrow(HttpException::class);
-
-    expect(fn () => $component->instance()->selectDate('2026-11-19'))
-        ->toThrow(HttpException::class);
+        ->set('selectedDate', '2026-11-17')
+        ->call('selectCalendarDate', '2026-11-19')
+        ->assertSet('selectedDate', '2026-11-19')
+        ->assertSet('calendarMonth', '2026-11-01')
+        ->assertSet('showMonthlyCalendar', false)
+        ->call('selectDate', '2026-11-20')
+        ->assertSet('selectedDate', '2026-11-20');
 });
 
-test('attendance week navigation can move through the current week but not into a future week', function () {
+test('attendance week navigation can move freely into future weeks while rejecting invalid directions', function () {
     $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
 
     $employee = userWithRole(UserRole::Employee);
 
-    $component = Livewire::actingAs($employee)
+    Livewire::actingAs($employee)
         ->test('pages::employee.attendance')
         ->set('selectedDate', '2026-11-10')
         ->call('shiftWeek', 1)
+        ->assertSet('selectedDate', '2026-11-16')
+        ->call('shiftWeek', 1)
+        ->assertSet('selectedDate', '2026-11-23')
+        ->call('shiftWeek', -1)
         ->assertSet('selectedDate', '2026-11-16');
 
-    expect(fn () => $component->instance()->shiftWeek(1))
-        ->toThrow(HttpException::class)
-        ->and($component->instance()->selectedDate)->toBe('2026-11-16');
+    $instance = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->instance();
+
+    expect(fn () => $instance->shiftWeek(0))->toThrow(HttpException::class);
 });
 
 test('employee attendance keeps the Flatpickr prototype and legacy calendar behind a reversible Indonesian switch', function () {
@@ -863,7 +870,7 @@ test('employee attendance keeps the Flatpickr prototype and legacy calendar behi
         ->assertSee('attendance-week-day-', false);
 });
 
-test('employee weekly calendar disables future dates and forward navigation in the Livewire fallback', function () {
+test('employee weekly calendar keeps future dates and forward navigation enabled in the Livewire fallback', function () {
     $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
     $employee = userWithRole(UserRole::Employee);
 
@@ -872,8 +879,8 @@ test('employee weekly calendar disables future dates and forward navigation in t
         ->html();
 
     expect($html)
-        ->toMatch("/wire:click=\"selectDate\\('2026-11-19'\\)\"[^>]*disabled/")
-        ->and($html)->toMatch('/data-calendar-week-next[^>]*disabled/');
+        ->toContain('wire:click="selectDate(\'2026-11-19\')"')
+        ->not->toContain('data-calendar-week-next disabled');
 });
 
 test('employee weekly calendar keeps its existing seven dates between week navigation controls', function () {
