@@ -324,7 +324,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                                 $clockOut = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockOut);
                                 $employeeName = $employee->user?->name ?? 'Pegawai #'.$employee->id;
                             @endphp
-                            <tbody wire:key="daily-attendance-desktop-{{ $employee->id }}" x-data="{ expanded: false }" class="divide-y divide-sanmal-border">
+                            <tbody wire:key="daily-attendance-desktop-{{ $employee->id }}" x-data="{ expanded: false, labels: @js(['open' => __('Lihat aktivitas :name', ['name' => $employeeName]), 'close' => __('Tutup aktivitas :name', ['name' => $employeeName])]) }" class="divide-y divide-sanmal-border">
                             <tr class="align-middle">
                                 <th scope="row" class="px-4 py-3 font-medium">
                                     <div class="flex min-w-0 items-center gap-3">
@@ -370,7 +370,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                                         :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
                                         x-on:click="expanded = ! expanded"
                                         x-bind:aria-expanded="expanded"
-                                        x-bind:aria-label="expanded ? @js(__('Tutup aktivitas :name', ['name' => $employeeName])) : @js(__('Lihat aktivitas :name', ['name' => $employeeName]))"
+                                        x-bind:aria-label="expanded ? labels.close : labels.open"
                                         aria-controls="daily-attendance-detail-{{ $employee->id }}"
                                     />
                                 </td>
@@ -441,7 +441,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                         $clockOut = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockOut);
                         $employeeName = $employee->user?->name ?? 'Pegawai #'.$employee->id;
                     @endphp
-                    <article wire:key="daily-attendance-mobile-{{ $employee->id }}" x-data="{ expanded: false }" class="min-w-0 rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card p-4">
+                    <article wire:key="daily-attendance-mobile-{{ $employee->id }}" x-data="{ expanded: false, labels: @js(['open' => __('Lihat aktivitas :name', ['name' => $employeeName]), 'close' => __('Tutup aktivitas :name', ['name' => $employeeName])]) }" class="min-w-0 rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card p-4">
                         <div class="flex min-w-0 items-start justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
                                 <x-ui.avatar :name="$employeeName" size="sm" />
@@ -483,7 +483,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
                                 :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
                                 x-on:click="expanded = ! expanded"
                                 x-bind:aria-expanded="expanded"
-                                x-bind:aria-label="expanded ? @js(__('Tutup aktivitas :name', ['name' => $employeeName])) : @js(__('Lihat aktivitas :name', ['name' => $employeeName]))"
+                                x-bind:aria-label="expanded ? labels.close : labels.open"
                                 aria-controls="daily-attendance-mobile-detail-{{ $employee->id }}"
                             >
                                 <span x-show="! expanded">{{ __('Lihat aktivitas') }}</span>
