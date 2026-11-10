@@ -134,6 +134,41 @@ it('supports an allowlisted attendance table sort and toggles its direction', fu
         ->assertSet('sortBy', 'employee');
 });
 
+it('applies repeated attendance date ranges atomically without retaining records from prior ranges', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Filter Rentang Atomik');
+
+    foreach (['2026-11-10', '2026-11-12', '2026-11-15', '2026-11-18'] as $date) {
+        AttendanceRecord::query()->create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => $date.' 01:00:00',
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => $date,
+        ]);
+    }
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->call('applyDateRange', '2026-11-10', '2026-11-15')
+        ->assertSet('dateFrom', '2026-11-10')
+        ->assertSet('dateTo', '2026-11-15')
+        ->assertSee('value="2026-11-10"', false)
+        ->assertSee('value="2026-11-15"', false)
+        ->assertSee('data-record-count="3"', false)
+        ->call('applyDateRange', '2026-11-12', '2026-11-12')
+        ->assertSet('dateFrom', '2026-11-12')
+        ->assertSet('dateTo', '2026-11-12')
+        ->assertSee('value="2026-11-12"', false)
+        ->assertSee('data-record-count="1"', false)
+        ->call('applyDateRange', '2026-11-18', '2026-11-18')
+        ->assertSet('dateFrom', '2026-11-18')
+        ->assertSet('dateTo', '2026-11-18')
+        ->assertSee('value="2026-11-18"', false)
+        ->assertSee('data-record-count="1"', false);
+});
+
 it('resets attendance filters to the current WITA date', function () {
     $admin = attendancePageAdmin();
 
