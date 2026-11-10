@@ -246,3 +246,18 @@ Task 4 provider/security ownership is approved and the source implementation is 
 - [ ] Focused tests, Pint, targeted PHPStan, broader tests, build, and browser QA are recorded honestly.
 - [ ] No regressions to auth, authorization, Project eligibility, attendance evidence, GPS snapshots, or history.
 - [ ] PR reviewed and explicitly approved by owner; no automatic merge.
+
+## Approved implementation revision — 10 November 2026
+
+The product owner superseded the inline Leaflet map-picker decision. This revision is the active implementation contract for Location master data; the earlier map-picker checklist above is historical.
+
+- Remove Leaflet, map tiles, map picker UI, Geoapify forward autocomplete, tile proxy, and their routes/controllers/tests.
+- Keep the Location form text-first: editable full address, optional Google Maps URL, optional paired latitude/longitude, and a coordinate paste/parse control. No map canvas.
+- Persist the exact validated Google Maps URL in `locations.google_maps_url`; the address remains the visible link text. When a saved URL exists, use it as the link destination. A coordinate-generated Google Maps URL remains a fallback for legacy rows without a saved URL.
+- Parse long Google Maps URLs locally. Extract named `!3dLAT!4dLNG` place candidates, `@LAT,LNG` viewport candidates, and supported coordinate query parameters. Never silently treat the first coordinate as the target when multiple candidates exist; require the admin to choose.
+- Resolve `maps.app.goo.gl` / `goo.gl` short URLs in Laravel only. Disable automatic redirects, follow a bounded redirect chain, and validate every hop against HTTPS Google Maps host allowlists to prevent SSRF. If expansion fails or returns no coordinates, keep the URL and allow manual coordinate input.
+- Use `geo-coordinates-parser` for DMS-to-Decimal-Degrees conversion in the browser. Persist latitude/longitude as Decimal Degrees; validate WGS84 bounds and require the pair together.
+- Geoapify is retained only for optional reverse geocoding from the selected coordinates. Address remains editable and saveable if Geoapify is unavailable or returns no result.
+- Attendance reverse-geocoding and its Nominatim fallback are out of scope and remain unchanged.
+
+**Revised acceptance:** no Leaflet dependency/import/style/route/controller remains; Location create/edit persists the exact Maps URL; long and short URL parsing has feature coverage; DMS and decimal parsing has JS coverage; multiple candidates require explicit selection; address and URL remain saveable without coordinates; existing GPS/geofence and attendance behavior is unchanged.
