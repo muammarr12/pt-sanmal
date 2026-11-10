@@ -250,6 +250,51 @@ test('a partial range preserves its first endpoint until the second is selected'
     assert.equal(harness.end.value, '');
 });
 
+test('range selection keeps the first endpoint local and applies both endpoints in one Livewire refresh', () => {
+    const watchers = {};
+    let refreshCalls = 0;
+    const harness = createHarness({
+        mode: 'range',
+        startValue: '2026-11-01',
+        endValue: '2026-11-05',
+        startModel: 'dateFrom',
+        endModel: 'dateTo',
+    });
+    const wire = {
+        $watch(name, callback) {
+            watchers[name] = callback;
+
+            return () => {};
+        },
+        $refresh() {
+            refreshCalls += 1;
+        },
+    };
+
+    harness.component.init();
+    harness.component.bindLivewire(wire);
+    harness.instance.open();
+    harness.options.onChange([dateFromYmd('2026-11-10')], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-11-01');
+    assert.equal(harness.end.value, '2026-11-05');
+    assert.equal(harness.start.events.length, 0);
+    assert.equal(harness.end.events.length, 0);
+    assert.equal(refreshCalls, 0);
+    assert.equal(harness.component.isOpen, true);
+
+    harness.options.onChange([
+        dateFromYmd('2026-11-10'),
+        dateFromYmd('2026-11-15'),
+    ], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-11-10');
+    assert.equal(harness.end.value, '2026-11-15');
+    assert.equal(harness.start.events.length, 1);
+    assert.equal(harness.end.events.length, 1);
+    assert.equal(refreshCalls, 1);
+});
+
 test('selecting a range synchronizes both hidden fields and notifies Livewire inputs', () => {
     const harness = createHarness({ mode: 'range' });
 
