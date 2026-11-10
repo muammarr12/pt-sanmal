@@ -124,7 +124,7 @@
             type="hidden"
             name="{{ $name }}"
             value="{{ $startValue }}"
-            @if (filled($startModel)) wire:model.live="{{ $startModel }}" @endif
+            @if (filled($startModel)) wire:model="{{ $startModel }}" @endif
             @disabled($disabled)
         />
 
@@ -134,7 +134,7 @@
                 type="hidden"
                 name="{{ $endName }}"
                 value="{{ $endValue }}"
-                @if (filled($endModel)) wire:model.live="{{ $endModel }}" @endif
+                @if (filled($endModel)) wire:model="{{ $endModel }}" @endif
                 @disabled($disabled)
             />
 
