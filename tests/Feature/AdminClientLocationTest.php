@@ -620,3 +620,36 @@ it('shows an actionable empty state for a client without sites', function () {
         ->assertSee(route('admin.locations.create', ['client_id' => $client->id]), false)
         ->assertSee('Tambah Site');
 });
+
+it('limits client site project previews to three and links to the filtered project list', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create(['code' => 'CL-PROJECT-PREVIEW', 'name' => 'Client Project Preview']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Project Preview',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+
+    foreach (['A', 'B', 'C', 'D'] as $suffix) {
+        Project::query()->create([
+            'client_id' => $client->id,
+            'code' => 'PRJ-PREVIEW-'.$suffix,
+            'name' => 'Project Preview '.$suffix,
+            'project_type' => ProjectType::Service,
+            'location_id' => $site->id,
+            'status' => ProjectStatus::Pending,
+        ]);
+    }
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.show', $client))
+        ->assertOk()
+        ->assertSee('Project Preview A')
+        ->assertSee('Project Preview B')
+        ->assertSee('Project Preview C')
+        ->assertDontSee('Project Preview D')
+        ->assertSee('Lihat semua Project')
+        ->assertSee(route('admin.projects.index', ['client_id' => $client->id, 'location_id' => $site->id]), false);
+});
