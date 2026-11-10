@@ -103,9 +103,9 @@
                             x-on:click="selectDate(day.date)"
                             x-bind:aria-pressed="(selectedDate === day.date).toString()"
                             x-bind:class="{
-                                'bg-[#0E3B6B] text-white': selectedDate === day.date,
+                                'bg-sanmal-brand-blue text-white dark:bg-sanmal-surface-primary-dark': selectedDate === day.date,
                                 'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary': selectedDate !== day.date,
-                                'ring-1 ring-[#0E3B6B]': day.today && selectedDate !== day.date
+                                'ring-1 ring-sanmal-brand-blue dark:ring-sanmal-brand-blue-light': day.today && selectedDate !== day.date
                             }"
                             class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
                         >
