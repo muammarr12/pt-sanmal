@@ -56,7 +56,7 @@ Expected: attendance calendar and shared single/range date-picker unit tests pas
 
 The canonical component is `x-ui.date-picker`, backed by `resources/js/components/date-picker.js`.
 
-Pilot routes are deliberately limited to one range workflow and one single-date workflow so the owner can use the control before the remaining date-only fields are migrated:
+Pilot routes are deliberately limited to two range workflows (Livewire and GET) and one single-date workflow so the owner can use the control before the remaining date-only fields are migrated:
 
 - `/admin/kehadiran`: one visible Livewire range input; hidden values remain `dateFrom` and `dateTo`, with WITA-today defaults.
 - `/admin/audit-log`: one visible GET range input; hidden values remain `from` and `to`.
