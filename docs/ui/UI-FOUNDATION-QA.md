@@ -38,6 +38,7 @@ For test-first RED→GREEN checkpoints:
 - Page container: test-first commit `7841f0b`, implementation branch for GREEN.
 - Photo preview: test-first commit `b999620`, implementation branch for GREEN.
 - Numeric adoption: test-first commit `9e215d6`, implementation branch for GREEN.
+- Location route contract: test-first commit `902ad59`, route implementation commit `11f929d`; focused runtime verification is pending.
 
 Run each focused test at its checkpoint expecting RED, then on the implementation branch expecting GREEN. Do not infer RED/GREEN from the commit sequence alone.
 
