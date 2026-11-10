@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Illuminate\\Support\\Facades\\Cache;
-use Illuminate\\Support\\Facades\\Http;
-use Symfony\\Component\\HttpFoundation\\Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Symfony\Component\HttpFoundation\Response;
 
 class AdminLocationMapTileController extends Controller
 {
@@ -30,7 +30,7 @@ class AdminLocationMapTileController extends Controller
                 }
 
                 return $response->body();
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 return null;
             }
         });
