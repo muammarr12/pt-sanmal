@@ -11,7 +11,12 @@
 
         <x-admin.flash-message />
 
-        <div x-data="{ rotateConfirmOpen: false, saveConfirmOpen: false }">
+        <div x-data="{
+            rotateConfirmOpen: false,
+            saveConfirmOpen: false,
+            accountRole: @js(old('role', $employee->user->role->value)),
+            position: @js(old('position', $employee->position)),
+        }">
             <x-ui.card padding="p-4 sm:p-6" class="overflow-hidden">
                 <section aria-labelledby="employee-account-status-heading" class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -78,13 +83,25 @@
                                 required
                             />
 
-                            <x-ui.input
-                                id="role_display"
-                                :label="__('Role aplikasi')"
-                                :value="$employee->user->role->label()"
-                                readonly
-                                aria-readonly="true"
-                            />
+                            @if ($canManageRole)
+                                <x-ui.select
+                                    name="role"
+                                    :label="__('Role aplikasi')"
+                                    :value="old('role', $employee->user->role->value)"
+                                    x-on:change="accountRole = $event.target.value; position = accountRole === 'admin' ? 'staff_administration' : 'technician'"
+                                >
+                                    <flux:select.option value="employee">{{ __('Employee') }}</flux:select.option>
+                                    <flux:select.option value="admin">{{ __('Admin') }}</flux:select.option>
+                                </x-ui.select>
+                            @else
+                                <x-ui.input
+                                    id="role_display"
+                                    :label="__('Role aplikasi')"
+                                    :value="$employee->user->role->label()"
+                                    readonly
+                                    aria-readonly="true"
+                                />
+                            @endif
                         </div>
                     </section>
 
@@ -109,18 +126,46 @@
                                 :value="old('phone', $employee->phone)"
                             />
 
-                            <x-ui.select name="position" :label="__('Jabatan')" :value="old('position', $employee->position)">
-                                @if ($employee->position && ! collect($positions)->contains(fn ($position) => $position->value === $employee->position))
-                                    <flux:select.option value="{{ $employee->position }}">
-                                        {{ __('Jabatan historis: :position', ['position' => $employee->positionLabel()]) }}
-                                    </flux:select.option>
-                                @endif
-                                @foreach ($positions as $position)
-                                    <flux:select.option value="{{ $position->value }}">
-                                        {{ $position->label() }}
-                                    </flux:select.option>
-                                @endforeach
-                            </x-ui.select>
+                            <div x-show="accountRole === 'employee'" x-cloak>
+                                <x-ui.select
+                                    name="position"
+                                    :label="__('Jabatan')"
+                                    :value="old('position', $employee->position)"
+                                    x-model="position"
+                                    x-bind:disabled="accountRole !== 'employee'"
+                                >
+                                    @if ($employee->user->role === \\App\\Enums\\UserRole::Employee && $employee->position && ! collect($employeePositions)->contains(fn ($item) => $item->value === $employee->position))
+                                        <flux:select.option value="{{ $employee->position }}">
+                                            {{ __('Jabatan historis: :position', ['position' => $employee->positionLabel()]) }}
+                                        </flux:select.option>
+                                    @endif
+                                    @foreach ($employeePositions as $positionOption)
+                                        <flux:select.option value="{{ $positionOption->value }}">
+                                            {{ $positionOption->label() }}
+                                        </flux:select.option>
+                                    @endforeach
+                                </x-ui.select>
+                            </div>
+                            <div x-show="accountRole === 'admin'" x-cloak>
+                                <x-ui.select
+                                    name="position"
+                                    :label="__('Jabatan')"
+                                    :value="old('position', $employee->position)"
+                                    x-model="position"
+                                    x-bind:disabled="accountRole !== 'admin'"
+                                >
+                                    @if ($employee->user->role === \\App\\Enums\\UserRole::Admin && $employee->position && ! collect($adminPositions)->contains(fn ($item) => $item->value === $employee->position))
+                                        <flux:select.option value="{{ $employee->position }}">
+                                            {{ __('Jabatan historis: :position', ['position' => $employee->positionLabel()]) }}
+                                        </flux:select.option>
+                                    @endif
+                                    @foreach ($adminPositions as $positionOption)
+                                        <flux:select.option value="{{ $positionOption->value }}">
+                                            {{ $positionOption->label() }}
+                                        </flux:select.option>
+                                    @endforeach
+                                </x-ui.select>
+                            </div>
 
                             <x-ui.input
                                 name="joined_at"
