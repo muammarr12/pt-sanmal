@@ -102,11 +102,16 @@ class AdminEmployeeController extends Controller
         $this->authorizeAccountManagement($employee);
         $employee->load(['user.accountCredential', 'user.accountActivation']);
 
-        $positionEnum = $this->positionEnumForRole($employee->user->role);
+        $actor = auth()->user();
+        $canManageRole = $actor?->isSuperadmin()
+            && ! $employee->user->isSuperadmin()
+            && $actor->id !== $employee->user_id;
 
         return view('pages::admin.employees.edit', [
             'employee' => $employee,
-            'positions' => $positionEnum::cases(),
+            'canManageRole' => $canManageRole,
+            'employeePositions' => EmployeePosition::cases(),
+            'adminPositions' => AdminPosition::cases(),
         ]);
     }
 
@@ -118,10 +123,22 @@ class AdminEmployeeController extends Controller
     ): RedirectResponse {
         $this->authorizeAccountManagement($employee);
         $oldEmail = $employee->user->email;
-        $positionEnum = $this->positionEnumForRole($employee->user->role);
+        $actor = auth()->user();
+        $canManageRole = $actor?->isSuperadmin()
+            && ! $employee->user->isSuperadmin()
+            && $actor->id !== $employee->user_id;
+        $roleRules = $canManageRole
+            ? ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])]
+            : ['prohibited'];
+        $requestedRole = $canManageRole
+            ? (UserRole::tryFrom((string) $request->input('role')) ?? $employee->user->role)
+            : $employee->user->role;
+        $positionEnum = $this->positionEnumForRole($requestedRole);
         $positionRules = ['required', 'string'];
 
-        if ($employee->position !== null && $positionEnum::tryFrom($employee->position) === null) {
+        if ($requestedRole === $employee->user->role
+            && $employee->position !== null
+            && $positionEnum::tryFrom($employee->position) === null) {
             $positionRules[] = function (string $attribute, mixed $value, \Closure $fail) use ($employee, $positionEnum): void {
                 if ($value !== $employee->position && $positionEnum::tryFrom((string) $value) === null) {
                     $fail('Jabatan tidak valid untuk jenis akun ini.');
@@ -134,11 +151,16 @@ class AdminEmployeeController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($employee->user_id)],
+            'role' => $roleRules,
             'phone' => ['nullable', 'string', 'max:30'],
             'position' => $positionRules,
             'joined_at' => ['nullable', 'date'],
             'is_active' => ['required', 'boolean'],
         ]);
+
+        if (isset($data['role'])) {
+            $data['role'] = UserRole::from($data['role']);
+        }
 
         $emailChanged = $oldEmail !== $data['email'];
         $employee = $updateEmployee->handle($employee, $data);
