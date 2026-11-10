@@ -599,3 +599,20 @@ test('marks today using the server-provided WITA date rather than browser-local 
     assert.ok(todayElement.classList.values.includes('today'));
     assert.equal(otherElement.classList.values.includes('today'), false);
 });
+
+
+test('can close for the hidden fallback branch without stealing focus from its switch', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+    harness.component.open();
+    harness.component.close(false);
+
+    assert.equal(harness.component.isOpen, false);
+    assert.equal(harness.triggerFocusCalls, 0);
+
+    harness.component.open();
+    harness.component.close();
+
+    assert.equal(harness.triggerFocusCalls, 1);
+});
