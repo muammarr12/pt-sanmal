@@ -1,0 +1,145 @@
+# SanMal Application-wide UI/UX Standardization — Design
+
+**Date:** 2026-11-11  
+**Repository:** `leonsmith128/pt-sanmal`  
+**Working branch:** `feature/ui-foundation-standardization`  
+**PR target:** `feature/ui-redesign`  
+**Execution policy:** one existing branch only; no new branch or worktree  
+**Status:** Design baseline for the ongoing standardization program
+
+## Intent
+
+Complete the transition from a partially standardized UI foundation to a coherent, accessible, responsive, and behaviorally consistent SanMal application across every active Admin, Employee, shared authenticated, Auth, and system page.
+
+The work addresses three observed classes of drift:
+1. Date inputs are not consistently using the existing Flatpickr capability; date-range filters may consume two visible fields where one range field is more usable.
+2. Some components flicker or briefly render inconsistent colors when switching Light/Dark theme.
+3. Existing semantic color tokens are not yet applied consistently; hardcoded or legacy color values remain in shared and page-level UI.
+
+The wider goal is to ensure that already-standardized components are actually adopted across all active pages, and that each page uses a clear information hierarchy suited to its operational purpose.
+
+## User and product outcomes
+
+- Admin users can move between operational pages without relearning controls, filters, feedback, or status presentation.
+- Employees can use attendance, history, and request workflows comfortably on mobile and desktop.
+- Users see a stable Light/Dark theme without flashes of incorrect colors.
+- Date-only fields use one product-owned calendar experience with consistent Indonesian locale and formatting.
+- Period filters can use one visible range field while preserving backend compatibility.
+- Shared components have canonical ownership, predictable states, and regression coverage.
+- Every active route-backed UI page is accounted for and verified, with explicit exceptions only when justified.
+
+## Goals
+
+- Audit all current shared components, direct Flux/native usages, page-local patterns, theme initialization, color literals, and date inputs.
+- Establish and maintain canonical visual and interaction contracts in `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, and component ownership documentation.
+- Provide one shared Flatpickr-backed datepicker with `single` and `range` modes.
+- Migrate every app-owned date-only input to that datepicker.
+- Use one visible field for semantically related date ranges while retaining existing backend values, names, validation, URL state, and date-only/timezone semantics.
+- Diagnose and fix the root cause of Light/Dark flicker.
+- Apply semantic tokens consistently to shared components and all active pages.
+- Improve page information hierarchy when audit evidence shows unclear priority, duplicated information, poor grouping, or workflow friction.
+- Migrate all active pages in reviewable workflow batches.
+- Maintain an evidence-based QA record tied to commits.
+
+## Non-goals
+
+- Rewriting business logic, domain policies, authorization, database schema, or service behavior.
+- Changing validation rules or backend request/response contracts merely for UI convenience.
+- Replacing Flux or adding a competing component library without an explicit, evidence-based approval.
+- Making Admin, Employee, and Auth pages visually identical.
+- Replacing the Employee Week Date Strip with Flatpickr.
+- Changing camera, GPS, geofencing, attendance evidence, or timezone rules as part of visual standardization.
+- Declaring local tests or browser QA passed without execution evidence from the owner's environment.
+- Introducing a new feature branch or worktree.
+
+## Approved product/design decisions
+
+1. **Migration approach:** foundation-first, then risk-prioritized workflow adoption. No big-bang rewrite.
+2. **Branch policy:** all work remains on `feature/ui-foundation-standardization`; PR targets `feature/ui-redesign`.
+3. **Page hierarchy:** page hierarchy and content grouping may be improved when audit identifies a real UX problem. Preserve all required information and protected domain behavior.
+4. **Date ownership:** all app-owned date-only inputs use a single shared Flatpickr-backed datepicker.
+5. **Datepicker modes:** canonical component supports `single` and `range`.
+6. **Range presentation:** a semantic date range uses one visible input, while existing backend start/end values and names remain intact.
+7. **Independent dates:** unrelated date attributes remain separate single-mode fields.
+8. **Date semantics:** date-time/time/month/week controls are inventoried separately; no silent conversion of their data semantics.
+9. **Calendar separation:** Employee Week Date Strip remains a separate component.
+10. **Theme:** fix root cause of flicker; do not blanket-disable transitions.
+11. **Colors:** semantic tokens are the default; raw colors require documented brand or data-visualization intent.
+12. **Compatibility:** preserve route names, authorization, validation keys, URL/query state, backend payloads, and domain behavior unless separately approved.
+
+## Approaches considered
+
+### A. Foundation-first, risk-prioritized migration — selected
+
+Audit current owners, establish contracts, harden shared primitives, then migrate complete workflows in risk-ordered batches. This gives every page a stable target and keeps changes reviewable.
+
+### B. Page-by-page redesign
+
+Complete one screen at a time before consolidating shared owners. Rejected as the primary strategy because the same behavior may be implemented differently across screens and later require repeated rework. Page-family batches remain useful after shared foundations are stable.
+
+### C. Big-bang redesign
+
+Rewrite all pages and components in one large pass. Rejected because it creates a large regression surface, makes review difficult, and risks coupling visual changes to business behavior.
+
+## Design and interaction contracts
+
+The maintained visual contract is `DESIGN.md`. The maintained behavior contract is `docs/ui/UX-CONTRACT.md`. Existing ownership and adoption records remain authoritative for actual implementation usage:
+- `docs/ui/COMPONENT-OWNERSHIP.md`
+- `docs/ui/PAGE-ADOPTION-MATRIX.md`
+- `docs/ui/UI-FOUNDATION-QA.md`
+
+Existing canonical owners should be extended before creating new ones. The ownership audit must resolve overlap among Flux, `x-ui.*`, `x-admin.*`, `x-employee.*`, `x-attendance.*`, `x-dashboard.*`, and Auth components. Do not treat every direct Flux usage as a defect; record the correct owner and reason.
+
+### Datepicker contract
+
+- One canonical public component and one JavaScript lifecycle/adapter owner.
+- `single` and `range` modes.
+- One visible input for range selection.
+- Existing backend values and names are maintained through an adapter/hidden binding strategy appropriate to the actual Livewire/Blade caller.
+- Centralized locale, display/serialization format, clear behavior, min/max constraints, and accessibility copy.
+- Safe initialization/destruction/reinitialization across Livewire morphs and navigation.
+- No duplicate Flatpickr instances or stale event listeners.
+- Preserve existing date query state, defaults, validation, and timezone semantics.
+- Explicit handling of empty/partial ranges and invalid values.
+- Keyboard operation, Escape dismissal, focus restoration, popup collision, mobile viewport, reduced motion, and Light/Dark styling.
+- Future-date behavior remains governed by the owning workflow; no global max-date rule is introduced.
+
+The exact public prop signature and Livewire binding implementation are finalized after the field inventory, not guessed in advance.
+
+### Theme and semantic color contract
+
+- Trace initial theme resolution, persisted preference, root class/attribute mutation, CSS token inheritance, Alpine/Livewire re-render, and component-specific transition behavior.
+- Distinguish initial flash, transition flicker, and component reinitialization.
+- Define one source of truth for semantic token values and component consumption.
+- Map every hardcoded color by semantic role before replacing it.
+- Verify contrast in Light and Dark for text, icons, borders, focus rings, status indicators, controls, overlays, and calendar states.
+- Keep reduced-motion behavior and intentional transitions.
+
+### Page hierarchy contract
+
+For each page with an information-architecture finding, record the current hierarchy, user goal, observed friction, proposed ordering/grouping, preserved actions/data, and test evidence. A page may retain a unique composition or density when that better serves its task.
+
+## Constraints and protected contracts
+
+- Stack: Laravel 13, Livewire 4, Flux 2, Tailwind CSS 4, Alpine, Flatpickr 4.6.13.
+- PHP requirement in Composer is `^8.3`; Node is for development/build only.
+- Production deployment target remains DomaiNesia Nimbus One via prebuilt ZIP/cPanel. Production must not require Node.js/npm/Vite/SSH/Git/Composer execution.
+- Keep the existing Week Strip and attendance calendar contract.
+- Preserve date-only values without timezone shifts.
+- Do not introduce dependencies without explicit approval.
+- Keep all work on the existing working branch.
+
+## Success criteria
+
+1. Every active app-owned date-only input is inventoried and migrated to the shared datepicker.
+2. Semantic date-range filters use one visible field and preserve their backend contracts.
+3. Independent dates remain semantically independent.
+4. Date-time/time/month/week inputs have an explicit documented decision.
+5. Light/Dark switching has no visible wrong-theme flash or component flicker in supported QA.
+6. Shared components and pages use semantic tokens without unexplained hardcoded colors.
+7. All active page routes are inventoried and use applicable canonical shared owners.
+8. Page hierarchy improvements are documented and preserve required domain behavior.
+9. Every active page reaches `locally verified` or an explicitly approved, evidenced exception.
+10. Tests, build, browser checks, and manual QA have actual evidence tied to a commit.
+11. Docs and ownership/adoption matrices match the final implementation.
+12. No unapproved backend, authorization, validation, route, or data behavior changes are introduced.
