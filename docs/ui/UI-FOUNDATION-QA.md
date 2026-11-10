@@ -243,24 +243,28 @@ Historical owner-provided QA recorded:
 
 These are historical baseline notes only. They were not rerun on this audit head and must not be reported as current pass/fail evidence.
 
-### Route and page-tree reconciliation — 2026-11-11
+### Route and page-tree reconciliation — local runtime evidence supplied 2026-11-11
 
-**Audited branch/head:** `feature/ui-foundation-standardization` / `7c7993999e1eeda20999b77bb24b7fcafd728eaf`  
-**Sources:** `routes/web.php`, `routes/settings.php`, `app/Providers/FortifyServiceProvider.php`, `config/fortify.php`, the recursive repository tree, page controllers, and `docs/ui/PAGE-ADOPTION-MATRIX.md`. Laravel 13 and Livewire 4 routing guidance was checked against current Context7 docs. This is static source reconciliation; generated runtime routes still need local `route:list` evidence.
+**Local command:** `php artisan route:list`  
+**Result:** Laravel reported **125 registered routes**. This is runtime route-registration evidence from the owner's local environment; the local commit SHA and environment branch were not included.
 
-- The matrix's **40 active rendered page entries** reconcile structurally to 22 Admin, 11 shared authenticated/Employee, and 7 Auth entries. The five Livewire full-page SFCs in the page tree match the five explicit `Route::livewire()` registrations in the two route files: Admin attendance, Admin daily attendance, Employee attendance, Employee profile, and settings security.
-- The root route and Location index are redirects, `/up` is a health endpoint, and the fallback redirects guests or aborts authenticated requests. These are not additional app-owned page views.
-- The Admin Location resource is intentionally limited to index/create/store/edit/update, with index redirecting to Client management and no standalone show route. The existing `AdminLocationRoutesTest` protects this contract.
-- **New route anomaly — Project show:** `Route::resource('projects', AdminProjectController::class)->except(['destroy'])` registers the standard `show` endpoint (`GET /admin/projects/{project}`, route name `admin.projects.show`). However, `AdminProjectController` has no `show()` method and the page tree has no Project detail view. The adoption matrix currently lists only Project index/create/edit and omits this registered endpoint. The existing `AdminProjectTest` covers index/create/store/edit/update but not show. This is an exposed route with no corresponding controller action/page, not a confirmed user-facing page. **Do not silently add a page or remove the route during the audit**; resolve its intended contract with the owner before T0 closure or implementation.
-- `AdminDailyAttendanceController::daily()` still returns the legacy `pages::admin.daily-attendance` view, but no route in the current `routes/web.php` maps to that method. The active recap route is the Livewire SFC. Keep the legacy view/controller method as an unresolved cleanup candidate; no deletion in T0.
-- Fortify view callbacks configure login, verification, password confirmation, forgot-password, and reset-password views. The current Fortify feature list enables email verification only; the application’s custom password-reset request/approved-reset routes use separate views. The forgot/reset callbacks and corresponding Blade files are therefore treated as dormant/unconfirmed until local generated-route inspection proves otherwise. Do not count them as active page entries or delete them based on static inspection alone.
-- The page tree contains five full-page Livewire SFCs, the 40 matrix page entries, supporting partials, and the identified legacy/dormant views. No app-owned error template was found; framework-rendered error pages remain in the later system-page QA scope.
+Confirmed by the route list:
+- Fortify-generated routes are present, including `verification.notice` (`GET /email/verify`), `verification.verify` (`GET /email/verify/{id}/{hash}`), `verification.send`, `password.confirm`, `password.confirm.store`, and `user.confirmed-password-status`.
+- The Project resource route is registered as `GET|HEAD /admin/projects/{project}`, name `admin.projects.show`, action `AdminProjectController@show`.
+- `admin.locations.index` is registered. Its presence does not itself add a rendered page if its controller action redirects to Client management.
+- The 125 total includes application routes plus framework/vendor assets, Livewire endpoints, Flux assets, storage, health, and fallback/redirect endpoints. It must not be equated with the number of app-owned rendered UI pages.
 
-**T0 route audit status:** source-level matrix reconciliation is substantially complete, but the generated Fortify route list and the `admin.projects.show` anomaly remain unresolved. The 40-page count must not be described as a complete count of all registered GET endpoints.
+**Important distinction — Project show remains unresolved:** the route list proves that Laravel registered the route with the action string `AdminProjectController@show`; it does **not** prove that the controller method exists or that dispatch succeeds. The audited branch source for `AdminProjectController` still has no public `show()` method and the page tree has no Project detail view. Therefore the original concern is narrowed, not closed: the route is registered but its action/view contract remains unverified and inconsistent with the controller source. Do not remove the route or invent a detail page during T0. Resolve the intended product contract, then add a focused request/feature test that dispatches `GET /admin/projects/{project}` and asserts the intended response (or explicitly tests the intended redirect/404 if that is the product decision).
+
+The route list supplies the previously missing local evidence for generated Fortify routes. This closes the **route-registration** part of Fortify reconciliation, but does not prove each route's middleware, authorization, view rendering, or successful dispatch. Use `php artisan route:list -v` only if middleware detail is needed; use feature tests for dispatch and response behavior.
+
+The existing matrix count remains **40 app-owned rendered page entries** as currently inventoried; route-only endpoints, redirects, exports, actions, framework/vendor endpoints, and the unresolved Project show registration are not automatically new rendered pages. Reconcile the Project show contract before treating the matrix as complete. The existing Admin Location index redirect remains a non-page route entry.
+
+**T0 route audit status:** Fortify route registration is locally confirmed. Project show is still unresolved at dispatch/controller level. The 125-route total is not a replacement for the 40-page adoption matrix.
 
 ### Remaining T0 work
 
-- Finish route reconciliation with owner/local `php artisan route:list` evidence for Fortify-generated routes and resolve the registered-but-unimplemented `admin.projects.show` contract; the static 40-page matrix reconciliation and route anomaly are recorded above.
+- Fortify-generated route registration is now confirmed by local `php artisan route:list`; resolve the registered `admin.projects.show` action by product decision and a request-level dispatch test. The 40-page matrix remains a rendered-page inventory, not a count of all 125 registered endpoints.
 - Obtain owner-run tests for the range adapter paired values, validation restoration, Livewire updates, query preservation, and timezone behavior. Current Flux and tracked JavaScript date-control paths have been inspected; runtime DOM verification remains open.
 - Reproduce theme flicker in a real browser and identify whether it is initial paint, transitions, or component lifecycle.
 - Finish the exhaustive color/token scan across remaining active Admin/Employee/Auth views and shared components; targeted findings from the central stylesheet, shared attendance/UI components, and affected workflow views are recorded above.
@@ -272,7 +276,25 @@ These are historical baseline notes only. They were not rerun on this audit head
 |---|---|---|---|---|
 | 2026-11-11 | typography implementation branch | Owner-reported `php artisan test tests/Feature/UiTypographyContractTest.php` | PASS (owner-confirmed) | Raw PHP output not included in chat. |
 | 2026-11-11 | typography implementation branch | `npm run build` | PASS (output supplied) | Vite Plus built CSS/JS, manifest, Plus Jakarta Sans, IBM Plex Sans, and IBM Plex Mono assets. |
-| Pending | — | `UiLayoutComponentsTest.php`, `UiPhotoPreviewComponentTest.php`, `UiNumericTypographyAdoptionTest.php` | NOT RUN | Await owner execution. |
+| 2026-11-11 | local environment; SHA not supplied | `php artisan test tests/Feature/UiLayoutComponentsTest.php` | PASS (9 tests, 36 assertions) | Owner supplied raw output. |
+| 2026-11-11 | local environment; SHA not supplied | `php artisan test tests/Feature/UiPhotoPreviewComponentTest.php` | PASS (2 tests, 18 assertions) | Owner supplied raw output. |
+| 2026-11-11 | local environment; SHA not supplied | `php artisan test tests/Feature/UiNumericTypographyAdoptionTest.php` | FAIL (1 test, 2 assertions) | Missing `sanmal-numeric` contract in `resources/views/components/dashboard/stat-card.blade.php`. |
+| 2026-11-11 | local environment; SHA not supplied | Admin attendance + daily recap + calendar + Employee shell + Auth test command (six test files) | FAIL (10 failed, 56 passed, 299 assertions) | Six failures in `AdminAttendancePageTest`, four in `AdminDailyAttendanceLivewireTest`; calendar, Employee shell, and Auth tests passed. Failures are not yet diagnosed. |
 | Pending | — | `npm run test:js` | NOT RUN | Await owner execution. |
 | Pending | — | `npx playwright test e2e/attendance-date-picker.spec.js` | NOT RUN | Browser evidence must be supplied by owner. |
 | Pending | — | `npm run ui:baseline` | NOT RUN | Full route/theme review remains later in the plan. |
+
+### Local QA triage — owner output supplied 2026-11-11
+
+The owner supplied these focused results from the local environment:
+
+- `UiLayoutComponentsTest.php`: **9 passed, 36 assertions**.
+- `UiPhotoPreviewComponentTest.php`: **2 passed, 18 assertions**.
+- `UiNumericTypographyAdoptionTest.php`: **1 failed, 2 assertions**. The test expects `sanmal-numeric` in `resources/views/components/dashboard/stat-card.blade.php`; the current component does not satisfy that source contract.
+- Combined page-family command: **56 passed, 10 failed, 299 assertions**.
+  - `AdminAttendancePageTest`: 6 failures. Five concern expected findings-queue markup/data attributes (`data-finding-id`, `attendance-finding-cards`, `data-active-findings`); one expects the compact row class `px-2 py-3 sm:py-2`.
+  - `AdminDailyAttendanceLivewireTest`: 4 failures. Two expect URL-restored filter content/pagination state; two expect activity timeline disclosure/empty-state markup.
+  - `AdminDailyAttendanceCalendarTest.php`, `EmployeeShellTest.php`, `AuthLayoutTest.php`, and `AuthSharedDialectTest.php` passed in the same command.
+- Across the three invocations, this is **67 passed and 11 failed** (10 failures in the combined command plus the separate numeric typography failure). Do not conflate the grouped-command summary with the separate numeric test.
+
+**Triage status:** the numeric typography failure has a concrete, narrow source-level expectation and can be handled as a T0 regression. The ten Livewire/attendance failures identify mismatches between expected output/state and rendered output, but the supplied logs alone do not establish whether implementation behavior regressed, tests became stale, or fixtures/setup changed. Keep them open; inspect the exact tests, SFCs, fixtures, and tested commit before changing production code. No JS tests, asset build, Pint, PHPStan, full suite, or browser run was included in this upload.
