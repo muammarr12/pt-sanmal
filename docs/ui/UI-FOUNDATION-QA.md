@@ -23,6 +23,7 @@ Run after switching to `feature/ui-foundation-standardization` and pulling the l
 php artisan test tests/Feature/UiTypographyContractTest.php
 php artisan test tests/Feature/UiLayoutComponentsTest.php
 php artisan test tests/Feature/UiPhotoPreviewComponentTest.php
+php artisan test tests/Feature/UiNumericTypographyAdoptionTest.php
 ```
 
 The first two tests cover global typography and the shared `x-ui.page` container. The photo-preview test covers dialog semantics, the Alpine Focus trap/inert/scroll-lock contract, Escape dismissal, accessible trigger, and the close target.
@@ -80,7 +81,7 @@ This existing baseline covers only its documented Admin/Employee route subset an
 |---|---|---|---|---|
 | 2026-11-11 | typography implementation branch | Owner-reported `php artisan test tests/Feature/UiTypographyContractTest.php` | PASS (owner-confirmed) | Raw PHP output not included in chat. |
 | 2026-11-11 | typography implementation branch | `npm run build` | PASS (output supplied) | Vite Plus built CSS/JS, manifest, Plus Jakarta Sans, IBM Plex Sans, and IBM Plex Mono assets. |
-| Pending | — | Task 3/4 focused PHP tests | NOT RUN | Await owner execution. |
+| Pending | — | `UiLayoutComponentsTest.php`, `UiPhotoPreviewComponentTest.php`, `UiNumericTypographyAdoptionTest.php` | NOT RUN | Await owner execution. |
 | Pending | — | `npm run test:js` | NOT RUN | Await owner execution. |
 | Pending | — | `npx playwright test e2e/attendance-date-picker.spec.js` | NOT RUN | Browser evidence must be supplied by owner. |
 | Pending | — | `npm run ui:baseline` | NOT RUN | Full route/theme review remains later in the plan. |
