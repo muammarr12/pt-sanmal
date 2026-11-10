@@ -62,7 +62,7 @@
                             x-on:click="open()"
                             class="attendance-date-picker__trigger group inline-flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2 -ml-2 text-left transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
                         >
-                            <span class="truncate text-sm font-semibold" x-text="monthLabel"></span>
+                            <span data-month-label class="truncate text-sm font-semibold" x-text="monthLabel"></span>
                             <flux:icon name="calendar-days" variant="outline" class="size-4 shrink-0 text-[var(--sanmal-text-secondary)] transition group-hover:text-[var(--sanmal-text-primary)]" />
                         </button>
                     </div>
