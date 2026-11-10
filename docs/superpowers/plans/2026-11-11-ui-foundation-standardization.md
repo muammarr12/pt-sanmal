@@ -93,7 +93,7 @@
 - [ ] **Step 3: Implement the container contract** in `page.blade.php`. Keep max-width and gap mapping explicit; add the proposed responsive gutters and vertical rhythm as defaults owned by this component. Do not move the contract to `flux:main`.
 - [ ] **Step 4: Add page regression assertions** for representative narrow forms, full-width/dense data pages, and Employee pages with local wrappers. Remove only duplicate outer spacing that conflicts with the new contract; retain internal card/section/edge-to-edge spacing.
 - [ ] **Step 5: Run layout tests and browser baseline** — `php artisan test tests/Feature/UiLayoutComponentsTest.php` and `npm run ui:baseline`. Expected: PASS with no duplicate gutters, clipped content, or horizontal overflow at mobile/tablet/desktop widths.
-- [ ] **Step 6: Commit** — `git add resources/views/components/ui/page.blade.php tests/Feature/UiLayoutComponentsTest.php resources/views/pages && git commit -m "feat: centralize page container spacing"`
+- [ ] **Step 6: Commit** — `git add resources/views/components/ui/page.blade.php tests/Feature/UiLayoutComponentsTest.php <exact-audited-page-files> && git commit -m "feat: centralize page container spacing"`
 
 ### Task 4: Apply only evidence-backed reusable component contract improvements
 
