@@ -389,3 +389,20 @@ Follow-up corrections on the same branch:
 - `a1aeb59a624c4d98177007d508047c1db1a3a7eb` — removed the extra blank lines flagged by Pint.
 
 **Current verification status:** the failed workflow belongs to the earlier SHA `0df0ad2`; the latest branch head is `a1aeb59`, and GitHub has not supplied a new workflow/status result for that head. Do not treat run #2492 as a pass or as a definitive result for the latest test source. The compact-row spacing contract remains open pending the intended density decision and a rerun. Browser-console confirmation for `/absensi` and `/admin/rekap-harian` also remains open.
+
+
+### Latest owner-reported verification — 2026-11-11
+
+The owner subsequently confirmed that the following checks passed after the Alpine expression corrections:
+
+- `php artisan test tests/Feature/UiFoundationBladeSyntaxTest.php` — PASS (owner-reported; raw output and tested SHA not supplied).
+- `vendor/bin/pint --test tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/UiLayoutComponentsTest.php` — PASS (owner-reported; raw output and tested SHA not supplied).
+- `npm run test:js` — PASS (owner-reported; raw output and tested SHA not supplied).
+- Browser QA on `/absensi` and `/admin/rekap-harian` — PASS (owner-reported): calendar and desktop/mobile disclosure interactions checked; no Alpine SyntaxError observed in the browser console.
+
+This is newer owner-supplied evidence and supersedes the earlier statement that these specific focused checks and browser-console confirmations were still pending. It does not supersede the historical failed workflow run `42903460247`, which ran on the earlier `0df0ad2` commit. The tested local SHA was not supplied, so these results cannot be attributed to current GitHub head `b136b127a9be88dc2f605a2b70a73cb86b93586a` or described as a passing CI run. Asset build, full PHP suite, full Pint, PHPStan, date-range runtime contracts, theme-flicker reproduction, and exhaustive color inventory remain separate open checks.
+
+| 2026-11-11 | local environment; SHA not supplied | `php artisan test tests/Feature/UiFoundationBladeSyntaxTest.php` | PASS (owner-reported) | Focused Blade compilation and Alpine source-contract regression checks. |
+| 2026-11-11 | local environment; SHA not supplied | `vendor/bin/pint --test tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/UiLayoutComponentsTest.php` | PASS (owner-reported) | Focused formatting verification. |
+| 2026-11-11 | local environment; SHA not supplied | `npm run test:js` | PASS (owner-reported) | JavaScript test suite. |
+| 2026-11-11 | local browser; SHA not supplied | `/absensi`, `/admin/rekap-harian` | PASS (owner-reported) | Calendar and desktop/mobile disclosure checks; no Alpine SyntaxError in console. |
