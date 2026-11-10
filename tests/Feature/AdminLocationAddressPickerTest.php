@@ -78,7 +78,7 @@ it('proxies Geoapify map tiles without exposing the server API key', function ()
     config()->set('services.geoapify.key', 'server-only-test-key');
 
     Http::fake([
-        'maps.geoapify.com/v1/tile/osm-carto/12/2200/1343.png*' => Http::response('png-tile-content', 200, [
+        'maps.geoapify.com/v1/tile/osm-carto/12/2200/1343.png*' => Http::response("\\x89PNG\\x0D\\x0A\\x1A\\x0A\\x00\\x00\\x00\\x0DIHDR", 200, [
             'Content-Type' => 'image/png',
         ]),
     ]);
