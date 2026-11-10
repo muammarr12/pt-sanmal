@@ -35,6 +35,7 @@
         'startModel' => $startModel,
         'endModel' => $endModel,
         'calendarLabel' => $calendarLabel ?? $label ?? __('Pilih tanggal'),
+        'serverInvalid' => $hasError,
     ];
 @endphp
 
