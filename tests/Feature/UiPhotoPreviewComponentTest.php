@@ -1,0 +1,28 @@
+<?php
+
+it('renders the photo preview as an accessible modal with contained and restored focus', function () {
+    $this->blade(
+        '<x-ui.photo-preview src="/storage/selfie.jpg" alt="Foto pegawai" title="Pratinjau selfie" trigger-label="Perbesar selfie" />'
+    )
+        ->assertSee('type="button"', false)
+        ->assertSee('aria-haspopup="dialog"', false)
+        ->assertSee('aria-label="Perbesar selfie"', false)
+        ->assertSee('role="dialog"', false)
+        ->assertSee('aria-modal="true"', false)
+        ->assertSee('aria-labelledby=', false)
+        ->assertSee('tabindex="-1"', false)
+        ->assertSee('x-trap.inert.noscroll="previewOpen"', false)
+        ->assertSee('x-on:keydown.escape.window="previewOpen = false"', false)
+        ->assertSee('Pratinjau selfie')
+        ->assertSee('Foto pegawai');
+});
+
+it('keeps optional photo download inside the accessible preview dialog', function () {
+    $this->blade(
+        '<x-ui.photo-preview src="/storage/selfie.jpg" download-url="/storage/download.jpg" download-name="selfie.jpg" />'
+    )
+        ->assertSee('href="/storage/download.jpg"', false)
+        ->assertSee('download="selfie.jpg"', false)
+        ->assertSee('aria-modal="true"', false)
+        ->assertSee('x-trap.inert.noscroll="previewOpen"', false);
+});
