@@ -97,9 +97,8 @@
                         </x-ui.select>
                     </div>
 
-                    <x-ui.input
+                    <x-ui.date-picker
                         name="joined_at"
-                        type="date"
                         :label="__('Tanggal bergabung')"
                         :value="old('joined_at')"
                     />
