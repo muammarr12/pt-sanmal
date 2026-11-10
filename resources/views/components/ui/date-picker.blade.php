@@ -21,6 +21,18 @@
 
 @php
     $mode = $mode === 'range' ? 'range' : 'single';
+
+    if ($mode === 'range' && blank($endName)) {
+        throw new \InvalidArgumentException('The range date picker requires an endName.');
+    }
+
+    if ($mode === 'range' && $name === $endName) {
+        throw new \InvalidArgumentException('The range date picker requires distinct endpoint names.');
+    }
+
+    if ($mode === 'range' && (filled($startModel) !== filled($endModel))) {
+        throw new \InvalidArgumentException('The range date picker requires both Livewire model names.');
+    }
     $controlId = $id ?? $name;
     $startValue = old($name, $value ?? '');
     $endValue = $mode === 'range' ? old($endName, $endValue ?? '') : '';
