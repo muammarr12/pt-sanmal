@@ -115,6 +115,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                         timeZone: 'UTC',
                     }).format(parsedDate),
                     today: date === this.todayDate,
+                    disabled: Boolean(this.todayDate && date > this.todayDate),
                     indicator,
                     statusLabel: STATUS_LABELS[indicator] ?? '',
                 };
@@ -169,6 +170,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                     wire.$watch('selectedDate', (value) => this.syncSelectedDate(value)),
                     wire.$watch('todayDate', (value) => {
                         this.todayDate = value;
+                        this.instance?.set('maxDate', value);
                         this.instance?.redraw();
                     }),
                 );
@@ -211,6 +213,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                 altFormat: 'F Y',
                 altInputClass: 'attendance-date-picker__trigger',
                 defaultDate: config.selectedDate,
+                maxDate: config.todayDate,
                 disableMobile: true,
                 locale: {
                     ...locale,
@@ -338,7 +341,28 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         selectDate(value) {
             parseDateOnly(value);
 
+            if (this.todayDate && value > this.todayDate) {
+                return;
+            }
+
             this.instance?.setDate(value, true, 'Y-m-d');
+            this.instance?.jumpToDate(value, true);
+        },
+
+        canShiftWeek(direction) {
+            if (direction !== -1 && direction !== 1) {
+                return false;
+            }
+
+            if (direction === -1 || !this.todayDate || !this.selectedDate) {
+                return true;
+            }
+
+            const [monday] = getWeekDates(this.selectedDate);
+            const nextMonday = parseDateOnly(monday);
+            nextMonday.setUTCDate(nextMonday.getUTCDate() + 7);
+
+            return formatDateOnly(nextMonday) <= this.todayDate;
         },
 
         shiftWeek(direction) {
@@ -346,35 +370,26 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                 throw new RangeError('Week direction must be -1 or 1.');
             }
 
-            if (!this.selectedDate || !this.instance) {
+            if (!this.selectedDate || !this.instance || !this.canShiftWeek(direction)) {
                 return;
             }
 
             const [monday] = getWeekDates(this.selectedDate);
             const nextMonday = parseDateOnly(monday);
             nextMonday.setUTCDate(nextMonday.getUTCDate() + direction * 7);
+            const nextDate = formatDateOnly(nextMonday);
 
-            this.instance.setDate(formatDateOnly(nextMonday), true, 'Y-m-d');
+            this.instance.setDate(nextDate, true, 'Y-m-d');
+            this.instance.jumpToDate(nextDate, true);
         },
 
         syncSelectedDate(value) {
             parseDateOnly(value);
 
-            const previousMonth = this.instance
-                ? monthKeyFrom(this.instance.currentYear, this.instance.currentMonth)
-                : null;
-
             this.instance?.setDate(value, false, 'Y-m-d');
+            this.instance?.jumpToDate(value, true);
 
-            const nextMonth = this.instance
-                ? monthKeyFrom(this.instance.currentYear, this.instance.currentMonth)
-                : null;
-
-            if (nextMonth && nextMonth !== previousMonth) {
-                return this.loadVisibleMonth();
-            }
-
-            return Promise.resolve();
+            return this.loadVisibleMonth();
         },
 
         syncIndicators(indicators) {
