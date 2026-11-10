@@ -23,9 +23,15 @@
         <form
             method="POST"
             action="{{ route('admin.locations.store') }}"
-            class="space-y-4"
+            class="space-y-6"
         >
             @csrf
+
+            <section aria-labelledby="location-identity-heading" class="space-y-3">
+                <div>
+                    <flux:heading id="location-identity-heading" level="2" size="lg">{{ __('Informasi lokasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Tentukan pemilik dan nama lokasi yang akan dikelola.') }}</flux:text>
+                </div>
 
             @if ($selectedClient)
                 <input type="hidden" name="client_id" value="{{ $selectedClient->id }}">
@@ -75,8 +81,15 @@
                 required
             />
 
+            </section>
+
             <x-admin.location-address-picker />
 
+            <section aria-labelledby="location-settings-heading" class="space-y-3 border-t border-sanmal-border pt-5 dark:border-sanmal-border-dark">
+                <div>
+                    <flux:heading id="location-settings-heading" level="2" size="lg">{{ __('Pengaturan lokasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Atur zona waktu yang digunakan untuk pencatatan absensi.') }}</flux:text>
+                </div>
             <x-ui.input
                 name="timezone"
                 :label="__('Timezone lokasi')"
@@ -87,8 +100,9 @@
             />
 
             <input type="hidden" name="is_active" value="1">
+            </section>
 
-            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-5 sm:flex-row sm:justify-end dark:border-sanmal-border-dark">
                 <x-ui.button
                     :href="$selectedClient ? route('admin.clients.show', $selectedClient) : route('admin.clients.index')"
                     variant="outline"
