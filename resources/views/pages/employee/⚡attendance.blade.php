@@ -241,7 +241,8 @@ new #[Title('Absensi')] class extends Component {
     public function selectCalendarDate(string $date): void
     {
         $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
-        abort_unless($selectedDate !== null, 422);
+        $today = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        abort_unless($selectedDate !== null && $selectedDate->toDateString() <= $today, 422);
 
         $this->selectedDate = $selectedDate->toDateString();
         $this->calendarMonth = $selectedDate->copy()->startOfMonth()->toDateString();
@@ -252,7 +253,16 @@ new #[Title('Absensi')] class extends Component {
 
     public function selectDate(string $date): void
     {
-        abort_unless(Carbon::hasFormat($date, 'Y-m-d') && (collect($this->weekDays)->contains(fn ($day) => $day['date'] === $date) || $date === now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()), 422);
+        $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
+        $today = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+
+        abort_unless(
+            $selectedDate !== null
+                && $selectedDate->toDateString() <= $today
+                && (collect($this->weekDays)->contains(fn ($day) => $day['date'] === $date) || $date === $today),
+            422,
+        );
+
         $this->selectedDate = $date;
         $this->calendarMonth = Carbon::parse($date)->startOfMonth()->toDateString();
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
@@ -262,7 +272,12 @@ new #[Title('Absensi')] class extends Component {
     {
         abort_unless(in_array($direction, [-1, 1], true), 422);
         $current = Carbon::parse($this->selectedDate ?: now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString());
-        $this->selectedDate = $current->addWeeks($direction)->startOfWeek(Carbon::MONDAY)->toDateString();
+        $nextWeekStart = $current->copy()->addWeeks($direction)->startOfWeek(Carbon::MONDAY);
+        $today = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+
+        abort_unless($direction === -1 || $nextWeekStart->toDateString() <= $today, 422);
+
+        $this->selectedDate = $nextWeekStart->toDateString();
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
     }
