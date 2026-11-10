@@ -2,32 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\GoogleMapsUrlResolver;
 use App\Services\LocationAddressGeocoder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AdminLocationGeocodingController extends Controller
 {
-    public function autocomplete(Request $request, LocationAddressGeocoder $geocoder): JsonResponse
+    public function resolveGoogleMapsUrl(Request $request, GoogleMapsUrlResolver $resolver): JsonResponse
     {
         $validated = $request->validate([
-            'query' => ['required', 'string', 'min:3', 'max:200'],
+            'url' => ['required', 'string', 'max:2048'],
         ]);
 
-        if (blank(config('services.geoapify.key'))) {
-            return response()->json(['message' => 'Layanan pencarian alamat belum dikonfigurasi.'], 503);
+        if (! GoogleMapsUrlResolver::isAllowedUrl($validated['url'])) {
+            return response()->json(['message' => 'Gunakan URL Google Maps yang valid dan aman.'], 422);
         }
 
-        $suggestions = $geocoder->autocomplete($validated['query']);
+        $candidates = $resolver->resolve($validated['url']);
 
-        if ($suggestions === null) {
-            return response()->json(['message' => 'Pencarian alamat sedang tidak tersedia.'], 503);
+        if ($candidates === null) {
+            return response()->json(['message' => 'URL tidak dapat diperluas. Periksa link atau masukkan koordinat secara manual.'], 502);
         }
 
-        return response()->json(['suggestions' => $suggestions]);
+        return response()->json(['candidates' => $candidates]);
     }
 
-    public function resolveGoogleMapsUrl(Request $request, GoogleMapsUrlResolver $resolver): JsonResponse\n    {\n        $validated = $request->validate([\n            'url' => ['required', 'string', 'max:2048'],\n        ]);\n\n        if (! GoogleMapsUrlResolver::isAllowedUrl($validated['url'])) {\n            return response()->json(['message' => 'Gunakan URL Google Maps yang valid dan aman.'], 422);\n        }\n\n        $candidates = $resolver->resolve($validated['url']);\n\n        if ($candidates === null) {\n            return response()->json(['message' => 'URL tidak dapat diperluas. Periksa link atau masukkan koordinat secara manual.'], 502);\n        }\n\n        return response()->json(['candidates' => $candidates]);\n    }\n\n    public function reverse(Request $request, LocationAddressGeocoder $geocoder): JsonResponse
+    public function reverse(Request $request, LocationAddressGeocoder $geocoder): JsonResponse
     {
         $validated = $request->validate([
             'latitude' => ['required', 'numeric', 'between:-90,90'],
