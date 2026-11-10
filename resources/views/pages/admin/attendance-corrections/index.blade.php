@@ -29,7 +29,7 @@
                 <a
                     href="{{ route('admin.attendance-corrections.index', $pillParams) }}"
                     aria-current="{{ $isActive ? 'page' : 'false' }}"
-                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs  ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary    shadow-xs' }}"
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary shadow-xs' }}"
                 >
                     @if ($statusValue === 'pending')
                         <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-amber-500' }}"></span>
@@ -45,7 +45,7 @@
         </x-admin.filter-panel>
 
         <x-ui.card padding="p-0" class="overflow-hidden">
-            <div class="divide-y divide-sanmal-border ">
+            <div class="divide-y divide-sanmal-border">
                 @forelse ($corrections as $correction)
                     <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-3 transition-colors hover:bg-sanmal-surface-secondary/50">
                         <div>
@@ -53,11 +53,11 @@
                             <p class="mt-0.5 text-sm text-[var(--sanmal-text-secondary)]">
                                 {{ $correction->attendance_date->format('d M Y') }} ·
                                 <span class="uppercase font-medium text-[var(--sanmal-text-primary)]">{{ str_replace('_', ' ', $correction->requested_type) }}</span> ·
-                                <span class="font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $correction->requested_recorded_at->format('H:i') }}</span>
+                                <span class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $correction->requested_recorded_at->format('H:i') }}</span>
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-md border border-sanmal-border px-2.5 py-1 text-xs font-medium text-[var(--sanmal-text-secondary)] ">{{ __('Tinjau') }}</span>
+                            <span class="inline-flex items-center rounded-md border border-sanmal-border px-2.5 py-1 text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Tinjau') }}</span>
                             <x-ui.badge :color="match($correction->status) { 'pending' => 'amber', 'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'zinc', default => 'zinc' }">
                                 {{ match($correction->status) { 'pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', default => ucfirst($correction->status) } }}
                             </x-ui.badge>
