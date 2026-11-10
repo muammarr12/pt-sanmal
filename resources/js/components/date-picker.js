@@ -155,8 +155,6 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 },
             });
 
-            this.bindLivewire();
-
             return this.instance;
         },
 
@@ -229,8 +227,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
             }
         },
 
-        bindLivewire() {
-            const wire = this.$wire;
+        bindLivewire(wire) {
 
             if (this.livewireBound || typeof wire?.$watch !== 'function') {
                 return;
