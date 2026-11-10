@@ -154,7 +154,7 @@ test('initializes a single date with Indonesian locale and date-only constraints
     assert.equal(harness.options.allowInput, false);
     assert.equal(harness.options.disableMobile, true);
     assert.equal(harness.options.locale.firstDayOfWeek, 1);
-    assert.equal(harness.options.locale.rangeSeparator, ' sampai ');
+    assert.equal(harness.options.rangeSeparator, ' sampai ');
     assert.equal(formatDateOnly(harness.options.defaultDate), '2026-11-10');
     assert.equal(formatDateOnly(harness.options.minDate), '2026-11-01');
     assert.equal(formatDateOnly(harness.options.maxDate), '2026-11-30');
