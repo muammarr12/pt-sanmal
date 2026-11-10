@@ -119,12 +119,12 @@
 - [x] **Step 1: Add feature tests for grouped Project data.** Create one Client with two Sites and Projects assigned to each; assert each Project appears in the correct Site group and exactly once.
 - [ ] **Step 2: Run the focused test to confirm RED.** Run the new grouped Project test; expected: current detail view does not render Project rows.
 - [x] **Step 3: Eager-load Project rows for each Site.** Update `AdminClientController@show` to load Locations with required Project fields and existing casts, plus Project and AttendanceRecord counts. Keep all query construction in the controller.
-- [ ] **Step 4: Add failing tests for summary metrics and GPS readiness.** Assert total/active/inactive Site counts, Client Project total, warning when either coordinate is null, and no warning for valid zero-valued coordinate data.
+- [x] **Step 4: Add feature tests for summary metrics and GPS readiness.** Assert total/active/inactive Site counts, Client Project total, warning when either coordinate is null, and no warning for valid zero-valued coordinate data.
 - [ ] **Step 5: Run summary/GPS tests to confirm RED.** Run the focused test; expected: current summary and detail markup lack the new metrics.
 - [x] **Step 6: Implement Client detail composition.** Add identity header, Edit Client/Add Site actions, summary metrics, Site records with address/status/timezone/counts/GPS readiness, and Project list inside each Site. Use a simple divided/inset list, not nested Project cards.
 - [ ] **Step 7: Add empty-state tests.** Cover Client with no Site and Site with no Project; verify Add Site action remains available.
 - [ ] **Step 8: Run focused tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: all Client/Location feature tests pass.
-- [ ] **Step 9: Commit Task 2.** `git add app/Http/Controllers/AdminClientController.php resources/views/pages/admin/clients/show.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "feat: show client projects grouped by site"`.
+- [x] **Step 9: Commit Task 2.** `git add app/Http/Controllers/AdminClientController.php resources/views/pages/admin/clients/show.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "feat: show client projects grouped by site"`.
 
 ## Task 3: Location ownership/type history lock
 
@@ -142,13 +142,15 @@
 - [ ] **Step 3: Run the new tests to confirm RED.** Run both focused tests; expected: current edit form still renders owner/type selectors.
 - [x] **Step 4: Prepare `hasHistory` in `AdminLocationController@edit`.** Evaluate the two existence checks once and pass the boolean to the view.
 - [x] **Step 5: Implement conditional owner/type presentation.** When `hasHistory` is true, show current type and owner as read-only values with the exact explanatory message from the spec; otherwise retain existing selectors.
-- [ ] **Step 6: Add failing server-invariant test if not already covered.** Submit a crafted PUT request changing type/owner for a historical Location; assert validation failure and unchanged database values.
+- [x] **Step 6: Add server-invariant coverage for Project-history ownership/type locks.** Submit a crafted PUT request changing type/owner for a historical Location; assert validation failure and unchanged database values.
 - [ ] **Step 7: Run history-lock and invariant tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: both UI and model invariants pass.
-- [ ] **Step 8: Commit Task 3.** `git add app/Http/Controllers/AdminLocationController.php resources/views/pages/admin/locations/edit.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "fix: lock location ownership after operational history"`.
+- [x] **Step 8: Commit Task 3.** `git add app/Http/Controllers/AdminLocationController.php resources/views/pages/admin/locations/edit.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "fix: lock location ownership after operational history"`.
 
 ## Task 4: Inline Location Address Picker
 
-**Gate:** Task 0 must confirm the provider, map library, attribution, rate limit, and secret-handling model. If unresolved, do not build a dead map placeholder; retain current manual fields and report the blocker.
+<badge>Blocked — provider decision required</badge>
+
+**Gate:** Task 0 found Geoapify reverse geocoding and Nominatim fallback only; no map renderer, tiles integration, or forward-geocoding endpoint exists. Task 4 must not proceed until map provider/tiles, attribution, rate limits, server-side key handling, and renderer/dependency are explicitly approved. Until then, retain manual address and coordinate inputs; do not render a placeholder map.
 
 **Files (only after audit):**
 - Create candidate: `resources/views/components/admin/address-picker.blade.php`
