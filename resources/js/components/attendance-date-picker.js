@@ -94,18 +94,6 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             return selectedDateFrom(this.instance) ?? config.selectedDate ?? null;
         },
 
-        get monthLabel() {
-            if (!this.selectedDate) {
-                return '';
-            }
-
-            return new Intl.DateTimeFormat('id-ID', {
-                month: 'long',
-                year: 'numeric',
-                timeZone: 'UTC',
-            }).format(parseDateOnly(this.selectedDate));
-        },
-
         get weekDates() {
             return this.selectedDate ? getWeekDates(this.selectedDate) : [];
         },
