@@ -24,6 +24,7 @@ function ymdFromDate(date) {
 function createInput(value = '') {
     const attributes = {};
     const events = [];
+    const listeners = new Map();
     let focusCalls = 0;
 
     return {
@@ -32,6 +33,15 @@ function createInput(value = '') {
         attributes,
         events,
         get focusCalls() { return focusCalls; },
+        addEventListener(name, callback) {
+            listeners.set(name, callback);
+        },
+        removeEventListener(name, callback) {
+            if (listeners.get(name) === callback) listeners.delete(name);
+        },
+        dispatch(name, event) {
+            listeners.get(name)?.(event);
+        },
         setAttribute(name, nextValue) {
             attributes[name] = nextValue;
         },
@@ -141,6 +151,7 @@ function createHarness(config = {}) {
         instance,
         calendar,
         dispatchDocumentKeydown: (event) => ownerDocument.dispatchKeydown(event),
+        dispatchInputKeydown: (event) => input.dispatch('keydown', event),
         get documentListenerCount() { return documentListeners.size; },
         get options() { return options; },
         get factoryCalls() { return factoryCalls; },
@@ -251,6 +262,24 @@ test('selecting only the first range endpoint keeps the end value empty', () => 
 
     assert.equal(harness.start.value, '2026-11-10');
     assert.equal(harness.end.value, '');
+});
+
+test('Enter and Space can open the date calendar from the focused input', () => {
+    const harness = createHarness({ mode: 'single' });
+    let prevented = 0;
+
+    harness.component.init();
+    harness.dispatchInputKeydown({
+        key: 'Enter',
+        preventDefault() {
+            prevented += 1;
+        },
+    });
+
+    assert.equal(harness.component.isOpen, true);
+    assert.equal(prevented, 1);
+
+    harness.component.destroy();
 });
 
 test('Escape closes the popup and restores focus to the date input', () => {
