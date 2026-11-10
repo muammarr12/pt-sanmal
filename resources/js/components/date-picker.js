@@ -95,6 +95,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
         isOpen: false,
         livewireCleanups: [],
         livewireBound: false,
+        livewire: null,
         escapeHandler: null,
         inputKeydownHandler: null,
         restoreFocusOnClose: false,
@@ -236,6 +237,12 @@ export function createDatePicker(config = {}, dependencies = {}) {
                         }
                     }
 
+                    if (mode === 'range' && selectedDates.length < 2) {
+                        this.restoreFocusOnClose = false;
+
+                        return;
+                    }
+
                     this.restoreFocusOnClose = mode === 'single'
                         ? selectedDates.length === 1
                         : selectedDates.length === 2;
@@ -300,6 +307,10 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
             if (mode === 'range') {
                 this.writeHiddenValue(this.$refs.end, values.end, notify);
+
+                if (notify && this.livewire && config.startModel && config.endModel) {
+                    this.livewire.$refresh?.();
+                }
             }
 
             config.onChange?.(mode === 'range' ? values : values.start);
@@ -328,6 +339,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
             }
 
             this.livewireBound = true;
+            this.livewire = wire;
 
             if (config.startModel) {
                 const cleanup = wire.$watch(config.startModel, (value) => {
