@@ -21,7 +21,7 @@
 
 @php
     if (! in_array($mode, ['single', 'range'], true)) {
-        throw new \\InvalidArgumentException('The date picker mode must be single or range.');
+        throw new \InvalidArgumentException('The date picker mode must be single or range.');
     }
 
     if ($mode === 'range' && blank($endName)) {
@@ -33,7 +33,7 @@
     }
 
     if ($mode === 'single' && filled($endModel)) {
-        throw new \\InvalidArgumentException('The single date picker does not accept an endModel.');
+        throw new \InvalidArgumentException('The single date picker does not accept an endModel.');
     }
 
     if ($mode === 'range' && (filled($startModel) !== filled($endModel))) {
