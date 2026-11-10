@@ -515,13 +515,14 @@ it('locks location owner and type controls when project history exists', functio
         'status' => ProjectStatus::Pending,
     ]);
 
-    $this->actingAs($admin)
+    $response = $this->actingAs($admin)
         ->get(route('admin.locations.edit', $site))
         ->assertOk()
         ->assertSee('Pemilik dan jenis lokasi dikunci')
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
-        ->assertSee('name="type" value="site"', false)
-        ->assertDontSee('name="type" data-flux-control', false);
+        ->assertSee('name="type" value="site"', false);
+
+    expect(substr_count($response->getContent(), 'name="type"'))->toBe(1);
 });
 
 it('locks location owner and type controls when attendance history exists without projects', function () {
@@ -545,12 +546,14 @@ it('locks location owner and type controls when attendance history exists withou
         'attendance_date' => now('Asia/Makassar')->toDateString(),
     ]);
 
-    $this->actingAs($admin)
+    $response = $this->actingAs($admin)
         ->get(route('admin.locations.edit', $site))
         ->assertOk()
         ->assertSee('Pemilik dan jenis lokasi dikunci')
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
         ->assertSee('name="type" value="site"', false);
+
+    expect(substr_count($response->getContent(), 'name="type"'))->toBe(1);
 });
 
 it('keeps client create and edit addresses text-only without gps fields', function () {
@@ -604,4 +607,16 @@ it('prevents changing location owner or type after project history exists', func
 
     expect($site->fresh()->client_id)->toBe($client->id)
         ->and($site->fresh()->type)->toBe('site');
+});
+
+it('shows an actionable empty state for a client without sites', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create(['code' => 'CL-EMPTY-SITES', 'name' => 'Client Without Sites']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.show', $client))
+        ->assertOk()
+        ->assertSee('Client ini belum memiliki Site.')
+        ->assertSee(route('admin.locations.create', ['client_id' => $client->id]), false)
+        ->assertSee('Tambah Site');
 });
