@@ -1,7 +1,7 @@
 # Implementation Plan — Admin Employee Management Redesign
 
 Tanggal: 2026-11-10
-Status: Ready for implementation after design PR review
+Status: Implementation in progress; owner-approved index sorting extension added 2026-11-10
 Design spec: `docs/superpowers/specs/2026-11-10-admin-employee-management-redesign-design.md`
 Target implementation branch: dibuat dari branch desain yang telah disetujui; jangan implementasi pada PR dokumentasi ini.
 
@@ -38,7 +38,7 @@ Steps:
 2. Tambahkan tampilan phone pada kedua layout dengan semantic typography/token yang sesuai.
 3. Null/empty phone menghasilkan `—`; jangan render string kosong atau placeholder yang ambigu.
 4. Atur wrapping/truncation agar phone panjang tidak menyebabkan page overflow.
-5. Jangan menyentuh search input, controller search validation, query builder, filter, sort, atau pagination.
+5. Jangan mengubah search input/semantics, filter semantics, atau pagination semantics. Sorting merupakan scope extension eksplisit: tambahkan server-side sort hanya untuk Akun (`users.name`), Nomor (`employees.employee_number`), Role (`users.role`), dan Jabatan (`employees.position`).\n6. Validasi `sort` dan `direction` dengan allowlist; jangan pernah meneruskan input pengguna sebagai identifier kolom SQL. Default tetap Nomor ascending.\n7. Sort link mempertahankan query filter/search, menghapus parameter `page`, dan pagination mempertahankan sort melalui `withQueryString()`.\n8. Beri header sortable elemen anchor native, focus-visible, indikator arah, dan `aria-sort`; Telepon, Status, Aksi tetap non-sortable. Mobile cards mengikuti urutan server tanpa kontrol sorting tambahan.
 6. Tambahkan feature tests untuk phone filled dan empty di render index.
 7. Tambahkan negative regression test bahwa search by phone tidak mengubah hasil, jika query test dapat dibuat tanpa mengubah production behavior.
 
@@ -169,10 +169,10 @@ Before opening implementation PR:
 - Report tests, static checks, build, browser QA, and any unverified risk.
 - Open PR targeting the approved integration branch; leave it open for owner review.
 
-## Definition of Done
+## Owner-approved scope extension — index sorting\n\nPermintaan owner 2026-11-10 menyetujui sorting server-side pada Akun, Nomor, Role, dan Jabatan. Pengecualian ini menggantikan larangan sort pada Task 1 di plan awal; tidak membuka perubahan search semantics, filter, pagination, atau business behavior lainnya.\n\n## Definition of Done
 
 - [ ] Index shows phone in desktop and mobile, empty state is explicit.
-- [ ] Search semantics are unchanged and phone is excluded.
+- [ ] Search semantics are unchanged and phone is excluded.\n- [ ] Akun, Nomor, Role, dan Jabatan sortable dengan allowlist, arah naik/turun, `aria-sort`, filter persistence, dan pagination yang konsisten.
 - [ ] Create layout is compact, responsive, and behavior-preserving.
 - [ ] Edit uses one workspace with dividers.
 - [ ] No nested forms and no credential leakage.
