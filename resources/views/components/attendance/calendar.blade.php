@@ -11,20 +11,23 @@
 
 <div class="mx-auto w-full max-w-4xl min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm  ' }}">
     <div class="mb-2 flex items-center justify-between gap-2">
-        <div class="flex min-w-0 items-center gap-1">
-            <flux:heading size="sm">{{ $selectedMonthLabel }}</flux:heading>
+        <div class="flex min-w-0 items-center">
             @if ($interaction === 'livewire')
                 <button
                     type="button"
+                    data-calendar-month-trigger
                     wire:click="openMonthlyCalendar"
-                    aria-label="{{ __('Buka kalender bulanan') }}"
+                    aria-label="{{ __('Buka kalender bulan :month', ['month' => $selectedMonthLabel]) }}"
                     aria-haspopup="dialog"
                     aria-expanded="{{ $showMonthlyCalendar ? 'true' : 'false' }}"
                     aria-controls="attendance-month-calendar-dialog"
-                    class="flex size-9 shrink-0 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
+                    class="group inline-flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2 -ml-2 text-left transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
                 >
-                    <flux:icon name="calendar-days" variant="outline" class="size-4" />
+                    <flux:heading size="sm">{{ $selectedMonthLabel }}</flux:heading>
+                    <flux:icon name="calendar-days" variant="outline" class="size-4 shrink-0 text-[var(--sanmal-text-secondary)] transition group-hover:text-[var(--sanmal-text-primary)]" />
                 </button>
+            @else
+                <flux:heading size="sm">{{ $selectedMonthLabel }}</flux:heading>
             @endif
         </div>
         <div class="flex shrink-0 items-center gap-0.5">
