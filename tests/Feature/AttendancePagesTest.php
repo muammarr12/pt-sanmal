@@ -863,6 +863,19 @@ test('employee attendance keeps the Flatpickr prototype and legacy calendar behi
         ->assertSee('attendance-week-day-', false);
 });
 
+test('employee weekly calendar disables future dates and forward navigation in the Livewire fallback', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+    $employee = userWithRole(UserRole::Employee);
+
+    $html = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->html();
+
+    expect($html)
+        ->toMatch('/wire:click="selectDate\\(\\'2026-11-19\\'\\)"[^>]*disabled/')
+        ->and($html)->toMatch('/data-calendar-week-next[^>]*disabled/');
+});
+
 test('employee weekly calendar keeps its existing seven dates between week navigation controls', function () {
     $employee = userWithRole(UserRole::Employee);
 
