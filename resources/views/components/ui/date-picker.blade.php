@@ -124,7 +124,7 @@
             type="hidden"
             name="{{ $name }}"
             value="{{ $startValue }}"
-            @if (filled($startModel)) wire:model="{{ $startModel }}" @endif
+            @if (filled($startModel)) {{ $mode === 'range' ? 'wire:model=' : 'wire:model.live=' }}"{{ $startModel }}" @endif
             @disabled($disabled)
         />
 
