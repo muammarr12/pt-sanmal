@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\EmployeeAccountActivation;
 use App\Models\EmployeeAccountCredential;
@@ -274,6 +275,15 @@ test('superadmin can change an employee account role and role-specific position'
 
     expect($employee->user->fresh()->role)->toBe(UserRole::Admin)
         ->and($employee->fresh()->position)->toBe('supervisor');
+
+    $audit = AuditLog::query()
+        ->where('auditable_type', $employee->user->getMorphClass())
+        ->where('auditable_id', $employee->user_id)
+        ->latest('id')
+        ->firstOrFail();
+
+    expect($audit->old_values['role'])->toBe('employee')
+        ->and($audit->new_values['role'])->toBe('admin');
 });
 
 test('superadmin can change an admin account back to employee with an employee position', function () {
@@ -314,6 +324,30 @@ test('admin cannot change account role even when role is submitted directly', fu
         ->assertSessionHasErrors('role');
 
     expect($employee->user->fresh()->role)->toBe(UserRole::Employee);
+});
+
+test('superadmin cannot change their own role through employee management', function () {
+    $superadmin = accountManagementSuperadmin();
+    $employee = Employee::query()->create([
+        'user_id' => $superadmin->id,
+        'position' => 'technician',
+        'employee_number' => 'EMP-SELF-ROLE',
+    ]);
+
+    $this->actingAs($superadmin)
+        ->from(route('admin.employees.edit', $employee))
+        ->put(route('admin.employees.update', $employee), [
+            'name' => $superadmin->name,
+            'email' => $superadmin->email,
+            'role' => 'employee',
+            'position' => 'technician',
+            'phone' => null,
+            'joined_at' => null,
+            'is_active' => true,
+        ])
+        ->assertSessionHasErrors('role');
+
+    expect($superadmin->fresh()->role)->toBe(UserRole::Superadmin);
 });
 
 test('superadmin cannot promote an account to the reserved superadmin role through employee management', function () {
