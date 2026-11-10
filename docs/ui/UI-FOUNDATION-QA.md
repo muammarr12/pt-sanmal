@@ -86,6 +86,20 @@ Owner manual browser inspection (do not run Playwright yet; it is deferred at th
 
 Record browser/version, route, viewport, theme, local timezone, result, and the tested commit SHA. Report any issue before broad date-only page migration. This manual checkpoint does not claim Playwright, runtime, PHP, Pint, or build verification until the corresponding command is actually run.
 
+## T2 CI verification checkpoint
+
+GitHub Actions run `42918846908` on code commit `399978578e84834edc2b6757436668a533e4916a` completed:
+
+- **Passed:** JavaScript component suite (`npm run test:js`).
+- **Passed:** Pint check for changed PHP files.
+- **Passed:** six targeted PHPStan checks.
+- **Passed:** historical employee active-period tests, daily attendance report/KPI tests, daily attendance activity read-model tests, and attendance finding lifecycle tests.
+- **Passed:** full SQLite test suite.
+- **Passed:** T2 feature coverage in `UiDatePickerComponentTest`, `AdminReportingTest` (including end-only GET range), Employee joined-date tests, and the two new Admin Attendance Livewire range tests.
+- **Still failing on MariaDB:** the existing focused attendance-review and full regression steps contain unrelated finding-card/row-layout, daily-attendance label, employee temporary-password disclosure, and weekly-calendar markup assertions. These failures are not datepicker assertions; the new T2 feature tests pass. Do not interpret the full MariaDB suite as green.
+
+Playwright remains intentionally deferred. Owner browser inspection is still required for popup placement, actual focus behavior, Livewire morph stability, Light/Dark, responsive sizes, and reduced-motion behavior.
+
 ## Existing Employee attendance Playwright spec (deferred)
 
 Owner decision: defer Playwright for the initial T2 datepicker inspection. Use the manual pilot checklist above first; do not treat the previous credential-configuration failure as a datepicker behavior failure. The existing Employee attendance spec remains available for a later explicitly requested run.
