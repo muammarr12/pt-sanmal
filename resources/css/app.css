@@ -936,9 +936,9 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 
 
 .attendance-date-picker__trigger {
-    width: auto;
-    min-width: 9rem;
-    max-width: 13rem;
+    width: 7.5rem;
+    min-width: 7.5rem;
+    max-width: 12rem;
     min-height: 40px;
     padding: 0 0.25rem;
     border: 0;
@@ -946,7 +946,7 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     background: transparent;
     color: var(--sanmal-text-primary);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.25rem;
     cursor: pointer;
