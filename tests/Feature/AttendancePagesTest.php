@@ -829,14 +829,15 @@ test('attendance week navigation can move through the current week but not into 
 
     $employee = userWithRole(UserRole::Employee);
 
-    Livewire::actingAs($employee)
+    $component = Livewire::actingAs($employee)
         ->test('pages::employee.attendance')
         ->set('selectedDate', '2026-11-10')
         ->call('shiftWeek', 1)
-        ->assertSet('selectedDate', '2026-11-16')
-        ->call('shiftWeek', 1)
-        ->assertStatus(422)
         ->assertSet('selectedDate', '2026-11-16');
+
+    expect(fn () => $component->instance()->shiftWeek(1))
+        ->toThrow(HttpException::class)
+        ->and($component->instance()->selectedDate)->toBe('2026-11-16');
 });
 
 test('employee attendance keeps the Flatpickr prototype and legacy calendar behind a reversible switch', function () {
