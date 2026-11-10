@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Standardize SanMal's shared UI foundations and reusable component contracts while preserving Admin/Employee dialects and existing workflow behavior.
+**Goal:** Standardize shared UI foundations and reusable component contracts, then apply them to every active SanMal page across Admin, Employee, Auth, and all other page families, with local verification and final cross-application QA.
 
-**Architecture:** Extend the existing global font tokens and `x-ui.page` interface rather than introducing parallel typography or layout systems. Inventory current Flux, `x-ui.*`, Admin, Employee, Auth, and date/time owners first; deepen only the canonical owners where the audit proves a gap. Keep Flatpickr and the existing Week Strip as separate presentation responsibilities.
+**Architecture:** Extend existing global font tokens and the `x-ui.page` interface rather than introducing parallel typography or layout systems. First inventory all active UI routes/pages and canonical Flux/`x-ui.*` owners, then deepen only owners where the audit proves a gap. Track adoption page-by-page in a matrix, migrate in reviewable batches, and keep Flatpickr and Week Strip as separate presentation responsibilities. The owner executes tests/build/browser checks locally; final QA starts only after that evidence is reviewed and all pages are adopted or have approved documented exceptions.
 
 **Tech Stack:** Laravel 13, PHP 8.3+, Livewire 4, Blade, Flux UI 2, Tailwind CSS 4, Vite Plus, Flatpickr 4.6.13, Pest 5, Node test runner, Playwright.
 
@@ -23,6 +23,11 @@
 - No route, authorization, validation, Livewire domain state, attendance calculation, query, request workflow, camera, GPS, watermark, or upload behavior changes.
 - No new library, dependency, replacement, or broad migration without a documented gap analysis and explicit owner approval.
 - Production must not require Node.js, npm, Vite, PM2, or another persistent JavaScript process.
+- Every active UI page is in scope: all Admin, Employee, Auth, and other discovered page families; no silent exclusions.
+- Track every active UI page in `docs/ui/PAGE-ADOPTION-MATRIX.md` with route, audience, entry view/layout, adoption status, and evidence.
+- Exceptions require a specific technical or product-design reason, explicit owner approval, and documentation in the page matrix.
+- GitHub Connector environment has no repository workspace/runtime; owner runs PHP/JS tests, asset build, and browser tests locally and supplies outputs for review.
+- Final cross-page QA occurs only after local verification evidence is reviewed and every active UI page is adopted or has an approved exception.
 - Use the current branch `feature/ui-foundation-standardization`; implementation PR targets `feature/ui-redesign`, remains open, and is not merged without owner approval.
 
 ## Review Focus
@@ -32,6 +37,9 @@
 - Admin versus Employee and Light versus Dark: shared typography does not erase role-specific composition or reduce contrast.
 - Numeric-looking values embedded in prose versus standalone metrics/time/identifiers: only data values receive IBM Plex Mono and tabular numerals.
 - Calendar month/date changes during pending asynchronous indicator requests: stale responses never replace current indicators, and future dates remain selectable.
+- Routes that are actions/downloads rather than rendered pages: classify them accurately so they are not omitted or falsely counted as UI pages.
+- Auth and system/error pages using a different shell: they still receive the applicable typography, controls, focus, responsive, and theme contracts without forcing the authenticated application shell onto them.
+- Pages with legitimate domain-specific composition or density: retain the difference while applying shared reusable owners; document only genuine exceptions.
 
 ---
 
@@ -39,23 +47,26 @@
 
 **Files:**
 - Create: `docs/ui/COMPONENT-OWNERSHIP.md`
+- Create: `docs/ui/PAGE-ADOPTION-MATRIX.md`
 - Inspect: `resources/views/components/ui/**`
 - Inspect: `resources/views/components/admin/**`
 - Inspect: `resources/views/components/attendance/**`
 - Inspect: `resources/js/components/**`
 - Inspect: `resources/css/app.css`
-- Inspect: `resources/views/layouts/app.blade.php` and the active Admin, Employee, and Auth layouts
+- Inspect: route definitions and route registrations, `resources/views/pages/**`, all active layouts/shells, Livewire page registrations, and route-to-view references for Admin, Employee, Auth, system, and other page families
 - Inspect: `tests/Feature/Ui*Test.php`, `tests/js/attendance-date-picker.test.js`, and `e2e/ui-baseline.spec.js`
 
 **Interfaces:**
 - Consumes: current source tree and rendered component tests.
-- Produces: an ownership map recording each audited capability, canonical owner, public props/attributes/events, variants, usage locations, existing tests, and classification (preserve, visual adjustment, interface/behavior unification, missing owner, or domain-specific variant).
+- Produces: (a) an ownership map recording each audited capability, canonical owner, public props/attributes/events, variants, usage locations, existing tests, and classification; and (b) a complete active UI page inventory/adoption matrix recording route/name, audience, entry view/component, layout/shell, page-vs-endpoint classification, current wrapper/owners, adoption status, and verification evidence.
 
-- [ ] **Step 1: Inventory all nine audit families** — foundations; layout; actions; forms; data display; navigation; feedback; overlays; date/time. Include Flux-owned behavior and domain adapters, not only files under `components/ui`.
-- [ ] **Step 2: Trace active usage and tests** — search Blade, Livewire SFC, CSS, JS, and tests for each candidate; record Admin, Employee, Auth, and shared-shell examples. Do not classify a component as unused from a filename or static reference search alone.
-- [ ] **Step 3: Record canonical owner and decision** — document one owner per recurring capability, preserved role/domain variants, interface details, and evidence. Flag any proposed new library separately with the spec's compatibility/license/maintenance/accessibility/theme/customization/asset/runtime criteria.
-- [ ] **Step 4: Review the map against the source** — confirm every proposed change has a real gap and every retained domain-specific variant has a reason. Do not install or replace a library in this task.
-- [ ] **Step 5: Commit** — `git add docs/ui/COMPONENT-OWNERSHIP.md && git commit -m "docs: map reusable UI component ownership"`
+- [ ] **Step 1: Build the complete route/page inventory** — trace route files, route names and middleware, Livewire page registrations, Blade references, and active layouts. Include all Admin, Employee, Auth (login/register/forgot/reset and related screens), system/error, and other rendered pages. Classify non-UI action/download endpoints separately rather than treating them as page omissions.
+- [ ] **Step 2: Create one matrix row per active UI page** — record route/name, audience, entry view/component, layout/shell, current page wrapper, shared component owners, and initial adoption status `not started`. Do not use directory names or representative pages as a completeness proxy.
+- [ ] **Step 3: Inventory all nine reusable UI families** — foundations; layout; actions; forms; data display; navigation; feedback; overlays; date/time. Include Flux-owned behavior and domain adapters, not only files under `components/ui`.
+- [ ] **Step 4: Trace active usage and tests** — search Blade, Livewire SFC, CSS, JS, and tests for each candidate; map usages back to page-matrix rows. Do not classify a component as unused from a filename or static reference search alone.
+- [ ] **Step 5: Record canonical owner and decision** — document one owner per recurring capability, preserved role/domain variants, interface details, and evidence. Flag proposed libraries separately with compatibility/license/maintenance/accessibility/theme/customization/asset/runtime criteria.
+- [ ] **Step 6: Review completeness and exceptions** — reconcile route inventory against page matrix and layouts. Any proposed exception must state page/route, contract not adopted, concrete technical or product-design reason, owner approval, and verification approach. Do not install or replace a library in this task.
+- [ ] **Step 7: Commit** — `git add docs/ui/COMPONENT-OWNERSHIP.md docs/ui/PAGE-ADOPTION-MATRIX.md && git commit -m "docs: inventory all pages and reusable UI owners"`
 
 ### Task 2: Standardize global typography through existing font tokens
 
@@ -132,22 +143,61 @@
 - [ ] **Step 3: Run the focused browser test** — `npx playwright test e2e/attendance-date-picker.spec.js`. Expected: PASS in Light and Dark at a narrow mobile and desktop viewport.
 - [ ] **Step 4: Verify reduced motion and touch sizing** — test `prefers-reduced-motion: reduce` and coarse-pointer date-cell sizing; record browser and viewport.
 - [ ] **Step 5: Verify protected date/week behavior** — assert future dates remain selectable and weekly navigation/presentation remains the existing implementation. Do not introduce `maxDate`, replace the Week Strip, or merge its interface into Flatpickr.
-- [ ] **Step 6: Record honest QA status and commit** — if browser runtime/device access is unavailable, mark browser QA pending rather than treating Node tests as equivalent; commit test and evidence updates.
+- [ ] **Step 6: Prepare local browser verification instructions and commit** — record exact browser test command, required local environment/setup, target viewports/themes, and expected assertions in the QA evidence section. The owner runs it locally; until results are supplied, mark browser QA `not run` rather than treating Node tests as equivalent.
 
-### Task 6: Final cross-role verification and documentation handoff
+### Task 6: Apply shared UI contracts to every active application page
+
+**Files:**
+- Modify: every applicable active page/layout/view identified in `docs/ui/PAGE-ADOPTION-MATRIX.md`
+- Modify: `docs/ui/PAGE-ADOPTION-MATRIX.md`
+- Modify: `docs/ui/COMPONENT-OWNERSHIP.md` only when actual owner/usage evidence changes
+- Test: existing and focused rendered page/component tests for affected page families
+
+**Interfaces:**
+- Consumes: complete route/page inventory, canonical component ownership map, global typography contract, and `x-ui.page` contract from Tasks 1–4.
+- Produces: all active UI pages migrated to the applicable shared contracts, with every page matrix row marked `adopted` or an explicitly owner-approved `exception`.
+
+- [ ] **Step 1: Group all matrix rows into reviewable migration batches** — group by active shell/page family (Admin, Employee, Auth, system/other) and dependency on shared layouts. Preserve the complete row list; batching must not remove pages from scope.
+- [ ] **Step 2: Migrate each batch to canonical owners** — replace duplicated patterns only where the ownership map identifies a canonical owner; apply global typography and `x-ui.page` defaults; remove only conflicting duplicate outer spacing. Retain legitimate domain variants, page-specific max-width, density, and composition.
+- [ ] **Step 3: Add or extend page-family regression tests** — assert each migrated family renders the expected shared shell/typography/container and preserves its route-specific controls, accessible attributes, and interaction semantics. Do not change routes, authorization, validation, or domain state.
+- [ ] **Step 4: Verify each batch locally** — run the exact focused PHP/JS tests for the changed family. Mark rows `adopted` only after code review and focused checks are ready; do not mark them `locally verified` until the owner supplies local execution evidence in Task 7.
+- [ ] **Step 5: Resolve all remaining matrix rows** — repeat Steps 2–4 until every active UI page is `adopted` or has an explicitly approved and fully documented `exception`. No `not started` or `in progress` rows may remain.
+- [ ] **Step 6: Reconcile route inventory and commit by coherent batch** — verify every rendered UI route maps to a matrix row and every row maps back to a real route/view. Commit each independently reviewable batch with its focused tests and matrix updates.
+
+### Task 7: Prepare and review owner-run local verification
+
+**Files:**
+- Modify: `docs/ui/PAGE-ADOPTION-MATRIX.md`
+- Create/modify: `docs/ui/UI-FOUNDATION-QA.md`
+- Verify: focused PHP/JS tests, full test suite, asset build, Playwright/browser suite, and local rendered pages
+
+**Interfaces:**
+- Consumes: all page rows marked `adopted` or approved `exception`, implementation commits, and exact local test requirements.
+- Produces: a reproducible local verification checklist and reviewed execution evidence; no check is marked passed without actual output from the owner's environment.
+
+- [ ] **Step 1: Assemble exact commands from the repository scripts and changed test files** — include focused PHP tests, full PHP test suite, `npm run test:js`, `npm run build`, `npm run ui:baseline`, Playwright date-picker tests, and formatting/static analysis commands that are relevant to changed files. Do not invent scripts that are absent from `package.json` or repository configuration.
+- [ ] **Step 2: Document prerequisites and expected outcomes** — list required local PHP/Composer/Node/browser setup, any test database/browser server setup, command order, and the expected PASS/exit status. Separate automated tests, build, browser tests, and manual visual review.
+- [ ] **Step 3: Provide page-by-page local smoke checklist** — enumerate matrix rows and specify the local route to open, viewport/theme coverage, and critical workflow/interaction to verify for each page. Shared component owners receive deeper keyboard/focus/disabled/loading/error-state checks.
+- [ ] **Step 4: Owner executes locally and supplies outputs** — run commands and browser checks in the local workspace. If a command fails, preserve the full failing command and relevant output; do not mark the corresponding evidence as passed.
+- [ ] **Step 5: Review supplied evidence through GitHub Connector** — correlate outputs with commit SHA and changed test scope; classify failures as implementation regression, environment/setup issue, or pre-existing baseline failure. Update evidence and page rows to `locally verified` only when supported.
+- [ ] **Step 6: Commit verification instructions and evidence record** — record exact command, result, date, environment/browser, and commit SHA. If owner execution has not yet occurred, leave status pending and stop before final QA.
+
+### Task 8: Final application-wide QA and documentation handoff
 
 **Files:**
 - Modify: `docs/ui/COMPONENT-OWNERSHIP.md`
-- Modify: relevant documentation index only if one exists on this branch
-- Verify: `resources/views/layouts/app.blade.php`, active Admin/Employee/Auth shells, and representative pages
+- Modify: `docs/ui/PAGE-ADOPTION-MATRIX.md`
+- Modify: `docs/ui/UI-FOUNDATION-QA.md`
+- Verify: all active Admin, Employee, Auth, system, and other UI pages from the inventory
 
 **Interfaces:**
-- Consumes: typography, page container, component ownership map, and calendar QA results.
-- Produces: a reviewable UI standardization record with exact owners, contracts, variants, and verification evidence.
+- Consumes: completed page adoption matrix, reviewed local test/build/browser evidence from Task 7, and canonical component ownership map.
+- Produces: final cross-application QA record with complete page coverage, documented exceptions, findings/fixes, and an explicit pass/pending decision.
 
-- [ ] **Step 1: Run PHP tests** — `php artisan test tests/Feature/UiLayoutComponentsTest.php tests/Feature/UiButtonComponentTest.php tests/Feature/UiCardComponentTest.php tests/Feature/UiFeedbackComponentsTest.php` plus any new focused tests. Expected: PASS.
-- [ ] **Step 2: Run JS tests and asset build** — `npm run test:js && npm run build`. Expected: PASS.
-- [ ] **Step 3: Run formatting and static checks** — `vendor/bin/pint --test` and targeted PHPStan for changed PHP files using the repository's configured command. Expected: no new formatting/type errors.
-- [ ] **Step 4: Run visual baseline** — `npm run ui:baseline`; inspect representative Admin and Employee pages at mobile/tablet/desktop in Light and Dark. Expected: typography consistent, container spacing consistent, role-specific composition preserved.
-- [ ] **Step 5: Review diff and ownership map** — verify every changed primitive has one canonical owner and tests at its interface; confirm no unapproved library/dependency or business behavior changed.
-- [ ] **Step 6: Commit final docs and prepare PR** — keep the PR open against `feature/ui-redesign`; include passed checks and explicitly list browser/device QA not run.
+- [ ] **Step 1: Enforce the QA entry gate** — verify every active UI page is `locally verified` or an approved `exception`; no `not started`/`in progress`/`adopted but unverified` rows remain. Verify local automated tests, build, and browser test evidence has been reviewed.
+- [ ] **Step 2: Run final page-by-page visual QA locally** — inspect every matrix page at appropriate mobile, tablet, and desktop widths, in Light and Dark appearances where supported. Check clipping, overflow, spacing, typography, contrast, hierarchy, responsive navigation, and preserved role-specific composition.
+- [ ] **Step 3: Run interaction/accessibility QA** — check navigation, forms, disabled/loading/error states, tables/data display, feedback, overlays, keyboard access, focus visibility/restoration, and reduced motion. Perform deeper checks once per canonical shared owner and verify each page's critical path.
+- [ ] **Step 4: Verify protected behavior and exceptions** — confirm no domain behavior changed; Flatpickr retains future-date and Livewire synchronization behavior; Week Strip remains unchanged. Recheck every exception against its documented approval and verification method.
+- [ ] **Step 5: Record findings and close gaps** — any failed page/owner returns to the relevant migration task, then repeat local verification for affected scope and re-enter final QA. Do not declare completion while any unresolved blocker remains.
+- [ ] **Step 6: Publish final coverage report** — record total active UI pages, adopted pages, locally verified pages, approved exceptions, QA findings/fixes, browsers/viewports/themes, and separate automated/build/browser/manual results.
+- [ ] **Step 7: Review diff and prepare PR** — verify no unapproved dependency/library or business behavior changed; keep the PR open against `feature/ui-redesign` and do not merge without owner approval.
