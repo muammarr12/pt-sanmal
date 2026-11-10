@@ -205,5 +205,21 @@ it('renders the employee data section heading across the two-column create form 
         ->assertSee('EMP-01')
         ->assertSee('readonly', false)
         ->assertSee('sm:grid-cols-2', false)
-        ->assertSee('sm:col-span-2', false);
+        ->assertSee('sm:col-span-2', false)
+        ->assertSee('type="tel"', false);
+});
+
+it('renders edit employee data in a single workspace with a semantic phone input', function () {
+    $employee = employeePageRecord('Pegawai Edit', 'EMP-EDIT', true, '081234567890');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('Ringkasan akun')
+        ->assertSee('Data akun')
+        ->assertSee('Data kepegawaian')
+        ->assertSee('Status akses')
+        ->assertSee('type="tel"', false)
+        ->assertSee('081234567890')
+        ->assertSee('Simpan perubahan');
 });
