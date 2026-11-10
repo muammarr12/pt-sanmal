@@ -52,7 +52,42 @@ npm run build
 
 Expected: all attendance date-picker unit tests pass; build emits local font assets and the Vite manifest under `public/build`. The Week Strip remains a separate weekly presentation and must not be replaced by Flatpickr.
 
-## Flatpickr browser test
+## T2 shared datepicker pilot
+
+The canonical component is `x-ui.date-picker`, backed by `resources/js/components/date-picker.js`.
+
+Pilot routes are deliberately limited to one range workflow and one single-date workflow so the owner can use the control before the remaining date-only fields are migrated:
+
+- `/admin/audit-log`: one visible range input; hidden GET values remain `from` and `to`.
+- `/admin/pegawai/create`: single `joined_at` date.
+- `/admin/pegawai/{employee}/edit`: single `joined_at` date.
+
+Run the new focused tests and asset checks locally:
+
+```bash
+npm run test:js
+php artisan test tests/Feature/UiDatePickerComponentTest.php tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/AdminReportingTest.php tests/Feature/AdminEmployeePageTest.php
+vendor/bin/pint --test resources/views/components/ui/date-picker.blade.php resources/views/pages/admin/audit-logs/index.blade.php resources/views/pages/admin/employees/create.blade.php resources/views/pages/admin/employees/edit.blade.php tests/Feature/UiDatePickerComponentTest.php tests/Feature/UiFoundationBladeSyntaxTest.php tests/Feature/AdminReportingTest.php tests/Feature/AdminEmployeePageTest.php
+npm run build
+```
+
+Owner manual browser inspection (do not run Playwright yet; it is deferred at the owner's request):
+
+1. Sign in with a local Superadmin account.
+2. Open `/admin/audit-log`. Confirm the range is one visible input, choose both endpoints, submit, and verify the URL retains `from=YYYY-MM-DD` and `to=YYYY-MM-DD`. Clear the range and submit again; both query keys should be empty/absent without a stale value.
+3. Open `/admin/pegawai/create`. Choose a joined date, then submit with another required field intentionally missing. Confirm the validation response restores the selected date. Clear the optional date and confirm it remains empty.
+4. Open an existing local Employee at `/admin/pegawai/{employee}/edit`. Confirm the stored joined date is displayed and can be cleared. Do not save changes to production or non-disposable data.
+5. Test keyboard access: Tab to the input, Enter/Space to open, arrow navigation, Enter to select, Escape to close, and confirm focus returns to the input. Verify the clear action has an accessible name and is disabled with the field.
+6. Inspect the popup at 360px, 768px, and 1280px in Light and Dark. Check it remains in the viewport, range endpoints and in-range days are distinguishable, and text/control contrast is readable.
+7. Enable reduced motion and a coarse-pointer/touch viewport. Confirm transitions are reduced and day targets remain comfortably tappable.
+8. Reload after selecting dates and confirm values remain literal `Y-m-d`; no date shifts when the browser is in Asia/Makassar (WITA).
+
+Record browser/version, route, viewport, theme, local timezone, result, and the tested commit SHA. Report any issue before broad date-only page migration. This manual checkpoint does not claim Playwright, runtime, PHP, Pint, or build verification until the corresponding command is actually run.
+
+## Existing Employee attendance Playwright spec (deferred)
+
+Owner decision: defer Playwright for the initial T2 datepicker inspection. Use the manual pilot checklist above first; do not treat the previous credential-configuration failure as a datepicker behavior failure. The existing Employee attendance spec remains available for a later explicitly requested run.
+
 
 Start the local app server, then export credentials and run:
 
