@@ -24,7 +24,7 @@ This is a focused Employee prototype, not the rollout of the entire shared date/
 - Use Flatpickr's standard monthly grid and `onDayCreate` for monthly attendance markers.
 - Preserve the existing `selectedDate` Livewire state and date-specific attendance content.
 - Use the same `AttendanceCalendarService::indicatorsForRange()` data source for both presentations.
-- Preserve the exact indicator mapping: `present`, `review`, `none`, and `null`. Do not infer absence from a missing record.
+- Preserve the shared indicator vocabulary: `present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, and `null`. `none` means no record for today/past; future dates without an approved schedule use `null`. Do not infer absence from a missing record.
 - Use Indonesian locale, Monday-first calendar layout, machine values in `Y-m-d`, and the `Asia/Makassar` attendance-date context.
 - Respect the active SanMal light/dark theme without requiring picker reinitialization.
 
@@ -43,10 +43,14 @@ This is a focused Employee prototype, not the rollout of the entire shared date/
 - The Employee Attendance page is a Livewire 4 single-file component at `resources/views/pages/employee/⚡attendance.blade.php`.
 - The parent owns `selectedDate`; all calendar presentations must ultimately update this same state.
 - The page currently computes `weekCalendarDays` and `monthDays` using `AttendanceCalendarService`.
-- `AttendanceCalendarService` maps daily status to:
+- `AttendanceCalendarService` maps daily status to the shared indicator vocabulary:
   - `present` → `present`
   - `needs_review` → `review`
-  - `no_record` → `none`
+  - approved permission → `permission`
+  - approved leave → `leave`
+  - approved sick leave → `sick`
+  - approved scheduled overtime on a future no-record date → `overtime`
+  - `no_record` → `none` for today/past; future no-record dates without an approved schedule → `null`
   - other → `null`
 - `x-attendance.calendar-indicator` defines the existing visual and accessible labels for those indicator keys.
 - The current `x-attendance.calendar` component renders the weekly strip and a bespoke monthly modal. The weekly strip is the fallback and must remain available throughout this prototype.
@@ -117,7 +121,7 @@ This is a focused Employee prototype, not the rollout of the entire shared date/
 - Previous-week navigation remains available. Next-week navigation is available only when the next Monday is not later than WITA today; it is disabled at the current week.
 - The Today action and external Livewire selected-date synchronization update both the selected date and Flatpickr's visible month through public instance APIs (`setDate` and `jumpToDate`).
 - The month trigger remains content-sized, with the month/year label and a neighboring icon-only calendar action.
-- Attendance markers retain `present`, `review`, `none`, and `null` semantics. Small markers are enlarged and outlined for clearer contrast in light and dark themes.
+- Attendance markers retain the shared `present`, `review`, `permission`, `leave`, `sick`, `overtime`, `none`, and `null` semantics. Small markers are enlarged and outlined for clearer contrast in light and dark themes.
 - Outside-click dismissal must retain Flatpickr's native behavior. Do not add a second document-level dismissal listener unless browser reproduction proves the native behavior fails.
 
 ### Theme and styling
@@ -165,7 +169,7 @@ This is a focused Employee prototype, not the rollout of the entire shared date/
 - [ ] Employee can select any valid date from both presentations.
 - [ ] Weekly navigation shifts exactly seven days and respects week boundaries.
 - [ ] Monthly markers match weekly indicators for the same dates.
-- [ ] Present, review, none, and null states preserve their existing semantics and accessible labels.
+- [ ] Present, review, permission, leave, sick, overtime, none, and null states preserve their shared semantics and accessible labels.
 - [ ] Month navigation refreshes indicators by visible range, not per day.
 - [ ] Light/dark themes both render correctly, including while the picker is open.
 - [ ] Keyboard, Escape, focus return, touch target, and reduced-motion behavior are verified.
@@ -192,7 +196,7 @@ The existing Employee page provides a clear fallback contract:
 - `weekCalendarDays` adds statuses from `AttendanceCalendarService::indicatorsForRange()`.
 - `selectDate()` currently accepts dates in the current week (plus today); `shiftWeek()` moves the selection to the Monday of the adjacent week.
 - `x-attendance.calendar` renders the current seven-day strip and a separate Livewire monthly dialog. Keep this component and its existing behavior intact while the new version is introduced.
-- `x-attendance.calendar-indicator` distinguishes `present`, `review`, and `none`; `null` has no visible marker.
+- `x-attendance.calendar-indicator` distinguishes `present`, `review`, `permission`, `leave`, `sick`, `overtime`, and `none`; `null` has no visible marker.
 
 Flatpickr's documented public API supports the adapter without touching private internals:
 
