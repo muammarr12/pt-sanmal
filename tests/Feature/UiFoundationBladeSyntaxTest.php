@@ -9,6 +9,7 @@ it('compiles every blade view changed by ui foundation standardization into vali
         'components/attendance/time-summary.blade.php',
         'components/dashboard/action-card.blade.php',
         'components/dashboard/stat-card.blade.php',
+        'components/ui/date-picker.blade.php',
         'components/ui/filter-toggle.blade.php',
         'components/ui/notification-dropdown.blade.php',
         'components/ui/page.blade.php',
