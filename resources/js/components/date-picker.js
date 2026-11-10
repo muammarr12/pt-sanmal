@@ -268,21 +268,25 @@ export function createDatePicker(config = {}, dependencies = {}) {
             this.livewireBound = true;
 
             if (config.startModel) {
-                this.livewireCleanups.push(
-                    wire.$watch(config.startModel, (value) => {
-                        this.startValue = String(value ?? '');
-                        this.syncFromLivewire();
-                    }),
-                );
+                const cleanup = wire.$watch(config.startModel, (value) => {
+                    this.startValue = String(value ?? '');
+                    this.syncFromLivewire();
+                });
+
+                if (typeof cleanup === 'function') {
+                    this.livewireCleanups.push(cleanup);
+                }
             }
 
             if (mode === 'range' && config.endModel) {
-                this.livewireCleanups.push(
-                    wire.$watch(config.endModel, (value) => {
-                        this.endValue = String(value ?? '');
-                        this.syncFromLivewire();
-                    }),
-                );
+                const cleanup = wire.$watch(config.endModel, (value) => {
+                    this.endValue = String(value ?? '');
+                    this.syncFromLivewire();
+                });
+
+                if (typeof cleanup === 'function') {
+                    this.livewireCleanups.push(cleanup);
+                }
             }
         },
 
