@@ -50,6 +50,20 @@ it('renders the admin attendance date filter as one Livewire range picker', func
         ->not->toContain('type="date"');
 });
 
+it('reflects Livewire date range model updates in both hidden endpoint values', function () {
+    $html = Livewire::actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->set('dateFrom', '2026-11-10')
+        ->set('dateTo', '2026-11-15')
+        ->html();
+
+    expect($html)
+        ->toContain('value="2026-11-10"')
+        ->toContain('value="2026-11-15"')
+        ->toContain('wire:model.live="dateFrom"')
+        ->toContain('wire:model.live="dateTo"');
+});
+
 it('shows employees without attendance only for a single-day unfiltered view', function () {
     $admin = attendancePageAdmin();
     attendancePageEmployee('Pegawai Alpha');
