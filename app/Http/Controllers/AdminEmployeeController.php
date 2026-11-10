@@ -57,7 +57,7 @@ class AdminEmployeeController extends Controller
             ->orderBy('employees.employee_number')
             ->paginate(20)->withQueryString();
 
-        return view('pages::admin.employees.index', compact('employees'));
+        return view('pages::admin.employees.index', compact('employees', 'sort', 'direction'));
     }
 
     public function create(EmployeeNumberGenerator $employeeNumberGenerator): View
