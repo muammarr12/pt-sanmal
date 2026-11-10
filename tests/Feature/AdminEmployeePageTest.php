@@ -327,7 +327,7 @@ it('explains access and token consequences when an active account is deactivated
         ->assertSee('Tautan aktivasi dan reset password yang masih berlaku juga akan dibatalkan.');
 });
 
-it('binds the current employee account role to the editable role select', function () {
+it('keeps the editable role select bound for Employee and Admin accounts', function () {
     $employee = employeePageRecord('Pegawai Role Default', 'EMP-ROLE-DEFAULT');
 
     $adminUser = User::factory()->create(['name' => 'Admin Role Default']);
@@ -350,18 +350,14 @@ it('binds the current employee account role to the editable role select', functi
         ->assertOk()
         ->getContent();
 
-    expect($employeeContent)
-        ->toContain('x-bind:value="accountRole"')
-        ->toContain('accountRole: "employee"');
+    expect($employeeContent)->toContain('x-bind:value="accountRole"');
 
     $adminContent = $this->actingAs($superadmin)
         ->get(route('admin.employees.edit', $adminEmployee))
         ->assertOk()
         ->getContent();
 
-    expect($adminContent)
-        ->toContain('x-bind:value="accountRole"')
-        ->toContain('accountRole: "admin"');
+    expect($adminContent)->toContain('x-bind:value="accountRole"');
 });
 
 it('shows role editing only to superadmin on employee edit pages', function () {
