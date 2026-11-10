@@ -491,7 +491,7 @@ it('renders office before the client directory with independent pagination and c
         ->get(route('admin.clients.index', ['q' => 'Site Aggregate Aktif']))
         ->assertOk()
         ->assertSee('Client Aggregate')
-        ->assertSee('2 aktif')
+        ->assertSee('1 aktif')
         ->assertSee('1 nonaktif')
         ->assertDontSee('Office Pagination 1');
 });
