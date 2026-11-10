@@ -14,8 +14,13 @@
         resolveUrl: @js(route('admin.locations.google-maps.resolve')),
         reverseUrl: @js(route('admin.locations.address-reverse')),
     })"
-    class="space-y-5"
+    class="space-y-4"
 >
+    <section aria-labelledby="location-address-heading" class="space-y-4">
+        <div>
+            <h2 id="location-address-heading" class="text-base font-semibold text-sanmal-text-primary">{{ __('Alamat dan titik lokasi') }}</h2>
+            <p class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Simpan alamat yang mudah dikenali dan koordinat untuk kebutuhan geofence absensi.') }}</p>
+        </div>
     <div class="space-y-2">
         <label for="location-address" class="block text-sm font-medium text-sanmal-text-secondary">
             {{ __('Alamat lengkap') }}
@@ -78,7 +83,8 @@
         </div>
     </div>
 
-    <div class="space-y-2">
+    <div class="space-y-2 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark">
+        <h3 class="text-sm font-semibold text-sanmal-text-primary">{{ __('Koordinat GPS') }}</h3>
         <label for="location-coordinate-input" class="block text-sm font-medium text-sanmal-text-secondary">
             {{ __('Koordinat') }}
         </label>
@@ -118,7 +124,7 @@
         </div>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid gap-3 sm:grid-cols-2">
         <div class="space-y-1.5">
             <label for="location-latitude" class="block text-sm font-medium text-sanmal-text-secondary">{{ __('Latitude') }}</label>
             <input
@@ -160,7 +166,7 @@
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <button
             type="button"
             x-on:click="reverseGeocode()"
@@ -175,6 +181,7 @@
         </p>
     </div>
 
+    </section>
     <p x-cloak x-show="status" x-text="status" class="text-sm text-sanmal-success-text" role="status" aria-live="polite"></p>
     <p x-cloak x-show="error" x-text="error" class="text-sm text-sanmal-danger-text" role="alert"></p>
 </div>
