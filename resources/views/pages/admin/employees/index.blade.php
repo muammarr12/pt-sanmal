@@ -139,8 +139,8 @@
                     tabindex="0"
                 >
                     @php
-                        $currentSort = request()->query('sort', 'number');
-                        $currentDirection = request()->query('direction', 'asc');
+                        $currentSort = $sort;
+                        $currentDirection = $direction;
                         $sortQuery = request()->query();
                         unset($sortQuery['page']);
                         $sortUrl = function (string $column) use ($currentSort, $currentDirection, $sortQuery): string {
@@ -156,7 +156,7 @@
                         <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
                                 <th scope="col" aria-sort="{{ $currentSort === 'account' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
-                                    <a href="{{ $sortUrl('account') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan akun') }}">
+                                    <a href="{{ $sortUrl('account') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan akun') }}">
                                         {{ __('Akun') }}
                                         <span aria-hidden="true">{{ $currentSort === 'account' ? ($currentDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
                                     </a>
