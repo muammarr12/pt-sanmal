@@ -91,18 +91,18 @@
 - Office paginator uses `office_page`, proposed 10 records per page.
 - Client row data exposes total Site, active Site, inactive Site, and Project counts.
 
-- [ ] **Step 1: Add failing feature tests for Client aggregate counts.** Create a Client with active and inactive Sites and Projects; assert rendered counts and assert no Client active-status label is introduced.
+- [x] **Step 1: Add feature tests for Client aggregate counts.** Create a Client with active and inactive Sites and Projects; assert rendered counts and assert no Client active-status label is introduced.
 - [ ] **Step 2: Run the focused test to confirm RED.** Run `php artisan test tests/Feature/AdminClientLocationTest.php --filter="client.*count"` (use the final test name created in Step 1). Expected: failure because the new count data/markup is absent.
-- [ ] **Step 3: Implement constrained aggregate counts in `AdminClientController@index`.** Use `withCount`/conditional count subqueries for all Sites, active Sites, inactive Sites, and Projects; do not eager-load Project rows on the index.
-- [ ] **Step 4: Add failing tests for independent Office pagination and query preservation.** Create more Offices than one page; request `?page=2&office_page=2&q=...`; assert both paginator links retain the other paginator and `q`.
+- [x] **Step 3: Implement constrained aggregate counts in `AdminClientController@index`.** Use `withCount`/conditional count subqueries for all Sites, active Sites, inactive Sites, and Projects; do not eager-load Project rows on the index.
+- [x] **Step 4: Add feature tests for independent Office pagination and query preservation.** Create more Offices than one page; request `?page=2&office_page=2&q=...`; assert both paginator links retain the other paginator and `q`.
 - [ ] **Step 5: Run the pagination test to confirm RED.** Run the focused new test; expected: current unpaginated Office collection does not satisfy the paginator contract.
-- [ ] **Step 6: Implement Office pagination.** Replace the unbounded Office collection with a paginator named `office_page`; retain Office name/address search and stable name ordering. Keep Client pagination at 20 and preserve query strings.
-- [ ] **Step 7: Add failing tests for Office discoverability and section separation.** Assert header jump link targets `#office-internal`, Office section appears before Client directory, Add Office link is present, and Office is not rendered as a Client row.
+- [x] **Step 6: Implement Office pagination.** Replace the unbounded Office collection with a paginator named `office_page`; retain Office name/address search and stable name ordering. Keep Client pagination at 20 and preserve query strings.
+- [x] **Step 7: Add feature tests for Office discoverability and section separation.** Assert header jump link targets `#office-internal`, Office section appears before Client directory, Add Office link is present, and Office is not rendered as a Client row.
 - [ ] **Step 8: Run discoverability test to confirm RED.** Run the new focused test and verify the current page order/link fails the intended assertion.
-- [ ] **Step 9: Implement the index UI.** Add Office header jump link/count; render Office Internal as its own top-level section before Client records; provide independent empty/no-results states and Add Office action; render Client semantic table on desktop and equivalent mobile cards.
-- [ ] **Step 10: Add/retain search coverage.** Test Client code/name/phone, Site name/address, and Office name/address independently; reset clears query and returns both paginators to page one.
+- [x] **Step 9: Implement the index UI.** Add Office header jump link/count; render Office Internal as its own top-level section before Client records; provide independent empty/no-results states and Add Office action; render Client semantic table on desktop and equivalent mobile cards.
+- [x] **Step 10: Add/retain search coverage.** Test Client code/name/phone, Site name/address, and Office name/address independently; reset clears query and returns both paginators to page one.
 - [ ] **Step 11: Run focused verification.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: all tests in this file pass.
-- [ ] **Step 12: Commit Task 1.** `git add app/Http/Controllers/AdminClientController.php resources/views/pages/admin/clients/index.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "feat: improve admin client directory and office discovery"`.
+- [x] **Step 12: Commit Task 1.** `git add app/Http/Controllers/AdminClientController.php resources/views/pages/admin/clients/index.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "feat: improve admin client directory and office discovery"`.
 
 ## Task 2: Client detail and Project-by-Site workspace
 
@@ -116,12 +116,12 @@
 - Each Location includes `projects`, `projects_count`, and `attendance_records_count`.
 - Each Project link uses the verified existing route from Task 0; no new detail route.
 
-- [ ] **Step 1: Add failing tests for grouped Project data.** Create one Client with two Sites and Projects assigned to each; assert each Project appears in the correct Site group and exactly once.
+- [x] **Step 1: Add feature tests for grouped Project data.** Create one Client with two Sites and Projects assigned to each; assert each Project appears in the correct Site group and exactly once.
 - [ ] **Step 2: Run the focused test to confirm RED.** Run the new grouped Project test; expected: current detail view does not render Project rows.
-- [ ] **Step 3: Eager-load Project rows for each Site.** Update `AdminClientController@show` to load Locations with required Project fields and existing casts, plus Project and AttendanceRecord counts. Keep all query construction in the controller.
+- [x] **Step 3: Eager-load Project rows for each Site.** Update `AdminClientController@show` to load Locations with required Project fields and existing casts, plus Project and AttendanceRecord counts. Keep all query construction in the controller.
 - [ ] **Step 4: Add failing tests for summary metrics and GPS readiness.** Assert total/active/inactive Site counts, Client Project total, warning when either coordinate is null, and no warning for valid zero-valued coordinate data.
 - [ ] **Step 5: Run summary/GPS tests to confirm RED.** Run the focused test; expected: current summary and detail markup lack the new metrics.
-- [ ] **Step 6: Implement Client detail composition.** Add identity header, Edit Client/Add Site actions, summary metrics, Site records with address/status/timezone/counts/GPS readiness, and Project list inside each Site. Use a simple divided/inset list, not nested Project cards.
+- [x] **Step 6: Implement Client detail composition.** Add identity header, Edit Client/Add Site actions, summary metrics, Site records with address/status/timezone/counts/GPS readiness, and Project list inside each Site. Use a simple divided/inset list, not nested Project cards.
 - [ ] **Step 7: Add empty-state tests.** Cover Client with no Site and Site with no Project; verify Add Site action remains available.
 - [ ] **Step 8: Run focused tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: all Client/Location feature tests pass.
 - [ ] **Step 9: Commit Task 2.** `git add app/Http/Controllers/AdminClientController.php resources/views/pages/admin/clients/show.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "feat: show client projects grouped by site"`.
@@ -137,11 +137,11 @@
 - Controller supplies boolean `hasHistory` derived from `projects()->exists() || attendanceRecords()->exists()`.
 - The model's existing `updating` guard remains unchanged and authoritative.
 
-- [ ] **Step 1: Add failing tests for Project-history lock.** Edit a Location with Project history; assert owner/type are rendered as read-only and the explanatory copy is present.
-- [ ] **Step 2: Add failing tests for AttendanceRecord-only history.** Create attendance history without Project history; assert the same read-only behavior.
+- [x] **Step 1: Add feature tests for Project-history lock.** Edit a Location with Project history; assert owner/type are rendered as read-only and the explanatory copy is present.
+- [x] **Step 2: Add feature tests for AttendanceRecord-only history.** Create attendance history without Project history; assert the same read-only behavior.
 - [ ] **Step 3: Run the new tests to confirm RED.** Run both focused tests; expected: current edit form still renders owner/type selectors.
-- [ ] **Step 4: Prepare `hasHistory` in `AdminLocationController@edit`.** Evaluate the two existence checks once and pass the boolean to the view.
-- [ ] **Step 5: Implement conditional owner/type presentation.** When `hasHistory` is true, show current type and owner as read-only values with the exact explanatory message from the spec; otherwise retain existing selectors.
+- [x] **Step 4: Prepare `hasHistory` in `AdminLocationController@edit`.** Evaluate the two existence checks once and pass the boolean to the view.
+- [x] **Step 5: Implement conditional owner/type presentation.** When `hasHistory` is true, show current type and owner as read-only values with the exact explanatory message from the spec; otherwise retain existing selectors.
 - [ ] **Step 6: Add failing server-invariant test if not already covered.** Submit a crafted PUT request changing type/owner for a historical Location; assert validation failure and unchanged database values.
 - [ ] **Step 7: Run history-lock and invariant tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: both UI and model invariants pass.
 - [ ] **Step 8: Commit Task 3.** `git add app/Http/Controllers/AdminLocationController.php resources/views/pages/admin/locations/edit.blade.php tests/Feature/AdminClientLocationTest.php && git commit -m "fix: lock location ownership after operational history"`.
@@ -183,7 +183,7 @@
 - Modify spec/plan progress only for verified deviations or outcomes.
 - Test: `tests/Feature/AdminClientLocationTest.php` and related route/Project tests.
 
-- [ ] **Step 1: Add failing tests for Client address contract.** Assert Client create/edit expose address as text input/textarea and do not render latitude, longitude, or map controls.
+- [x] **Step 1: Add feature tests for Client address contract.** Assert Client create/edit expose address as text input/textarea and do not render latitude, longitude, or map controls.
 - [ ] **Step 2: Run the test to confirm the contract.** If it already passes, record it as existing behavior and do not change Client schema or form data.
 - [ ] **Step 3: Align Client form primitives only where needed.** Keep code/name/address/phone fields, existing validation, old input, and redirect behavior unchanged.
 - [ ] **Step 4: Run focused feature tests.** Run `php artisan test tests/Feature/AdminClientLocationTest.php`; expected: pass.
