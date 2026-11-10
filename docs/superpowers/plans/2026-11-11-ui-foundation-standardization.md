@@ -81,7 +81,7 @@
 - Produces: global UI text in Plus Jakarta Sans; a reusable numeric-data styling contract backed by IBM Plex Mono and tabular numerals.
 
 - [ ] **Step 1: Add a failing typography contract test** named `uses_plus_jakarta_sans_for_ui_and_tabular_plex_mono_for_numeric_data`. Assert the global sans token resolves to Plus Jakarta Sans, the numeric token remains IBM Plex Mono, and the numeric utility/class contract includes tabular numerals.
-- [ ] **Step 2: Run the focused test** — `php artisan test tests/Feature/UiTypographyContractTest.php`. Expected: FAIL against the current IBM Plex Sans global token.
+- [ ] **Step 2: Record the red-phase result to verify locally** — document `php artisan test tests/Feature/UiTypographyContractTest.php` and the expected failure against the current IBM Plex Sans global token for the owner-run verification in Task 7.
 - [ ] **Step 3: Update the existing tokens** in `resources/css/app.css`. Set the global sans token/theme to Plus Jakarta Sans; retain IBM Plex Mono for numeric data; add one small reusable numeric-data utility/class with `font-variant-numeric: tabular-nums`. Do not add page-specific font declarations.
 - [ ] **Step 4: Verify the Vite font pipeline** — Plus Jakarta Sans is already declared in `vite.config.js`; retain that declaration and existing local build output. Change the font declaration only if the inventory proves a missing weight or build issue.
 - [ ] **Step 5: Record local verification** — add `php artisan test tests/Feature/UiTypographyContractTest.php` and `npm run build` to Task 7's owner-run command list. Expected after owner execution: PASS and generated font assets are present in `public/build/assets` without requiring browser requests to an unapproved font host.
@@ -100,7 +100,7 @@
 - Produces: `<x-ui.page max-width="7xl" gap="4">` as the single page-level container seam; `max-width` controls width while global gutters/vertical spacing remain invariant.
 
 - [ ] **Step 1: Add failing container tests** to `UiLayoutComponentsTest.php` for default `7xl`, `3xl` override, `full`, `px-4 sm:px-6 lg:px-8`, `py-6 lg:py-8`, preserved `gap-4/gap-6`, and forwarded caller attributes.
-- [ ] **Step 2: Run the focused layout test** — `php artisan test tests/Feature/UiLayoutComponentsTest.php`. Expected: FAIL for the missing gutter/vertical-spacing contract.
+- [ ] **Step 2: Record the red-phase result to verify locally** — document `php artisan test tests/Feature/UiLayoutComponentsTest.php` and the expected failure for the missing gutter/vertical-spacing contract for the owner-run verification in Task 7.
 - [ ] **Step 3: Implement the container contract** in `page.blade.php`. Keep max-width and gap mapping explicit; add the proposed responsive gutters and vertical rhythm as defaults owned by this component. Do not move the contract to `flux:main`.
 - [ ] **Step 4: Add page regression assertions** for representative narrow forms, full-width/dense data pages, and Employee pages with local wrappers. Remove only duplicate outer spacing that conflicts with the new contract; retain internal card/section/edge-to-edge spacing.
 - [ ] **Step 5: Record local verification** — add `php artisan test tests/Feature/UiLayoutComponentsTest.php` and `npm run ui:baseline` to Task 7's owner-run command list. Expected after owner execution: PASS with no duplicate gutters, clipped content, or horizontal overflow at mobile/tablet/desktop widths.
@@ -142,7 +142,7 @@
 - [ ] **Step 2: Add Playwright coverage** for open/close, month navigation, date selection, Livewire synchronization, indicator refresh, keyboard access, focus restoration, and popup positioning/clipping. Keep date fixtures deterministic.
 - [ ] **Step 3: Record the focused browser command** — add `npx playwright test e2e/attendance-date-picker.spec.js` to Task 7. Expected after owner execution: PASS in Light and Dark at a narrow mobile and desktop viewport.
 - [ ] **Step 4: Add reduced-motion and touch-size assertions/checklist items** — cover `prefers-reduced-motion: reduce` and coarse-pointer date-cell sizing; the owner records browser and viewport during Task 7.
-- [ ] **Step 5: Verify protected date/week behavior** — assert future dates remain selectable and weekly navigation/presentation remains the existing implementation. Do not introduce `maxDate`, replace the Week Strip, or merge its interface into Flatpickr.
+- [ ] **Step 5: Add protected date/week assertions** — cover future-date selectability and confirm weekly navigation/presentation remains the existing implementation. Do not introduce `maxDate`, replace the Week Strip, or merge its interface into Flatpickr; owner executes these assertions in Task 7.
 - [ ] **Step 6: Prepare local browser verification instructions and commit** — record exact browser test command, required local environment/setup, target viewports/themes, and expected assertions in the QA evidence section. The owner runs it locally; until results are supplied, mark browser QA `not run` rather than treating Node tests as equivalent.
 
 ### Task 6: Apply shared UI contracts to every active application page
