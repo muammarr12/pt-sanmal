@@ -16,13 +16,87 @@ This document defines shared UI behavior. Domain rules remain authoritative in t
 | Form fields | Existing `x-ui.*` field wrappers / Flux | Label, description, error, value preservation, focus |
 | Date | Shared Flatpickr-backed datepicker | `single` and `range`; one visible field for ranges |
 | Week navigation | Existing Employee Week Date Strip | Remains separate from datepicker |
-| Theme | Root theme state + semantic CSS tokens | No wrong-theme flash or intermediate inconsistent colors |
+| Theme | Flux Appearance in the shared head/shell + semantic CSS tokens | Flux owns preference and root appearance state; application tokens own visual roles |
 | Feedback | Existing session/Flux feedback owners | Persistent inline errors distinct from transient toast |
 | Dialog/overlay | Existing canonical `x-ui` / Flux owners | Focus, Escape, dismissal, stacking, restoration |
 | Tables/lists | Native/Flux/Livewire owners by workflow | Semantics, responsive strategy, pagination and states |
 | Domain compositions | Existing `x-admin`, `x-employee`, `x-attendance`, `x-dashboard`, `x-auth` owners | Reuse generic primitives without erasing domain meaning |
 
 This is a direction map, not authorization to create a new primitive for every row. Audit current ownership and reuse or deepen the best maintained owner. When multiple owners overlap, document the migration and deprecation path before removing one.
+
+
+## Component ownership and API boundaries
+
+Flux is the underlying component implementation. The SanMal-facing API is the existing x-ui component family; domain families compose those primitives without forking their generic behavior.
+
+| Capability | Canonical owner | Boundary |
+|---|---|---|
+| Action/link button | x-ui.button over flux:button | Use href for navigation and button semantics for actions. Preserve forwarded wire, Alpine, ARIA, data, native and class attributes. |
+| Field shell and common controls | x-ui.field, x-ui.input, x-ui.select, x-ui.textarea, x-ui.checkbox | The field shell owns label, description and error presentation; the control owns its native value/binding. Specialized controls without a SanMal wrapper may use Flux/native controls with explicit label/error association. |
+| Generic status | x-ui.badge | Domain enums/adapters own domain label and tone mapping. |
+| Surface | x-ui.card | Use anchor semantics when the card itself navigates; otherwise use a non-interactive surface. |
+| Page composition | x-ui.page, x-ui.page-header, x-ui.section | Page owns outer width/gutters/vertical rhythm; sections own their internal composition. |
+| Empty collection | x-ui.empty-state | Use table-row mode only inside a table body; Admin adapter remains compatibility-only. |
+| Persistent session/error feedback | x-ui.flash-message | Reads session status and validation errors; does not replace inline field errors or transient toast. |
+| Inline contextual feedback | flux:callout | Keep near the relevant content/action. |
+| Transient notification | Shell-level flux:toast.group and flux:toast | Use for brief acknowledgements; do not put critical recovery instructions only in a toast. |
+| Alpine-local dialog | x-ui.modal | Caller owns the Alpine model; component owns dialog presentation, dismissal and focus behavior. |
+| Livewire named dialog | flux:modal | Use when named modal events and Livewire/server interaction own its state. |
+| Generic image dialog | x-ui.photo-preview | Attendance photo-preview remains a domain adapter for retake/download context. |
+| Modal filter | x-ui.filter-toggle + x-ui.filter-panel | Trigger does not own state; page owns the Alpine model and filter submission/bindings. |
+| Inline Admin filter card | x-admin.filter-panel | Distinct from modal filter; owns card/disclosure composition only. |
+| Domain filters | x-admin.attendance-filters and other domain-specific owners | Own domain field composition and preserve Livewire/URL contracts. |
+| Notification preview | x-ui.notification-dropdown | User-scoped data and read mutation remain server-owned; this is not the generic navigation dropdown. |
+| Tables and record lists | Native semantic table, Flux table, or domain list/card | Choose from data semantics; there is no universal x-ui.table. Laravel/Livewire owns pagination mechanics. |
+| Navigation | App/Auth layouts, x-ui.sidebar-section, x-desktop-user-menu | Role-aware navigation and shell state remain in the shell; navigation uses anchors. |
+| Loading | Livewire wire:loading/wire:target; existing submitGuard for adopted traditional forms | Scope loading to the action and prevent duplicate mutations. Do not invent a global loader owner without repeated use and tests. |
+
+### Button intent and emphasis
+
+Intent and emphasis are separate design concepts, but T1 does not expand the current x-ui.button public API. Keep to the existing source-backed variants and visual classes:
+
+- primary: main safe brand action;
+- outline: neutral outlined secondary action;
+- danger: destructive action;
+- ghost: low-emphasis utility/action;
+- secondary: legacy class-mapping value recognized by the wrapper; do not introduce it as a new preferred variant without confirming Flux behavior and adding a contract test.
+
+The wrapper forwards its variant to Flux. Do not assume a new semantic color or emphasis combination exists merely because Flux supports a color/variant prop. Any new SanMal button variant must define intent, emphasis, contrast in Light/Dark, disabled/busy/focus states, and a focused component test before adoption. Explicit color passthrough is an exception, not a way to encode domain status.
+
+### Deliberate overlay distinctions
+
+- Use x-ui.modal when the dialog's visibility is an Alpine-local model (including the x-ui.filter-panel).
+- Use flux:modal when a named Flux modal is opened/closed through Flux/Livewire modal events or its Livewire interaction contract.
+- Use x-ui.photo-preview for the generic image-dialog behavior. Domain wrappers may provide context-specific actions but must not reimplement the dialog.
+- Use x-ui.notification-dropdown for the notification preview's user-scoped list/read flow; do not replace it with a menu dropdown based only on visual similarity.
+- A custom overlay is allowed only for a genuinely different interaction with a documented owner and focus/dismissal contract. Never mix two state owners for one overlay.
+
+### Form and control variants
+
+- Use x-ui wrappers for standard text, select, textarea and checkbox fields.
+- A native/Flux specialized control is allowed when the wrapper does not exist or would obscure its semantics (for example radio, switch, OTP, date/time or file controls). The page/domain owner must still provide an accessible label, description, error association and the original backend binding.
+- Keep native browser validation UI out of the product flow; use the app's inline validation contract.
+- Do not create screen-local wrappers for a one-off field. If the same specialized control recurs, first evaluate extending x-ui.field or an existing owner.
+
+### Table, filter, and loading decisions
+
+- Use native HTML tables for read-oriented tabular data when native semantics are sufficient; Flux table is allowed where its component interaction is useful. Do not create a generic table abstraction without evidence that several workflows share the same stable API.
+- Use a card/article/list when each record is an independent entity summary. Preserve every important value and action on narrow screens; do not use a card merely to hide a dense comparison table.
+- Modal filters and inline disclosure filters are distinct interaction patterns. The filter trigger must expose expanded state and control its target; the page owns filter values and URL/query behavior.
+- Livewire loading indicators and disabled states must name the relevant wire:target. Traditional form submitGuard is only for the existing adopted forms; do not apply both guards to the same submission without a demonstrated reason.
+
+### Exception and review policy
+
+A screen-local implementation is acceptable only when the behavior is genuinely unique to that workflow and no existing owner can represent it without distorting semantics. Record the domain reason next to the implementation or in the page adoption record.
+
+Before adding or materially changing a reusable capability, reviewers must verify:
+1. The canonical owner and sibling usage were inspected.
+2. The component preserves caller attributes and bindings on the actual interactive element.
+3. Semantic HTML, keyboard/touch behavior, accessible name, focus and disabled/busy states are correct.
+4. Light/Dark, responsive, reduced-motion, loading, empty and error states are covered where applicable.
+5. Existing domain/route/validation/URL/timezone behavior is unchanged.
+6. The owner map, this contract, and focused tests are updated together when ownership or behavior changes.
+
 
 ## Shared interaction invariants
 
