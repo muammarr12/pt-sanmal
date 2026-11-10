@@ -1,7 +1,6 @@
 import flatpickr from 'flatpickr';
 import { Indonesian } from 'flatpickr/dist/l10n/id.js';
 
-const DATE_ONLY_FORMAT = 'Y-m-d';
 const DISPLAY_FORMAT = 'j F Y';
 const RANGE_SEPARATOR = ' sampai ';
 
