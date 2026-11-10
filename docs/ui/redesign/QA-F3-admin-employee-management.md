@@ -3,8 +3,8 @@
 ## Header
 
 - Scope: Admin employee index, create, edit
-- Implementation branch: `feature/admin-employee-management-redesign-ui`
-- Base: `feature/admin-employee-management-redesign` (stacked on documentation PR #39)
+- Implementation branch: `feature/admin-employee-management-redesign`
+- Base: `feature/ui-redesign` (PR #39)
 - Date: 2026-11-10
 - Status: **Audit findings S-01–S04 and P-01 remediated in source; targeted verification and browser/build QA still pending**
 
