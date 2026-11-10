@@ -21,17 +21,17 @@ it('returns normalized Indonesian Geoapify address suggestions to administrators
 
     Http::fake([
         'api.geoapify.com/v1/geocode/autocomplete*' => Http::response([
-            'features' => [
-                ['properties' => [
+            'results' => [
+                [
                     'formatted' => 'Jalan AP Pettarani, Makassar, Indonesia',
                     'lat' => -5.1612,
                     'lon' => 119.4362,
-                ]],
-                ['properties' => [
+                ],
+                [
                     'formatted' => 'Jalan Urip Sumoharjo, Makassar, Indonesia',
                     'lat' => -5.1431,
                     'lon' => 119.4234,
-                ]],
+                ],
             ],
         ]),
     ]);
@@ -55,8 +55,8 @@ it('reverse geocodes a selected map point through the server-side Geoapify key',
 
     Http::fake([
         'api.geoapify.com/v1/geocode/reverse*' => Http::response([
-            'features' => [
-                ['properties' => ['formatted' => 'Makassar, Sulawesi Selatan, Indonesia']],
+            'results' => [
+                ['formatted' => 'Makassar, Sulawesi Selatan, Indonesia'],
             ],
         ]),
     ]);
