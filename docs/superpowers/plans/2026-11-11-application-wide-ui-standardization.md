@@ -253,7 +253,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 
 | Task | Status | Evidence |
 |---|---|---|
-| T0 Baseline audit | In progress — route/date/theme/color inventory and known test triage remain open; owner browser logs exposed two Alpine expression defects, now patched with regression coverage; CI/browser verification pending | Local `route:list` reports 125 routes; Fortify registration confirmed; historical focused QA: 67 passed / 11 failed. Alpine fixes on this branch: `9d345fc` (tests), `8063d26` (calendar bindings), `0df0ad2` (daily recap labels); QA evidence in `docs/ui/UI-FOUNDATION-QA.md`. Workflow run `42903460247` was in progress at the time of recording. |
+| T0 Baseline audit | In progress — owner browser logs exposed two Alpine expression defects, patched with regression coverage; first CI attempt found test-source syntax/format issues (subsequently corrected) and one known compact-row assertion mismatch; latest-head CI and browser verification pending | Local `route:list` reports 125 routes; Fortify registration confirmed; historical focused QA: 67 passed / 11 failed. Fixes: `9d345fc` (tests), `8063d26` (calendar), `0df0ad2` (daily recap), `d80a146` (test syntax), `a1aeb59` (Pint spacing). Run `42903460247` on `0df0ad2` failed; 40 JS tests and targeted PHPStan passed, but latest head has no fresh CI result. See `docs/ui/UI-FOUNDATION-QA.md`. |
 | T1 Ownership/contracts | In progress: initial contracts drafted | This plan + UX contract |
 | T2 Datepicker single/range | Not started | — |
 | T3 Theme flicker | Not started | — |
