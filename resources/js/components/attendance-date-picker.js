@@ -90,6 +90,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         triggerElement: null,
         triggerKeydownHandler: null,
         cleanupLivewire: [],
+        livewireBound: false,
 
         get selectedDate() {
             return selectedDateFrom(this.instance) ?? config.selectedDate ?? null;
@@ -155,10 +156,11 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         },
 
         bindLivewire(wire) {
-            if (this.cleanupLivewire.length > 0) {
+            if (this.livewireBound) {
                 return;
             }
 
+            this.livewireBound = true;
             const cleanups = [];
 
             if (typeof wire?.$watch === 'function') {
@@ -398,6 +400,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
 
             this.cleanupLivewire.forEach((cleanup) => cleanup());
             this.cleanupLivewire = [];
+            this.livewireBound = false;
             this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
             this.triggerElement = null;
 
