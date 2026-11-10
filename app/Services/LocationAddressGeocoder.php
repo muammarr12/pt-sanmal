@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use Illuminate\\Support\\Facades\\Cache;
-use Illuminate\\Support\\Facades\\Http;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 class LocationAddressGeocoder
 {
@@ -53,7 +53,7 @@ class LocationAddressGeocoder
                     ->filter()
                     ->values()
                     ->all();
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 return null;
             }
         });
@@ -86,7 +86,7 @@ class LocationAddressGeocoder
                 return is_string($address) && $address !== ''
                     ? mb_substr($address, 0, 500)
                     : null;
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
 
                 return null;
