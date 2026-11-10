@@ -45,13 +45,13 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 **Deliverable:** A current, evidence-based baseline of routes, shared UI owners, date inputs, theme behavior, color drift, and known test failures.
 
-- [ ] Reconfirm active branch/head and compare against `feature/ui-redesign`.
+- [x] Reconfirm active branch/head: `feature/ui-foundation-standardization` at `5cd24be377a4679211c87a5f7082b4e5cf90b695`; PR #41 targets `feature/ui-redesign`. Compare details remain subject to a fresh base/head comparison before merge.
 - [ ] Reconcile route inventory and the 40 existing route-backed page entries against current routes, Livewire page registrations, Auth/Fortify views, and system/error pages.
-- [ ] Inventory all `input[type=date]`, date-like Flux fields, Flatpickr initializers, date filters, date-time/time/month/week inputs, and two-field period filters.
-- [ ] Classify date fields as date-only single, semantic range, independent dates, datetime, time, month, or week.
-- [ ] Trace theme startup and switch lifecycle; reproduce and classify initial FOUC vs transition flicker vs component reinitialization.
-- [ ] Inventory hardcoded/legacy colors in shared components and active page views; record semantic intent before mapping.
-- [ ] Re-run/inspect previously reported failures: numeric typography adoption, Admin attendance/daily attendance tests, Pint, PHPStan extension behavior, Playwright credential prerequisites.
+- [ ] Complete inventory of date-like Flux fields, all date filters, and any non-native date widgets. Initial source scan found 15 native date-only inputs across 9 app view/component files and 6 `datetime-local` inputs across 5 files; see `docs/ui/UI-FOUNDATION-QA.md`.
+- [ ] Complete semantic classification and binding/URL contract audit. Initial classification: project start/end and leave periods are semantic ranges; audit log, attendance history, and attendance filters are independent start/end filters pending contract review; employee hire date and recap date are single. Six datetime-local inputs remain separate.
+- [ ] Reproduce and classify initial FOUC vs transition flicker vs component reinitialization. Static trace found `@fluxAppearance` in `partials.head` after `@vite`; Flux reads `localStorage['flux.appearance']` and applies `.dark`. Runtime/browser reproduction is still required.
+- [ ] Complete hardcoded/legacy color inventory. Initial scan found raw color declarations in `app.css` plus residual red/blue utility classes in several active page/component views; record semantic intent before mapping.
+- [x] Inspect previously reported failures and QA notes; runtime rerun is still pending. Historical failures are not classified as regressions without a fresh baseline.
 - [ ] Record baseline command output, environment blockers, and commit SHA in `docs/ui/UI-FOUNDATION-QA.md`.
 - [ ] Do not classify an existing failure as a regression without comparing the baseline and the relevant change.
 
@@ -253,7 +253,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 
 | Task | Status | Evidence |
 |---|---|---|
-| T0 Baseline audit | Not started | — |
+| T0 Baseline audit | In progress — static source audit partial; runtime reproduction and full route/color reconciliation pending | Branch/head, date-input, theme bootstrap, token, and historical QA findings recorded in `docs/ui/UI-FOUNDATION-QA.md` |
 | T1 Ownership/contracts | In progress: initial contracts drafted | This plan + UX contract |
 | T2 Datepicker single/range | Not started | — |
 | T3 Theme flicker | Not started | — |
