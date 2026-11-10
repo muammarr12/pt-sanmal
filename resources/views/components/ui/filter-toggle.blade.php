@@ -20,6 +20,6 @@
 >
     {{ $label ?? __('Filter') }}
     @if ($count > 0)
-        <span class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-sanmal-brand-blue/15 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-sanmal-brand-blue  ">{{ $count }}</span>
+        <span class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-sanmal-brand-blue/15 px-1.5 py-0.5 text-xs font-semibold sanmal-numeric text-sanmal-brand-blue">{{ $count }}</span>
     @endif
 </x-ui.button>
