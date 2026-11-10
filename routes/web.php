@@ -105,7 +105,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::get('locations/address-autocomplete', [AdminLocationGeocodingController::class, 'autocomplete'])
                 ->middleware('throttle:60,1')
                 ->name('locations.address-autocomplete');
-            Route::get('locations/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
+            Route::get('locations/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])\n                ->middleware('throttle:10,1')\n                ->name('locations.google-maps.resolve');\n            Route::get('locations/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
                 ->middleware('throttle:30,1')
                 ->name('locations.address-reverse');
             Route::get('locations/map-tiles/{z}/{x}/{y}.png', AdminLocationMapTileController::class)
