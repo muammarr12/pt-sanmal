@@ -43,7 +43,7 @@
                 <x-ui.metadata-item
                     :label="__('Waktu Pengajuan')"
                     label-class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]"
-                    value-class="mt-1 font-mono text-xs text-[var(--sanmal-text-muted)]"
+                    value-class="mt-1 sanmal-numeric text-xs text-[var(--sanmal-text-muted)]"
                 >
                     {{ $leaveRequest->created_at->format('d/m/Y H:i') }}
                 </x-ui.metadata-item>
