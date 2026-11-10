@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Indonesian } from 'flatpickr/dist/l10n/id.js';
 
 import {
     createAttendanceDatePicker,
@@ -96,7 +97,7 @@ function createHarness(config = {}) {
 
     const component = createAttendanceDatePicker(config, {
         flatpickrFactory,
-        locale: { firstDayOfWeek: 0, weekdays: { shorthand: [], longhand: [] }, months: { shorthand: [], longhand: [] } },
+        locale: Indonesian,
     });
 
     component.$refs = {
@@ -197,6 +198,8 @@ test('creates one Indonesian single-date Flatpickr instance with Monday-first lo
     assert.equal(harness.options.defaultDate, '2026-11-10');
     assert.equal(harness.options.disableMobile, true);
     assert.equal(harness.options.locale.firstDayOfWeek, 1);
+    assert.equal(harness.options.locale.months.longhand[0], 'Januari');
+    assert.equal(harness.options.locale.weekdays.longhand[1], 'Senin');
 });
 
 test('does not initialize a second instance when Alpine init is repeated', () => {
@@ -353,15 +356,23 @@ test('open, close, and destroy delegate to the same Flatpickr instance', () => {
 });
 
 
-test('uses the visible trigger as the Flatpickr positioning element', () => {
+test('uses the combined month trigger as the Flatpickr positioning element without a generated alt input', () => {
     const harness = createHarness({ selectedDate: '2026-11-10' });
 
     harness.component.init();
 
-    assert.equal(harness.options.altInput, true);
-    assert.equal(harness.options.altFormat, 'F Y');
-    assert.equal(harness.options.altInputClass, 'attendance-date-picker__trigger');
+    assert.equal(harness.options.altInput, false);
     assert.equal(harness.options.positionElement, harness.trigger);
+});
+
+
+test('formats the selected month trigger in Indonesian without changing the date-only value', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+
+    assert.equal(harness.component.monthLabel, 'November 2026');
+    assert.equal(harness.component.selectedDate, '2026-11-10');
 });
 
 test('loads the initially visible month and redraws after the response', async () => {
