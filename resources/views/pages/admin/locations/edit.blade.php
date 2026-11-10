@@ -51,6 +51,7 @@
                         </flux:select.option>
                     @endforeach
                 </x-ui.select>
+            @endif
 
             <x-ui.input
                 name="name"
