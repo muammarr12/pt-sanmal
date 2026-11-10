@@ -124,6 +124,64 @@ it('keeps employee search and account status filters working', function () {
         ->assertDontSee('Pegawai Aktif Filter');
 });
 
+
+it('sorts employee accounts by the selected sortable columns across the result set', function () {
+    employeePageRecord('Zulu Account', 'EMP-020');
+    employeePageRecord('Alpha Account', 'EMP-010');
+
+    $adminUser = User::factory()->create(['name' => 'Admin Account']);
+    $adminUser->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+    Employee::query()->create([
+        'user_id' => $adminUser->id,
+        'employee_number' => 'EMP-030',
+        'position' => 'staff_administration',
+    ]);
+
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.index', ['sort' => 'account', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertSeeInOrder(['Admin Account', 'Alpha Account', 'Zulu Account']);
+
+    $this->get(route('admin.employees.index', ['sort' => 'account', 'direction' => 'desc']))
+        ->assertOk()
+        ->assertSeeInOrder(['Zulu Account', 'Alpha Account', 'Admin Account']);
+
+    $this->get(route('admin.employees.index', ['sort' => 'number', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertSeeInOrder(['EMP-010', 'EMP-020', 'EMP-030']);
+
+    $this->get(route('admin.employees.index', ['sort' => 'role', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertSeeInOrder(['Admin Account', 'Alpha Account', 'Zulu Account']);
+
+    $this->get(route('admin.employees.index', ['sort' => 'position', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertSeeInOrder(['EMP-030', 'EMP-010', 'EMP-020']);
+});
+
+it('preserves employee filters while sorting and safely falls back for invalid sort parameters', function () {
+    employeePageRecord('Pegawai Filter Z', 'EMP-FILTER-Z');
+    employeePageRecord('Pegawai Filter A', 'EMP-FILTER-A');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.index', [
+            'q' => 'EMP-FILTER',
+            'status' => 'active',
+            'sort' => 'not-a-column',
+            'direction' => 'sideways',
+        ]))
+        ->assertOk()
+        ->assertSee('Pegawai Filter A')
+        ->assertSee('Pegawai Filter Z')
+        ->assertSee('name="q"', false)
+        ->assertSee('name="status"', false)
+        ->assertSee('sort=employee_number', false)
+        ->assertSee('direction=asc', false);
+});
+
 it('shows an empty state when no employees match the filters', function () {
     employeePageRecord('Pegawai Ada', 'EMP-ADA');
 
