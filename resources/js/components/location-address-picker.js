@@ -50,6 +50,7 @@ export default function locationAddressPicker(config) {
         reverseGeocoding: false,
         error: '',
         status: '',
+        addressRevision: 0,
 
         hasCoordinates() {
             if (this.latitude === '' || this.longitude === '') return false;
@@ -94,16 +95,19 @@ export default function locationAddressPicker(config) {
                 return;
             }
 
+            const requestedUrl = this.googleMapsUrl.trim();
             this.resolvingUrl = true;
 
             try {
                 const url = new URL(this.resolveUrl, window.location.origin);
-                url.searchParams.set('url', this.googleMapsUrl.trim());
+                url.searchParams.set('url', requestedUrl);
 
                 const response = await fetch(url, {
                     headers: { Accept: 'application/json' },
                 });
                 const payload = await response.json();
+
+                if (requestedUrl !== this.googleMapsUrl.trim()) return;
 
                 if (!response.ok) {
                     throw new Error(payload.message || 'URL Google Maps tidak dapat diproses.');
@@ -141,17 +145,22 @@ export default function locationAddressPicker(config) {
                 return;
             }
 
+            const requestedLatitude = this.latitude;
+            const requestedLongitude = this.longitude;
+            const addressRevision = this.addressRevision;
             this.reverseGeocoding = true;
 
             try {
                 const url = new URL(this.reverseUrl, window.location.origin);
-                url.searchParams.set('latitude', this.latitude);
-                url.searchParams.set('longitude', this.longitude);
+                url.searchParams.set('latitude', requestedLatitude);
+                url.searchParams.set('longitude', requestedLongitude);
 
                 const response = await fetch(url, {
                     headers: { Accept: 'application/json' },
                 });
                 const payload = await response.json();
+
+                if (requestedLatitude !== this.latitude || requestedLongitude !== this.longitude || addressRevision !== this.addressRevision) return;
 
                 if (!response.ok) {
                     throw new Error(payload.message || 'Alamat dari koordinat tidak ditemukan.');
