@@ -81,6 +81,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
         indicators: { ...(config.indicators ?? {}) },
         todayDate: config.todayDate ?? null,
         isOpen: false,
+        restoreFocusOnClose: true,
         loadingIndicators: false,
         indicatorLoadError: false,
         monthRequestSequence: 0,
@@ -249,7 +250,12 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                 onClose: () => {
                     this.isOpen = false;
                     this.syncTriggerAttributes();
-                    this.triggerElement?.focus?.();
+
+                    if (this.restoreFocusOnClose) {
+                        this.triggerElement?.focus?.();
+                    }
+
+                    this.restoreFocusOnClose = true;
                 },
             });
 
@@ -394,9 +400,15 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             this.instance?.open();
         },
 
-        close() {
+        close(restoreFocus = true) {
+            const wasOpen = this.isOpen;
+            this.restoreFocusOnClose = restoreFocus;
             this.instance?.close();
             this.isOpen = false;
+
+            if (!wasOpen) {
+                this.restoreFocusOnClose = true;
+            }
         },
 
         destroy() {
@@ -405,9 +417,11 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             this.cleanupLivewire = [];
             this.livewireBound = false;
 
+            this.restoreFocusOnClose = false;
             const instance = this.instance;
             this.instance = null;
             instance?.destroy();
+            this.restoreFocusOnClose = true;
 
             this.triggerElement?.removeEventListener?.('keydown', this.triggerKeydownHandler);
             this.triggerElement = null;
