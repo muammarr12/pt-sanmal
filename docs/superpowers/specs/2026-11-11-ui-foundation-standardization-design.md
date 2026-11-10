@@ -26,6 +26,8 @@ Standardize the SanMal UI design system through existing shared seams first, whi
 6. Audit current Flux and `x-ui.*` coverage before adding or replacing any library. A library is allowed when it provides meaningful leverage, is compatible with the Laravel/Livewire/Tailwind stack, supports the SanMal design language, and does not impose a Node.js runtime requirement in production. Evaluate licensing, maintenance, accessibility, customization, asset delivery, and hosting constraints before recommending adoption. Any new dependency or replacement requires explicit owner approval before installation.
 7. Keep Flatpickr Date Picker as an independent calendar/date-selection component and perform browser QA against its existing contract. Retain the current Week Strip implementation unchanged.
 8. Treat shared-hosting deployment as a first-class constraint: Node.js may be used during local development and the existing one-time asset build, but production must run the built application without Node.js, npm, Vite, or a resident JavaScript process.
+9. Apply the audited shared UI contracts across every active SanMal application page: Admin, Employee, Auth (login, registration, forgot/reset password and related screens), and every other discovered page. No role or page family is excluded by default; any exception must have a specific technical or product-design reason recorded in the page adoption matrix.
+10. Complete local automated and browser testing on the owner's development environment, then perform a final cross-application QA pass after all pages have adopted the shared contracts. The GitHub-connector-only implementation environment must not claim to have run local commands or browser tests.
 
 ## User Stories
 
@@ -49,6 +51,9 @@ Standardize the SanMal UI design system through existing shared seams first, whi
 18. As a maintainer, I want each recurring UI capability to have one canonical shared owner, so that fixes and accessibility improvements can be made once instead of duplicated across pages.
 19. As an owner, I want new UI libraries to be evaluated against the existing stack and hosting target before adoption, so that dependencies solve real gaps without creating unnecessary runtime or maintenance costs.
 20. As an owner, I want the production application to run without Node.js, so that it can be deployed to an entry-level PHP shared-hosting plan.
+21. As a user, I want every active page across Admin, Employee, Auth, and other application areas to use the shared UI contracts, so that no part of the application is left behind.
+22. As an owner, I want every page's adoption status and any exception documented, so that application-wide completion can be verified rather than inferred from representative samples.
+23. As an owner, I want local automated/browser test results reviewed before final QA, so that the final review is based on actual execution evidence.
 
 ## Approaches Considered
 
@@ -75,6 +80,17 @@ The implementation plan must inventory and classify the current reusable UI surf
 | Date/time | Flatpickr Date Picker, Week Strip, date range, time input | Preserve distinct workflow contracts; no Week Strip replacement |
 
 Classify each audited item as: (1) consistent and preserve, (2) visual adjustment, (3) interface/behavior unification, (4) missing shared owner requiring a new primitive, or (5) domain-specific variant that should remain distinct. Do not force every page into identical density or composition. Prefer a deep shared module with a small interface over thin wrappers that merely rename an existing Flux component.
+
+## Application-wide Page Adoption and Completion Contract
+
+- The adoption scope is **all active application pages**, not a representative subset. It includes every discovered Admin page, Employee page, Auth page (login, registration, forgot password, reset password, and related authentication screens), and all other active page families such as shared/system/error pages where applicable.
+- Build the page inventory from the actual route definitions, route names/middleware, Livewire page registrations, Blade view references, and active layouts. Do not infer completeness from directory names or a small set of representative routes. Record route/name, role or audience, view/component entry point, layout/shell, and whether the route is an interactive page or a supporting endpoint.
+- Maintain a page adoption matrix alongside the reusable component ownership map. Every active UI page must have a row and a status: `not started`, `in progress`, `adopted`, `locally verified`, or `exception`. Link the canonical layout/component owners used by that page and record local test/QA evidence.
+- Migrate in coherent batches (for example by role or page family) to keep each change reviewable, but do not treat completion of a batch or representative page as completion of the application. Every active page must reach `adopted` before the final QA phase.
+- A page may retain a distinct composition, density, width, or domain-specific interaction when justified. Shared contracts govern reusable behavior and foundations; they do not require visually identical page layouts.
+- Exceptions are permitted only for a documented technical constraint or a specific product/design requirement. Each exception must identify the page/route, the exact contract not adopted, the reason, the owner-approved disposition, and how it will be verified. No silent exclusions.
+- A route that is not a UI page (for example, an action endpoint or download response) must be classified as such in the inventory rather than counted as a missing page. Error/system pages that render UI remain in scope.
+- Application-wide completion is measurable: every active UI page is `adopted`, every exception is documented and approved, and no page remains `not started` or `in progress` when final QA begins.
 
 ## Current-State Audit
 
@@ -182,8 +198,10 @@ Tests must verify externally visible contracts at the highest practical seam and
 5. Keep existing `tests/js/attendance-date-picker.test.js` as the behavioral contract for date math, selection, synchronization, indicators, async request ordering, accessible trigger state, focus restoration, and future-date selection.
 6. Run the existing JavaScript tests and relevant Blade feature tests, then run the frontend build. Run Pint only if PHP files change.
 7. Perform browser QA for Flatpickr in Light and Dark at narrow mobile and desktop widths, including keyboard navigation, focus restoration, open/close, month switching, selected date synchronization, indicator refresh, reduced motion, and popup positioning/clipping.
-8. Perform visual checks for representative Admin and Employee pages at mobile, tablet, and desktop widths to verify the shared container without erasing role-specific layout differences.
-9. Report browser QA separately from unit/feature tests. If no browser runtime is available, state that the visual/interaction QA remains outstanding.
+8. Use the page adoption matrix to verify every active UI page has been migrated; representative pages are useful for early regression checks but are not a substitute for full page coverage.
+9. The owner runs the automated test commands, asset build, and browser suite locally because the implementation environment has GitHub Connector access only and no repository workspace/runtime. The implementation handoff must provide exact commands, expected outcomes, and a place to report results; do not mark these checks passed without the owner's execution evidence.
+10. After local results are reviewed and all active pages are adopted, perform final QA across the complete page inventory at mobile, tablet, and desktop sizes, in Light and Dark appearances, covering navigation, forms, data display, feedback, overlays, responsive behavior, keyboard/accessibility, and role-specific composition. Use risk-based interaction checks per page and deeper representative checks per shared component owner.
+11. Report automated tests, build, browser QA, and final cross-page QA as separate evidence categories. If a category has not been executed, mark it pending/not run rather than inferring success.
 
 Prior art includes the existing `tests/js/attendance-date-picker.test.js`, rendered Blade component tests, shared layout tests, and the repository's existing UI baseline Playwright suite. Extend those seams before introducing new test abstractions.
 
@@ -192,7 +210,7 @@ Prior art includes the existing `tests/js/attendance-date-picker.test.js`, rende
 - Replacing the existing Week Strip with Flatpickr or redesigning Week Strip behavior.
 - Changing attendance capture, clock-in/out, attendance calculations, overtime, leave, camera, GPS, watermark, upload, or audit behavior.
 - Changing route definitions, authorization, validation rules, Livewire domain state, request payloads, or database schema.
-- Rewriting every existing component regardless of audit findings.
+- Rewriting every existing component regardless of audit findings; however, every active page must be audited and either adopt the applicable shared contracts or have a documented, owner-approved exception.
 - Adding or replacing a UI library without a documented gap analysis and explicit owner approval.
 - Introducing a production runtime dependency on Node.js, npm, Vite dev server, PM2, or another persistent JavaScript process.
 - Forcing Admin and Employee into identical density, radius, or responsive composition.
@@ -206,7 +224,8 @@ Prior art includes the existing `tests/js/attendance-date-picker.test.js`, rende
 - This is a project-sized design because it establishes reusable UI ownership across the application, changes shared typography and page layout behavior, evaluates dependency choices, and includes browser and production-hosting verification gates.
 - The agreed design seam is `x-ui.page` for page container behavior and the existing global font tokens for typography. Prefer extending these interfaces rather than adding a second layout or typography system.
 - The gutter and vertical spacing values above are proposed defaults to validate against representative pages; implementation should adjust only if source inventory or visual QA demonstrates a concrete collision.
-- The source-level audit is partial. The implementation plan must begin with a targeted inventory of reusable UI owners and usages, `x-ui.page` usages, equivalent local page wrappers, font-loading assets, and representative Admin/Employee/Auth shells before changing global styles. It must also record the target shared-hosting requirements that remain unverified.
+- The source-level audit is partial. The implementation plan must begin with a complete inventory of active UI routes/pages across Admin, Employee, Auth, and all other page families, plus reusable UI owners/usages, `x-ui.page` usages, equivalent local page wrappers, font-loading assets, and active layouts/shells before changing global styles. Maintain a page adoption matrix and do not begin final QA until every active UI page is adopted or has an owner-approved documented exception.
+- The implementation environment has GitHub Connector access but no repository workspace/runtime. The owner runs local PHP/JS tests, build, and browser tests; the implementation agent reviews the supplied outputs and prepares exact commands but must not claim execution. Final cross-application QA occurs only after the local verification handoff.
 - The working branch was created from the verified `feature/ui-redesign` head. The implementation PR should target `feature/ui-redesign`, remain open, and not be merged without explicit owner approval.
 - No product code has been changed by this design. The design must be approved before the implementation plan is finalized and before implementation begins.
 - Library adoption remains open for evidence-based evaluation; the only hard runtime restriction is that production must not need Node.js. One-time asset compilation through the existing development/build pipeline is allowed.
