@@ -55,9 +55,16 @@
                 class="mx-auto w-full max-w-4xl min-w-0 rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm"
             >
                 <div class="mb-2 flex items-center justify-between gap-2">
-                    <div class="relative min-w-0 flex-1">
+                    <div class="flex min-w-0 shrink-0 items-center gap-1">
                         <input x-ref="input" type="text" tabindex="-1" aria-hidden="true">
-                        <flux:icon name="calendar-days" variant="micro" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--sanmal-text-muted)]" />
+                        <button
+                            type="button"
+                            x-on:click="open()"
+                            aria-label="{{ __('Buka kalender') }}"
+                            class="flex size-9 shrink-0 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
+                        >
+                            <flux:icon name="calendar-days" variant="micro" />
+                        </button>
                     </div>
 
                     <div class="flex shrink-0 items-center gap-0.5">
@@ -79,8 +86,9 @@
                         <button
                             type="button"
                             x-on:click="shiftWeek(1)"
+                            x-bind:disabled="!canShiftWeek(1)"
                             aria-label="{{ __('Minggu berikutnya') }}"
-                            class="flex size-9 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
+                            class="flex size-9 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <flux:icon name="chevron-right" variant="micro" />
                         </button>
@@ -93,10 +101,12 @@
                             type="button"
                             x-on:click="selectDate(day.date)"
                             x-bind:aria-pressed="(selectedDate === day.date).toString()"
+                            x-bind:disabled="day.disabled"
                             x-bind:class="{
                                 'bg-sanmal-brand-blue text-white dark:bg-sanmal-surface-primary-dark': selectedDate === day.date,
-                                'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary': selectedDate !== day.date,
-                                'ring-1 ring-sanmal-brand-blue dark:ring-sanmal-brand-blue-light': day.today && selectedDate !== day.date
+                                'text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary': selectedDate !== day.date && !day.disabled,
+                                'ring-1 ring-sanmal-brand-blue dark:ring-sanmal-brand-blue-light': day.today && selectedDate !== day.date,
+                                'cursor-not-allowed opacity-40': day.disabled
                             }"
                             class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
                         >
@@ -143,7 +153,7 @@
         <div class="flex shrink-0 items-center gap-0.5">
             @if ($interaction === 'livewire')
                 <x-ui.button size="sm" variant="ghost" icon="chevron-left" wire:click="shiftWeek(-1)" aria-label="{{ __('Minggu sebelumnya') }}" />
-                <x-ui.button size="sm" variant="ghost" icon="chevron-right" wire:click="shiftWeek(1)" aria-label="{{ __('Minggu berikutnya') }}" />
+                <x-ui.button size="sm" variant="ghost" icon="chevron-right" wire:click="shiftWeek(1)" aria-label="{{ __('Minggu berikutnya') }}" :disabled="$weekDays[0]['date'] >= Carbon\\Carbon::parse($todayDate)->startOfWeek(Carbon\\Carbon::MONDAY)->toDateString()" />
                 <x-ui.button size="sm" variant="ghost" wire:click="selectDate('{{ $todayDate }}')">{{ __('Hari ini') }}</x-ui.button>
             @else
                 <button type="button" x-on:click="$dispatch('admin-calendar-week', { direction: -1 })" aria-label="{{ __('Minggu sebelumnya') }}" class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary"><flux:icon name="chevron-left" variant="micro" /></button>
@@ -162,6 +172,7 @@
                 @if ($interaction === 'livewire')
                     wire:key="attendance-week-day-{{ $day['date'] }}"
                     wire:click="selectDate('{{ $day['date'] }}')"
+                    @disabled($day['date'] > $todayDate)
                 @else
                     x-on:click="$dispatch('admin-calendar-select', { date: '{{ $day['date'] }}' })"
                 @endif
