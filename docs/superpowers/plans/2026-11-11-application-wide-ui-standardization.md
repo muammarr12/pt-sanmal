@@ -253,7 +253,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 
 | Task | Status | Evidence |
 |---|---|---|
-| T0 Baseline audit | In progress — local route registration and focused test evidence received; Project show dispatch, Livewire failures, browser reproduction, and exhaustive color scan remain open | Local `route:list` reports 125 routes; Fortify registration confirmed; focused QA: 67 passed / 11 failed across separate invocations. Details and limitations in `docs/ui/UI-FOUNDATION-QA.md`. |
+| T0 Baseline audit | In progress — local route registration and focused QA received; four daily-recap failures traced to historical fixture-date mismatch; findings queue exception and compact-row contract remain open | Local `route:list` reports 125 routes; Fortify registration confirmed; focused QA: 67 passed / 11 failed. Source audit committed in `docs/ui/UI-FOUNDATION-QA.md`; no production/test code changed. |
 | T1 Ownership/contracts | In progress: initial contracts drafted | This plan + UX contract |
 | T2 Datepicker single/range | Not started | — |
 | T3 Theme flicker | Not started | — |
