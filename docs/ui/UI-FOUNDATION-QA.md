@@ -76,7 +76,7 @@ Owner manual browser inspection (do not run Playwright yet; it is deferred at th
 
 1. Sign in with a local Superadmin account.
 2. Open `/admin/kehadiran`. Confirm the date range starts at the current WITA date. Select a start date, then an end date; verify the page remains interactive during Livewire updates and both hidden models reflect the selection. Clear both endpoints, then use Reset filter and confirm the range returns to WITA today.
-3. Open `/admin/audit-log`. Confirm the range is one visible input, choose both endpoints, submit, and verify the URL retains `from=YYYY-MM-DD` and `to=YYYY-MM-DD`. Clear the range and submit again; both query keys should be empty/absent without a stale value.
+3. Open `/admin/audit-log`. Confirm the range is one visible input, choose both endpoints, submit, and verify the URL retains `from=YYYY-MM-DD` and `to=YYYY-MM-DD`. Also open the page with only a `to` query value, confirm it is preserved as an end boundary, and choose an earlier start to complete the range. Clear the range and submit again; both query keys should be empty/absent without a stale value.
 4. Open `/admin/pegawai/create`. Choose a joined date, then submit with another required field intentionally missing. Confirm the validation response restores the selected date. Clear the optional date and confirm it remains empty.
 5. Open an existing local Employee at `/admin/pegawai/{employee}/edit`. Confirm the stored joined date is displayed and can be cleared. Do not save changes to production or non-disposable data.
 6. Test keyboard access: Tab to the input, Enter/Space to open, arrow navigation, Enter to select, Escape to close, and confirm focus returns to the input. Verify the clear action has an accessible name and is disabled with the field.
