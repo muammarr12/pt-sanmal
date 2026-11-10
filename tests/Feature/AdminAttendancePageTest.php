@@ -34,6 +34,22 @@ function attendancePageEmployee(string $name): Employee
     return Employee::query()->create(['user_id' => $user->id]);
 }
 
+it('renders the admin attendance date filter as one Livewire range picker', function () {
+    $today = CarbonImmutable::now('Asia/Makassar')->toDateString();
+    $html = Livewire::actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->html();
+
+    expect($html)
+        ->toContain('data-date-picker-mode="range"')
+        ->toContain('name="dateFrom"')
+        ->toContain('name="dateTo"')
+        ->toContain('wire:model.live="dateFrom"')
+        ->toContain('wire:model.live="dateTo"')
+        ->toContain('value="'.$today.'"')
+        ->not->toContain('type="date"');
+});
+
 it('shows employees without attendance only for a single-day unfiltered view', function () {
     $admin = attendancePageAdmin();
     attendancePageEmployee('Pegawai Alpha');
