@@ -36,7 +36,6 @@ it('renders one visible range control and preserves both backend field names and
     ')
         ->assertSee('Periode absensi')
         ->assertSee('data-date-picker-mode="range"', false)
-        ->assertSee('data-date-picker-mode="range"', false)
         ->assertSee('data-date-picker-input', false)
         ->assertDontSee('wire:ignore', false)
         ->assertSee('name="dateFrom"', false)
@@ -68,7 +67,7 @@ it('renders validation errors for both endpoints of a range', function () {
         ->assertSee('aria-invalid="true"', false);
 });
 
-it('keeps the visible field disabled and required without disabling its semantic range values', function () {
+it('marks the date picker disabled and required', function () {
     $this->blade('
         <x-ui.date-picker
             mode="range"
