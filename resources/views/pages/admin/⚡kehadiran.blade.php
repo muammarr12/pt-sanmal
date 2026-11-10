@@ -637,6 +637,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
         <x-ui.card padding="p-4 sm:p-5" class="overflow-hidden">
             <x-admin.attendance-filters
+                :date-from="$this->dateFrom"
+                :date-to="$this->dateTo"
                 :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
                 :values="$this->filterValues"
                 :options="$this->filterOptions"
