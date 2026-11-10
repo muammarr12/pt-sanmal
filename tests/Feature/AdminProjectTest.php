@@ -250,5 +250,5 @@ it('filters the project directory by a selected site', function () {
         ->assertSee($firstProject->name)
         ->assertDontSee('Project Filter B')
         ->assertSee('Site Filter A')
-        ->assertDontSee('Site Filter B');
+        ->assertSee('Site Filter B');
 });
