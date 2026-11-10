@@ -616,3 +616,41 @@ test('can close for the hidden fallback branch without stealing focus from its s
 
     assert.equal(harness.triggerFocusCalls, 1);
 });
+
+
+test('opens the month picker with Enter from the visible keyboard trigger', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+
+    harness.component.init();
+
+    let prevented = false;
+    harness.triggerListeners.keydown({
+        key: 'Enter',
+        preventDefault() {
+            prevented = true;
+        },
+    });
+
+    assert.equal(prevented, true);
+    assert.equal(harness.openCalls, 1);
+    assert.equal(harness.component.isOpen, true);
+});
+
+test('omits inherited object keys as unknown monthly indicator states', () => {
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        indicators: {
+            '2026-11-06': 'toString',
+            '2026-11-07': 'constructor',
+        },
+    });
+
+    harness.component.init();
+
+    for (const date of ['2026-11-06', '2026-11-07']) {
+        const day = createDayElement(date);
+        harness.options.onDayCreate(null, null, harness.instance, day);
+
+        assert.equal(day.markers.length, 0);
+    }
+});
