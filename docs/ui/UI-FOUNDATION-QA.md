@@ -155,7 +155,7 @@ The standalone `admin.locations.show` route is intentionally not registered: Loc
 
 ### Date and time input inventory
 
-The source audit now finds **16 native date-only input occurrences across 10 app-owned Blade view/component files**: 15 are in active route-backed workflows across 9 files; one additional input is in the dormant legacy recap component used by an unrouted legacy view.
+The source audit now finds **16 date-only input declarations across 10 app-owned Blade view/component files**: 15 are in active route-backed workflows across 9 files; one additional native input is in the dormant legacy recap component used by an unrouted legacy view. The Admin attendance pair is declared through `x-ui.input` (which renders `flux:input`) rather than a literal native `<input>` tag.
 
 | Source | Count | Initial classification |
 |---|---:|---|
@@ -173,7 +173,7 @@ The source audit now finds **16 native date-only input occurrences across 10 app
 
 The six semantic range pairs are Project dates, Audit Log filters, Leave Request creation dates, Admin attendance filters, Employee request-list filters, and Employee attendance-history filters. The three active single-date fields are Employee joined_at on create/edit and the Livewire daily-recap date. The legacy date-calendar-filter is a fourth source-level single input but is outside the active route path because its Blade caller is unrouted.
 
-The initial search also found **6 datetime-local inputs in 5 files**: Admin overtime detail (2), Employee overtime form (1), Employee attendance correction (1), Admin attendance correction modal (1), and Employee attendance view (1). These are not date-only fields and must not be migrated to date-only Flatpickr. No native `type="time"`, `type="month"`, or `type="week"` occurrences were found by the source search. This does not rule out date-like Flux fields or JavaScript-generated controls; those remain to be checked.
+The source inventory also found **6 `datetime-local` inputs in 5 files**: Admin overtime detail (2), Employee overtime form (1), Employee attendance correction (1), Admin attendance correction modal (1), and Employee attendance view (1). These are not date-only fields and must not be migrated to date-only Flatpickr. No native `type="time"`, `type="month"`, or `type="week"` occurrences were found by the source search. This does not rule out date-like Flux fields or JavaScript-generated controls; those remain to be checked.
 
 The current attendance datepicker is a specialized Employee attendance calendar with status indicators and Week Strip synchronization. It is not yet a general-purpose single/range owner. The Week Strip and the recap page's desktop calendar remain separate interaction patterns.
 
@@ -205,6 +205,30 @@ All date-only serialization should remain a literal Y-m-d value; do not round-tr
 
 The central stylesheet defines a substantial semantic token set, but the source search still finds residual legacy utilities in active views/components, including `text-red-*`, `bg-red-*`, `text-blue-*`, and `bg-blue-*` in attendance camera, Employee overtime/leave/attendance/history, and Admin leave/overtime/attendance-correction surfaces. These usages need contextual classification (error, warning, destructive action, informational link, selected state) before replacement. The CSS also contains several direct hex values in button/badge variants and a second Employee dialect surface override; these are not automatically defects, but need to be checked for token ownership and duplication.
 
+### Flux and JavaScript-generated date control scan — 2026-11-11
+
+- `composer.json` declares `livewire/flux: ^2.13.1`. The app-owned `x-ui.input` wrapper delegates to `flux:input` and forwards its `type` prop. The Admin attendance range currently uses this wrapper with `type="date"`; other active date declarations are native inputs.
+- The source search found no `flux:date-picker` usage. Current Flux documentation distinguishes the Date picker as a Flux Pro component; the generic Flux input remains the current installed owner path. The app already imports Flatpickr in `resources/js/app.js` and registers a specialized `attendanceDatePicker` Alpine component. The shared single/range control should therefore extend the app-owned Flatpickr integration rather than introduce Flux Pro or a second date library.
+- The eight current files under `resources/js` were inspected. No JavaScript code creates date/time/month/week input elements or initializes another datepicker. Date handling in `attendance-date-picker.js` is limited to parsing/formatting date-only strings and syncing the Employee calendar/Week Strip.
+- This closes the inspected Flux/JavaScript source gap for current tracked files; runtime DOM inspection and a broader scan for dynamically injected third-party controls remain part of local QA.
+
+### Extended semantic color scan — 2026-11-11
+
+This is a targeted source scan of the central stylesheet, shared UI/attendance components, and affected Admin/Employee workflow views; it is not yet an exhaustive scan of every active page and Auth view.
+
+**Confirmed drift requiring semantic review:**
+
+- `resources/css/app.css` defines semantic `--color-sanmal-danger`, `--color-sanmal-success`, warning/info tokens, and text-role tokens, but `.sanmal-button-danger` still hardcodes red hex values across default/hover/active and dark variants. These should be mapped to danger surface/foreground/hover tokens, not simply replaced with one generic color.
+- `.sanmal-badge-success/warning/danger/info/neutral` define light and dark surface/foreground colors with raw hex values even though semantic foreground tokens exist. Their surface tokens/variants should be centralized before adoption.
+- `.dialect-employee` overrides `--sanmal-surface-page` and `--sanmal-border` with a second pair of raw hex values; the dark dialect then overrides them again. Confirm whether this Employee light palette is an intentional brand/dialect distinction or redundant token duplication.
+- The compatibility rules only normalize `.text-blue-700` and `.focus-visible:outline-blue-600` in both dialects. They do not cover the remaining blue link/hover classes found in Employee attendance (e.g. `text-blue-600`, `hover:bg-blue-50`, `hover:text-blue-700`) or every direct feedback utility.
+- Status filter dots in Admin Leave, Overtime, and Attendance Correction lists use `amber-500`, `emerald-500`, and `red-500`; their selected state becomes white. These should map to shared status roles and be checked against selected-state contrast in both themes.
+- Admin Overtime detail uses `amber-50/300/900` and `emerald-50` surfaces; Employee attendance history uses an `amber-50/800` notice. These light-only surfaces need explicit dark counterparts or semantic callout tokens.
+- Attendance camera surfaces intentionally use dark neutral backgrounds and white text for media contrast. Their error/success text classes (`red` / `green`) are semantic feedback candidates and should be checked against both themes rather than normalized as generic neutrals.
+- Destructive cancellation actions in Employee Leave/Overtime use red text and hover surfaces; retain destructive meaning while migrating to shared danger action tokens.
+
+**Scope caution:** direct color utilities are not automatically defects. Preserve intentional media contrast, status/data visualization, brand colors, and semantic feedback. No color code has been changed in this audit.
+
 ### Regression triage
 
 Historical owner-provided QA recorded:
@@ -235,9 +259,9 @@ These are historical baseline notes only. They were not rerun on this audit head
 ### Remaining T0 work
 
 - Finish route reconciliation with owner/local `php artisan route:list` evidence for Fortify-generated routes and resolve the registered-but-unimplemented `admin.projects.show` contract; the static 40-page matrix reconciliation and route anomaly are recorded above.
-- Complete a repository-wide scan for date-like Flux/JS-generated fields and obtain owner-run tests for the range adapter paired values, validation restoration, Livewire updates, query preservation, and timezone behavior. Static binding contracts for all six range pairs and three active single fields are now recorded above.
+- Obtain owner-run tests for the range adapter paired values, validation restoration, Livewire updates, query preservation, and timezone behavior. Current Flux and tracked JavaScript date-control paths have been inspected; runtime DOM verification remains open.
 - Reproduce theme flicker in a real browser and identify whether it is initial paint, transitions, or component lifecycle.
-- Complete color/token scan across all active page and shared component views.
+- Finish the exhaustive color/token scan across remaining active Admin/Employee/Auth views and shared components; targeted findings from the central stylesheet, shared attendance/UI components, and affected workflow views are recorded above.
 - Obtain fresh owner-run focused tests/build/browser evidence and record exact outputs.
 
 ## Evidence ledger
