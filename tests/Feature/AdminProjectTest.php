@@ -12,6 +12,7 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
 function projectAdminUser(UserRole $role = UserRole::Admin): User
@@ -42,7 +43,7 @@ function projectSite(Client $client, string $name): Location
 }
 
 it('does not register an unused project show route', function () {
-    expect(\\Illuminate\\Support\\Facades\\Route::has('admin.projects.show'))->toBeFalse();
+    expect(Route::has('admin.projects.show'))->toBeFalse();
 });
 
 it('allows admins and superadmins to manage project master data', function () {
