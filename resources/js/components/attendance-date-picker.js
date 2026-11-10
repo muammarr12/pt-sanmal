@@ -133,7 +133,7 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
                 this.triggerElement = trigger;
 
                 this.triggerKeydownHandler ??= (event) => {
-                    if (event.key === ' ') {
+                    if (event.key === ' ' || event.key === 'Enter') {
                         event.preventDefault();
                         this.open();
                     }
@@ -379,7 +379,9 @@ export function createAttendanceDatePicker(config = {}, dependencies = {}) {
             }
 
             const status = this.indicators[date];
-            const label = STATUS_LABELS[status];
+            const label = Object.hasOwn(STATUS_LABELS, status)
+                ? STATUS_LABELS[status]
+                : null;
 
             if (!label) {
                 return;
