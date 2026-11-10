@@ -38,7 +38,7 @@
                     {{ $employeeName }}
                 </flux:heading>
                 <flux:text class="text-xs text-sanmal-text-muted">
-                    {{ __('ID Pegawai:') }} <span class="tabular-nums">{{ $employee->employee_number ?? $employee->id }}</span>
+                    {{ __('ID Pegawai:') }} <span class="sanmal-numeric">{{ $employee->employee_number ?? $employee->id }}</span>
                 </flux:text>
             </div>
         </div>
@@ -53,7 +53,7 @@
         @if ($daily['events']->isNotEmpty())
             <ul class="grid grid-cols-2 gap-2" aria-label="{{ __('Catatan waktu absensi') }}">
                 @foreach ($daily['events'] as $event)
-                    <li class="flex items-center justify-between gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2 ">
+                    <li class="flex items-center justify-between gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2">
                         <span class="flex min-w-0 items-center gap-2 text-sm text-sanmal-text-secondary">
                             <span
                                 aria-hidden="true"
@@ -63,7 +63,7 @@
                         </span>
                         <time
                             datetime="{{ $event->effectiveRecordedAtLocal()->format('c') }}"
-                            class="text-sm font-semibold tabular-nums text-sanmal-text-primary"
+                            class="text-sm font-semibold sanmal-numeric text-sanmal-text-primary"
                         >
                             {{ $event->effectiveRecordedAtLocal()->format('H:i') }}
                         </time>
@@ -74,7 +74,7 @@
             <p class="sr-only">{{ __('Tidak ada catatan clock in/out.') }}</p>
             <div aria-hidden="true" class="grid grid-cols-2 gap-2">
                 @foreach ([__('Masuk'), __('Pulang')] as $slotLabel)
-                    <div class="flex items-center justify-between gap-2 rounded-[var(--sanmal-dialect-radius)] border border-dashed border-sanmal-border px-3 py-2 ">
+                    <div class="flex items-center justify-between gap-2 rounded-[var(--sanmal-dialect-radius)] border border-dashed border-sanmal-border px-3 py-2">
                         <span class="text-sm text-sanmal-text-muted">{{ $slotLabel }}</span>
                         <span class="text-sm text-sanmal-text-muted">&ndash;</span>
                     </div>
@@ -95,7 +95,7 @@
         @endif
     </div>
 
-    <div class="mt-3 border-t border-sanmal-border pt-2 ">
+    <div class="mt-3 border-t border-sanmal-border pt-2">
         <flux:modal.trigger :name="$modalName">
             <x-ui.button variant="ghost" icon="pencil-square" class="-ms-2 min-h-11 sm:min-h-9">
                 {{ __('Koreksi status harian') }}
@@ -117,7 +117,7 @@
                 </flux:text>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2.5 text-sm ">
+            <div class="flex flex-wrap items-center gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2.5 text-sm">
                 <span class="text-xs text-sanmal-text-muted">{{ __('Status saat ini') }}</span>
                 <x-ui.badge :color="$badgeColor">{{ $daily['label'] }}</x-ui.badge>
             </div>
