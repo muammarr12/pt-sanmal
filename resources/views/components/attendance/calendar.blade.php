@@ -22,7 +22,8 @@
             <button
                 type="button"
                 x-show="useFlatpickrPrototype"
-                x-on:click="useFlatpickrPrototype = false; $dispatch('attendance-calendar-fallback')"
+                x-ref="legacyFallbackButton"
+                x-on:click="useFlatpickrPrototype = false; $dispatch('attendance-calendar-fallback'); $nextTick(() => $refs.flatpickrPrototypeButton?.focus())"
                 class="min-h-9 rounded-lg px-3 text-xs font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
             >
                 {{ __('Gunakan kalender lama') }}
@@ -31,7 +32,8 @@
                 type="button"
                 x-cloak
                 x-show="!useFlatpickrPrototype"
-                x-on:click="useFlatpickrPrototype = true"
+                x-ref="flatpickrPrototypeButton"
+                x-on:click="useFlatpickrPrototype = true; $nextTick(() => $refs.legacyFallbackButton?.focus())"
                 class="min-h-9 rounded-lg px-3 text-xs font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
             >
                 {{ __('Coba kalender Flatpickr') }}
@@ -49,7 +51,7 @@
                     onMonthChange: (month) => $wire.calendarIndicatorsForMonth(month),
                 })"
                 x-init="bindLivewire($wire)"
-                x-on:attendance-calendar-fallback.window="close()"
+                x-on:attendance-calendar-fallback.window="close(false)"
                 class="mx-auto w-full max-w-4xl min-w-0 rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm"
             >
                 <div class="mb-2 flex items-center justify-between gap-2">
