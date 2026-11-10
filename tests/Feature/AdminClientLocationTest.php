@@ -484,8 +484,17 @@ it('renders office before the client directory with independent pagination and c
         ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
         ->assertSee('Office Pagination 9')
         ->assertSee('Client Pagination 9')
-        ->assertSee('office_page=1')
         ->assertSee('page=1');
+
+    $officePaginator = $response->viewData('offices');
+    $clientPaginator = $response->viewData('clients');
+
+    expect($officePaginator->getPageName())->toBe('office_page')
+        ->and($officePaginator->currentPage())->toBe(2)
+        ->and($officePaginator->url(1))->toContain('office_page=1')
+        ->and($clientPaginator->getPageName())->toBe('page')
+        ->and($clientPaginator->currentPage())->toBe(2)
+        ->and($clientPaginator->url(1))->toContain('page=1');
 
     $this->actingAs($admin)
         ->get(route('admin.clients.index', ['q' => 'Site Aggregate Aktif']))
@@ -651,5 +660,5 @@ it('limits client site project previews to three and links to the filtered proje
         ->assertSee('Project Preview C')
         ->assertDontSee('Project Preview D')
         ->assertSee('Lihat semua Project')
-        ->assertSee(route('admin.projects.index', ['client_id' => $client->id, 'location_id' => $site->id]), false);
+        ->assertSee(route('admin.projects.index', ['client_id' => $client->id, 'location_id' => $site->id]));
 });
