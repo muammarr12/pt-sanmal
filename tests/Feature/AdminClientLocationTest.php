@@ -3,6 +3,7 @@
 use App\Actions\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\ProjectStatus;
+use App\Enums\ProjectType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
@@ -141,8 +142,10 @@ it('shows client sites and opens a location form with its client preselected', f
         ->assertSee('Master Data Client')
         ->assertSee('sm:grid-cols-2 lg:grid-cols-3', false)
         ->assertSee('bg-sanmal-surface-card', false)
-        ->assertSee('Site Klien')
-        ->assertSee('Kantor Internal Modul');
+        ->assertSee('Office Internal SanMal')
+        ->assertSee('Daftar Client')
+        ->assertSee('Kantor Internal Modul')
+        ->assertDontSee('Site Klien');
 
     $this->actingAs($admin)
         ->get(route('admin.clients.show', $client))
@@ -382,4 +385,72 @@ it('enforces location ownership and project status constraints in the database',
         'location_id' => $site->id,
         'status' => 'archived',
     ]))->toThrow(QueryException::class);
+});
+
+
+it('renders office before the client directory with independent pagination and client site aggregates', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create([
+        'code' => 'CL-AGGREGATE',
+        'name' => 'Client Aggregate',
+        'phone' => '0411000000',
+        'address' => 'Makassar',
+    ]);
+    $activeSite = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Aggregate Aktif',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Aggregate Nonaktif',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => false,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-AGGREGATE',
+        'name' => 'Project Aggregate',
+        'project_type' => ProjectType::Service,
+        'location_id' => $activeSite->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    foreach (range(1, 21) as $index) {
+        Client::query()->create([
+            'code' => 'CL-PAGE-'.$index,
+            'name' => 'Client Pagination '.$index,
+        ]);
+    }
+
+    foreach (range(1, 12) as $index) {
+        Location::query()->create([
+            'client_id' => null,
+            'name' => 'Office Pagination '.$index,
+            'type' => 'office',
+            'timezone' => 'Asia/Makassar',
+            'is_active' => true,
+        ]);
+    }
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.clients.index', ['page' => 2, 'office_page' => 2]))
+        ->assertOk()
+        ->assertSee('id="office-internal"', false)
+        ->assertSee('id="client-directory"', false)
+        ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
+        ->assertSee('Office Pagination 12')
+        ->assertSee('Client Pagination 21')
+        ->assertSee('office_page=1')
+        ->assertSee('page=1');
+
+    $response->assertDontSee('Client aktif');
+    $this->actingAs($admin)
+        ->get(route('admin.clients.index', ['q' => 'Site Aggregate Aktif']))
+        ->assertOk()
+        ->assertSee('Client Aggregate')
+        ->assertDontSee('Office Pagination 1');
 });
