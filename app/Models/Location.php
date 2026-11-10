@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
  * @property string $name
  * @property string $type
  * @property string|null $address
+ * @property string|null $google_maps_url
  * @property string|null $latitude
  * @property string|null $longitude
  * @property string $timezone
