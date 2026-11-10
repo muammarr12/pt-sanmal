@@ -19,11 +19,12 @@ In-scope:
 - `resources/views/pages/admin/employees/create.blade.php`
 - `resources/views/pages/admin/employees/edit.blade.php`
 - Test feature yang secara langsung mengunci perilaku/render halaman tersebut.
+- Sorting server-side pada kolom Akun, Nomor, Role, dan Jabatan di tabel desktop index (scope extension yang disetujui owner pada 2026-11-10).
 - Dokumentasi QA dan handoff fase.
 
 Out-of-scope:
-- Controller, Action, Model, migration, route, policy, dan service kecuali audit menemukan bug kontrak yang menghalangi UI; perubahan semacam itu harus dihentikan dan diajukan sebagai scope terpisah.
-- Perubahan search semantics, query, filter, sort, pagination, authorization, role assignment, employee number generation, activation, dan credential lifecycle.
+- Action, Model, migration, route, policy, dan service. Controller index boleh berubah terbatas untuk menerapkan sorting yang diizinkan; tidak ada perubahan business workflow.
+- Perubahan search semantics, filter semantics, pagination semantics, authorization, role assignment, employee number generation, activation, dan credential lifecycle. Pengecualian eksplisit: parameter sort/direction baru untuk empat kolom yang disetujui owner.
 - Redesign halaman admin lain.
 - Perubahan global token, tema, atau shared primitive tanpa bukti bahwa owner canonical saat ini tidak memadai.
 
@@ -160,7 +161,7 @@ Verifikasi minimal:
 
 - [ ] Index menampilkan phone pada desktop table dan mobile card.
 - [ ] Phone kosong ditampilkan sebagai `—` secara konsisten.
-- [ ] Search tidak mencari phone; query dan hasil pencarian tidak berubah.
+- [ ] Search tidak mencari phone; query dan hasil pencarian tidak berubah.\n- [ ] Empat kolom desktop yang disetujui dapat diurutkan server-side dengan allowlist, aria-sort, filter persistence, dan pagination yang konsisten.
 - [ ] Create tetap menyimpan data dengan field/validasi/role behavior yang sama.
 - [ ] Create responsive dan mempertahankan old input serta error states.
 - [ ] Edit menggunakan satu workspace dengan divider, bukan section cards terpisah.
@@ -189,7 +190,7 @@ Verifikasi minimal:
 | Dark theme tertinggal | QA visual dan assertion state untuk Light/Dark |
 | Mobile table/card overflow | Uji viewport 360px dengan phone panjang dan nama/posisi panjang |
 
-## 10. Keputusan yang sengaja tidak dibuka ulang
+## 10. Keputusan tambahan — sorting index (2026-11-10)\n\nAtas permintaan eksplisit owner setelah implementasi awal, scope diperluas untuk membuat kolom Akun, Nomor, Role, dan Jabatan sortable. Ini adalah pengecualian terkontrol terhadap larangan perubahan sorting pada spec awal. Search, filter semantics, pagination, dan data yang ditampilkan tetap dipertahankan.\n\n## 11. Keputusan yang sengaja tidak dibuka ulang
 
 - Tidak menambahkan phone ke search.
 - Tidak mengubah edit menjadi beberapa kartu.
