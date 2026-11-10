@@ -1,0 +1,93 @@
+# SanMal Design System
+
+**Status:** Maintained visual contract  
+**Scope:** Admin, Employee, shared authenticated, Auth, and system UI  
+**Locale baseline:** Indonesian (id-ID); domain timezone remains owned by the relevant workflow  
+**Themes:** Light and Dark
+
+## Product direction
+
+SanMal is an operational workforce and attendance application. The interface should feel clear, dependable, efficient, and calm under frequent daily use. Visual consistency comes from shared tokens and component behavior—not from forcing every role or page into the same composition.
+
+Use a restrained enterprise visual language: clear information hierarchy, purposeful density, readable typography, predictable spacing, and semantic color. Avoid decorative gradients, excessive shadows, arbitrary accent colors, and page-local design dialects.
+
+## Typography
+
+- **Interface/body:** Plus Jakarta Sans.
+- **Numeric data:** IBM Plex Sans with tabular numerals through the canonical numeric utility.
+- **Code/technical identifiers:** IBM Plex Mono only where monospaced alignment communicates meaning.
+- Do not style incidental numbers in prose as numeric data.
+- Preserve clear hierarchy through size, weight, line-height, and spacing rather than font-family proliferation.
+
+## Color and theme
+
+Use the SanMal semantic CSS tokens as the source of truth. Components must consume semantic roles rather than hardcoded palette values.
+
+- **Surfaces:** page, sidebar, primary, card, secondary, inset, elevated.
+- **Text:** primary, secondary, muted, sidebar, and semantic feedback text.
+- **Borders/controls:** shared border and control-border tokens.
+- **Brand:** SanMal blue and yellow only for brand or explicitly defined emphasis.
+- **Feedback:** success, warning, danger, and info; never communicate status by color alone.
+
+Light and Dark must preserve the same semantic hierarchy. Theme initialization must avoid a flash of the wrong theme. Theme transitions may be subtle, but must not create flashing, intermediate incorrect colors, or layout shifts. Reduced-motion preferences take precedence.
+
+## Layout and spacing
+
+- `x-ui.page` is the canonical owner of outer page width, centering, responsive horizontal gutters, and page-level vertical rhythm.
+- Preserve intentional spacing inside cards, sections, forms, and domain compositions.
+- Page width and density may vary by workflow; do not stretch focused forms or constrain dense operational views without reason.
+- Responsive layouts must be designed for 360px, 768px, and 1280px baseline widths, with additional checks for long content and zoom.
+- Keep scroll ownership explicit. A table's internal scrolling must not clip sibling forms or the shared page shell.
+
+## Shape, borders, elevation, and icons
+
+- Reuse the existing SanMal radius tokens and component dialects.
+- Prefer borders and surface contrast over decorative shadows.
+- Icons must have consistent size, alignment, and accessible labels when they are the only control content.
+- Interactive targets must remain comfortable on touch; important touch controls should aim for approximately 44px.
+
+## Component styling
+
+Extend canonical owners before introducing new component dialects. Use explicit, business-named variants only when the workflow requires a real distinction.
+
+- Buttons separate **intent** (brand, neutral, success, warning, info, danger) from **emphasis** (solid, outline, ghost/link).
+- Form fields share label, description, error, focus, disabled, and busy states.
+- Badges and status indicators use semantic tone and retain readable text/icon cues.
+- Cards, tables, navigation, feedback, dialogs, popovers, and date controls follow the maintained UX contract.
+- Loading, empty, no-results, error, and disabled states reserve stable geometry and do not cause content jumps.
+
+## Date and time presentation
+
+- All app-owned date-only inputs use the shared Flatpickr datepicker.
+- The canonical datepicker supports `single` and `range` modes.
+- A date range is represented by one visible UI field while preserving the existing backend field names, values, validation, URL state, and timezone/date-only semantics.
+- Independent domain dates (for example, a start date and end date that represent separate attributes rather than a period filter) remain separate single-date fields.
+- Date-time, time, month, and week inputs must be inventoried separately and assigned an explicit owner; do not silently change their data semantics.
+- Locale, display format, parsing, serialization, and timezone behavior must follow the domain contract. Date-only values must not be shifted by timezone conversion.
+- The Employee Week Date Strip remains a distinct presentation/navigation component and is not replaced by Flatpickr.
+
+## Information hierarchy and page composition
+
+Page composition may change when an audit identifies unclear priority, duplicated information, poor grouping, excessive cognitive load, or a workflow that is difficult to complete.
+
+Allowed improvements include:
+- Reordering sections and grouping related information.
+- Clarifying page title, context, primary action, and secondary actions.
+- Improving filter placement, progressive disclosure, and responsive information density.
+- Making important status, date, identity, and next-step information easier to scan.
+- Removing genuinely redundant presentation when the underlying information and workflow remain intact.
+
+Any material workflow change, domain rule, authorization, validation contract, data mutation, route contract, or backend API change requires separate owner approval. Preserve role-specific needs and operational context.
+
+## Accessibility and interaction
+
+Target WCAG 2.2 AA for owned UI. Use semantic buttons and links, visible keyboard focus, accessible names, associated field errors, keyboard-equivalent interactions, sufficient contrast, and reduced-motion support. Dialogs must define focus placement, Escape behavior, background interaction, and focus restoration. Hover must never be the only way to discover or use an action.
+
+## Governance
+
+1. Resolve canonical ownership before implementing a repeated capability.
+2. Update this document when a visual-system decision changes.
+3. Update `docs/ui/UX-CONTRACT.md` when behavior or interaction contracts change.
+4. Update `docs/ui/COMPONENT-OWNERSHIP.md` and `docs/ui/PAGE-ADOPTION-MATRIX.md` as owners and adoption evidence change.
+5. Do not add a competing library or dependency without a documented gap analysis and explicit owner approval.
+6. Production must continue to work from prebuilt assets without Node.js/npm/Vite running on the hosting account.
