@@ -50,7 +50,7 @@
                             @elseif ($employee->user->accountActivation?->consumed_at)
                                 {{ __('Tautan digunakan') }}
                             @elseif ($employee->user->accountActivation?->isUsable())
-                                <time class="tabular-nums" datetime="{{ $employee->user->accountActivation->expires_at->toIso8601String() }}">{{ __('Aktif sampai :date', ['date' => $employee->user->accountActivation->expires_at->format('d M Y H:i')]) }}</time>
+                                <time class="sanmal-numeric" datetime="{{ $employee->user->accountActivation->expires_at->toIso8601String() }}">{{ __('Aktif sampai :date', ['date' => $employee->user->accountActivation->expires_at->format('d M Y H:i')]) }}</time>
                             @elseif ($employee->user->is_active)
                                 {{ __('Tautan tidak tersedia') }}
                             @else
@@ -117,7 +117,7 @@
                                 :label="__('Nomor pegawai')"
                                 :value="$employee->employee_number"
                                 readonly
-                                class="font-mono tabular-nums"
+                                class="sanmal-numeric"
                             />
 
                             <x-ui.input
