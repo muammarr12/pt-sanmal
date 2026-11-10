@@ -311,7 +311,7 @@ test('closing from an outside interaction does not steal focus', () => {
     const harness = createHarness({ mode: 'single' });
 
     harness.component.init();
-    harness.component.open();
+    harness.instance.open();
     harness.instance.close();
 
     assert.equal(harness.input.focusCalls, 0);
