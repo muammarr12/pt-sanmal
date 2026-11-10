@@ -35,6 +35,24 @@ This is an Admin workflow: desktop/tablet information-first, mobile-friendly. It
 | D9 | Location ownership/type is immutable after Project or attendance history exists | UI must explain and lock the fields when history exists; backend remains authoritative |
 | D10 | Existing CRUD routes and business contracts are retained | No Livewire migration, route renaming, schema redesign, or domain rewrite |
 
+## 2A. Approaches considered
+
+The existing implementation already has one Client index, one Client detail page, and Location CRUD routes. The selected design improves those owners instead of adding a parallel workspace.
+
+| Concern | Approach | Trade-off | Decision |
+|---|---|---|---|
+| Client directory | A. Keep Client cards with Site mini-cards nested in every record | Familiar but variable-height records, duplicated address detail, difficult comparison | Rejected |
+| Client directory | B. Responsive hybrid: semantic Client table on desktop, equivalent Client cards on mobile; Site details live on Client detail | Better comparison and less list noise; requires deliberate mobile parity | **Selected** |
+| Project visibility | A. Separate Project tab/section on Client detail | Adds context switching and separates Project from the Site used for operations | Rejected |
+| Project visibility | B. Group Project rows inside each owning Site | Preserves the domain relationship and keeps Site context visible | **Selected** |
+| Office discovery | A. Keep Office below the paginated Client collection | Smallest change, but Office is difficult to find when the Client list grows | Rejected |
+| Office discovery | B. Separate top-level Office section before Client list, plus header jump link | More discoverable while retaining the existing page/route | **Selected** |
+| Address selection | A. Modal map | Separates map from the rest of the form and adds overlay/focus/scroll complexity | Rejected |
+| Address selection | B. Inline map inside Location form | Context stays visible; takes vertical space, especially on mobile | **Selected** |
+| Address selection | C. Manual address and coordinates only | Lowest dependency/security cost, but does not provide the requested map-based selection | Retained only as a failure/manual fallback |
+
+The selected choices were approved by the product owner in the conversation on 10 November 2026. The map provider, library, and server-side key strategy remain implementation audit decisions, not pre-approved vendor choices.
+
 ## 3. Verified domain and implementation facts
 
 The following were checked against source on `feature/ui-redesign`:
