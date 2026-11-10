@@ -4,15 +4,35 @@
             :title="__('Master Data Client')"
             :description="__('Kelola Client, Site, dan kantor internal SanMal.')"
         >
-            <x-ui.button href="#office-internal" variant="ghost">{{ __('Office Internal') }} <span class="tabular-nums">({{ number_format($offices->total()) }})</span></x-ui.button>
-            <x-ui.button href="{{ route('admin.clients.create') }}" variant="primary" icon="plus">{{ __('Tambah Client') }}</x-ui.button>
+            <div class="flex w-full items-center gap-2 md:w-auto">
+                <x-ui.button
+                    href="#office-internal"
+                    variant="ghost"
+                    icon="building-office-2"
+                    class="min-h-11 shrink-0"
+                >
+                    {{ __('Office') }} <span class="tabular-nums">({{ number_format($offices->total()) }})</span>
+                </x-ui.button>
+                <x-ui.button
+                    href="{{ route('admin.clients.create') }}"
+                    variant="primary"
+                    icon="plus"
+                    class="min-h-11 flex-1 justify-center md:flex-none"
+                >
+                    {{ __('Tambah Client') }}
+                </x-ui.button>
+            </div>
         </x-admin.page-header>
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel>
-            <form method="GET" action="{{ route('admin.clients.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <div class="min-w-0 flex-1">
+        <x-admin.filter-panel padding="p-3 sm:p-4">
+            <form
+                method="GET"
+                action="{{ route('admin.clients.index') }}"
+                class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 sm:gap-3"
+            >
+                <div class="min-w-0">
                     <x-ui.input
                         name="q"
                         :value="$term"
@@ -20,10 +40,19 @@
                         placeholder="Kode/nama Client, Site, alamat, atau Office"
                     />
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <x-ui.button type="submit" icon="magnifying-glass">{{ __('Cari') }}</x-ui.button>
+                <div class="flex items-center gap-1.5 pb-px">
+                    <x-ui.button type="submit" size="base" icon="magnifying-glass" class="min-h-11">
+                        <span class="hidden sm:inline">{{ __('Cari') }}</span>
+                    </x-ui.button>
                     @if ($term !== '')
-                        <x-ui.button href="{{ route('admin.clients.index') }}" variant="outline">{{ __('Reset') }}</x-ui.button>
+                        <x-ui.button
+                            href="{{ route('admin.clients.index') }}"
+                            variant="outline"
+                            size="base"
+                            class="min-h-11"
+                        >
+                            {{ __('Reset') }}
+                        </x-ui.button>
                     @endif
                 </div>
             </form>
@@ -71,18 +100,38 @@
                     </div>
                 </div>
 
-                <div class="space-y-2 md:hidden">
+                <div class="grid gap-2.5 md:hidden">
                     @foreach ($offices as $office)
-                        <article class="flex min-w-0 items-start justify-between gap-3 border-b border-sanmal-border py-3 first:pt-0 last:border-b-0 dark:border-sanmal-border-dark">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-medium text-sanmal-text-primary">{{ $office->name }}</h3>
-                                    <x-ui.badge :color="$office->is_active ? 'green' : 'neutral'">{{ $office->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge>
+                        <article class="min-w-0 rounded-xl border border-sanmal-border bg-sanmal-surface-card p-3 dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
+                            <div class="flex min-w-0 items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h3 class="break-words font-medium leading-snug text-sanmal-text-primary">{{ $office->name }}</h3>
+                                        <x-ui.badge :color="$office->is_active ? 'green' : 'neutral'">{{ $office->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge>
+                                    </div>
                                 </div>
-                                <p class="mt-1 break-words text-sm text-sanmal-text-secondary"><x-admin.location-map-link :address="$office->address" :google-maps-url="$office->google_maps_url" :latitude="$office->latitude" :longitude="$office->longitude" /></p>
-                                <p class="mt-1 text-xs tabular-nums text-sanmal-text-muted">{{ $office->timezone }} · {{ number_format($office->attendance_records_count) }} {{ __('catatan absensi') }}</p>
+                                <x-ui.button
+                                    size="sm"
+                                    variant="ghost"
+                                    href="{{ route('admin.locations.edit', $office) }}"
+                                    class="min-h-11 min-w-11 shrink-0"
+                                >
+                                    {{ __('Edit') }}
+                                </x-ui.button>
                             </div>
-                            <x-ui.button size="sm" variant="ghost" href="{{ route('admin.locations.edit', $office) }}">{{ __('Edit') }}</x-ui.button>
+                            <div class="mt-2.5 border-t border-sanmal-border pt-2.5 dark:border-sanmal-border-dark">
+                                @if ($office->address)
+                                    <p class="break-words text-sm leading-relaxed text-sanmal-text-secondary">
+                                        <x-admin.location-map-link :address="$office->address" :google-maps-url="$office->google_maps_url" :latitude="$office->latitude" :longitude="$office->longitude" />
+                                    </p>
+                                @else
+                                    <p class="text-sm text-sanmal-text-muted">{{ __('Alamat belum diisi') }}</p>
+                                @endif
+                                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-sanmal-text-muted">
+                                    <span>{{ $office->timezone }}</span>
+                                    <span>{{ number_format($office->attendance_records_count) }} {{ __('catatan absensi') }}</span>
+                                </div>
+                            </div>
                         </article>
                     @endforeach
                 </div>
@@ -147,25 +196,62 @@
                     </div>
                 </div>
 
-                <div class="space-y-3 md:hidden">
+                <div class="grid gap-3 md:hidden">
                     @foreach ($clients as $client)
-                        <article class="min-w-0 border-b border-sanmal-border pb-3 last:border-b-0 dark:border-sanmal-border-dark">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <a href="{{ route('admin.clients.show', $client) }}" class="break-words font-medium text-sanmal-text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">{{ $client->name }}</a>
-                                    <p class="mt-0.5 font-mono text-xs tabular-nums text-sanmal-text-muted">{{ $client->code }}</p>
+                        <article class="min-w-0 rounded-xl border border-sanmal-border bg-sanmal-surface-card p-3 dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
+                            <div class="flex min-w-0 items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <a
+                                        href="{{ route('admin.clients.show', $client) }}"
+                                        class="break-words font-semibold leading-snug text-sanmal-text-primary hover:text-accent focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                                    >
+                                        {{ $client->name }}
+                                    </a>
+                                    <p class="mt-1 font-mono text-xs tabular-nums text-sanmal-text-muted">{{ $client->code }}</p>
                                 </div>
-                                <x-ui.button size="sm" variant="ghost" href="{{ route('admin.clients.edit', $client) }}">{{ __('Edit') }}</x-ui.button>
+                                <x-ui.button
+                                    size="sm"
+                                    variant="ghost"
+                                    href="{{ route('admin.clients.edit', $client) }}"
+                                    class="min-h-11 min-w-11 shrink-0"
+                                >
+                                    {{ __('Edit') }}
+                                </x-ui.button>
                             </div>
-                            <p class="mt-2 text-sm text-sanmal-text-secondary">{{ $client->phone ?: 'Kontak belum diisi' }}</p>
-                            @if ($client->address)
-                                <p class="mt-1 break-words text-sm text-sanmal-text-secondary">{{ $client->address }}</p>
-                            @endif
-                            <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                                <div><dt class="text-xs text-sanmal-text-muted">{{ __('Site') }}</dt><dd class="font-medium tabular-nums">{{ $client->locations_count }} <span class="text-xs font-normal text-sanmal-text-muted">({{ $client->active_locations_count }} {{ __('aktif') }}, {{ $client->inactive_locations_count }} {{ __('nonaktif') }})</span></dd></div>
-                                <div><dt class="text-xs text-sanmal-text-muted">{{ __('Project') }}</dt><dd class="font-medium tabular-nums">{{ $client->projects_count }}</dd></div>
+
+                            <div class="mt-3 space-y-1.5 text-sm text-sanmal-text-secondary">
+                                <p class="break-words">{{ $client->phone ?: __('Kontak belum diisi') }}</p>
+                                @if ($client->address)
+                                    <p class="break-words leading-relaxed">{{ $client->address }}</p>
+                                @endif
+                            </div>
+
+                            <dl class="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-sanmal-surface-secondary p-3 dark:bg-sanmal-surface-secondary-dark">
+                                <div class="min-w-0">
+                                    <dt class="text-xs text-sanmal-text-muted">{{ __('Site') }}</dt>
+                                    <dd class="mt-0.5 font-medium tabular-nums text-sanmal-text-primary">
+                                        {{ $client->locations_count }}
+                                    </dd>
+                                    <p class="mt-0.5 text-xs leading-snug text-sanmal-text-muted">
+                                        {{ $client->active_locations_count }} {{ __('aktif') }} · {{ $client->inactive_locations_count }} {{ __('nonaktif') }}
+                                    </p>
+                                </div>
+                                <div class="min-w-0 border-s border-sanmal-border ps-3 dark:border-sanmal-border-dark">
+                                    <dt class="text-xs text-sanmal-text-muted">{{ __('Project') }}</dt>
+                                    <dd class="mt-0.5 font-medium tabular-nums text-sanmal-text-primary">{{ number_format($client->projects_count) }}</dd>
+                                </div>
                             </dl>
-                            <div class="mt-3"><x-ui.button size="sm" variant="outline" href="{{ route('admin.clients.show', $client) }}">{{ __('Detail Client') }}</x-ui.button></div>
+
+                            <div class="mt-3">
+                                <x-ui.button
+                                    size="base"
+                                    variant="outline"
+                                    href="{{ route('admin.clients.show', $client) }}"
+                                    class="min-h-11 w-full justify-center"
+                                >
+                                    {{ __('Detail Client') }}
+                                </x-ui.button>
+                            </div>
                         </article>
                     @endforeach
                 </div>
