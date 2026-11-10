@@ -109,6 +109,17 @@ This is a focused Employee prototype, not the rollout of the entire shared date/
 - Selecting a date calls the existing server-side date-selection action; the server validates the date and updates `selectedDate`.
 - Destroy the Flatpickr instance cleanly when its Alpine component is removed. Prevent duplicate initialization across Livewire morphs.
 
+### Date boundary and navigation contract
+
+- The server-provided `todayDate` in `RecordAttendance::DEFAULT_TIMEZONE` (`Asia/Makassar`) is the inclusive maximum selectable date.
+- Every historical date through WITA today remains selectable. Future dates are disabled in Flatpickr and the weekly presentation, and both Livewire selection actions reject future values.
+- The weekly presentation is derived from the selected date, not from the month currently visible in Flatpickr.
+- Previous-week navigation remains available. Next-week navigation is available only when the next Monday is not later than WITA today; it is disabled at the current week.
+- The Today action and external Livewire selected-date synchronization update both the selected date and Flatpickr's visible month through public instance APIs (`setDate` and `jumpToDate`).
+- The month trigger remains content-sized, with the month/year label and a neighboring icon-only calendar action.
+- Attendance markers retain `present`, `review`, `none`, and `null` semantics. Small markers are enlarged and outlined for clearer contrast in light and dark themes.
+- Outside-click dismissal must retain Flatpickr's native behavior. Do not add a second document-level dismissal listener unless browser reproduction proves the native behavior fails.
+
 ### Theme and styling
 
 - Use SanMal semantic variables for calendar surface, border, text, muted text, selected date, hover, focus, and status markers.
