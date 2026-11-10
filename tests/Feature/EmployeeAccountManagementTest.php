@@ -307,6 +307,26 @@ test('superadmin can change an admin account back to employee with an employee p
         ->and($employee->fresh()->position)->toBe('project_coordinator');
 });
 
+test('superadmin cannot save a position that belongs to a different role', function () {
+    $employee = pendingAccountEmployee();
+
+    $this->actingAs(accountManagementSuperadmin())
+        ->from(route('admin.employees.edit', $employee))
+        ->put(route('admin.employees.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'role' => 'admin',
+            'position' => 'technician',
+            'phone' => $employee->phone,
+            'joined_at' => null,
+            'is_active' => true,
+        ])
+        ->assertSessionHasErrors('position');
+
+    expect($employee->user->fresh()->role)->toBe(UserRole::Employee)
+        ->and($employee->fresh()->position)->toBe('technician');
+});
+
 test('admin cannot change account role even when role is submitted directly', function () {
     $employee = pendingAccountEmployee();
 
