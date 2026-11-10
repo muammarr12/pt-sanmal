@@ -2,6 +2,7 @@
 
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
+use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\UserRole;
@@ -9,6 +10,8 @@ use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Support\AttendanceSelfie;
