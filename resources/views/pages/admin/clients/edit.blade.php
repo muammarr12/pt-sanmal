@@ -19,11 +19,16 @@
         <form
             method="POST"
             action="{{ route('admin.clients.update', $client) }}"
-            class="space-y-4"
+            class="space-y-6"
         >
             @csrf
             @method('PUT')
 
+            <section aria-labelledby="client-identity-heading" class="space-y-3">
+                <div>
+                    <flux:heading id="client-identity-heading" level="2" size="lg">{{ __('Identitas Client') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Kode dan nama yang digunakan untuk mengenali Client.') }}</flux:text>
+                </div>
             <x-ui.input
                 name="code"
                 :label="__('Kode client')"
@@ -38,6 +43,14 @@
                 required
             />
 
+            </section>
+
+            <section aria-labelledby="client-contact-heading" class="space-y-3 border-t border-sanmal-border pt-5 dark:border-sanmal-border-dark">
+                <div>
+                    <flux:heading id="client-contact-heading" level="2" size="lg">{{ __('Informasi kontak') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Alamat dan nomor telepon untuk komunikasi dengan Client.') }}</flux:text>
+                </div>
+
             <x-ui.textarea
                 name="address"
                 :label="__('Alamat')"
@@ -50,7 +63,9 @@
                 :value="old('phone', $client->phone)"
             />
 
-            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            </section>
+
+            <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-5 sm:flex-row sm:justify-end dark:border-sanmal-border-dark">
                 <x-ui.button
                     :href="route('admin.clients.show', $client)"
                     variant="outline"
