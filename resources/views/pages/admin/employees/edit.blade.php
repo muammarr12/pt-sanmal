@@ -219,7 +219,6 @@
                                         readonly
                                         autocomplete="off"
                                         spellcheck="false"
-                                        aria-describedby="temporary-password-help"
                                         class="min-h-11 w-full min-w-0 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                                     />
                                     <button
