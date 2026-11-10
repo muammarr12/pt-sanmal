@@ -27,6 +27,7 @@ function createHarness(config = {}) {
     let openCalls = 0;
     let closeCalls = 0;
     let redrawCalls = 0;
+    let triggerFocusCalls = 0;
 
     const instance = {
         selectedDates: [],
@@ -71,7 +72,7 @@ function createHarness(config = {}) {
         locale: { firstDayOfWeek: 0, weekdays: { shorthand: [], longhand: [] }, months: { shorthand: [], longhand: [] } },
     });
 
-    component.$refs = { input: {}, trigger: { focus() {} } };
+    component.$refs = { input: {}, trigger: { focus() { triggerFocusCalls += 1; } } };
 
     return {
         component,
@@ -93,6 +94,9 @@ function createHarness(config = {}) {
         },
         get redrawCalls() {
             return redrawCalls;
+        },
+        get triggerFocusCalls() {
+            return triggerFocusCalls;
         },
     };
 }
@@ -432,4 +436,33 @@ test('returning to a loaded month invalidates an in-flight request for another m
     assert.deepEqual(harness.component.indicators, { '2026-11-10': 'present' });
     assert.equal(harness.component.loadedMonthKey, '2026-11');
     assert.equal(harness.component.loadingIndicators, false);
+});
+
+
+test('moves focus into the selected day and returns it to the trigger on close', () => {
+    const harness = createHarness({ selectedDate: '2026-11-10' });
+    let selectedDayFocusCalls = 0;
+
+    harness.instance.calendarContainer = {
+        querySelector(selector) {
+            assert.equal(selector, '.flatpickr-day.selected');
+
+            return {
+                focus() {
+                    selectedDayFocusCalls += 1;
+                },
+            };
+        },
+    };
+
+    harness.component.init();
+    harness.component.open();
+
+    assert.equal(selectedDayFocusCalls, 1);
+    assert.equal(harness.component.isOpen, true);
+
+    harness.component.close();
+
+    assert.equal(harness.component.isOpen, false);
+    assert.equal(harness.triggerFocusCalls, 1);
 });
