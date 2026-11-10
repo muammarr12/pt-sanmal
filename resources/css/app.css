@@ -745,6 +745,10 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 /* Employee attendance Flatpickr prototype. The calendar is rendered outside the
    component root, so the adapter adds this stable class through Flatpickr onReady. */
 .flatpickr-calendar.attendance-date-picker__calendar {
+    color-scheme: light;
+    --attendance-calendar-hover: var(--sanmal-surface-secondary);
+    --attendance-calendar-selected: var(--color-sanmal-brand-blue);
+    --attendance-calendar-selected-text: #ffffff;
     background: var(--sanmal-surface-card);
     border: 1px solid var(--sanmal-border);
     border-radius: 1rem;
@@ -782,7 +786,7 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:hover,
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:hover {
-    background: var(--sanmal-surface-secondary);
+    background: var(--attendance-calendar-hover);
     color: var(--sanmal-text-primary);
 }
 
@@ -808,9 +812,9 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected,
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:hover,
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:focus {
-    background: var(--color-sanmal-brand-blue);
-    border-color: var(--color-sanmal-brand-blue);
-    color: #ffffff;
+    background: var(--attendance-calendar-selected);
+    border-color: var(--attendance-calendar-selected);
+    color: var(--attendance-calendar-selected-text);
 }
 
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.flatpickr-disabled,
@@ -872,30 +876,48 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     box-shadow: 0 0 0 1px var(--sanmal-surface-card), 0 1px 2px rgb(15 35 55 / 0.18);
 }
 
+/* The calendar is appended to <body>, so explicitly scope the dark palette here.
+   color-scheme also makes the native month selector and number controls match the theme. */
 .dark .flatpickr-calendar.attendance-date-picker__calendar {
-    background: var(--color-sanmal-surface-card-dark);
-    border-color: var(--color-sanmal-border-dark);
+    color-scheme: dark;
+    --attendance-calendar-hover: var(--color-sanmal-surface-elevated-dark);
+    --attendance-calendar-selected: var(--color-sanmal-brand-yellow-dark);
+    --attendance-calendar-selected-text: #172033;
+    background: var(--sanmal-surface-card);
+    border-color: var(--sanmal-border);
     box-shadow: 0 16px 40px rgb(0 0 0 / 0.36);
 }
 
 .dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-months,
 .dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-weekdays {
-    background: var(--color-sanmal-surface-card-dark);
+    background: var(--sanmal-surface-card);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-monthDropdown-months,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .numInput {
+    color: var(--sanmal-text-primary);
+    background-color: var(--sanmal-surface-card);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:hover,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:hover {
+    background: var(--attendance-calendar-hover);
+    color: var(--sanmal-text-primary);
 }
 
 .dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:hover,
 .dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:focus {
-    background: var(--color-sanmal-surface-elevated-dark);
-    border-color: var(--color-sanmal-border-dark);
+    background: var(--attendance-calendar-hover);
+    border-color: var(--sanmal-border);
     color: var(--sanmal-text-primary);
 }
 
 .dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected,
 .dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:hover,
 .dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:focus {
-    background: var(--color-sanmal-brand-yellow-dark);
-    border-color: var(--color-sanmal-brand-yellow-dark);
-    color: #172033;
+    background: var(--attendance-calendar-selected);
+    border-color: var(--attendance-calendar-selected);
+    color: var(--attendance-calendar-selected-text);
 }
 
 .dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:hover,
