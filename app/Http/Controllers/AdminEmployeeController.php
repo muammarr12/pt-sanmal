@@ -190,7 +190,8 @@ class AdminEmployeeController extends Controller
     {
         $actor = auth()->user();
 
-        return $actor?->isSuperadmin() === true
+        return $actor !== null
+            && $actor->isSuperadmin()
             && ! $employee->user->isSuperadmin()
             && $actor->id !== $employee->user_id;
     }
