@@ -268,6 +268,20 @@ it('uses the shared single-date picker for employee joined dates on create and e
         ->assertSee('name="joined_at"', false);
 });
 
+it('restores the joined date after a validation redirect to employee creation', function () {
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $this->withSession([
+        '_old_input' => ['joined_at' => '2026-11-10'],
+    ])
+        ->actingAs($superadmin)
+        ->get(route('admin.employees.create'))
+        ->assertOk()
+        ->assertSee('value="2026-11-10"', false)
+        ->assertSee('data-date-picker-mode="single"', false);
+});
+
 it('renders the employee data section heading across the two-column create form grid', function () {
     $superadmin = User::factory()->create();
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
