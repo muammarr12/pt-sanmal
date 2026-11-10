@@ -137,9 +137,9 @@ This is a source-level audit of the active `feature/ui-redesign` branch at commi
 - Apply it through the existing global font token/theme configuration rather than adding page-specific font declarations.
 - Admin and Employee may retain their existing differences in density, radius, and layout composition; typography is shared.
 - IBM Plex Sans is the numeric/data font.
-- Use IBM Plex Mono selectively for metrics, time values, durations, monetary amounts, numeric summaries, identifiers, and reference codes where alignment or rapid comparison is useful. The shared `.sanmal-numeric` class applies `--sanmal-font-numeric` and `font-variant-numeric: tabular-nums`; do not add page-local font declarations.
+- Use IBM Plex Sans selectively for metrics, time values, durations, monetary amounts, numeric summaries, identifiers, and reference codes where tabular alignment or rapid comparison is useful. The shared `.sanmal-numeric` class applies `--sanmal-font-numeric` and `font-variant-numeric: tabular-nums`; do not add page-local font declarations.
 - Numeric data styling must use tabular numerals (CSS `font-variant-numeric: tabular-nums`, or the equivalent supported utility).
-- Do not apply IBM Plex Mono to ordinary prose, labels, buttons, or every numeric character in a sentence.
+- Do not apply numeric-data styling to ordinary prose, labels, buttons, or every numeric character in a sentence.
 - Implementation audit: `vite.config.js` already declares Plus Jakarta Sans through the existing Laravel Vite font integration with weights 400, 500, 600, and 700. Preserve that pipeline and verify generated local assets with `npm run build`; do not add a runtime dependency on an unapproved external font host.
 
 ### 2. Shared page-container interface
@@ -216,7 +216,7 @@ Prior art includes the existing `tests/js/attendance-date-picker.test.js`, rende
 - Forcing Admin and Employee into identical density, radius, or responsive composition.
 - Reworking page information architecture or redesigning every page's content hierarchy.
 - Changing semantic colors, brand palette, or Light/Dark theme behavior.
-- Applying IBM Plex Mono to ordinary prose or all numbers indiscriminately.
+- Applying numeric-data styling to ordinary prose or all numbers indiscriminately.
 - Claiming Flatpickr browser QA has passed based only on Node tests or source inspection.
 
 ## Further Notes
