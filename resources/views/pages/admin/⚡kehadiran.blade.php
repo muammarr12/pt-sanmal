@@ -590,12 +590,12 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             :description="__('Pantau aktivitas absensi pegawai, periksa temuan yang memerlukan peninjauan, dan kelola koreksi waktu kehadiran.')"
         />
         @if (session('status'))
-            <div role="status" class="rounded-lg border border-sanmal-success/30 bg-sanmal-success/10 px-4 py-3 text-sm text-sanmal-success  ">
+            <div role="status" class="rounded-lg border border-sanmal-success/30 bg-sanmal-success/10 px-4 py-3 text-sm text-sanmal-success">
                 {{ session('status') }}
             </div>
         @endif
         @error('drive_backup')
-            <div role="alert" class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger/10 px-4 py-3 text-sm text-sanmal-danger  ">
+            <div role="alert" class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger/10 px-4 py-3 text-sm text-sanmal-danger">
                 {{ $message }}
             </div>
         @enderror
@@ -616,19 +616,19 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         <div class="grid grid-cols-1 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border sm:grid-cols-4">
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($employeeCount) }}</p>
+                <p class="mt-1 text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($employeeCount) }}</p>
             </div>
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-present-employee-count="{{ $presentEmployeeCount }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Hadir') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($presentEmployeeCount) }}</p>
+                <p class="mt-1 text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($presentEmployeeCount) }}</p>
             </div>
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Perlu Ditinjau') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-sanmal-warning sm:text-2xl">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</p>
+                <p class="mt-1 text-xl font-semibold sanmal-numeric text-sanmal-warning sm:text-2xl">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</p>
             </div>
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum Ada') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono sm:text-2xl {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }}">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
+                <p class="mt-1 text-xl font-semibold sanmal-numeric sm:text-2xl {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }}">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
                 @if ($notYetPresent === null)
                     <p class="mt-1 text-xs leading-4 text-[var(--sanmal-text-muted)]">{{ __('Tersedia untuk satu tanggal tanpa filter tambahan.') }}</p>
                 @endif
@@ -720,17 +720,17 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
                             <div>
                                 <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ $ruleLabel }}</p>
-                                <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ __('Clock-in efektif') }}: <span class="font-mono tabular-nums">{{ $effectiveClockIn->format('d M Y · H:i T') }}</span></p>
+                                <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ __('Clock-in efektif') }}: <span class="sanmal-numeric">{{ $effectiveClockIn->format('d M Y · H:i T') }}</span></p>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3 border-t border-sanmal-border pt-3">
                                 <div class="min-w-0">
                                     <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Durasi berjalan') }}</p>
-                                    <p class="mt-1 font-mono text-sm font-semibold tabular-nums text-[var(--sanmal-text-primary)]">{{ $durationLabel }}</p>
+                                    <p class="mt-1 sanmal-numeric text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $durationLabel }}</p>
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Deteksi terakhir') }}</p>
-                                    <p class="mt-1 font-mono text-xs tabular-nums text-[var(--sanmal-text-primary)]">{{ $lastDetected->format('d M Y · H:i T') }}</p>
+                                    <p class="mt-1 sanmal-numeric text-xs text-[var(--sanmal-text-primary)]">{{ $lastDetected->format('d M Y · H:i T') }}</p>
                                 </div>
                                 <div class="col-span-2 min-w-0">
                                     <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Konteks lembur') }}</p>
@@ -777,7 +777,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                     : $reviewingFinding->rule_key;
                             @endphp
                             <p class="mt-2 text-sm font-medium text-[var(--sanmal-text-primary)]">{{ $reviewRuleLabel }}</p>
-                            <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ __('Clock-in efektif') }}: <span class="font-mono tabular-nums">{{ $reviewClockIn->format('d M Y · H:i T') }}</span></p>
+                            <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)]">{{ __('Clock-in efektif') }}: <span class="sanmal-numeric">{{ $reviewClockIn->format('d M Y · H:i T') }}</span></p>
                         </div>
 
                         @error('findingAction')
@@ -801,7 +801,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         @endif
 
         <x-ui.card padding="p-0" class="overflow-hidden">
-            <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between ">
+            <div class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <flux:heading size="lg" class="attendance-activity-heading text-sanmal-text-primary">{{ __('Aktivitas terbaru') }}</flux:heading>
                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
@@ -821,7 +821,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             <div id="attendance-records" data-record-count="{{ $records->total() }}" class="attendance-responsive-table p-3 sm:p-4 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:bg-sanmal-surface-secondary">
                 <div class="attendance-mobile-list gap-3">
                 @forelse ($records as $record)
-                    <article wire:key="attendance-mobile-{{ $record->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3 shadow-sm  ">
+                    <article wire:key="attendance-mobile-{{ $record->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3 shadow-sm">
                         <div class="w-20 shrink-0">
                             @if ($record->selfie_path)
                                 <x-ui.photo-preview
@@ -836,7 +836,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                     <img src="{{ route('admin.attendance.selfie', $record) }}" alt="" class="h-24 w-20 rounded-lg object-cover" />
                                 </x-ui.photo-preview>
                             @else
-                                <div class="flex h-24 w-20 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)] ">
+                                <div class="flex h-24 w-20 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
                                     <flux:icon name="user" class="size-7" />
                                 </div>
                             @endif
@@ -845,7 +845,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $record->employee->user->name }}</p>
-                                    <p class="mt-1 text-xs tabular-nums text-[var(--sanmal-text-secondary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}</p>
+                                    <p class="mt-1 text-xs sanmal-numeric text-[var(--sanmal-text-secondary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}</p>
                                 </div>
                                 <x-ui.badge :color="$record->type === AttendanceType::ClockIn ? 'green' : 'blue'">{{ $record->type->label() }}</x-ui.badge>
                             </div>
@@ -860,7 +860,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                     </flux:modal.trigger>
                                 @endif
                                 @if ($record->latitude !== null && $record->longitude !== null)
-                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-7 items-center justify-center rounded-md border border-sanmal-border px-2 text-xs font-medium text-sanmal-brand-blue  ">{{ __('Peta') }}</a>
+                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-7 items-center justify-center rounded-md border border-sanmal-border px-2 text-xs font-medium text-sanmal-brand-blue">{{ __('Peta') }}</a>
                                 @endif
                                 <flux:modal.trigger :name="'attendance-detail-'.$record->id">
                                     <x-ui.button size="xs" variant="outline" icon="eye">{{ __('Detail') }}</x-ui.button>
@@ -874,8 +874,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     @endif
                 @endforelse
                 @foreach (($notYetPresent ?? collect()) as $employee)
-                    <article wire:key="attendance-mobile-not-present-{{ $employee->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3  ">
-                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)] ">
+                    <article wire:key="attendance-mobile-not-present-{{ $employee->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3">
+                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
                             <flux:icon name="user" class="size-6" />
                         </div>
                         <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
@@ -932,7 +932,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 </flux:table.cell>
                                 <flux:table.cell data-label="Lokasi GPS" class="whitespace-normal px-3 py-3 sm:py-2">
                                     @if ($record->latitude !== null && $record->longitude !== null)
-                                        <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="block break-words text-sm leading-5 text-sanmal-brand-blue underline decoration-sanmal-brand-blue/30 underline-offset-2 transition hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue   ">
+                                        <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="block break-words text-sm leading-5 text-sanmal-brand-blue underline decoration-sanmal-brand-blue/30 underline-offset-2 transition hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue">
                                             <span class="sr-only">{{ __('Alamat tersimpan:') }}</span>
                                             {{ $record->address_snapshot ?: __('Buka lokasi di peta') }}
                                         </a>
@@ -1000,7 +1000,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             <flux:heading size="lg">{{ __('Detail absensi') }}</flux:heading>
                             <flux:text class="mt-1">{{ $record->employee->user->name }} · {{ $record->type->label() }}</flux:text>
                         </div>
-                        <dl class="grid gap-3 rounded-lg bg-sanmal-surface-secondary p-4 text-sm ">
+                        <dl class="grid gap-3 rounded-lg bg-sanmal-surface-secondary p-4 text-sm">
                             <div>
                                 <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Waktu efektif') }}</dt>
                                 <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}</dd>
@@ -1031,7 +1031,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                                 <div>
                                     <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Koordinat GPS') }}</dt>
                                     <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->latitude }}, {{ $record->longitude }}</dd>
-                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex text-xs font-medium text-sanmal-brand-blue underline underline-offset-2 ">{{ __('Buka di Google Maps') }}</a>
+                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex text-xs font-medium text-sanmal-brand-blue underline underline-offset-2">{{ __('Buka di Google Maps') }}</a>
                                 </div>
                             @endif
                             @if ($record->approvedCorrection)
@@ -1056,11 +1056,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                             </div>
                             <label class="grid gap-1 text-sm">
                                 <span class="font-medium">{{ __('Waktu efektif') }}</span>
-                                <input type="datetime-local" name="recorded_at_local" required value="{{ $record->effectiveRecordedAtLocal()->format('Y-m-d\\TH:i') }}" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm  ">
+                                <input type="datetime-local" name="recorded_at_local" required value="{{ $record->effectiveRecordedAtLocal()->format('Y-m-d\\TH:i') }}" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm">
                             </label>
                             <label class="grid gap-1 text-sm">
                                 <span class="font-medium">{{ __('Alasan wajib') }}</span>
-                                <textarea name="reason" required minlength="5" maxlength="2000" rows="3" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm  "></textarea>
+                                <textarea name="reason" required minlength="5" maxlength="2000" rows="3" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm"></textarea>
                             </label>
                             <div class="grid gap-1 rounded-lg border border-sanmal-warning/25 bg-sanmal-warning/5 p-3">
                                 <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Koreksi akan langsung diterapkan setelah disimpan.') }}</p>
