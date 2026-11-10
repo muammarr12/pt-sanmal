@@ -80,7 +80,6 @@ test('copies the revealed password without clearing the manual fallback field', 
         await state.copyManualPassword();
 
         assert.equal(copiedValue, 'temporary-password-value');
-        assert.match(state.message, /berhasil disalin/);
         assert.equal(state.manualPassword, 'temporary-password-value');
         assert.match(state.message, /berhasil disalin/);
     } finally {
