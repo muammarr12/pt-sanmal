@@ -499,3 +499,72 @@ test('exposes an accessible month trigger with keyboard open and focus return', 
     assert.equal(harness.triggerAttributes['aria-expanded'], 'false');
     assert.equal(harness.triggerFocusCalls, 1);
 });
+
+
+test('binds Livewire date, today, and attendance-recorded updates with cleanup', async () => {
+    let requestCount = 0;
+    let cleanupCount = 0;
+    const watchers = {};
+    const events = {};
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        todayDate: '2026-11-10',
+        onMonthChange: async () => {
+            requestCount += 1;
+
+            return { '2026-11-10': 'present' };
+        },
+    });
+
+    harness.component.init();
+    harness.component.bindLivewire({
+        $watch(name, callback) {
+            watchers[name] = callback;
+
+            return () => {
+                cleanupCount += 1;
+            };
+        },
+        $on(name, callback) {
+            events[name] = callback;
+
+            return () => {
+                cleanupCount += 1;
+            };
+        },
+    });
+
+    watchers.selectedDate('2026-12-31');
+    assert.equal(harness.component.selectedDate, '2026-12-31');
+
+    watchers.todayDate('2026-11-11');
+    assert.equal(
+        harness.component.weekDays.find((day) => day.date === '2026-11-11').today,
+        true,
+    );
+
+    await events['attendance-recorded']();
+    assert.equal(requestCount, 1);
+
+    harness.component.destroy();
+    assert.equal(cleanupCount, 3);
+});
+
+test('forces a fresh indicator request after an attendance mutation in the same month', async () => {
+    let requestCount = 0;
+    const harness = createHarness({
+        selectedDate: '2026-11-10',
+        onMonthChange: async () => {
+            requestCount += 1;
+
+            return { '2026-11-10': requestCount === 1 ? 'none' : 'present' };
+        },
+    });
+
+    harness.component.init();
+    await harness.component.loadMonthIndicators('2026-11');
+    await harness.component.refreshVisibleMonthIndicators();
+
+    assert.equal(requestCount, 2);
+    assert.deepEqual(harness.component.indicators, { '2026-11-10': 'present' });
+});
