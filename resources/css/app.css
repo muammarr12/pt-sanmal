@@ -830,11 +830,12 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 .attendance-date-picker__marker {
     position: absolute;
     inset-inline-start: 50%;
-    bottom: 4px;
-    width: 5px;
-    height: 5px;
+    bottom: 3px;
+    width: 7px;
+    height: 7px;
     border-radius: 999px;
     background: var(--sanmal-text-muted);
+    box-shadow: 0 0 0 1px var(--sanmal-surface-card), 0 1px 2px rgb(15 35 55 / 0.18);
     transform: translateX(-50%);
     pointer-events: none;
 }
@@ -852,7 +853,7 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 }
 
 .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected .attendance-date-picker__marker {
-    box-shadow: 0 0 0 1px var(--sanmal-surface-card);
+    box-shadow: 0 0 0 1px var(--sanmal-surface-card), 0 1px 2px rgb(15 35 55 / 0.18);
 }
 
 .dark .flatpickr-calendar.attendance-date-picker__calendar {
@@ -912,11 +913,13 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 /* Weekly presentation shares the exact status vocabulary used by the monthly markers. */
 .attendance-date-picker__week-marker {
     display: block;
-    width: 5px;
-    height: 5px;
-    flex: 0 0 5px;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border: 1px solid var(--sanmal-surface-card);
     border-radius: 999px;
     background: var(--sanmal-text-muted);
+    box-shadow: 0 1px 2px rgb(15 35 55 / 0.18);
 }
 
 .attendance-date-picker__week-marker.is-present {
@@ -933,10 +936,11 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
 
 
 .attendance-date-picker__trigger {
-    width: 100%;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 0 2.5rem 0 0.5rem;
+    width: auto;
+    min-width: 9rem;
+    max-width: 13rem;
+    min-height: 40px;
+    padding: 0 0.25rem;
     border: 0;
     border-radius: 0.5rem;
     background: transparent;
@@ -947,6 +951,7 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     line-height: 1.25rem;
     cursor: pointer;
     text-align: left;
+    white-space: nowrap;
 }
 
 .attendance-date-picker__trigger:hover {
