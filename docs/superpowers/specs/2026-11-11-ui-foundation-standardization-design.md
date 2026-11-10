@@ -4,11 +4,11 @@ Date: 2026-11-11
 Repository: leonsmith128/pt-sanmal  
 Source branch: `feature/ui-redesign`  
 Working branch: `feature/ui-foundation-standardization`  
-Scope: Shared typography, page container, numeric-data presentation, and Flatpickr Date Picker QA
+Scope: SanMal UI design-system standardization, reusable component contracts, shared typography/layout foundations, library evaluation, deployment compatibility, and calendar QA
 
 ## Problem Statement
 
-SanMal has reusable `x-ui.*` Blade primitives and semantic design tokens, but typography and page-level spacing are not yet governed by one consistent global contract. The global sans font is currently IBM Plex Sans, while the agreed direction is Plus Jakarta Sans across the application. Numeric values need a deliberate, limited monospaced treatment rather than applying monospace to every number or every table cell.
+SanMal has reusable `x-ui.*` Blade primitives, Livewire Flux, and semantic design tokens, but the complete reusable UI system has not yet been audited against one coherent set of visual, behavioral, accessibility, and responsive contracts. Typography and page-level spacing are two known examples, not the entire scope. The global sans font is currently IBM Plex Sans, while the agreed direction is Plus Jakarta Sans across the application. Numeric values need a deliberate, limited monospaced treatment rather than applying monospace to every number or every table cell.
 
 The shared `x-ui.page` wrapper currently provides centering, a max-width class, flex layout, and a configurable gap. It does not own responsive horizontal gutters or page-level vertical spacing. The application shell leaves `flux:main` at `p-0`, so page templates can own their outer spacing inconsistently. A global container contract should reduce page-by-page layout decisions while retaining deliberate width differences for dense or focused screens.
 
@@ -16,13 +16,16 @@ The Employee Flatpickr Date Picker has substantial JavaScript contract coverage,
 
 ## Solution
 
-Standardize the shared UI foundation through the existing design-system seam:
+Standardize the SanMal UI design system through existing shared seams first, while allowing carefully evaluated additions where a real capability gap exists:
 
 1. Use Plus Jakarta Sans as the application-wide interface font across Admin, Employee, Auth, navigation, forms, buttons, labels, ordinary table content, and supporting text.
 2. Retain IBM Plex Mono only for data values where fixed-width digits improve scanning and comparison: metrics, times, durations, monetary values, identifiers, and reference codes. Pair it with tabular numerals. Ordinary prose and incidental numbers remain in Plus Jakarta Sans.
 3. Deepen `x-ui.page` into the shared page-container interface. It owns responsive horizontal gutters and vertical page spacing globally; `max-width` remains the primary per-page configuration. Its default width remains the current `7xl`, while a page may request a narrower supported width or `full`.
 4. Audit existing page wrappers before applying the container defaults. Remove or adapt only duplicate outer spacing that conflicts with the shared contract; preserve intentional internal card, section, and component spacing.
-5. Keep Flatpickr Date Picker as an independent calendar/date-selection component and perform browser QA against its existing contract. Retain the current Week Strip implementation unchanged.
+5. Inventory and standardize reusable UI primitives across foundations, layout, actions, forms, data display, navigation, feedback, overlays, and date/time. Define a clear canonical owner and small, stable interface for each shared capability; preserve domain-specific variants when they serve real workflow differences.
+6. Audit current Flux and `x-ui.*` coverage before adding or replacing any library. A library is allowed when it provides meaningful leverage, is compatible with the Laravel/Livewire/Tailwind stack, supports the SanMal design language, and does not impose a Node.js runtime requirement in production. Evaluate licensing, maintenance, accessibility, customization, asset delivery, and hosting constraints before recommending adoption. Any new dependency or replacement requires explicit owner approval before installation.
+7. Keep Flatpickr Date Picker as an independent calendar/date-selection component and perform browser QA against its existing contract. Retain the current Week Strip implementation unchanged.
+8. Treat shared-hosting deployment as a first-class constraint: Node.js may be used during local development and the existing one-time asset build, but production must run the built application without Node.js, npm, Vite, or a resident JavaScript process.
 
 ## User Stories
 
@@ -42,6 +45,10 @@ Standardize the shared UI foundation through the existing design-system seam:
 14. As an Employee, I want the date picker to keep its selected month/date synchronized with the existing Livewire state, so that the calendar does not become stale after attendance updates.
 15. As an Employee, I want future dates to remain inspectable/selectable where the current request workflow requires it, so that scheduled requests are not hidden by an arbitrary today boundary.
 16. As an Employee, I want the existing Week Strip to remain unchanged, so that a previously rejected experiment is not reintroduced as a replacement.
+17. As a user, I want buttons, fields, badges, tables, navigation, dialogs, alerts, and loading states to behave consistently, so that familiar interaction patterns work the same across Admin and Employee screens.
+18. As a maintainer, I want each recurring UI capability to have one canonical shared owner, so that fixes and accessibility improvements can be made once instead of duplicated across pages.
+19. As an owner, I want new UI libraries to be evaluated against the existing stack and hosting target before adoption, so that dependencies solve real gaps without creating unnecessary runtime or maintenance costs.
+20. As an owner, I want the production application to run without Node.js, so that it can be deployed to an entry-level PHP shared-hosting plan.
 
 ## Approaches Considered
 
@@ -50,6 +57,24 @@ Standardize the shared UI foundation through the existing design-system seam:
 3. **Use the existing `x-ui.page` as the shared container interface (selected).** Keep max-width configurable per page, add global responsive gutters and vertical page spacing, and audit existing local wrappers to prevent double spacing. Selected because it centralizes the contract while preserving page-specific width and internal composition.
 
 For typography, the selected direction is one global Plus Jakarta Sans family with selective IBM Plex Mono for data values. A second typography dialect per role is not part of this change.
+
+## Reusable UI System Audit Scope
+
+The implementation plan must inventory and classify the current reusable UI surface before changing it. This is an audit scope, not an instruction to rewrite every primitive.
+
+| Area | Capabilities to inventory | Expected decision |
+|---|---|---|
+| Foundation | Typography, semantic colors, spacing, radius, shadow, icons, focus ring, scrollbar | One token contract; preserve intentional brand/role variants |
+| Layout | Page container, section, card, grid, sidebar, page header, content width | Clear ownership for page-level vs internal spacing |
+| Actions | Button, icon button, link, button group, dropdown action | Consistent sizes, variants, disabled/loading/focus states |
+| Forms | Input, textarea, select, checkbox, radio, switch, label, hint, validation | Consistent field interface, error/help semantics, keyboard behavior |
+| Data display | Table, badge, status, metric, avatar, empty state | Consistent density, responsive behavior, numeric presentation |
+| Navigation | Breadcrumb, tabs, pagination, sidebar navigation | Consistent active/focus states and responsive behavior |
+| Feedback | Toast, alert, inline feedback, loading, skeleton, progress | Clear severity, lifecycle, announcement and loading contracts |
+| Overlays | Modal, confirmation dialog, drawer, popover, tooltip | One canonical owner per overlay behavior; focus and escape handling |
+| Date/time | Flatpickr Date Picker, Week Strip, date range, time input | Preserve distinct workflow contracts; no Week Strip replacement |
+
+Classify each audited item as: (1) consistent and preserve, (2) visual adjustment, (3) interface/behavior unification, (4) missing shared owner requiring a new primitive, or (5) domain-specific variant that should remain distinct. Do not force every page into identical density or composition. Prefer a deep shared module with a small interface over thin wrappers that merely rename an existing Flux component.
 
 ## Current-State Audit
 
@@ -66,6 +91,29 @@ This is a source-level audit of the active `feature/ui-redesign` branch at commi
 - The repository's `AGENTS.md` contains a branch instruction for a previous UI-interaction task. This task follows the owner's more recent explicit direction to branch from `feature/ui-redesign`; do not rewrite or merge the previous interaction task as part of this scope.
 
 ## Implementation Decisions
+
+### 0. Reusable UI ownership and library evaluation
+
+- Begin with an inventory of `resources/views/components/ui`, Flux usage, shared Blade components, Livewire components, and relevant CSS/JS owners. Identify the canonical owner for each recurring capability before implementation.
+- Existing Flux and `x-ui.*` primitives are the first candidates for reuse and deepening. Do not assume either is sufficient without checking actual coverage and behavior.
+- A new library is not categorically out of scope. Evaluate it only against a documented gap and compare it with extending the existing owner.
+- The evaluation must record: Laravel 13 / Livewire 4 / Tailwind 4 compatibility; PHP requirements; installation method; license; release/maintenance health; accessibility and keyboard behavior; Light/Dark support; customization and token integration; asset delivery/build requirements; bundle impact; and production runtime requirements.
+- Do not adopt two libraries that compete to own the same UI capability. Avoid parallel component dialects and shallow wrappers that add indirection without meaningful behavior.
+- No new package installation, replacement, or broad migration may proceed without explicit owner approval after the comparison is presented.
+- Any adopted UI module must render and function in production from committed/prebuilt assets. Node.js, npm, Vite dev server, PM2, or another Node process must not be required at runtime.
+- Keep a concise component ownership map in project documentation as implementation progresses, including the canonical owner, interface/variants, and verification evidence.
+
+### 0a. Production hosting and Node.js constraint
+
+- Production target includes entry-level PHP shared hosting, with DomaiNesia Nimbus One used as the initial reference profile, not as a confirmed deployment environment.
+- Node.js is permitted on developer/CI machines for the existing asset build. Commit/deploy the generated production assets as part of the release artifact; the production server must only serve them as static files.
+- Production startup, HTTP requests, scheduled jobs, queue strategy, cache warming, and routine deployment must not require Node.js or npm.
+- Do not assume that the cheapest shared-hosting plan provides SSH, Composer, Git deployment, a suitable cron facility, or all required PHP extensions. Verify those independently with the provider before treating that plan as deployable.
+- The current application declares PHP `^8.3`; verify the exact PHP minor version available on the target plan and all required PHP extensions before deployment.
+- The official DomaiNesia page currently displays Nimbus One at Rp18.000/month, 2 GB SSD NVMe, 1 website, 2 databases, 3 email accounts, 512 MB memory, PHP 5.x/7.x/8.x, and MySQL/PostgreSQL. Its feature comparison explicitly lists Node.js, SSH, Bash, and Git under Nimbus Go, not Nimbus One. The same page lists Laravel among Nimbus One's popular frameworks, but that alone does not confirm Composer/SSH deployment capability or full Laravel 13 compatibility. Recheck current pricing/specifications before purchase.
+- Design and dependency choices must not require a long-running Node process. If a package requires Node only to compile assets, that is acceptable when its output can be built ahead of time and deployed as static assets. If it requires Node at runtime, reject it for this target.
+- Treat low-resource limits (including the published 512 MB memory and 2 GB disk) as deployment risks to validate, not as proof that the full SanMal workload will fit. Validate database, storage, logs, uploads, backups, PHP memory, scheduler, and queue requirements separately.
+
 
 ### 1. Typography
 
@@ -117,6 +165,14 @@ This is a source-level audit of the active `feature/ui-redesign` branch at commi
 
 ## Testing Decisions
 
+Testing must cover the shared UI contract and production deployment assumptions, not only visual snapshots:
+
+- Add/extend rendered component tests for canonical variants and accessibility-relevant attributes on shared actions, forms, overlays, navigation, feedback, and data display.
+- Add representative cross-page regression coverage so shared component changes do not unintentionally erase Admin/Employee workflow differences.
+- Verify the production build artifact can be served without starting Node.js; document the exact build/deploy boundary and ensure production instructions do not call npm/Vite.
+- Add a deployment-readiness checklist for PHP version/extensions, writable directories, database, cron/scheduler, queue behavior, session/cache drivers, storage symlink or alternative, upload limits, and memory/disk ceilings. Provider-specific items remain unverified until confirmed.
+
+
 Tests must verify externally visible contracts at the highest practical seam and should not rely solely on implementation-specific CSS source strings.
 
 1. Extend existing rendered Blade/layout tests to verify the global font contract is applied to application UI without changing role-specific layout behavior.
@@ -136,7 +192,9 @@ Prior art includes the existing `tests/js/attendance-date-picker.test.js`, rende
 - Replacing the existing Week Strip with Flatpickr or redesigning Week Strip behavior.
 - Changing attendance capture, clock-in/out, attendance calculations, overtime, leave, camera, GPS, watermark, upload, or audit behavior.
 - Changing route definitions, authorization, validation rules, Livewire domain state, request payloads, or database schema.
-- Replacing Flux UI or introducing a parallel design-system component library.
+- Rewriting every existing component regardless of audit findings.
+- Adding or replacing a UI library without a documented gap analysis and explicit owner approval.
+- Introducing a production runtime dependency on Node.js, npm, Vite dev server, PM2, or another persistent JavaScript process.
 - Forcing Admin and Employee into identical density, radius, or responsive composition.
 - Reworking page information architecture or redesigning every page's content hierarchy.
 - Changing semantic colors, brand palette, or Light/Dark theme behavior.
@@ -145,9 +203,11 @@ Prior art includes the existing `tests/js/attendance-date-picker.test.js`, rende
 
 ## Further Notes
 
-- This is a project-sized design because it changes shared typography and page layout behavior and includes a browser QA gate for a reusable calendar interaction.
+- This is a project-sized design because it establishes reusable UI ownership across the application, changes shared typography and page layout behavior, evaluates dependency choices, and includes browser and production-hosting verification gates.
 - The agreed design seam is `x-ui.page` for page container behavior and the existing global font tokens for typography. Prefer extending these interfaces rather than adding a second layout or typography system.
 - The gutter and vertical spacing values above are proposed defaults to validate against representative pages; implementation should adjust only if source inventory or visual QA demonstrates a concrete collision.
-- The source-level audit is partial. The implementation plan must begin with a targeted inventory of `x-ui.page` usages, equivalent local page wrappers, font-loading assets, and representative Admin/Employee/Auth shells before changing global styles.
+- The source-level audit is partial. The implementation plan must begin with a targeted inventory of reusable UI owners and usages, `x-ui.page` usages, equivalent local page wrappers, font-loading assets, and representative Admin/Employee/Auth shells before changing global styles. It must also record the target shared-hosting requirements that remain unverified.
 - The working branch was created from the verified `feature/ui-redesign` head. The implementation PR should target `feature/ui-redesign`, remain open, and not be merged without explicit owner approval.
 - No product code has been changed by this design. The design must be approved before the implementation plan is finalized and before implementation begins.
+- Library adoption remains open for evidence-based evaluation; the only hard runtime restriction is that production must not need Node.js. One-time asset compilation through the existing development/build pipeline is allowed.
+- The DomaiNesia Nimbus One information above was checked against the provider's official hosting page on 2026-11-11. It is a reference constraint only; obtain written confirmation from provider support for PHP 8.3+, Composer/SSH, cron, required extensions, and Laravel 13 deployment before selecting the plan.
