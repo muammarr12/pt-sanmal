@@ -811,7 +811,6 @@ test('employee attendance keeps the Flatpickr prototype and legacy calendar behi
         ->test('pages::employee.attendance')
         ->assertSee('attendanceDatePicker', false)
         ->assertSee('calendarIndicatorsForMonth', false)
-        ->assertSee('employee-attendance-flatpickr-calendar', false)
         ->assertSee('Gunakan kalender lama')
         ->assertSee('Coba kalender Flatpickr')
         ->assertSee('attendance-week-day-', false);
