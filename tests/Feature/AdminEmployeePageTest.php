@@ -186,7 +186,8 @@ it('shows the long pending status label on the employee management page', functi
         ->get(route('admin.employees.edit', $employee))
         ->assertOk()
         ->assertSee('Menunggu aktivasi / ganti password')
-        ->assertSee('Akun nonaktif tidak dapat menggunakan aplikasi');
+        ->assertDontSee('Akun nonaktif tidak dapat menggunakan aplikasi')
+        ->assertDontSee('Status aktivasi akun dan verifikasi email merupakan dua hal terpisah');
 });
 
 it('renders the employee data section heading across the two-column create form grid', function () {
@@ -209,6 +210,20 @@ it('renders the employee data section heading across the two-column create form 
         ->assertSee('type="tel"', false);
 });
 
+
+it('requires an explicit confirmation before saving employee account changes', function () {
+    $employee = employeePageRecord('Pegawai Konfirmasi', 'EMP-KONFIRMASI');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('x-on:submit.prevent="saveConfirmOpen = true"', false)
+        ->assertSee('id="save-employee-changes-dialog"', false)
+        ->assertSee('Simpan perubahan?')
+        ->assertSee('Periksa kembali')
+        ->assertSee('Simpan perubahan');
+});
+
 it('renders edit employee data in a single workspace with a semantic phone input', function () {
     $employee = employeePageRecord('Pegawai Edit', 'EMP-EDIT', true, '081234567890');
 
@@ -221,5 +236,12 @@ it('renders edit employee data in a single workspace with a semantic phone input
         ->assertSee('Status akses')
         ->assertSee('type="tel"', false)
         ->assertSee('081234567890')
-        ->assertSee('Simpan perubahan');
+        ->assertSee('id="role_display"', false)
+        ->assertSee('readonly', false)
+        ->assertSee('x-on:submit.prevent="saveConfirmOpen = true"', false)
+        ->assertSee('save-employee-changes-dialog')
+        ->assertSee('Simpan perubahan?')
+        ->assertDontSee('Nomor pegawai dibuat otomatis dan tidak dapat diubah')
+        ->assertDontSee('Informasi login dan identitas akun pegawai')
+        ->assertDontSee('Nomor identitas, kontak, jabatan, dan tanggal bergabung');
 });
