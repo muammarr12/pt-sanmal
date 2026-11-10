@@ -54,12 +54,12 @@
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <h2 class="break-words font-semibold text-[var(--sanmal-text-primary)]">{{ $request->employee->user->name }}</h2>
-                                <p class="mt-1 text-sm tabular-nums text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</p>
+                                <p class="mt-1 text-sm sanmal-numeric text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</p>
                             </div>
                             <x-ui.badge :color="$request->approval_status->badgeColor()">{{ $request->approval_status->label() }}</x-ui.badge>
                         </div>
                         <p class="text-sm text-[var(--sanmal-text-secondary)]">{{ Str::limit($request->reason ?? 'Alasan tidak dicantumkan', 110) }}</p>
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3 ">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3">
                             <x-ui.badge :color="$request->state->badgeColor()">{{ $request->state->label() }}</x-ui.badge>
                             <x-ui.button href="{{ route('admin.overtime-requests.show', $request) }}" size="sm" variant="outline">
                                 {{ __('Tinjau') }}
@@ -75,7 +75,7 @@
         <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
             <div class="overflow-x-auto" role="region" aria-label="{{ __('Daftar pengajuan lembur; geser horizontal untuk melihat seluruh kolom') }}" tabindex="0">
                 <table class="w-full min-w-[52rem] text-left text-sm">
-                    <thead class="bg-sanmal-surface-secondary text-xs uppercase tracking-wide text-[var(--sanmal-text-muted)] ">
+                    <thead class="bg-sanmal-surface-secondary text-xs uppercase tracking-wide text-[var(--sanmal-text-muted)]">
                         <tr>
                             <th scope="col" class="px-3 py-2">{{ __('Pegawai') }}</th>
                             <th scope="col" class="px-3 py-2">{{ __('Jadwal mulai') }}</th>
@@ -85,11 +85,11 @@
                             <th scope="col" class="px-3 py-2 text-right">{{ __('Aksi') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-sanmal-border ">
+                    <tbody class="divide-y divide-sanmal-border">
                         @forelse ($requests as $request)
-                            <tr class="transition-colors hover:bg-sanmal-surface-secondary/40 ">
+                            <tr class="transition-colors hover:bg-sanmal-surface-secondary/40">
                                 <td class="px-3 py-2 font-medium text-[var(--sanmal-text-primary)]">{{ $request->employee->user->name }}</td>
-                                <td class="whitespace-nowrap px-3 py-2 font-mono text-xs tabular-nums text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</td>
+                                <td class="whitespace-nowrap px-3 py-2 sanmal-numeric text-xs text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</td>
                                 <td class="max-w-sm px-3 py-2 text-[var(--sanmal-text-secondary)]">{{ Str::limit($request->reason ?? 'Alasan tidak dicantumkan', 110) }}</td>
                                 <td class="whitespace-nowrap px-3 py-2"><x-ui.badge :color="$request->approval_status->badgeColor()">{{ $request->approval_status->label() }}</x-ui.badge></td>
                                 <td class="whitespace-nowrap px-3 py-2"><x-ui.badge :color="$request->state->badgeColor()">{{ $request->state->label() }}</x-ui.badge></td>
