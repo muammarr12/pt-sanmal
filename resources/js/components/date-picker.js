@@ -73,6 +73,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
         livewireCleanups: [],
         livewireBound: false,
         escapeHandler: null,
+        inputKeydownHandler: null,
         restoreFocusOnClose: false,
 
         get hasValue() {
@@ -126,6 +127,13 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     this.restoreFocusOnClose = true;
                 }
             };
+            this.inputKeydownHandler = (event) => {
+                if ((event.key === 'Enter' || event.key === ' ') && !this.isOpen) {
+                    event.preventDefault();
+                    this.instance?.open();
+                }
+            };
+
             this.instance = flatpickrFactory(this.$refs.input, {
                 mode,
                 dateFormat: DISPLAY_FORMAT,
@@ -169,11 +177,16 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     this.restoreFocusOnClose = false;
                 },
                 onChange: (selectedDates, _dateString, instance) => {
+                    this.restoreFocusOnClose = mode === 'single'
+                        ? selectedDates.length === 1
+                        : selectedDates.length === 2;
+
                     this.syncSelection(selectedDates, instance, true);
                 },
             });
 
             this.$refs.input.ownerDocument?.addEventListener('keydown', this.escapeHandler, true);
+            this.$refs.input.addEventListener('keydown', this.inputKeydownHandler);
 
             return this.instance;
         },
@@ -248,7 +261,6 @@ export function createDatePicker(config = {}, dependencies = {}) {
         },
 
         bindLivewire(wire) {
-
             if (this.livewireBound || typeof wire?.$watch !== 'function') {
                 return;
             }
@@ -321,6 +333,11 @@ export function createDatePicker(config = {}, dependencies = {}) {
             if (this.escapeHandler) {
                 this.$refs?.input?.ownerDocument?.removeEventListener('keydown', this.escapeHandler, true);
                 this.escapeHandler = null;
+            }
+
+            if (this.inputKeydownHandler) {
+                this.$refs?.input?.removeEventListener('keydown', this.inputKeydownHandler);
+                this.inputKeydownHandler = null;
             }
 
             this.livewireCleanups.forEach((cleanup) => cleanup());
