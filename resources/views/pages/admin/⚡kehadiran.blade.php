@@ -26,13 +26,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 new #[Title('Kehadiran Pegawai')] class extends Component {
     use WithPagination;
 
+    #[Url]
     public string $dateFrom = '';
+
+    #[Url]
     public string $dateTo = '';
     public string $employeeId = '';
     public string $clientId = '';
@@ -57,8 +61,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     {
         $today = CarbonImmutable::now('Asia/Makassar')->toDateString();
 
-        $this->dateFrom = $today;
-        $this->dateTo = $today;
+        if ($this->dateFrom === '' && $this->dateTo === '') {
+            $this->dateFrom = $today;
+            $this->dateTo = $today;
+        }
     }
 
     public function updated(string $property): void
