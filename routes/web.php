@@ -10,6 +10,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmployeeController;
 use App\Http\Controllers\AdminLeaveRequestController;
 use App\Http\Controllers\AdminLocationController;
+use App\Http\Controllers\AdminLocationGeocodingController;
 use App\Http\Controllers\AdminOvertimeRequestController;
 use App\Http\Controllers\AdminPasswordResetRequestController;
 use App\Http\Controllers\AdminProjectController;
@@ -100,6 +101,13 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('kehadiran/{record}/koreksi-waktu', [AdminAttendanceCorrectionController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
 
             Route::resource('clients', AdminClientController::class)->except(['destroy']);
+            Route::get('locations/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
+                ->middleware('throttle:10,1')
+                ->name('locations.google-maps.resolve');
+            Route::get('locations/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
+                ->middleware('throttle:30,1')
+                ->name('locations.address-reverse');
+
             Route::resource('locations', AdminLocationController::class)->except(['destroy']);
             Route::resource('projects', AdminProjectController::class)->except(['destroy']);
 

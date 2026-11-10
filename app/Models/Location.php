@@ -14,13 +14,14 @@ use Illuminate\Validation\ValidationException;
  * @property string $name
  * @property string $type
  * @property string|null $address
+ * @property string|null $google_maps_url
  * @property string|null $latitude
  * @property string|null $longitude
  * @property string $timezone
  * @property bool $is_active
  * @property-read Client|null $client
  */
-#[Fillable(['client_id', 'name', 'type', 'address', 'latitude', 'longitude', 'timezone', 'is_active'])]
+#[Fillable(['client_id', 'name', 'type', 'address', 'google_maps_url', 'latitude', 'longitude', 'timezone', 'is_active'])]
 class Location extends Model
 {
     protected static function booted(): void

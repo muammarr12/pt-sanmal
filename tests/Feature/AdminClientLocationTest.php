@@ -3,6 +3,7 @@
 use App\Actions\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\ProjectStatus;
+use App\Enums\ProjectType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
@@ -124,6 +125,9 @@ it('shows client sites and opens a location form with its client preselected', f
         'client_id' => $client->id,
         'name' => 'Site Klien',
         'type' => 'site',
+        'address' => 'Jalan AP Pettarani, Makassar',
+        'latitude' => '-5.147665',
+        'longitude' => '119.432732',
         'timezone' => 'Asia/Makassar',
         'is_active' => true,
     ]);
@@ -131,26 +135,76 @@ it('shows client sites and opens a location form with its client preselected', f
         'client_id' => null,
         'name' => 'Kantor Internal Modul',
         'type' => 'office',
+        'address' => 'Jalan Urip Sumoharjo, Makassar',
+        'latitude' => '-5.143100',
+        'longitude' => '119.423400',
         'timezone' => 'Asia/Makassar',
         'is_active' => true,
+    ]);
+    $project = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-CLIENT-SHOW',
+        'name' => 'Project Site Klien',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+    $secondSite = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Zulu',
+        'type' => 'site',
+        'latitude' => '0',
+        'longitude' => '0',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Nonaktif',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => false,
+    ]);
+    $secondProject = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-CLIENT-SHOW-2',
+        'name' => 'Project Site Zulu',
+        'project_type' => ProjectType::Training,
+        'location_id' => $secondSite->id,
+        'status' => ProjectStatus::Pending,
     ]);
 
     $this->actingAs($admin)
         ->get(route('admin.clients.index'))
         ->assertOk()
         ->assertSee('Master Data Client')
-        ->assertSee('sm:grid-cols-2 lg:grid-cols-3', false)
-        ->assertSee('bg-sanmal-surface-card', false)
-        ->assertSee('Site Klien')
-        ->assertSee('Kantor Internal Modul');
+        ->assertSee('id="office-internal"', false)
+        ->assertSee('id="client-directory"', false)
+        ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
+        ->assertSee('Office Internal SanMal')
+        ->assertSee('Daftar Client')
+        ->assertSee('Kantor Internal Modul')
+        ->assertSee('Jalan Urip Sumoharjo, Makassar')
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=-5.143100%2C119.423400', false)
+        ->assertDontSee('Site Klien');
 
     $this->actingAs($admin)
         ->get(route('admin.clients.show', $client))
         ->assertOk()
         ->assertSee($site->name)
-        ->assertSee('sm:grid-cols-2 lg:grid-cols-3', false)
-        ->assertSee('bg-sanmal-surface-card', false)
-        ->assertSee('Tambah Location');
+        ->assertSee('Jalan AP Pettarani, Makassar')
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=-5.147665%2C119.432732', false)
+        ->assertSeeInOrder(['Site Klien', 'Project Site Klien', 'Site Zulu', 'Project Site Zulu'])
+        ->assertSee('Project di Site ini')
+        ->assertSee('Total Site')
+        ->assertSee('Site aktif')
+        ->assertSee('Site nonaktif')
+        ->assertSee('Total Project')
+        ->assertSee(route('admin.projects.edit', $project), false)
+        ->assertSee(route('admin.projects.edit', $secondProject), false)
+        ->assertSee('Koordinat GPS siap')
+        ->assertSee('Koordinat belum lengkap')
+        ->assertSee('Tambah Site');
 
     $this->actingAs($admin)
         ->get(route('admin.locations.create', ['client_id' => $client->id]))
@@ -382,4 +436,244 @@ it('enforces location ownership and project status constraints in the database',
         'location_id' => $site->id,
         'status' => 'archived',
     ]))->toThrow(QueryException::class);
+});
+
+it('renders office before the client directory with independent pagination and client site aggregates', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create([
+        'code' => 'CL-AGGREGATE',
+        'name' => 'Client Aggregate',
+        'phone' => '0411000000',
+        'address' => 'Makassar',
+    ]);
+    $activeSite = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Aggregate Aktif',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Aggregate Nonaktif',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => false,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-AGGREGATE',
+        'name' => 'Project Aggregate',
+        'project_type' => ProjectType::Service,
+        'location_id' => $activeSite->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    foreach (range(1, 21) as $index) {
+        Client::query()->create([
+            'code' => 'CL-PAGE-'.$index,
+            'name' => 'Client Pagination '.$index,
+        ]);
+    }
+
+    foreach (range(1, 12) as $index) {
+        Location::query()->create([
+            'client_id' => null,
+            'name' => 'Office Pagination '.$index,
+            'type' => 'office',
+            'timezone' => 'Asia/Makassar',
+            'is_active' => true,
+        ]);
+    }
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.clients.index', ['page' => 2, 'office_page' => 2]))
+        ->assertOk()
+        ->assertSee('id="office-internal"', false)
+        ->assertSee('id="client-directory"', false)
+        ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
+        ->assertSee('Office Pagination 9')
+        ->assertSee('Client Pagination 9');
+
+    $officePaginator = $response->viewData('offices');
+    $clientPaginator = $response->viewData('clients');
+
+    parse_str(parse_url($officePaginator->url(1), PHP_URL_QUERY) ?? '', $officeQuery);
+    parse_str(parse_url($clientPaginator->url(1), PHP_URL_QUERY) ?? '', $clientQuery);
+
+    expect($officePaginator->getPageName())->toBe('office_page')
+        ->and($officePaginator->currentPage())->toBe(2)
+        ->and($officeQuery['office_page'])->toBe('1')
+        ->and($officeQuery['page'])->toBe('2')
+        ->and($clientPaginator->getPageName())->toBe('page')
+        ->and($clientPaginator->currentPage())->toBe(2)
+        ->and($clientQuery['page'])->toBe('1')
+        ->and($clientQuery['office_page'])->toBe('2');
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.index', ['q' => 'Site Aggregate Aktif']))
+        ->assertOk()
+        ->assertSee('Client Aggregate')
+        ->assertSee('1 aktif')
+        ->assertSee('1 nonaktif')
+        ->assertDontSee('Office Pagination 1');
+});
+
+it('locks location owner and type controls when project history exists', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create(['code' => 'CL-LOCK-PROJECT', 'name' => 'Client Lock Project']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site With Project History',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-LOCK-PROJECT',
+        'name' => 'Project History Lock',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.locations.edit', $site))
+        ->assertOk()
+        ->assertSee('Pemilik dan jenis lokasi dikunci')
+        ->assertSee('name="client_id" value="'.$client->id.'"', false)
+        ->assertSee('name="type" value="site"', false);
+
+    expect(substr_count($response->getContent(), 'name="type"'))->toBe(1);
+});
+
+it('locks location owner and type controls when attendance history exists without projects', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create(['code' => 'CL-LOCK-ATTENDANCE', 'name' => 'Client Lock Attendance']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site With Attendance History',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    $employee = Employee::query()->create(['user_id' => User::factory()->create()->id]);
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Onsite,
+        'location_id' => $site->id,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => now('Asia/Makassar')->toDateString(),
+    ]);
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.locations.edit', $site))
+        ->assertOk()
+        ->assertSee('Pemilik dan jenis lokasi dikunci')
+        ->assertSee('name="client_id" value="'.$client->id.'"', false)
+        ->assertSee('name="type" value="site"', false);
+
+    expect(substr_count($response->getContent(), 'name="type"'))->toBe(1);
+});
+
+it('keeps client create and edit addresses text-only without gps fields', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create([
+        'code' => 'CL-TEXT-ADDRESS',
+        'name' => 'Client Text Address',
+        'address' => 'Jl. Contoh, Makassar',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.create'))
+        ->assertOk()
+        ->assertSee('name="address"', false)
+        ->assertDontSee('name="latitude"', false)
+        ->assertDontSee('name="longitude"', false)
+        ->assertDontSee('address-picker');
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.edit', $client))
+        ->assertOk()
+        ->assertSee('name="address"', false)
+        ->assertDontSee('name="latitude"', false)
+        ->assertDontSee('name="longitude"', false)
+        ->assertDontSee('address-picker');
+});
+
+it('prevents changing location owner or type after project history exists', function () {
+    $client = Client::query()->create(['code' => 'CL-PROJECT-HISTORY', 'name' => 'Client Project History']);
+    $otherClient = Client::query()->create(['code' => 'CL-PROJECT-HISTORY-OTHER', 'name' => 'Client Other']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Project History',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-OWNER-LOCK',
+        'name' => 'Project Owner Lock',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    expect(fn () => $site->update(['client_id' => $otherClient->id]))
+        ->toThrow(ValidationException::class);
+    expect(fn () => $site->update(['type' => 'office', 'client_id' => null]))
+        ->toThrow(ValidationException::class);
+
+    expect($site->fresh()->client_id)->toBe($client->id)
+        ->and($site->fresh()->type)->toBe('site');
+});
+
+it('shows an actionable empty state for a client without sites', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create(['code' => 'CL-EMPTY-SITES', 'name' => 'Client Without Sites']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.show', $client))
+        ->assertOk()
+        ->assertSee('Client ini belum memiliki Site.')
+        ->assertSee(route('admin.locations.create', ['client_id' => $client->id]), false)
+        ->assertSee('Tambah Site');
+});
+
+it('limits client site project previews to three and links to the filtered project list', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create(['code' => 'CL-PROJECT-PREVIEW', 'name' => 'Client Project Preview']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Project Preview',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+
+    foreach (['A', 'B', 'C', 'D'] as $suffix) {
+        Project::query()->create([
+            'client_id' => $client->id,
+            'code' => 'PRJ-PREVIEW-'.$suffix,
+            'name' => 'Project Preview '.$suffix,
+            'project_type' => ProjectType::Service,
+            'location_id' => $site->id,
+            'status' => ProjectStatus::Pending,
+        ]);
+    }
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.show', $client))
+        ->assertOk()
+        ->assertSee('Project Preview A')
+        ->assertSee('Project Preview B')
+        ->assertSee('Project Preview C')
+        ->assertDontSee('Project Preview D')
+        ->assertSee('Lihat semua Project')
+        ->assertSee('client_id='.$client->id)
+        ->assertSee('location_id='.$site->id);
 });

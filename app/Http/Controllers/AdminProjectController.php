@@ -27,6 +27,7 @@ class AdminProjectController extends Controller
                     ->orWhere('name', 'like', "%{$term}%");
             }))
             ->when($request->filled('client_id'), fn ($query) => $query->where('client_id', $request->integer('client_id')))
+            ->when($request->filled('location_id'), fn ($query) => $query->where('location_id', $request->integer('location_id')))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
             ->when($request->filled('project_type'), fn ($query) => $query->where('project_type', $request->string('project_type')->toString()))
             ->orderByDesc('created_at')
@@ -36,6 +37,12 @@ class AdminProjectController extends Controller
         return view('pages::admin.projects.index', [
             'projects' => $projects,
             'clients' => Client::query()->orderBy('name')->get(),
+            'locations' => Location::query()
+                ->with('client')
+                ->where('type', 'site')
+                ->when($request->filled('client_id'), fn ($query) => $query->where('client_id', $request->integer('client_id')))
+                ->orderBy('name')
+                ->get(),
             'statuses' => ProjectStatus::cases(),
             'projectTypes' => ProjectType::cases(),
         ]);
