@@ -41,6 +41,10 @@ function projectSite(Client $client, string $name): Location
     ]);
 }
 
+it('does not register an unused project show route', function () {
+    expect(\\Illuminate\\Support\\Facades\\Route::has('admin.projects.show'))->toBeFalse();
+});
+
 it('allows admins and superadmins to manage project master data', function () {
     $client = projectClient('CL-PROJECT');
     $site = projectSite($client, 'Site Kalibrasi');
