@@ -267,7 +267,7 @@ test('range selection defers both values and applies every completed range in on
 
             return () => {};
         },
-        set(name, value, defer) {
+        $set(name, value, defer) {
             setCalls.push({ name, value, defer });
         },
         $refresh() {
