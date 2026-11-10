@@ -32,7 +32,7 @@ composer types:check
 php artisan test
 ```
 
-The first four tests cover global typography, the shared `x-ui.page` container, accessible photo-preview modal behavior, and numeric typography adoption. `AdminLocationRoutesTest.php` protects the route contract: no standalone `admin.locations.show`, while Client-owned Location create/edit/store/update and redirect index routes remain registered. The additional page-family regression command covers Admin attendance, Employee shell, and Auth layout/shared dialect. `UiFoundationBladeSyntaxTest.php` compiles all 23 Blade templates changed in this branch and passes the generated PHP through `token_get_all(..., TOKEN_PARSE)` to catch syntax errors before runtime; it also guards the single-backslash `Y-m-d\\TH:i` DateTime format.
+The first four tests cover global typography, the shared `x-ui.page` container, accessible photo-preview modal behavior, and numeric typography adoption. `AdminLocationRoutesTest.php` protects the route contract: no standalone `admin.locations.show`, while Client-owned Location create/edit/store/update and redirect index routes remain registered. The additional page-family regression command covers Admin attendance, Employee shell, and Auth layout/shared dialect. `UiFoundationBladeSyntaxTest.php` compiles all 24 Blade templates changed in this branch and passes the generated PHP through `token_get_all(..., TOKEN_PARSE)` to catch syntax errors before runtime; it also guards the single-backslash `Y-m-d\\TH:i` DateTime format.
 
 For test-first RED→GREEN checkpoints:
 - Typography: test-first commit `5459be0`, implementation branch for GREEN.
@@ -50,7 +50,7 @@ npm run test:js
 npm run build
 ```
 
-Expected: all attendance date-picker unit tests pass; build emits local font assets and the Vite manifest under `public/build`. The Week Strip remains a separate weekly presentation and must not be replaced by Flatpickr.
+Expected: attendance calendar and shared single/range date-picker unit tests pass; build emits local font assets and the Vite manifest under `public/build`. The Week Strip remains a separate weekly presentation and must not be replaced by Flatpickr.
 
 ## T2 shared datepicker pilot
 
