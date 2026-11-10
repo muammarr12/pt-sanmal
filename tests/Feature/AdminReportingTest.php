@@ -70,6 +70,20 @@ it('renders the audit log with accessible table navigation and shared filters', 
         ->assertSee('Belum ada catatan audit.');
 });
 
+it('restores both audit date range endpoints from the query string', function () {
+    $admin = reportingUser(UserRole::Admin);
+
+    $this->actingAs($admin)
+        ->get(route('admin.audit-logs.index', [
+            'from' => '2026-11-10',
+            'to' => '2026-11-15',
+        ]))
+        ->assertOk()
+        ->assertSee('value="2026-11-10"', false)
+        ->assertSee('value="2026-11-15"', false)
+        ->assertSee('data-date-picker-mode="range"', false);
+});
+
 it('exports daily attendance XLSX without executable formulas', function () {
     $admin = reportingUser(UserRole::Admin);
     $employeeUser = User::factory()->create([
