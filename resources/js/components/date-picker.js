@@ -305,7 +305,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
             const canDeferRangeUpdate = notify
                 && mode === 'range'
-                && typeof this.livewire?.set === 'function'
+                && typeof this.livewire?.$set === 'function'
                 && config.startModel
                 && config.endModel;
 
@@ -315,8 +315,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 this.writeHiddenValue(this.$refs.end, values.end, notify && !canDeferRangeUpdate);
 
                 if (canDeferRangeUpdate) {
-                    this.livewire.set(config.startModel, values.start, false);
-                    this.livewire.set(config.endModel, values.end, false);
+                    this.livewire.$set(config.startModel, values.start, false);
+                    this.livewire.$set(config.endModel, values.end, false);
                     this.livewire.$refresh?.();
                 }
             }
