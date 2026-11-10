@@ -48,7 +48,7 @@ The archived Component Catalog, Reusable Blade Components, Design Foundation, an
 |---|---|---|---|---|
 | Action | `x-ui.button` | variant (primary), size (sm), type (button), href, icon, iconTrailing, disabled, square; delegates to Flux button and forwards attributes. | `UiButtonComponentTest.php` | Canonical action primitive; retain link-vs-button semantics and attribute forwarding. |
 | Identity | `x-ui.avatar` | name, initials, src, size (md; xs/sm/compact/lg/xl supported); delegates to Flux avatar. | No dedicated x-ui avatar test identified in the focused UI test set; used by employee identity, employee list, dashboard/menu. | Preserve; add focused coverage only if audit finds a real contract gap. |
-| Status display | `x-ui.badge` | color (zinc); maps generic color families to SanMal semantic badge classes and delegates to Flux badge. | `UiTypographyContractTest.php` | Global Plus Jakarta Sans tokens, IBM Plex Sans numeric token, `.sanmal-numeric` tabular-numeral contract, and existing Vite font declaration. Local execution pending Task 7. |\n| `UiBadgeComponentTest.php` | Canonical generic badge; domain status mapping stays outside. |
+| Status display | `x-ui.badge` | color (zinc); maps generic color families to SanMal semantic badge classes and delegates to Flux badge. | `UiBadgeComponentTest.php` | Canonical generic badge; domain status-to-label/color mapping stays in enums and domain adapters. |
 | Surface | `x-ui.card` | href (optional), padding (p-4); semantic anchor or div; merges caller attributes. | `UiCardComponentTest.php` | Canonical card. |
 | Form field shell | `x-ui.field` | name, id, label, description, showError; slot for control; Flux field/label/description/error. | `UiFormControlsTest.php` | Canonical field semantics and validation presentation. |
 | Text input | `x-ui.input` | name, id, label, description, value, type, showError; forwards remaining attributes to Flux input. | `UiFormControlsTest.php` | Canonical input wrapper. |
@@ -108,6 +108,51 @@ These are not automatic tasks to create new components. First decide whether Flu
 | Loading / skeleton / progress | Flux/Livewire loading states and page-local patterns. | No canonical x-ui skeleton/progress owner identified in the component tree. Audit real usages before adding. |
 | Tooltip / popover / drawer | Flux primitives and local Alpine interactions. | No generic x-ui wrapper found; retain native/Flux behavior unless a concrete gap is proven. |
 | Date range / time input | Native date/time controls and page/domain calendar owners. | No generic x-ui date-range or time-input owner found. Keep Flatpickr and Week Strip contracts separate. |
+
+
+## T1 finalized ownership decisions
+
+These decisions resolve the overlapping source owners above. They define where new work belongs; they do not require a big-bang migration of existing callers.
+
+### Vendor primitives and SanMal API
+
+- Flux is the underlying UI implementation library, not a competing application-level design system. Direct Flux usage remains valid when a workflow needs a Flux capability that has no equivalent SanMal wrapper or when the interaction is explicitly owned by Livewire/Flux.
+- x-ui.* is the preferred SanMal-facing generic API for capabilities already wrapped: button, field/input/select/textarea/checkbox, badge, card, page/page-header/section, empty state, modal/filter panel/filter toggle, export, notification dropdown, and photo preview.
+- Domain components (x-admin.*, x-employee.*, x-attendance.*, x-dashboard.*, x-auth-*) compose generic primitives and translate domain-specific data or layout. They must not fork generic interaction behavior.
+- Native semantic HTML remains canonical for anchors, lists, and workflow-specific tables when a reusable component would obscure semantics. Laravel pagination and Livewire pagination own pagination behavior.
+
+### Resolved overlaps and intentional distinctions
+
+| Overlap | Decision | Guidance for new work |
+|---|---|---|
+| x-admin.page-header / x-ui.page-header | Admin component is a thin compatibility adapter to the generic header. | Prefer x-ui.page-header; keep the adapter until its callers can be migrated safely. |
+| x-admin.empty-state / x-ui.empty-state | Admin component is a compatibility adapter; generic component owns markup and behavior. | Prefer x-ui.empty-state; do not add new Admin-only empty-state markup. |
+| x-admin.flash-message / x-ui.flash-message | Admin component is a compatibility adapter; generic component owns session/error presentation. | Prefer x-ui.flash-message; keep persistent session/errors distinct from transient toast. |
+| x-admin.filter-panel / x-ui.filter-panel | Deliberately different interactions: inline card/disclosure versus modal filter dialog. | Choose based on the interaction, not the role. Do not merge them into one ambiguous component. |
+| x-ui.modal / flux:modal | Deliberately different state owners: Alpine-local model versus named Flux/Livewire modal events and server-side interaction. | Use x-ui.modal for simple Alpine-owned dialogs/filter panels; use Flux modal for Livewire-owned named dialogs or Flux-specific composition. Do not consolidate without a workflow migration and focus/keyboard regression evidence. |
+| x-ui.photo-preview / x-attendance.photo-preview | Generic accessible image dialog plus a thin attendance adapter that supplies selfie/download/retake context. | Reuse the generic dialog; preserve the attendance adapter for domain actions. Camera capture remains owned by x-attendance.camera. |
+| x-ui.notification-dropdown / Flux dropdown | Notification preview is a purpose-built Alpine popover with user-scoped server actions; Flux dropdown remains the menu primitive. | Do not replace one with the other solely for visual similarity. |
+| Native/Flux tables / page-local cards | Representation follows data semantics and workflow; no universal SanMal table exists. | Use semantic native or Flux table where tabular comparison is needed; use domain cards/lists where each record is an independent summary. Preserve pagination and responsive access to full values. |
+
+### Public interaction contracts
+
+- Buttons: x-ui.button is the canonical SanMal action/link adapter over flux:button. Its documented SanMal variants are primary (brand solid), outline / secondary (neutral outline; secondary is an alias), danger (destructive emphasis), and ghost (low-emphasis action). The href prop renders navigation; without href, it renders a button with type="button" by default. color is an explicit Flux passthrough for a justified exceptional color, not a substitute for domain status mapping. Do not invent new variants or combine semantic color and emphasis in ad-hoc classes; document and test a new variant before adoption.
+- Fields: x-ui.field owns the label/description/error shell. x-ui.input, x-ui.select, x-ui.textarea, and x-ui.checkbox are the standard controls and must forward caller bindings/attributes to the actual control. Specialized native or Flux controls (radio, switch, OTP, date/time/file) may be used directly when no wrapper exists; associate them with the field shell and validation state where appropriate.
+- Badges: x-ui.badge owns generic tone rendering. Enum/domain adapters own status labels and map domain states to generic tones. A generic badge must not know business enums.
+- Feedback: x-ui.flash-message renders session status and validation errors; flux:callout is inline contextual feedback; the persisted shell-level flux:toast.group / flux:toast handles transient notifications. x-ui.empty-state owns empty collection presentation. These purposes are not interchangeable.
+- Overlays: every dialog must identify its state owner, dismissal rules, focus placement/containment, background interaction, and focus restoration. Alpine-local and Livewire/Flux state are not mixed for the same dialog.
+- Filters: x-ui.filter-toggle is only a trigger; its caller owns Alpine state. x-ui.filter-panel is a modal filter surface. x-admin.filter-panel is an inline card/disclosure. Domain filter components own their field composition and Livewire/URL bindings.
+- Navigation: authenticated navigation belongs to the app shell and x-ui.sidebar-section; Auth keeps its own shell and x-auth-header composition. Use anchors for navigation and buttons for actions. User-menu and notification-preview responsibilities remain separate.
+- Tables/lists: no generic x-ui.table owner is approved. Use native semantic tables or Flux table primitives when the data is genuinely tabular; use purpose-built cards/articles for record summaries. Laravel/Livewire owns pagination mechanics.
+- Loading: Livewire actions use scoped wire:loading / wire:target and disable duplicate mutations; traditional form submission uses the existing submitGuard where adopted. Do not add a global loading/skeleton abstraction without recurring source evidence and a tested API.
+
+### Approved domain variants and exception policy
+
+- Keep role-specific density and composition in Admin, Employee, Auth, and attendance domain owners while sharing control behavior and semantic tokens.
+- Keep the Employee Week Date Strip distinct from Flatpickr. Admin recap date controls and attendance camera/GPS are domain-owned workflows, not generic date or media primitives.
+- A page-local pattern is acceptable only when it is genuinely unique to that workflow, is not a repeated capability, and has a brief comment or nearby documentation explaining the domain reason. Repeated behavior must move to an existing owner or a newly approved shared owner.
+- A new shared owner requires evidence of repeated use, a stable public API, an owner entry here, a UX contract entry, and focused tests for its public behavior. No dependency/library replacement is in scope.
+
 
 ## Existing test map
 
