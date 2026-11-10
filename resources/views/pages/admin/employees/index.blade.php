@@ -109,6 +109,11 @@
                                     label-class="text-xs text-[var(--sanmal-text-muted)]"
                                     value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)]"
                                 >{{ $employee->positionLabel() ?: '—' }}</x-ui.metadata-item>
+                                <x-ui.metadata-item
+                                    :label="__('Nomor telepon')"
+                                    label-class="text-xs text-[var(--sanmal-text-muted)]"
+                                    value-class="mt-0.5 break-all font-medium text-[var(--sanmal-text-primary)] font-mono tabular-nums"
+                                >{{ $employee->phone ?: '—' }}</x-ui.metadata-item>
                             </dl>
 
                             <div class="mt-auto border-t border-sanmal-border pt-3">
@@ -133,13 +138,51 @@
                     aria-label="{{ __('Tabel manajemen akun; geser horizontal untuk melihat seluruh kolom') }}"
                     tabindex="0"
                 >
-                    <table class="min-w-[52rem] w-full text-sm">
+                    @php
+                        $currentSort = $sort;
+                        $currentDirection = $direction;
+                        $sortQuery = request()->query();
+                        unset($sortQuery['page']);
+                        $sortUrl = function (string $column) use ($currentSort, $currentDirection, $sortQuery): string {
+                            $direction = $currentSort === $column && $currentDirection === 'asc' ? 'desc' : 'asc';
+
+                            return route('admin.employees.index', array_merge($sortQuery, [
+                                'sort' => $column,
+                                'direction' => $direction,
+                            ]));
+                        };
+                        $sortIcon = fn (string $column): string => $currentSort !== $column
+                            ? 'chevron-up-down'
+                            : ($currentDirection === 'asc' ? 'chevron-up' : 'chevron-down');
+                    @endphp
+                    <table class="min-w-[60rem] w-full text-sm">
                         <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
-                                <th scope="col" class="px-3 py-2">{{ __('Akun') }}</th>
-                                <th scope="col" class="px-3 py-2">{{ __('Nomor') }}</th>
-                                <th scope="col" class="px-3 py-2">{{ __('Role') }}</th>
-                                <th scope="col" class="px-3 py-2">{{ __('Jabatan') }}</th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'account' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('account') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan akun') }}">
+                                        {{ __('Akun') }}
+                                        <flux:icon :name="$sortIcon('account')" variant="micro" class="size-4 shrink-0 text-sanmal-text-muted" aria-hidden="true" />
+                                    </a>
+                                </th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'number' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('number') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan nomor pegawai') }}">
+                                        {{ __('Nomor') }}
+                                        <flux:icon :name="$sortIcon('number')" variant="micro" class="size-4 shrink-0 text-sanmal-text-muted" aria-hidden="true" />
+                                    </a>
+                                </th>
+                                <th scope="col" class="px-3 py-2">{{ __('Telepon') }}</th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'role' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('role') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan role') }}">
+                                        {{ __('Role') }}
+                                        <flux:icon :name="$sortIcon('role')" variant="micro" class="size-4 shrink-0 text-sanmal-text-muted" aria-hidden="true" />
+                                    </a>
+                                </th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'position' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('position') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan jabatan') }}">
+                                        {{ __('Jabatan') }}
+                                        <flux:icon :name="$sortIcon('position')" variant="micro" class="size-4 shrink-0 text-sanmal-text-muted" aria-hidden="true" />
+                                    </a>
+                                </th>
                                 <th scope="col" class="px-3 py-2">{{ __('Status') }}</th>
                                 <th scope="col" class="px-3 py-2"><span class="sr-only">{{ __('Aksi') }}</span></th>
                             </tr>
@@ -158,6 +201,7 @@
                                         </div>
                                     </td>
                                     <td class="max-w-40 break-words px-3 py-2 font-mono tabular-nums">{{ $employee->employee_number ?: '—' }}</td>
+                                    <td class="max-w-36 break-all px-3 py-2 font-mono tabular-nums">{{ $employee->phone ?: '—' }}</td>
                                     <td class="px-3 py-2">{{ $employee->user->role->label() }}</td>
                                     <td class="max-w-56 break-words px-3 py-2">{{ $employee->positionLabel() ?: '—' }}</td>
                                     <td class="whitespace-nowrap px-3 py-2">

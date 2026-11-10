@@ -10,7 +10,7 @@ Implementation plan: `docs/superpowers/plans/2026-11-10-admin-employee-managemen
 
 Menyempurnakan tiga halaman manajemen pegawai Admin — index, create, dan edit — agar lebih ringkas, mudah dipindai, konsisten dengan dialek Admin **Instrumen Presisi**, dan tetap aman untuk alur pengelolaan akun pegawai.
 
-Pekerjaan ini adalah redesign presentasi dan interaksi antarmuka. Tidak ada perubahan business logic, kontrak request, query, otorisasi, lifecycle akun, atau skema database.
+Pekerjaan ini berfokus pada redesign presentasi dan interaksi. Scope extension yang disetujui owner pada 2026-11-10 mengizinkan Superadmin mengubah role akun Employee dan Admin melalui halaman Edit; perubahan divalidasi dan diaudit di server. Tidak ada perubahan skema database atau lifecycle aktivasi/credential.
 
 ## 2. Scope
 
@@ -19,11 +19,12 @@ In-scope:
 - `resources/views/pages/admin/employees/create.blade.php`
 - `resources/views/pages/admin/employees/edit.blade.php`
 - Test feature yang secara langsung mengunci perilaku/render halaman tersebut.
+- Sorting server-side pada kolom Akun, Nomor, Role, dan Jabatan di tabel desktop index (scope extension yang disetujui owner pada 2026-11-10).
 - Dokumentasi QA dan handoff fase.
 
 Out-of-scope:
-- Controller, Action, Model, migration, route, policy, dan service kecuali audit menemukan bug kontrak yang menghalangi UI; perubahan semacam itu harus dihentikan dan diajukan sebagai scope terpisah.
-- Perubahan search semantics, query, filter, sort, pagination, authorization, role assignment, employee number generation, activation, dan credential lifecycle.
+- Migration, route, policy, dan service. Controller boleh berubah terbatas untuk role update yang disetujui dan sorting index. Action UpdateEmployee boleh menyimpan role serta audit old/new role; tidak ada perubahan lifecycle aktivasi/credential.
+- Perubahan search semantics, filter semantics, pagination semantics, employee number generation, activation, dan credential lifecycle. Pengecualian eksplisit: parameter sort/direction empat kolom serta perubahan role Employee/Admin oleh Superadmin pada halaman Edit.
 - Redesign halaman admin lain.
 - Perubahan global token, tema, atau shared primitive tanpa bukti bahwa owner canonical saat ini tidak memadai.
 
@@ -35,6 +36,7 @@ Out-of-scope:
 4. **Password sementara boleh ditampilkan kepada admin yang berwenang setelah tindakan eksplisit.** Setelah akun dibuat, admin perlu dapat mengambil password sementara dari halaman edit untuk mengirimkannya secara manual bila email aktivasi gagal/tidak diterima. Password tidak otomatis dimasukkan ke HTML awal atau flash session; gunakan endpoint reveal yang sudah ada.
 5. **Aksi keamanan tetap memakai endpoint dan method yang sekarang.** Rotate password dan resend activation tidak digabung ke form update dan tidak boleh membuat nested form.
 6. **Tidak ada migration.** Field phone sudah ada pada struktur data saat ini.
+7. **Form edit mengutamakan informasi yang dapat ditindaklanjuti.** Hilangkan helper text yang hanya menjelaskan perilaku sistem (misalnya employee number otomatis/read-only); perilaku tersebut disampaikan melalui kontrol readonly. Role aplikasi tampil sebagai field select hanya bagi Superadmin yang mengedit akun Employee/Admin lain; untuk Admin, target Superadmin, atau akun sendiri, role tetap readonly. Role Superadmin tidak dapat dibuat/ditetapkan dari UI karena akun Superadmin tunggal dikelola melalui bootstrap/recovery terminal. Submit perubahan harus meminta konfirmasi melalui `x-ui.modal` canonical sebelum request update dikirim.
 
 ## 4. Prinsip desain
 
@@ -91,7 +93,7 @@ Tujuan: alur pembuatan akun dan data pegawai mudah dipahami, tanpa mengubah fiel
 - Pertahankan pemisahan konseptual informasi akun dan data pegawai, tetapi tata dalam satu form yang ringkas dengan section heading dan divider yang jelas.
 - Pada desktop, data pegawai boleh memakai dua kolom jika ruang memadai; pada mobile satu kolom.
 - Nomor pegawai tetap readonly dan mengikuti generator yang ada.
-- Pertahankan interaksi Alpine untuk pilihan role dan perubahan pilihan posisi yang bergantung pada role.
+- Pertahankan interaksi Alpine untuk pilihan role Employee/Admin dan perubahan pilihan posisi yang bergantung pada role. Role Superadmin tidak tersedia pada form create.
 - Phone input menggunakan semantic `type="tel"` jika tidak bertentangan dengan komponen canonical; jangan mengubah validasi atau format penyimpanan.
 - Pertahankan nullable behavior untuk tanggal bergabung.
 - Tampilkan helper/callout hanya jika membantu menjelaskan konsekuensi pilihan akun; hindari copy panjang dan redundan.
@@ -107,6 +109,9 @@ Layout:
 - Kelompokkan informasi akun, data pegawai, status/verifikasi/aktivasi, serta keamanan akun sesuai kondisi data.
 - Pertahankan footer/action area yang jelas untuk menyimpan perubahan atau kembali.
 - Status dan ringkasan akun tidak boleh membuat pengguna mengira informasi read-only dapat diedit.
+- Hilangkan deskripsi teknis/redundan; tampilkan status secara ringkas dengan label yang mudah dipindai.
+- Role aplikasi ditampilkan sebagai field readonly, bukan metadata teks biasa.
+- Submit update membuka modal konfirmasi app-owned sebelum form dikirim; modal memakai canonical `x-ui.modal`.
 
 Form boundaries:
 - Form update tetap terpisah dari form POST untuk resend activation dan rotate temporary password.
@@ -156,16 +161,19 @@ Verifikasi minimal:
 
 - [ ] Index menampilkan phone pada desktop table dan mobile card.
 - [ ] Phone kosong ditampilkan sebagai `—` secara konsisten.
-- [ ] Search tidak mencari phone; query dan hasil pencarian tidak berubah.
+- [ ] Search tidak mencari phone; query dan hasil pencarian tidak berubah.\n- [ ] Empat kolom desktop yang disetujui dapat diurutkan server-side dengan allowlist, aria-sort, filter persistence, dan pagination yang konsisten.
 - [ ] Create tetap menyimpan data dengan field/validasi/role behavior yang sama.
 - [ ] Create responsive dan mempertahankan old input serta error states.
 - [ ] Edit menggunakan satu workspace dengan divider, bukan section cards terpisah.
+- [ ] Role aplikasi dapat diubah Superadmin pada akun Employee/Admin lain; Admin tidak dapat mengubah role melalui UI maupun request langsung. Role Superadmin tetap terminal-only.
+- [ ] Helper text teknis yang sudah tersampaikan oleh perilaku kontrol dihilangkan.
+- [ ] Submit update menampilkan modal konfirmasi sebelum mengirim form.
 - [ ] Semua form tetap terpisah dengan benar; tidak ada nested forms.
 - [ ] Password sementara tidak hadir pada initial HTML/session flash; hanya diambil setelah tindakan admin yang eksplisit.
 - [ ] Field password mendukung show/hide melalui icon eye/eye-off dan memiliki accessible name serta focus state.
 - [ ] Admin dapat menyalin password untuk onboarding manual; clipboard fallback tetap tersedia.
 - [ ] Reveal/copy/fallback/rotate/resend tetap memakai endpoint dan lifecycle yang sudah ada.
-- [ ] Tidak ada perubahan backend atau migration yang tidak disetujui.
+- [ ] Perubahan backend terbatas pada role update Employee/Admin oleh Superadmin yang disetujui; tidak ada migration atau route baru.
 - [ ] Tidak ada page overflow pada 360px.
 - [ ] Light dan Dark menggunakan semantic tokens dengan kontras dan focus yang layak.
 - [ ] Feature tests, targeted static analysis, Pint, dan build yang relevan lulus.
@@ -182,7 +190,7 @@ Verifikasi minimal:
 | Dark theme tertinggal | QA visual dan assertion state untuk Light/Dark |
 | Mobile table/card overflow | Uji viewport 360px dengan phone panjang dan nama/posisi panjang |
 
-## 10. Keputusan yang sengaja tidak dibuka ulang
+## 10. Keputusan tambahan — sorting index (2026-11-10)\n\nAtas permintaan eksplisit owner setelah implementasi awal, scope diperluas untuk membuat kolom Akun, Nomor, Role, dan Jabatan sortable. Ini adalah pengecualian terkontrol terhadap larangan perubahan sorting pada spec awal. Search, filter semantics, pagination, dan data yang ditampilkan tetap dipertahankan.\n\n## 11. Keputusan yang sengaja tidak dibuka ulang
 
 - Tidak menambahkan phone ke search.
 - Tidak mengubah edit menjadi beberapa kartu.

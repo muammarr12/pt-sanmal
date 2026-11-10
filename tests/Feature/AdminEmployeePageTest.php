@@ -15,7 +15,7 @@ function employeePageAdmin(): User
     return $user;
 }
 
-function employeePageRecord(string $name, string $number, bool $active = true): Employee
+function employeePageRecord(string $name, string $number, bool $active = true, ?string $phone = null): Employee
 {
     $user = User::factory()->create(['name' => $name]);
     $user->forceFill([
@@ -27,6 +27,7 @@ function employeePageRecord(string $name, string $number, bool $active = true): 
         'user_id' => $user->id,
         'position' => 'technician',
         'employee_number' => $number,
+        'phone' => $phone,
     ]);
 }
 
@@ -50,6 +51,30 @@ it('renders employee cards for narrower screens and a table for wide screens', f
         ->assertSee(route('admin.employees.edit', $employee), false)
         ->assertSee('Cari akun')
         ->assertSee('Status akun');
+});
+
+it('shows phone numbers in mobile cards and the desktop table, with an explicit empty value', function () {
+    employeePageRecord('Pegawai Dengan Telepon', 'EMP-TELPON', true, '0812345678901234567890');
+    employeePageRecord('Pegawai Tanpa Telepon', 'EMP-TANPA-TELPON');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.index'))
+        ->assertOk()
+        ->assertSee('Nomor telepon')
+        ->assertSee('Telepon')
+        ->assertSee('0812345678901234567890')
+        ->assertSee('Pegawai Tanpa Telepon')
+        ->assertSee('—');
+});
+
+it('does not include phone numbers in employee search', function () {
+    employeePageRecord('Pegawai Kontak Rahasia', 'EMP-KONTAK', true, '081299887766');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.index', ['q' => '081299887766']))
+        ->assertOk()
+        ->assertSee('Belum ada akun yang sesuai dengan filter.')
+        ->assertDontSee('Pegawai Kontak Rahasia');
 });
 
 it('shows role and position as separate values for Employee and Admin accounts', function () {
@@ -97,6 +122,66 @@ it('keeps employee search and account status filters working', function () {
         ->assertOk()
         ->assertSee('Pegawai Nonaktif Filter')
         ->assertDontSee('Pegawai Aktif Filter');
+});
+
+it('sorts employee accounts by the selected sortable columns across the result set', function () {
+    employeePageRecord('Zulu Account', 'EMP-020');
+    employeePageRecord('Alpha Account', 'EMP-010');
+
+    $adminUser = User::factory()->create(['name' => 'Admin Account']);
+    $adminUser->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+    Employee::query()->create([
+        'user_id' => $adminUser->id,
+        'employee_number' => 'EMP-030',
+        'position' => 'staff_administration',
+    ]);
+
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.index', ['sort' => 'account', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertSeeInOrder(['Admin Account', 'Alpha Account', 'Zulu Account']);
+
+    $this->get(route('admin.employees.index', ['sort' => 'account', 'direction' => 'desc']))
+        ->assertOk()
+        ->assertSeeInOrder(['Zulu Account', 'Alpha Account', 'Admin Account']);
+
+    $this->get(route('admin.employees.index', ['sort' => 'number', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertSeeInOrder(['EMP-010', 'EMP-020', 'EMP-030']);
+
+    $this->get(route('admin.employees.index', ['sort' => 'role', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertSeeInOrder(['Admin Account', 'Alpha Account', 'Zulu Account']);
+
+    $this->get(route('admin.employees.index', ['sort' => 'position', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertSeeInOrder(['EMP-030', 'EMP-010', 'EMP-020']);
+});
+
+it('preserves employee filters while sorting and safely falls back for invalid sort parameters', function () {
+    employeePageRecord('Pegawai Filter Z', 'EMP-FILTER-Z');
+    employeePageRecord('Pegawai Filter A', 'EMP-FILTER-A');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.index', [
+            'q' => 'EMP-FILTER',
+            'status' => 'active',
+            'sort' => 'not-a-column',
+            'direction' => 'sideways',
+        ]))
+        ->assertOk()
+        ->assertSee('Pegawai Filter A')
+        ->assertSee('Pegawai Filter Z')
+        ->assertSee('name="q"', false)
+        ->assertSee('name="status"', false)
+        ->assertSee('aria-sort="ascending"', false)
+        ->assertSee('q=EMP-FILTER', false)
+        ->assertSee('status=active', false)
+        ->assertSee('sort=number', false)
+        ->assertSee('direction=desc', false);
 });
 
 it('shows an empty state when no employees match the filters', function () {
@@ -161,7 +246,8 @@ it('shows the long pending status label on the employee management page', functi
         ->get(route('admin.employees.edit', $employee))
         ->assertOk()
         ->assertSee('Menunggu aktivasi / ganti password')
-        ->assertSee('Akun nonaktif tidak dapat menggunakan aplikasi');
+        ->assertDontSee('Akun nonaktif tidak dapat menggunakan aplikasi')
+        ->assertDontSee('Status aktivasi akun dan verifikasi email merupakan dua hal terpisah');
 });
 
 it('renders the employee data section heading across the two-column create form grid', function () {
@@ -180,5 +266,78 @@ it('renders the employee data section heading across the two-column create form 
         ->assertSee('EMP-01')
         ->assertSee('readonly', false)
         ->assertSee('sm:grid-cols-2', false)
-        ->assertSee('sm:col-span-2', false);
+        ->assertSee('sm:col-span-2', false)
+        ->assertSee('type="tel"', false);
+});
+
+it('keeps the create form concise and reserves superadmin creation for terminal bootstrap', function () {
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.create'))
+        ->assertOk()
+        ->assertSee('Jenis akun')
+        ->assertSee('value="employee"', false)
+        ->assertSee('value="admin"', false)
+        ->assertDontSee('value="superadmin"', false)
+        ->assertDontSee('Dibuat otomatis oleh sistem dan tidak dapat diubah.')
+        ->assertDontSee('Password sementara dibuat otomatis.');
+});
+
+it('shows role editing only to superadmin on employee edit pages', function () {
+    $employee = employeePageRecord('Pegawai Role Editable', 'EMP-ROLE-EDIT');
+
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('name="role"', false)
+        ->assertSee('value="employee"', false)
+        ->assertSee('value="admin"', false);
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('id="role_display"', false)
+        ->assertSee('readonly', false)
+        ->assertDontSee('name="role"', false);
+});
+
+it('requires an explicit confirmation before saving employee account changes', function () {
+    $employee = employeePageRecord('Pegawai Konfirmasi', 'EMP-KONFIRMASI');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('x-on:submit.prevent="saveConfirmOpen = true"', false)
+        ->assertSee('id="save-employee-changes-dialog"', false)
+        ->assertSee('Simpan perubahan?')
+        ->assertSee('Hak akses pengguna akan mengikuti role baru.')
+        ->assertSee('Periksa kembali')
+        ->assertSee('Simpan perubahan');
+});
+
+it('renders edit employee data in a single workspace with a semantic phone input', function () {
+    $employee = employeePageRecord('Pegawai Edit', 'EMP-EDIT', true, '081234567890');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.edit', $employee))
+        ->assertOk()
+        ->assertSee('Ringkasan akun')
+        ->assertSee('Data akun')
+        ->assertSee('Data kepegawaian')
+        ->assertSee('Status akses')
+        ->assertSee('type="tel"', false)
+        ->assertSee('081234567890')
+        ->assertSee('id="role_display"', false)
+        ->assertSee('readonly', false)
+        ->assertSee('x-on:submit.prevent="saveConfirmOpen = true"', false)
+        ->assertSee('save-employee-changes-dialog')
+        ->assertSee('Simpan perubahan?')
+        ->assertDontSee('Nomor pegawai dibuat otomatis dan tidak dapat diubah')
+        ->assertDontSee('Informasi login dan identitas akun pegawai')
+        ->assertDontSee('Nomor identitas, kontak, jabatan, dan tanggal bergabung');
 });
