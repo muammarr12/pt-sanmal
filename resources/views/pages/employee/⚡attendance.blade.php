@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Json;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -37,6 +38,7 @@ new #[Title('Absensi')] class extends Component {
     public $selfie = null;
     public string $selfieSource = 'camera';
     public string $selectedDate = '';
+    public string $todayDate = '';
     public string $calendarMonth = '';
     public bool $showMonthlyCalendar = false;
     public string $overtimeReason = '';
@@ -58,10 +60,16 @@ new #[Title('Absensi')] class extends Component {
         // Superadmin (tanpa profil pegawai) dan akun nonaktif tidak boleh absen.
         abort_unless($user->is_active && $user->employee, 403);
 
-        $this->selectedDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->selectedDate = $this->todayDate;
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
         $this->locationId = $this->officeLocations->first()?->id;
         $this->projectId = $this->projects->first()?->id;
+    }
+
+    public function hydrate(): void
+    {
+        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
     }
 
     #[Computed]
@@ -120,7 +128,7 @@ new #[Title('Absensi')] class extends Component {
 
         return collect(range(0, 6))->map(fn (int $offset) => [
             'date' => $start->copy()->addDays($offset)->toDateString(),
-            'label' => $start->copy()->addDays($offset)->translatedFormat('D'),
+            'label' => $start->copy()->addDays($offset)->locale('id')->translatedFormat('D'),
             'day' => $start->copy()->addDays($offset)->format('j'),
             'today' => $start->copy()->addDays($offset)->isSameDay($today),
         ])->all();
@@ -132,6 +140,44 @@ new #[Title('Absensi')] class extends Component {
             $this->employee,
             $startDate,
             $endDate,
+        );
+    }
+
+    private function parseStrictCalendarValue(string $value, string $format): ?Carbon
+    {
+        try {
+            $date = Carbon::createFromFormat('!'.$format, $value, RecordAttendance::DEFAULT_TIMEZONE);
+        } catch (\InvalidArgumentException|\ValueError) {
+            return null;
+        }
+
+        $errors = Carbon::getLastErrors();
+
+        if (
+            $date === false
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $date->format($format) !== $value
+        ) {
+            return null;
+        }
+
+        return $date;
+    }
+
+    #[Json]
+    public function calendarIndicatorsForMonth(string $month): array
+    {
+        $monthDate = $this->parseStrictCalendarValue($month, 'Y-m');
+        abort_unless($monthDate !== null, 422);
+
+        $start = $monthDate->copy()
+            ->startOfMonth()
+            ->startOfWeek(Carbon::MONDAY);
+        $end = $start->copy()->addDays(41);
+
+        return $this->attendanceIndicatorsForRange(
+            $start->toDateString(),
+            $end->toDateString(),
         );
     }
 
@@ -194,14 +240,11 @@ new #[Title('Absensi')] class extends Component {
 
     public function selectCalendarDate(string $date): void
     {
-        abort_unless(
-            Carbon::hasFormat($date, 'Y-m-d')
-                && collect($this->monthDays)->contains(fn (array $day) => $day['date'] === $date),
-            422,
-        );
+        $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
+        abort_unless($selectedDate !== null, 422);
 
-        $this->selectedDate = $date;
-        $this->calendarMonth = Carbon::parse($date)->startOfMonth()->toDateString();
+        $this->selectedDate = $selectedDate->toDateString();
+        $this->calendarMonth = $selectedDate->copy()->startOfMonth()->toDateString();
         $this->showMonthlyCalendar = false;
 
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
@@ -209,7 +252,13 @@ new #[Title('Absensi')] class extends Component {
 
     public function selectDate(string $date): void
     {
-        abort_unless(Carbon::hasFormat($date, 'Y-m-d') && (collect($this->weekDays)->contains(fn ($day) => $day['date'] === $date) || $date === now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()), 422);
+        $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
+        abort_unless(
+            $selectedDate !== null
+                && collect($this->weekDays)->contains(fn ($day) => $day['date'] === $date),
+            422,
+        );
+
         $this->selectedDate = $date;
         $this->calendarMonth = Carbon::parse($date)->startOfMonth()->toDateString();
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
@@ -219,7 +268,9 @@ new #[Title('Absensi')] class extends Component {
     {
         abort_unless(in_array($direction, [-1, 1], true), 422);
         $current = Carbon::parse($this->selectedDate ?: now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString());
-        $this->selectedDate = $current->addWeeks($direction)->startOfWeek(Carbon::MONDAY)->toDateString();
+        $nextWeekStart = $current->copy()->addWeeks($direction)->startOfWeek(Carbon::MONDAY);
+
+        $this->selectedDate = $nextWeekStart->toDateString();
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
     }
@@ -382,6 +433,10 @@ new #[Title('Absensi')] class extends Component {
         $this->reset('latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt', 'selfie', 'selfieSource');
         unset($this->openSession, $this->history, $this->overtimeRequest, $this->selectedDateOvertimeRequests, $this->hasClockInToday);
 
+        if ($attendanceType !== AttendanceType::OvertimeStart) {
+            $this->dispatch('attendance-recorded');
+        }
+
         Flux::modal('confirm-attendance')->close();
 
         Flux::toast(
@@ -427,10 +482,11 @@ new #[Title('Absensi')] class extends Component {
             :week-days="$this->weekCalendarDays"
             :month-days="$this->monthDays"
             :selected-date="$selectedDate"
-            :selected-month-label="Carbon::parse($selectedDate)->translatedFormat('F Y')"
-            :calendar-month-label="Carbon::parse($calendarMonth)->translatedFormat('F Y')"
-            :today-date="now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()"
+            :selected-month-label="Carbon::parse($selectedDate)->locale('id')->translatedFormat('F Y')"
+            :calendar-month-label="Carbon::parse($calendarMonth)->locale('id')->translatedFormat('F Y')"
+            :today-date="$todayDate"
             :show-monthly-calendar="$showMonthlyCalendar"
+            :prototype="true"
         />
 
         {{-- Ringkasan waktu kerja --}}

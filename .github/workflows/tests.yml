@@ -57,6 +57,9 @@ jobs:
         id: setup_application
         run: composer setup
 
+      - name: Run JavaScript component tests
+        run: npm run test:js
+
       - name: Check formatting for changed PHP files
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}

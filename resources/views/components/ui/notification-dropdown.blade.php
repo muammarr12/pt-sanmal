@@ -29,7 +29,7 @@
         aria-haspopup="dialog"
         aria-controls="{{ $panelId }}"
         aria-label="{{ __('Buka notifikasi') }}"
-        class="relative flex size-11 items-center justify-center rounded-full text-sanmal-text-secondary transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sanmal-focus)] "
+        class="relative flex size-11 items-center justify-center rounded-full text-sanmal-text-secondary transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sanmal-focus) "
     >
         <flux:icon name="bell" class="size-5" />
         @if ($unreadCount > 0)

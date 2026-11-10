@@ -20,7 +20,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
-
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 function userWithRole(UserRole $role, bool $withEmployee = true): User
 {
@@ -473,6 +473,8 @@ test('attendance page orders calendar, time summary, status cards, and one atten
 });
 
 test('attendance calendar opens a monthly grid and synchronizes the selected date back to the week', function () {
+    $this->travelTo(Carbon::parse('2026-12-03 12:00:00', 'Asia/Makassar'));
+
     $employee = userWithRole(UserRole::Employee);
 
     $component = Livewire::actingAs($employee)
@@ -726,6 +728,161 @@ test('attendance history does not expose a map link for unverified GPS coordinat
         ->and($response->getContent())->toContain('attendance-event-detail-title');
 });
 
+test('attendance calendar month indicators return a Monday-aligned 42-day map matching the weekly strip', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+    $admin = userWithRole(UserRole::Admin);
+
+    DailyStatusCorrection::create([
+        'employee_id' => $employee->employee->id,
+        'attendance_date' => '2026-11-17',
+        'status' => DailyAttendanceStatus::Present,
+        'reason' => 'Koreksi administratif.',
+        'created_by' => $admin->id,
+    ]);
+
+    DailyStatusCorrection::create([
+        'employee_id' => $employee->employee->id,
+        'attendance_date' => '2026-11-18',
+        'status' => DailyAttendanceStatus::NeedsReview,
+        'reason' => 'Perlu ditinjau.',
+        'created_by' => $admin->id,
+    ]);
+
+    $component = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->set('selectedDate', '2026-11-18');
+
+    $instance = $component->instance();
+    $indicators = $instance->calendarIndicatorsForMonth('2026-11');
+    $weekIndicators = collect($instance->weekCalendarDays)
+        ->mapWithKeys(fn (array $day) => [$day['date'] => $day['indicator']])
+        ->all();
+
+    expect($indicators)
+        ->toHaveCount(42)
+        ->and(array_key_first($indicators))->toBe('2026-10-26')
+        ->and(array_key_last($indicators))->toBe('2026-12-06')
+        ->and($indicators['2026-11-17'])->toBe('present')
+        ->and($indicators['2026-11-18'])->toBe('review')
+        ->and($indicators['2026-11-19'])->toBeNull();
+
+    foreach ($weekIndicators as $date => $status) {
+        expect($indicators[$date])->toBe($status);
+    }
+});
+
+test('attendance calendar rejects malformed or impossible month values', function () {
+    $employee = userWithRole(UserRole::Employee);
+    $instance = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->instance();
+
+    foreach (['2026-1', '2026-13', '2026-00', '2026-11-01', 'not-a-month', '2026-11'."\0"] as $month) {
+        expect(fn () => $instance->calendarIndicatorsForMonth($month))
+            ->toThrow(HttpException::class);
+    }
+});
+
+test('attendance calendar selection rejects malformed and impossible date-only values', function () {
+    $employee = userWithRole(UserRole::Employee);
+    $instance = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->instance();
+
+    foreach (['2026-2-03', '2026-02-30', '2026-13-01', 'not-a-date', '2026-11-10'."\0"] as $date) {
+        expect(fn () => $instance->selectCalendarDate($date))
+            ->toThrow(HttpException::class);
+    }
+});
+
+test('attendance calendar selection accepts a valid date outside the legacy 42-day grid and updates the week', function () {
+    $this->travelTo(Carbon::parse('2027-01-01 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->set('selectedDate', '2026-11-18')
+        ->call('selectCalendarDate', '2026-12-31')
+        ->assertSet('selectedDate', '2026-12-31')
+        ->assertSet('calendarMonth', '2026-12-01')
+        ->assertSet('showMonthlyCalendar', false)
+        ->assertSee('Kam', false);
+});
+
+test('attendance calendar allows selecting valid future dates from both selection actions', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->set('selectedDate', '2026-11-17')
+        ->call('selectCalendarDate', '2026-11-19')
+        ->assertSet('selectedDate', '2026-11-19')
+        ->assertSet('calendarMonth', '2026-11-01')
+        ->assertSet('showMonthlyCalendar', false)
+        ->call('selectDate', '2026-11-20')
+        ->assertSet('selectedDate', '2026-11-20');
+});
+
+test('attendance week navigation can move freely into future weeks while rejecting invalid directions', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->set('selectedDate', '2026-11-10')
+        ->call('shiftWeek', 1)
+        ->assertSet('selectedDate', '2026-11-16')
+        ->call('shiftWeek', 1)
+        ->assertSet('selectedDate', '2026-11-23')
+        ->call('shiftWeek', -1)
+        ->assertSet('selectedDate', '2026-11-16');
+
+    $instance = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->instance();
+
+    expect(fn () => $instance->shiftWeek(0))->toThrow(HttpException::class);
+});
+
+test('employee attendance keeps the Flatpickr prototype and legacy calendar behind a reversible Indonesian switch', function () {
+    $this->travelTo(Carbon::parse('2026-03-10 09:00:00', 'Asia/Makassar'));
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->assertSee('attendanceDatePicker', false)
+        ->assertSee('bindLivewire($wire)', false)
+        ->assertSee('wire:ignore', false)
+        ->assertSee('calendarIndicatorsForMonth', false)
+        ->assertSee('Gunakan kalender lama')
+        ->assertSee('Coba kalender Flatpickr')
+        ->assertSee('attendance-date-picker__trigger', false)
+        ->assertSee('x-text="monthLabel"', false)
+        ->assertSee('shiftWeek(-1)', false)
+        ->assertSee('shiftWeek(1)', false)
+        ->assertSee('Maret 2026')
+        ->assertSee('attendance-week-day-', false);
+});
+
+test('employee weekly calendar keeps future dates and forward navigation enabled in the Livewire fallback', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+    $employee = userWithRole(UserRole::Employee);
+
+    $html = Livewire::actingAs($employee)
+        ->test('pages::employee.attendance')
+        ->html();
+
+    expect($html)
+        ->toContain('wire:click="selectDate(\'2026-11-19\')"')
+        ->not->toContain('data-calendar-week-next disabled');
+});
+
 test('employee weekly calendar keeps its existing seven dates between week navigation controls', function () {
     $employee = userWithRole(UserRole::Employee);
 
@@ -817,4 +974,3 @@ test('employee month and week date picker is one combined month trigger', functi
         ->assertSee('wire:click="openMonthlyCalendar"', false)
         ->assertDontSee('aria-label="'.__('Buka kalender bulanan').'"', false);
 });
-
