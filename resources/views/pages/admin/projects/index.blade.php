@@ -18,6 +18,12 @@
                         <flux:select.option value="{{ $client->id }}">{{ $client->name }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
+                <x-ui.select size="sm" name="location_id" :label="__('Site')" :value="request('location_id')">
+                    <flux:select.option value="">{{ __('Semua Site') }}</flux:select.option>
+                    @foreach ($locations as $location)
+                        <flux:select.option value="{{ $location->id }}">{{ $location->client->name }} — {{ $location->name }}</flux:select.option>
+                    @endforeach
+                </x-ui.select>
                 <x-ui.select size="sm" name="project_type" :label="__('Jenis layanan')" :value="request('project_type')">
                     <flux:select.option value="">{{ __('Semua jenis') }}</flux:select.option>
                     @foreach ($projectTypes as $type)
