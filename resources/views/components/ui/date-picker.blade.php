@@ -82,7 +82,7 @@
 >
     <div
         x-data="datePicker(@js($pickerConfig))"
-        @if (filled($startModel) || filled($endModel)) x-init="bindLivewire($wire)" @endif
+        @if (filled($startModel) || filled($endModel) || filled($rangeAction)) x-init="bindLivewire($wire)" @endif
         data-date-picker-root
         data-date-picker-mode="{{ $mode }}"
         class="w-full min-w-0"
