@@ -45,20 +45,20 @@ it('uses the shared semantic focus treatment for the collapsible admin filter co
         ->toContain('outline: 2px solid var(--sanmal-focus);');
 });
 
-it('applies responsive global gutters and vertical rhythm to the page container', function () {
+it('leaves shell gutters to flux main while owning page width and vertical rhythm', function () {
     $this->blade('<x-ui.page><p>Page content</p></x-ui.page>')
-        ->assertSee('px-4 sm:px-6 lg:px-8', false)
-        ->assertSee('py-6 lg:py-8', false)
+        ->assertDontSee('px-4 sm:px-6 lg:px-8', false)
+        ->assertDontSee('py-6 lg:py-8', false)
         ->assertSee('max-w-7xl', false)
         ->assertSee('gap-4', false)
         ->assertSee('Page content');
 });
 
-it('keeps global page spacing when width and section gap are customized', function () {
+it('keeps shell gutters external when width and section gap are customized', function () {
     $this->blade('<x-ui.page max-width="3xl" gap="6" id="employee-page" data-page="profile" x-data="{ filterOpen: false }"><p>Employee content</p></x-ui.page>')
         ->assertSee('max-w-3xl', false)
-        ->assertSee('px-4 sm:px-6 lg:px-8', false)
-        ->assertSee('py-6 lg:py-8', false)
+        ->assertDontSee('px-4 sm:px-6 lg:px-8', false)
+        ->assertDontSee('py-6 lg:py-8', false)
         ->assertSee('gap-6', false)
         ->assertSee('id="employee-page"', false)
         ->assertSee('data-page="profile"', false)
@@ -66,19 +66,19 @@ it('keeps global page spacing when width and section gap are customized', functi
         ->assertSee('Employee content');
 });
 
-it('supports full-width pages without opting out of global page spacing', function () {
+it('supports full-width pages without introducing a second shell gutter', function () {
     $this->blade('<x-ui.page max-width="full"><p>Dense data</p></x-ui.page>')
         ->assertSee('max-w-full', false)
-        ->assertSee('px-4 sm:px-6 lg:px-8', false)
-        ->assertSee('py-6 lg:py-8', false)
+        ->assertDontSee('px-4 sm:px-6 lg:px-8', false)
+        ->assertDontSee('py-6 lg:py-8', false)
         ->assertSee('Dense data');
 });
 
-it('keeps narrow form pages constrained while applying the shared outer spacing', function () {
+it('keeps narrow form pages constrained without duplicating shell gutters', function () {
     $this->blade('<x-ui.page max-width="2xl" gap="5" class="!max-w-2xl"><p>Narrow form</p></x-ui.page>')
         ->assertSee('max-w-2xl', false)
-        ->assertSee('px-4 sm:px-6 lg:px-8', false)
-        ->assertSee('py-6 lg:py-8', false)
+        ->assertDontSee('px-4 sm:px-6 lg:px-8', false)
+        ->assertDontSee('py-6 lg:py-8', false)
         ->assertSee('gap-5', false)
         ->assertSee('Narrow form');
 });
