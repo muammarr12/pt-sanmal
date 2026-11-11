@@ -187,7 +187,7 @@ This existing baseline covers only its documented Admin/Employee route subset an
 
 **Expected filter presentation**
 - Desktop/tablet (>=768 CSS px): `x-admin.filter-panel` renders one inline collapsible Admin card; it initializes open by default.
-- Mobile (<768 CSS px): the same `x-admin.filter-panel` form/slot is presented as a modal overlay with visible Filter trigger, dialog semantics, focus containment/restoration, Escape/backdrop dismissal, scroll lock, and internal vertical scrolling.
+- Mobile (<768 CSS px): a compact horizontal Filter button and active-filter count sit directly in the page flow with no card wrapper. The same `x-admin.filter-panel` form/slot opens as a modal overlay with dialog semantics, focus containment/restoration, Escape/backdrop dismissal, scroll lock, and internal vertical scrolling. The Filter button is approximately 36px high; the desktop chevron control is approximately 32px square.
 - `x-ui.filter-panel` remains a separate generic modal-only owner and is not the mobile implementation of the Admin adapter.
 - Correction, leave, and overtime status quick-filter pills remain visible inline at every viewport; they must not be hidden behind the mobile modal or a collapsed disclosure.
 - Verify that breakpoint changes preserve the same form fields, values, options, validation, applied state, query/URL or Livewire bindings, and apply/reset behavior. No duplicate field IDs or controls; no unexpected filter-state reset.
