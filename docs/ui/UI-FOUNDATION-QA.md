@@ -183,6 +183,30 @@ npm run ui:baseline
 
 This existing baseline covers only its documented Admin/Employee route subset and widths 360, 768, and 1280px; it is not full route coverage.
 
+### Responsive filter and overflow acceptance — owner-approved 2026-11-12
+
+**Expected filter presentation**
+- Desktop: inline collapsible \`x-admin.filter-panel\`.
+- Tablet: the same inline collapsible \`x-admin.filter-panel\` interaction as desktop; adapt field columns, widths, and action wrapping to available space.
+- Mobile: modal filter using \`x-ui.filter-toggle\` + \`x-ui.filter-panel\`.
+- Verify that desktop/tablet and mobile presentations preserve identical filter fields, values, options, validation, applied state, query/URL or Livewire bindings, and apply/reset behavior. Changing viewport must not reset or fork filter state unexpectedly.
+
+**Overflow acceptance**
+- Document/page root, page container, filter panel, form, and modal: no horizontal overflow.
+- Wide table: horizontal scrolling may occur only inside the table's own wrapper; verify the document width does not grow and the page itself does not acquire a horizontal scrollbar.
+- Keep table columns readable. Confirm headers, long values, row actions, and sticky/fixed elements remain reachable while scrolling.
+- Check nested flex/grid children for missing \`min-w-0\`, oversized intrinsic widths, unwrapped labels/actions, and fixed-width controls that force overflow.
+- Inspect the actual responsive transition boundaries, not just the nominal device labels.
+
+**Viewport set**
+- Mobile: 360px and 390px.
+- Tablet: 768px and 1024px, plus widths immediately below/above the configured breakpoint that switches mobile modal filters to inline collapsible filters.
+- Desktop: 1280px.
+- Run relevant checks in Light and Dark. Record the route, browser/version, viewport, theme, observed filter surface, horizontal-scroll location (if any), result, and tested commit SHA.
+
+**Pass criteria:** horizontal scrolling is present only inside an intentionally scrollable component such as a wide table. Any page-level horizontal scrollbar, clipped filter/form/modal content, or unreachable table content is a failure. These are QA requirements, not evidence that the current implementation has passed them.
+
+
 
 ## T3 theme initialization and transition checkpoint
 
