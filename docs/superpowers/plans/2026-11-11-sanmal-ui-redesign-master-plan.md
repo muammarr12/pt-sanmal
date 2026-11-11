@@ -65,17 +65,17 @@ Approach B is now the mandatory execution strategy for T6–T8:
 
 #### Responsive filter and overflow decision — owner-approved 2026-11-12
 
-Apply this contract during the filter-panel component slice and every affected Admin route:
+Implement the approved detailed design in `docs/superpowers/specs/2026-11-12-admin-responsive-filter-panel-design.md`:
 
-- Desktop and tablet use the inline collapsible \`x-admin.filter-panel\`; tablet keeps the desktop interaction but adapts field grid, control sizing, and action wrapping to available width.
-- Mobile uses the modal filter pattern (\`x-ui.filter-toggle\` + \`x-ui.filter-panel\`) to avoid extending the page with long filter forms.
-- Both presentations must share the same filter definitions and preserve values, options, validation, applied state, URL/query or Livewire bindings, and apply/reset semantics. Do not duplicate filtering logic by viewport.
-- Keep inline Admin filter and modal UI filter ownership distinct. Preserve Alpine-local \`x-ui.modal\` and Livewire-owned \`flux:modal\` interaction contracts.
+- Desktop and tablet use one inline collapsible `x-admin.filter-panel` structure.
+- Mobile uses the same single field/form DOM inside an Admin-owned modal-style presentation. `x-admin.filter-panel` owns the adaptive Admin interaction and may compose `x-ui.filter-toggle`, `x-ui.button`, and `x-ui.card`; do not duplicate controls or form state.
+- Keep the generic modal-only `x-ui.filter-panel` as a distinct owner for workflows that require a modal-only surface. Do not merge the two components or change the Alpine-local `x-ui.modal` / Livewire-owned `flux:modal` contracts.
+- Preserve all field definitions, values, options, validation, draft/applied state, URL/query or Livewire bindings, and apply/reset semantics.
+- Compact status quick-filter pill groups are navigation controls, not long filter forms. Keep them visible inline on every viewport; they must not be hidden inside the mobile modal.
 - Page/document root, page container, filter panel, form, and modal must remain free of horizontal overflow. Horizontal scrolling is allowed only inside a component that needs it, such as a wide table, and must not widen the page.
 - Prefer a locally scrollable table with readable columns over compressed/clipped data. Verify headers, values, and row actions remain reachable.
 
-T6 component-slice acceptance must include all filter-panel consumers and responsive presentation. QA must cover 360, 390, 768, 1024, and 1280px plus widths around the configured filter presentation breakpoint; verify both filter patterns, wide tables, and absence of document-level horizontal scrolling in Light and Dark. Record evidence against the tested SHA; documentation alone does not mark implementation or browser QA complete.
-
+T6 component-slice acceptance includes every active consumer of the Admin adaptive form pattern and explicit inline quick-pill exceptions. QA must cover 360, 390, 768, 1024, and 1280px plus widths immediately around the 768px presentation breakpoint; verify the presentation switches without remounting controls, wide tables remain locally scrollable, and the document has no horizontal overflow in Light and Dark. Record evidence against the tested SHA; documentation alone does not mark implementation or browser QA complete.
 T6–T8 are workflow refinement batches, not permission to postpone global shared-component completion. T9 is final regression/visual acceptance, not a catch-up redesign phase.
 T6–T8 are workflow refinement batches, not permission to postpone global shared-component completion. T9 is final regression/visual acceptance, not a catch-up redesign phase.
 
