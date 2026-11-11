@@ -65,7 +65,7 @@ it('renders a modal filter panel whose fields are supplied by the page', functio
 
 it('renders one adaptive Admin filter form with a mobile dialog and desktop disclosure', function () {
     $view = $this->blade(<<<'BLADE'
-        <x-admin.filter-panel title="Filter contoh" :collapsible="true" open>
+        <x-admin.filter-panel title="Filter contoh" :collapsible="true" open :summary="'2 aktif'">
             <form>
                 <input name="q" value="contoh">
             </form>
@@ -80,7 +80,12 @@ it('renders one adaptive Admin filter form with a mobile dialog and desktop disc
         ->and($html)->toContain('x-bind:role=')
         ->and($html)->toContain('x-bind:aria-modal=')
         ->and($html)->toContain('x-trap.noscroll')
-        ->and($html)->toContain('min-width: 768px');
+        ->and($html)->toContain('min-width: 768px')
+        ->and($html)->toContain('mb-3 flex items-center gap-2 md:hidden')
+        ->and($html)->toContain('2 aktif')
+        ->and($html)->toContain('rounded-none border-0 bg-transparent p-0 shadow-none md:rounded')
+        ->and($html)->toContain('!h-9 !min-h-9')
+        ->and($html)->toContain('!h-8 !min-h-8 !w-8 !min-w-8');
 
     $this->blade(<<<'BLADE'
         <x-admin.filter-panel title="Filter tetap" :collapsible="false">
