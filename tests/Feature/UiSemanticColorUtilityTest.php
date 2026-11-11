@@ -6,6 +6,8 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         'resources/views/components/dashboard/stat-card.blade.php',
         'resources/views/components/ui/metadata-item.blade.php',
         'resources/views/components/ui/photo-preview.blade.php',
+        'resources/views/pages/auth/forgot-password.blade.php',
+        'resources/views/layouts/app/sidebar.blade.php',
         'resources/views/layouts/app.blade.php',
         'resources/views/pages/admin/attendance-corrections/index.blade.php',
         'resources/views/pages/admin/leave-requests/index.blade.php',
@@ -22,7 +24,7 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         $source = file_get_contents(base_path($path));
 
         expect($source)
-            ->not->toMatch('/\\b(?:text|bg|border|ring|outline)-(?:red|green|amber|yellow|blue|sky|purple)-(?:50|100|200|300|400|500|600|700|800|900|950)\\b/', $path);
+            ->not->toMatch('/\\b(?:text|bg|border|ring|outline)-(?:red|green|amber|yellow|blue|sky|purple)-(?:50|100|200|300|400|500|600|700|800|900|950)\\b/');
     }
 
     $activeFilterPaths = [
@@ -67,4 +69,7 @@ it('exposes theme-aware semantic feedback surfaces as Tailwind utilities', funct
         ->toContain('--color-sanmal-link: var(--sanmal-link);')
         ->toContain('--color-sanmal-link-hover: var(--sanmal-link-hover);')
         ->toContain('--color-sanmal-brand-blue-foreground: var(--sanmal-brand-blue-foreground);');
+
+    expect($stylesheet)
+        ->toContain('--sanmal-brand-blue-foreground: #ffffff;');
 });
