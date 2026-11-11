@@ -27,7 +27,7 @@ The owner approved **Approach B: one responsive form structure without duplicate
 - **Mobile: below 768 CSS px.** Show a visible `x-ui.filter-toggle` trigger. Activating it opens the Admin filter as a modal-style overlay. The overlay has an accessible dialog name, focus containment, Escape dismissal, backdrop dismissal where safe, a close action, and focus restoration. The panel content can scroll internally without expanding the document width or page scroll.
 - **Tablet and desktop: 768 CSS px and above.** Show the filter as an inline collapsible Admin card. Keep the existing desktop/tablet disclosure behavior and initialize the panel open so previously visible filter forms do not become hidden on first load.
 - When crossing the 768px breakpoint, switch presentation without duplicating or remounting the form controls. Do not leave a mobile modal overlay active after switching to tablet/desktop.
-- The responsive behavior is an Admin adapter responsibility. `x-admin.filter-panel` may compose existing SanMal primitives such as `x-ui.button`, `x-ui.filter-toggle`, and `x-ui.card`; it must not redefine or merge the generic modal-only `x-ui.filter-panel` or change the Alpine-local `x-ui.modal` contract.
+- The responsive behavior is an Admin adapter responsibility. `x-admin.filter-panel` owns this distinct adaptive interaction and may compose `x-ui.button`, `x-ui.filter-toggle`, and `x-ui.card`. On mobile it must provide the dialog semantics, focus containment/restoration, Escape/backdrop dismissal, and scroll locking required by the approved UX contract, using the already-installed Alpine focus behavior (`x-trap`) rather than introducing a new dependency. This Admin-specific adaptive interaction does not replace or merge the generic modal-only `x-ui.filter-panel` and does not change the existing Alpine-local `x-ui.modal` contract.
 - Compact status quick-filter pill groups are navigation controls, not long filter forms. Keep them inline on all viewports; do not move them into the mobile modal as part of this task.
 
 ## Form sizing and composition
@@ -64,7 +64,7 @@ Keep the compact status-pills on `/admin/koreksi-absensi`, `/admin/permohonan`, 
 
 **Non-goals**
 - No changes to query logic, filter names, URL/query-string behavior, validation, sorting, pagination, export, Livewire public properties/actions/events, or business rules.
-- No new generic filter library or parallel modal implementation.
+- No new generic filter library, modal library, or replacement for the existing generic modal owner. The only overlay behavior added is the documented Admin-specific adaptive mode owned by `x-admin.filter-panel`.
 - No redesign of the completed Audit Log workflow; only the approved responsive presentation and sizing treatment.
 - No changes to compact status-pill navigation filters.
 - No merge, rebase, PR retargeting, or branch/worktree creation.
