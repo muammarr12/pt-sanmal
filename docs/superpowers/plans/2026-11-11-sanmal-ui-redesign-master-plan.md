@@ -1,6 +1,6 @@
 # SanMal UI Redesign — Master Implementation Plan
 
-**Last consolidated:** 2026-11-11  
+**Last consolidated:** 2026-11-12  
 **Repository:** `leonsmith128/pt-sanmal`  
 **Workspace branch:** `feature/ui-foundation-standardization`  
 **Integration target:** `feature/ui-redesign` via umbrella PR #41  
@@ -52,6 +52,19 @@ This mapping replaces the old F0–F6 execution checklist; it does not discard a
 - No local test/build/browser result is marked passed until the owner supplies actual output.
 - Update ownership, adoption, and QA ledgers in the same task that changes the relevant behavior.
 
+### Component-first completion rule — owner-approved 2026-11-12
+
+Approach B is now the mandatory execution strategy for T6–T8:
+
+1. **Select a component or repeated UI pattern first.** Before editing it, inventory every active consumer in PAGE-ADOPTION-MATRIX.md, source search, and route/view registrations across Admin, shared authenticated, Employee, and Auth.
+2. **Finish the component slice globally.** Standardize the canonical owner and all route consumers in the same slice. Complete sizing, spacing, typography, alignment, content constraints, grid/flex integration, and responsive behavior at every usage before declaring that component/pattern done. Do not leave the same component half-polished on another route because that route belongs to a later workflow phase.
+3. **Refine the current workflow's page composition.** Once its component dependencies are complete, finish the route-specific container, hierarchy, section grouping, grid/flex structure, action placement, and responsive composition for every route in that workflow.
+4. **Keep the two completion levels distinct.** A shared component can be globally complete while a route's page composition remains pending. A route is not visually refined until both its shared component consumers and its page-specific composition meet the acceptance criteria.
+5. **Exceptions are explicit.** A route may retain a different composition only for a documented domain/semantic reason, with owner approval and a verification plan. Do not use an exception to defer unfinished sizing or responsive work.
+6. **Reopen globally when needed.** If later work finds a defect in a completed shared component, reopen its component slice and re-check every consumer; do not patch only the page where the defect was noticed.
+
+T6–T8 are workflow refinement batches, not permission to postpone global shared-component completion. T9 is final regression/visual acceptance, not a catch-up redesign phase.
+
 ## Current execution snapshot — 2026-11-11
 
 | Workstream | Current status | What is actually established | Remaining gate |
@@ -61,11 +74,11 @@ This mapping replaces the old F0–F6 execution checklist; it does not discard a
 | T2 Datepicker | Source implementation and pilot complete; acceptance pending | Shared single/range Flatpickr owner and selected pilots exist; Week Strip remains separate. | Owner local JS/PHP/Pint/build and manual browser acceptance; broad migration follows acceptance. |
 | T3 Theme flicker | Pending evidence | Current source and initialization path were traced in the QA report. | Do not call fixed until initial paint, refresh, Livewire navigation, and repeated theme switching are reproduced and verified. |
 | T4 Semantic colors | Source migration complete; visual acceptance pending | Semantic token migration, domain status adapters, and regression guards are implemented. Owner has reported tests passing after this work. | Light/Dark contrast and visual state QA still need evidence tied to the tested commit. |
-| T5 Shared components | In progress — T5.1–T5.7 source audits and implementation/test preparation are recorded | T5.2–T5.4 owner-reported focused verification remains as previously recorded; T5.5 Flash Message coverage added; T5.6 submit-guard cleanup and Photo Preview reduced-motion fixes committed; T5.7 export/pagination/table ownership audited. | Owner-run focused PHP/JS tests, Pint, build, and outstanding browser QA (including T5.4 Checkbox keyboard/Light/Dark) remain mandatory. |
-| T6–T8 Page adoption | Existing redesign work plus matrix adoption; verification remains separate | The current page matrix records 40 active rendered page routes as adopted. Earlier page-specific work and merged PRs remain in Git history and their QA reports. | Reconcile current source/PR status and local verification for every page; do not infer browser acceptance from `adopted`. |
+| T5 Shared components | Accepted by owner on 2026-11-12 — shared behavior is considered safe | T5.1–T5.7 source work and consolidated test corrections are recorded; owner confirms the complete T5 test rerun passed. Exact raw output and tested SHA were not supplied, so this remains owner-reported rather than independently verified CI evidence. | T5 is closed as the behavioral foundation. Remaining sizing, responsive, grid/flex, and page-composition refinement is now mandatory in T6–T8 and tracked separately in the page matrix. |
+| T6–T8 Workflow and visual refinement | Source adoption recorded for 40 active routes; visual refinement is pending | The matrix separates source adoption from route-level visual/layout refinement. All 40 active routes remain adopted at source level; their new visual refinement status starts as pending. | Complete component slices across every route consumer, then finish page composition by workflow; record local verification separately. |
 | T9–T10 Final QA | Not started | Acceptance and evidence requirements are defined below. | Start only after relevant adoption and local verification gates are satisfied. |
 
-**Current next task: T5 verification checkpoint.** Source implementation for T5.5–T5.7 has been audited and the identified gaps have focused tests/fixes committed. The owner must run the consolidated T5 verification commands and complete the remaining Checkbox/overlay keyboard, focus, reduced-motion, and Light/Dark browser checks before T5 can be accepted. Preserve current visual design, Flux ownership, native semantics, and all business behavior.
+**Current next task: T6 — Admin workflow refinement using component-first global slices.** T5 has been accepted by the owner as behavior-safe; the owner also confirms the consolidated T5 tests passed after the two test-contract corrections. The exact output and tested SHA were not supplied, so record this as owner-reported evidence, not CI. Begin with shared components/patterns encountered in Admin routes, inventory every consumer across all 40 active routes, finish each selected component slice globally, then complete page-specific layout refinement for all Admin routes. Do not create a second branch/worktree or change PR #41 integration policy.
 
 ## Dependency overview
 
@@ -266,7 +279,7 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [x] Harden Checkbox error visibility and accessible-description associations while preserving Flux control ownership and attribute forwarding; production fix committed as `45b5b9ea9361ec3439a46576ce7e9e2d65b825fb`.
 - [x] Owner-run focused Checkbox tests and Pint against the production fix; owner reports all focused tests and Pint passing, including the combined Select/Textarea/Checkbox suite.
 - [ ] Preserve checkbox checked state, required/disabled/invalid semantics, caller-supplied IDs, and Livewire/Alpine/native attributes.
-- [ ] Verify keyboard operation and Light/Dark focus/contrast in a real browser.
+- [x] Owner accepted T5 as behavior-safe; remaining sizing, responsive, grid/flex, and page-composition refinement is tracked in T6–T8, not as a T5 behavior blocker.
 - [ ] Avoid introducing a universal field abstraction or changing existing call-site props without migration evidence.
 
 ### T5.5 — Feedback and display components
@@ -306,17 +319,45 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [x] Keep compatibility adapters until caller migration and regression evidence justify removal.
 - [ ] Run report/export/pagination feature tests and full T5 verification in the owner's local environment.
 
-**T5 acceptance:** Existing canonical components have stable, tested public contracts; all applicable interaction states and JS lifecycle cleanup have evidence; no duplicate UI system or business behavior change is introduced.
+**T5 acceptance — owner accepted 2026-11-12:** The owner confirms T5 is accepted and shared component behavior is safe; the consolidated test rerun is owner-reported green. Exact raw output and tested SHA were not supplied, so this is not represented as independent CI evidence. Remaining visual work (component sizing, responsive behavior, grid/flex composition, and route-level layout refinement) is deliberately transferred to T6–T8 and is not a reason to reopen T5 unless a behavioral regression is found.
 
 **Execution review — 2026-11-11:** Final static self-review of the T5.5–T5.7 diffs found no Critical/Important issue in the reviewed source changes. No reviewer subagent or repository runtime is available in this session; this is not an independent review or a full test pass. The submit-guard logic passed an isolated Node harness (3/3). Repository Pest/JS suites, Pint, build, and manual browser acceptance remain the completion gate.
 
-## T6 — Admin workflow adoption
+## T6–T8 — Component-first global completion and workflow refinement
 
-**Blocked by:** T2, T3, T4, T5 for any new migration that depends on unfinished foundation behavior.
+The same completion protocol applies to all three workflow batches. The shared component slice is **global across all 40 active routes**, while page composition is refined in the route family assigned to each task.
 
-**Source-adoption status:** The current `PAGE-ADOPTION-MATRIX.md` records all 40 active rendered UI routes as `adopted`. The Admin routes are therefore source-adopted at the shared-owner level; this does **not** mean local workflow tests or browser QA are complete.
+### Shared component-slice protocol (mandatory in T6, T7, and T8)
 
-**Deliverable:** Every active Admin workflow is mapped to canonical components and semantic tokens, with verification evidence kept separate.
+For each selected reusable component or repeated pattern:
+
+- [ ] Inventory every current consumer across Admin, shared authenticated, Employee, and Auth routes using the page matrix, source search, and route/view registrations.
+- [ ] Confirm the canonical owner and inspect representative consumers from every role/shell in which it appears.
+- [ ] Define supported sizing, spacing, typography, alignment, width constraints, content wrapping, and slot/composition rules.
+- [ ] Review parent/child grid and flex relationships at every consumer; fix min-width, wrapping, alignment, gaps, column distribution, and overflow rather than applying isolated pixel patches.
+- [ ] Complete all consumer callsites in the same component slice. A generic component used by an Employee or Auth route must not remain visually inconsistent until that route's later workflow task.
+- [ ] Verify 360px, 768px, and 1280px layouts; long labels/content; narrow and wide data; keyboard/touch operation; Light/Dark; focus/disabled/busy/error states; and reduced motion where applicable.
+- [ ] Add or update focused regression tests for behavior and stable markup. Keep visual/browser evidence distinct from automated test evidence.
+- [ ] Update the ownership/UX contract and every affected route's matrix evidence in the same coherent task.
+- [ ] Mark the component slice complete only when every consumer is updated or has an explicitly approved exception.
+
+### Route-composition protocol
+
+After the shared component dependencies used by the workflow are globally complete:
+
+- [ ] Refine every route in the current workflow for container width/gutters, vertical rhythm, section grouping, information hierarchy, sizing, grid/flex structure, alignment, action placement, and responsive transitions.
+- [ ] Ensure no route is left with broken or visibly unfinished layout merely because its behavior works.
+- [ ] Preserve all route, authorization, validation, Livewire, query/filter/sort/pagination/export, timezone, attendance, camera/GPS, and audit contracts.
+- [ ] Record a concise before/after rationale for material hierarchy or composition changes.
+- [ ] Update each route's Visual/layout refinement status in PAGE-ADOPTION-MATRIX.md; source adoption alone is not visual completion.
+
+## T6 — Admin workflow and page-composition refinement
+
+**Blocked by:** T2, T3, T4, T5 for new work depending on those foundations. T5 is owner-accepted; do not reopen it for visual polish.
+
+**Source-adoption status:** Admin source adoption is already recorded in the matrix. Visual/layout refinement is pending and must be completed route by route.
+
+**Deliverable:** Every active Admin route has globally consistent shared component consumers and a finished page-specific layout, sizing, grid/flex structure, and responsive behavior.
 
 - [x] Dashboard.
 - [x] Client and Location management.
@@ -328,19 +369,20 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [x] Overtime.
 - [x] Audit logs.
 - [x] Password reset requests and related administration.
-- [x] Record hierarchy changes only where a documented page audit justifies them; retain page-specific audit/QA reports as supporting evidence.
-- [x] Preserve authorization, route, query, validation, domain status, export, and mutation contracts in the source adoption record.
-- [ ] Reconcile the latest source against the matrix and record workflow-specific tests/smoke checks as `locally verified` only after owner evidence is supplied.
+- [ ] For each shared component/pattern selected from these routes, inventory and complete all 40-route consumers, including Employee and Auth consumers, before closing its component slice.
+- [ ] Refine page composition for every Admin route in the matrix: container, widths, spacing, grid/flex, table/card strategy, filters, action placement, content wrapping, and 360/768/1280 behavior.
+- [ ] Reconcile source against every Admin matrix row; attach focused workflow tests and local/browser evidence to the actual tested commit.
+- [ ] Document only justified domain-specific layout exceptions and obtain owner approval.
 
-**Acceptance:** Every active Admin route is adopted in the matrix and locally verified or covered by an explicitly approved exception. Source adoption is already recorded; runtime verification remains a T9 gate.
+**Acceptance:** All Admin route rows have Visual/layout refinement = refined or an approved exception; every component slice selected during T6 is complete across all its consumers in the 40-route matrix; workflow tests and responsive/theme evidence are recorded. Source adoption by itself is not acceptance.
 
-## T7 — Employee workflow adoption
+## T7 — Employee workflow and page-composition refinement
 
-**Blocked by:** T2, T3, T4, T5 for any new migration that depends on unfinished foundation behavior.
+**Blocked by:** T2, T3, T4, T5 for new work depending on those foundations. T5 is owner-accepted; do not reopen it for visual polish.
 
-**Source-adoption status:** The current `PAGE-ADOPTION-MATRIX.md` records all 40 active rendered UI routes as `adopted`. Employee/shared pages are source-adopted at the shared-owner level; this is not device/browser QA evidence.
+**Source-adoption status:** Employee/shared source adoption is already recorded in the matrix. Visual/layout refinement and device verification remain separate.
 
-**Deliverable:** Every active Employee/shared authenticated workflow uses canonical components while retaining mobile-first operational behavior.
+**Deliverable:** Every active Employee/shared route has a finished mobile-first composition and consistent shared components across every route where those components are used.
 
 - [x] Dashboard and personal dashboard.
 - [x] Attendance and Week Date Strip remain distinct and retain their existing owner.
@@ -351,65 +393,72 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [x] Profile.
 - [x] Account security.
 - [x] Notifications.
-- [x] Keep camera/GPS as domain-owned components and preserve capture, permission, coordinate, and attendance semantics; visual/device acceptance remains pending.
-- [x] Record hierarchy changes only where supported by page audit evidence.
-- [ ] Reconcile the latest source against the matrix and record workflow-specific tests, mobile smoke checks, and device QA separately.
+- [x] Keep camera/GPS as domain-owned components and preserve capture, permission, coordinate, and attendance semantics; visual/device acceptance remains separate.
+- [ ] For each shared component/pattern selected from Employee routes, complete every consumer across all 40 active routes before closing its component slice.
+- [ ] Refine every Employee/shared route for mobile-first sizing, spacing, grid/flex, stacking, touch targets, overflow, long content, and tablet/desktop composition.
+- [ ] Verify attendance/camera/GPS workflows on supported physical devices; visual layout QA must not change capture or location behavior.
+- [ ] Reconcile every Employee/shared matrix row and attach local workflow/browser/device evidence to the tested commit.
+- [ ] Document only justified domain-specific layout exceptions and obtain owner approval.
 
-**Acceptance:** Every active Employee/shared route is adopted in the matrix; mobile camera/GPS/attendance behavior is locally verified or has an explicitly recorded device-QA limitation.
+**Acceptance:** All Employee/shared route rows have Visual/layout refinement = refined or an approved exception; shared component slices are complete across all consumers; mobile-first, desktop, workflow, and device limitations are explicitly evidenced.
 
-## T8 — Authentication and system page adoption
+## T8 — Authentication and system page refinement
 
-**Blocked by:** T1, T3, T4, T5 for any new migration that depends on unfinished foundation behavior.
+**Blocked by:** T1, T3, T4, T5 for new work depending on those foundations. T5 is owner-accepted; do not reopen it for visual polish.
 
-**Source-adoption status:** Auth routes are included in the 40-row page matrix and recorded as adopted. The source audit found no app-owned error Blade templates; Laravel/framework error rendering remains part of final system-page QA.
+**Source-adoption status:** Auth source adoption is already recorded in the matrix. Visual refinement and framework error-page smoke checks remain pending.
 
-**Deliverable:** Auth and system/error UI follows shared visual and interaction contracts while retaining its dedicated shell and security semantics.
+**Deliverable:** Every active Auth/system UI route has a polished, responsive composition while retaining its dedicated shell and security semantics.
 
 - [x] Login and verification.
 - [x] Password confirmation.
 - [x] Account activation.
 - [x] Forgot/reset password flows.
 - [x] First-login password change.
-- [x] Reconcile app-owned 403/404/error/system UI inventory; none were found in the tracked application view tree. Framework-rendered errors remain in final QA.
+- [x] Reconcile app-owned 403/404/error/system UI inventory; none were found in the tracked application view tree. Framework-rendered errors remain part of final QA.
 - [x] Preserve Fortify route behavior, token handling, password-manager/autofill semantics, privacy-safe responses, and validation in the source contract.
-- [ ] Reconcile current Auth route registrations and run focused Auth tests/smoke checks; mark matrix rows locally verified only with actual evidence.
+- [ ] For every shared component/pattern selected from Auth routes, complete all consumers across the 40 active routes before closing its component slice.
+- [ ] Refine every Auth route for centered-shell width, form sizing, vertical rhythm, typography, action hierarchy, validation feedback, responsive layout, and Light/Dark.
+- [ ] Verify password manager/autofill, keyboard/focus, narrow viewport, long error messages, and framework-rendered 403/404/500 pages.
+- [ ] Reconcile all Auth matrix rows and attach local tests/smoke/browser evidence to the tested commit.
+- [ ] Document only justified Auth-shell exceptions and obtain owner approval.
 
-**Acceptance:** Every active Auth/system UI route is adopted or has an approved documented exception, and the dedicated Auth shell/security behavior is locally verified.
+**Acceptance:** All active Auth route rows have Visual/layout refinement = refined or an approved exception; component slices are globally complete; authentication/security behavior and Auth shell are locally verified.
 
 ## T9 — Application-wide regression and visual QA
 
-**Blocked by:** T2, T3, T4, T5, T6, T7, T8.
+**Blocked by:** T2, T3, T4, T5, and completion of visual refinement for T6, T7, and T8.
 
-**Deliverable:** Evidence-based verification across all active routes and shared component states.
+**Deliverable:** Final evidence that all 40 active routes are visually refined and that the completed component/page work has no unexplained regression.
 
 - [ ] Reconcile current route inventory; do not assume the previous 40 entries remain exhaustive.
+- [ ] Confirm every active route is refined, locally verified, or an explicitly approved exception in PAGE-ADOPTION-MATRIX.md.
+- [ ] Confirm every selected shared component slice has a complete all-consumer inventory and no unfinished consumer.
 - [ ] Run focused PHP tests, full feature suite, Pint, PHPStan, JS tests, and production asset build.
-- [ ] Re-run Playwright component/workflow tests with valid local credentials.
+- [ ] Run available workflow/browser tests with valid local credentials; record any deferred Playwright/device checks explicitly.
 - [ ] Inspect every active route at 360px, 768px, and 1280px in Light and Dark.
-- [ ] Inspect forms, datepicker single/range, filters, tables, overlays, feedback, loading/empty/error, keyboard focus, and reduced motion.
-- [ ] Check long content, overflow, touch targets, and 200% zoom for representative critical workflows.
+- [ ] Inspect sizing, spacing, grid/flex alignment, content wrapping, table/card behavior, filters, actions, forms, overlays, loading/empty/error states, keyboard focus, reduced motion, long content, overflow, touch targets, and 200% zoom for critical workflows.
 - [ ] Review every information-hierarchy change against its before/after rationale and protected contract checklist.
-- [ ] Classify each failure as regression, baseline failure, environment/setup blocker, or accepted limitation.
+- [ ] Classify each failure as regression, baseline failure, environment/setup blocker, or accepted limitation. A visual defect discovered here returns to its owning T6–T8 component slice or route workflow and must be fixed before final acceptance; do not turn T9 into a backlog of known layout defects.
 - [ ] Record exact commands, results, browser/version, viewport/theme, commit SHA, and evidence links.
 
-**Acceptance:** Every active page is locally verified or explicitly approved with a documented exception; no unexplained failures remain.
-
+**Acceptance:** Every active page is visually refined and locally verified or covered by an explicitly approved, evidenced exception; every shared component is consistent across all its route consumers; no unexplained behavior or visual failures remain. T9 validates completed work—it is not the phase where unfinished component sizing or page layout is deferred.
 ## T10 — Documentation, legacy cleanup, and PR finalization
 
 **Blocked by:** T9.
 
-**Deliverable:** A maintainable design system and a review-ready PR.
+**Deliverable:** A maintainable design system, route/component ledgers that match the final source, and a review-ready umbrella PR.
 
-- [ ] Update `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, component ownership, page adoption matrix, and QA report to match actual source.
+- [ ] Update DESIGN.md, docs/ui/UX-CONTRACT.md, component ownership, page adoption matrix, and QA report to match the final component-first implementation and actual source.
+- [ ] Confirm every route has visual refinement status and evidence; do not equate source adoption with visual completion.
 - [ ] Remove obsolete adapters/styles/initializers only when no callers remain and tests prove the canonical replacement.
-- [ ] Update examples and developer guidance to use canonical owners.
+- [ ] Update examples and developer guidance to use canonical owners and the all-consumer completion rule.
 - [ ] Review changed files for unapproved dependencies, business behavior changes, and scope drift.
 - [ ] Run final tests/build/browser QA and code review.
-- [ ] Summarize page coverage, exceptions, known risks, and evidence in the PR.
+- [ ] Summarize all 40 route outcomes, globally completed component slices, exceptions, known risks, and evidence in the PR.
 - [ ] Keep the PR open until owner approves merge; do not merge automatically.
 
-**Acceptance:** Docs and implementation agree; all required verification is evidenced; PR is ready for owner review.
-
+**Acceptance:** Docs, source, component consumers, and all 40 route refinement statuses agree; all required verification is evidenced; PR #41 is ready for owner review.
 ## Verification commands
 
 Use the exact scripts and tests available on the current branch; the following are the initial known commands and must be reconciled during T0:
@@ -435,10 +484,10 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 | T2 Datepicker single/range | In progress — shared component and pilots implemented; JS, Pint, targeted PHPStan, SQLite and T2 feature tests pass in CI; MariaDB has unrelated existing regression failures; owner browser acceptance pending | T2 section above + UI-FOUNDATION-QA.md CI checkpoint |
 | T3 Theme flicker | Not started | — |
 | T4 Semantic colors | Source migration and documented static audit complete; owner-reported automated tests passed; Light/Dark visual contrast acceptance pending | `DomainStatusPresentation`, enum compatibility APIs, generic `x-ui.badge` tone normalization, Light/Dark badge surface aliases, calendar/Flatpickr marker semantic mapping, theme-aware `--sanmal-button-*` tokens, `UiSemanticColorUtilityTest`, `UiSemanticButtonColorTokenTest`, and `DOMAIN-STATUS-TOKENS.md`. Owner reports tests passed; exact tested SHA/output is not attached here. Visual QA remains a separate acceptance gate. |
-| T5 Shared components | In progress — T5.1–T5.7 source work complete; consolidated verification partially passed; two test-contract corrections committed, rerun pending | Owner's first consolidated run: 80/83 PHP feature tests passed; 68/68 JS tests passed; Pint passed all 4 selected files; Vite production build succeeded. Failures: two standalone Flash Message tests omitted Laravel's shared empty `$errors` bag; one Filter Panel assertion expected a Tailwind ring class while the component's actual shared contract is `.sanmal-button-ghost:focus-visible { outline: 2px solid var(--sanmal-focus) }`. Test-only corrections committed in `2818a79` and `f6fe6cc`; no production behavior changed. Awaiting rerun against latest branch plus T5.4 keyboard/Light/Dark browser QA. T5 is not accepted until all gates are recorded. |
-| T6 Admin adoption | Source adoption recorded complete; workflow verification pending | `PAGE-ADOPTION-MATRIX.md` records all active Admin pages as adopted. Local workflow tests/smoke checks and final browser QA remain outstanding. |
-| T7 Employee adoption | Source adoption recorded complete; workflow/device verification pending | `PAGE-ADOPTION-MATRIX.md` records all active Employee/shared pages as adopted. Camera/GPS device QA and local workflow smoke checks remain separate. |
-| T8 Auth/system adoption | Source adoption recorded complete; Auth/system verification pending | Auth routes are represented in the 40-row adoption matrix; no app-owned error Blade views were found. Local Auth smoke tests and framework error-page QA remain outstanding. |
+| T5 Shared components | Accepted by owner — 2026-11-12 | Owner confirms the consolidated T5 test rerun passed after test-only corrections `2818a79` and `f6fe6cc`. Exact output and tested SHA were not supplied; classify as owner-reported, not independent CI evidence. Owner also confirms behavior is safe. | Closed as the shared behavioral foundation. Remaining visual sizing/responsive/grid/flex and route composition are tracked by the T6–T8 component-first and page-refinement ledgers. |
+| T6 Admin refinement | Source adoption complete; visual refinement pending | Complete selected shared components across all 40-route consumers, then finish all Admin route compositions and verify workflows. |
+| T7 Employee refinement | Source adoption complete; visual refinement pending | Complete selected shared components across all 40-route consumers, then finish all Employee/shared compositions and verify mobile/device workflows. |
+| T8 Auth/system refinement | Source adoption complete; visual refinement pending | Complete selected shared components across all 40-route consumers, then finish Auth composition and verify security/error workflows. |
 | T9 Application-wide QA | Not started | — |
 | T10 Docs/finalization | Not started | — |
 
