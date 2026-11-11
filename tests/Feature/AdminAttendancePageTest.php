@@ -87,6 +87,18 @@ it('keeps draft attendance filters separate until the filter form is submitted',
         ->assertSee('data-record-count="2"', false);
 });
 
+it('rejects an incomplete draft range without changing the applied filter', function () {
+    Livewire::withQueryParams(['dateFrom' => '2026-11-01', 'dateTo' => '2026-11-01'])
+        ->actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->set('filterDateFrom', '2026-11-10')
+        ->set('filterDateTo', '')
+        ->call('applyFilters')
+        ->assertHasErrors(['dateFrom', 'dateTo'])
+        ->assertSet('dateFrom', '2026-11-01')
+        ->assertSet('dateTo', '2026-11-01');
+});
+
 it('restores the selected attendance date range from the URL query string', function () {
     $html = Livewire::withQueryParams([
         'dateFrom' => '2026-11-01',
