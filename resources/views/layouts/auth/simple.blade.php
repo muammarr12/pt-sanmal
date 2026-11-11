@@ -28,7 +28,7 @@
                     <img src="{{ asset('images/logo-sanmal.png') }}" alt="SanMal" class="h-12 w-auto object-contain" />
                 </a>
 
-                <div class="rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card p-6 dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark sm:p-8">
+                <div class="rounded-2xl bg-sanmal-surface-card p-6 shadow-[0_10px_35px_-5px_rgba(14,59,107,0.12),0_4px_12px_rgba(0,0,0,0.04)] backdrop-blur-sm dark:bg-sanmal-surface-card-dark dark:shadow-none sm:p-8">
                     {{ $slot }}
                 </div>
 

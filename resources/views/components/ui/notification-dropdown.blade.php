@@ -52,7 +52,7 @@
         x-transition:leave-start="scale-100 opacity-100"
         x-transition:leave-end="scale-95 opacity-0"
         style="display: none;"
-        class="fixed right-2 top-16 z-[100] flex max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] origin-top-right flex-col overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-card shadow-xl lg:absolute lg:right-0 lg:top-full lg:mt-2 lg:max-h-[min(32rem,calc(100dvh-6rem))] lg:w-[min(22rem,calc(100vw-2rem))]"
+        class="fixed right-2 top-16 z-[100] flex max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1rem))] origin-top-right flex-col overflow-hidden rounded-2xl bg-sanmal-surface-card shadow-2xl lg:absolute lg:right-0 lg:top-full lg:mt-2 lg:max-h-[min(32rem,calc(100dvh-6rem))] lg:w-[min(22rem,calc(100vw-2rem))] dark:bg-sanmal-surface-card-dark"
     >
         <div class="flex shrink-0 items-center justify-between gap-3 border-b border-sanmal-border px-4 py-3">
             <h2 class="text-base font-semibold text-sanmal-text-primary">{{ __('Notifikasi') }}</h2>
