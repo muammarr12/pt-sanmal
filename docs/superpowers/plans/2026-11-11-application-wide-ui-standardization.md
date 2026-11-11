@@ -142,6 +142,7 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 **Source implementation checkpoint — shared button colors (2026-11-11):**
 - Routed primary/danger foreground and danger default/hover/active colors through theme-aware `--sanmal-button-*` custom properties in `resources/css/app.css`, preserving the existing Light/Dark values.
+- Promoted the Employee dialect's light page surface and border overrides to named `--sanmal-employee-*` tokens; the dialect selector now consumes those tokens rather than embedding hex values.
 - Replaced the secondary button's raw navy foreground with the existing `--sanmal-link` semantic token; brand fills continue to use canonical brand tokens.
 - Added `UiSemanticButtonColorTokenTest` to guard the shared button rules against reintroducing hardcoded hex values, and documented the contract in `DESIGN.md`.
 - Remaining: owner-run focused test, Pint and Vite build; visual Light/Dark contrast and interaction QA; complete source-to-role inventory for remaining raw colors/legacy utility classes and review of links, icons, charts, overlays, and selected/active states. This checkpoint is not T4 acceptance.
