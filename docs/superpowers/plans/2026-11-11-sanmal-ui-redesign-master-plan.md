@@ -415,11 +415,4 @@ This is a plan, not implementation evidence. Owner-reported local QA is runtime 
 
 ## Consolidation note
 
-This master plan replaces the execution authority previously split across:
-- `2026-11-08-ui-redesign-f0-f1.md` and the former F2–F5 phase plans (original UI Redesign roadmap);
-- `2026-11-11-ui-foundation-standardization.md` (foundation work breakdown);
-- the earlier standalone application-wide plan (T0–T10 predecessor);
-- `2026-11-09-dark-mode-standardization.md` (theme tasks now live in T3/T4);
-- `2026-11-09-ui-interaction-standardization.md` (completed historical work; future shared component work lives in T5).
-
-The original design decisions and detailed task-specific reports are retained as historical/supporting records. Only this file owns the current program-level task order and progress ledger. Update this plan whenever task status changes; do not create another umbrella plan.
+This file is the only active program-level implementation plan and progress ledger for UI Redesign. Obsolete phase plans, duplicate foundation plans, superseded UI specs, and legacy UI archives have been removed rather than retained as competing historical guidance. Current design decisions live in the approved application-wide design authority, `DESIGN.md`, and the active UI contracts. Update this plan whenever task status changes; do not create another umbrella plan.
