@@ -16,6 +16,7 @@ Pintu masuk dokumentasi repository. Mulai dari ringkasan, lalu buka hanya pandua
 |---|---|
 | [Development Handoff](ui/DEVELOPMENT-HANDOFF.md) | Urutan membaca, arsitektur UI, workflow, protected contracts, dan merge gate |
 | [Design Foundation](ui/DESIGN-FOUNDATION.md) | Brand, token aktual, seamless-first, shell, card, responsive priorities |
+| [Domain Status Tokens](ui/DOMAIN-STATUS-TOKENS.md) | Registry status Attendance, Overtime Operational, Overtime Approval; mapping saat ini, token kanonis, dan checklist migrasi |
 | [Page Inventory](ui/PAGE-INVENTORY.md) | Cakupan halaman Employee/Admin/shared dan fokus review |
 | [Component Catalog](ui/COMPONENT-CATALOG.md) | Peta primitive dan domain component, aturan adopsi |
 | [Reusable Blade Components](ui/REUSABLE-BLADE-COMPONENTS.md) | Detail API/kontrak primitive bersama |
