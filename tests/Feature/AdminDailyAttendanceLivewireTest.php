@@ -250,3 +250,23 @@ it('renders a clear empty state inside each employee activity disclosure', funct
         ->test('pages::admin.daily-attendance')
         ->assertSee('Belum ada aktivitas tambahan pada tanggal ini.');
 });
+
+
+it('renders one responsive adaptive filter form without changing Livewire bindings', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    $html = Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('x-bind:role=', false)
+        ->assertSee('x-bind:aria-modal=', false)
+        ->assertSee('x-trap.noscroll=', false)
+        ->assertSee('md:grid-cols-2 xl:grid-cols-3', false)
+        ->assertSee('wire:model.live.debounce.300ms="search"', false)
+        ->assertSee('wire:model.live="status"', false)
+        ->assertSee('wire:model.live="activity"', false)
+        ->html();
+
+    expect(substr_count($html, 'name="daily-attendance-search"'))->toBe(1)
+        ->and(substr_count($html, 'name="daily-attendance-status"'))->toBe(1)
+        ->and(substr_count($html, 'name="daily-attendance-activity"'))->toBe(1);
+});
