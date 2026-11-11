@@ -9,7 +9,7 @@ Dokumen ini adalah instruksi kerja repository yang berlaku saat ini. Jika instru
    - `docs/superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md`
    - Design authority: `docs/superpowers/specs/2026-11-11-application-wide-ui-standardization-design.md`
    - Supporting contracts: `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, `docs/ui/COMPONENT-OWNERSHIP.md`, `docs/ui/PAGE-ADOPTION-MATRIX.md`, dan `docs/ui/UI-FOUNDATION-QA.md`.
-   Jangan mengikuti checklist pada plan F0/F1 atau UI Foundation yang sudah ditandai superseded. Spec lama tetap tersedia sebagai catatan sejarah, bukan sumber keputusan aktif. Jika ada konflik, ikuti AGENTS.md dan keputusan terbaru yang tercatat pada master plan serta kontrak aktif.
+   Dokumen program lama dan archive yang tidak lagi relevan telah dihapus. Jangan membuat ulang salinan roadmap/spec lama. Jika ada konflik, ikuti AGENTS.md, master plan, design authority, dan kontrak aktif.
 3. Baca komponen, stylesheet, layout, route, test, dan dokumentasi teknis yang berkaitan dengan task. Jangan menganggap dokumentasi lama otomatis masih sesuai.
 4. Bedakan fakta dari source, keputusan owner, rekomendasi, dan asumsi. Catat setiap penyimpangan dari plan beserta alasannya.
 5. Jangan mengedit file di luar scope task kecuali dibutuhkan untuk menjaga kontrak atau memperbaiki ketidaksesuaian dokumentasi yang terbukti.
