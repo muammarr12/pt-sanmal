@@ -66,6 +66,8 @@ The wider goal is to ensure that already-standardized components are actually ad
 10. **Theme:** fix root cause of flicker; do not blanket-disable transitions.
 11. **Colors:** semantic tokens are the default; raw colors require documented brand or data-visualization intent.
 12. **Compatibility:** preserve route names, authorization, validation keys, URL/query state, backend payloads, and domain behavior unless separately approved.
+13. **Domain status token strategy:** use Approach B — every status has a domain-specific token identity while aliasing the shared semantic palette; namespaces are Attendance, Overtime Operational, and Overtime Approval.
+14. **Attendance lateness:** no `late` / `telat` status or lateness metric is part of the V1 web scope. Do not add an enum case, persisted value, token, badge, calculation, or UI treatment for lateness in this standardization.
 
 ## Approaches considered
 
@@ -115,6 +117,20 @@ The exact public prop signature and Livewire binding implementation are finalize
 - Verify contrast in Light and Dark for text, icons, borders, focus rings, status indicators, controls, overlays, and calendar states.
 - Keep reduced-motion behavior and intentional transitions.
 
+#### Domain status token contract (approved)
+
+Use [Domain Status Tokens](../../ui/DOMAIN-STATUS-TOKENS.md) as the detailed source registry for current mappings, canonical token names, semantic tones, ownership, and migration locations. The following decisions are normative for implementation:
+
+- Every Attendance, Overtime Operational, and Overtime Approval status has a distinct domain token identity. Two tokens may intentionally alias the same shared semantic tone; do not mint a unique raw color per status.
+- The shared semantic palette in `resources/css/app.css` remains the only color-value source. Domain aliases must be theme-aware in Light and Dark. Blade views must not contain status-specific hex values or duplicated palette mapping expressions.
+- Domain enums own stable persisted values and labels. A domain presentation adapter owns enum-to-token/tone mapping. `x-ui.badge` remains generic and renders a supplied semantic tone; it must not import or branch on business enums.
+- Keep operational overtime state and overtime approval state as independent dimensions. Existing pages that show both continue to show both; an approval decision must not imply an operational lifecycle state.
+- Attendance V1 statuses are exactly those represented by the current `DailyAttendanceStatus` enum: `present`, `incomplete`, `permission`, `sick`, `leave`, `absent`, `needs_review`, and `no_record`. No lateness status, calculation, metric, or UI token is in scope for V1 web. `incomplete` must not be reinterpreted as late.
+- Preserve calendar adapter semantics: compact marker keys such as `review`, `none`, and `overtime` are presentation keys, not new persisted Attendance statuses. Preserve the existing future-date, permission/leave/sick, and approved-scheduled-overtime marker rules.
+- Preserve correction options and all existing workflow/state transition rules. This is a presentation-token migration only.
+- Canonical semantic recommendations: present/completed/approved → success; incomplete/sick/pending/scheduled/awaiting-photo/needs-review → warning; permission/leave/in-progress → info; absent/rejected → danger; no-record/cancelled → neutral. Any departure requires a documented domain rationale and owner approval.
+- Add focused mapping tests for every enum case and calendar adapter key; verify accessible labels for dot-only markers and Light/Dark contrast before marking adoption complete.
+
 ### Page hierarchy contract
 
 For each page with an information-architecture finding, record the current hierarchy, user goal, observed friction, proposed ordering/grouping, preserved actions/data, and test evidence. A page may retain a unique composition or density when that better serves its task.
@@ -137,9 +153,11 @@ For each page with an information-architecture finding, record the current hiera
 4. Date-time/time/month/week inputs have an explicit documented decision.
 5. Light/Dark switching has no visible wrong-theme flash or component flicker in supported QA.
 6. Shared components and pages use semantic tokens without unexplained hardcoded colors.
-7. All active page routes are inventoried and use applicable canonical shared owners.
-8. Page hierarchy improvements are documented and preserve required domain behavior.
-9. Every active page reaches `locally verified` or an explicitly approved, evidenced exception.
-10. Tests, build, browser checks, and manual QA have actual evidence tied to a commit.
-11. Docs and ownership/adoption matrices match the final implementation.
-12. No unapproved backend, authorization, validation, route, or data behavior changes are introduced.
+7. Attendance and overtime status presentation follows the domain token registry, with distinct Attendance/Overtime Operational/Overtime Approval token identities and separate overtime dimensions.
+8. V1 web does not introduce lateness status, calculation, metric, or UI token.
+9. All active page routes are inventoried and use applicable canonical shared owners.
+10. Page hierarchy improvements are documented and preserve required domain behavior.
+11. Every active page reaches `locally verified` or an explicitly approved, evidenced exception.
+12. Tests, build, browser checks, and manual QA have actual evidence tied to a commit.
+13. Docs and ownership/adoption matrices match the final implementation.
+14. No unapproved backend, authorization, validation, route, or data behavior changes are introduced.
