@@ -11,24 +11,7 @@
     $activeFilterCount = collect($values)->filter(fn ($value) => filled($value))->count();
 @endphp
 
-<div x-data="{ filtersOpen: false }" data-active-filter-count="{{ $activeFilterCount }}" class="w-full min-w-0">
-    <button
-        type="button"
-        class="flex w-full items-center justify-between gap-3 rounded-lg border border-sanmal-border bg-sanmal-surface-primary px-3 py-2.5 text-sm text-[var(--sanmal-text-primary)]  "
-        x-on:click="filtersOpen = ! filtersOpen"
-        x-bind:aria-expanded="filtersOpen.toString()"
-        aria-controls="admin-attendance-filter-controls"
-    >
-        <span class="flex min-w-0 items-center gap-2">
-            <span class="font-semibold">{{ __('Filter absensi') }}</span>
-            <span class="rounded-full bg-sanmal-surface-secondary px-2 py-0.5 text-xs text-[var(--sanmal-text-secondary)] ">
-                {{ $activeFilterCount }} {{ __('aktif') }}
-            </span>
-        </span>
-        <flux:icon name="chevron-down" variant="micro" class="shrink-0 transition-transform" x-bind:class="filtersOpen ? 'rotate-180' : ''" />
-    </button>
-
-    <div id="admin-attendance-filter-controls" x-cloak x-show="filtersOpen" class="mt-3 grid w-full min-w-0 grid-cols-1 items-end gap-x-2 gap-y-3 {{ $gridClass }}">
+<div data-active-filter-count="{{ $activeFilterCount }}" class="grid w-full min-w-0 grid-cols-1 items-end gap-x-2 gap-y-3 {{ $gridClass }}">
     <div class="col-span-full flex items-center justify-between gap-2 pb-1">
         <span class="text-xs text-[var(--sanmal-text-secondary)]">{{ $activeFilterCount }} {{ __('filter aktif') }}</span>
     </div>
