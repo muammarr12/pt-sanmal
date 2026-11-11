@@ -703,7 +703,7 @@ Failure classification:
 
 ## T6 responsive Admin filter panel — implementation handoff (2026-11-12)
 
-**Source checkpoint:** `feature/ui-foundation-standardization` at `abc8f339d2c53281f67c754bb5557489d635ed43`.
+**Source checkpoint:** `feature/ui-foundation-standardization` at `b955d313441db9c9d185ee9a561d465f04fa5a64`.
 
 The adaptive Admin filter owner and the planned Admin form consumers have been updated in source. Focused Pest assertions were added for the component, Kehadiran, Rekap Harian, Audit Log, Client, Project, Pegawai, and inline quick-status groups. The generic `x-ui.filter-panel` / `x-ui.modal` owners remain unchanged. Correction, leave, and overtime status navigation remains inline and non-collapsible.
 
