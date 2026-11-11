@@ -65,7 +65,7 @@ This mapping replaces the old F0–F6 execution checklist; it does not discard a
 | T6–T8 Page adoption | Existing redesign work plus matrix adoption; verification remains separate | The current page matrix records 40 active rendered page routes as adopted. Earlier page-specific work and merged PRs remain in Git history and their QA reports. | Reconcile current source/PR status and local verification for every page; do not infer browser acceptance from `adopted`. |
 | T9–T10 Final QA | Not started | Acceptance and evidence requirements are defined below. | Start only after relevant adoption and local verification gates are satisfied. |
 
-**Current next task: T5.2 — harden `x-ui.button`, then `x-ui.field` and `x-ui.input`.** Preserve current visual design, variant semantics, Flux ownership, and all business behavior. Do not start page redesign work in parallel with this shared-component contract change.
+**Current next task: T5.4 — harden the existing `x-ui.select`, `x-ui.textarea`, and `x-ui.checkbox` owners.** T5.2 Button and T5.3 Field/Input are complete based on owner-reported focused verification. Preserve current visual design, Flux ownership, native semantics, and all business behavior.
 
 ## Dependency overview
 
@@ -222,7 +222,9 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 **Verification boundary:** GitHub source inspection only. No local PHP, Pint, JS, build, or browser command was executed in this audit.
 
-### T5.2 — Button contract hardening (next)
+### T5.2 — Button contract hardening
+
+**Status: Complete — owner-reported focused tests passed.**
 
 **Scope:** `x-ui.button` over Flux. No visual redesign and no new public variant.
 
@@ -236,14 +238,16 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 ### T5.3 — Field and Input contract hardening
 
+**Status: Complete — owner-reported `UiFormControlsTest` and focused Pint passed.** Raw command output and tested SHA were not supplied, so this is owner-reported local verification, not CI evidence.
+
 **Scope:** `x-ui.field` and `x-ui.input`.
 
-- [ ] Verify label-to-control association for generated and caller-supplied IDs.
-- [ ] Verify description and validation error IDs are included in the actual control's accessible description.
-- [ ] Verify `aria-invalid` and invalid state precedence when error bag, explicit `invalid`, and `show-error` interact.
-- [ ] Verify `name`, `value`, `required`, `disabled`, `autocomplete`, `wire:*`, `x-*`, `aria-*`, `data-*`, and classes reach the actual Flux input.
-- [ ] Preserve old input API and Livewire binding behavior; do not move validation or business logic into the component.
-- [ ] Add focused tests only for gaps not already covered by `UiFormControlsTest` and feature tests.
+- [x] Verify label-to-control association for generated and caller-supplied IDs.
+- [x] Verify description and validation error IDs are included in the actual control's accessible description.
+- [x] Verify `aria-invalid` and invalid state precedence when error bag, explicit `invalid`, and `show-error` interact.
+- [x] Verify `name`, `value`, `required`, `disabled`, `autocomplete`, `wire:*`, `x-*`, `aria-*`, `data-*`, and classes reach the actual Flux input.
+- [x] Preserve old input API and Livewire binding behavior; do not move validation or business logic into the component.
+- [x] Add focused tests only for gaps not already covered by `UiFormControlsTest` and feature tests.
 
 ### T5.4 — Select, Textarea, and Checkbox
 
@@ -403,7 +407,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 | T2 Datepicker single/range | In progress — shared component and pilots implemented; JS, Pint, targeted PHPStan, SQLite and T2 feature tests pass in CI; MariaDB has unrelated existing regression failures; owner browser acceptance pending | T2 section above + UI-FOUNDATION-QA.md CI checkpoint |
 | T3 Theme flicker | Not started | — |
 | T4 Semantic colors | Source migration and documented static audit complete; owner-reported automated tests passed; Light/Dark visual contrast acceptance pending | `DomainStatusPresentation`, enum compatibility APIs, generic `x-ui.badge` tone normalization, Light/Dark badge surface aliases, calendar/Flatpickr marker semantic mapping, theme-aware `--sanmal-button-*` tokens, `UiSemanticColorUtilityTest`, `UiSemanticButtonColorTokenTest`, and `DOMAIN-STATUS-TOKENS.md`. Owner reports tests passed; exact tested SHA/output is not attached here. Visual QA remains a separate acceptance gate. |
-| T5 Shared components | In progress — T5.1 source inventory complete; T5.2 Button is next | Component/JS inventory and findings recorded in T5.1. Prior Admin filter disclosure and status-filter link changes remain part of the existing branch. No local runtime verification was executed in this consolidation pass. |
+| T5 Shared components | In progress — T5.1–T5.3 complete; T5.4 Select/Textarea/Checkbox is next | T5.1 source inventory; T5.2 Button focused tests owner-reported passing; T5.3 `UiFormControlsTest` and focused Pint owner-reported passing. Raw output/tested SHA not supplied; remaining component families and runtime/browser QA are still open. |
 | T6 Admin adoption | Source adoption recorded complete; workflow verification pending | `PAGE-ADOPTION-MATRIX.md` records all active Admin pages as adopted. Local workflow tests/smoke checks and final browser QA remain outstanding. |
 | T7 Employee adoption | Source adoption recorded complete; workflow/device verification pending | `PAGE-ADOPTION-MATRIX.md` records all active Employee/shared pages as adopted. Camera/GPS device QA and local workflow smoke checks remain separate. |
 | T8 Auth/system adoption | Source adoption recorded complete; Auth/system verification pending | Auth routes are represented in the 40-row adoption matrix; no app-owned error Blade views were found. Local Auth smoke tests and framework error-page QA remain outstanding. |
