@@ -149,7 +149,7 @@ it('supports an allowlisted attendance table sort and toggles its direction', fu
         ->assertSet('sortBy', 'employee');
 });
 
-it('applies repeated attendance date ranges atomically without retaining records from prior ranges', function () {
+it('applies repeated attendance filter drafts only after each explicit submission', function () {
     $admin = attendancePageAdmin();
     $employee = attendancePageEmployee('Pegawai Filter Rentang Atomik');
 
@@ -166,18 +166,33 @@ it('applies repeated attendance date ranges atomically without retaining records
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->call('applyDateRange', '2026-11-10', '2026-11-15')
+        ->set('filterDateFrom', '2026-11-10')
+        ->set('filterDateTo', '2026-11-15')
+        ->assertSet('dateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
+        ->assertSet('dateTo', CarbonImmutable::now('Asia/Makassar')->toDateString())
+        ->assertSee('data-record-count="0"', false)
+        ->call('applyFilters')
         ->assertSet('dateFrom', '2026-11-10')
         ->assertSet('dateTo', '2026-11-15')
         ->assertSee('value="2026-11-10"', false)
         ->assertSee('value="2026-11-15"', false)
         ->assertSee('data-record-count="3"', false)
-        ->call('applyDateRange', '2026-11-12', '2026-11-12')
+        ->set('filterDateFrom', '2026-11-12')
+        ->set('filterDateTo', '2026-11-12')
+        ->assertSet('dateFrom', '2026-11-10')
+        ->assertSet('dateTo', '2026-11-15')
+        ->assertSee('data-record-count="3"', false)
+        ->call('applyFilters')
         ->assertSet('dateFrom', '2026-11-12')
         ->assertSet('dateTo', '2026-11-12')
         ->assertSee('value="2026-11-12"', false)
         ->assertSee('data-record-count="1"', false)
-        ->call('applyDateRange', '2026-11-18', '2026-11-18')
+        ->set('filterDateFrom', '2026-11-18')
+        ->set('filterDateTo', '2026-11-18')
+        ->assertSet('dateFrom', '2026-11-12')
+        ->assertSet('dateTo', '2026-11-12')
+        ->assertSee('data-record-count="1"', false)
+        ->call('applyFilters')
         ->assertSet('dateFrom', '2026-11-18')
         ->assertSet('dateTo', '2026-11-18')
         ->assertSee('value="2026-11-18"', false)
