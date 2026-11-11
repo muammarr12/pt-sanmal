@@ -185,7 +185,6 @@ it('paginates daily attendance employees before calculating their status', funct
         ->assertDontSee('Pegawai nomor 1');
 });
 
-
 it('renders the audit log table only on desktop and cards on mobile', function () {
     $admin = reportingUser(UserRole::Admin);
 
@@ -196,4 +195,3 @@ it('renders the audit log table only on desktop and cards on mobile', function (
         ->assertSee('md:hidden space-y-3', false)
         ->assertSee('class="overflow-x-auto"', false);
 });
-
