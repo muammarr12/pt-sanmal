@@ -24,7 +24,7 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         $source = file_get_contents(base_path($path));
 
         expect($source)
-            ->not->toMatch('/\\b(?:text|bg|border|ring|outline)-(?:red|green|amber|yellow|blue|sky|purple)-(?:50|100|200|300|400|500|600|700|800|900|950)\\b/');
+            ->not->toMatch('/\\b(?:text|bg|border|ring|outline)-(?:red|blue|green|yellow|orange|amber|lime|emerald|teal|cyan|sky|indigo|violet|purple|pink|rose|zinc|gray|slate|stone|neutral)-(?:50|100|200|300|400|500|600|700|800|900|950)\\b/');
     }
 
     $activeFilterPaths = [
