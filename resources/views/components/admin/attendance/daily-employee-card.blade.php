@@ -16,13 +16,12 @@
         && $errors->hasAny(['status', 'reason']);
 
     // Aksen sisi kiri hanya penanda cepat saat memindai; makna utama tetap pada teks badge.
-    $accentClass = match ($status) {
-        \App\Enums\DailyAttendanceStatus::Present => 'bg-sanmal-success',
-        \App\Enums\DailyAttendanceStatus::Incomplete, \App\Enums\DailyAttendanceStatus::Sick => 'bg-sanmal-warning',
-        \App\Enums\DailyAttendanceStatus::Permission => 'bg-sanmal-info',
-        \App\Enums\DailyAttendanceStatus::Leave => 'bg-sanmal-brand-blue ',
-        \App\Enums\DailyAttendanceStatus::Absent, \App\Enums\DailyAttendanceStatus::NeedsReview => 'bg-sanmal-danger',
-        default => 'bg-sanmal-border ',
+    $accentClass = match ($status?->badgeColor()) {
+        'success' => 'bg-sanmal-success',
+        'warning' => 'bg-sanmal-warning',
+        'info' => 'bg-sanmal-info',
+        'danger' => 'bg-sanmal-danger',
+        default => 'bg-sanmal-border',
     };
 @endphp
 
@@ -43,7 +42,7 @@
             </div>
         </div>
 
-        <x-ui.badge :color="$badgeColor" class="shrink-0">
+        <x-ui.badge :color="$badgeColor" :data-status-token="$status?->presentationToken()" class="shrink-0">
             {{ $daily['label'] }}
         </x-ui.badge>
     </div>
@@ -89,7 +88,7 @@
         @endif
 
         @if ($daily['needs_review'])
-            <p role="note" class="sanmal-badge-danger rounded-[var(--sanmal-dialect-radius)] px-3 py-2 text-xs">
+            <p role="note" class="sanmal-badge-warning rounded-[var(--sanmal-dialect-radius)] px-3 py-2 text-xs">
                 {{ __('Perlu koreksi eksplisit oleh admin untuk menyelesaikan konflik.') }}
             </p>
         @endif
