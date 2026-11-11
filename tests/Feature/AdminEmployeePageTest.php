@@ -451,3 +451,21 @@ it('renders edit employee data in a single workspace with a semantic phone input
         ->assertDontSee('Informasi login dan identitas akun pegawai')
         ->assertDontSee('Nomor identitas, kontak, jabatan, dan tanggal bergabung');
 });
+
+
+it('renders employee GET filters through the adaptive Admin panel', function () {
+    $html = $this->actingAs(employeePageAdmin())
+        ->get(route('admin.employees.index', ['q' => 'EMP-ADAPTIVE', 'status' => 'active']))
+        ->assertOk()
+        ->assertSee('x-bind:role=', false)
+        ->assertSee('x-bind:aria-modal=', false)
+        ->assertSee('x-trap.noscroll=', false)
+        ->assertSee('name="q"', false)
+        ->assertSee('name="status"', false)
+        ->assertSee('EMP-ADAPTIVE')
+        ->assertDontSee('employee-filter-dialog', false)
+        ->getContent();
+
+    expect(substr_count($html, 'name="q"'))->toBe(1)
+        ->and(substr_count($html, 'name="status"'))->toBe(1);
+});
