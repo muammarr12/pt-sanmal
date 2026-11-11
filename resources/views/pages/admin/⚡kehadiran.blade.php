@@ -723,8 +723,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             </div>
         </div>
 
-        <form wire:submit="applyFilters" class="grid min-w-0 gap-3">
-            <x-admin.attendance-filters
+        <x-admin.filter-panel collapsible :title="__('Filter absensi')" class="w-full min-w-0">
+            <form wire:submit="applyFilters" class="grid min-w-0 gap-3">
+                <x-admin.attendance-filters
                 :draft-date-from="$this->filterDateFrom"
                 :draft-date-to="$this->filterDateTo"
                 :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
@@ -756,8 +757,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                         {{ __('Terapkan Filter') }}
                     </x-ui.button>
                 </div>
-            </x-admin.attendance-filters>
-        </form>
+                </x-admin.attendance-filters>
+            </form>
+        </x-admin.filter-panel>
 
         @if ($findingWorkspace['failed'])
             <div role="alert" class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger/10 px-4 py-3 text-sm text-sanmal-danger-text">
