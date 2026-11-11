@@ -739,6 +739,7 @@ php artisan test \
 ```bash
 composer lint:check
 composer types:check
+npm run test:js
 npm run build
 php artisan test
 ```
