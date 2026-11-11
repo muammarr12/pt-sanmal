@@ -191,7 +191,13 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
 
     const dividerX = textX + timeWidth + gap * 0.7;
     context.shadowBlur = 0;
-    context.fillStyle = '#f4c542';
+    const brandYellow = getComputedStyle(document.documentElement)
+        .getPropertyValue('--color-sanmal-brand-yellow')
+        .trim();
+
+    if (!brandYellow) throw new Error('attendance-watermark-brand-color-unavailable');
+
+    context.fillStyle = brandYellow;
     context.fillRect(
         dividerX,
         topRowY + Math.max(1, dateSize * 0.1),
