@@ -51,7 +51,7 @@ Apply the responsive Admin filter-form pattern to these active routes:
 
 Audit the current source before implementation and reconcile this list with the active page matrix. Do not include unrelated one-off form pages.
 
-Keep the compact status-pills on `/admin/koreksi-absensi`, `/admin/permohonan`, and `/admin/lembur` inline. Their filter semantics and navigation URLs remain unchanged.
+Keep the compact status-pills on `/admin/koreksi-absensi`, `/admin/permohonan`, and `/admin/lembur` visible inline on every viewport. They are navigation controls, not long forms: use a non-collapsible card/panel presentation if a surface is needed, and do not hide them behind the mobile modal or a collapsed disclosure. Their filter semantics and navigation URLs remain unchanged.
 
 ## Goals and non-goals
 
