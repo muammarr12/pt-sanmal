@@ -58,6 +58,7 @@ it('forwards attributes to the table cell for a table empty state', function () 
 
 it('renders session status as persistent success feedback', function () {
     $this->withSession(['status' => 'Perubahan berhasil disimpan.'])
+        ->withViewErrors([])
         ->blade('<x-ui.flash-message />')
         ->assertSee('Perubahan berhasil disimpan.');
 });
@@ -73,7 +74,8 @@ it('renders every validation error as persistent error feedback', function () {
 });
 
 it('renders no flash feedback when there is no session status or validation error', function () {
-    $this->blade('<x-ui.flash-message />')
+    $this->withViewErrors([])
+        ->blade('<x-ui.flash-message />')
         ->assertDontSee('Perubahan berhasil disimpan.')
         ->assertDontSee('Alamat email wajib diisi.');
 });
