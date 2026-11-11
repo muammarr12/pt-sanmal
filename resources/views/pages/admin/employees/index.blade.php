@@ -18,10 +18,12 @@
 
         <x-admin.flash-message />
 
-        @php($activeFilterCount = (int) request()->filled('q') + (int) request()->filled('status'))
-        @php($activeFilterSummary = $activeFilterCount.' aktif')
+        @php
+            $activeFilterCount = (int) request()->filled('q') + (int) request()->filled('status');
+            $activeFilterSummary = $activeFilterCount.' aktif';
+        @endphp
 
-        <x-admin.filter-panel collapsible="true" title="Filter akun" summary="{{ $activeFilterSummary }}">
+        <x-admin.filter-panel collapsible="true" title="Filter akun" :summary="$activeFilterSummary">
             <form
                 method="GET"
                 class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.7fr)_auto] xl:items-end"
