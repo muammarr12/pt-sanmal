@@ -36,6 +36,7 @@ enum DailyAttendanceStatus: string
     {
         return \App\Presentation\DomainStatusPresentation::attendance($this)['token'];
     }
+
     /** Status yang dapat dipilih untuk koreksi admin. */
     public static function correctionOptions(): array
     {
