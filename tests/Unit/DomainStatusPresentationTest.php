@@ -1,9 +1,9 @@
 <?php
 
-use App\\Enums\\DailyAttendanceStatus;
-use App\\Enums\\OvertimeApprovalStatus;
-use App\\Enums\\OvertimeState;
-use App\\Presentation\\DomainStatusPresentation;
+use App\Enums\DailyAttendanceStatus;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
+use App\Presentation\DomainStatusPresentation;
 
 it('maps every attendance status to its unique token and canonical tone', function (DailyAttendanceStatus $status, string $token, string $tone) {
     expect(DomainStatusPresentation::attendance($status))->toBe(['token' => $token, 'tone' => $tone])
