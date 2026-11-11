@@ -173,6 +173,36 @@ Before adding or materially changing a reusable capability, reviewers must verif
 - Scroll ownership is explicit; internal table scrolling must not clip forms or the page shell.
 - Navigation active/focus states are consistent while preserving role-specific navigation.
 
+## Component-first completion and responsive composition
+
+**Owner decision (2026-11-12):** T6–T8 use component-first, cross-route completion followed by workflow-specific page refinement. This rule is mandatory for every reusable component or repeated UI pattern selected during the work.
+
+### Shared component completion
+
+- Before editing a component, inventory every active consumer across Admin, shared authenticated, Employee, and Auth routes in the 40-route adoption matrix.
+- Finish the canonical owner and all its route consumers in one component slice. Do not leave a shared component inconsistent on another route because that route belongs to a later workflow task.
+- Standardize supported sizing, spacing, typography, line-height, icon alignment, width constraints, content wrapping, and slot/composition behavior across all consumers.
+- Inspect both sides of the layout relationship: component internals and the parent grid/flex container. Fix min-width, flex shrink/grow, grid columns, alignment, wrapping, gaps, and overflow at the correct owner.
+- Verify responsive behavior at 360px, 768px, and 1280px, including long labels/content, wide values, narrow containers, touch targets, keyboard focus, Light/Dark, and reduced motion where applicable.
+- Keep role-specific composition where justified by the task, but do not allow role differences to become accidental sizing or interaction drift.
+- A shared component is complete only when every consumer is updated or has an explicitly owner-approved domain exception with a verification plan.
+
+### Page composition completion
+
+After shared component dependencies are complete, finish the page-specific composition for every route in the current workflow:
+
+- Container width, centering, gutters, and vertical rhythm.
+- Section hierarchy, grouping, density, and reading order.
+- Grid/flex structure, column distribution, alignment, wrapping, and responsive stacking.
+- Card/table/list representation, filter grouping, and primary/secondary action placement.
+- Long content, validation messages, empty/loading/error states, overflow, and 200% zoom on critical workflows.
+
+A route is visually refined only when its page composition and all shared component dependencies are complete. The matrix records this separately from source adoption and local verification. T9 is a final regression/acceptance gate, not a place to defer known layout defects; any defect found there returns to its T6–T8 component slice or page workflow.
+
+### Completion and exception record
+
+For each component slice, record the canonical owner, all route consumers, changes to sizing/responsive/grid/flex behavior, tests, and visual evidence. For each route, record the user goal, current friction, page-composition changes, preserved data/actions, responsive checks, and tested commit. An exception must state the route, domain reason, owner approval, and verification plan; it must not hide unfinished polish.
+
 ## Information architecture and hierarchy
 
 A page's hierarchy may be improved when an audit identifies a usability issue. Permitted changes include grouping, ordering, section emphasis, primary/secondary action hierarchy, filter organization, and responsive information density.
