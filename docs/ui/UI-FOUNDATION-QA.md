@@ -1,9 +1,55 @@
 # UI Foundation Local QA
 
 **Working branch:** `feature/ui-foundation-standardization`  
-**Status:** implementation and test preparation in progress; owner-run runtime/browser evidence pending.
+**Status:** T5 shared behavior accepted by owner; T6–T8 cross-route visual refinement and route-level verification are the active work.
 
 This document separates source-level assertions from commands and browser checks that must run in the local SanMal environment. A test file existing is not evidence that it passed.
+
+## Latest owner decision — 2026-11-12 (supersedes historical T5 pending notes)
+
+The owner has explicitly accepted T5 and confirmed that shared component behavior is safe. The owner also confirms that the consolidated T5 test rerun passed after the two test-contract corrections (`2818a79` and `f6fe6cc`). The exact terminal output and tested SHA were not supplied in this conversation, so record this as **owner-reported green**, not independently executed or attributed to a specific CI run.
+
+**T5 is closed as the behavioral foundation.** Historical T5 checklists below remain useful as test inventory, but their earlier statements that T5 acceptance is still blocked by browser QA are superseded by this owner decision. Do not claim that each historical manual check was independently executed unless separate evidence is supplied.
+
+The remaining work is not a T5 behavior blocker. It is mandatory visual refinement under the component-first strategy in T6–T8:
+
+- Complete sizing, spacing, typography, alignment, width constraints, and content wrapping for every selected component.
+- Complete grid/flex parent-child relationships and responsive behavior across every consumer of that component in all 40 active routes.
+- Complete route-specific page composition for every Admin, Employee/shared, and Auth/system route.
+- Keep source adoption, visual refinement, local tests/build, browser QA, and physical-device QA as separate statuses.
+
+### T6–T8 component-first visual refinement checklist
+
+For each shared component/pattern slice:
+
+- [ ] Record canonical owner and inventory every consumer across all 40 active route entries.
+- [ ] Complete every consumer in the same slice; document only owner-approved domain exceptions.
+- [ ] Check sizing, padding, gap, typography, icon alignment, min/max width, flex shrink/grow, grid columns, wrapping, and overflow.
+- [ ] Inspect 360px, 768px, and 1280px in Light and Dark, plus long Indonesian copy and wide values.
+- [ ] Check default, active/selected, focus, disabled, busy/loading, validation/error, and empty states where applicable.
+- [ ] Check keyboard, touch target, reduced motion, and 200% zoom where applicable.
+- [ ] Run focused behavior/markup tests and record their output separately from visual/browser evidence.
+
+For each route/page-composition slice:
+
+- [ ] Record route, user goal, and current layout friction.
+- [ ] Complete container sizing/gutters, vertical rhythm, hierarchy, section grouping, grid/flex layout, alignment, and action placement.
+- [ ] Complete responsive stacking, table/card/scroll strategy, content wrapping, and overflow behavior.
+- [ ] Preserve every important data point, action, filter, and protected workflow contract.
+- [ ] Update the route's Visual/layout refinement value in PAGE-ADOPTION-MATRIX.md to refined only after the composition and shared dependencies are complete.
+
+### Evidence record template
+
+| Evidence | Required record |
+|---|---|
+| Source adoption | Canonical owner and route consumers |
+| Component tests | Exact command, result, and tested SHA |
+| Local workflow tests | Exact command, result, and tested SHA |
+| Browser visual QA | Browser/version, route, viewport, theme, result, tested SHA |
+| Device QA | Device/OS/browser, workflow, result, tested SHA |
+| Exception | Route, domain reason, owner approval, verification plan |
+
+Do not mark a route locally verified merely because its source status is adopted or its component unit tests pass. T9 is final regression/acceptance; known layout defects discovered during QA must be returned to the owning T6–T8 task and fixed before closure.
 
 ## Prerequisites
 
