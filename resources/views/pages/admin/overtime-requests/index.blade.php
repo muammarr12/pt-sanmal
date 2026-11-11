@@ -56,7 +56,7 @@
                                 <h2 class="break-words font-semibold text-[var(--sanmal-text-primary)]">{{ $request->employee->user->name }}</h2>
                                 <p class="mt-1 text-sm sanmal-numeric text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</p>
                             </div>
-                            <x-ui.badge :color="$request->approval_status->badgeColor()">{{ $request->approval_status->label() }}</x-ui.badge>
+                            <x-ui.badge :color="$request->approval_status->badgeColor()" :data-status-token="$request->approval_status->presentationToken()">{{ $request->approval_status->label() }}</x-ui.badge>
                         </div>
                         <p class="text-sm text-[var(--sanmal-text-secondary)]">{{ Str::limit($request->reason ?? 'Alasan tidak dicantumkan', 110) }}</p>
                         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3">
