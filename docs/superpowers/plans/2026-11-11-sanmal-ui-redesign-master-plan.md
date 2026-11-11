@@ -280,63 +280,69 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 ## T6 — Admin workflow adoption
 
-**Blocked by:** T2, T3, T4, T5.
+**Blocked by:** T2, T3, T4, T5 for any new migration that depends on unfinished foundation behavior.
 
-**Deliverable:** All active Admin pages use the canonical components and semantic tokens.
+**Source-adoption status:** The current `PAGE-ADOPTION-MATRIX.md` records all 40 active rendered UI routes as `adopted`. The Admin routes are therefore source-adopted at the shared-owner level; this does **not** mean local workflow tests or browser QA are complete.
 
-- [ ] Dashboard.
-- [ ] Client and Location management.
-- [ ] Project management.
-- [ ] Employee management.
-- [ ] Kehadiran monitoring and daily recap.
-- [ ] Attendance correction.
-- [ ] Leave/permission requests.
-- [ ] Overtime.
-- [ ] Audit logs.
-- [ ] Password reset requests and related administration.
-- [ ] Improve information hierarchy only where a documented audit finding justifies it.
-- [ ] Preserve authorization, route, query, validation, domain status, export, and mutation contracts.
-- [ ] Update each page matrix row and run targeted tests/smoke checks.
+**Deliverable:** Every active Admin workflow is mapped to canonical components and semantic tokens, with verification evidence kept separate.
 
-**Acceptance:** Every active Admin route is adopted and has a workflow-specific verification record.
+- [x] Dashboard.
+- [x] Client and Location management.
+- [x] Project management.
+- [x] Employee management.
+- [x] Kehadiran monitoring and daily recap.
+- [x] Attendance correction.
+- [x] Leave/permission requests.
+- [x] Overtime.
+- [x] Audit logs.
+- [x] Password reset requests and related administration.
+- [x] Record hierarchy changes only where a documented page audit justifies them; retain page-specific audit/QA reports as supporting evidence.
+- [x] Preserve authorization, route, query, validation, domain status, export, and mutation contracts in the source adoption record.
+- [ ] Reconcile the latest source against the matrix and record workflow-specific tests/smoke checks as `locally verified` only after owner evidence is supplied.
+
+**Acceptance:** Every active Admin route is adopted in the matrix and locally verified or covered by an explicitly approved exception. Source adoption is already recorded; runtime verification remains a T9 gate.
 
 ## T7 — Employee workflow adoption
 
-**Blocked by:** T2, T3, T4, T5.
+**Blocked by:** T2, T3, T4, T5 for any new migration that depends on unfinished foundation behavior.
 
-**Deliverable:** All active Employee/shared authenticated pages use canonical components while retaining mobile-first operational behavior.
+**Source-adoption status:** The current `PAGE-ADOPTION-MATRIX.md` records all 40 active rendered UI routes as `adopted`. Employee/shared pages are source-adopted at the shared-owner level; this is not device/browser QA evidence.
 
-- [ ] Dashboard and personal dashboard.
-- [ ] Attendance and Week Date Strip.
-- [ ] Attendance history.
-- [ ] Requests and request creation.
-- [ ] Attendance correction creation.
-- [ ] Overtime.
-- [ ] Profile.
-- [ ] Account security.
-- [ ] Notifications.
-- [ ] Camera/GPS controls are visually audited, but their capture, permission, coordinate, and attendance semantics remain protected.
-- [ ] Improve information hierarchy only where supported by audit evidence.
-- [ ] Update matrix and run targeted tests/smoke checks.
+**Deliverable:** Every active Employee/shared authenticated workflow uses canonical components while retaining mobile-first operational behavior.
 
-**Acceptance:** Every active Employee/shared authenticated route is adopted; mobile camera/GPS/attendance behavior remains intact.
+- [x] Dashboard and personal dashboard.
+- [x] Attendance and Week Date Strip remain distinct and retain their existing owner.
+- [x] Attendance history.
+- [x] Requests and request creation.
+- [x] Attendance correction creation.
+- [x] Overtime.
+- [x] Profile.
+- [x] Account security.
+- [x] Notifications.
+- [x] Keep camera/GPS as domain-owned components and preserve capture, permission, coordinate, and attendance semantics; visual/device acceptance remains pending.
+- [x] Record hierarchy changes only where supported by page audit evidence.
+- [ ] Reconcile the latest source against the matrix and record workflow-specific tests, mobile smoke checks, and device QA separately.
+
+**Acceptance:** Every active Employee/shared route is adopted in the matrix; mobile camera/GPS/attendance behavior is locally verified or has an explicitly recorded device-QA limitation.
 
 ## T8 — Authentication and system page adoption
 
-**Blocked by:** T1, T3, T4, T5.
+**Blocked by:** T1, T3, T4, T5 for any new migration that depends on unfinished foundation behavior.
 
-**Deliverable:** Auth and system/error UI follows shared visual and interaction contracts while retaining its dedicated shell.
+**Source-adoption status:** Auth routes are included in the 40-row page matrix and recorded as adopted. The source audit found no app-owned error Blade templates; Laravel/framework error rendering remains part of final system-page QA.
 
-- [ ] Login and verification.
-- [ ] Password confirmation.
-- [ ] Account activation.
-- [ ] Forgot/reset password flows.
-- [ ] First-login password change.
-- [ ] App-owned 403/404/error/system UI pages discovered by the audit.
-- [ ] Preserve Fortify route behavior, token handling, password-manager/autofill semantics, privacy-safe responses, and validation.
-- [ ] Update matrix and run focused auth tests/smoke checks.
+**Deliverable:** Auth and system/error UI follows shared visual and interaction contracts while retaining its dedicated shell and security semantics.
 
-**Acceptance:** Every active Auth/system UI route is adopted or has an approved documented exception.
+- [x] Login and verification.
+- [x] Password confirmation.
+- [x] Account activation.
+- [x] Forgot/reset password flows.
+- [x] First-login password change.
+- [x] Reconcile app-owned 403/404/error/system UI inventory; none were found in the tracked application view tree. Framework-rendered errors remain in final QA.
+- [x] Preserve Fortify route behavior, token handling, password-manager/autofill semantics, privacy-safe responses, and validation in the source contract.
+- [ ] Reconcile current Auth route registrations and run focused Auth tests/smoke checks; mark matrix rows locally verified only with actual evidence.
+
+**Acceptance:** Every active Auth/system UI route is adopted or has an approved documented exception, and the dedicated Auth shell/security behavior is locally verified.
 
 ## T9 — Application-wide regression and visual QA
 
