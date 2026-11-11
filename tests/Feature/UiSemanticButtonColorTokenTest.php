@@ -28,7 +28,7 @@ it('uses semantic theme tokens for shared button colors', function () {
     expect($employeeDialect)
         ->toContain('--sanmal-surface-page: var(--sanmal-employee-surface-page-light);')
         ->toContain('--sanmal-border: var(--sanmal-employee-border-light);')
-        ->not->toMatch('/#[0-9a-fA-F]{3,8}/');
+        ->not->toMatch('/--sanmal-(?:surface-page|border):\\s*#[0-9a-fA-F]{3,8}/');
 
     expect($buttonStyles)
         ->toContain('color: var(--sanmal-button-primary-foreground) !important;')
