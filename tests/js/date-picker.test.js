@@ -305,9 +305,11 @@ test('range selection applies both endpoints atomically on every completed range
     assert.equal(harness.end.events.length, 0);
 });
 
-test('completed range updates deferred Livewire models without refreshing the server', () => {
+test('new range selection clears the old end and updates deferred models without a request', () => {
     const harness = createHarness({
         mode: 'range',
+        startValue: '2026-11-01',
+        endValue: '2026-11-05',
         startModel: 'filterDateFrom',
         endModel: 'filterDateTo',
     });
@@ -327,21 +329,23 @@ test('completed range updates deferred Livewire models without refreshing the se
     harness.component.init();
     harness.component.bindLivewire(wire);
 
-    harness.options.onChange([dateFromYmd('2026-11-10')], '', harness.instance);
+    harness.options.onChange([dateFromYmd('2026-11-12')], '', harness.instance);
 
-    assert.equal(harness.start.events.length, 0);
-    assert.equal(harness.end.events.length, 0);
+    assert.equal(harness.start.value, '2026-11-12');
+    assert.equal(harness.end.value, '');
+    assert.deepEqual(harness.start.events, [{ type: 'input', bubbles: true }]);
+    assert.deepEqual(harness.end.events, [{ type: 'input', bubbles: true }]);
     assert.deepEqual(calls, []);
 
     harness.options.onChange([
-        dateFromYmd('2026-11-10'),
-        dateFromYmd('2026-11-15'),
+        dateFromYmd('2026-11-12'),
+        dateFromYmd('2026-11-18'),
     ], '', harness.instance);
 
-    assert.equal(harness.start.value, '2026-11-10');
-    assert.equal(harness.end.value, '2026-11-15');
-    assert.deepEqual(harness.start.events, [{ type: 'input', bubbles: true }]);
-    assert.deepEqual(harness.end.events, [{ type: 'input', bubbles: true }]);
+    assert.equal(harness.start.value, '2026-11-12');
+    assert.equal(harness.end.value, '2026-11-18');
+    assert.equal(harness.start.events.length, 1);
+    assert.equal(harness.end.events.length, 2);
     assert.deepEqual(calls, []);
 });
 
