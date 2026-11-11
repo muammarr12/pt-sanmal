@@ -80,7 +80,6 @@ it('keeps the attendance filter header and fields inside one collapsible card', 
         ->toContain('Terapkan Filter');
 });
 
-
 it('keeps draft attendance filters separate until the filter form is submitted', function () {
     $admin = attendancePageAdmin();
     $employee = attendancePageEmployee('Pegawai Draft Filter');

@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Presentation\DomainStatusPresentation;
+
 enum OvertimeState: string
 {
     case Scheduled = 'scheduled';
@@ -13,12 +15,12 @@ enum OvertimeState: string
 
     public function badgeColor(): string
     {
-        return \App\Presentation\DomainStatusPresentation::overtimeOperational($this)['tone'];
+        return DomainStatusPresentation::overtimeOperational($this)['tone'];
     }
 
     public function presentationToken(): string
     {
-        return \App\Presentation\DomainStatusPresentation::overtimeOperational($this)['token'];
+        return DomainStatusPresentation::overtimeOperational($this)['token'];
     }
 
     public function label(): string
