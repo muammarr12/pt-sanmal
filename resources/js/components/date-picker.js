@@ -239,7 +239,10 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
                     if (mode === 'range' && selectedDates.length < 2) {
                         this.restoreFocusOnClose = false;
-                        this.syncSelection(selectedDates, !config.rangeAction);
+
+                        if (selectedDates.length === 1) {
+                            this.syncSelection(selectedDates, !config.rangeAction);
+                        }
 
                         return;
                     }
