@@ -723,7 +723,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             </div>
         </div>
 
-        <form wire:submit="applyFilters" class="grid gap-3">
+        <form wire:submit="applyFilters" class="grid min-w-0 gap-3">
                 <x-admin.attendance-filters
                     :draft-date-from="$this->filterDateFrom"
                     :draft-date-to="$this->filterDateTo"
