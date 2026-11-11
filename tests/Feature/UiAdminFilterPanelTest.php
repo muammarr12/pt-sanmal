@@ -25,5 +25,8 @@ it('keeps non-collapsible admin filter panels free of disclosure controls', func
     )
         ->assertDontSee('chevron-down', false)
         ->assertDontSee('aria-expanded', false)
+        ->assertSee('rounded-[var(--sanmal-dialect-radius-lg)]', false)
+        ->assertSee('border-sanmal-border', false)
+        ->assertSee('bg-sanmal-surface-card', false)
         ->assertSee('Filter content');
 });
