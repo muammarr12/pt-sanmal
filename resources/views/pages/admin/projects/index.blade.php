@@ -9,34 +9,34 @@
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel padding="p-3">
-            <form method="GET" class="flex flex-wrap items-end gap-2">
-                <x-ui.input size="sm" name="q" :value="request('q')" :label="__('Cari proyek')" placeholder="Kode atau nama proyek" />
-                <x-ui.select size="sm" name="client_id" :label="__('Client')" :value="request('client_id')">
+        <x-admin.filter-panel collapsible>
+            <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+                <x-ui.input class="w-full min-w-0" name="q" :value="request('q')" :label="__('Cari proyek')" placeholder="Kode atau nama proyek" />
+                <x-ui.select class="w-full min-w-0" name="client_id" :label="__('Client')" :value="request('client_id')">
                     <flux:select.option value="">{{ __('Semua Client') }}</flux:select.option>
                     @foreach ($clients as $client)
                         <flux:select.option value="{{ $client->id }}">{{ $client->name }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select size="sm" name="location_id" :label="__('Site')" :value="request('location_id')">
+                <x-ui.select class="w-full min-w-0" name="location_id" :label="__('Site')" :value="request('location_id')">
                     <flux:select.option value="">{{ __('Semua Site') }}</flux:select.option>
                     @foreach ($locations as $location)
                         <flux:select.option value="{{ $location->id }}">{{ $location->client->name }} — {{ $location->name }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select size="sm" name="project_type" :label="__('Jenis layanan')" :value="request('project_type')">
+                <x-ui.select class="w-full min-w-0" name="project_type" :label="__('Jenis layanan')" :value="request('project_type')">
                     <flux:select.option value="">{{ __('Semua jenis') }}</flux:select.option>
                     @foreach ($projectTypes as $type)
                         <flux:select.option value="{{ $type->value }}">{{ $type->label() }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select size="sm" name="status" :label="__('Status')" :value="request('status')">
+                <x-ui.select class="w-full min-w-0" name="status" :label="__('Status')" :value="request('status')">
                     <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>
                     @foreach ($statuses as $status)
                         <flux:select.option value="{{ $status->value }}">{{ $status->label() }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.button size="sm" type="submit" variant="outline">{{ __('Filter') }}</x-ui.button>
+                <x-ui.button type="submit" variant="outline" class="w-full md:w-auto">{{ __('Filter') }}</x-ui.button>
             </form>
         </x-admin.filter-panel>
 
