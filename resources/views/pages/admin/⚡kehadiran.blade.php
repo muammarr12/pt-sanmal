@@ -71,10 +71,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     public function applyDateRange(string $start, string $end): void
     {
         $validated = Validator::make(
-            ['dateFrom' => $start, 'dateTo' => $end],
+            ['dateFrom' => $start === '' ? null : $start, 'dateTo' => $end === '' ? null : $end],
             [
-                'dateFrom' => ['nullable', 'date_format:Y-m-d'],
-                'dateTo' => ['nullable', 'date_format:Y-m-d'],
+                'dateFrom' => ['present', 'nullable', 'date_format:Y-m-d'],
+                'dateTo' => ['present', 'nullable', 'date_format:Y-m-d'],
             ],
         )->validate();
 
