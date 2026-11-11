@@ -10,13 +10,13 @@ enum OvertimeApprovalStatus: string
 
     public function badgeColor(): string
     {
-        return match ($this) {
-            self::Pending => 'amber',
-            self::Approved => 'green',
-            self::Rejected => 'red',
-        };
+        return \\App\\Presentation\\DomainStatusPresentation::overtimeApproval($this)['tone'];
     }
 
+    public function presentationToken(): string
+    {
+        return \\App\\Presentation\\DomainStatusPresentation::overtimeApproval($this)['token'];
+    }
     public function label(): string
     {
         return match ($this) {
