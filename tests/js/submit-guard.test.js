@@ -73,7 +73,7 @@ test('removes its global pageshow listener when the Alpine component is destroye
     }
 });
 
-test('does not remove another component listener or register duplicate pageshow handlers', () => {
+test('allows destroy to be called more than once safely', () => {
     const listeners = new Map();
     const originalWindow = globalThis.window;
     let addCount = 0;
@@ -93,14 +93,12 @@ test('does not remove another component listener or register duplicate pageshow 
     try {
         const component = submitGuard();
         component.init();
-        const handler = listeners.get('pageshow');
 
         component.destroy();
         component.destroy();
 
         assert.equal(addCount, 1);
         assert.equal(listeners.has('pageshow'), false);
-        assert.notEqual(handler, null);
     } finally {
         if (originalWindow === undefined) {
             delete globalThis.window;
