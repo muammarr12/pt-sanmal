@@ -186,10 +186,11 @@ This existing baseline covers only its documented Admin/Employee route subset an
 ### Responsive filter and overflow acceptance — owner-approved 2026-11-12
 
 **Expected filter presentation**
-- Desktop: inline collapsible \`x-admin.filter-panel\`.
-- Tablet: the same inline collapsible \`x-admin.filter-panel\` interaction as desktop; adapt field columns, widths, and action wrapping to available space.
-- Mobile: modal filter using \`x-ui.filter-toggle\` + \`x-ui.filter-panel\`.
-- Verify that desktop/tablet and mobile presentations preserve identical filter fields, values, options, validation, applied state, query/URL or Livewire bindings, and apply/reset behavior. Changing viewport must not reset or fork filter state unexpectedly.
+- Desktop/tablet (>=768 CSS px): `x-admin.filter-panel` renders one inline collapsible Admin card; it initializes open by default.
+- Mobile (<768 CSS px): the same `x-admin.filter-panel` form/slot is presented as a modal overlay with visible Filter trigger, dialog semantics, focus containment/restoration, Escape/backdrop dismissal, scroll lock, and internal vertical scrolling.
+- `x-ui.filter-panel` remains a separate generic modal-only owner and is not the mobile implementation of the Admin adapter.
+- Correction, leave, and overtime status quick-filter pills remain visible inline at every viewport; they must not be hidden behind the mobile modal or a collapsed disclosure.
+- Verify that breakpoint changes preserve the same form fields, values, options, validation, applied state, query/URL or Livewire bindings, and apply/reset behavior. No duplicate field IDs or controls; no unexpected filter-state reset.
 
 **Overflow acceptance**
 - Document/page root, page container, filter panel, form, and modal: no horizontal overflow.
@@ -200,7 +201,8 @@ This existing baseline covers only its documented Admin/Employee route subset an
 
 **Viewport set**
 - Mobile: 360px and 390px.
-- Tablet: 768px and 1024px, plus widths immediately below/above the configured breakpoint that switches mobile modal filters to inline collapsible filters.
+- Breakpoint boundary: 767px, 768px, and 769px.
+- Tablet: 1024px.
 - Desktop: 1280px.
 - Run relevant checks in Light and Dark. Record the route, browser/version, viewport, theme, observed filter surface, horizontal-scroll location (if any), result, and tested commit SHA.
 
