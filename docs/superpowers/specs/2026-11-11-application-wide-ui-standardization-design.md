@@ -143,6 +143,17 @@ For each page with an information-architecture or layout finding, record the use
 
 For every shared component selected during that work, inventory all route consumers and complete them globally before closing the component slice. A component-level exception must identify the route, domain reason, owner approval, and verification plan.
 
+### Responsive filter and overflow contract — owner-approved 2026-11-12
+
+- Desktop and tablet use the inline, collapsible Admin filter panel (\`x-admin.filter-panel\`). Tablet follows the desktop interaction pattern; its field grid and controls must adapt to the available width rather than forcing desktop column counts.
+- Mobile uses the modal filter pattern (\`x-ui.filter-toggle\` + \`x-ui.filter-panel\`) to keep long filter forms out of the page's vertical flow and reduce excessive scrolling.
+- The responsive presentation may change, but filter meaning and behavior must not: field definitions, selected values, validation, available options, applied-filter state, query/URL or Livewire bindings, and apply/reset semantics remain consistent. Do not fork business/filter logic by viewport.
+- \`x-admin.filter-panel\` and \`x-ui.filter-panel\` remain distinct owners. Preserve the Alpine-local \`x-ui.modal\` contract and the separate Livewire-owned \`flux:modal\` contract; do not consolidate them merely for visual consistency.
+- Page root, page container, filter panel, form, and modal must not introduce horizontal overflow. Horizontal scrolling is allowed only inside a component that genuinely requires it, such as a wide data table; contain it within that component's own scroll region so the document/page itself remains horizontally stable.
+- Tables may preserve readable column widths and use a locally scrollable wrapper. Do not force dense comparison tables into narrow viewports by shrinking columns until content becomes unusable, and do not let the table's overflow widen the page.
+- Determine responsive transitions from the existing project breakpoint conventions and verify around the actual transition boundary; do not infer that a single tablet screenshot proves the intermediate widths.
+
+
 ## Constraints and protected contracts
 
 - Stack: Laravel 13, Livewire 4, Flux 2, Tailwind CSS 4, Alpine, Flatpickr 4.6.13.
