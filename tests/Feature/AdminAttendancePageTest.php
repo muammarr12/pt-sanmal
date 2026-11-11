@@ -57,19 +57,21 @@ it('keeps the attendance filter header and fields inside one collapsible card', 
         ->test('pages::admin.kehadiran')
         ->html();
 
+    expect($html)->toContain('wire:submit="applyFilters"');
+
     $document = new DOMDocument;
     @$document->loadHTML($html);
     $xpath = new DOMXPath($document);
-    $forms = $xpath->query('//form[@wire:submit="applyFilters"]');
+    $forms = $xpath->query('//form[contains(@class, "grid") and contains(@class, "min-w-0")]');
 
     expect($forms->length)->toBe(1);
 
     $form = $forms->item(0);
     $panel = $xpath->query('ancestor::*[@x-show="open"]', $form)->item(0);
-    expect($panel)->toBeInstanceOf(DOMElement);
+    expect($panel)->toBeInstanceOf(\DOMElement::class);
 
     $card = $xpath->query('ancestor::*[contains(@class, "rounded") and contains(@class, "border")]', $panel)->item(0);
-    expect($card)->toBeInstanceOf(DOMElement);
+    expect($card)->toBeInstanceOf(\DOMElement::class);
 
     $cardHtml = $document->saveHTML($card);
 
