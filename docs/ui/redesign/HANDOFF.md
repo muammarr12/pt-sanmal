@@ -1,47 +1,43 @@
-# SanMal UI Redesign — Handoff (F1+)
+# SanMal UI Redesign — Developer & AI Agent Handoff
 
-Mulai dari sini untuk pekerjaan F2–F6.
+> **Start here:** [SanMal UI Redesign Master Implementation Plan](../../superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md)
 
-## Current focused task — Admin Employee Management
+Dokumen ini adalah landing page singkat untuk developer dan AI agent. **Jangan membuat atau mengikuti master plan lain.** Urutan task, status, dependency, dan pekerjaan berikutnya hanya dicatat pada master plan.
 
-- Design spec: `docs/superpowers/specs/2026-11-10-admin-employee-management-redesign-design.md`
-- Implementation plan: `docs/superpowers/plans/2026-11-10-admin-employee-management-redesign.md`
-- Audit report: `docs/ui/redesign/AUDIT-F3-admin-employee-management.md` — source/contract findings; no production code changed during audit.
-- Scope: Admin employee index, create, edit.
-- Product decisions: phone tampil di index saja dan tidak masuk search; desktop index dapat sort pada Akun, Nomor, Role, dan Jabatan (owner-approved scope extension 2026-11-10); edit memakai satu workspace dengan divider; Superadmin dapat mengubah role Employee/Admin dari Edit (bukan role Superadmin); credential tetap reveal on-demand.
-- Spec, plan, implementasi, dan audit remediation saat ini berada pada branch `feature/admin-employee-management-redesign` (PR #39). Perubahan implementasi telah menjadi bagian dari branch ini; tidak ada lagi asumsi PR implementasi bertingkat untuk task ini.
-- QA report: `docs/ui/redesign/QA-F3-admin-employee-management.md`. Audit remediation S-01–S-04 dan P-01 telah diterapkan; build dan browser QA tetap NOT RUN sampai tersedia environment runtime.
+## Current workspace
 
-## Sumber resmi
+- Working branch: `feature/ui-foundation-standardization`
+- Integration target: `feature/ui-redesign`
+- Umbrella PR: [#41](https://github.com/leonsmith128/pt-sanmal/pull/41)
+- Peran branch: workspace untuk perubahan UI Redesign yang akan diintegrasikan ke branch target; bukan program atau roadmap terpisah.
+- Jangan membuat branch/worktree baru, merge, rebase, atau retarget PR tanpa persetujuan owner.
+- Periksa divergence dan commit aktual sebelum integrasi. Source branch target tetap menjadi acuan untuk membandingkan perubahan.
 
-- Spec: `docs/superpowers/specs/2026-11-08-ui-redesign-design.md`
-- Plan F0/F1: `docs/superpowers/plans/2026-11-08-ui-redesign-f0-f1.md`
-- Baseline findings: `docs/ui/redesign/F0-BASELINE-FINDINGS.md`
-- QA template: `docs/ui/redesign/QA-LOG-TEMPLATE.md`
-- Audit konsistensi teks/surface: `docs/ui/redesign/TEXT-SURFACE-COLOR-AUDIT.md`
+## Read only what the current task needs
 
-## Aturan eksekusi
+1. [Master plan](../../superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md) — satu-satunya task ledger program.
+2. [AGENTS.md](../../../AGENTS.md) — aturan kerja wajib dan protected contracts.
+3. [DESIGN.md](../../../DESIGN.md) — visual system, semantic tokens, Admin/Employee dialect.
+4. [UX Contract](../UX-CONTRACT.md) — behavior and accessibility contracts.
+5. [Component Ownership](../COMPONENT-OWNERSHIP.md) — canonical Blade/Flux/JS owners.
+6. [Page Adoption Matrix](../PAGE-ADOPTION-MATRIX.md) — page coverage and adoption state.
+7. [UI Foundation QA](../UI-FOUNDATION-QA.md) — test/build/browser evidence and unresolved QA.
 
-- Setiap fase shippable; tidak ada half-skinned page.
-- Kontrak terlindungi pada instruksi repository yang berlaku tidak boleh berubah.
-- QA perangkat nyata (kamera/GPS) milik owner; bukan penghalang mulai fase berikutnya.
-- Bukti QA dicatat per fase pada `docs/ui/redesign/QA-F{n}-{slug}.md`.
-- Dokumen V1 diarsipkan di `docs/ui/v1-archive/` (baca sebagai sejarah).
-- Selalu ikuti `AGENTS.md` terbaru untuk branch isolation, base branch, tema, test, dan workflow. Catatan historis pada dokumen fase tidak mengesampingkan instruksi repository yang lebih baru.
+Feature-specific design specs, audits, and QA reports are supporting detail only. Open them when the master plan or current task points to them; do not treat them as another program roadmap.
 
-## Catatan desain terkini
+## Current next task
 
-- Teks utama/sekunder/muted harus memakai token semantic SanMal, bukan warna netral Tailwind secara langsung.
-- Teks muted tidak boleh diturunkan opacity-nya lagi; pilih token sesuai tingkat hierarchy.
-- Date/time controls memakai foreground token utama; popup native tetap mengikuti browser/OS.
-- Utility netral legacy di dalam dialek admin/employee sementara dipetakan melalui compatibility layer di `resources/css/app.css`; view baru wajib memakai token secara eksplisit.
-- Admin menggunakan dialek Instrumen Presisi; Employee menggunakan dialek Hangat Operasional.
-- Tema mengikuti `AGENTS.md` aktif. Jika dokumen historis menyebut kebijakan tema yang berbeda, instruksi repository terbaru menjadi acuan.
+**T5.2 — Button contract hardening**, followed by **T5.3 — Field and Input**. Preserve current design, existing props/variants, Flux ownership, HTML semantics, attribute forwarding, and business behavior. Do not redesign screens while hardening these shared contracts.
 
-## Fase berikutnya
+## Current non-negotiable constraints
 
-- F2 Employee mobile (dialek Hangat)
-- F3 Admin data master, termasuk task manajemen pegawai yang dispesifikasikan di atas
-- F4 Admin operasional
-- F5 Shared & auth
-- F6 QA menyeluruh
+- Light and Dark themes remain supported.
+- Admin uses Instrumen Presisi; Employee uses Hangat Operasional. Shared behavior does not require identical density/layout.
+- Prefer existing Flux and `x-ui.*` owners; domain components compose them.
+- Preserve route, authorization, validation, Livewire state/events, query/filter/sort/pagination/export, date/timezone, attendance, camera/GPS, and audit behavior.
+- Do not add dependencies or a parallel component system without explicit owner approval.
+- Source audit is not runtime QA. Only record tests, Pint, build, browser, and device checks as passed when actual evidence is supplied and tied to a commit.
+
+## Historical documents
+
+The original F0/F1 plan and standalone UI Foundation/application-wide plans are marked superseded and retained as link-safe historical pointers. The 2026-11-08 redesign spec and 2026-11-11 foundation spec are historical decision records; current theme and interaction decisions are governed by AGENTS.md, the current design authority, DESIGN.md, and UX-CONTRACT.md.
