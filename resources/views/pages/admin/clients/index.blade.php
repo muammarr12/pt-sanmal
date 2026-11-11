@@ -26,11 +26,11 @@
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel padding="p-3 sm:p-4">
+        <x-admin.filter-panel collapsible>
             <form
                 method="GET"
                 action="{{ route('admin.clients.index') }}"
-                class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 sm:gap-3"
+                class="grid min-w-0 grid-cols-1 items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"
             >
                 <div class="min-w-0">
                     <x-ui.input
@@ -40,7 +40,7 @@
                         placeholder="Kode/nama Client, Site, alamat, atau Office"
                     />
                 </div>
-                <div class="flex items-center gap-1.5 pb-px">
+                <div class="flex flex-wrap items-center gap-2 pb-px sm:justify-end">
                     <x-ui.button type="submit" size="base" icon="magnifying-glass" aria-label="{{ __('Cari') }}" class="min-h-11 min-w-11">
                         <span class="hidden sm:inline">{{ __('Cari') }}</span>
                     </x-ui.button>
