@@ -579,7 +579,10 @@ it('renders a compact mobile disclosure for the admin attendance filters', funct
         ->assertSee('0 aktif')
         ->assertSee('x-bind:aria-controls="$id(\'admin-filter-panel\')"', false)
         ->assertSee('x-show="open"', false)
-        ->assertSee('sm:grid-cols-2 lg:grid-cols-2', false)
+        ->assertSee('md:grid-cols-2 xl:grid-cols-4', false)
+        ->assertSee('x-bind:role=', false)
+        ->assertSee('x-bind:aria-modal=', false)
+        ->assertSee('x-trap.noscroll=', false)
         ->assertDontSee('lg:grid-cols-5', false);
 });
 
