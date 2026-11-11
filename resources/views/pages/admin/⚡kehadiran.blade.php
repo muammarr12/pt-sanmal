@@ -724,39 +724,39 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         </div>
 
         <form wire:submit="applyFilters" class="grid min-w-0 gap-3">
-                <x-admin.attendance-filters
-                    :draft-date-from="$this->filterDateFrom"
-                    :draft-date-to="$this->filterDateTo"
-                    :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
-                    :values="$this->filterValues"
-                    :options="$this->filterOptions"
-                    grid-class="sm:grid-cols-2 lg:grid-cols-2"
-                >
-                    <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
-                        <x-ui.button
-                            size="sm"
-                            type="button"
-                            variant="outline"
-                            class="w-full sm:w-auto"
-                            icon="arrow-path"
-                            wire:click="resetAdditionalFilters"
-                            wire:loading.attr="disabled"
-                            wire:target="resetAdditionalFilters,applyFilters"
-                        >
-                            {{ __('Reset filter') }}
-                        </x-ui.button>
-                        <x-ui.button
-                            size="sm"
-                            type="submit"
-                            variant="primary"
-                            class="w-full sm:w-auto"
-                            wire:loading.attr="disabled"
-                            wire:target="applyFilters"
-                        >
-                            {{ __('Terapkan Filter') }}
-                        </x-ui.button>
-                    </div>
-                </x-admin.attendance-filters>
+            <x-admin.attendance-filters
+                :draft-date-from="$this->filterDateFrom"
+                :draft-date-to="$this->filterDateTo"
+                :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
+                :values="$this->filterValues"
+                :options="$this->filterOptions"
+                grid-class="sm:grid-cols-2 lg:grid-cols-2"
+            >
+                <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+                    <x-ui.button
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                        class="w-full sm:w-auto"
+                        icon="arrow-path"
+                        wire:click="resetAdditionalFilters"
+                        wire:loading.attr="disabled"
+                        wire:target="resetAdditionalFilters,applyFilters"
+                    >
+                        {{ __('Reset filter') }}
+                    </x-ui.button>
+                    <x-ui.button
+                        size="sm"
+                        type="submit"
+                        variant="primary"
+                        class="w-full sm:w-auto"
+                        wire:loading.attr="disabled"
+                        wire:target="applyFilters"
+                    >
+                        {{ __('Terapkan Filter') }}
+                    </x-ui.button>
+                </div>
+            </x-admin.attendance-filters>
         </form>
 
         @if ($findingWorkspace['failed'])
