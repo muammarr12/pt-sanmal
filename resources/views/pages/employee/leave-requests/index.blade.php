@@ -78,11 +78,11 @@
                         class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary shadow-xs' }}"
                     >
                         @if ($statusValue === 'pending')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-amber-500' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-warning' }}"></span>
                         @elseif ($statusValue === 'approved')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-emerald-500' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-success' }}"></span>
                         @elseif ($statusValue === 'rejected')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-red-500' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-danger' }}"></span>
                         @endif
                         <span>{{ $statusLabel }}</span>
                     </a>
@@ -204,10 +204,10 @@
                             default => 'document-text',
                         };
                         $statusColor = match ($item->status) {
-                            'approved' => 'green',
-                            'rejected' => 'red',
-                            'cancelled' => 'zinc',
-                            default => 'amber',
+                            'approved' => 'success',
+                            'rejected' => 'danger',
+                            'cancelled' => 'neutral',
+                            default => 'warning',
                         };
                     @endphp
                     <x-ui.card padding="p-4 sm:p-5">
@@ -276,7 +276,7 @@
                                         variant="ghost"
                                         size="sm"
                                         icon="x-circle"
-                                        class="w-full text-red-600 hover:bg-red-50 hover:text-red-700"
+                                        class="w-full text-sanmal-danger-text hover:bg-sanmal-danger-surface hover:text-sanmal-danger-text"
                                     >
                                         {{ __('Batalkan permohonan') }}
                                     </x-ui.button>
@@ -338,7 +338,7 @@
                                         @endif
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-4">
-                                        <x-ui.badge :color="match ($item->status) {'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'zinc', default => 'amber'}">{{ $item->status_label }}</x-ui.badge>
+                                        <x-ui.badge :color="match ($item->status) {'approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'neutral', default => 'warning'}">{{ $item->status_label }}</x-ui.badge>
                                     </td>
                                     <td class="min-w-48 px-4 py-4 text-xs">
                                         @if ($item->reviewer)
@@ -362,7 +362,7 @@
                                                     type="submit"
                                                     variant="ghost"
                                                     size="sm"
-                                                    class="text-red-600 hover:bg-red-50 hover:text-red-700"
+                                                    class="text-sanmal-danger-text hover:bg-sanmal-danger-surface hover:text-sanmal-danger-text"
                                                 >
                                                     {{ __('Batalkan') }}
                                                 </x-ui.button>
