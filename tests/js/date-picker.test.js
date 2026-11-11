@@ -297,9 +297,12 @@ test('range selection applies both endpoints atomically on every completed range
         assert.equal(calls.length, start === '2026-11-10' ? 1 : 2);
     }
 
+    harness.component.clear();
+
     assert.deepEqual(calls, [
         ['applyDateRange', '2026-11-10', '2026-11-15'],
         ['applyDateRange', '2026-11-12', '2026-11-18'],
+        ['applyDateRange', '', ''],
     ]);
     assert.equal(harness.start.events.length, 0);
     assert.equal(harness.end.events.length, 0);
