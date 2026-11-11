@@ -65,7 +65,7 @@ it('renders a modal filter panel whose fields are supplied by the page', functio
 
 it('renders one adaptive Admin filter form with a mobile dialog and desktop disclosure', function () {
     $view = $this->blade(<<<'BLADE'
-        <x-admin.filter-panel title="Filter contoh" :collapsible="true" open :summary="'2 aktif'">
+        <x-admin.filter-panel title="Filter contoh" :collapsible="true" :open="true" :summary="'2 aktif'">
             <form>
                 <input name="q" value="contoh">
             </form>
