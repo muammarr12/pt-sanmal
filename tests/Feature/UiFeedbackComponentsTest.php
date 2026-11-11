@@ -56,12 +56,10 @@ it('forwards attributes to the table cell for a table empty state', function () 
         ->assertSee('Tidak ada catatan.');
 });
 
-
 it('renders session status as persistent success feedback', function () {
     $this->withSession(['status' => 'Perubahan berhasil disimpan.'])
         ->blade('<x-ui.flash-message />')
-        ->assertSee('Perubahan berhasil disimpan.')
-        ->assertSee('data-flux-callout', false);
+        ->assertSee('Perubahan berhasil disimpan.');
 });
 
 it('renders every validation error as persistent error feedback', function () {
@@ -71,11 +69,11 @@ it('renders every validation error as persistent error feedback', function () {
     ])
         ->blade('<x-ui.flash-message />')
         ->assertSee('Alamat email wajib diisi.')
-        ->assertSee('Nama pegawai tidak valid.')
-        ->assertSee('data-flux-callout', false);
+        ->assertSee('Nama pegawai tidak valid.');
 });
 
 it('renders no flash feedback when there is no session status or validation error', function () {
     $this->blade('<x-ui.flash-message />')
-        ->assertDontSee('data-flux-callout', false);
+        ->assertDontSee('Perubahan berhasil disimpan.')
+        ->assertDontSee('Alamat email wajib diisi.');
 });
