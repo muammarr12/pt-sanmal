@@ -112,6 +112,8 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 **Deliverable:** Stable theme initialization and switching across shared components and all supported page shells.
 
+**Ruling:** The owner explicitly declined Playwright and asked for a small UI-test footprint. This pass therefore applied only two source-backed consistency corrections (move Flux appearance initialization ahead of app assets; stop animating semantic colors on shared controls/buttons) and recorded a focused manual browser check. No browser reproduction or automated regression test was available in this environment, so these changes are provisional source corrections—not proof that the full refresh/navigation symptom is fixed. T3 remains open until owner-run manual verification identifies whether Livewire navigation has a separate remaining cause.
+
 - [ ] Reproduce the issue and capture the exact component/page, browser, theme sequence, and timing.
 - [ ] Trace preference persistence, initial inline/bootstrap script, root class/attribute mutation, CSS load order, Alpine initialization, Livewire morph, and component transitions.
 - [ ] Add a focused regression test or browser reproduction before changing implementation.
