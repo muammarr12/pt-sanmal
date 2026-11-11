@@ -83,7 +83,7 @@
             x-bind:id="$id('admin-filter-panel')"
             x-bind:role="isDesktop ? null : 'dialog'"
             x-bind:aria-modal="isDesktop ? null : 'true'"
-            x-bind:aria-labelledby="$id('admin-filter-dialog-title')"
+            x-bind:aria-labelledby="isDesktop ? null : $id('admin-filter-dialog-title')"
             tabindex="-1"
             x-trap.noscroll="open && !isDesktop"
             x-on:click.self="if (!isDesktop) open = false"
@@ -104,7 +104,6 @@
                         square
                         icon="x-mark"
                         aria-label="{{ __('Tutup') }}"
-                        class="!h-9 !min-h-9 !w-9 !min-w-9"
                         x-on:click="open = false"
                     />
                 </div>
