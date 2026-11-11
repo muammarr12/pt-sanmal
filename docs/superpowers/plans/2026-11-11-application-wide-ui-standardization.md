@@ -130,22 +130,24 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 **Deliverable:** Shared components and page elements use consistent semantic colors in Light and Dark.
 
-- [ ] Create a source-to-semantic-role map for raw hex/RGB and legacy Tailwind color classes.
-- [ ] Define/confirm tokens for surfaces, text, borders, controls, focus, brand, and feedback states.
-- [ ] Migrate shared canonical components first, then domain adapters and page-level residuals.
-- [ ] Review status markers, badges, buttons, links, icons, selected/active states, charts, overlays, and calendar states.
-- [ ] Verify contrast for text and non-text controls in both themes; never use color alone for status.
-- [ ] Add static/token-drift checks where reliable and tests for canonical token mapping.
-- [ ] Document intentional brand/data-visualization colors and any approved exception.
+- [x] Create a source-to-semantic-role map for raw hex/RGB and legacy Tailwind color classes in `docs/ui/SEMANTIC-COLOR-AUDIT.md`.
+- [x] Define/confirm tokens for surfaces, text, borders, controls, focus, brand, and feedback states; expose theme-aware aliases without changing palette values.
+- [x] Migrate audited shared canonical components, domain-facing status adapters, and page-level residuals to semantic roles.
+- [x] Review status markers, badges, buttons, links, icons, selected/active states, chart palette usage, overlays, and calendar states. No page-owned chart color definitions were found in the audited active Blade/CSS sources.
+- [ ] Verify contrast for text and non-text controls in both themes; never use color alone for status. Owner visual QA remains pending.
+- [x] Add static/token-drift checks and canonical token mapping regression coverage in `UiSemanticColorUtilityTest` and existing button/badge/calendar tests.
+- [x] Document intentional brand/data-visualization colors and approved media/scrim/elevation exceptions in `docs/ui/SEMANTIC-COLOR-AUDIT.md` and `DESIGN.md`.
 
-**Acceptance:** No unexplained hardcoded colors remain in migrated UI; semantic meaning and contrast are consistent across both themes.
+**Acceptance:** No unexplained hardcoded colors remain in migrated UI; semantic meaning and contrast are consistent across both themes. Source inventory and migration are implemented; acceptance remains pending owner-run tests/build and Light/Dark visual contrast review.
 
-**Source implementation checkpoint — shared button colors (2026-11-11):**
-- Routed primary/danger foreground and danger default/hover/active colors through theme-aware `--sanmal-button-*` custom properties in `resources/css/app.css`, preserving the existing Light/Dark values.
-- Promoted the Employee dialect's light page surface and border overrides to named `--sanmal-employee-*` tokens; the dialect selector now consumes those tokens rather than embedding hex values.
-- Replaced the secondary button's raw navy foreground with the existing `--sanmal-link` semantic token; brand fills continue to use canonical brand tokens.
-- Added `UiSemanticButtonColorTokenTest` to guard the shared button rules against reintroducing hardcoded hex values, and documented the contract in `DESIGN.md`.
-- Remaining: owner-run focused test, Pint and Vite build; visual Light/Dark contrast and interaction QA; complete source-to-role inventory for remaining raw colors/legacy utility classes and review of links, icons, charts, overlays, and selected/active states. This checkpoint is not T4 acceptance.
+**Source implementation checkpoint — semantic color reconciliation (2026-11-11):**
+- Preserved the existing palette and centralized literal hex values in `resources/css/app.css` theme/token declarations; audited all 120 tracked Blade templates for raw hex and inline color declarations. No raw hex values were found in Blade. Inline color declarations found in the legacy Admin attendance calendar use existing semantic CSS variables.
+- Replaced legacy red/green/amber/blue/zinc utilities in audited shared components and Admin/Employee pages with semantic text, feedback surface, status, link, and focus utilities.
+- Exposed Tailwind v4 aliases for feedback surfaces, focus, link/link-hover, and brand-blue foreground, each referencing existing theme-aware custom properties.
+- Migrated status filter markers and attendance-history status tones; preserved visible labels, status identity, approval/operational separation, and behavior.
+- Kept camera video/control chrome, camera busy scrim, photo-preview scrim, and neutral elevation/pressed-state shadows as documented intentional exceptions.
+- Added `UiSemanticColorUtilityTest`; existing `UiSemanticButtonColorTokenTest`, `UiBadgeComponentTest`, `AttendanceCalendarIndicatorTest`, and `DomainStatusPresentationTest` remain part of focused verification.
+- Remaining before T4 acceptance: owner-run focused tests, Pint, Vite build, and manual Light/Dark contrast/interaction QA per `docs/ui/UI-FOUNDATION-QA.md` and `docs/ui/SEMANTIC-COLOR-AUDIT.md`. This checkpoint is not a passing test/build or visual QA claim.
 
 ## T5 — Shared component hardening
 
