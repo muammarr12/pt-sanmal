@@ -7,7 +7,7 @@
 **Execution policy:** `feature/ui-foundation-standardization` is the workspace branch for integration into `feature/ui-redesign` through umbrella PR #41; no extra branch or worktree.  
 **Status:** Current approved design authority for the UI Redesign program (2026-11-11).
 
-> **Consolidation note:** This document remains the current design-decision authority. The only active implementation plan is `docs/superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md`. The original 2026-11-08 redesign spec and standalone 2026-11-11 foundation spec are historical records; their conflicting execution/theme instructions are superseded by this document, `AGENTS.md`, and the current contracts.
+This is the current design-decision authority. The only active implementation plan is `docs/superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md`.
 
 ## Intent
 
