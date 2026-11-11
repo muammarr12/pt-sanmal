@@ -6,6 +6,7 @@ it('renders a content card with a 1px bordered surface, default spacing, and for
         ->assertDontSee('shadow', false)
         ->assertSee('p-4', false)
         ->assertSee('md:col-span-2', false)
+        ->assertDontSee('<a', false)
         ->assertSee('Konten card');
 });
 
