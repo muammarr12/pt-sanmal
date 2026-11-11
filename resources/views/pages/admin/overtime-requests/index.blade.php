@@ -60,7 +60,7 @@
                         </div>
                         <p class="text-sm text-[var(--sanmal-text-secondary)]">{{ Str::limit($request->reason ?? 'Alasan tidak dicantumkan', 110) }}</p>
                         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3">
-                            <x-ui.badge :color="$request->state->badgeColor()">{{ $request->state->label() }}</x-ui.badge>
+                            <x-ui.badge :color="$request->state->badgeColor()" :data-status-token="$request->state->presentationToken()">{{ $request->state->label() }}</x-ui.badge>
                             <x-ui.button href="{{ route('admin.overtime-requests.show', $request) }}" size="sm" variant="outline">
                                 {{ __('Tinjau') }}
                             </x-ui.button>
