@@ -78,11 +78,11 @@
                         class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary shadow-xs' }}"
                     >
                         @if ($statusValue === 'pending')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-warning' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-warning' }}"></span>
                         @elseif ($statusValue === 'approved')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-success' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-success' }}"></span>
                         @elseif ($statusValue === 'rejected')
-                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-danger' }}"></span>
+                            <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-danger' }}"></span>
                         @endif
                         <span>{{ $statusLabel }}</span>
                     </a>
