@@ -71,12 +71,18 @@ it('keeps draft attendance filters separate until the filter form is submitted',
         ->test('pages::admin.kehadiran')
         ->set('filterDateFrom', '2026-11-10')
         ->set('filterDateTo', '2026-11-12')
+        ->set('filterSearch', 'Pegawai Draft Filter')
+        ->set('filterAttendanceType', 'clock_in')
+        ->set('filterWorkType', 'office')
         ->assertSet('dateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
         ->assertSet('dateTo', CarbonImmutable::now('Asia/Makassar')->toDateString())
         ->assertSee('data-record-count="0"', false)
         ->call('applyFilters')
         ->assertSet('dateFrom', '2026-11-10')
         ->assertSet('dateTo', '2026-11-12')
+        ->assertSet('search', 'Pegawai Draft Filter')
+        ->assertSet('attendanceType', 'clock_in')
+        ->assertSet('workType', 'office')
         ->assertSee('data-record-count="2"', false);
 });
 
@@ -221,6 +227,9 @@ it('resets attendance filters to the current WITA date', function () {
         ->assertSet('clientId', '')
         ->assertSet('locationId', '')
         ->assertSet('projectId', '')
+        ->assertSet('filterSearch', '')
+        ->assertSet('filterDateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
+        ->assertSet('filterDateTo', CarbonImmutable::now('Asia/Makassar')->toDateString())
         ->assertSet('dateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
         ->assertSet('dateTo', CarbonImmutable::now('Asia/Makassar')->toDateString());
 });
