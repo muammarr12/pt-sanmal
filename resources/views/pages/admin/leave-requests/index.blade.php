@@ -27,10 +27,14 @@
                         unset($pillParams['status']);
                     }
                 @endphp
-                <a
+                <x-ui.button
                     href="{{ route('admin.leave-requests.index', $pillParams) }}"
-                    @if ($isActive) aria-current="page" @endif
-                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary shadow-xs' }}"
+                    variant="ghost"
+                    size="sm"
+                    :aria-current="$isActive ? 'page' : null"
+                    :class="$isActive
+                        ? '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-brand-blue !text-white'
+                        : '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!bg-sanmal-surface-secondary hover:!text-sanmal-text-primary'"
                 >
                     @if ($statusValue === 'pending')
                         <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-amber-500' }}"></span>
@@ -40,7 +44,7 @@
                         <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-red-500' }}"></span>
                     @endif
                     <span>{{ $statusLabel }}</span>
-                </a>
+                </x-ui.button>
             @endforeach
         </div>
         </x-admin.filter-panel>
