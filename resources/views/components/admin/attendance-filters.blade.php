@@ -13,7 +13,10 @@
 
 <div data-active-filter-count="{{ $activeFilterCount }}" class="grid w-full min-w-0 grid-cols-1 items-end gap-4 {{ $gridClass }}">
     <div class="col-span-full flex items-center justify-between gap-2 pb-1">
-        <span class="text-xs text-[var(--sanmal-text-secondary)]">{{ $activeFilterCount }} {{ __('filter aktif') }}</span>
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sanmal-text-secondary)]">
+            <span class="inline-block size-1.5 rounded-full {{ $activeFilterCount > 0 ? 'bg-sanmal-brand-blue animate-pulse' : 'bg-sanmal-text-muted/40' }}"></span>
+            {{ $activeFilterCount }} {{ __('filter aktif') }}
+        </span>
     </div>
 
     @if (in_array('date', $filters, true))

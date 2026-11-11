@@ -21,7 +21,10 @@ function dailyAttendancePageAdmin(): User
 
 function dailyAttendancePageEmployee(string $name): Employee
 {
-    $user = User::factory()->create(['name' => $name]);
+    $user = User::factory()->create([
+        'name' => $name,
+        'created_at' => Carbon::parse('2026-11-01 00:00:00'),
+    ]);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
     return Employee::query()->create(['user_id' => $user->id]);

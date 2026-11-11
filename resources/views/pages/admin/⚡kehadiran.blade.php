@@ -2,7 +2,6 @@
 
 use App\Actions\RecordAttendance;
 use App\Actions\ReviewAttendanceFinding;
-use Illuminate\Auth\Access\AuthorizationException;
 use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
@@ -20,6 +19,7 @@ use App\Models\User;
 use App\Support\AttendanceDateFilter;
 use App\Support\ExportRangeOptions;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +31,8 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-new #[Title('Kehadiran Pegawai')] class extends Component {
+new #[Title('Kehadiran Pegawai')] class extends Component
+{
     use WithPagination;
 
     #[Url]
@@ -39,29 +40,49 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
     #[Url]
     public string $dateTo = '';
+
     public string $employeeId = '';
+
     public string $clientId = '';
+
     public string $locationId = '';
+
     public string $projectId = '';
+
     public string $search = '';
+
     public string $attendanceType = '';
+
     public string $workType = '';
 
     public string $filterDateFrom = '';
+
     public string $filterDateTo = '';
+
     public string $filterEmployeeId = '';
+
     public string $filterClientId = '';
+
     public string $filterLocationId = '';
+
     public string $filterProjectId = '';
+
     public string $filterSearch = '';
+
     public string $filterAttendanceType = '';
+
     public string $filterWorkType = '';
 
     public string $sortBy = 'recorded_at';
+
     public string $sortDirection = 'desc';
+
     public ?int $reviewingFindingId = null;
+
     public bool $showFindingReviewModal = false;
+
     public string $findingNote = '';
+
     public string $findingDismissReason = '';
 
     public function boot(): void
@@ -344,6 +365,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         } catch (\Throwable $exception) {
             report($exception);
             $this->addError('findingAction', __('Penyelesaian temuan gagal disimpan. Coba lagi.'));
+
             return;
         }
 
@@ -379,6 +401,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         } catch (\Throwable $exception) {
             report($exception);
             $this->addError('findingAction', __('Perubahan status temuan gagal disimpan. Coba lagi.'));
+
             return;
         }
 
@@ -544,6 +567,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             ->sortBy(fn ($employee) => $employee->user->name)
             ->values();
     }
+
     #[Computed]
     public function exportOptions(): array
     {
@@ -602,7 +626,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             ? 'Filter tambahan aktif: '.implode(' · ', $active)
             : 'Filter tambahan: tidak ada; seluruh pegawai masuk dalam cakupan laporan.';
     }
-
 }; ?>
 
 <section class="w-full">
@@ -931,10 +954,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     :warning="__('Export menggunakan satu baris per pegawai per tanggal. Tanggal tanpa event absensi tetap disertakan. Periksa kembali cakupan sebelum melanjutkan.')"
                 />
             </div>
-            <div id="attendance-records" data-record-count="{{ $records->total() }}" class="attendance-responsive-table p-3 sm:p-4 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:bg-sanmal-surface-secondary">
+            <div id="attendance-records" data-record-count="{{ $records->total() }}" data-test="attendance-table-container" class="attendance-responsive-table p-3 sm:p-4 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:bg-sanmal-surface-secondary">
                 <div class="attendance-mobile-list gap-3">
                 @forelse ($records as $record)
-                    <article wire:key="attendance-mobile-{{ $record->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3 shadow-sm">
+                    <article wire:key="attendance-mobile-{{ $record->id }}" class="flex gap-3 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
                         <div class="w-20 shrink-0">
                             @if ($record->selfie_path)
                                 <x-ui.photo-preview
@@ -987,7 +1010,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     @endif
                 @endforelse
                 @foreach (($notYetPresent ?? collect()) as $employee)
-                    <article wire:key="attendance-mobile-not-present-{{ $employee->id }}" class="flex gap-3 rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-3">
+                    <article wire:key="attendance-mobile-not-present-{{ $employee->id }}" class="flex gap-3 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
                         <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
                             <flux:icon name="user" class="size-6" />
                         </div>

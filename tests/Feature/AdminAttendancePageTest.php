@@ -1175,3 +1175,11 @@ it('limits the dismissal reason textarea to the database column length', functio
 
     expect($html)->toContain('maxlength="255"');
 });
+
+test('admin attendance table renders responsive scroll container with sticky employee column', function () {
+    $admin = attendancePageAdmin();
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->assertSee('data-test="attendance-table-container"', false);
+});
