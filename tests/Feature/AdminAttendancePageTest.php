@@ -44,23 +44,40 @@ it('renders the admin attendance date filter as one Livewire range picker', func
         ->toContain('data-date-picker-mode="range"')
         ->toContain('name="dateFrom"')
         ->toContain('name="dateTo"')
-        ->not->toContain('wire:model="dateFrom"')
-        ->not->toContain('wire:model="dateTo"')
+        ->toContain('wire:model="filterDateFrom"', false)
+        ->toContain('wire:model="filterDateTo"', false)
+        ->toContain('wire:submit="applyFilters"', false)
+        ->not->toContain('wire:model.live')
         ->toContain('value="'.$today.'"')
         ->not->toContain('type="date"');
 });
 
-it('reflects atomic Livewire date range actions in both hidden endpoint values', function () {
-    $html = Livewire::actingAs(attendancePageAdmin())
-        ->test('pages::admin.kehadiran')
-        ->call('applyDateRange', '2026-11-10', '2026-11-15')
-        ->html();
+it('keeps draft attendance filters separate until the filter form is submitted', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Draft Filter');
 
-    expect($html)
-        ->toContain('value="2026-11-10"')
-        ->toContain('value="2026-11-15"')
-        ->not->toContain('wire:model="dateFrom"')
-        ->not->toContain('wire:model="dateTo"');
+    foreach (['2026-11-10', '2026-11-12'] as $date) {
+        AttendanceRecord::query()->create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => $date.' 01:00:00',
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => $date,
+        ]);
+    }
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->set('filterDateFrom', '2026-11-10')
+        ->set('filterDateTo', '2026-11-12')
+        ->assertSet('dateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
+        ->assertSet('dateTo', CarbonImmutable::now('Asia/Makassar')->toDateString())
+        ->assertSee('data-record-count="0"', false)
+        ->call('applyFilters')
+        ->assertSet('dateFrom', '2026-11-10')
+        ->assertSet('dateTo', '2026-11-12')
+        ->assertSee('data-record-count="2"', false);
 });
 
 it('restores the selected attendance date range from the URL query string', function () {
