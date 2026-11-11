@@ -46,7 +46,7 @@
     }
 
     if ($mode === 'range' && filled($rangeAction) && (filled($startModel) || filled($endModel))) {
-        throw new \\InvalidArgumentException('The range date picker cannot combine an atomic action with Livewire endpoint models.');
+        throw new \InvalidArgumentException('The range date picker cannot combine an atomic action with Livewire endpoint models.');
     }
 
     if ($mode === 'range' && (filled($startModel) !== filled($endModel))) {
