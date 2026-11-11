@@ -26,7 +26,9 @@
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel collapsible="true" summary="{{ $term !== '' ? '1 aktif' : '0 aktif' }}">
+        @php($activeFilterSummary = $term !== '' ? '1 aktif' : '0 aktif')
+
+        <x-admin.filter-panel collapsible="true" summary="{{ $activeFilterSummary }}">
             <form
                 method="GET"
                 action="{{ route('admin.clients.index') }}"
