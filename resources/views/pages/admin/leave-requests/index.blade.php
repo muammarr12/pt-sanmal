@@ -37,11 +37,11 @@
                         : '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!bg-sanmal-surface-secondary hover:!text-sanmal-text-primary'"
                 >
                     @if ($statusValue === 'pending')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-amber-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-warning' }}"></span>
                     @elseif ($statusValue === 'approved')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-emerald-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-success' }}"></span>
                     @elseif ($statusValue === 'rejected')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-red-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-danger' }}"></span>
                     @endif
                     <span>{{ $statusLabel }}</span>
                 </x-ui.button>
