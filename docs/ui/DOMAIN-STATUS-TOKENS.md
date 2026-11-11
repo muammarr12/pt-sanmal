@@ -80,14 +80,14 @@ Source: `app/Enums/DailyAttendanceStatus.php`
 
 | Enum case | Current `badgeColor()` | Canonical token/tone | Audit |
 |---|---|---|---|
-| Present | green | `attendance-present` / success | Aligned |
-| Incomplete | amber | `attendance-incomplete` / warning | Aligned |
-| Permission | sky | `attendance-permission` / info | Aligned |
-| Sick | amber | `attendance-sick` / warning | Aligned |
-| Leave | purple | `attendance-leave` / info | **Mismatch:** purple is not in the generic badge semantic class map. |
-| Absent | red | `attendance-absent` / danger | Aligned |
-| NeedsReview | red | `attendance-needs-review` / warning | **Mismatch:** currently red in enum/dashboard, warning in calendar; canonical recommendation is warning to separate review from confirmed absence. |
-| NoRecord | zinc | `attendance-no-record` / neutral | Aligned |
+| Present | success | `attendance-present` / success | Implemented |
+| Incomplete | warning | `attendance-incomplete` / warning | Implemented |
+| Permission | info | `attendance-permission` / info | Implemented |
+| Sick | warning | `attendance-sick` / warning | Implemented |
+| Leave | info | `attendance-leave` / info | Implemented; replaces the legacy purple tone. |
+| Absent | danger | `attendance-absent` / danger | Implemented |
+| NeedsReview | warning | `attendance-needs-review` / warning | Implemented; review is distinct from confirmed absence. |
+| NoRecord | neutral | `attendance-no-record` / neutral | Implemented |
 
 `correctionOptions()` intentionally offers Present, Permission, Sick, Leave, and Absent only. It does not expose Incomplete, NeedsReview, or NoRecord as correction choices. Preserve this business contract.
 
@@ -95,14 +95,14 @@ Source: `app/Enums/DailyAttendanceStatus.php`
 
 | Surface | Current source / mapping | Drift or constraint |
 |---|---|---|
-| Admin dashboard daily status summary | `resources/views/pages/dashboard.blade.php`: present green; incomplete amber; leave purple; sick amber; permission sky; needs_review and absent red; fallback zinc | Duplicates enum mapping; Leave and NeedsReview need canonical migration. |
-| Admin daily employee card badge | `DailyAttendanceStatus::badgeColor()` | Uses enum mapping. |
-| Admin daily employee card left accent | `resources/views/components/admin/attendance/daily-employee-card.blade.php`: present success; incomplete/sick warning; permission info; leave brand blue; absent/needs-review danger; default border | Separate mapping duplicates domain status; Leave and NeedsReview conflict with canonical token recommendation. Accent is decorative reinforcement only. |
-| Admin daily employee card review note | `sanmal-badge-danger` when `daily.needs_review` | Should use the Attendance Needs Review token/tone; current danger treatment conflicts with proposed warning tone. |
+| Employee dashboard today status badge | `resources/views/pages/dashboard.blade.php` resolves the enum and uses `badgeColor()` plus `presentationToken()` | Uses the canonical Attendance adapter; headline/message copy remains page-owned. |
+| Admin daily employee card badge | `DailyAttendanceStatus::badgeColor()` and `presentationToken()` | Uses the canonical Attendance adapter and exposes the token as a data attribute. |
+| Admin daily employee card left accent | `resources/views/components/admin/attendance/daily-employee-card.blade.php` derives its class from the enum semantic tone | No per-status map remains; accent is decorative reinforcement only. |
+| Admin daily employee card review note | `sanmal-badge-warning` when `daily.needs_review` | Uses the canonical warning treatment; visible explanatory text remains present. |
 | Employee attendance info card | `resources/views/pages/employee/⚡attendance.blade.php`: multiple sessions => amber; clock-in => green; otherwise zinc | These are view-derived display conditions, not a complete `DailyAttendanceStatus` resolution. Keep distinct unless the page is migrated to the shared domain status adapter. |
 | Attendance calendar data adapter | `app/Services/AttendanceCalendarService.php` maps resolved statuses to compact keys: present, review, permission, leave, sick, none; future dates map permission/leave/sick and approved scheduled overtime | This is a presentation adapter. Preserve future-date and scheduled-overtime rules. |
-| Attendance calendar indicator | `resources/views/components/attendance/calendar-indicator.blade.php`: present #54B66F; review warning brown; permission sky-500; leave violet-500; sick amber-500; overtime blue-500; none slate | Hardcoded/non-semantic palette; no status text in visible dot but includes screen-reader label. |
-| Attendance Flatpickr markers | `resources/css/app.css`: present success; review warning; permission sky-500; leave violet-500; sick amber-500; overtime blue-500; none muted | Uses domain-specific class hooks but raw palette for permission/leave/sick/overtime. |
+| Attendance calendar indicator | `resources/views/components/attendance/calendar-indicator.blade.php`: present success; review warning; permission/leave info; sick/overtime warning; none muted | Uses semantic utilities and retains screen-reader labels for dot-only markers. |
+| Attendance Flatpickr markers | `resources/css/app.css`: present success; review warning; permission/leave info; sick/overtime warning; none muted | Existing marker hooks remain stable; raw palette colors are replaced by semantic roles. |
 | Week Strip / monthly attendance calendar | `resources/css/app.css` selected/today/hover tokens | These are date-selection states, not attendance-status colors. Do not conflate them with status tokens. |
 
 Calendar compact keys are not persisted domain statuses. In particular, `review` corresponds to `needs_review`, `none` corresponds to `no_record`, and `overtime` is a scheduled-overtime marker condition, not a new enum case.
@@ -113,15 +113,15 @@ Sources: `app/Enums/OvertimeState.php`, `app/Enums/OvertimeApprovalStatus.php`
 
 | Dimension | Enum case | Current `badgeColor()` | Canonical token/tone | Audit |
 |---|---|---|---|---|
-| Operational | Scheduled | amber | `overtime-scheduled` / warning | Aligned |
-| Operational | AwaitingPhoto | amber | `overtime-awaiting-photo` / warning | Aligned |
-| Operational | InProgress | blue | `overtime-in-progress` / info | Aligned |
-| Operational | Completed | green | `overtime-completed` / success | Aligned |
-| Operational | Cancelled | zinc | `overtime-cancelled` / neutral | Aligned |
-| Operational | NeedsReview | red | `overtime-needs-review` / warning | **Mismatch:** recommend warning for review, consistent with Attendance review. |
-| Approval | Pending | amber | `overtime-approval-pending` / warning | Aligned |
-| Approval | Approved | green | `overtime-approval-approved` / success | Aligned |
-| Approval | Rejected | red | `overtime-approval-rejected` / danger | Aligned |
+| Operational | Scheduled | warning | `overtime-scheduled` / warning | Implemented |
+| Operational | AwaitingPhoto | warning | `overtime-awaiting-photo` / warning | Implemented |
+| Operational | InProgress | info | `overtime-in-progress` / info | Implemented |
+| Operational | Completed | success | `overtime-completed` / success | Implemented |
+| Operational | Cancelled | neutral | `overtime-cancelled` / neutral | Implemented |
+| Operational | NeedsReview | warning | `overtime-needs-review` / warning | Implemented; review remains distinct from approval rejection. |
+| Approval | Pending | warning | `overtime-approval-pending` / warning | Implemented |
+| Approval | Approved | success | `overtime-approval-approved` / success | Implemented |
+| Approval | Rejected | danger | `overtime-approval-rejected` / danger | Implemented |
 
 ### 4.4 Overtime UI usage
 
@@ -153,7 +153,7 @@ Do not move domain classification into Blade or into `x-ui.badge`. Do not change
 - [x] Add Light/Dark CSS aliases for badge surfaces and use existing semantic roles for status markers.
 - [x] Define `DomainStatusPresentation::{attendance,overtimeOperational,overtimeApproval}()`; enums expose `badgeColor()` and `presentationToken()` as compatibility APIs.
 - [x] Keep `x-ui.badge` generic; translate semantic tones to supported Flux colors without embedding domain enums.
-- [x] Migrate Admin dashboard status mapping.
+- [x] Migrate Employee dashboard today status badge.
 - [x] Migrate Admin daily employee card accent and review note.
 - [ ] Migrate Employee attendance info-card status presentation where it represents a canonical domain status; preserve the multiple-session exception.
 - [x] Migrate attendance calendar indicator.
