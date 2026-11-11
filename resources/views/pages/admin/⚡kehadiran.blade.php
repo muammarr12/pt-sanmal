@@ -67,6 +67,47 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         }
     }
 
+    public function applyDateRange(string $start, string $end): void
+    {
+        $validated = Validator::make(
+            ['dateFrom' => $start, 'dateTo' => $end],
+            [
+                'dateFrom' => ['nullable', 'date_format:Y-m-d'],
+                'dateTo' => ['nullable', 'date_format:Y-m-d'],
+            ],
+        )->validate();
+
+        if (filled($validated['dateFrom']) !== filled($validated['dateTo'])) {
+            throw ValidationException::withMessages([
+                'dateFrom' => __('Tanggal awal dan akhir harus dipilih bersama.'),
+                'dateTo' => __('Tanggal awal dan akhir harus dipilih bersama.'),
+            ]);
+        }
+
+        if (filled($validated['dateFrom']) && $validated['dateFrom'] > $validated['dateTo']) {
+            [$validated['dateFrom'], $validated['dateTo']] = [$validated['dateTo'], $validated['dateFrom']];
+        }
+
+        $this->dateFrom = $validated['dateFrom'] ?? '';
+        $this->dateTo = $validated['dateTo'] ?? '';
+
+        $this->resetValidation('dateFrom');
+        $this->resetValidation('dateTo');
+
+        unset(
+            $this->records,
+            $this->notYetPresent,
+            $this->findingsWorkspace,
+            $this->presentEmployeeCount,
+            $this->filterValues,
+            $this->exportOptions,
+            $this->exportFilterSummary,
+        );
+
+        $this->resetPage();
+        $this->resetPage('findingsPage');
+    }
+
     public function updated(string $property): void
     {
         if ($property === 'findingNote') {
@@ -645,6 +686,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             <x-admin.attendance-filters
                 :date-from="$this->dateFrom"
                 :date-to="$this->dateTo"
+                date-range-action="applyDateRange"
                 :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
                 :values="$this->filterValues"
                 :options="$this->filterOptions"
