@@ -70,7 +70,7 @@ Domain tokens must reference these existing SanMal semantic roles, not create se
 | info | `sanmal-info` / `sanmal-info-text` and badge info surface | Informational/active/permission |
 | neutral | SanMal neutral badge/surface/text | No record, cancelled, inactive |
 
-Shared palette source is `resources/css/app.css`; generic badge role mapping remains in `resources/views/components/ui/badge.blade.php`. Badge surfaces are exposed as Light/Dark theme-aware semantic aliases and preserve existing visual values. Domain token mappings are implemented by `App\\Presentation\\DomainStatusPresentation`; enum `badgeColor()` delegates to its generic tone, while `presentationToken()` exposes the stable domain token. No status-specific raw hex values are used in Blade.
+Shared palette source is `resources/css/app.css`; generic badge role mapping remains in `resources/views/components/ui/badge.blade.php`. Badge surfaces are exposed as Light/Dark theme-aware semantic aliases and preserve existing visual values. Domain token mappings are implemented by `App\Presentation\DomainStatusPresentation`; enum `badgeColor()` delegates to its generic tone, while `presentationToken()` exposes the stable domain token. No status-specific raw hex values are used in Blade.
 
 ## 4. Source audit — current implementation
 
@@ -139,7 +139,7 @@ Sources: `app/Enums/OvertimeState.php`, `app/Enums/OvertimeApprovalStatus.php`
 | Layer | Owner | Responsibility |
 |---|---|---|
 | Domain identity and labels | `app/Enums/DailyAttendanceStatus.php`, `OvertimeState.php`, `OvertimeApprovalStatus.php` | Stable persisted values and canonical labels. |
-| Domain-to-token mapping | `App\\Presentation\\DomainStatusPresentation` | Maps each enum case to its unique domain token and generic semantic tone; enum compatibility methods delegate here. |
+| Domain-to-token mapping | `App\Presentation\DomainStatusPresentation` | Maps each enum case to its unique domain token and generic semantic tone; enum compatibility methods delegate here. |
 | Semantic palette and theme | `resources/css/app.css` | Light/Dark token values and semantic aliases. |
 | Generic badge | `resources/views/components/ui/badge.blade.php` | Render generic semantic tone only; no business enums. |
 | Domain composition | attendance/admin/employee components and page view models | Supply the correct domain status token/label; do not recreate mapping. |
