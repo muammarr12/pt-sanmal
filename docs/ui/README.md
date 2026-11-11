@@ -25,7 +25,7 @@ Mulai dari [master implementation plan](../superpowers/plans/2026-11-11-sanmal-u
 
 ## Task aktif
 
-**T5.2 — Button contract hardening**, dilanjutkan **T5.3 — Field and Input**. Pertahankan desain, public props/variants, ownership Flux, semantik HTML, forwarding atribut, dan perilaku bisnis. Jangan memperluas scope menjadi redesign halaman.
+**T6 — Admin workflow refinement menggunakan component-first global slices.** T5 telah diterima owner sebagai fondasi behavior-safe. Saat mengerjakan komponen reusable dari halaman Admin, inventarisasi dan selesaikan seluruh consumer komponen itu pada 40 route aktif sebelum menutup component slice. Setelah itu, selesaikan komposisi layout setiap route Admin. Lanjutkan pola yang sama pada T7 Employee/shared dan T8 Auth/system.
 
 ## Aturan inti
 
@@ -33,5 +33,7 @@ Mulai dari [master implementation plan](../superpowers/plans/2026-11-11-sanmal-u
 - Admin menggunakan dialek Instrumen Presisi; Employee menggunakan Hangat Operasional.
 - Perluas owner Flux dan `x-ui.*` yang sudah ada; jangan membuat sistem komponen paralel.
 - Lindungi route, authorization, validation, Livewire state/event, query/filter/sort/pagination/export, date/timezone, attendance, camera/GPS, dan audit behavior.
-- Source adoption bukan runtime verification. Catat test, Pint, build, browser, dan device QA hanya jika benar-benar dijalankan dan buktinya terkait commit.
+- Source adoption bukan visual refinement atau runtime verification. Matrix memiliki status terpisah untuk visual/layout refinement. Catat test, Pint, build, browser, dan device QA hanya jika benar-benar dijalankan dan buktinya terkait commit.
+- Jangan menyelesaikan component hanya pada halaman tempat component ditemukan; semua consumer di seluruh route harus konsisten dalam sizing, spacing, grid/flex, dan responsivitas.
+- T9 adalah final regression/visual gate, bukan tempat menunda perbaikan layout yang sudah diketahui.
 - Jika dokumen ini berbeda dari source atau keputusan owner terbaru, verifikasi dan perbarui dokumen aktif; jangan menghidupkan kembali kontrak lama.
