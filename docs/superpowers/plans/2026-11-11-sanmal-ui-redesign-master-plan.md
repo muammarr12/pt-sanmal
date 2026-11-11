@@ -206,7 +206,7 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 ### T5.1 — Component inventory, ownership, and JavaScript audit
 
-<badge>Complete — source audit only</badge>
+**Status: Complete — source audit only.**
 
 - [x] Inventory canonical generic UI owners, domain adapters, Flux/native responsibilities, intentional overlaps, and existing focused tests.
 - [x] Inspect JavaScript component registration and the reusable/domain module boundary, including `resources/js/app.js` and `resources/js/components/**`.
