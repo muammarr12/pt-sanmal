@@ -320,7 +320,7 @@ select:focus[data-flux-control] {
     .sanmal-button-primary {
         background-color: var(--color-sanmal-brand-blue) !important;
         border-color: var(--color-sanmal-brand-blue) !important;
-        color: var(--sanmal-button-danger-foreground) !important;
+        color: var(--sanmal-button-primary-foreground) !important;
         transition: box-shadow 150ms ease;
     }
 
