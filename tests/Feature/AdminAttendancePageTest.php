@@ -67,15 +67,16 @@ it('keeps draft attendance filters separate until the filter form is submitted',
         ]);
     }
 
-    Livewire::actingAs($admin)
+    Livewire::withQueryParams(['dateFrom' => '2026-11-01', 'dateTo' => '2026-11-01'])
+        ->actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->set('filterDateFrom', '2026-11-10')
         ->set('filterDateTo', '2026-11-12')
         ->set('filterSearch', 'Pegawai Draft Filter')
         ->set('filterAttendanceType', 'clock_in')
         ->set('filterWorkType', 'office')
-        ->assertSet('dateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
-        ->assertSet('dateTo', CarbonImmutable::now('Asia/Makassar')->toDateString())
+        ->assertSet('dateFrom', '2026-11-01')
+        ->assertSet('dateTo', '2026-11-01')
         ->assertSee('data-record-count="0"', false)
         ->call('applyFilters')
         ->assertSet('dateFrom', '2026-11-10')
@@ -170,12 +171,13 @@ it('applies repeated attendance filter drafts only after each explicit submissio
         ]);
     }
 
-    Livewire::actingAs($admin)
+    Livewire::withQueryParams(['dateFrom' => '2026-11-01', 'dateTo' => '2026-11-01'])
+        ->actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->set('filterDateFrom', '2026-11-10')
         ->set('filterDateTo', '2026-11-15')
-        ->assertSet('dateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
-        ->assertSet('dateTo', CarbonImmutable::now('Asia/Makassar')->toDateString())
+        ->assertSet('dateFrom', '2026-11-01')
+        ->assertSet('dateTo', '2026-11-01')
         ->assertSee('data-record-count="0"', false)
         ->call('applyFilters')
         ->assertSet('dateFrom', '2026-11-10')
