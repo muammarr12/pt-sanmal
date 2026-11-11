@@ -45,7 +45,7 @@ Flux is the underlying component implementation. The SanMal-facing API is the ex
 | Livewire named dialog | flux:modal | Use when named modal events and Livewire/server interaction own its state. |
 | Generic image dialog | x-ui.photo-preview | Attendance photo-preview remains a domain adapter for retake/download context. |
 | Modal filter | x-ui.filter-toggle + x-ui.filter-panel | Trigger does not own state; page owns the Alpine model and filter submission/bindings. |
-| Inline Admin filter card | x-admin.filter-panel | Distinct from modal filter; owns card/disclosure composition only. Collapsible mode uses x-ui.button with a chevron icon, dynamic accessible name/expanded state, and an explicit controlled region. |
+| Inline Admin filter card | x-admin.filter-panel | Distinct from modal filter; owns one card surface containing both the collapsible header and its filter content. Collapsible mode uses x-ui.button with a chevron icon, optional summary, dynamic accessible name/expanded state, and an explicit controlled region. |
 | Domain filters | x-admin.attendance-filters and other domain-specific owners | Own domain field composition and preserve Livewire/URL contracts. |
 | Notification preview | x-ui.notification-dropdown | User-scoped data and read mutation remain server-owned; this is not the generic navigation dropdown. |
 | Tables and record lists | Native semantic table, Flux table, or domain list/card | Choose from data semantics; there is no universal x-ui.table. Laravel/Livewire owns pagination mechanics. |
