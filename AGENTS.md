@@ -5,11 +5,11 @@ Dokumen ini adalah instruksi kerja repository yang berlaku saat ini. Jika instru
 ## 1. Memulai pekerjaan
 
 1. Periksa branch, commit terbaru, dan status perubahan sebelum mengedit.
-2. Baca spec dan implementation plan yang secara langsung mengatur pekerjaan. Untuk standardisasi UI/UX aplikasi saat ini, acuan utamanya:
-   - `docs/superpowers/specs/2026-11-11-application-wide-ui-standardization-design.md`
-   - `docs/superpowers/plans/2026-11-11-application-wide-ui-standardization.md`
-   - `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, dan `docs/ui/COMPONENT-OWNERSHIP.md`
-   Dokumen 2026-11-09 tetap menjadi konteks historis bila relevan, bukan instruksi branch/workflow yang mengalahkan plan aktif.
+2. Untuk program UI Redesign, gunakan **satu master plan saja**:
+   - `docs/superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md`
+   - Design authority: `docs/superpowers/specs/2026-11-11-application-wide-ui-standardization-design.md`
+   - Supporting contracts: `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, `docs/ui/COMPONENT-OWNERSHIP.md`, `docs/ui/PAGE-ADOPTION-MATRIX.md`, dan `docs/ui/UI-FOUNDATION-QA.md`.
+   Jangan mengikuti checklist pada plan F0/F1 atau UI Foundation yang sudah ditandai superseded. Spec lama tetap tersedia sebagai catatan sejarah, bukan sumber keputusan aktif. Jika ada konflik, ikuti AGENTS.md dan keputusan terbaru yang tercatat pada master plan serta kontrak aktif.
 3. Baca komponen, stylesheet, layout, route, test, dan dokumentasi teknis yang berkaitan dengan task. Jangan menganggap dokumentasi lama otomatis masih sesuai.
 4. Bedakan fakta dari source, keputusan owner, rekomendasi, dan asumsi. Catat setiap penyimpangan dari plan beserta alasannya.
 5. Jangan mengedit file di luar scope task kecuali dibutuhkan untuk menjaga kontrak atau memperbaiki ketidaksesuaian dokumentasi yang terbukti.
@@ -78,8 +78,9 @@ Jangan memindahkan business logic ke komponen presentasi. Menyembunyikan tombol 
 
 ## 5. Git dan branch workflow
 
-- Untuk program standardisasi UI/UX aplikasi yang sedang berjalan, gunakan branch yang sudah disetujui pada implementation plan aktif: `feature/ui-foundation-standardization`, dengan PR #41 menargetkan `feature/ui-redesign`.
-- Jangan membuat branch atau worktree baru untuk program ini. Lanjutkan pada branch yang sama sampai owner mengubah keputusan tersebut.
+- `feature/ui-foundation-standardization` adalah workspace branch untuk mengerjakan dan mengonsolidasikan perubahan UI Redesign ke `feature/ui-redesign`; keduanya bukan dua roadmap atau dua target implementasi.
+- Lanjutkan seluruh task program pada branch workspace yang sama dan umbrella PR #41 yang menargetkan `feature/ui-redesign`.
+- Jangan membuat branch/worktree tambahan, merge, rebase, atau mengubah base PR tanpa persetujuan eksplisit owner. Periksa status divergence sebelum keputusan integrasi.
 - Commit harus kecil, fokus, dan mengikuti task plan.
 - Jangan merge PR atau mengubah target/base branch tanpa persetujuan eksplisit owner.
 - Setelah implementasi dan verifikasi selesai, siapkan PR untuk review owner; PR tetap terbuka dan tidak di-merge.
