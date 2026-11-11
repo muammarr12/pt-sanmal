@@ -75,3 +75,46 @@ it('allows a select to use a custom id and suppress its validation error', funct
         ->assertSee('id="employee-title"', false)
         ->assertDontSee('Jabatan tidak valid.');
 });
+
+it('associates a custom select id with its description and validation error', function () {
+    $this->withViewErrors([
+        'title_id' => 'Jabatan tidak valid.',
+    ]);
+
+    $this->blade('
+        <x-ui.select
+            name="title_id"
+            id="employee-title"
+            label="Jabatan"
+            description="Pilih jabatan pegawai."
+            aria-describedby="title-policy"
+        >
+            <option value="1">Teknisi</option>
+        </x-ui.select>
+    ')
+        ->assertSee('for="employee-title"', false)
+        ->assertSee('id="employee-title"', false)
+        ->assertSee('id="employee-title-description"', false)
+        ->assertSee('id="employee-title-error"', false)
+        ->assertSee('aria-describedby="title-policy employee-title-description employee-title-error"', false);
+});
+
+it('does not reference a hidden select validation error', function () {
+    $this->withViewErrors([
+        'title_id' => 'Jabatan tidak valid.',
+    ]);
+
+    $this->blade('
+        <x-ui.select
+            name="title_id"
+            id="employee-title"
+            label="Jabatan"
+            description="Pilih jabatan pegawai."
+            :show-error="false"
+        >
+            <option value="1">Teknisi</option>
+        </x-ui.select>
+    ')
+        ->assertSee('aria-describedby="employee-title-description"', false)
+        ->assertDontSee('Jabatan tidak valid.');
+});
