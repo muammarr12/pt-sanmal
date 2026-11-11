@@ -636,7 +636,7 @@ new #[Title('Absensi')] class extends Component {
                     && ($session || ! RecordAttendance::hasClockInOnDate($this->employee, $selectedDate))
                 )
                     <flux:modal.trigger name="request-overtime">
-                        <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-sanmal-link underline underline-offset-4 hover:text-sanmal-info-text  ">
+                        <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-sanmal-link underline underline-offset-4 hover:text-sanmal-link-hover  ">
                             {{ __('Ajukan lembur') }} <span aria-hidden="true">↗</span>
                         </button>
                     </flux:modal.trigger>
