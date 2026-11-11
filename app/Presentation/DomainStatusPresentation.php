@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Presentation;
+namespace App\Presentation;
 
-use App\\Enums\\DailyAttendanceStatus;
-use App\\Enums\\OvertimeApprovalStatus;
-use App\\Enums\\OvertimeState;
+use App\Enums\DailyAttendanceStatus;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
 
 /**
  * Maps domain-owned statuses to stable presentation tokens and generic tones.
