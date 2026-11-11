@@ -52,14 +52,14 @@
     --color-sanmal-border: var(--sanmal-border);
 
     /* Dark surfaces shared by Flux variants and SanMal components. */
-    --color-sanmal-surface-page-dark: #0c1520;
-    --color-sanmal-surface-sidebar-dark: #0a111b;
-    --color-sanmal-surface-primary-dark: #131f2e;
-    --color-sanmal-surface-card-dark: #131f2e;
-    --color-sanmal-surface-secondary-dark: #1a293b;
-    --color-sanmal-surface-inset-dark: #1a293b;
-    --color-sanmal-surface-elevated-dark: #223449;
-    --color-sanmal-border-dark: #2b3d52;
+    --color-sanmal-surface-page-dark: #080d1a;
+    --color-sanmal-surface-sidebar-dark: #0b1120;
+    --color-sanmal-surface-primary-dark: #0f172a;
+    --color-sanmal-surface-card-dark: #0f172a;
+    --color-sanmal-surface-secondary-dark: #162234;
+    --color-sanmal-surface-inset-dark: #162234;
+    --color-sanmal-surface-elevated-dark: #1c2b42;
+    --color-sanmal-border-dark: #1e2e44;
 
     --color-accent: #0e3b6b;
     --color-accent-content: #0e3b6b;
@@ -157,7 +157,7 @@
     --sanmal-surface-secondary: var(--color-sanmal-surface-secondary-dark);
     --sanmal-surface-inset: var(--color-sanmal-surface-inset-dark);
     --sanmal-border: var(--color-sanmal-border-dark);
-    --color-sanmal-border: #2b3d52;
+    --color-sanmal-border: #1e2e44;
     --sanmal-focus: #8ab4e8;
     --sanmal-link: #b4c8dc;
     --sanmal-link-hover: #d5e6f7;
@@ -1297,11 +1297,21 @@ input[data-date-picker-input][readonly]:hover:not(:disabled) {
     -webkit-backdrop-filter: blur(16px);
 }
 
+/* Tactile feedback micro-interaction */
+.sanmal-press {
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+.sanmal-press:active {
+    transform: scale(0.97);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sanmal-dock,
-    .sanmal-dock * {
+    .sanmal-dock *,
+    .sanmal-press {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+        transform: none !important;
     }
 }
 

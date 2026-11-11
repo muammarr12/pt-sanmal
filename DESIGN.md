@@ -24,6 +24,8 @@ Use a restrained enterprise visual language: clear information hierarchy, purpos
 Use the SanMal semantic CSS tokens as the source of truth. Components must consume semantic roles rather than hardcoded palette values.
 
 - **Surfaces:** page, sidebar, primary, card, secondary, inset, elevated.
+  - **Light Surfaces:** Page `#FAFBFC`, Sidebar `#CAD6E2`, Card `#FFFFFF`, Secondary `#EAF0F6`.
+  - **Dark Surfaces (Deep Slate Navy):** Page `#080D1A`, Sidebar `#0B1120`, Card/Primary `#0F172A`, Secondary/Inset `#162234`, Elevated `#1C2B42`, Border `#1E2E44`. Menggantikan tone muddy blue dengan slate navy yang elegan dan kontras nyaman di mata.
 - **Text:** primary, secondary, muted, sidebar, and semantic feedback text.
 - **Borders/controls:** shared border and control-border tokens.
 - **Brand:** SanMal blue and yellow only for brand or explicitly defined emphasis.
@@ -31,6 +33,10 @@ Use the SanMal semantic CSS tokens as the source of truth. Components must consu
 - **Domain status:** Attendance, Overtime Operational, and Overtime Approval use distinct domain token names mapped to the shared semantic palette. The audited registry and migration map live in [Domain Status Tokens](docs/ui/DOMAIN-STATUS-TOKENS.md). Keep approval and operational state separate.
 
 Light and Dark must preserve the same semantic hierarchy. Theme initialization must apply the persisted appearance before application styles are loaded. Switching themes is an atomic semantic color change: shared controls and buttons must not animate foreground, surface, or border colors independently of the page. Keep subtle transitions for non-theme interaction feedback such as focus elevation where useful; never create intermediate incorrect colors or layout shifts. Reduced-motion preferences take precedence.
+
+- **Tactile Feedback (`.sanmal-press`):**
+  - Elemen interaktif sentuh (misalnya tombol aksi mobile, floating dock, chip filter) menggunakan kurva transisi mikro `transform 150ms cubic-bezier(0.16, 1, 0.3, 1)` dan reduksi skala halus saat ditekan (`active:scale-[0.97]`).
+  - Dinonaktifkan secara otomatis pada lingkungan `prefers-reduced-motion: reduce`.
 
 ## Layout and spacing
 

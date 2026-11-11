@@ -1,41 +1,44 @@
-# Plan Redesain UI/UX Komprehensif — SanMal (Native Execution)
+# Plan Redesain UI/UX Komprehensif — SanMal (Modern Native Shell & Fluid Adaptive Workspaces)
 
 > **Untuk Pelaksana / Junior Dev / AI Agent:** Rencana ini dirancang untuk **eksekusi Native** (langkah demi langkah secara langsung di sesi ini). Setiap task dirancang mandiri (*bite-sized*), dilengkapi target file spesifik, kode pengujian (TDD), instruksi implementasi terperinci, serta perintah verifikasi (Pest, Pint, dan Vite build). Ikuti checkbox (`- [ ]`) secara berurutan.
 
-**Tujuan:** Mentransformasikan seluruh antarmuka SanMal menjadi sistem yang modern, segar, non-template, dan ergonomis—dioptimalkan untuk pegawai mobile (Floating Dock navigasi, kartu absensi tactile, kalender absensi native tanpa Flatpickr) serta admin di laptop dan mobile (tabel responsif dengan frozen column, antrean tindakan operasional asimetris).
+**Goal:** Mentransformasikan seluruh antarmuka SanMal menjadi sistem yang modern, bersih, profesional, non-template, dan ergonomis—dioptimalkan untuk pegawai mobile (Floating Dock navigasi, kartu absensi tactile, kalender absensi native tanpa Flatpickr) serta admin di laptop dan mobile (tabel responsif dengan frozen column, antrean tindakan operasional asimetris, dan dark mode yang elegan).
 
-**Arsitektur:** Tailwind CSS 4, Flux UI, Livewire 4 SFC, Alpine.js, dan semantic tokens SanMal. Mengganti border kotak kaku 1px dengan bayangan bertingkat halus (*layered soft shadows*).
+**Architecture:** Tailwind CSS 4 (`@theme`), Flux UI, Livewire 4 SFC/MFC, Alpine.js, dan semantic CSS tokens SanMal. Mengganti border kotak kaku 1px dengan bayangan bertingkat halus (*layered soft shadows*), palet Dark Mode *Deep Slate Navy* berlapis, dan navigasi adaptif per peran (Admin vs Employee).
 
-**Spesifikasi Acuan:** [DESIGN.md](../../../DESIGN.md), [AGENTS.md](../../../AGENTS.md), dan [PAGE-ADOPTION-MATRIX.md](../../ui/PAGE-ADOPTION-MATRIX.md).
+**Tech Stack:** PHP 8.5 / Laravel 13, Livewire 4, Flux UI 2.20, Tailwind CSS 4, Vite Plus, Pest 5, Alpine.js.
+
+**Spec:** [DESIGN.md](../../../DESIGN.md), [AGENTS.md](../../../AGENTS.md), [PAGE-ADOPTION-MATRIX.md](../../ui/PAGE-ADOPTION-MATRIX.md), dan [UX-CONTRACT.md](../../ui/UX-CONTRACT.md).
 
 ---
 
 ## Batasan Global (Global Constraints)
-1. **Branch & Git:** Tetap di branch `feature/ui-foundation-standardization` (Umbrella PR #41). Dilarang membuat branch/worktree baru. Commit kecil dan deskriptif per subtask.
-2. **Kontrak yang Dilindungi:**
-   - Dilarang mengubah alur autentikasi/otorisasi (role, permissions, Fortify).
+1. **Branch & Git:** Tetap di branch `feature/ui-foundation-standardization` (Umbrella PR #41). Dilarang membuat branch/worktree baru. Commit kecil, terfokus, dan deskriptif per task.
+2. **Kontrak yang Dilindungi (DILARANG Diubah):**
+   - Dilarang mengubah alur autentikasi/otorisasi (role, permissions, Fortify, middleware).
    - Dilarang mengubah logika bisnis, validasi controller/request, atau payload form.
-   - Dilarang mengubah state Livewire (`wire:model.live`, public properties, event listeners).
-   - Rekaman kamera/GPS, watermark, audit trail, dan data absensi operasional harus tetap berfungsi utuh; hanya perbaiki UI dan tata letak presentasinya.
+   - Dilarang mengubah state Livewire (`wire:model.live`, public properties, lifecycle hooks, event listeners).
+   - Rekaman kamera/GPS, watermark, audit trail, sesi jam kerja, dan data absensi operasional harus tetap berfungsi utuh; hanya perbaiki UI dan tata letak presentasinya.
 3. **Bahasa Antarmuka:** 100% konsisten dalam **Bahasa Indonesia**.
-4. **Dukungan Tema:** Wajib mendukung Light dan Dark mode secara proporsional menggunakan semantic tokens.
-5. **Standar Pengujian:**
-   - Pest feature test per task: `./vendor/bin/pest <path/ke/test>`
+4. **Dukungan Tema:** Wajib mendukung Light dan Dark mode secara proporsional menggunakan semantic tokens (tidak ada teks abu-abu di atas abu-abu gelap).
+5. **Standar Pengujian Cepat:**
+   - Pest test per task: `./vendor/bin/pest <path/ke/test>`
    - Pint linting: `composer lint:check` (atau perbaiki via `./vendor/bin/pint --repair <path>`)
    - Kompilasi Vite: `npm run build`
 
 ## Fokus Review & Kunci Kualitas
 1. **Ergonomi Floating Island Mobile:** Jarak dock dari tepi bawah HP adalah `bottom-[calc(12px+env(safe-area-inset-bottom))]` untuk mencegah tabrakan dengan *gesture bar* atau 3-tombol HP. Konten halaman diberi ruang bawah `pb-28` agar tidak tertutup.
-2. **Penghapusan Flatpickr Prototype:** Komponen `x-attendance.calendar` kembali menggunakan Week Date Strip dan dialog kalender bulanan native Livewire tanpa sisa JS Flatpickr yang tidak stabil.
-3. **Ukuran Touch Target:** Tombol aksi utama mobile berukuran minimal 44px–48px dengan respon sentuh tactile (`active:scale-[0.98]`).
-4. **Isolasi Scroll Tabel Admin:** Tabel data lebar pada `/admin/kehadiran` dan `/admin/rekap-harian` melakukan scroll horizontal secara internal tanpa menyebabkan *overflow* pada lebar dokumen/body. Kolom identitas pegawai tetap *sticky/frozen* di kiri.
-5. **Aksesibilitas & Gerak:** Semua transisi mikro menghormati `prefers-reduced-motion: reduce`.
+2. **Koreksi Dark Mode Elegan:** Menghilangkan *muddy blue* dan border kaku tebal. Menggunakan *Deep Slate Navy* (`#080D1A` page, `#0F172A` card, `#162234` elevated) dengan micro-border semi-transparan (`border-white/[0.08]`) untuk visual yang tenang dan mewah.
+3. **Standardisasi Datepicker ke Flatpickr:** Semua input tanggal bawaan browser HTML (`type="date"`) di form & filter (permohonan cuti, izin, riwayat absensi, form proyek admin) dimigrasikan menggunakan komponen shared `x-ui.date-picker` (berbasis Flatpickr) dengan mode `single` atau `range` dan lokal Indonesia. Kalender strip mingguan di halaman absensi tetap menggunakan strip native Livewire.
+4. **Ukuran Touch Target:** Tombol aksi utama mobile berukuran minimal 44px–48px dengan respon sentuh tactile (`active:scale-[0.98]`).
+5. **Isolasi Scroll Tabel Admin:** Tabel data lebar pada `/admin/kehadiran` dan `/admin/rekap-harian` melakukan scroll horizontal secara internal tanpa menyebabkan *overflow* pada lebar dokumen/body. Kolom identitas pegawai tetap *sticky/frozen* di kiri.
+6. **Aksesibilitas & Gerak:** Semua transisi mikro menghormati `prefers-reduced-motion: reduce`.
 
 ---
 
 ## Rincian Task Eksekusi
 
-### Task 1: Fondasi Token Visual, Layered Shadow, & Gaya Floating Dock
+### Task 1: Fondasi Token Visual, Palet Dark Mode Baru, Layered Shadows, & Animasi Taktil
 
 **Files:**
 - Modify: `resources/css/app.css`
@@ -43,8 +46,8 @@
 - Test: `tests/Feature/UiTokensAndThemeTest.php`
 
 **Interfaces:**
-- Consumes: Tailwind v4 `@theme` configuration.
-- Produces: CSS utility tokens `--shadow-sanmal-card`, `--shadow-sanmal-hover`, `--shadow-sanmal-dock`, `.sanmal-dock`, serta penyesuaian kontras Dark mode.
+- Consumes: Tailwind v4 `@theme` configuration di `resources/css/app.css`.
+- Produces: CSS utility tokens `--shadow-sanmal-card`, `--shadow-sanmal-hover`, `--shadow-sanmal-dock`, palet Dark Mode Deep Slate Navy (`--color-sanmal-surface-*-dark`), kelas `.sanmal-dock`, `.sanmal-press`, dan kurva transisi mikro.
 
 - [ ] **Step 1: Tulis tes kontraktual untuk token CSS baru**
 Buat `tests/Feature/UiTokensAndThemeTest.php`:
@@ -53,11 +56,13 @@ Buat `tests/Feature/UiTokensAndThemeTest.php`:
 
 use Tests\TestCase;
 
-test('css contains layered shadows and mobile dock tokens', function () {
+test('css contains layered shadows, mobile dock tokens, and modern deep slate dark palette', function () {
     $css = file_get_contents(resource_path('css/app.css'));
     expect($css)->toContain('--shadow-sanmal-card')
         ->toContain('--shadow-sanmal-hover')
-        ->toContain('--shadow-sanmal-dock');
+        ->toContain('--shadow-sanmal-dock')
+        ->toContain('--color-sanmal-surface-page-dark: #080d1a')
+        ->toContain('--color-sanmal-surface-card-dark: #0f172a');
 });
 ```
 
@@ -67,14 +72,52 @@ test('css contains layered shadows and mobile dock tokens', function () {
 ```
 Ekspektasi: FAIL.
 
-- [ ] **Step 3: Tambahkan token di `resources/css/app.css`**
-Tambahkan utilitas bayangan berlapis dan dock di `@theme`:
+- [ ] **Step 3: Tambahkan token di `resources/css/app.css` dan perbarui `DESIGN.md`**
+1. Di `resources/css/app.css` bagian `@theme`:
 ```css
---shadow-sanmal-card: 0 2px 14px -3px rgba(14, 59, 107, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
---shadow-sanmal-hover: 0 10px 28px -4px rgba(14, 59, 107, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
---shadow-sanmal-dock: 0 12px 36px -6px rgba(14, 59, 107, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+    /* Refined Deep Slate Dark Mode Palette */
+    --color-sanmal-surface-page-dark: #080d1a;
+    --color-sanmal-surface-sidebar-dark: #0b1120;
+    --color-sanmal-surface-primary-dark: #0f172a;
+    --color-sanmal-surface-card-dark: #0f172a;
+    --color-sanmal-surface-secondary-dark: #162234;
+    --color-sanmal-surface-inset-dark: #162234;
+    --color-sanmal-surface-elevated-dark: #1c2b42;
+    --color-sanmal-border-dark: #1e2e44;
+
+    /* Layered shadows for modern non-template surfaces */
+    --shadow-sanmal-card: 0 2px 14px -3px rgba(14, 59, 107, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+    --shadow-sanmal-hover: 0 10px 28px -4px rgba(14, 59, 107, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-sanmal-dock: 0 12px 36px -6px rgba(14, 59, 107, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
 ```
-Sediakan class `.sanmal-dock` dengan dukungan `backdrop-blur-md`, background adaptif light/dark, dan radius melengkung modern `rounded-full`.
+2. Tambahkan kelas utilitas tactile dan floating dock:
+```css
+/* Mobile floating island dock */
+.sanmal-dock {
+    box-shadow: var(--shadow-sanmal-dock);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* Tactile feedback micro-interaction */
+.sanmal-press {
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+.sanmal-press:active {
+    transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sanmal-dock,
+    .sanmal-dock *,
+    .sanmal-press {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        transform: none !important;
+    }
+}
+```
+3. Perbarui `DESIGN.md` untuk mencatat palet Deep Slate Dark Mode dan utilitas taktil.
 
 - [ ] **Step 4: Jalankan tes untuk memastikan lulus (GREEN)**
 ```bash
@@ -87,7 +130,7 @@ Ekspektasi: PASS.
 ./vendor/bin/pint --repair resources/css/app.css tests/Feature/UiTokensAndThemeTest.php
 npm run build
 git add resources/css/app.css DESIGN.md tests/Feature/UiTokensAndThemeTest.php
-git commit -m "feat(ui): add layered shadow and mobile floating dock design tokens"
+git commit -m "feat(ui): add layered shadows, tactile utility, and deep slate dark mode palette"
 ```
 
 ---
@@ -159,61 +202,75 @@ git commit -m "feat(ui): add mobile floating island dock for employee navigation
 
 ---
 
-### Task 3: Pembersihan Flatpickr & Penyempurnaan Halaman Absensi Pegawai
+### Task 3: Migrasi Seluruh Input Tanggal HTML Default ke Shared Flatpickr (`x-ui.date-picker`) & Penyempurnaan Halaman Absensi
 
 **Files:**
-- Modify: `resources/views/components/attendance/calendar.blade.php`
-- Modify: `resources/views/pages/employee/⚡attendance.blade.php`
-- Test: `tests/Feature/EmployeeAttendancePageTest.php`
+- Modify: `resources/views/pages/employee/leave-requests/index.blade.php` (ganti `input type="date"` ke range `x-ui.date-picker`)
+- Modify: `resources/views/pages/employee/leave-requests/create.blade.php` (ganti `input type="date"` ke `x-ui.date-picker`)
+- Modify: `resources/views/pages/employee/attendance-history/index.blade.php` (ganti `input type="date"` ke range `x-ui.date-picker`)
+- Modify: `resources/views/pages/admin/projects/_form.blade.php` (ganti `input type="date"` ke `x-ui.date-picker`)
+- Modify: `resources/views/components/admin/date-calendar-filter.blade.php` (ganti `input type="date"` ke `x-ui.date-picker`)
+- Modify: `resources/views/pages/employee/⚡attendance.blade.php` (elevasi visual layout kartu kamera & tombol absensi)
+- Test: `tests/Feature/DatePickerAdoptionTest.php`
 
 **Interfaces:**
-- Consumes: `$weekDays`, `$monthDays`, `$selectedDate`, `$todayDate`, `$showMonthlyCalendar`, Livewire action `$wire.selectCalendarDate()`.
-- Produces: Tampilan halaman absensi yang stabil menggunakan kalender native Livewire Blade, kartu kamera & peta yang bersih, dan tombol Clock In/Out hero.
+- Consumes: Komponen canonical `x-ui.date-picker` (`single` dan `range` mode), format tanggal `Y-m-d` backend, display lokal Indonesia (`j F Y` / `sampai`).
+- Produces: Seluruh input tanggal form & filter di aplikasi menggunakan Flatpickr terstandarisasi yang konsisten di Light & Dark mode (tidak ada lagi browser native `type="date"` yang kaku).
 
-- [ ] **Step 1: Tulis tes fitur halaman absensi tanpa Flatpickr prototype**
-Periksa dan tambahkan tes di `tests/Feature/EmployeeAttendancePageTest.php`:
+- [ ] **Step 1: Tulis tes kontraktual adopsi Flatpickr di seluruh form & filter**
+Buat `tests/Feature/DatePickerAdoptionTest.php`:
 ```php
 <?php
 
 use App\Models\User;
 use Tests\TestCase;
 
-test('attendance page renders native livewire week calendar without flatpickr prototype', function () {
+test('employee leave and history views use shared flatpickr datepicker instead of raw date inputs', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
 
-    $response = $this->get(route('attendance'));
-    $response->assertOk();
-    $response->assertDontSee('attendance-date-picker__prototype');
-    $response->assertDontSee('attendanceDatePicker');
-    $response->assertSee('data-calendar-month-trigger', false);
+    // Form permohonan cuti/izin
+    $responseCreate = $this->get(route('leave-requests.create'));
+    $responseCreate->assertOk();
+    $responseCreate->assertDontSee('type="date"');
+    $responseCreate->assertSee('data-date-picker-root', false);
+
+    // Riwayat absensi
+    $responseHistory = $this->get(route('attendance-history.index'));
+    $responseHistory->assertOk();
+    $responseHistory->assertDontSee('type="date"');
+    $responseHistory->assertSee('data-date-picker-root', false);
 });
 ```
 
-- [ ] **Step 2: Jalankan tes untuk memverifikasi kondisi saat ini**
+- [ ] **Step 2: Jalankan tes untuk memastikan gagal (RED)**
 ```bash
-./vendor/bin/pest tests/Feature/EmployeeAttendancePageTest.php
+./vendor/bin/pest tests/Feature/DatePickerAdoptionTest.php
 ```
+Ekspektasi: FAIL (karena masih ada `type="date"`).
 
-- [ ] **Step 3: Bersihkan Flatpickr dan rapikan UI di `calendar.blade.php` dan `⚡attendance.blade.php`**
-- Di `resources/views/components/attendance/calendar.blade.php`: Hapus blok `@if ($prototype)` dan JavaScript `attendanceDatePicker` prototype; gunakan langsung markup kalender mingguan native Livewire (`weekDays`) dan dialog kalender bulanan.
-- Di `resources/views/pages/employee/⚡attendance.blade.php`:
-  - Hapus `:prototype="true"` dari pemanggilan `<x-attendance.calendar>`.
-  - Tata letak kartu absensi: buat kartu kamera dan ringkasan sesi kerja menggunakan `rounded-2xl` dengan soft shadow tanpa border kaku.
-  - Sempurnakan tombol Clock In / Clock Out: jadikan tombol aksi berukuran besar (`min-h-12 w-full sm:w-auto px-8 text-base font-semibold rounded-xl`), dengan ikon aksen dan transisi feedback saat ditekan.
+- [ ] **Step 3: Migrasikan seluruh input tanggal HTML default ke `x-ui.date-picker`**
+1. **Di `leave-requests/create.blade.php`**: Ganti dua input native `start_date` dan `end_date` dengan `<x-ui.date-picker mode="single" ...>` atau range field yang rapi.
+2. **Di `leave-requests/index.blade.php`**: Ganti filter tanggal dengan `<x-ui.date-picker mode="range" name="start_date" end-name="end_date" ...>`.
+3. **Di `attendance-history/index.blade.php`**: Ganti input tanggal awal & akhir menjadi satu input range Flatpickr yang ringkas.
+4. **Di `admin/projects/_form.blade.php`**: Ganti field tanggal mulai & selesai proyek ke `<x-ui.date-picker>`.
+5. **Di `admin/date-calendar-filter.blade.php`**: Ganti fallback native date input ke canonical `x-ui.date-picker`.
+6. **Di `pages/employee/⚡attendance.blade.php`**:
+   - Pertahankan kalender mingguan Livewire native (Week Date Strip).
+   - Rapikan tata letak kartu kamera, status shift, dan perbesar tombol Clock In / Out (`min-h-12 w-full sm:w-auto px-8 rounded-xl font-semibold`).
 
 - [ ] **Step 4: Jalankan tes untuk memastikan lulus (GREEN)**
 ```bash
-./vendor/bin/pest tests/Feature/EmployeeAttendancePageTest.php
+./vendor/bin/pest tests/Feature/DatePickerAdoptionTest.php
 ```
 Ekspektasi: PASS.
 
 - [ ] **Step 5: Format dan Commit**
 ```bash
-./vendor/bin/pint --repair resources/views/components/attendance/calendar.blade.php resources/views/pages/employee/⚡attendance.blade.php tests/Feature/EmployeeAttendancePageTest.php
+./vendor/bin/pint --repair resources/views/pages/employee/ resources/views/pages/admin/ resources/views/components/admin/ tests/Feature/DatePickerAdoptionTest.php
 npm run build
-git add resources/views/components/attendance/calendar.blade.php resources/views/pages/employee/⚡attendance.blade.php tests/Feature/EmployeeAttendancePageTest.php
-git commit -m "fix(attendance): remove flatpickr prototype and elevate native attendance UI layout"
+git add resources/views/pages/employee/ resources/views/pages/admin/ resources/views/components/admin/ tests/Feature/DatePickerAdoptionTest.php
+git commit -m "feat(ui): migrate all raw html date inputs to shared flatpickr datepicker"
 ```
 
 ---
@@ -551,7 +608,7 @@ Ekspektasi: PASS tanpa warning CSS/JS.
 
 - [ ] **Step 3: Jalankan seluruh suite tes fitur UI yang telah dibuat**
 ```bash
-./vendor/bin/pest tests/Feature/UiTokensAndThemeTest.php tests/Feature/EmployeeMobileNavigationTest.php tests/Feature/EmployeeAttendancePageTest.php tests/Feature/EmployeeDashboardUiTest.php tests/Feature/EmployeeWorkflowPagesTest.php tests/Feature/AdminDashboardUiTest.php tests/Feature/AdminAttendancePageTest.php tests/Feature/AdminResourcePagesTest.php tests/Feature/AuthUiTest.php
+./vendor/bin/pest tests/Feature/UiTokensAndThemeTest.php tests/Feature/EmployeeMobileNavigationTest.php tests/Feature/DatePickerAdoptionTest.php tests/Feature/EmployeeDashboardUiTest.php tests/Feature/EmployeeWorkflowPagesTest.php tests/Feature/AdminDashboardUiTest.php tests/Feature/AdminAttendancePageTest.php tests/Feature/AdminResourcePagesTest.php tests/Feature/AuthUiTest.php
 ```
 Ekspektasi: SEMUA LULUS (GREEN).
 
