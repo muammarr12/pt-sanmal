@@ -703,7 +703,7 @@ Failure classification:
 
 ## T6 responsive Admin filter panel — implementation handoff (2026-11-12)
 
-**Source checkpoint:** `feature/ui-foundation-standardization` at `b955d313441db9c9d185ee9a561d465f04fa5a64`.
+**Source checkpoint:** `feature/ui-foundation-standardization` at `22c8334df8060a2fe39d6d5a4b47d787566b07d9`.
 
 The adaptive Admin filter owner and the planned Admin form consumers have been updated in source. Focused Pest assertions were added for the component, Kehadiran, Rekap Harian, Audit Log, Client, Project, Pegawai, and inline quick-status groups. The generic `x-ui.filter-panel` / `x-ui.modal` owners remain unchanged. Correction, leave, and overtime status navigation remains inline and non-collapsible.
 
@@ -759,3 +759,9 @@ php artisan test
 For each route, inspect 360, 390, 767, 768, 769, 1024, and 1280 CSS px in Light and Dark. Verify that the same fields remain mounted when switching across 768px, mobile focus is trapped/restored, Escape and backdrop close the overlay, internal modal scrolling works, desktop disclosure works, quick-status pills stay visible, query/Livewire behavior is unchanged, and no page-level horizontal overflow appears. Record browser/version, route, viewport, theme, tested SHA, and any defects before marking visual refinement complete.
 
 This section records implementation and handoff only. It does not mark the T6 tasks complete or claim that any runtime check passed.
+### Owner-reported follow-up — cardless mobile trigger and Blade ParseError (2026-11-12)
+
+- Mobile adaptive filter trigger now sits outside the desktop card surface and displays the page-supplied active-filter count. Trigger height is reduced to 36px with horizontal proportions; desktop chevron is 32px square. The modal close control retains its 44px touch target.
+- All six T6 page consumers now pass `:collapsible="true"` explicitly. This addresses the reported `unexpected identifier "collapsible"` ParseError at `resources/views/pages/admin/employees/index.blade.php:23` at source level.
+- Added component regression assertions for the cardless mobile row, active-filter summary, and compact controls.
+- **Runtime status:** not verified in this session. The reported additional 21 test errors have not been diagnosed because their full output/stack traces were not supplied. Re-run the focused suite and retain every failure; do not mark this task green until each is triaged.
