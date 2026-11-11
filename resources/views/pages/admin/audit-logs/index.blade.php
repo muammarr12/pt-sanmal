@@ -29,7 +29,7 @@
             </form>
         </x-admin.filter-panel>
 
-        <x-ui.card padding="p-0" class="overflow-hidden">
+        <x-ui.card padding="p-0" class="overflow-hidden hidden md:block">
             <div
                 role="region"
                 aria-label="{{ __('Daftar catatan audit') }}"
