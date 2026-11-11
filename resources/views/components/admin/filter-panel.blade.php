@@ -13,20 +13,31 @@
 
 @if ($collapsible)
     <x-ui.card :padding="$padding" {{ $attributes->class(['min-w-0']) }}>
-        <div x-data="{ open: {{ $alpineOpen }} }">
+        <div x-data="{ open: {{ $alpineOpen }} }" x-id="['admin-filter-panel']">
             <div class="flex items-center justify-between gap-3">
                 <h3 class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $title }}</h3>
-                <button
-                    type="button"
-                    class="inline-flex min-h-9 items-center gap-1 rounded-md border border-sanmal-border px-2.5 text-xs font-medium text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                <x-ui.button
+                    variant="ghost"
+                    square
+                    aria-label="{{ __('Tampilkan filter') }}"
+                    x-bind:aria-label="open ? '{{ __('Sembunyikan filter') }}' : '{{ __('Tampilkan filter') }}'"
+                    x-bind:aria-expanded="open.toString()"
+                    x-bind:aria-controls="$id('admin-filter-panel')"
                     x-on:click="open = !open"
-                    :aria-expanded="open.toString()"
                 >
-                    <span x-text="open ? '{{ __('Lipat') }}' : '{{ __('Buka') }}'"></span>
-                </button>
+                    <flux:icon.chevron-down
+                        class="size-4 transition-transform duration-150"
+                        x-bind:class="open ? 'rotate-180' : ''"
+                    />
+                </x-ui.button>
             </div>
 
-            <div x-show="open" x-transition.opacity.duration.150ms class="mt-3">
+            <div
+                x-show="open"
+                x-bind:id="$id('admin-filter-panel')"
+                x-transition.opacity.duration.150ms
+                class="mt-3"
+            >
                 {{ $slot }}
             </div>
         </div>
