@@ -152,7 +152,7 @@
                     $todayStatus = $employeeDashboard['todayStatus'];
                     $monthly = $employeeDashboard['monthly'];
                     $pending = $employeeDashboard['pending'];
-                    $todayStatusEnum = \\App\\Enums\\DailyAttendanceStatus::tryFrom($todayStatus['status']);
+                    $todayStatusEnum = \App\Enums\DailyAttendanceStatus::tryFrom($todayStatus['status']);
                     $statusColor = $todayStatusEnum?->badgeColor() ?? 'neutral';
                     $statusPresentation = match ($todayStatus['status']) {
                         'present' => [
