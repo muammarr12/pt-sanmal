@@ -121,6 +121,11 @@
     --sanmal-info-surface: #e8f1f7;
     --sanmal-neutral-surface: #e3ebf3;
     --sanmal-neutral-text: #334155;
+    --sanmal-button-primary-foreground: #ffffff;
+    --sanmal-button-danger-foreground: #ffffff;
+    --sanmal-button-danger-background: #b91c1c;
+    --sanmal-button-danger-hover: #991b1b;
+    --sanmal-button-danger-active: #7f1d1d;
     --attendance-calendar-selected: var(--color-accent);
     --attendance-calendar-selected-text: var(--color-accent-foreground);
     --attendance-calendar-hover: var(--sanmal-surface-secondary);
@@ -159,6 +164,10 @@
     --sanmal-info-surface: #142c44;
     --sanmal-neutral-surface: #1f2d3d;
     --sanmal-neutral-text: var(--sanmal-text-secondary);
+    --sanmal-button-primary-foreground: #172033;
+    --sanmal-button-danger-background: #dc2626;
+    --sanmal-button-danger-hover: #b91c1c;
+    --sanmal-button-danger-active: #991b1b;
     --color-accent: #8ab4e8;
     --color-accent-content: #8ab4e8;
     --color-accent-foreground: #0c1520;
@@ -311,7 +320,7 @@ select:focus[data-flux-control] {
     .sanmal-button-primary {
         background-color: var(--color-sanmal-brand-blue) !important;
         border-color: var(--color-sanmal-brand-blue) !important;
-        color: #ffffff !important;
+        color: var(--sanmal-button-danger-foreground) !important;
         transition: box-shadow 150ms ease;
     }
 
@@ -323,7 +332,7 @@ select:focus[data-flux-control] {
     .dark .sanmal-button-primary {
         background-color: var(--color-sanmal-brand-yellow-dark) !important;
         border-color: var(--color-sanmal-brand-yellow-dark) !important;
-        color: #172033 !important;
+        color: var(--sanmal-button-primary-foreground) !important;
     }
 
     .dark .sanmal-button-primary:hover:not(:disabled, [disabled]) {
@@ -356,7 +365,7 @@ select:focus[data-flux-control] {
     .sanmal-button-secondary {
         background-color: var(--color-sanmal-surface-primary) !important;
         border-color: var(--sanmal-control-border) !important;
-        color: #0e3b6b !important;
+        color: var(--sanmal-link) !important;
         transition: box-shadow 150ms ease;
     }
 
@@ -397,25 +406,25 @@ select:focus[data-flux-control] {
     /* Keep secondary actions neutral; reserve yellow for the narrow brand accent line. */
 
     .sanmal-button-danger {
-        background-color: #b91c1c !important;
-        border-color: #b91c1c !important;
-        color: #ffffff !important;
+        background-color: var(--sanmal-button-danger-background) !important;
+        border-color: var(--sanmal-button-danger-background) !important;
+        color: var(--sanmal-button-danger-foreground) !important;
         transition: box-shadow 150ms ease;
     }
 
     .sanmal-button-danger:hover:not(:disabled, [disabled]) {
-        background-color: #991b1b !important;
-        border-color: #991b1b !important;
+        background-color: var(--sanmal-button-danger-hover) !important;
+        border-color: var(--sanmal-button-danger-hover) !important;
     }
 
     .dark .sanmal-button-danger {
-        background-color: #dc2626 !important;
-        border-color: #dc2626 !important;
+        background-color: var(--sanmal-button-danger-background) !important;
+        border-color: var(--sanmal-button-danger-background) !important;
     }
 
     .dark .sanmal-button-danger:hover:not(:disabled, [disabled]) {
-        background-color: #b91c1c !important;
-        border-color: #b91c1c !important;
+        background-color: var(--sanmal-button-danger-hover) !important;
+        border-color: var(--sanmal-button-danger-hover) !important;
     }
 
     /* Pressed feedback uses an inset surface, never an upward lift or layout movement. */
@@ -445,13 +454,13 @@ select:focus[data-flux-control] {
     }
 
     .sanmal-button-danger:active:not(:disabled, [disabled]) {
-        background-color: #7f1d1d !important;
-        border-color: #7f1d1d !important;
+        background-color: var(--sanmal-button-danger-active) !important;
+        border-color: var(--sanmal-button-danger-active) !important;
     }
 
     .dark .sanmal-button-danger:active:not(:disabled, [disabled]) {
-        background-color: #991b1b !important;
-        border-color: #991b1b !important;
+        background-color: var(--sanmal-button-danger-active) !important;
+        border-color: var(--sanmal-button-danger-active) !important;
     }
 
     .sanmal-button-ghost:active:not(:disabled, [disabled]) {
