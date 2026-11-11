@@ -129,13 +129,13 @@
                 @foreach ($dateGroups as $group)
                     @php
                         $statusColor = match ($group['status']) {
-                            'present' => 'green',
-                            'incomplete' => 'amber',
-                            'permission' => 'sky',
-                            'sick' => 'amber',
-                            'leave' => 'purple',
-                            'absent', 'needs_review' => 'red',
-                            default => 'zinc',
+                            'present' => 'success',
+                            'incomplete' => 'warning',
+                            'permission' => 'info',
+                            'sick' => 'warning',
+                            'leave' => 'info',
+                            'absent', 'needs_review' => 'danger',
+                            default => 'neutral',
                         };
                     @endphp
                     <x-ui.card padding="p-0" class="overflow-hidden">
@@ -151,7 +151,7 @@
                         </header>
 
                         @if ($group['reason'])
-                            <div class="mx-4 mt-4 rounded-[var(--sanmal-dialect-radius)] bg-amber-50 px-3 py-2 text-sm text-amber-800 sm:mx-5">
+                            <div class="mx-4 mt-4 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-warning-surface px-3 py-2 text-sm text-sanmal-warning-text sm:mx-5">
                                 <p class="font-medium">{{ __('Catatan status') }}</p>
                                 <p class="mt-0.5 break-words">{{ $group['reason'] }}</p>
                             </div>
@@ -254,7 +254,7 @@
                                                 type="button"
                                                 data-event="{{ base64_encode(json_encode($eventPayload, JSON_THROW_ON_ERROR)) }}"
                                                 x-on:click="openEvent(JSON.parse(atob($el.dataset.event)), $el)"
-                                                class="inline-flex min-h-11 items-center gap-2 rounded-[var(--sanmal-dialect-radius)] px-3 text-sm font-medium text-sanmal-brand-blue transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-sanmal-brand-blue"
+                                                class="inline-flex min-h-11 items-center gap-2 rounded-[var(--sanmal-dialect-radius)] px-3 text-sm font-medium text-sanmal-link transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-sanmal-focus"
                                                 aria-haspopup="dialog"
                                                 aria-controls="attendance-event-detail-dialog"
                                             >
