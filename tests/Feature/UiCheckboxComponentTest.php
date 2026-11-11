@@ -104,13 +104,13 @@ it('renders a Livewire-bound checkbox validation message only once', function ()
         'remember' => 'Pilihan ini wajib dikonfirmasi.',
     ]);
 
-    $html = $this->blade('
+    $html = (string) $this->blade('
         <x-ui.checkbox
             name="remember"
             label="Ingat saya"
             wire:model.live="remember"
         />
-    ')->render();
+    ');
 
     expect(substr_count($html, 'Pilihan ini wajib dikonfirmasi.'))->toBe(1);
 });
