@@ -121,6 +121,8 @@
     --sanmal-info-surface: #e8f1f7;
     --sanmal-neutral-surface: #e3ebf3;
     --sanmal-neutral-text: #334155;
+    --sanmal-employee-surface-page-light: #F2F7FB;
+    --sanmal-employee-border-light: #E2EBF2;
     --sanmal-button-primary-foreground: #ffffff;
     --sanmal-button-danger-foreground: #ffffff;
     --sanmal-button-danger-background: #b91c1c;
@@ -639,8 +641,8 @@ select:focus[data-flux-control] {
 
 
 .dialect-employee {
-    --sanmal-surface-page: #F2F7FB;
-    --sanmal-border: #E2EBF2;
+    --sanmal-surface-page: var(--sanmal-employee-surface-page-light);
+    --sanmal-border: var(--sanmal-employee-border-light);
     --sanmal-dialect-radius: .875rem;
     --sanmal-dialect-radius-lg: 1rem;
     /* Interface typography inherits from :root. Numeric data opts into
