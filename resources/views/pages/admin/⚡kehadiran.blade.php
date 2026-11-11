@@ -723,8 +723,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             </div>
         </div>
 
-        <x-ui.card padding="p-4 sm:p-5" class="overflow-hidden">
-            <form wire:submit="applyFilters" class="grid gap-3">
+        <form wire:submit="applyFilters" class="grid gap-3">
                 <x-admin.attendance-filters
                     :draft-date-from="$this->filterDateFrom"
                     :draft-date-to="$this->filterDateTo"
@@ -758,8 +757,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                         </x-ui.button>
                     </div>
                 </x-admin.attendance-filters>
-            </form>
-        </x-ui.card>
+        </form>
 
         @if ($findingWorkspace['failed'])
             <div role="alert" class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger/10 px-4 py-3 text-sm text-sanmal-danger-text">
