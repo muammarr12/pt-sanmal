@@ -36,7 +36,12 @@
     <div
         x-show="previewOpen"
         x-cloak
-        x-transition.opacity
+        x-transition:enter="transition-opacity duration-150 ease-out motion-reduce:transition-none"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition-opacity duration-100 ease-in motion-reduce:transition-none"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
         x-on:click.self="previewOpen = false"
         x-on:keydown.escape.window="previewOpen = false"
         role="presentation"
