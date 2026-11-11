@@ -201,4 +201,6 @@
 
 ## Handoff
 
-Implementation is not authorized by this plan alone. Review and approve the plan, then choose the execution method. The work is sequentially coupled through the adaptive component API and all consumer pages, so I recommend **Native execution** in this session for the lowest coordination overhead, followed by a fresh whole-branch review before any merge decision.
+**Execution authorized by owner on 2026-11-12.** Implement sequentially through the GitHub Connector on `feature/ui-foundation-standardization`, committing each coherent source/test/documentation slice to the existing umbrella PR #41. Do not create another branch/worktree, merge, rebase, or change the PR base.
+
+The ChatGPT session has no local repository checkout or Laravel/browser runtime. Use GitHub Actions results only when an actual workflow run is available; otherwise report syntax, Pest, Pint, static-analysis, build, and browser checks as not run rather than inferring success from committed content. The owner will perform the final localhost browser inspection across the documented viewport/theme matrix and report any issues for correction. Keep the PR open and unmerged for owner review.
