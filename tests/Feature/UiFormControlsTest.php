@@ -63,3 +63,73 @@ it('allows a field wrapper to render custom controls without a label or error', 
         ->assertSee('Informasi tambahan.')
         ->assertSee('Satu');
 });
+
+it('associates a custom input id with its label and merges all field descriptions', function () {
+    $this->withViewErrors([
+        'email' => 'Email wajib diisi.',
+    ]);
+
+    $this->blade('
+        <x-ui.input
+            name="email"
+            id="account-email"
+            label="Email akun"
+            description="Gunakan email aktif."
+            aria-describedby="account-policy"
+        />
+    ')
+        ->assertSee('for="account-email"', false)
+        ->assertSee('id="account-email"', false)
+        ->assertSee('id="account-email-description"', false)
+        ->assertSee('id="account-email-error"', false)
+        ->assertSee('aria-describedby="account-policy account-email-description account-email-error"', false);
+});
+
+it('does not reference a hidden validation message in the input description', function () {
+    $this->withViewErrors([
+        'email' => 'Email wajib diisi.',
+    ]);
+
+    $this->blade('
+        <x-ui.input
+            name="email"
+            label="Email akun"
+            description="Gunakan email aktif."
+            :show-error="false"
+        />
+    ')
+        ->assertSee('id="email-description"', false)
+        ->assertSee('aria-describedby="email-description"', false)
+        ->assertDontSee('Email wajib diisi.')
+        ->assertSee('aria-invalid="true"', false);
+});
+
+it('keeps the validation error bag authoritative when explicit invalid is false', function () {
+    $this->withViewErrors([
+        'email' => 'Email wajib diisi.',
+    ]);
+
+    $this->blade('
+        <x-ui.input
+            name="email"
+            label="Email akun"
+            :invalid="false"
+        />
+    ')
+        ->assertSee('Email wajib diisi.')
+        ->assertSee('aria-invalid="true"', false)
+        ->assertSee('data-invalid', false);
+});
+
+it('supports an explicit invalid input state without a validation error', function () {
+    $this->blade('
+        <x-ui.input
+            name="email"
+            label="Email akun"
+            :invalid="true"
+        />
+    ')
+        ->assertSee('aria-invalid="true"', false)
+        ->assertSee('data-invalid', false);
+});
+
