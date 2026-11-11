@@ -10,12 +10,12 @@ enum OvertimeApprovalStatus: string
 
     public function badgeColor(): string
     {
-        return \\App\\Presentation\\DomainStatusPresentation::overtimeApproval($this)['tone'];
+        return \App\Presentation\DomainStatusPresentation::overtimeApproval($this)['tone'];
     }
 
     public function presentationToken(): string
     {
-        return \\App\\Presentation\\DomainStatusPresentation::overtimeApproval($this)['token'];
+        return \App\Presentation\DomainStatusPresentation::overtimeApproval($this)['token'];
     }
     public function label(): string
     {
