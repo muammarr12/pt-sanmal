@@ -12,7 +12,7 @@
 @endphp
 
 @if ($collapsible)
-    <div {{ $attributes->class(['min-w-0']) }}>
+    <x-ui.card :padding="$padding" {{ $attributes->class(['min-w-0']) }}>
         <div x-data="{ open: {{ $alpineOpen }} }" x-id="['admin-filter-panel']">
             <div class="flex items-center justify-between gap-3">
                 <h3 class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $title }}</h3>
@@ -41,7 +41,7 @@
                 {{ $slot }}
             </div>
         </div>
-    </div>
+    </x-ui.card>
 @else
     <x-ui.card :padding="$padding" {{ $attributes->class(['min-w-0']) }}>
         {{ $slot }}
