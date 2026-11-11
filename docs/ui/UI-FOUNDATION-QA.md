@@ -700,3 +700,61 @@ Failure classification:
 - `UiLayoutComponentsTest` (1 failure): assertion expected a Tailwind `focus-visible:ring-[var(--sanmal-focus)]` class. Actual source contract is the `sanmal-button-ghost` class emitted by `x-ui.button` plus the global CSS selector `.sanmal-button-ghost:focus-visible` using `outline: 2px solid var(--sanmal-focus)`. Assertion corrected in commit `f6fe6cc`; no production component/CSS change.
 
 **Current state:** both test-only corrections are committed to `feature/ui-foundation-standardization`. The consolidated command must be rerun against the latest branch before T5 can be considered automated-test green. Browser acceptance remains outstanding, especially Checkbox keyboard/focus/contrast in Light and Dark.
+
+## T6 responsive Admin filter panel — implementation handoff (2026-11-12)
+
+**Source checkpoint:** `feature/ui-foundation-standardization` at `abc8f339d2c53281f67c754bb5557489d635ed43`.
+
+The adaptive Admin filter owner and the planned Admin form consumers have been updated in source. Focused Pest assertions were added for the component, Kehadiran, Rekap Harian, Audit Log, Client, Project, Pegawai, and inline quick-status groups. The generic `x-ui.filter-panel` / `x-ui.modal` owners remain unchanged. Correction, leave, and overtime status navigation remains inline and non-collapsible.
+
+**Verification status at this checkpoint:**
+
+| Check | Status | Evidence |
+|---|---|---|
+| GitHub source/documentation commits | Committed | Branch content fetched again after updates; see PR #41 commit history. |
+| PHP/Blade syntax | Not run | This ChatGPT session has no repository checkout or PHP/Laravel runtime. |
+| Focused Pest tests | Authored, not run | No GitHub Actions run or commit status was returned for the checkpoint. |
+| Pint | Not run | No PHP runtime/vendor installation available in this session. |
+| PHPStan | Not run | No PHP runtime/vendor installation available in this session. |
+| Production asset build | Not run | No Node project checkout/runtime available in this session. |
+| Browser / responsive / keyboard QA | Pending owner localhost review | Must be checked in Light and Dark at all listed widths; source assertions are not browser evidence. |
+
+**Focused test command for the owner to run locally:**
+
+```bash
+php artisan test \
+  tests/Feature/ReportUiComponentsTest.php \
+  tests/Feature/UiModalComponentTest.php \
+  tests/Feature/AdminAttendancePageTest.php \
+  tests/Feature/AdminDailyAttendanceLivewireTest.php \
+  tests/Feature/AdminAuditLogPageTest.php \
+  tests/Feature/AdminClientLocationTest.php \
+  tests/Feature/AdminProjectTest.php \
+  tests/Feature/AdminEmployeePageTest.php \
+  tests/Feature/AdminQuickStatusFilterPresentationTest.php
+```
+
+**Additional project checks:**
+
+```bash
+composer lint:check
+composer types:check
+npm run build
+php artisan test
+```
+
+**Browser acceptance routes:**
+
+- `/admin/kehadiran`
+- `/admin/rekap-harian`
+- `/admin/audit-log`
+- `/admin/clients`
+- `/admin/projects`
+- `/admin/pegawai`
+- `/admin/koreksi-absensi`
+- `/admin/permohonan`
+- `/admin/lembur`
+
+For each route, inspect 360, 390, 767, 768, 769, 1024, and 1280 CSS px in Light and Dark. Verify that the same fields remain mounted when switching across 768px, mobile focus is trapped/restored, Escape and backdrop close the overlay, internal modal scrolling works, desktop disclosure works, quick-status pills stay visible, query/Livewire behavior is unchanged, and no page-level horizontal overflow appears. Record browser/version, route, viewport, theme, tested SHA, and any defects before marking visual refinement complete.
+
+This section records implementation and handoff only. It does not mark the T6 tasks complete or claim that any runtime check passed.
