@@ -184,3 +184,15 @@ it('paginates daily attendance employees before calculating their status', funct
         ->assertSee('Pegawai nomor 51')
         ->assertDontSee('Pegawai nomor 1');
 });
+
+
+it('renders the audit log table only on desktop and cards on mobile', function () {
+    $admin = reportingUser(UserRole::Admin);
+
+    $this->actingAs($admin)
+        ->get(route('admin.audit-logs.index'))
+        ->assertOk()
+        ->assertSee('class="hidden md:block overflow-x-auto"', false)
+        ->assertSee('class="md:hidden space-y-3"', false);
+});
+
