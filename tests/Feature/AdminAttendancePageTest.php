@@ -68,10 +68,10 @@ it('keeps the attendance filter header and fields inside one collapsible card', 
 
     $form = $forms->item(0);
     $panel = $xpath->query('ancestor::*[@x-show="open"]', $form)->item(0);
-    expect($panel)->toBeInstanceOf(\DOMElement::class);
+    expect($panel)->toBeInstanceOf(DOMElement::class);
 
     $card = $xpath->query('ancestor::*[contains(@class, "rounded") and contains(@class, "border")]', $panel)->item(0);
-    expect($card)->toBeInstanceOf(\DOMElement::class);
+    expect($card)->toBeInstanceOf(DOMElement::class);
 
     $cardHtml = $document->saveHTML($card);
 
