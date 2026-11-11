@@ -2,6 +2,7 @@
 
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\User;
@@ -194,4 +195,29 @@ it('renders the audit log table only on desktop and cards on mobile', function (
         ->assertSee('hidden md:block', false)
         ->assertSee('md:hidden space-y-3', false)
         ->assertSee('class="overflow-x-auto"', false);
+});
+
+
+it('renders compact filter controls and readable audit details on mobile cards', function () {
+    $admin = reportingUser(UserRole::Admin);
+
+    AuditLog::query()->create([
+        'user_id' => $admin->id,
+        'action' => 'account.temporary_password.revealed',
+        'auditable_type' => $admin->getMorphClass(),
+        'auditable_id' => $admin->id,
+        'ip_address' => '127.0.0.1',
+        'created_at' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.audit-logs.index'))
+        ->assertOk()
+        ->assertSee('py-3 sm:py-4', false)
+        ->assertSee('ml-auto', false)
+        ->assertSee('Aksi')
+        ->assertSee('account.temporary_password.revealed')
+        ->assertSee('Objek')
+        ->assertSee('IP address')
+        ->assertSee('break-all', false);
 });
