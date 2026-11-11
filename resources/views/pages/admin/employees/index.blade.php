@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Manajemen Akun')">
-    <x-ui.page x-data="{ filterOpen: false }">
+    <x-ui.page>
         <x-admin.page-header
             :title="__('Manajemen Pegawai')"
             :description="__('Kelola akun Employee dan Admin beserta data kepegawaiannya.')"
@@ -8,7 +8,6 @@
                 <x-ui.button href="{{ route('admin.password-reset-requests.index') }}" variant="outline">
                     {{ __('Permintaan reset password') }}
                 </x-ui.button>
-                <x-ui.filter-toggle controls="employee-filter-dialog" :count="(int) request()->filled('q') + (int) request()->filled('status')" />
                 @if (auth()->user()?->isSuperadmin())
                     <x-ui.button href="{{ route('admin.employees.create') }}" variant="primary" icon="plus">
                         {{ __('Tambah akun') }}
@@ -19,10 +18,12 @@
 
         <x-admin.flash-message />
 
-        <x-ui.filter-panel id="employee-filter-dialog" :title="__('Filter akun')">
+        @php($activeFilterCount = (int) request()->filled('q') + (int) request()->filled('status'))
+
+        <x-admin.filter-panel collapsible :title="__('Filter akun')" :summary="$activeFilterCount.' aktif'">
             <form
                 method="GET"
-                class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
+                class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.7fr)_auto] xl:items-end"
             >
                 <x-ui.input
                     name="q"
@@ -38,7 +39,7 @@
                     <flux:select.option value="inactive">{{ __('Nonaktif') }}</flux:select.option>
                 </x-ui.select>
 
-                <div class="flex gap-2 sm:col-span-2 sm:justify-end lg:col-span-1">
+                <div class="flex flex-wrap gap-2 md:col-span-2 md:justify-end xl:col-span-1">
                     <x-ui.button
                         type="submit"
                         variant="outline"
@@ -61,7 +62,7 @@
                     @endif
                 </div>
             </form>
-        </x-ui.filter-panel>
+        </x-admin.filter-panel>
 
         @if ($employees->count())
             <p class="text-sm text-[var(--sanmal-text-muted)]">
