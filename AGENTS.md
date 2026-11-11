@@ -45,7 +45,7 @@ Pertahankan Flux untuk perilaku dan rendering komponen yang sudah disediakan. Gu
 - Admin: dialek **Instrumen Presisi**.
 - Employee: dialek **Hangat Operasional**.
 - Kedua dialek berbagi bahasa interaksi yang sama, tetapi tidak harus memiliki density, radius, atau komposisi layout yang identik.
-- Pertahankan struktur halaman dan responsive behavior yang ada kecuali perubahan tersebut secara eksplisit masuk scope desain yang disetujui.
+- Dalam scope PR #41, perbaikan layout halaman memang termasuk pekerjaan: container, sizing, spacing, grid/flex, hierarchy, alignment, dan responsive behavior harus diselesaikan. Di luar scope UI Redesign, pertahankan struktur halaman kecuali perubahan disetujui secara eksplisit.
 - Bahasa UI aplikasi konsisten dalam Bahasa Indonesia.
 
 ### Komponen dan interaksi
@@ -160,6 +160,17 @@ After every edit to PHP, Blade, Pest tests, or configuration:
 - Add a small automated/static check or focused test when a recurring escaping failure can be detected mechanically.
 - Prefer minimal, isolated changes; do not bundle unrelated edits into the same commit.
 - Report separate statuses for content committed, syntax verified, focused test verified, and broader suite verified. These are not interchangeable.
+
+### Component-first, cross-route completion (mandatory for PR #41)
+
+1. When a reusable component or repeated pattern is selected, inventory every active consumer across Admin, shared authenticated, Employee, and Auth routes in PAGE-ADOPTION-MATRIX.md.
+2. Complete the canonical owner and all route consumers in the same component slice. Do not leave the same component visually unfinished on another route because that route belongs to a later workflow task.
+3. Component completion includes sizing, spacing, typography, alignment, width/content constraints, grid/flex integration, and responsive behavior at every usage—not only functional behavior or the first page where it was found.
+4. After shared component dependencies are globally complete, finish page-specific composition for every route in the current T6/T7/T8 workflow: container, vertical rhythm, hierarchy, grid/flex, action placement, and responsive behavior.
+5. A route is not visually refined until both its page composition and all shared component consumers are complete. Source adoption (`adopted`) is not visual completion.
+6. A component defect discovered later reopens the component slice and requires checking every consumer. Do not ship route-local patches that reintroduce cross-page drift.
+7. An exception requires a concrete domain reason, explicit owner approval, and a verification plan. It cannot be used to defer sizing or responsive work.
+8. T9 is the final regression/visual acceptance gate. Known layout defects must be fixed in T6–T8, not deferred to T9.
 
 ## 10. Canonical UI ownership and review guardrails
 
