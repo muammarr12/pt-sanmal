@@ -87,6 +87,18 @@ The wrapper forwards its variant to Flux. Do not assume a new semantic color or 
 - Status quick filters that navigate to a filtered URL remain semantic anchors and reuse x-ui.button through its href API. Preserve query parameters other than pagination, mark only the active destination with aria-current=page, and keep domain-specific status labels/indicators in the page or domain adapter.
 - Livewire loading indicators and disabled states must name the relevant wire:target. Traditional form submitGuard is only for the existing adopted forms; do not apply both guards to the same submission without a demonstrated reason.
 
+### Responsive filter and overflow contract — owner-approved 2026-11-12
+
+- **Desktop and tablet:** Admin filter forms use the inline collapsible \`x-admin.filter-panel\`. Tablet retains this interaction pattern, while the field grid, control widths, and gaps adapt to the actual available content width.
+- **Mobile:** use the modal filter pattern composed from \`x-ui.filter-toggle\` and \`x-ui.filter-panel\`. This keeps long filter forms out of the page flow and reduces excessive page scrolling.
+- The viewport changes only the presentation. Field definitions, values, options, validation, applied-filter state, query-string/URL behavior, Livewire bindings, and apply/reset semantics remain the same. Do not implement separate filter logic for mobile and desktop.
+- Keep \`x-admin.filter-panel\` (inline card/disclosure) distinct from \`x-ui.filter-panel\` (modal filter). Keep \`x-ui.modal\` Alpine state ownership distinct from Livewire-owned \`flux:modal\`.
+- The page/document root, page container, filter panel, form, and modal must remain free of horizontal overflow.
+- Horizontal scrolling is permitted only within the smallest component that genuinely needs it (for example, a wide data table). The scroll region must contain the overflow; it must not widen the page or create document-level horizontal scrolling.
+- A table may retain readable minimum column widths and scroll locally. Do not compress dense data columns until values/actions become unreadable or inaccessible merely to avoid local table scrolling.
+- At tablet widths, adapt filter grids and action placement to available space. Do not force a fixed desktop column count when it causes clipping or overflow.
+
+
 ### Exception and review policy
 
 A screen-local implementation is acceptable only when the behavior is genuinely unique to that workflow and no existing owner can represent it without distorting semantics. Record the domain reason next to the implementation or in the page adoption record.
