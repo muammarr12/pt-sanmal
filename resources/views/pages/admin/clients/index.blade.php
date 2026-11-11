@@ -75,7 +75,7 @@
             </div>
 
             @if ($offices->count() > 0)
-                <div class="hidden overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-card md:block dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
+                <div class="hidden overflow-hidden rounded-2xl bg-sanmal-surface-card shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40 md:block">
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[760px] text-left text-sm">
                             <thead class="bg-sanmal-surface-secondary text-xs text-sanmal-text-secondary dark:bg-sanmal-surface-secondary-dark">
@@ -106,7 +106,7 @@
 
                 <div class="grid gap-2.5 md:hidden">
                     @foreach ($offices as $office)
-                        <article class="min-w-0 rounded-xl border border-sanmal-border bg-sanmal-surface-card p-3 dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
+                        <article class="min-w-0 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
                             <div class="flex min-w-0 items-start justify-between gap-3">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -161,7 +161,7 @@
             </div>
 
             @if ($clients->count() > 0)
-                <div class="hidden overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-card md:block dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
+                <div class="hidden overflow-hidden rounded-2xl bg-sanmal-surface-card shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40 md:block">
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[760px] text-left text-sm">
                             <thead class="bg-sanmal-surface-secondary text-xs text-sanmal-text-secondary dark:bg-sanmal-surface-secondary-dark">
@@ -202,7 +202,7 @@
 
                 <div class="grid gap-3 md:hidden">
                     @foreach ($clients as $client)
-                        <article class="min-w-0 rounded-xl border border-sanmal-border bg-sanmal-surface-card p-3 dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
+                        <article class="min-w-0 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
                             <div class="flex min-w-0 items-start justify-between gap-3">
                                 <div class="min-w-0 flex-1">
                                     <a
