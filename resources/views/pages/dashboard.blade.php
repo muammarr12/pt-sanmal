@@ -12,8 +12,8 @@
             </x-ui.page-header>
 
             <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.85fr)]">
-                <section aria-labelledby="attendance-overview-heading" class="xl:h-full">
-                    <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden">
+                <section aria-labelledby="attendance-overview-heading" data-test="admin-operational-hero" class="xl:h-full">
+                    <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden rounded-3xl shadow-[var(--shadow-sanmal-card)]">
                         <div class="bg-sanmal-surface-sidebar px-5 py-5 text-[var(--sanmal-text-primary)] dark:bg-sanmal-surface-sidebar-dark sm:px-6">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="min-w-0 flex-1">
@@ -23,7 +23,7 @@
                                     </h2>
                                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ __('pegawai aktif telah hadir') }}</p>
                                     <div
-                                        class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/70 dark:bg-sanmal-surface-elevated-dark"
+                                        class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/70 dark:bg-sanmal-surface-elevated-dark"
                                         role="progressbar"
                                         aria-label="{{ __('Persentase kehadiran hari ini') }}"
                                         aria-valuemin="0"
@@ -44,18 +44,18 @@
                             </div>
                         </div>
 
-                        <div class="grid flex-1 grid-cols-3 divide-x divide-sanmal-border">
-                            <div class="min-w-0 p-3 sm:p-4">
-                                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum lengkap') }}</p>
-                                <p class="mt-1 text-xl font-semibold sanmal-numeric text-sanmal-warning sm:text-2xl">{{ number_format($incompleteToday) }}</p>
+                        <div class="grid flex-1 grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-sanmal-surface-card">
+                            <div class="min-w-0 p-4 rounded-2xl bg-sanmal-warning-surface/30 dark:bg-sanmal-warning-surface/10 border border-sanmal-warning/15">
+                                <p class="text-xs font-medium leading-4 text-sanmal-warning-text sm:text-sm">{{ __('Belum lengkap') }}</p>
+                                <p class="mt-1 text-2xl font-bold sanmal-numeric text-sanmal-warning">{{ number_format($incompleteToday) }}</p>
                             </div>
-                            <div class="min-w-0 p-3 sm:p-4">
-                                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Perlu ditinjau') }}</p>
-                                <p class="mt-1 text-xl font-semibold sanmal-numeric text-sanmal-danger sm:text-2xl">{{ number_format($needsReviewToday) }}</p>
+                            <div class="min-w-0 p-4 rounded-2xl bg-sanmal-danger-surface/30 dark:bg-sanmal-danger-surface/10 border border-sanmal-danger/15">
+                                <p class="text-xs font-medium leading-4 text-sanmal-danger-text sm:text-sm">{{ __('Perlu ditinjau') }}</p>
+                                <p class="mt-1 text-2xl font-bold sanmal-numeric text-sanmal-danger">{{ number_format($needsReviewToday) }}</p>
                             </div>
-                            <div class="min-w-0 p-3 sm:p-4">
-                                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum ada catatan') }}</p>
-                                <p class="mt-1 text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($noRecordToday) }}</p>
+                            <div class="min-w-0 p-4 rounded-2xl bg-sanmal-surface-secondary/60 dark:bg-sanmal-surface-secondary-dark/60 border border-sanmal-border/30">
+                                <p class="text-xs font-medium leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum ada catatan') }}</p>
+                                <p class="mt-1 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ number_format($noRecordToday) }}</p>
                             </div>
                         </div>
                     </x-ui.card>
@@ -64,34 +64,34 @@
                 <section aria-labelledby="admin-queue-heading" class="space-y-3 xl:flex xl:h-full xl:flex-col">
                     <div class="flex items-baseline justify-between gap-3 px-1">
                         <h2 id="admin-queue-heading" class="text-base font-semibold text-[var(--sanmal-text-primary)]">{{ __('Antrean tindakan') }}</h2>
-                        <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Butuh keputusan') }}</p>
+                        <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Butuh keputusan') }}</p>
                     </div>
 
-                    <x-ui.card padding="p-0" class="xl:flex-1">
-                        <nav aria-label="{{ __('Antrean tindakan') }}" class="divide-y divide-sanmal-border">
-                            <a href="{{ route('admin.leave-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 rounded-t-[var(--sanmal-dialect-radius-lg)] px-4 py-3 transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
-                                    <flux:icon name="document-text" class="size-4" />
+                    <x-ui.card padding="p-0" class="xl:flex-1 rounded-3xl shadow-[var(--shadow-sanmal-card)] overflow-hidden">
+                        <nav aria-label="{{ __('Antrean tindakan') }}" class="divide-y divide-sanmal-border/40">
+                            <a href="{{ route('admin.leave-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue shadow-sm">
+                                    <flux:icon name="document-text" class="size-5" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Permohonan menunggu') }}</span>
-                                <span class="text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ number_format($pendingLeave) }}</span>
-                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" />
+                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingLeave > 0 ? 'text-sanmal-warning' : '' }}">{{ number_format($pendingLeave) }}</span>
+                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
                             </a>
-                            <a href="{{ route('admin.overtime-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-4 py-3 transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
-                                    <flux:icon name="clock" class="size-4" />
+                            <a href="{{ route('admin.overtime-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue shadow-sm">
+                                    <flux:icon name="clock" class="size-5" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Persetujuan lembur menunggu') }}</span>
-                                <span class="text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ number_format($pendingOvertime) }}</span>
-                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" />
+                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingOvertime > 0 ? 'text-sanmal-warning' : '' }}">{{ number_format($pendingOvertime) }}</span>
+                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
                             </a>
-                            <a href="{{ route('admin.daily-attendance', ['date' => $todayDate]) }}" class="group flex min-h-20 items-center gap-3 rounded-b-[var(--sanmal-dialect-radius-lg)] px-4 py-3 transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-warning-text">
-                                    <flux:icon name="exclamation-triangle" class="size-4" />
+                            <a href="{{ route('admin.daily-attendance', ['date' => $todayDate]) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-warning-surface text-sanmal-warning-text shadow-sm">
+                                    <flux:icon name="exclamation-triangle" class="size-5" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Catatan perlu ditinjau') }}</span>
-                                <span class="text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ number_format($needsReviewToday) }}</span>
-                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" />
+                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $needsReviewToday > 0 ? 'text-sanmal-danger' : '' }}">{{ number_format($needsReviewToday) }}</span>
+                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
                             </a>
                         </nav>
                     </x-ui.card>
