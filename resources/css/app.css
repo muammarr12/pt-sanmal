@@ -210,9 +210,10 @@
 }
 
 
-/* Shared form-control interactions. data-flux-control is verified against the locked Flux 2.20.1 source. */
+/* Theme colors switch atomically; only focus elevation animates on shared controls. */
+/* data-flux-control is verified against the locked Flux 2.20.1 source. */
 [data-flux-control] {
-    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    transition: box-shadow 150ms ease;
 }
 
 :is(input, textarea, select)[data-flux-control]:hover:not(:disabled):not([readonly]) {
@@ -299,7 +300,7 @@ select:focus[data-flux-control] {
         background-color: var(--color-sanmal-brand-blue) !important;
         border-color: var(--color-sanmal-brand-blue) !important;
         color: #ffffff !important;
-        transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+        transition: box-shadow 150ms ease;
     }
 
     .sanmal-button-primary:hover:not(:disabled, [disabled]) {
@@ -344,7 +345,7 @@ select:focus[data-flux-control] {
         background-color: var(--color-sanmal-surface-primary) !important;
         border-color: var(--sanmal-control-border) !important;
         color: #0e3b6b !important;
-        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+        transition: box-shadow 150ms ease;
     }
 
     .sanmal-button-secondary:hover:not(:disabled, [disabled]) {
@@ -373,7 +374,7 @@ select:focus[data-flux-control] {
         background-color: transparent !important;
         border-color: transparent !important;
         color: var(--sanmal-text-secondary) !important;
-        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+        transition: box-shadow 150ms ease;
     }
 
     .sanmal-button-ghost:hover:not(:disabled, [disabled]) {
@@ -387,7 +388,7 @@ select:focus[data-flux-control] {
         background-color: #b91c1c !important;
         border-color: #b91c1c !important;
         color: #ffffff !important;
-        transition: background-color 150ms ease, border-color 150ms ease;
+        transition: box-shadow 150ms ease;
     }
 
     .sanmal-button-danger:hover:not(:disabled, [disabled]) {
