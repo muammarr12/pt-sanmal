@@ -2,7 +2,7 @@
 
 **Source baseline:** `feature/ui-redesign` at `8aeb51895420831a2e50e0c9a075ea5445fc8c24`  
 **Working branch:** `feature/ui-foundation-standardization`  
-**Audit date:** 2026-11-11  
+**Audit date:** 2026-11-12  
 **Scope:** every active rendered UI page discovered from routes, Fortify view configuration, controller view returns, Livewire page registrations, and the active page tree.
 
 ## Status definitions
@@ -13,10 +13,11 @@
 - `adopted`: source uses the applicable canonical contracts and has focused regression coverage ready. This is source adoption only; it does not imply visual/layout refinement or runtime verification.
 - `locally verified`: owner has executed the recorded local tests/build/browser checks and supplied evidence tied to a commit.
 
-The separate **Visual/layout refinement** column tracks page composition and visual completion. Its values are `pending`, `in progress`, `refined`, or `exception`. `refined` means the route's page-specific composition is complete and all shared component consumers used by that route are globally complete. `locally verified` remains a separate evidence gate.
 - `exception`: only with a concrete technical/product-design reason, explicit owner approval, and verification plan documented below.
 
-All rows start at `not started`. A source-level audit or existing historical QA note does not mark a row locally verified for this workstream.
+The separate **Visual/layout refinement** column tracks page composition and visual completion. Its values are `pending`, `in progress`, `refined`, or `exception`. `refined` means the route's page-specific composition is complete and all shared component consumers used by that route are globally complete. `locally verified` remains a separate evidence gate.
+
+The inventory originally started with all rows at `not started`. Current 40 active route entries are now `adopted` at source level, while their Visual/layout refinement status starts at `pending`. A source-level audit or historical QA note does not mark a row locally verified.
 
 ## Inventory method and coverage
 
@@ -46,6 +47,35 @@ Source adoption and visual completion are intentionally independent:
 Check every applicable route for container sizing/gutters, vertical rhythm, section hierarchy, component sizing/spacing, grid/flex alignment and wrapping, content constraints, responsive stacking or table/card/scroll strategy, overflow, long content, Light/Dark, keyboard/touch, and reduced motion. Baseline widths are 360px, 768px, and 1280px; critical workflows also receive a 200% zoom check.
 
 Do not mark a reusable component complete until all consumers in this matrix are updated or have approved exceptions. Do not mark a route refined while its page-specific composition remains unfinished.
+## Component-slice ledger
+
+This ledger tracks the reusable owners and repeated layout patterns that may be selected during T6–T8. `not assessed` means the component slice has not yet been worked through under the new cross-route completion rule; it does not assert that the component is defective. Before closing a slice, reconcile every consumer against the 40 route rows above. If no change is warranted, record `no change required` with source/test evidence rather than leaving the slice ambiguous.
+
+| Component / pattern slice | Canonical owner(s) | Consumer scope | Status | Evidence / decision |
+|---|---|---|---|---|
+| Page container and gutters | x-ui.page | Every active route that uses the shared page container; preserve the dedicated Auth simple shell | not assessed | — |
+| Page headers and section rhythm | x-ui.page-header, x-ui.section, x-admin.page-header adapter | All Admin, Employee/shared, and Auth consumers listed above | not assessed | — |
+| Buttons and action links | x-ui.button over Flux | Every route using action or navigation controls through the shared owner | not assessed | — |
+| Field shell and text controls | x-ui.field, x-ui.input, x-ui.select, x-ui.textarea, x-ui.checkbox | Every route using these form controls | not assessed | — |
+| Date-only fields | x-ui.date-picker + date-picker.js | All date-only consumers; preserve independent domain dates and Week Date Strip/calendar owners | not assessed | — |
+| Badges and status indicators | x-ui.badge + domain status adapters | Every route displaying generic or domain status | not assessed | — |
+| Cards and record surfaces | x-ui.card + domain card compositions | Every route using shared cards; retain semantic table/list patterns where appropriate | not assessed | — |
+| Metadata and identity display | x-ui.metadata-item, x-ui.avatar, x-employee.identity-header | All matching Admin, Employee, dashboard, and detail consumers | not assessed | — |
+| Empty and feedback states | x-ui.empty-state, x-ui.flash-message, Flux callout/toast | Every route with collection, session, validation, or contextual feedback | not assessed | — |
+| Dialogs and photo preview | x-ui.modal, Flux modal, x-ui.photo-preview, x-attendance.photo-preview | All dialog/photo consumers; preserve their distinct state owners and domain actions | not assessed | — |
+| Filters and disclosures | x-ui.filter-toggle, x-ui.filter-panel, x-admin.filter-panel, domain filter owners | Every filter consumer; preserve URL/Livewire draft/apply contracts | not assessed | — |
+| Export actions | x-ui.export-button and workflow export owners | Every route exposing export; preserve server URL/data scope and modal IDs | not assessed | — |
+| Notification preview/list | x-ui.notification-dropdown and notifications page composition | Shell and notification route consumers | not assessed | — |
+| Admin location composition | x-admin.location-address-picker, x-admin.location-map-link | Client/Location create/edit/detail and any other listed consumer | not assessed | — |
+| Dashboard compositions | x-dashboard.action-card, x-dashboard.stat-card | Dashboard and personal dashboard route entries | not assessed | — |
+| Auth compositions | x-auth-header, x-auth-session-status, Auth shell | All active Auth route entries, preserving dedicated shell behavior | not assessed | — |
+| Attendance calendar and summary | x-attendance.calendar, x-attendance.calendar-indicator, x-attendance.time-summary, x-attendance.info-card | Attendance route and any other matrix consumer; preserve Week Strip/calendar semantics | not assessed | — |
+| Camera, evidence, and GPS presentation | x-attendance.camera, x-attendance.photo-preview, attendance-photo.js | Attendance workflow consumers only; preserve camera/GPS/evidence behavior | not assessed | — |
+| Tables, record lists, and pagination | Native semantic tables, Flux tables, domain cards/lists, Laravel/Livewire pagination | Every tabular/list route; choose representation by data semantics | not assessed | — |
+| App shell and navigation | App/Auth layouts, sidebar-section, user menu, Flux navigation | All authenticated and Auth shell consumers | not assessed | — |
+
+Component slice statuses: `not assessed`, `in progress`, `complete`, `no change required`, or `approved exception`. `complete` requires all consumers updated and responsive/theme checks recorded. Exceptions require explicit owner approval and must identify the affected route(s).
+
 ## Admin pages
 
 | Route name | Path | Entry view / component | Shell | Current shared owners observed | Status | Visual/layout refinement | Local evidence |
