@@ -463,6 +463,7 @@ it('renders employee GET filters through the adaptive Admin panel', function () 
         ->assertSee('name="q"', false)
         ->assertSee('name="status"', false)
         ->assertSee('EMP-ADAPTIVE')
+        ->assertSee('2 aktif')
         ->assertDontSee('employee-filter-dialog', false)
         ->getContent();
 
