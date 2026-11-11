@@ -138,6 +138,26 @@ npm run ui:baseline
 This existing baseline covers only its documented Admin/Employee route subset and widths 360, 768, and 1280px; it is not full route coverage.
 
 
+## T3 theme initialization and transition checkpoint
+
+Owner decision: do not use Playwright for this UI standardization pass. Keep automated UI coverage small and rely on source review, existing PHP/JavaScript checks, CI, and this focused manual browser checkpoint.
+
+Source findings on `feature/ui-foundation-standardization`:
+- The shared head previously emitted `@vite(...)` before `@fluxAppearance`; the order has been changed so Flux resolves the persisted appearance before app assets.
+- Flux controls previously transitioned background and border colors for 150ms. SanMal button variants also transitioned theme-dependent background, border, and/or text colors. These properties now switch atomically; only box-shadow/focus elevation remains transitioned.
+- Flux remains the single owner of persisted appearance and the root `.dark` state. No second localStorage key, duplicate Alpine store, navigation listener, arbitrary delay, or global transition reset was added.
+- This source change addresses two evidenced causes of staggered rendering, but it does not prove that all refresh/navigation flashes are gone. The Livewire navigation path still requires the manual check below.
+
+Manual check (owner-run; no Playwright):
+1. In Dark mode, hard-refresh an Admin page containing Flux fields and SanMal buttons. Confirm the first visible frame is Dark.
+2. Navigate with `wire:navigate` between two Admin pages that contain forms, then to an Employee page. Confirm fields, buttons, labels, icons, cards, and shell surfaces never flash Light.
+3. Repeat in Light mode and verify no stale Dark styles.
+4. Toggle Light↔Dark repeatedly using desktop, mobile, and Auth theme controls. Confirm colors change together without fields/buttons lagging behind page surfaces.
+5. Open a dropdown, dialog, and datepicker in each theme; confirm overlays and controls inherit the active semantic tokens.
+6. Enable reduced motion and confirm focus/interaction transitions remain reduced without affecting theme correctness.
+
+Record browser/version, route sequence, viewport, theme, and observed result. If any flash remains, capture a short screen recording and note the exact component and navigation sequence. Until this is recorded, T3 remains source-adjusted but not browser-verified.
+
 ## Page-by-page smoke checklist
 
 Inspect every route below at **360px, 768px, and 1280px**, in **Light and Dark**. On every page check Plus Jakarta Sans body typography, IBM Plex Sans tabular numerals where numeric data is shown, shared page gutters/vertical rhythm where x-ui.page owns the container, no horizontal overflow/clipping, readable hierarchy, visible focus, and stable loading/empty/error states. Auth simple pages intentionally use their own centered-card shell rather than x-ui.page.
