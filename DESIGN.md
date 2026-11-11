@@ -43,10 +43,14 @@ Light and Dark must preserve the same semantic hierarchy. Theme initialization m
 - At narrow widths, choose a deliberate stack/wrap/card/scroll strategy based on data semantics; preserve all important values and actions. Dense comparison tables may scroll, while independent record summaries may become cards.
 - Keep scroll ownership explicit. A table's internal scrolling must not clip sibling forms or the shared page shell.
 
-## Shape, borders, elevation, and icons
+## Shape, elevation, and shadow paradigm
 
-- Reuse the existing SanMal radius tokens and component dialects.
-- Prefer borders and surface contrast over decorative shadows.
+- **Soft Layered Shadows over Borders:**
+  - Kartu kontainer, modal, popover, dan panel floating mengadopsi bayangan berlapis modern (*soft layered shadow*) menggantikan garis batas kaku.
+  - **Card / Surface Default:** `shadow-[0_2px_12px_-4px_rgba(14,59,107,0.06),0_1px_3px_rgba(0,0,0,0.04)]` dengan radius `rounded-xl`.
+  - **Card Interaktif / Hover:** `hover:shadow-[0_8px_24px_-4px_rgba(14,59,107,0.12),0_2px_6px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-200`.
+  - **Modal, Dropdown, Dialog:** `shadow-2xl` dengan radius `rounded-2xl` dan `backdrop-blur-sm`.
+  - Pada Dark mode, shadow secara alami diredam dan digantikan dengan elevasi kontras surface (`dark:bg-sanmal-surface-card-dark`, `dark:bg-sanmal-surface-elevated-dark`).
 - Icons must have consistent size, alignment, and accessible labels when they are the only control content.
 - Interactive targets must remain comfortable on touch; important touch controls should aim for approximately 44px.
 

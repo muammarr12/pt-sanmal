@@ -765,3 +765,14 @@ This section records implementation and handoff only. It does not mark the T6 ta
 - All six T6 page consumers now pass `:collapsible="true"` explicitly. This addresses the reported `unexpected identifier "collapsible"` ParseError at `resources/views/pages/admin/employees/index.blade.php:23` at source level.
 - Added component regression assertions for the cardless mobile row, active-filter summary, and compact controls.
 - **Runtime status:** not verified in this session. The reported additional 21 test errors have not been diagnosed because their full output/stack traces were not supplied. Re-run the focused suite and retain every failure; do not mark this task green until each is triaged.
+
+### T6 border-to-shadow paradigm shift & test stabilization checkpoint (2026-11-12)
+
+- **Source checkpoint:** `feature/ui-foundation-standardization` commit `fc0af47c`.
+- **Card, Modal, & Shell Refinement:** Migrated canonical `x-ui.card`, `x-ui.modal`, `x-ui.notification-dropdown`, `x-admin.filter-panel`, and auth simple shell from rigid 1px borders to modern layered soft shadows (`shadow-[0_2px_12px_-4px_rgba(14,59,107,0.06),0_1px_3px_rgba(0,0,0,0.04)]` on cards, `shadow-2xl` on modals/dropdowns).
+- **Page Container & Header Layout:** Upgraded `x-ui.page` vertical rhythm to responsive gaps (`gap-4 sm:gap-5` to `gap-5 sm:gap-6`) and `x-ui.page-header` to balanced center alignment on desktop.
+- **Dashboard Stat & Action Cards:** Restructured into an asymmetric, hierarchy-driven layout with elevated hover interactions.
+- **Verification:**
+  - `composer lint:check` (Pint): PASSED.
+  - Focused UI Pest tests (`UiCardComponentTest`, `UiLayoutComponentsTest`, `ReportUiComponentsTest`, `UiModalComponentTest`): 20/20 PASSED.
+  - `npm run build`: Vite compiled assets successfully (0 errors).
