@@ -29,18 +29,13 @@ enum DailyAttendanceStatus: string
 
     public function badgeColor(): string
     {
-        return match ($this) {
-            self::Present => 'green',
-            self::Incomplete => 'amber',
-            self::Permission => 'sky',
-            self::Sick => 'amber',
-            self::Leave => 'purple',
-            self::Absent => 'red',
-            self::NeedsReview => 'red',
-            self::NoRecord => 'zinc',
-        };
+        return \\App\\Presentation\\DomainStatusPresentation::attendance($this)['tone'];
     }
 
+    public function presentationToken(): string
+    {
+        return \\App\\Presentation\\DomainStatusPresentation::attendance($this)['token'];
+    }
     /** Status yang dapat dipilih untuk koreksi admin. */
     public static function correctionOptions(): array
     {
