@@ -13,6 +13,7 @@
     'calendarLabel' => null,
     'startModel' => null,
     'endModel' => null,
+    'rangeAction' => null,
     'clearable' => true,
     'required' => false,
     'disabled' => false,
@@ -44,6 +45,10 @@
         throw new \InvalidArgumentException('The range date picker requires distinct Livewire model names.');
     }
 
+    if ($mode === 'range' && filled($rangeAction) && (filled($startModel) || filled($endModel))) {
+        throw new \\InvalidArgumentException('The range date picker cannot combine an atomic action with Livewire endpoint models.');
+    }
+
     if ($mode === 'range' && (filled($startModel) !== filled($endModel))) {
         throw new \InvalidArgumentException('The range date picker requires both Livewire model names.');
     }
@@ -61,6 +66,7 @@
         'maxDate' => $maxDate,
         'startModel' => $startModel,
         'endModel' => $endModel,
+        'rangeAction' => $rangeAction,
         'calendarLabel' => $calendarLabel ?? $label ?? __('Pilih tanggal'),
         'calendarId' => $controlId.'-calendar',
         'serverInvalid' => $hasError,
@@ -124,7 +130,7 @@
             type="hidden"
             name="{{ $name }}"
             value="{{ $startValue }}"
-            @if (filled($startModel))
+            @if (filled($startModel) && ! ($mode === 'range' && filled($rangeAction)))
                 @if ($mode === 'range')
                     wire:model="{{ $startModel }}"
                 @else
@@ -140,7 +146,7 @@
                 type="hidden"
                 name="{{ $endName }}"
                 value="{{ $endValue }}"
-                @if (filled($endModel)) wire:model="{{ $endModel }}" @endif
+                @if (filled($endModel) && ! filled($rangeAction)) wire:model="{{ $endModel }}" @endif
                 @disabled($disabled)
             />
 
