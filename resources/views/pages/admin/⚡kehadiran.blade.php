@@ -116,7 +116,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->workType = $this->filterWorkType;
 
         $this->syncDraftFiltersFromApplied();
-        $this->resetValidation();
+        $this->resetValidation('dateFrom');
+        $this->resetValidation('dateTo');
 
         $this->invalidateAttendanceResults();
     }
