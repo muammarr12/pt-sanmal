@@ -578,8 +578,8 @@ it('renders a compact mobile disclosure for the admin attendance filters', funct
         ->test('pages::admin.kehadiran')
         ->assertSee('Filter absensi')
         ->assertSee('0 aktif')
-        ->assertSee('aria-controls="admin-attendance-filter-controls"', false)
-        ->assertSee('x-show="filtersOpen"', false)
+        ->assertSee('x-bind:aria-controls="$id(\'admin-filter-panel\')"', false)
+        ->assertSee('x-show="open"', false)
         ->assertSee('sm:grid-cols-2 lg:grid-cols-2', false)
         ->assertDontSee('lg:grid-cols-5', false);
 });
@@ -591,7 +591,7 @@ it('keeps the active filter count visible while the filter controls are collapse
         ->test('pages::admin.kehadiran')
         ->set('search', 'Makassar')
         ->assertSee('1 aktif')
-        ->assertSee('x-show="filtersOpen"', false);
+        ->assertSee('x-show="open"', false);
 });
 
 it('renders the export action in a horizontal inline group', function () {
