@@ -24,6 +24,22 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         expect($source)
             ->not->toMatch('/\\b(?:text|bg|border|ring|outline)-(?:red|green|amber|yellow|blue|sky|purple)-(?:50|100|200|300|400|500|600|700|800|900|950)\\b/', $path);
     }
+
+    $activeFilterPaths = [
+        'resources/views/pages/admin/attendance-corrections/index.blade.php',
+        'resources/views/pages/admin/leave-requests/index.blade.php',
+        'resources/views/pages/admin/overtime-requests/index.blade.php',
+        'resources/views/pages/employee/leave-requests/index.blade.php',
+    ];
+
+    foreach ($activeFilterPaths as $path) {
+        $source = file_get_contents(base_path($path));
+
+        expect($source)
+            ->not->toContain('text-white')
+            ->not->toContain('bg-white ');
+    }
+
     $camera = file_get_contents(base_path('resources/views/components/attendance/camera.blade.php'));
 
     expect($camera)
@@ -49,5 +65,6 @@ it('exposes theme-aware semantic feedback surfaces as Tailwind utilities', funct
         ->toContain('--color-sanmal-neutral-surface: var(--sanmal-neutral-surface);')
         ->toContain('--color-sanmal-focus: var(--sanmal-focus);')
         ->toContain('--color-sanmal-link: var(--sanmal-link);')
-        ->toContain('--color-sanmal-link-hover: var(--sanmal-link-hover);');
+        ->toContain('--color-sanmal-link-hover: var(--sanmal-link-hover);')
+        ->toContain('--color-sanmal-brand-blue-foreground: var(--sanmal-brand-blue-foreground);');
 });
