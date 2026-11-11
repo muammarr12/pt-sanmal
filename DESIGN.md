@@ -28,6 +28,7 @@ Use the SanMal semantic CSS tokens as the source of truth. Components must consu
 - **Borders/controls:** shared border and control-border tokens.
 - **Brand:** SanMal blue and yellow only for brand or explicitly defined emphasis.
 - **Feedback:** success, warning, danger, and info; never communicate status by color alone.
+- **Domain status:** Attendance, Overtime Operational, and Overtime Approval use distinct domain token names mapped to the shared semantic palette. The audited registry and migration map live in [Domain Status Tokens](docs/ui/DOMAIN-STATUS-TOKENS.md). Keep approval and operational state separate.
 
 Light and Dark must preserve the same semantic hierarchy. Theme initialization must apply the persisted appearance before application styles are loaded. Switching themes is an atomic semantic color change: shared controls and buttons must not animate foreground, surface, or border colors independently of the page. Keep subtle transitions for non-theme interaction feedback such as focus elevation where useful; never create intermediate incorrect colors or layout shifts. Reduced-motion preferences take precedence.
 
