@@ -10,7 +10,7 @@ it('renders the generic page header with title, description, and action slot', f
         ->assertSee('Daftar Pegawai')
         ->assertSee('Kelola data pegawai')
         ->assertSee('Tambah pegawai')
-        ->assertSee('md:flex-row md:items-start md:justify-between', false);
+        ->assertSee('md:flex-row md:items-center md:justify-between', false);
 });
 
 it('renders a reusable page container with standard width and spacing', function () {
