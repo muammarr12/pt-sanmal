@@ -146,10 +146,12 @@ Before adding or materially changing a reusable capability, reviewers must verif
 
 ### Theme
 
-- Theme preference and initialization have one canonical source of truth.
+- Flux Appearance owns theme preference, persistence, and the root appearance state; application code must not create a parallel theme store.
+- `@fluxAppearance` must run in the shared document head before application styles and scripts so the persisted appearance is resolved as early as possible.
 - Initial paint must use the intended theme; no visible flash of the opposite theme.
-- Theme switching must not briefly render wrong text, surface, border, icon, calendar, or overlay colors.
-- Respect reduced motion. Do not globally disable all transitions as a workaround.
+- Theme switching is atomic for semantic foreground, surface, and border colors. Shared controls and buttons must not animate those color properties independently from the page, which creates a staggered light/dark flash.
+- Keep transitions for non-theme interaction feedback where useful (for example, focus elevation); do not globally disable all transitions as a workaround.
+- Respect `prefers-reduced-motion` and avoid layout shifts.
 - Components consume semantic tokens; intentional brand values are documented.
 
 ### Feedback and overlays
