@@ -61,11 +61,11 @@ This mapping replaces the old F0–F6 execution checklist; it does not discard a
 | T2 Datepicker | Source implementation and pilot complete; acceptance pending | Shared single/range Flatpickr owner and selected pilots exist; Week Strip remains separate. | Owner local JS/PHP/Pint/build and manual browser acceptance; broad migration follows acceptance. |
 | T3 Theme flicker | Pending evidence | Current source and initialization path were traced in the QA report. | Do not call fixed until initial paint, refresh, Livewire navigation, and repeated theme switching are reproduced and verified. |
 | T4 Semantic colors | Source migration complete; visual acceptance pending | Semantic token migration, domain status adapters, and regression guards are implemented. Owner has reported tests passing after this work. | Light/Dark contrast and visual state QA still need evidence tied to the tested commit. |
-| T5 Shared components | In progress | T5.1 source inventory and ownership audit completed in this consolidation pass. | T5.2 starts with Button, then Field/Input; continue by component family. |
+| T5 Shared components | In progress — T5.1–T5.7 source audits and implementation/test preparation are recorded | T5.2–T5.4 owner-reported focused verification remains as previously recorded; T5.5 Flash Message coverage added; T5.6 submit-guard cleanup and Photo Preview reduced-motion fixes committed; T5.7 export/pagination/table ownership audited. | Owner-run focused PHP/JS tests, Pint, build, and outstanding browser QA (including T5.4 Checkbox keyboard/Light/Dark) remain mandatory. |
 | T6–T8 Page adoption | Existing redesign work plus matrix adoption; verification remains separate | The current page matrix records 40 active rendered page routes as adopted. Earlier page-specific work and merged PRs remain in Git history and their QA reports. | Reconcile current source/PR status and local verification for every page; do not infer browser acceptance from `adopted`. |
 | T9–T10 Final QA | Not started | Acceptance and evidence requirements are defined below. | Start only after relevant adoption and local verification gates are satisfied. |
 
-**Current next task: T5.4 — harden the existing `x-ui.select`, `x-ui.textarea`, and `x-ui.checkbox` owners.** T5.2 Button and T5.3 Field/Input are complete based on owner-reported focused verification. Preserve current visual design, Flux ownership, native semantics, and all business behavior.
+**Current next task: T5 verification checkpoint.** Source implementation for T5.5–T5.7 has been audited and the identified gaps have focused tests/fixes committed. The owner must run the consolidated T5 verification commands and complete the remaining Checkbox/overlay keyboard, focus, reduced-motion, and Light/Dark browser checks before T5 can be accepted. Preserve current visual design, Flux ownership, native semantics, and all business behavior.
 
 ## Dependency overview
 
@@ -271,27 +271,40 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 ### T5.5 — Feedback and display components
 
-- [ ] Audit Badge, Card, Page Header, Empty State, and Flash Message contracts.
-- [ ] Keep domain enum-to-tone mapping outside generic Badge.
-- [ ] Preserve linked-card anchor semantics and empty-state table-row semantics.
-- [ ] Keep persistent session/errors distinct from contextual callout and transient toast.
-- [ ] Verify responsive, semantic, focus, and theme states; add only missing focused tests.
+**Status: Source audit complete; focused test coverage added; local verification pending.**
+
+- [x] Audit Badge, Card, Page Header, Empty State, and Flash Message contracts against current owners and representative consumers.
+- [x] Confirm domain enum-to-tone mapping remains in enums/domain adapters, outside generic Badge.
+- [x] Confirm linked cards render anchors, non-interactive cards render surfaces, and table empty states render a `tr`/`td` pair.
+- [x] Confirm persistent session status and validation errors remain in `x-ui.flash-message`; contextual callouts and transient Flux toasts retain separate owners.
+- [x] Add focused Flash Message tests for session success, multiple validation errors, and no-feedback state; strengthen Page Header h1 and non-linked Card semantics assertions.
+- [ ] Run focused PHP tests/Pint and inspect responsive, focus, and Light/Dark visual states.
+
+**Audit result:** No production component behavior change was justified by source evidence. Existing Badge/Card/Empty State/Page Header contracts match the ownership map; the uncovered automated gap was the absence of direct `x-ui.flash-message` coverage.
 
 ### T5.6 — Overlay, interaction, and JavaScript lifecycle
 
-- [ ] Audit Modal, Filter Panel, Notification Dropdown, and Photo Preview state ownership, dismissal, focus containment/restoration, and reduced motion.
-- [ ] Verify Alpine `init()`/`destroy()` cleanup and Livewire navigation/morph behavior for JS-backed components.
-- [ ] Investigate the `submit-guard.js` global `pageshow` listener and add cleanup only after confirming the Alpine lifecycle/call sites.
-- [ ] Add targeted JS lifecycle tests for camera/GPS/submit guard where no equivalent feature coverage exists; use deterministic browser/API fakes.
-- [ ] Check export modal ID uniqueness when multiple instances can coexist.
-- [ ] Preserve camera, GPS, photo evidence, notification authorization, and server-side mutation semantics.
+**Status: Source audit and two targeted fixes committed; automated/browser verification pending.**
+
+- [x] Audit Modal, Filter Panel, Notification Dropdown, and Photo Preview state ownership, dismissal, focus containment/restoration, and reduced motion. Alpine `x-trap` restores focus on deactivation; modal/photo preview own modal focus containment, while the notification popover remains non-modal and explicitly restores focus on Escape.
+- [x] Verify camera `destroy()` removes document/window/orientation listeners and calls `stop()`; LocationTracker `stop()` clears geolocation watch, permission listener, freshness timer, and pending waiters. Preserve these domain lifecycles unchanged.
+- [x] Fix `submit-guard.js` global `pageshow` listener cleanup with Alpine `destroy()` and idempotent listener removal; add deterministic Node tests for BFCache reset and cleanup.
+- [x] Replace Photo Preview's default opacity transition with explicit transition classes that disable motion under `prefers-reduced-motion`; add a Blade contract assertion.
+- [x] Check export modal IDs at the responsive Admin daily recap dual-instance callsite: desktop and mobile instances already pass distinct explicit IDs. Other inspected callsites render one instance. No production API change is currently justified.
+- [ ] Run JS/PHP tests and Pint; verify keyboard focus, focus return, Escape/outside dismissal, reduced motion, Livewire navigation, and Light/Dark in a real browser.
+- [x] Preserve camera, GPS, photo evidence, notification authorization, and server-side mutation semantics.
 
 ### T5.7 — Data/actions and contract documentation
 
-- [ ] Audit Export, pagination, and table patterns without creating generic owners where native HTML, Flux, or Laravel already owns the behavior.
-- [ ] Verify URL, pagination, export scope, and action semantics remain unchanged.
-- [ ] Update `COMPONENT-OWNERSHIP.md`, `UX-CONTRACT.md`, and this plan only when source evidence changes.
-- [ ] Remove compatibility adapters only after every caller is migrated and regression tests prove the replacement.
+**Status: Source audit complete; no production API change justified; local workflow verification pending.**
+
+- [x] Audit Export, pagination, and table patterns without creating generic owners where native HTML, Flux, or Laravel already owns the behavior.
+- [x] Confirm pagination remains Laravel paginator `links()` (with existing `withQueryString()` where source requires it) and Admin attendance retains Flux table pagination; no universal pagination wrapper is warranted.
+- [x] Confirm tables remain native semantic HTML or Flux tables according to the workflow; no generic `x-ui.table` is warranted.
+- [x] Verify inspected export callsites preserve server-generated URLs/options and the responsive dual-instance recap uses distinct modal IDs; no export scope/controller behavior was changed.
+- [x] Review `COMPONENT-OWNERSHIP.md` and `UX-CONTRACT.md`; their existing ownership entries already describe these boundaries, so no redundant documentation change was needed.
+- [x] Keep compatibility adapters until caller migration and regression evidence justify removal.
+- [ ] Run report/export/pagination feature tests and full T5 verification in the owner's local environment.
 
 **T5 acceptance:** Existing canonical components have stable, tested public contracts; all applicable interaction states and JS lifecycle cleanup have evidence; no duplicate UI system or business behavior change is introduced.
 
@@ -420,7 +433,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 | T2 Datepicker single/range | In progress — shared component and pilots implemented; JS, Pint, targeted PHPStan, SQLite and T2 feature tests pass in CI; MariaDB has unrelated existing regression failures; owner browser acceptance pending | T2 section above + UI-FOUNDATION-QA.md CI checkpoint |
 | T3 Theme flicker | Not started | — |
 | T4 Semantic colors | Source migration and documented static audit complete; owner-reported automated tests passed; Light/Dark visual contrast acceptance pending | `DomainStatusPresentation`, enum compatibility APIs, generic `x-ui.badge` tone normalization, Light/Dark badge surface aliases, calendar/Flatpickr marker semantic mapping, theme-aware `--sanmal-button-*` tokens, `UiSemanticColorUtilityTest`, `UiSemanticButtonColorTokenTest`, and `DOMAIN-STATUS-TOKENS.md`. Owner reports tests passed; exact tested SHA/output is not attached here. Visual QA remains a separate acceptance gate. |
-| T5 Shared components | In progress — T5.1–T5.4 automated/source checks complete; Checkbox browser QA pending | Owner reports focused Checkbox tests, combined Select/Textarea/Checkbox tests, and Pint all pass after commit `45b5b9ea9361ec3439a46576ce7e9e2d65b825fb`. The fix explicitly composes `flux:field`/label/description/error around the Flux checkbox control, suppresses Flux's implicit inline error path, and merges caller/description/visible-error IDs. Keyboard operation and Light/Dark focus/contrast browser QA remain outstanding; T5.4 is not fully accepted until that evidence is recorded. |
+| T5 Shared components | In progress — T5.1–T5.7 source audit/implementation preparation complete; consolidated local verification pending | Owner reports focused Checkbox tests, combined Select/Textarea/Checkbox tests, and Pint all pass after commit `45b5b9ea9361ec3439a46576ce7e9e2d65b825fb`. This pass adds Flash Message contract tests, submit-guard Alpine cleanup + JS tests, and Photo Preview reduced-motion classes + Blade test. T5.4 keyboard/Light/Dark browser QA and new focused test runs remain outstanding; T5 is not accepted until the full gate is recorded. |
 | T6 Admin adoption | Source adoption recorded complete; workflow verification pending | `PAGE-ADOPTION-MATRIX.md` records all active Admin pages as adopted. Local workflow tests/smoke checks and final browser QA remain outstanding. |
 | T7 Employee adoption | Source adoption recorded complete; workflow/device verification pending | `PAGE-ADOPTION-MATRIX.md` records all active Employee/shared pages as adopted. Camera/GPS device QA and local workflow smoke checks remain separate. |
 | T8 Auth/system adoption | Source adoption recorded complete; Auth/system verification pending | Auth routes are represented in the 40-row adoption matrix; no app-owned error Blade views were found. Local Auth smoke tests and framework error-page QA remain outstanding. |
