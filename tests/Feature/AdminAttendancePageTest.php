@@ -212,15 +212,15 @@ it('resets attendance filters to the current WITA date', function () {
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->set('dateFrom', '2026-11-02')
-        ->set('dateTo', '2026-11-03')
-        ->set('search', 'Budi')
-        ->set('attendanceType', 'clock_in')
-        ->set('workType', 'onsite')
-        ->set('employeeId', '12')
-        ->set('clientId', '3')
-        ->set('locationId', '4')
-        ->set('projectId', '5')
+        ->set('filterDateFrom', '2026-11-02')
+        ->set('filterDateTo', '2026-11-03')
+        ->set('filterSearch', 'Budi')
+        ->set('filterAttendanceType', 'clock_in')
+        ->set('filterWorkType', 'onsite')
+        ->set('filterEmployeeId', '12')
+        ->set('filterClientId', '3')
+        ->set('filterLocationId', '4')
+        ->set('filterProjectId', '5')
         ->call('resetAdditionalFilters')
         ->assertSet('search', '')
         ->assertSet('attendanceType', '')
@@ -326,7 +326,10 @@ it('normalizes a reversed date range consistently in the attendance page and XLS
         ]);
     }
     Livewire::actingAs($admin)->test('pages::admin.kehadiran')
-        ->set('dateFrom', '2026-11-03')->set('dateTo', '2026-11-02')
+        ->set('filterDateFrom', '2026-11-03')->set('filterDateTo', '2026-11-02')
+        ->call('applyFilters')
+        ->assertSet('dateFrom', '2026-11-02')
+        ->assertSet('dateTo', '2026-11-03')
         ->assertSee('data-record-count="2"', false);
 
     $csv = xlsxContents($this->actingAs($admin)->get(route('admin.kehadiran.export', [
