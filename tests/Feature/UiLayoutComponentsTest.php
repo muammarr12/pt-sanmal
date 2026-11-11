@@ -33,10 +33,16 @@ it('supports page width and spacing presets for role-specific layouts', function
         ->assertSee('Narrow employee page');
 });
 
-it('uses the semantic focus token for the collapsible admin filter control', function () {
+it('uses the shared semantic focus treatment for the collapsible admin filter control', function () {
     $this->blade('<x-admin.filter-panel collapsible><p>Filter fields</p></x-admin.filter-panel>')
-        ->assertSee('focus-visible:ring-[var(--sanmal-focus)]', false)
+        ->assertSee('sanmal-button-ghost', false)
         ->assertSee('Filter fields');
+
+    $styles = file_get_contents(resource_path('css/app.css'));
+
+    expect($styles)
+        ->toContain('.sanmal-button-ghost:focus-visible')
+        ->toContain('outline: 2px solid var(--sanmal-focus);');
 });
 
 it('applies responsive global gutters and vertical rhythm to the page container', function () {
