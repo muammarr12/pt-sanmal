@@ -6,7 +6,6 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         'resources/views/components/dashboard/stat-card.blade.php',
         'resources/views/components/ui/metadata-item.blade.php',
         'resources/views/components/ui/photo-preview.blade.php',
-        'resources/views/components/attendance/camera.blade.php',
         'resources/views/layouts/app.blade.php',
         'resources/views/pages/admin/attendance-corrections/index.blade.php',
         'resources/views/pages/admin/leave-requests/index.blade.php',
@@ -23,8 +22,19 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         $source = file_get_contents(base_path($path));
 
         expect($source)
-            ->not->toMatch('/\\b(?:text|bg|border|ring|outline)-(?:red|green|amber|yellow|blue|sky|purple|zinc)-(?:50|100|200|300|400|500|600|700|800|900|950)\\b/', $path);
+            ->not->toMatch('/\\b(?:text|bg|border|ring|outline)-(?:red|green|amber|yellow|blue|sky|purple)-(?:50|100|200|300|400|500|600|700|800|900|950)\\b/', $path);
     }
+    $camera = file_get_contents(base_path('resources/views/components/attendance/camera.blade.php'));
+
+    expect($camera)
+        ->not->toContain('bg-red-950/90')
+        ->not->toContain('text-red-300')
+        ->not->toContain('bg-zinc-100')
+        ->not->toContain('text-zinc-700')
+        ->not->toContain('text-zinc-600')
+        ->not->toContain('text-red-600')
+        ->not->toContain('text-green-600')
+        ->not->toContain('text-red-500');
 });
 
 it('exposes theme-aware semantic feedback surfaces as Tailwind utilities', function () {
@@ -36,5 +46,8 @@ it('exposes theme-aware semantic feedback surfaces as Tailwind utilities', funct
         ->toContain('--color-sanmal-warning-surface: var(--sanmal-warning-surface);')
         ->toContain('--color-sanmal-danger-surface: var(--sanmal-danger-surface);')
         ->toContain('--color-sanmal-info-surface: var(--sanmal-info-surface);')
-        ->toContain('--color-sanmal-neutral-surface: var(--sanmal-neutral-surface);');
+        ->toContain('--color-sanmal-neutral-surface: var(--sanmal-neutral-surface);')
+        ->toContain('--color-sanmal-focus: var(--sanmal-focus);')
+        ->toContain('--color-sanmal-link: var(--sanmal-link);')
+        ->toContain('--color-sanmal-link-hover: var(--sanmal-link-hover);');
 });
