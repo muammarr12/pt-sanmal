@@ -65,7 +65,7 @@ it('renders a modal filter panel whose fields are supplied by the page', functio
 
 it('renders one adaptive Admin filter form with a mobile dialog and desktop disclosure', function () {
     $view = $this->blade(<<<'BLADE'
-        <x-admin.filter-panel title="Filter contoh" :collapsible="true" :open="true" :summary="'2 aktif'">
+        <x-admin.filter-panel title="Filter contoh" collapsible="true" open="true" summary="2 aktif">
             <form>
                 <input name="q" value="contoh">
             </form>
@@ -88,7 +88,7 @@ it('renders one adaptive Admin filter form with a mobile dialog and desktop disc
         ->and($html)->toContain('!h-8 !min-h-8 !w-8 !min-w-8');
 
     $this->blade(<<<'BLADE'
-        <x-admin.filter-panel title="Filter tetap" :collapsible="false">
+        <x-admin.filter-panel title="Filter tetap">
             <input name="status">
         </x-admin.filter-panel>
     BLADE)
