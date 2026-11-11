@@ -2,6 +2,7 @@
     'padding' => 'p-4 sm:p-5',
     'collapsible' => false,
     'title' => __('Filter'),
+    'summary' => null,
     'open' => null,
 ])
 
@@ -15,7 +16,12 @@
     <x-ui.card :padding="$padding" {{ $attributes->class(['min-w-0']) }}>
         <div x-data="{ open: {{ $alpineOpen }} }" x-id="['admin-filter-panel']">
             <div class="flex items-center justify-between gap-3">
-                <h3 class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $title }}</h3>
+                <div class="flex min-w-0 items-center gap-2">
+                    <h3 class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $title }}</h3>
+                    @if (filled($summary))
+                        <span class="rounded-full bg-sanmal-surface-secondary px-2 py-0.5 text-xs text-[var(--sanmal-text-secondary)]">{{ $summary }}</span>
+                    @endif
+                </div>
                 <x-ui.button
                     variant="ghost"
                     square
