@@ -1,5 +1,5 @@
 @props([
-    'padding' => 'px-4 py-3 sm:px-5 sm:py-4',
+    'padding' => 'px-4 py-2.5 sm:px-5 sm:py-3',
     'collapsible' => false,
     'title' => __('Filter'),
     'summary' => null,
@@ -25,6 +25,7 @@
                 <x-ui.button
                     variant="ghost"
                     square
+                    class="!min-h-10 !min-w-10"
                     aria-label="{{ __('Tampilkan filter') }}"
                     x-bind:aria-label="open ? '{{ __('Sembunyikan filter') }}' : '{{ __('Tampilkan filter') }}'"
                     x-bind:aria-expanded="open.toString()"
