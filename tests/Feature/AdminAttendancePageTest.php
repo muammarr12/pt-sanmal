@@ -50,7 +50,7 @@ it('renders the admin attendance date filter as one Livewire range picker', func
         ->not->toContain('type="date"');
 });
 
-it('reflects Livewire date range model updates in both hidden endpoint values', function () {
+it('reflects atomic Livewire date range actions in both hidden endpoint values', function () {
     $html = Livewire::actingAs(attendancePageAdmin())
         ->test('pages::admin.kehadiran')
         ->call('applyDateRange', '2026-11-10', '2026-11-15')
