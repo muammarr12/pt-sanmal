@@ -84,6 +84,8 @@
     --color-sanmal-info-surface: var(--sanmal-info-surface);
     --color-sanmal-neutral-surface: var(--sanmal-neutral-surface);
     --color-sanmal-focus: var(--sanmal-focus);
+    --color-sanmal-link: var(--sanmal-link);
+    --color-sanmal-link-hover: var(--sanmal-link-hover);
     --color-sanmal-control-border: var(--sanmal-control-border);
     --color-sanmal-icon-neutral: var(--sanmal-icon-neutral);
     --color-sanmal-icon-surface: var(--sanmal-icon-surface);
