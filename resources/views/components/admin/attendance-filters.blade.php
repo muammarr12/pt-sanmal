@@ -43,12 +43,9 @@
             :label="__('Rentang tanggal')"
             :value="$dateFrom"
             :end-value="$dateTo"
-            @if (filled($dateRangeAction))
-                :range-action="$dateRangeAction"
-            @else
-                start-model="dateFrom"
-                end-model="dateTo"
-            @endif
+            start-model="dateFrom"
+            end-model="dateTo"
+            :range-action="$dateRangeAction"
             class="w-full min-w-0"
         />
     @endif
