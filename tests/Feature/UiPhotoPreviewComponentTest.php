@@ -30,7 +30,6 @@ it('keeps optional photo download inside the accessible preview dialog', functio
         ->assertSee('x-trap.inert.noscroll="previewOpen"', false);
 });
 
-
 it('respects reduced motion for the photo preview transition', function () {
     $this->blade('<x-ui.photo-preview src="/storage/selfie.jpg" />')
         ->assertSee('x-transition:enter=', false)
