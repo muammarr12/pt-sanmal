@@ -7,11 +7,15 @@ it('uses semantic theme tokens for shared button colors', function () {
         ->toString();
 
     expect($stylesheet)
-        ->toContain('--sanmal-button-primary-foreground:')
-        ->toContain('--sanmal-button-danger-foreground:')
-        ->toContain('--sanmal-button-danger-background:')
-        ->toContain('--sanmal-button-danger-hover:')
-        ->toContain('--sanmal-button-danger-active:');
+        ->toContain('--sanmal-button-primary-foreground: #ffffff;')
+        ->toContain('--sanmal-button-primary-foreground: #172033;')
+        ->toContain('--sanmal-button-danger-foreground: #ffffff;')
+        ->toContain('--sanmal-button-danger-background: #b91c1c;')
+        ->toContain('--sanmal-button-danger-background: #dc2626;')
+        ->toContain('--sanmal-button-danger-hover: #991b1b;')
+        ->toContain('--sanmal-button-danger-hover: #b91c1c;')
+        ->toContain('--sanmal-button-danger-active: #7f1d1d;')
+        ->toContain('--sanmal-button-danger-active: #991b1b;');
 
     $employeeDialect = str($stylesheet)
         ->between('.dialect-employee {', '}')
