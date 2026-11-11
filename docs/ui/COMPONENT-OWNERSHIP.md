@@ -2,7 +2,7 @@
 
 **Source baseline:** `feature/ui-redesign` at `8aeb51895420831a2e50e0c9a075ea5445fc8c24`  
 **Working branch:** `feature/ui-foundation-standardization`  
-**Audit date:** 2026-11-11  
+**Audit date:** 2026-11-12  
 **Purpose:** establish one evidence-based owner map before changing reusable UI contracts. This is a source audit, not a claim that every component has passed browser or accessibility QA.
 
 ## Source-of-truth order
@@ -64,7 +64,7 @@ Only current source-backed owners are listed below. Do not rely on removed V1 ca
 | Filter toggle | `x-ui.filter-toggle` | controls, count, model, label; binds to caller-owned Alpine state. | `ReportUiComponentsTest.php` | Generic trigger only; caller owns state and panel. |
 | Export action | `x-ui.export-button` | href, options, summary, warning, label, confirmTitle, modalId; Flux dropdown plus confirmation modal when options exist. | `ReportUiComponentsTest.php` | Shared export interaction; page/controller owns export URL and data scope. |
 | Notification preview | `x-ui.notification-dropdown` | notifications, unreadCount; caller supplies user-scoped data; Alpine popover closes on outside click/Escape/navigation. | `NotificationDropdownTest.php` | Canonical notification popover; preserve user authorization and server-side read action. |
-| Photo preview | `x-ui.photo-preview` | src, alt, title, triggerLabel, downloadUrl, downloadName; trigger slot or image; modal dialog uses Alpine Focus `x-trap.inert.noscroll` for focus containment, background isolation, scroll lock, and focus restoration; Escape/backdrop/close dismiss; close target is at least 44px. | `UiPhotoPreviewComponentTest.php` | Generic photo dialog; distinct from attendance retake/upload adapter. Browser keyboard/focus QA remains in Task 7. |
+| Photo preview | `x-ui.photo-preview` | src, alt, title, triggerLabel, downloadUrl, downloadName; trigger slot or image; modal dialog uses Alpine Focus `x-trap.inert.noscroll` for focus containment, background isolation, scroll lock, and focus restoration; Escape/backdrop/close dismiss; close target is at least 44px. | `UiPhotoPreviewComponentTest.php` | Generic photo dialog; distinct from attendance retake/upload adapter. Keyboard/focus and visual refinement are tracked in T6–T9. |
 
 ## Domain and composition owners
 
@@ -84,7 +84,7 @@ Only current source-backed owners are listed below. Do not rely on removed V1 ca
 | Employee identity header | `x-employee.identity-header` | name, initials, src, greeting, description, avatarSize, optional actions slot. | Employee composition module; mobile-first. |
 | Dashboard action/stat cards | `x-dashboard.action-card`, `x-dashboard.stat-card` | Action card links and metric display; both compose x-ui.card. | Dashboard-specific composition; preserve data density/role differences. |
 | Auth heading/status | `x-auth-header`, `x-auth-session-status` | Auth title/description and session feedback. | Auth-specific composition; auth shell remains distinct. |
-| Attendance calendar | `x-attendance.calendar` + `resources/js/components/attendance-date-picker.js` | Domain calendar, month navigation, weekly presentation derived from selected date, attendance indicators, and optional Flatpickr prototype/fallback branch. | Separate from `x-ui.date-picker`: preserves the attendance calendar and Week Date Strip workflow rather than replacing it with a generic date field. Browser QA remains outstanding. |
+| Attendance calendar | `x-attendance.calendar` + `resources/js/components/attendance-date-picker.js` | Domain calendar, month navigation, weekly presentation derived from selected date, attendance indicators, and optional Flatpickr prototype/fallback branch. | Separate from `x-ui.date-picker`: preserves the attendance calendar and Week Date Strip workflow rather than replacing it with a generic date field. Visual/device acceptance is tracked in T7/T9. |
 | Attendance indicator | `x-attendance.calendar-indicator` | Maps present/review/permission/leave/sick/overtime/none to marker and accessible label. | Domain status indicator; source currently contains literal status colors that need token review, not a behavior rewrite. |
 | Attendance camera | `x-attendance.camera` + `attendance-camera.js` | Camera lifecycle, capture, GPS coordination, watermark snapshot, and Livewire upload. | Critical domain workflow; out of scope for UI foundation behavior changes. |
 | GPS tracking | `resources/js/components/location-tracker.js` | GPS reading freshness/accuracy and reverse-geocoding lifecycle; no geofence decision. | Internal implementation module used by camera; not a UI primitive. |
