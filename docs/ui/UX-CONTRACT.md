@@ -165,6 +165,7 @@ Before adding or materially changing a reusable capability, reviewers must verif
 - Table/list density and responsive representation are chosen for the workflow, not forced into a universal layout.
 - Pagination and filter state retain current URL/backend behavior unless separately approved.
 - Filter changes must not leave pagination on an invalid empty page.
+- Admin Attendance uses draft filter state with deferred `wire:model` bindings. Editing dates, selects, or search must not send a request or change result data; one explicit **Terapkan Filter** submission validates and commits the full filter set, updates URL-backed applied dates, invalidates dependent results/aggregates, and resets both paginators. Reset restores applied and draft values together.
 - Sort, selection, and bulk action scope must be clear.
 - Scroll ownership is explicit; internal table scrolling must not clip forms or the page shell.
 - Navigation active/focus states are consistent while preserving role-specific navigation.
