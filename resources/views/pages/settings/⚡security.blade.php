@@ -255,7 +255,7 @@ new #[Title('Keamanan Akun')] class extends Component {
         @endif
 
         @if (session('status') === 'verification-link-sent')
-            <flux:text class="mt-3 text-sm font-medium text-green-700 ">
+            <flux:text class="mt-3 text-sm font-medium text-sanmal-success-text ">
                 {{ __('Tautan verifikasi telah dikirim ke alamat email Anda.') }}
             </flux:text>
         @endif
