@@ -23,7 +23,7 @@
                     :value="request('from')"
                     :end-value="request('to')"
                 />
-                <x-ui.button type="submit" variant="outline">
+                <x-ui.button type="submit" variant="outline" class="ml-auto">
                     {{ __('Filter') }}
                 </x-ui.button>
             </form>
@@ -70,15 +70,28 @@
         <div class="md:hidden space-y-3">
             @forelse ($logs as $log)
                 <x-ui.card padding="p-3">
-                    <div class="flex items-start justify-between gap-2">
+                    <div class="flex min-w-0 items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ $log->user?->name ?? __('Akun dihapus') }}</p>
-                            <p class="mt-0.5 text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">{{ $log->created_at?->format('d M Y H:i:s') }}</p>
-                            <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ class_basename($log->auditable_type ?? '') }} #{{ $log->auditable_id ?? '—' }}</p>
+                            <p class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $log->user?->name ?? __('Akun dihapus') }}</p>
+                            <p class="mt-1 text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">{{ $log->created_at?->format('d M Y H:i:s') }}</p>
                         </div>
-                        <x-ui.badge class="shrink-0">{{ $log->action }}</x-ui.badge>
                     </div>
-                    <p class="mt-1 text-xs text-[var(--sanmal-text-secondary)] whitespace-nowrap">{{ $log->ip_address ?? '—' }}</p>
+
+                    <div class="mt-3 min-w-0 rounded-md bg-sanmal-surface-secondary px-3 py-2">
+                        <p class="text-[11px] font-medium uppercase tracking-wide text-[var(--sanmal-text-muted)]">{{ __('Aksi') }}</p>
+                        <p class="mt-1 min-w-0 break-all font-mono text-xs leading-relaxed text-[var(--sanmal-text-primary)]">{{ $log->action }}</p>
+                    </div>
+
+                    <dl class="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+                        <div class="min-w-0">
+                            <dt class="font-medium text-[var(--sanmal-text-muted)]">{{ __('Objek') }}</dt>
+                            <dd class="mt-1 break-words text-[var(--sanmal-text-primary)]">{{ class_basename($log->auditable_type ?? '') }} #{{ $log->auditable_id ?? '—' }}</dd>
+                        </div>
+                        <div class="min-w-0">
+                            <dt class="font-medium text-[var(--sanmal-text-muted)]">{{ __('IP address') }}</dt>
+                            <dd class="mt-1 break-all font-mono text-[var(--sanmal-text-primary)]">{{ $log->ip_address ?? '—' }}</dd>
+                        </div>
+                    </dl>
                 </x-ui.card>
             @empty
                 <x-ui.empty-state dashed :message="__('Belum ada catatan audit.')" />
