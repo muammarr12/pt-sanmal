@@ -155,6 +155,32 @@ These decisions resolve the overlapping source owners above. They define where n
 - A new shared owner requires evidence of repeated use, a stable public API, an owner entry here, a UX contract entry, and focused tests for its public behavior. No dependency/library replacement is in scope.
 
 
+## Component-first global completion contract — owner-approved 2026-11-12
+
+A shared owner is not complete merely because its API or behavior works. During T6–T8, every selected component or repeated pattern must be completed across **all active route consumers** in PAGE-ADOPTION-MATRIX.md before its component slice is closed.
+
+### Required component-slice steps
+
+1. **Find every consumer.** Search Blade/Livewire usages and reconcile them with all 40 active route entries. Include Admin, shared authenticated, Employee, and Auth consumers even when the task started in only one role.
+2. **Confirm the owner.** Reuse/deepen the canonical owner listed in this document. Do not create a screen-local duplicate or parallel wrapper to solve a layout problem.
+3. **Complete visual sizing.** Define and verify width/min-width/max-width, height/min-height, padding, gap, typography, line-height, icon size/alignment, content wrapping, and slot behavior. Avoid arbitrary per-callsite dimensions when a stable owner contract is appropriate.
+4. **Complete composition integration.** Inspect the parent and child grid/flex behavior at every consumer: columns, basis/grow/shrink, min-width, wrapping, alignment, gap, ordering, and overflow. Fix the actual relationship instead of adding isolated offsets.
+5. **Complete responsive behavior.** Verify 360px, 768px, and 1280px, long Indonesian labels/content, wide values, narrow containers, touch targets, keyboard focus, Light/Dark, and reduced motion where applicable.
+6. **Preserve role dialects.** Admin, Employee, and Auth may have different density or composition when their task requires it, but the same shared component must retain predictable sizing, semantics, state behavior, and responsive rules.
+7. **Update evidence together.** Add/update focused tests for public behavior, update UX/visual contracts when rules change, and update every affected route's matrix record. Automated tests do not replace browser evidence.
+8. **Close only when global.** A component slice is complete only when all route consumers are updated or have an explicit owner-approved exception with domain reason and verification plan.
+
+### Two independent completion levels
+
+- **Component completion:** all consumers of the shared owner are consistent and responsive across the application.
+- **Page composition completion:** the route's own container, hierarchy, section grouping, grid/flex layout, action placement, and responsive page structure are finished in its T6/T7/T8 workflow.
+
+A route is visually refined only when both levels are complete. A later discovery that affects a completed shared component reopens the component slice and requires checking all consumers; do not patch only the route where it was first noticed.
+
+### Evidence boundary
+
+Source adoption, component contract tests, local workflow tests, visual browser inspection, and physical-device checks are separate evidence types. Record each honestly. Do not infer responsive/visual completion from Blade markup or a passing unit test.
+
 ## Existing test map
 
 | Test file | Verified surface |
