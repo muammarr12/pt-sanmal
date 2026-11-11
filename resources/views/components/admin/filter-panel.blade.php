@@ -1,5 +1,5 @@
 @props([
-    'padding' => 'p-4 sm:p-5',
+    'padding' => 'px-4 py-3 sm:px-5 sm:py-4',
     'collapsible' => false,
     'title' => __('Filter'),
     'summary' => null,
