@@ -264,13 +264,13 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 ### T5.4 — Select, Textarea, and Checkbox
 
-**Status: In progress — Select/Textarea/Checkbox focused automated tests and Pint GREEN owner-reported; Checkbox browser QA pending.**
+**Status: Accepted by owner as part of T5 — focused behavior tests passed; visual sizing/responsive refinement continues globally in T6–T8.**
 
 **Audit checkpoint — 2026-11-11:**
 - The repository pins Flux v2.20.1 (`composer.lock`, commit `ee9ad7f91087ea117a2c80993a14cb25bb902f70`). Its `flux:select` and `flux:textarea` use `flux:with-field`; SanMal wrappers provide stable description/error IDs through `x-ui.field`, but do not currently merge those IDs into the control's `aria-describedby`.
 - Like the input issue closed in T5.3, caller-supplied `aria-describedby` prevents Flux's automatic description association because `ui-field` only adds its description when the control has no existing `aria-describedby`. Owner has now reported the focused Select/Textarea/Checkbox test run passing after the minimal Select/Textarea fix. Those wrappers merge caller IDs, the stable description ID, and the visible validation-error ID, while excluding hidden errors when `showError=false`.
 - Checkbox is a different Flux composition: Flux v2.20.1's `checkbox/variants/default.blade.php` delegates to the custom `ui-checkbox` element and wraps it with `flux:with-inline-field`. That inline wrapper derives its error field name from `wire:model` when present and renders `flux:error`; SanMal's `x-ui.checkbox` also renders a separate conditional `flux:error`. Source inspection therefore identifies a regression candidate: Livewire-bound checkboxes can render duplicate validation feedback, and the inner Flux error can bypass SanMal's `showError=false` switch. In addition, the same `ui-field` rule means a caller-supplied `aria-describedby` prevents automatic description association. Three focused regression tests cover error suppression, duplicate error output, and merged caller/description/error IDs. Owner's latest run confirms all three regressions: `showError=false` fails because Flux's nested inline field still renders its error; duplicate output is observed (two copies); and caller `aria-describedby` is not merged with description/error IDs. The duplicate-output assertion was corrected to cast `TestView` to string, using Laravel 13's `__toString()` rendered-content contract.
-- Existing Checkbox tests already cover checked, required/disabled attribute forwarding, custom IDs, error display, and explicit invalid override. Keyboard operation and Light/Dark focus/contrast remain browser-level evidence requirements; Blade assertions alone cannot prove them.
+- Existing Checkbox tests cover checked, required/disabled attribute forwarding, custom IDs, error display, and explicit invalid override. The owner accepted T5 behavior as safe; any remaining visual sizing, responsive, focus presentation, or theme polish is tracked as component/page refinement in T6–T9, not as a T5 behavior blocker.
 
 - [x] Audit and harden Select/Textarea owners for field/error/attribute forwarding; merge `aria-describedby` references without suppressing caller IDs. Owner reports the combined focused tests passing.
 - [x] Audit Flux Checkbox inline-field composition and identify the Livewire error-rendering and `aria-describedby` association gaps without forcing the Select/Textarea wrapper pattern.
@@ -278,38 +278,40 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [x] Confirm all three Checkbox regressions as valid RED: Livewire error suppression, duplicate error output, and merged accessible-description IDs.
 - [x] Harden Checkbox error visibility and accessible-description associations while preserving Flux control ownership and attribute forwarding; production fix committed as `45b5b9ea9361ec3439a46576ce7e9e2d65b825fb`.
 - [x] Owner-run focused Checkbox tests and Pint against the production fix; owner reports all focused tests and Pint passing, including the combined Select/Textarea/Checkbox suite.
-- [ ] Preserve checkbox checked state, required/disabled/invalid semantics, caller-supplied IDs, and Livewire/Alpine/native attributes.
+- [x] Preserve checkbox checked state, required/disabled/invalid semantics, caller-supplied IDs, and Livewire/Alpine/native attributes.
 - [x] Owner accepted T5 as behavior-safe; remaining sizing, responsive, grid/flex, and page-composition refinement is tracked in T6–T8, not as a T5 behavior blocker.
 - [ ] Avoid introducing a universal field abstraction or changing existing call-site props without migration evidence.
 
 ### T5.5 — Feedback and display components
 
-**Status: Source audit complete; focused test coverage added; local verification pending.**
+**Status: Owner-reported focused verification passed in the consolidated T5 rerun; visual refinement continues in T6–T9.**
 
 - [x] Audit Badge, Card, Page Header, Empty State, and Flash Message contracts against current owners and representative consumers.
 - [x] Confirm domain enum-to-tone mapping remains in enums/domain adapters, outside generic Badge.
 - [x] Confirm linked cards render anchors, non-interactive cards render surfaces, and table empty states render a `tr`/`td` pair.
 - [x] Confirm persistent session status and validation errors remain in `x-ui.flash-message`; contextual callouts and transient Flux toasts retain separate owners.
 - [x] Add focused Flash Message tests for session success, multiple validation errors, and no-feedback state; strengthen Page Header h1 and non-linked Card semantics assertions.
-- [ ] Run focused PHP tests/Pint and inspect responsive, focus, and Light/Dark visual states.
+- [x] Owner confirms the consolidated T5 test rerun passed; exact output and tested SHA were not supplied.
+- [ ] Refine responsive sizing, focus presentation, and Light/Dark visual consistency across every consumer during T6–T9.
 
 **Audit result:** No production component behavior change was justified by source evidence. Existing Badge/Card/Empty State/Page Header contracts match the ownership map; the uncovered automated gap was the absence of direct `x-ui.flash-message` coverage.
 
 ### T5.6 — Overlay, interaction, and JavaScript lifecycle
 
-**Status: Source audit and two targeted fixes committed; isolated submit-guard Node harness passed 3/3; repository/browser verification pending.**
+**Status: Owner-reported consolidated JS/PHP verification passed; targeted submit-guard harness also passed 3/3. Visual refinement continues in T6–T9.**
 
 - [x] Audit Modal, Filter Panel, Notification Dropdown, and Photo Preview state ownership, dismissal, focus containment/restoration, and reduced motion. Alpine `x-trap` restores focus on deactivation; modal/photo preview own modal focus containment, while the notification popover remains non-modal and explicitly restores focus on Escape.
 - [x] Verify camera `destroy()` removes document/window/orientation listeners and calls `stop()`; LocationTracker `stop()` clears geolocation watch, permission listener, freshness timer, and pending waiters. Preserve these domain lifecycles unchanged.
-- [x] Fix `submit-guard.js` global `pageshow` listener cleanup with Alpine `destroy()` and idempotent listener removal; add deterministic Node tests for BFCache reset and cleanup. An isolated Node harness using the saved source/test content passed 3/3; the full repository `npm run test:js` remains pending.
+- [x] Fix `submit-guard.js` global `pageshow` listener cleanup with Alpine `destroy()` and idempotent listener removal; add deterministic Node tests for BFCache reset and cleanup. An isolated Node harness using the saved source/test content passed 3/3; owner later confirmed the consolidated T5 JS test rerun passed.
 - [x] Replace Photo Preview's default opacity transition with explicit transition classes that disable motion under `prefers-reduced-motion`; add a Blade contract assertion.
 - [x] Check export modal IDs at the responsive Admin daily recap dual-instance callsite: desktop and mobile instances already pass distinct explicit IDs. Other inspected callsites render one instance. No production API change is currently justified.
-- [ ] Run JS/PHP tests and Pint; verify keyboard focus, focus return, Escape/outside dismissal, reduced motion, Livewire navigation, and Light/Dark in a real browser.
+- [x] Owner confirms the consolidated T5 automated test rerun passed. Exact output and tested SHA were not supplied.
+- [ ] Continue responsive, theme, focus presentation, and reduced-motion visual refinement across all consumers in T6–T9; do not treat the earlier source audit as independent browser evidence.
 - [x] Preserve camera, GPS, photo evidence, notification authorization, and server-side mutation semantics.
 
 ### T5.7 — Data/actions and contract documentation
 
-**Status: Source audit complete; no production API change justified; local workflow verification pending.**
+**Status: Owner-reported consolidated T5 verification passed; no production API change was justified by the source audit.**
 
 - [x] Audit Export, pagination, and table patterns without creating generic owners where native HTML, Flux, or Laravel already owns the behavior.
 - [x] Confirm pagination remains Laravel paginator `links()` (with existing `withQueryString()` where source requires it) and Admin attendance retains Flux table pagination; no universal pagination wrapper is warranted.
@@ -317,11 +319,11 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [x] Verify inspected export callsites preserve server-generated URLs/options and the responsive dual-instance recap uses distinct modal IDs; no export scope/controller behavior was changed.
 - [x] Review `COMPONENT-OWNERSHIP.md` and `UX-CONTRACT.md`; their existing ownership entries already describe these boundaries, so no redundant documentation change was needed.
 - [x] Keep compatibility adapters until caller migration and regression evidence justify removal.
-- [ ] Run report/export/pagination feature tests and full T5 verification in the owner's local environment.
+- [x] Owner confirms the consolidated T5 rerun, including the focused report/export/pagination component tests, passed; exact output and tested SHA were not supplied.
 
 **T5 acceptance — owner accepted 2026-11-12:** The owner confirms T5 is accepted and shared component behavior is safe; the consolidated test rerun is owner-reported green. Exact raw output and tested SHA were not supplied, so this is not represented as independent CI evidence. Remaining visual work (component sizing, responsive behavior, grid/flex composition, and route-level layout refinement) is deliberately transferred to T6–T8 and is not a reason to reopen T5 unless a behavioral regression is found.
 
-**Execution review — 2026-11-11:** Final static self-review of the T5.5–T5.7 diffs found no Critical/Important issue in the reviewed source changes. No reviewer subagent or repository runtime is available in this session; this is not an independent review or a full test pass. The submit-guard logic passed an isolated Node harness (3/3). Repository Pest/JS suites, Pint, build, and manual browser acceptance remain the completion gate.
+**Execution review — 2026-11-11 (historical) / owner acceptance — 2026-11-12:** The earlier static self-review and isolated submit-guard harness were not a substitute for the owner's consolidated run. The owner now confirms all T5 tests passed and accepts the behavior as safe. Exact raw output and tested SHA remain unavailable here. Remaining responsive sizing, layout, grid/flex, and visual consistency work is explicitly carried into T6–T9.
 
 ## T6–T8 — Component-first global completion and workflow refinement
 
