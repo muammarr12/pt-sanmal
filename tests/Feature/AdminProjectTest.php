@@ -257,3 +257,33 @@ it('filters the project directory by a selected site', function () {
         ->assertSee('Site Filter A')
         ->assertSee('Site Filter B');
 });
+
+
+it('renders project filters in one responsive Admin panel with the existing GET fields', function () {
+    $client = projectClient('CL-RESPONSIVE-FILTER');
+    $site = projectSite($client, 'Site Responsive Filter');
+
+    $html = $this->actingAs(projectAdminUser())
+        ->get(route('admin.projects.index', [
+            'q' => 'Proyek',
+            'client_id' => $client->id,
+            'location_id' => $site->id,
+            'project_type' => ProjectType::Service->value,
+            'status' => ProjectStatus::Active->value,
+        ]))
+        ->assertOk()
+        ->assertSee('x-bind:role=', false)
+        ->assertSee('x-bind:aria-modal=', false)
+        ->assertSee('x-trap.noscroll=', false)
+        ->assertSee('name="q"', false)
+        ->assertSee('name="client_id"', false)
+        ->assertSee('name="location_id"', false)
+        ->assertSee('name="project_type"', false)
+        ->assertSee('name="status"', false)
+        ->assertSee('md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5', false)
+        ->getContent();
+
+    foreach (['q', 'client_id', 'location_id', 'project_type', 'status'] as $field) {
+        expect(substr_count($html, 'name="'.$field.'"'))->toBe(1);
+    }
+});
