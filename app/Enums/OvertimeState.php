@@ -13,15 +13,13 @@ enum OvertimeState: string
 
     public function badgeColor(): string
     {
-        return match ($this) {
-            self::Scheduled, self::AwaitingPhoto => 'amber',
-            self::InProgress => 'blue',
-            self::Completed => 'green',
-            self::Cancelled => 'zinc',
-            self::NeedsReview => 'red',
-        };
+        return \\App\\Presentation\\DomainStatusPresentation::overtimeOperational($this)['tone'];
     }
 
+    public function presentationToken(): string
+    {
+        return \\App\\Presentation\\DomainStatusPresentation::overtimeOperational($this)['token'];
+    }
     public function label(): string
     {
         return match ($this) {
