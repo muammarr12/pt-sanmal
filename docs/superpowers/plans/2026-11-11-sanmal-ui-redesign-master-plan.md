@@ -1,0 +1,417 @@
+# SanMal UI Redesign — Master Implementation Plan
+
+**Last consolidated:** 2026-11-11  
+**Repository:** `leonsmith128/pt-sanmal`  
+**Workspace branch:** `feature/ui-foundation-standardization`  
+**Integration target:** `feature/ui-redesign` via umbrella PR #41  
+**Execution:** sequential, reviewable commits on the existing workspace branch; no extra branch/worktree  
+**Design authority:** [Application-wide UI/UX design](../specs/2026-11-11-application-wide-ui-standardization-design.md)  
+**Status:** Active master plan — this is the single implementation plan for the SanMal UI Redesign program.
+
+## Document authority and navigation
+
+This file is the **only active master implementation plan** for the SanMal UI Redesign program. It consolidates the original F0–F6 redesign roadmap and the later UI Foundation Standardization work into one dependency-aware execution sequence.
+
+Read in this order:
+1. `AGENTS.md` — mandatory repository rules, protected contracts, and branch workflow.
+2. This master plan — current scope, task order, progress, blockers, and next action.
+3. `DESIGN.md` — visual design tokens and role dialects.
+4. `docs/ui/UX-CONTRACT.md` and `docs/ui/COMPONENT-OWNERSHIP.md` — interaction behavior and canonical component ownership.
+5. `docs/ui/PAGE-ADOPTION-MATRIX.md` and `docs/ui/UI-FOUNDATION-QA.md` — page coverage and evidence, respectively.
+6. A feature-specific spec/audit/QA note only when the current task points to it.
+
+Do not execute the superseded F0/F1 plan or the standalone UI Foundation plan. Their paths now contain migration notices pointing here. Historical design specs remain for decision traceability; they do not override current `AGENTS.md`, this plan, `DESIGN.md`, or the current UX contract.
+
+### How the former F phases map into this plan
+
+| Original UI Redesign phase | Consolidated workstream |
+|---|---|
+| F0 — baseline and bug log | T0 — baseline audit and regression triage |
+| F1 — shared foundation and role shells | T1–T5 — ownership, datepicker, theme, semantic tokens, shared components |
+| F2 — Employee mobile | T7 — Employee workflow adoption |
+| F3 — Admin data master | T6 — Admin workflow adoption |
+| F4 — Admin operational | T6 — Admin workflow adoption |
+| F5 — shared and Auth | T8 — Auth/system and shared workflow adoption |
+| F6 — final cross-application QA | T9–T10 — application-wide QA, documentation, cleanup, PR finalization |
+
+This mapping replaces the old F0–F6 execution checklist; it does not discard already merged or completed work. Existing feature-specific specs, audits, and QA reports remain supporting evidence, not competing master plans.
+
+### Branch and PR model
+
+`feature/ui-foundation-standardization` is the **working workspace** for the ongoing UI Redesign integration into `feature/ui-redesign`; it is not a second product roadmap or a destination branch. Continue commits on this branch and keep PR #41 as the umbrella integration PR. Do not create another branch/worktree, merge, rebase, or retarget the PR without the owner's explicit approval. Reconcile branch divergence before any merge decision.
+
+## Working rules
+
+- Do not create a branch or worktree.
+- One coherent task/commit at a time; keep the branch buildable where practical.
+- Use test-first for bug fixes and shared component behavior.
+- Do not install or replace UI dependencies without explicit approval.
+- Preserve backend names, validation, authorization, routes, URL state, timezone/date-only semantics, and domain behavior.
+- Page hierarchy may change only when supported by an audit finding and a documented before/after rationale.
+- Keep the Week Date Strip separate from Flatpickr.
+- No local test/build/browser result is marked passed until the owner supplies actual output.
+- Update ownership, adoption, and QA ledgers in the same task that changes the relevant behavior.
+
+## Current execution snapshot — 2026-11-11
+
+| Workstream | Current status | What is actually established | Remaining gate |
+|---|---|---|---|
+| T0 Baseline | In progress | Static route/page, date-field, theme-source, and regression triage is documented. Project show route anomaly was excluded after owner approval; owner reported focused test/Pint passing. | Fresh local baseline evidence, datepicker browser acceptance, theme-flicker reproduction, and remaining QA reconciliation. |
+| T1 Ownership/contracts | Complete at source/documentation level | Canonical ownership, intentional overlaps, UX contracts, and repository guardrails are recorded. | Runtime accessibility/visual behavior remains part of later QA. |
+| T2 Datepicker | Source implementation and pilot complete; acceptance pending | Shared single/range Flatpickr owner and selected pilots exist; Week Strip remains separate. | Owner local JS/PHP/Pint/build and manual browser acceptance; broad migration follows acceptance. |
+| T3 Theme flicker | Pending evidence | Current source and initialization path were traced in the QA report. | Do not call fixed until initial paint, refresh, Livewire navigation, and repeated theme switching are reproduced and verified. |
+| T4 Semantic colors | Source migration complete; visual acceptance pending | Semantic token migration, domain status adapters, and regression guards are implemented. Owner has reported tests passing after this work. | Light/Dark contrast and visual state QA still need evidence tied to the tested commit. |
+| T5 Shared components | In progress | T5.1 source inventory and ownership audit completed in this consolidation pass. | T5.2 starts with Button, then Field/Input; continue by component family. |
+| T6–T8 Page adoption | Existing redesign work plus matrix adoption; verification remains separate | The current page matrix records 40 active rendered page routes as adopted. Earlier page-specific work and merged PRs remain in Git history and their QA reports. | Reconcile current source/PR status and local verification for every page; do not infer browser acceptance from `adopted`. |
+| T9–T10 Final QA | Not started | Acceptance and evidence requirements are defined below. | Start only after relevant adoption and local verification gates are satisfied. |
+
+**Current next task: T5.2 — harden `x-ui.button`, then `x-ui.field` and `x-ui.input`.** Preserve current visual design, variant semantics, Flux ownership, and all business behavior. Do not start page redesign work in parallel with this shared-component contract change.
+
+## Dependency overview
+
+```text
+T0 Baseline audit & regression triage
+ ├── T1 Canonical ownership + UX contracts
+ │    ├── T2 Datepicker single/range foundation
+ │    ├── T3 Theme flicker diagnosis + fix
+ │    ├── T4 Semantic color/token reconciliation
+ │    └── T5 Shared component hardening
+ │          ├── T6 Admin workflow adoption
+ │          ├── T7 Employee workflow adoption
+ │          └── T8 Auth/system adoption
+ └───────────────────────────────────────────────────────────────┐
+ T2 + T3 + T4 + T5 ───────────────────────────────────────────────┤
+ T6 + T7 + T8 ────────────────────────────────────────────────────┘
+                                  T9 Application-wide QA
+                                  T10 Docs, cleanup, PR finalization
+```
+
+The diagram shows logical blockers. T2–T5 may proceed in separate sequential slices after T1; do not parallelize conflicting changes to shared tokens or component owners on this single branch.
+
+## T0 — Baseline audit and regression triage
+
+**Blocked by:** None.
+
+**Deliverable:** A current, evidence-based baseline of routes, shared UI owners, date inputs, theme behavior, color drift, and known test failures.
+
+- [x] Reconfirm active branch/head during consolidation: `feature/ui-foundation-standardization` at `e097e9dfd3ce576505b4b343e229a98ef08eed74`; PR #41 targets `feature/ui-redesign`. GitHub compare currently reports the branches as diverged (workspace head 441 commits ahead and 1 behind). This is a merge/rebase blocker to reconcile later, not permission to rewrite history.
+- [ ] Reconcile route inventory and the 40 existing route-backed page entries against current routes, Livewire page registrations, Auth/Fortify views, and system/error pages. Static source reconciliation completed: 40 matrix entries align structurally; Fortify route registration was confirmed by owner `route:list`. No app-owned error Blade views exist in the tracked page tree. Project show has no controller action/view or discovered caller; owner approved excluding it. Expected RED was observed and the route was excluded with `except(['destroy', 'show'])`; owner reports focused Project test + Pint GREEN (tested SHA/raw output not supplied). Request-level/browser page-family verification remains in broader QA. See `docs/ui/UI-FOUNDATION-QA.md`.
+- [ ] Complete inventory of date-like Flux fields, all date filters, and any non-native date widgets. Source inventory now finds 16 date-only input declarations across 10 files: 15 active controls across 9 files plus one dormant legacy native input. Admin attendance controls flow through x-ui.input → flux:input; no flux:date-picker or JavaScript-generated date/time input was found in tracked current files. Six active semantic range pairs and three active single-date fields are classified; six `datetime-local` inputs across 5 files remain separate. See `docs/ui/UI-FOUNDATION-QA.md`.
+- [ ] Complete semantic classification and binding/URL contract audit. Updated source classification: all six pairs (Project, Leave create, Audit Log, Admin attendance, Employee requests, Employee attendance history) are semantic ranges; Employee joined_at fields and Admin daily recap date are single. Preserve both backend names/properties/query keys for each range. Six datetime-local inputs remain separate.
+- [ ] Reproduce and classify initial FOUC vs transition flicker vs component reinitialization. Static trace found `@fluxAppearance` in `partials.head` after `@vite`; Flux reads `localStorage['flux.appearance']` and applies `.dark`. Runtime/browser reproduction is still required.
+- [ ] Complete hardcoded/legacy color inventory. Initial scan found raw color declarations in `app.css` plus residual red/blue utility classes in several active page/component views; record semantic intent before mapping.
+- [x] Inspect previously reported failures and QA notes; runtime rerun is still pending. Historical failures are not classified as regressions without a fresh baseline.
+- [ ] Record baseline command output, environment blockers, and commit SHA in `docs/ui/UI-FOUNDATION-QA.md`.
+- [ ] Do not classify an existing failure as a regression without comparing the baseline and the relevant change.
+
+**Acceptance:** Every relevant page and field is inventoried; each finding has source, risk, owner, and verification path; unresolved baseline failures are separated from regressions.
+
+## T1 — Canonical component ownership and contracts
+
+**Blocked by:** T0 for behavior-changing implementation. Source-level ownership and contract documentation may proceed while owner-performed browser inspection is pending.
+
+**Ruling (owner-directed sequencing):** Continue T1 as a documentation/source-audit task without changing component behavior. The owner will inspect the datepicker manually in the browser; the Playwright run is deferred because the local test requires Employee credentials that were not configured. Theme-flicker reproduction and exhaustive color inventory remain open in T0 and are not treated as resolved by this task.
+
+**Deliverable:** One maintained answer for which component owns each repeated UI capability and how it behaves.
+
+- [x] Reconcile Flux, x-ui.*, x-admin.*, x-employee.*, x-attendance.*, x-dashboard.*, and Auth ownership against current source.
+- [x] Identify duplicate/overlapping owners and choose reuse, compatibility adapter, intentional distinction, or no generic owner.
+- [x] Define button intent/emphasis mapping and field/error, feedback, overlay, table/list, filter, navigation, and loading state contracts without inventing new runtime APIs.
+- [x] Maintain DESIGN.md, docs/ui/UX-CONTRACT.md, and docs/ui/COMPONENT-OWNERSHIP.md.
+- [x] Define allowed domain variants and explicit exception policy.
+- [x] Add repository review guidance in AGENTS.md to prevent new screen-local component drift.
+
+**Acceptance:** No repeated capability used in upcoming migration has unresolved ownership; contracts map to actual source owners and existing focused tests. Runtime accessibility/visual behavior remains subject to later owner browser QA and T9.
+
+**Verification boundary:** GitHub source inspection and current Livewire/Flux documentation were reviewed. No application runtime, PHP test, Pint, build, or browser test was executed in this environment.
+
+## T2 — Shared Flatpickr datepicker: single and range
+
+**Blocked by:** T0, T1.
+
+**Deliverable:** One reusable single/range datepicker foundation plus a deliberately small pilot. Complete migration of the remaining app-owned date-only fields belongs to T6–T8 after the owner accepts the foundation in manual browser QA.
+
+**Ruling (owner-directed sequencing):** Proceed with the reusable source foundation while T0's manual browser inspection is pending. The owner asked to defer Playwright and will inspect/use the new component directly in the browser before broad page migration. Keep all non-pilot date-only fields unchanged until that initial manual check is accepted.
+
+**Source implementation checkpoint:**
+- [x] Define the public Blade/Livewire interface after reviewing all field bindings and validation contracts: x-ui.date-picker with single/range mode, endpoint names/values, constraints, state, and paired Livewire model props.
+- [x] Implement single and range modes through one generic Alpine/Flatpickr owner: resources/js/components/date-picker.js.
+- [x] Use one visible Flux input in range mode; hidden inputs retain both existing backend names and date-only values.
+- [x] Centralize Indonesian locale, j F Y display, Y-m-d serialization, sampai range separator, placeholder, clear, min/max constraints, disabled/invalid/required states, and calendar accessibility label.
+- [x] Preserve empty, start-only, end-only, malformed, and reversed initial values without silently reordering backend data.
+- [x] Add Alpine/Livewire model watchers and Alpine destroy cleanup; keep the visible input morphable rather than putting Livewire directives inside wire:ignore.
+- [x] Keep x-attendance.calendar and the Employee Week Date Strip separate from the generic date-only field.
+- [x] Integrate a deliberately small browser pilot: Admin Attendance Livewire range, Audit Log GET range, and Employee joined_at single-date fields on create/edit; all other date-only fields remain unchanged.
+- [x] Add JS and Blade component test specifications for single/range, clear, partial/invalid values, endpoint synchronization, Livewire model updates, Escape focus restoration, and cleanup.
+
+**Pending verification/adoption:**
+- [ ] Run npm run test:js, focused Blade component/syntax tests, Pint, and the Vite build in the owner's local environment. Test specifications were authored, but RED/GREEN and runtime results were not observed in this environment.
+- [ ] Owner manual browser inspection of single and range controls, including selection, clear, validation restore, Livewire update, keyboard/Escape focus, popup placement, Light/Dark, reduced motion, and touch sizing. Playwright is deferred at the owner's request; do not mark browser QA passed.
+- [ ] Preserve query-string state, defaults, validation, and workflow-specific constraints during each page migration.
+- [ ] Verify Employee Week Date Strip synchronization only when the attendance workflow is adopted; the generic picker must not replace the Week Strip.
+- [ ] Migrate inventoried date-only fields in later T6–T8 page adoption tasks; native inputs remain in place until the owner accepts the foundation.
+
+**T2 foundation acceptance:** The canonical owner supports single and range modes; the pilot workflows preserve existing field names, values, validation/query/Livewire contracts; focused JS/Blade tests and build pass; and the owner accepts manual browser behavior. Full app-wide adoption is intentionally deferred to T6–T8. The Week Strip and domain date rules remain intact. The source implementation checkpoint alone does not satisfy acceptance.
+
+**Static review note — 2026-11-11:** Re-read the current date-picker JS owner, Blade component, focused JS/Blade tests, CSS theme/reduced-motion/touch rules, and all four pilot integrations. The source contracts are internally consistent with the public single/range API and protected backend names. No production code was changed in this review. Local tests, Pint, build, and manual browser behavior remain unverified; the Playwright credential failure is an environment/setup failure and is not evidence of a datepicker defect.
+
+## T3 — Diagnose and fix Light/Dark theme flicker
+
+**Blocked by:** T0, T1.
+
+**Deliverable:** Stable theme initialization and switching across shared components and all supported page shells.
+
+**Ruling:** The owner explicitly declined Playwright and asked for a small UI-test footprint. This pass therefore applied only two source-backed consistency corrections (move Flux appearance initialization ahead of app assets; stop animating semantic colors on shared controls/buttons) and recorded a focused manual browser check. No browser reproduction or automated regression test was available in this environment, so these changes are provisional source corrections—not proof that the full refresh/navigation symptom is fixed. T3 remains open until owner-run manual verification identifies whether Livewire navigation has a separate remaining cause.
+
+- [ ] Reproduce the issue and capture the exact component/page, browser, theme sequence, and timing.
+- [ ] Trace preference persistence, initial inline/bootstrap script, root class/attribute mutation, CSS load order, Alpine initialization, Livewire morph, and component transitions.
+- [ ] Add a focused regression test or browser reproduction before changing implementation.
+- [ ] Fix the identified root cause; avoid global transition suppression or arbitrary delays.
+- [ ] Ensure theme changes update tokens atomically for text, surfaces, borders, icons, controls, popovers, dialogs, and Flatpickr.
+- [ ] Respect reduced-motion and avoid geometry/layout shifts.
+- [ ] Owner-run manual browser check for initial paint, refresh, wire:navigate, and repeated Light↔Dark switching on representative Admin, Employee, and Auth shells. Playwright is intentionally deferred at the owner's request; do not claim browser verification until the manual result is recorded.
+
+**Acceptance:** No visible wrong-theme flash or component flicker in supported browser checks; reduced-motion remains correct; no theme-specific content or state is lost.
+
+## T4 — Semantic color and token adoption
+
+**Blocked by:** T0, T1; T3 provides theme behavior baseline.
+
+**Deliverable:** Shared components and page elements use consistent semantic colors in Light and Dark.
+
+- [x] Create a source-to-semantic-role map for raw hex/RGB and legacy Tailwind color classes in `docs/ui/SEMANTIC-COLOR-AUDIT.md`.
+- [x] Define/confirm tokens for surfaces, text, borders, controls, focus, brand, and feedback states; expose theme-aware aliases without changing palette values.
+- [x] Migrate audited shared canonical components, domain-facing status adapters, and page-level residuals to semantic roles.
+- [x] Review status markers, badges, buttons, links, icons, selected/active states, chart palette usage, overlays, and calendar states. No page-owned chart color definitions were found in the audited active Blade/CSS sources.
+- [ ] Verify contrast for text and non-text controls in both themes; never use color alone for status. Owner visual QA remains pending.
+- [x] Add static/token-drift checks and canonical token mapping regression coverage in `UiSemanticColorUtilityTest` and existing button/badge/calendar tests.
+- [x] Document intentional brand/data-visualization colors and approved media/scrim/elevation exceptions in `docs/ui/SEMANTIC-COLOR-AUDIT.md` and `DESIGN.md`.
+
+**Acceptance:** No unexplained hardcoded colors remain in migrated UI; semantic meaning and contrast are consistent across both themes. Source inventory and migration are implemented; acceptance remains pending owner-run tests/build and Light/Dark visual contrast review.
+
+**Source implementation checkpoint — semantic color reconciliation (2026-11-11):**
+- Preserved the existing palette and centralized literal hex values in `resources/css/app.css` theme/token declarations; audited all 120 tracked Blade templates for raw hex and inline color declarations. No raw hex values were found in Blade. Inline color declarations found in the legacy Admin attendance calendar use existing semantic CSS variables.
+- Replaced legacy red/green/amber/blue/zinc utilities in audited shared components and Admin/Employee pages with semantic text, feedback surface, status, link, and focus utilities.
+- Exposed Tailwind v4 aliases for feedback surfaces, focus, link/link-hover, and brand-blue foreground, each referencing existing theme-aware custom properties.
+- Migrated status filter markers and attendance-history status tones; preserved visible labels, status identity, approval/operational separation, and behavior.
+- Migrated the attendance evidence watermark divider from an isolated gold literal to the existing canonical `--color-sanmal-brand-yellow` CSS token; fixed white watermark text and its neutral shadow remain documented photo-legibility treatments.
+- Added `tests/js/attendance-photo.test.js` to guard the watermark token binding; `npm run test:js` is part of the owner-run verification gate.
+- Kept camera video/control chrome, camera busy scrim, photo-preview scrim, and neutral elevation/pressed-state shadows as documented intentional exceptions.
+- Added `UiSemanticColorUtilityTest`; existing `UiSemanticButtonColorTokenTest`, `UiBadgeComponentTest`, `AttendanceCalendarIndicatorTest`, and `DomainStatusPresentationTest` remain part of focused verification.
+- Remaining before T4 acceptance: owner-run focused tests, Pint, Vite build, and manual Light/Dark contrast/interaction QA per `docs/ui/UI-FOUNDATION-QA.md` and `docs/ui/SEMANTIC-COLOR-AUDIT.md`. This checkpoint is not a passing test/build or visual QA claim.
+
+## T5 — Shared component hardening
+
+**Blocked by:** T1 ownership/contracts. Work sequentially on existing canonical owners; do not create duplicate wrappers.
+
+### T5.1 — Component inventory, ownership, and JavaScript audit
+
+<badge>Complete — source audit only</badge>
+
+- [x] Inventory canonical generic UI owners, domain adapters, Flux/native responsibilities, intentional overlaps, and existing focused tests.
+- [x] Inspect JavaScript component registration and the reusable/domain module boundary, including `resources/js/app.js` and `resources/js/components/**`.
+- [x] Record source-level findings and risk areas without changing product code.
+- [x] Confirm no component consolidation or library replacement is justified by the current ownership evidence.
+
+**Audit findings recorded 2026-11-11:**
+- Canonical owners include `x-ui.button`, `x-ui.field/input/select/textarea/checkbox`, `x-ui.badge`, `x-ui.card`, page/layout components, feedback, modal/filter, export, notification, and photo preview.
+- Intentional distinctions remain: inline `x-admin.filter-panel` vs modal `x-ui.filter-panel`; Alpine-owned `x-ui.modal` vs Livewire/Flux-owned `flux:modal`; generic `x-ui.photo-preview` vs attendance adapter; native/Flux tables vs domain cards.
+- JavaScript inventory includes `date-picker.js`, `attendance-date-picker.js`, `attendance-camera.js`, `attendance-photo.js`, `location-address-picker.js`, `location-tracker.js`, `submit-guard.js`, and `temporary-password-copy.js`.
+- Follow-up candidates: `submit-guard.js` registers a global `pageshow` listener without a visible `destroy()` cleanup; camera/GPS/submit-guard lifecycle tests are not represented by dedicated JS test files in the inspected inventory; photo preview and Admin disclosure reduced-motion behavior need focused verification; export modal IDs need multi-instance collision review.
+- These are audit findings, not confirmed runtime defects. Verify call sites, Alpine lifecycle behavior, and broader test coverage before changing them.
+
+**Verification boundary:** GitHub source inspection only. No local PHP, Pint, JS, build, or browser command was executed in this audit.
+
+### T5.2 — Button contract hardening (next)
+
+**Scope:** `x-ui.button` over Flux. No visual redesign and no new public variant.
+
+- [ ] Inspect the component implementation and representative Admin, Employee, and Auth consumers before changing it.
+- [ ] Verify semantic output: anchor for `href`, button for actions, safe default `type="button"`, and explicit submit behavior where requested.
+- [ ] Verify existing variants only: primary, outline/secondary alias, danger, and ghost. Preserve justified Flux color passthrough without using it for domain status.
+- [ ] Verify forwarding of `wire:*`, `x-*`, `aria-*`, `data-*`, native attributes, and caller classes to the interactive element without loss or duplication.
+- [ ] Verify disabled, busy/loading, focus-visible, active, icon-only accessible name, and mobile touch-target behavior.
+- [ ] Add or refine focused contract tests only for uncovered behavior; run RED→GREEN locally before marking behavior complete.
+- [ ] Record actual test/Pint/browser evidence and preserve the existing appearance unless a separately approved design defect is found.
+
+### T5.3 — Field and Input contract hardening
+
+**Scope:** `x-ui.field` and `x-ui.input`.
+
+- [ ] Verify label-to-control association for generated and caller-supplied IDs.
+- [ ] Verify description and validation error IDs are included in the actual control's accessible description.
+- [ ] Verify `aria-invalid` and invalid state precedence when error bag, explicit `invalid`, and `show-error` interact.
+- [ ] Verify `name`, `value`, `required`, `disabled`, `autocomplete`, `wire:*`, `x-*`, `aria-*`, `data-*`, and classes reach the actual Flux input.
+- [ ] Preserve old input API and Livewire binding behavior; do not move validation or business logic into the component.
+- [ ] Add focused tests only for gaps not already covered by `UiFormControlsTest` and feature tests.
+
+### T5.4 — Select, Textarea, and Checkbox
+
+- [ ] Audit and harden each existing owner using the same field/error/attribute-forwarding contract.
+- [ ] Preserve native/Flux control semantics, option slots, textarea content, checkbox checked state, and caller-supplied IDs.
+- [ ] Verify keyboard operation, disabled/invalid states, and Light/Dark focus/contrast.
+- [ ] Avoid introducing a universal field abstraction or changing existing call-site props without migration evidence.
+
+### T5.5 — Feedback and display components
+
+- [ ] Audit Badge, Card, Page Header, Empty State, and Flash Message contracts.
+- [ ] Keep domain enum-to-tone mapping outside generic Badge.
+- [ ] Preserve linked-card anchor semantics and empty-state table-row semantics.
+- [ ] Keep persistent session/errors distinct from contextual callout and transient toast.
+- [ ] Verify responsive, semantic, focus, and theme states; add only missing focused tests.
+
+### T5.6 — Overlay, interaction, and JavaScript lifecycle
+
+- [ ] Audit Modal, Filter Panel, Notification Dropdown, and Photo Preview state ownership, dismissal, focus containment/restoration, and reduced motion.
+- [ ] Verify Alpine `init()`/`destroy()` cleanup and Livewire navigation/morph behavior for JS-backed components.
+- [ ] Investigate the `submit-guard.js` global `pageshow` listener and add cleanup only after confirming the Alpine lifecycle/call sites.
+- [ ] Add targeted JS lifecycle tests for camera/GPS/submit guard where no equivalent feature coverage exists; use deterministic browser/API fakes.
+- [ ] Check export modal ID uniqueness when multiple instances can coexist.
+- [ ] Preserve camera, GPS, photo evidence, notification authorization, and server-side mutation semantics.
+
+### T5.7 — Data/actions and contract documentation
+
+- [ ] Audit Export, pagination, and table patterns without creating generic owners where native HTML, Flux, or Laravel already owns the behavior.
+- [ ] Verify URL, pagination, export scope, and action semantics remain unchanged.
+- [ ] Update `COMPONENT-OWNERSHIP.md`, `UX-CONTRACT.md`, and this plan only when source evidence changes.
+- [ ] Remove compatibility adapters only after every caller is migrated and regression tests prove the replacement.
+
+**T5 acceptance:** Existing canonical components have stable, tested public contracts; all applicable interaction states and JS lifecycle cleanup have evidence; no duplicate UI system or business behavior change is introduced.
+
+## T6 — Admin workflow adoption
+
+**Blocked by:** T2, T3, T4, T5.
+
+**Deliverable:** All active Admin pages use the canonical components and semantic tokens.
+
+- [ ] Dashboard.
+- [ ] Client and Location management.
+- [ ] Project management.
+- [ ] Employee management.
+- [ ] Kehadiran monitoring and daily recap.
+- [ ] Attendance correction.
+- [ ] Leave/permission requests.
+- [ ] Overtime.
+- [ ] Audit logs.
+- [ ] Password reset requests and related administration.
+- [ ] Improve information hierarchy only where a documented audit finding justifies it.
+- [ ] Preserve authorization, route, query, validation, domain status, export, and mutation contracts.
+- [ ] Update each page matrix row and run targeted tests/smoke checks.
+
+**Acceptance:** Every active Admin route is adopted and has a workflow-specific verification record.
+
+## T7 — Employee workflow adoption
+
+**Blocked by:** T2, T3, T4, T5.
+
+**Deliverable:** All active Employee/shared authenticated pages use canonical components while retaining mobile-first operational behavior.
+
+- [ ] Dashboard and personal dashboard.
+- [ ] Attendance and Week Date Strip.
+- [ ] Attendance history.
+- [ ] Requests and request creation.
+- [ ] Attendance correction creation.
+- [ ] Overtime.
+- [ ] Profile.
+- [ ] Account security.
+- [ ] Notifications.
+- [ ] Camera/GPS controls are visually audited, but their capture, permission, coordinate, and attendance semantics remain protected.
+- [ ] Improve information hierarchy only where supported by audit evidence.
+- [ ] Update matrix and run targeted tests/smoke checks.
+
+**Acceptance:** Every active Employee/shared authenticated route is adopted; mobile camera/GPS/attendance behavior remains intact.
+
+## T8 — Authentication and system page adoption
+
+**Blocked by:** T1, T3, T4, T5.
+
+**Deliverable:** Auth and system/error UI follows shared visual and interaction contracts while retaining its dedicated shell.
+
+- [ ] Login and verification.
+- [ ] Password confirmation.
+- [ ] Account activation.
+- [ ] Forgot/reset password flows.
+- [ ] First-login password change.
+- [ ] App-owned 403/404/error/system UI pages discovered by the audit.
+- [ ] Preserve Fortify route behavior, token handling, password-manager/autofill semantics, privacy-safe responses, and validation.
+- [ ] Update matrix and run focused auth tests/smoke checks.
+
+**Acceptance:** Every active Auth/system UI route is adopted or has an approved documented exception.
+
+## T9 — Application-wide regression and visual QA
+
+**Blocked by:** T2, T3, T4, T5, T6, T7, T8.
+
+**Deliverable:** Evidence-based verification across all active routes and shared component states.
+
+- [ ] Reconcile current route inventory; do not assume the previous 40 entries remain exhaustive.
+- [ ] Run focused PHP tests, full feature suite, Pint, PHPStan, JS tests, and production asset build.
+- [ ] Re-run Playwright component/workflow tests with valid local credentials.
+- [ ] Inspect every active route at 360px, 768px, and 1280px in Light and Dark.
+- [ ] Inspect forms, datepicker single/range, filters, tables, overlays, feedback, loading/empty/error, keyboard focus, and reduced motion.
+- [ ] Check long content, overflow, touch targets, and 200% zoom for representative critical workflows.
+- [ ] Review every information-hierarchy change against its before/after rationale and protected contract checklist.
+- [ ] Classify each failure as regression, baseline failure, environment/setup blocker, or accepted limitation.
+- [ ] Record exact commands, results, browser/version, viewport/theme, commit SHA, and evidence links.
+
+**Acceptance:** Every active page is locally verified or explicitly approved with a documented exception; no unexplained failures remain.
+
+## T10 — Documentation, legacy cleanup, and PR finalization
+
+**Blocked by:** T9.
+
+**Deliverable:** A maintainable design system and a review-ready PR.
+
+- [ ] Update `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, component ownership, page adoption matrix, and QA report to match actual source.
+- [ ] Remove obsolete adapters/styles/initializers only when no callers remain and tests prove the canonical replacement.
+- [ ] Update examples and developer guidance to use canonical owners.
+- [ ] Review changed files for unapproved dependencies, business behavior changes, and scope drift.
+- [ ] Run final tests/build/browser QA and code review.
+- [ ] Summarize page coverage, exceptions, known risks, and evidence in the PR.
+- [ ] Keep the PR open until owner approves merge; do not merge automatically.
+
+**Acceptance:** Docs and implementation agree; all required verification is evidenced; PR is ready for owner review.
+
+## Verification commands
+
+Use the exact scripts and tests available on the current branch; the following are the initial known commands and must be reconciled during T0:
+
+```bash
+php artisan test
+composer lint:check
+composer types:check
+npm run test:js
+npm run build
+npx playwright test
+```
+
+Focused tests should be run before broad suites. Playwright and visual checks require a running local application and valid test credentials. Record failures verbatim and do not infer pass status from source inspection.
+
+## Progress ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| T0 Baseline audit | In progress — Project show route anomaly closed by owner-reported focused GREEN; datepicker runtime, theme flicker, exhaustive color inventory, and fresh baseline evidence remain open | Local `route:list` reports 125 routes; Fortify registration confirmed. Project `show` excluded and `AdminProjectTest` + focused Pint reported PASS by owner (SHA/raw output not supplied). Owner also reports `UiFoundationBladeSyntaxTest`, focused Pint, `npm run test:js`, and browser QA on `/absensi` + `/admin/rekap-harian` passed; no tested SHA/raw output supplied, so not attributed to current head or CI. Six range + three active single-date contracts classified; browser theme-flicker reproduction and exhaustive color scan remain open. Historical CI run `42903460247` failed on earlier `0df0ad2`; see `docs/ui/UI-FOUNDATION-QA.md`. |
+| T1 Ownership/contracts | Complete at source/documentation level; runtime/browser QA deferred | Updated DESIGN.md, docs/ui/UX-CONTRACT.md, docs/ui/COMPONENT-OWNERSHIP.md, and AGENTS.md. |
+| T2 Datepicker foundation | In progress — canonical single/range component and pilots implemented; Admin Attendance now uses separate draft/applied filter state with one explicit Apply submission (no live filter requests); owner manual browser acceptance pending | x-ui.date-picker, resources/js/components/date-picker.js, Admin Attendance deferred draft form + applyFilters action, Audit Log GET range pilot, Employee joined_at create/edit single-date pilots. Latest CI evidence is tracked against the current head; manual browser QA remains required. |
+| T2 Datepicker single/range | In progress — shared component and pilots implemented; JS, Pint, targeted PHPStan, SQLite and T2 feature tests pass in CI; MariaDB has unrelated existing regression failures; owner browser acceptance pending | T2 section above + UI-FOUNDATION-QA.md CI checkpoint |
+| T3 Theme flicker | Not started | — |
+| T4 Semantic colors | In progress — domain status adapter, semantic badge tone bridge, attendance calendar markers, dashboard/card/overtime adoption, and shared button color tokens implemented; owner-run verification and full residual color audit pending | `DomainStatusPresentation`, enum compatibility APIs, generic `x-ui.badge` tone normalization, Light/Dark badge surface aliases, calendar/Flatpickr marker semantic mapping, theme-aware `--sanmal-button-*` tokens, `UiSemanticButtonColorTokenTest`, and `DOMAIN-STATUS-TOKENS.md`. Owner reported prior checks pass; the new button-token test and build after this CSS change still require local execution. |
+| T5 Shared components | In progress — T5.1 source inventory complete; T5.2 Button is next | Component/JS inventory and findings recorded in T5.1. Prior Admin filter disclosure and status-filter link changes remain part of the existing branch. No local runtime verification was executed in this consolidation pass. |
+| T6 Admin adoption | Not started | — |
+| T7 Employee adoption | Not started | — |
+| T8 Auth/system adoption | Not started | — |
+| T9 Application-wide QA | Not started | — |
+| T10 Docs/finalization | Not started | — |
+
+This is a plan, not implementation evidence. The newly supplied local QA is owner-provided runtime evidence, but its tested commit SHA was not included; do not attribute it to the current GitHub head without confirmation. Existing page adoption statuses remain unchanged until re-audited against the current head.
+
+
+## Consolidation note
+
+This master plan replaces the execution authority previously split across:
+- `2026-11-08-ui-redesign-f0-f1.md` (original F0/F1 roadmap);
+- `2026-11-11-ui-foundation-standardization.md` (foundation work breakdown);
+- the earlier standalone application-wide plan at this path before this consolidation.
+
+The original design decisions and detailed task-specific reports are retained as historical/supporting records. Only this file owns the current program-level task order and progress ledger. Update this plan whenever task status changes; do not create another umbrella plan.
