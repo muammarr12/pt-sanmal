@@ -7,10 +7,12 @@
 
         <x-admin.flash-message />
 
-        @php($activeFilterCount = (int) request()->filled('action') + (int) request()->filled('from') + (int) request()->filled('to'))
-        @php($activeFilterSummary = $activeFilterCount.' aktif')
+        @php
+            $activeFilterCount = (int) request()->filled('action') + (int) request()->filled('from') + (int) request()->filled('to');
+            $activeFilterSummary = $activeFilterCount.' aktif';
+        @endphp
 
-        <x-admin.filter-panel collapsible="true" title="Filter audit log" summary="{{ $activeFilterSummary }}">
+        <x-admin.filter-panel collapsible="true" title="Filter audit log" :summary="$activeFilterSummary">
             <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,1.2fr)_auto]">
                 <div class="min-w-0">
                     <x-ui.input
