@@ -45,7 +45,7 @@ Dalam task UI/UX, jangan menyentuh atau merusak alur berikut:
 - **Autentikasi & Otorisasi:** Role, permissions, policy, middleware, dan Fortify routes.
 - **Logika Bisnis & Validasi:** Payload form, nama input backend, validasi controller/request, error handling.
 - **State Livewire:** Public properties, event listeners, lifecycle hooks, dan URL query parameter binding (`wire:model.live`).
-- **Data Absensi & Operasional:** Rekaman kamera/GPS, watermark, audit trail, sesi jam kerja, dan approval overtime/cuti.
+- **Data Absensi & Operasional:** Rekaman kamera/GPS, watermark, audit trail, sesi jam kerja, dan approval overtime/cuti, hanya perbaiki UI halaman.
 
 ---
 
