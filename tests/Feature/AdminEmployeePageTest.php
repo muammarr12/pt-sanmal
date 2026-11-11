@@ -452,7 +452,6 @@ it('renders edit employee data in a single workspace with a semantic phone input
         ->assertDontSee('Nomor identitas, kontak, jabatan, dan tanggal bergabung');
 });
 
-
 it('renders employee GET filters through the adaptive Admin panel', function () {
     $html = $this->actingAs(employeePageAdmin())
         ->get(route('admin.employees.index', ['q' => 'EMP-ADAPTIVE', 'status' => 'active']))

@@ -197,7 +197,6 @@ it('renders the audit log table only on desktop and cards on mobile', function (
         ->assertSee('class="overflow-x-auto"', false);
 });
 
-
 it('renders compact filter controls and readable audit details on mobile cards', function () {
     $admin = reportingUser(UserRole::Admin);
 

@@ -678,7 +678,6 @@ it('limits client site project previews to three and links to the filtered proje
         ->assertSee('location_id='.$site->id);
 });
 
-
 it('renders the client search as one responsive Admin filter form', function () {
     $html = $this->actingAs(clientLocationAdminUser())
         ->get(route('admin.clients.index', ['q' => 'Client UI']))

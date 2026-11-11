@@ -251,7 +251,6 @@ it('renders a clear empty state inside each employee activity disclosure', funct
         ->assertSee('Belum ada aktivitas tambahan pada tanggal ini.');
 });
 
-
 it('renders one responsive adaptive filter form without changing Livewire bindings', function () {
     $admin = dailyAttendancePageAdmin();
 

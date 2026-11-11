@@ -258,7 +258,6 @@ it('filters the project directory by a selected site', function () {
         ->assertSee('Site Filter B');
 });
 
-
 it('renders project filters in one responsive Admin panel with the existing GET fields', function () {
     $client = projectClient('CL-RESPONSIVE-FILTER');
     $site = projectSite($client, 'Site Responsive Filter');
