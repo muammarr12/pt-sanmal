@@ -987,13 +987,15 @@ it('keeps the filter disclosure singular and places reset beside its controls', 
 
     $html = Livewire::actingAs($admin)->test('pages::admin.kehadiran')->html();
 
-    $controlsStart = strpos($html, 'id="admin-attendance-filter-controls"');
+    $panelStart = strpos($html, 'x-bind:aria-controls="$id(\'admin-filter-panel\')"');
     $resetAction = strpos($html, 'wire:click="resetAdditionalFilters"');
 
-    expect(substr_count($html, 'aria-controls="admin-attendance-filter-controls"'))->toBe(1)
-        ->and($html)->toContain('sm:grid-cols-2 lg:grid-cols-2')
-        ->and($controlsStart)->not->toBeFalse()
-        ->and($resetAction)->toBeGreaterThan($controlsStart);
+    expect($html)
+        ->toContain('x-show="open"', false)
+        ->toContain('sm:grid-cols-2 lg:grid-cols-2')
+        ->toContain('Filter absensi')
+        ->and($panelStart)->not->toBeFalse()
+        ->and($resetAction)->toBeGreaterThan($panelStart);
 });
 
 it('opens the shared review dialog for the selected finding and closes it on cancel', function () {
