@@ -739,9 +739,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
                     :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
                     :values="$this->filterValues"
                     :options="$this->filterOptions"
-                    grid-class="sm:grid-cols-2 lg:grid-cols-2"
+                    grid-class="md:grid-cols-2 xl:grid-cols-4"
                 >
-                    <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+                    <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
                         <x-ui.button
                             size="sm"
                             type="button"
