@@ -20,6 +20,7 @@ enum OvertimeState: string
     {
         return \App\Presentation\DomainStatusPresentation::overtimeOperational($this)['token'];
     }
+
     public function label(): string
     {
         return match ($this) {
