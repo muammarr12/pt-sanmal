@@ -251,7 +251,7 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 ### T5.4 — Select, Textarea, and Checkbox
 
-**Status: In progress — Select/Textarea GREEN owner-reported; Checkbox production fix committed, local verification pending.**
+**Status: In progress — Select/Textarea/Checkbox focused automated tests and Pint GREEN owner-reported; Checkbox browser QA pending.**
 
 **Audit checkpoint — 2026-11-11:**
 - The repository pins Flux v2.20.1 (`composer.lock`, commit `ee9ad7f91087ea117a2c80993a14cb25bb902f70`). Its `flux:select` and `flux:textarea` use `flux:with-field`; SanMal wrappers provide stable description/error IDs through `x-ui.field`, but do not currently merge those IDs into the control's `aria-describedby`.
@@ -264,7 +264,7 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [x] Confirm RED for Checkbox error suppression and description/error ID association from the owner's run.
 - [x] Confirm all three Checkbox regressions as valid RED: Livewire error suppression, duplicate error output, and merged accessible-description IDs.
 - [x] Harden Checkbox error visibility and accessible-description associations while preserving Flux control ownership and attribute forwarding; production fix committed as `45b5b9ea9361ec3439a46576ce7e9e2d65b825fb`.
-- [ ] Owner-run focused Checkbox tests and Pint against the production fix; then rerun the combined Select/Textarea/Checkbox suite.
+- [x] Owner-run focused Checkbox tests and Pint against the production fix; owner reports all focused tests and Pint passing, including the combined Select/Textarea/Checkbox suite.
 - [ ] Preserve checkbox checked state, required/disabled/invalid semantics, caller-supplied IDs, and Livewire/Alpine/native attributes.
 - [ ] Verify keyboard operation and Light/Dark focus/contrast in a real browser.
 - [ ] Avoid introducing a universal field abstraction or changing existing call-site props without migration evidence.
@@ -420,7 +420,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 | T2 Datepicker single/range | In progress — shared component and pilots implemented; JS, Pint, targeted PHPStan, SQLite and T2 feature tests pass in CI; MariaDB has unrelated existing regression failures; owner browser acceptance pending | T2 section above + UI-FOUNDATION-QA.md CI checkpoint |
 | T3 Theme flicker | Not started | — |
 | T4 Semantic colors | Source migration and documented static audit complete; owner-reported automated tests passed; Light/Dark visual contrast acceptance pending | `DomainStatusPresentation`, enum compatibility APIs, generic `x-ui.badge` tone normalization, Light/Dark badge surface aliases, calendar/Flatpickr marker semantic mapping, theme-aware `--sanmal-button-*` tokens, `UiSemanticColorUtilityTest`, `UiSemanticButtonColorTokenTest`, and `DOMAIN-STATUS-TOKENS.md`. Owner reports tests passed; exact tested SHA/output is not attached here. Visual QA remains a separate acceptance gate. |
-| T5 Shared components | In progress — T5.1–T5.3 complete; Select/Textarea GREEN owner-reported; Checkbox fix committed, verification pending | Owner's focused Checkbox run confirmed three valid regressions: Livewire `showError` suppression, duplicate validation output (count 2), and missing merged `aria-describedby` IDs. Production fix committed as `45b5b9ea9361ec3439a46576ce7e9e2d65b825fb`: explicitly compose `flux:field`/label/description/error around the Flux checkbox control, suppress Flux's implicit inline error path, and merge caller/description/visible-error IDs. No post-fix tests or Pint have been run yet. Keyboard and Light/Dark browser QA remain pending. |
+| T5 Shared components | In progress — T5.1–T5.4 automated/source checks complete; Checkbox browser QA pending | Owner reports focused Checkbox tests, combined Select/Textarea/Checkbox tests, and Pint all pass after commit `45b5b9ea9361ec3439a46576ce7e9e2d65b825fb`. The fix explicitly composes `flux:field`/label/description/error around the Flux checkbox control, suppresses Flux's implicit inline error path, and merges caller/description/visible-error IDs. Keyboard operation and Light/Dark focus/contrast browser QA remain outstanding; T5.4 is not fully accepted until that evidence is recorded. |
 | T6 Admin adoption | Source adoption recorded complete; workflow verification pending | `PAGE-ADOPTION-MATRIX.md` records all active Admin pages as adopted. Local workflow tests/smoke checks and final browser QA remain outstanding. |
 | T7 Employee adoption | Source adoption recorded complete; workflow/device verification pending | `PAGE-ADOPTION-MATRIX.md` records all active Employee/shared pages as adopted. Camera/GPS device QA and local workflow smoke checks remain separate. |
 | T8 Auth/system adoption | Source adoption recorded complete; Auth/system verification pending | Auth routes are represented in the 40-row adoption matrix; no app-owned error Blade views were found. Local Auth smoke tests and framework error-page QA remain outstanding. |
