@@ -17,6 +17,7 @@ enum OvertimeApprovalStatus: string
     {
         return \App\Presentation\DomainStatusPresentation::overtimeApproval($this)['token'];
     }
+
     public function label(): string
     {
         return match ($this) {
