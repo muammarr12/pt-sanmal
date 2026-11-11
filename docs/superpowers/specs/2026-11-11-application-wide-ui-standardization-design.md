@@ -5,7 +5,7 @@
 **Working branch:** `feature/ui-foundation-standardization`  
 **PR target:** `feature/ui-redesign`  
 **Execution policy:** one existing branch only; no new branch or worktree  
-**Status:** Design baseline for the ongoing standardization program
+**Status:** Finalized design — pending owner approval before implementation planning
 
 ## Intent
 
