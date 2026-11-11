@@ -72,7 +72,7 @@ it('renders one adaptive Admin filter form with a mobile dialog and desktop disc
         </x-admin.filter-panel>
     BLADE);
 
-    $html = $view->render();
+    $html = (string) $view;
 
     expect(substr_count($html, 'name="q"'))->toBe(1)
         ->and($html)->toContain('aria-controls')
