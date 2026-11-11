@@ -728,9 +728,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $activeFilterSummary = $activeFilterCount.' aktif';
         @endphp
         <x-admin.filter-panel
-            collapsible="true"
+            :collapsible="true"
             title="Filter absensi"
-            summary="{{ $activeFilterSummary }}"
+            :summary="$activeFilterSummary"
             class="w-full min-w-0"
         >
             <form wire:submit="applyFilters" class="grid min-w-0 gap-3">
