@@ -82,3 +82,54 @@ it('allows an explicit checkbox invalid value to override the error bag', functi
         ->assertDontSee('aria-invalid="true"', false)
         ->assertDontSee('data-invalid', false);
 });
+
+it('lets showError suppress validation feedback on Livewire-bound checkboxes', function () {
+    $this->withViewErrors([
+        'remember' => 'Pilihan ini wajib dikonfirmasi.',
+    ]);
+
+    $this->blade('
+        <x-ui.checkbox
+            name="remember"
+            label="Ingat saya"
+            wire:model.live="remember"
+            :show-error="false"
+        />
+    ')
+        ->assertDontSee('Pilihan ini wajib dikonfirmasi.');
+});
+
+it('renders a Livewire-bound checkbox validation message only once', function () {
+    $this->withViewErrors([
+        'remember' => 'Pilihan ini wajib dikonfirmasi.',
+    ]);
+
+    $html = $this->blade('
+        <x-ui.checkbox
+            name="remember"
+            label="Ingat saya"
+            wire:model.live="remember"
+        />
+    ')->render();
+
+    expect(substr_count($html, 'Pilihan ini wajib dikonfirmasi.'))->toBe(1);
+});
+
+it('merges caller, description, and visible error ids into checkbox aria-describedby', function () {
+    $this->withViewErrors([
+        'remember' => 'Pilihan ini wajib dikonfirmasi.',
+    ]);
+
+    $this->blade('
+        <x-ui.checkbox
+            name="remember"
+            label="Ingat saya"
+            description="Tetap masuk pada perangkat ini."
+            wire:model.live="remember"
+            aria-describedby="remember-help"
+        />
+    ')
+        ->assertSee('aria-describedby="remember-help remember-description remember-error"', false)
+        ->assertSee('id="remember-description"', false)
+        ->assertSee('id="remember-error"', false);
+});
