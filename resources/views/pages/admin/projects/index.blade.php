@@ -9,7 +9,9 @@
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel collapsible>
+        @php($activeFilterCount = collect(request()->only(['q', 'client_id', 'location_id', 'project_type', 'status']))->filter(fn ($value) => filled($value))->count())
+
+        <x-admin.filter-panel :collapsible="true" :summary="$activeFilterCount.' aktif'">
             <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
                 <x-ui.input class="w-full min-w-0" name="q" :value="request('q')" :label="__('Cari proyek')" placeholder="Kode atau nama proyek" />
                 <x-ui.select class="w-full min-w-0" name="client_id" :label="__('Client')" :value="request('client_id')">
