@@ -154,6 +154,13 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [ ] Add missing component contract tests only after confirming broader feature tests do not already cover the behavior.
 - [ ] Record deprecated paths and remove them only after all callers migrate.
 
+**Completed source slice — Admin filter controls (2026-11-11):**
+- [x] Keep `x-admin.filter-panel` as the inline disclosure owner, distinct from modal `x-ui.filter-panel`.
+- [x] Replace the text disclosure trigger with the shared `x-ui.button` and a chevron icon; expose dynamic localized accessible naming, `aria-expanded`, and `aria-controls` linked to the panel.
+- [x] Migrate Admin leave, overtime, and attendance-correction status quick-filter navigation to `x-ui.button`'s `href` API while preserving query parameters, active status, and domain-specific indicators.
+- [x] Add focused `UiAdminFilterPanelTest` coverage and update UX/ownership contracts.
+- [ ] Run the focused test, Blade syntax test, relevant workflow tests, Pint, and a rendered browser inspection. GitHub connector edits do not provide a local PHP runtime; no RED/GREEN or runtime result is claimed.
+
 **Acceptance:** Each shared owner has a documented API, canonical states, relevant regression coverage, and no competing screen-local implementation for the same capability.
 
 ## T6 — Admin workflow adoption
@@ -275,7 +282,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 | T2 Datepicker single/range | In progress — shared component and pilots implemented; JS, Pint, targeted PHPStan, SQLite and T2 feature tests pass in CI; MariaDB has unrelated existing regression failures; owner browser acceptance pending | T2 section above + UI-FOUNDATION-QA.md CI checkpoint |
 | T3 Theme flicker | Not started | — |
 | T4 Semantic colors | Not started | — |
-| T5 Shared components | Not started | — |
+| T5 Shared components | In progress — Admin filter disclosure and three Admin status-filter links now use canonical shared button behavior; local runtime verification pending | `x-admin.filter-panel`, Admin leave/overtime/attendance-correction index views, `UiAdminFilterPanelTest`, UX contract and ownership map. No PHP/Blade/Pint/browser execution in this environment. |
 | T6 Admin adoption | Not started | — |
 | T7 Employee adoption | Not started | — |
 | T8 Auth/system adoption | Not started | — |
