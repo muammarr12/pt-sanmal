@@ -77,8 +77,8 @@ it('renders one adaptive Admin filter form with a mobile dialog and desktop disc
     expect(substr_count($html, 'name="q"'))->toBe(1)
         ->and($html)->toContain('aria-controls')
         ->and($html)->toContain('aria-expanded')
-        ->and($html)->toContain('role="dialog"')
-        ->and($html)->toContain('aria-modal="true"')
+        ->and($html)->toContain('x-bind:role=')
+        ->and($html)->toContain('x-bind:aria-modal=')
         ->and($html)->toContain('x-trap.noscroll')
         ->and($html)->toContain('min-width: 768px');
 
@@ -88,6 +88,6 @@ it('renders one adaptive Admin filter form with a mobile dialog and desktop disc
         </x-admin.filter-panel>
     BLADE)
         ->assertSee('name="status"', false)
-        ->assertDontSee('role="dialog"', false)
+        ->assertDontSee('x-bind:role=', false)
         ->assertDontSee('x-trap.noscroll', false);
 });
