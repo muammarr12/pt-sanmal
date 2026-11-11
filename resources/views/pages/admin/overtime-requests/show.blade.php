@@ -21,7 +21,7 @@
                     {{ $overtimeRequest->approval_status->label() }}
                 </x-ui.badge>
 
-                <x-ui.badge :color="$overtimeRequest->state->badgeColor()">
+                <x-ui.badge :color="$overtimeRequest->state->badgeColor()" :data-status-token="$overtimeRequest->state->presentationToken()">
                     {{ $overtimeRequest->state->label() }}
                 </x-ui.badge>
             </div>
