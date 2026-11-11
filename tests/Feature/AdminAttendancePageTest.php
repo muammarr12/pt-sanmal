@@ -994,7 +994,7 @@ it('keeps the filter disclosure singular and places reset beside its controls', 
 
     expect($html)
         ->toContain('x-show="open"', false)
-        ->toContain('sm:grid-cols-2 lg:grid-cols-2')
+        ->toContain('md:grid-cols-2 xl:grid-cols-4')
         ->toContain('Filter absensi')
         ->and($panelStart)->not->toBeFalse()
         ->and($resetAction)->toBeGreaterThan($panelStart);
