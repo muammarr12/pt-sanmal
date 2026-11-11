@@ -613,3 +613,18 @@ Manual browser acceptance remains required:
 6. Inspect responsive behavior at 360px, 768px, and 1280px, including the Admin daily recap responsive export controls. Confirm mobile/desktop export dialogs have distinct IDs and each opens the correct option scope.
 
 Record command output, browser/version, viewport, theme, and tested commit SHA. These instructions are not evidence that any command or browser check has passed.
+
+
+### T5 consolidated verification checkpoint — first run
+
+Owner-run results before the test-contract corrections:
+- PHP Feature: **80 passed, 3 failed** (346 assertions).
+- JavaScript: **68 passed, 0 failed**.
+- Pint: **4 selected files passed**.
+- Vite production build: **passed**.
+
+Failure classification:
+- `UiFeedbackComponentsTest` (2 failures): standalone Blade rendering did not pass through Laravel's `ShareErrorsFromSession` middleware, so the global `$errors` variable was not present. Laravel's view-test contract supports explicitly hydrating the shared bag with `withViewErrors([])`. Tests corrected in commit `2818a79`; no production component change.
+- `UiLayoutComponentsTest` (1 failure): assertion expected a Tailwind `focus-visible:ring-[var(--sanmal-focus)]` class. Actual source contract is the `sanmal-button-ghost` class emitted by `x-ui.button` plus the global CSS selector `.sanmal-button-ghost:focus-visible` using `outline: 2px solid var(--sanmal-focus)`. Assertion corrected in commit `f6fe6cc`; no production component/CSS change.
+
+**Current state:** both test-only corrections are committed to `feature/ui-foundation-standardization`. The consolidated command must be rerun against the latest branch before T5 can be considered automated-test green. Browser acceptance remains outstanding, especially Checkbox keyboard/focus/contrast in Light and Dark.
