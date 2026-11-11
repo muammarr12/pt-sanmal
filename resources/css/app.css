@@ -78,6 +78,12 @@
     --color-sanmal-warning-text: var(--sanmal-warning-text);
     --color-sanmal-danger-text: var(--sanmal-danger-text);
     --color-sanmal-info-text: var(--sanmal-info-text);
+    --color-sanmal-success-surface: var(--sanmal-success-surface);
+    --color-sanmal-warning-surface: var(--sanmal-warning-surface);
+    --color-sanmal-danger-surface: var(--sanmal-danger-surface);
+    --color-sanmal-info-surface: var(--sanmal-info-surface);
+    --color-sanmal-neutral-surface: var(--sanmal-neutral-surface);
+    --color-sanmal-focus: var(--sanmal-focus);
     --color-sanmal-control-border: var(--sanmal-control-border);
     --color-sanmal-icon-neutral: var(--sanmal-icon-neutral);
     --color-sanmal-icon-surface: var(--sanmal-icon-surface);
