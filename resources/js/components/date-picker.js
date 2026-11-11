@@ -303,18 +303,26 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 instance.input.removeAttribute('aria-invalid');
             }
 
+            const canApplyRangeAtomically = notify
+                && mode === 'range'
+                && typeof this.livewire?.$call === 'function'
+                && config.rangeAction;
+
             const canDeferRangeUpdate = notify
                 && mode === 'range'
+                && !canApplyRangeAtomically
                 && typeof this.livewire?.$set === 'function'
                 && config.startModel
                 && config.endModel;
 
-            this.writeHiddenValue(this.$refs.start, values.start, notify && !canDeferRangeUpdate);
+            this.writeHiddenValue(this.$refs.start, values.start, notify && !canDeferRangeUpdate && !canApplyRangeAtomically);
 
             if (mode === 'range') {
-                this.writeHiddenValue(this.$refs.end, values.end, notify && !canDeferRangeUpdate);
+                this.writeHiddenValue(this.$refs.end, values.end, notify && !canDeferRangeUpdate && !canApplyRangeAtomically);
 
-                if (canDeferRangeUpdate) {
+                if (canApplyRangeAtomically) {
+                    this.livewire.$call(config.rangeAction, values.start, values.end);
+                } else if (canDeferRangeUpdate) {
                     this.livewire.$set(config.startModel, values.start, false);
                     this.livewire.$set(config.endModel, values.end, false);
                     this.livewire.$refresh?.();
