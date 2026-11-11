@@ -2,7 +2,7 @@
     'filters' => [],
     'values' => [],
     'options' => [],
-    'gridClass' => 'sm:grid-cols-2 lg:grid-cols-5',
+    'gridClass' => 'md:grid-cols-2 xl:grid-cols-4',
     'draftDateFrom' => '',
     'draftDateTo' => '',
 ])
@@ -11,7 +11,7 @@
     $activeFilterCount = collect($values)->filter(fn ($value) => filled($value))->count();
 @endphp
 
-<div data-active-filter-count="{{ $activeFilterCount }}" class="grid w-full min-w-0 grid-cols-1 items-end gap-x-2 gap-y-3 {{ $gridClass }}">
+<div data-active-filter-count="{{ $activeFilterCount }}" class="grid w-full min-w-0 grid-cols-1 items-end gap-4 {{ $gridClass }}">
     <div class="col-span-full flex items-center justify-between gap-2 pb-1">
         <span class="text-xs text-[var(--sanmal-text-secondary)]">{{ $activeFilterCount }} {{ __('filter aktif') }}</span>
     </div>
@@ -21,7 +21,6 @@
             mode="range"
             name="dateFrom"
             end-name="dateTo"
-            size="sm"
             :label="__('Rentang tanggal')"
             :value="$draftDateFrom"
             :end-value="$draftDateTo"
