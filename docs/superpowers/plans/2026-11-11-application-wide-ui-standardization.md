@@ -145,6 +145,8 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - Replaced legacy red/green/amber/blue/zinc utilities in audited shared components and Admin/Employee pages with semantic text, feedback surface, status, link, and focus utilities.
 - Exposed Tailwind v4 aliases for feedback surfaces, focus, link/link-hover, and brand-blue foreground, each referencing existing theme-aware custom properties.
 - Migrated status filter markers and attendance-history status tones; preserved visible labels, status identity, approval/operational separation, and behavior.
+- Migrated the attendance evidence watermark divider from an isolated gold literal to the existing canonical `--color-sanmal-brand-yellow` CSS token; fixed white watermark text and its neutral shadow remain documented photo-legibility treatments.
+- Added `tests/js/attendance-photo.test.js` to guard the watermark token binding; `npm run test:js` is part of the owner-run verification gate.
 - Kept camera video/control chrome, camera busy scrim, photo-preview scrim, and neutral elevation/pressed-state shadows as documented intentional exceptions.
 - Added `UiSemanticColorUtilityTest`; existing `UiSemanticButtonColorTokenTest`, `UiBadgeComponentTest`, `AttendanceCalendarIndicatorTest`, and `DomainStatusPresentationTest` remain part of focused verification.
 - Remaining before T4 acceptance: owner-run focused tests, Pint, Vite build, and manual Light/Dark contrast/interaction QA per `docs/ui/UI-FOUNDATION-QA.md` and `docs/ui/SEMANTIC-COLOR-AUDIT.md`. This checkpoint is not a passing test/build or visual QA claim.
