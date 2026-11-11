@@ -1,4 +1,4 @@
-# SanMal UI Interaction Standardization Implementation Plan
+# Completed historical task — UI Interaction Standardization
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -9,6 +9,8 @@
 **Tech Stack:** PHP 8.3+, Laravel 13, Blade, Livewire 4, Flux UI 2.13+, Tailwind CSS 4, Alpine, Pest 5, Vite, Playwright (existing e2e baseline).
 
 **Spec:** `docs/superpowers/specs/2026-11-09-ui-interaction-standardization-design.md`
+
+> **Status:** Historical implementation record. The task checklist was completed in the earlier UI interaction standardization work. Future changes to shared component contracts are governed by T5 in [the SanMal UI Redesign Master Plan](2026-11-11-sanmal-ui-redesign-master-plan.md); do not treat this file as a current roadmap.
 
 ## Global Constraints
 
