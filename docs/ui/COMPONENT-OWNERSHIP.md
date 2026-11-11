@@ -147,6 +147,27 @@ These decisions resolve the overlapping source owners above. They define where n
 - Tables/lists: no generic x-ui.table owner is approved. Use native semantic tables or Flux table primitives when the data is genuinely tabular; use purpose-built cards/articles for record summaries. Laravel/Livewire owns pagination mechanics.
 - Loading: Livewire actions use scoped wire:loading / wire:target and disable duplicate mutations; traditional form submission uses the existing submitGuard where adopted. Do not add a global loading/skeleton abstraction without recurring source evidence and a tested API.
 
+### Responsive filter presentation contract — owner-approved 2026-11-12
+
+The canonical filter owners remain intentionally separate and are selected by viewport presentation:
+
+| Viewport class | Presentation owner | Required behavior |
+|---|---|---|
+| Desktop | \`x-admin.filter-panel\` | Inline Admin card with collapsible header and filter content. |
+| Tablet | \`x-admin.filter-panel\` | Same inline collapsible interaction as desktop; field grid and controls adapt to the available width. |
+| Mobile | \`x-ui.filter-toggle\` + \`x-ui.filter-panel\` | Trigger opens the modal filter surface; page owns Alpine model, filter values, submission, and bindings. |
+
+The responsive adapter/composition may select which surface is visible, but it must not fork filter definitions or behavior. Both presentations preserve the same fields, values, options, validation, active/applied state, URL/query or Livewire bindings, and apply/reset semantics. Do not duplicate domain filtering logic.
+
+This presentation rule does not change overlay ownership: \`x-ui.filter-panel\` continues to use the Alpine-local \`x-ui.modal\` contract; a Livewire named dialog continues to use \`flux:modal\`. Do not merge these owners.
+
+Overflow ownership:
+- Page/document root, page container, filter panel, and form must not introduce horizontal scrolling.
+- A wide table may own a local horizontal scroll region. The region must contain overflow and must not expand the page/document width.
+- Preserve readable table column sizing; local table scrolling is preferable to clipping or unusably compressed data.
+- Tablet filter grids must respond to available width rather than retaining a desktop column count that causes overflow.
+
+
 ### Approved domain variants and exception policy
 
 - Keep role-specific density and composition in Admin, Employee, Auth, and attendance domain owners while sharing control behavior and semantic tokens.
