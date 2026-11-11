@@ -29,12 +29,12 @@ enum DailyAttendanceStatus: string
 
     public function badgeColor(): string
     {
-        return \\App\\Presentation\\DomainStatusPresentation::attendance($this)['tone'];
+        return \App\Presentation\DomainStatusPresentation::attendance($this)['tone'];
     }
 
     public function presentationToken(): string
     {
-        return \\App\\Presentation\\DomainStatusPresentation::attendance($this)['token'];
+        return \App\Presentation\DomainStatusPresentation::attendance($this)['token'];
     }
     /** Status yang dapat dipilih untuk koreksi admin. */
     public static function correctionOptions(): array
