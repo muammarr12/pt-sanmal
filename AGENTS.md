@@ -161,6 +161,8 @@ After every edit to PHP, Blade, Pest tests, or configuration:
 - Prefer minimal, isolated changes; do not bundle unrelated edits into the same commit.
 - Report separate statuses for content committed, syntax verified, focused test verified, and broader suite verified. These are not interchangeable.
 
+## 10. Canonical UI ownership and review guardrails
+
 ### Component-first, cross-route completion (mandatory for PR #41)
 
 1. When a reusable component or repeated pattern is selected, inventory every active consumer across Admin, shared authenticated, Employee, and Auth routes in PAGE-ADOPTION-MATRIX.md.
@@ -172,7 +174,6 @@ After every edit to PHP, Blade, Pest tests, or configuration:
 7. An exception requires a concrete domain reason, explicit owner approval, and a verification plan. It cannot be used to defer sizing or responsive work.
 8. T9 is the final regression/visual acceptance gate. Known layout defects must be fixed in T6–T8, not deferred to T9.
 
-## 10. Canonical UI ownership and review guardrails
 
 Before adding, replacing, or materially changing repeated UI:
 
