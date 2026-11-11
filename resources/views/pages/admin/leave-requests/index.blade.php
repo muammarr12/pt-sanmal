@@ -17,7 +17,8 @@
                 ->all();
         @endphp
 
-        <x-admin.filter-panel collapsible title="{{ __('Filter cepat status permohonan') }}" padding="p-4 sm:p-5">
+        <x-admin.filter-panel padding="p-4 md:p-5">
+            <h2 class="mb-3 text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ __('Filter cepat status permohonan') }}</h2>
             <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status permohonan') }}">
                 @foreach ($statusPills as $statusValue => $statusLabel)
                 @php
