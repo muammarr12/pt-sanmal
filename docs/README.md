@@ -9,7 +9,7 @@ Pintu masuk dokumentasi repository. Mulai dari ringkasan, lalu buka hanya pandua
 3. [AI Agent Rules](../AGENTS.md) — aturan kerja wajib.
 4. [Architecture & Development](ARCHITECTURE-AND-DEVELOPMENT.md) — struktur Laravel/Livewire, route, domain, dan testing.
 5. [SanMal UI Redesign — Master Plan](superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md) — satu-satunya implementation plan aktif untuk seluruh program UI Redesign.
-6. [UI Redesign Handoff](ui/redesign/HANDOFF.md) — landing page ringkas untuk AI agent dan junior developer.
+6. [UI Redesign Guide](ui/README.md) — urutan membaca, workspace, task aktif, dan aturan inti.
 
 ## UI Redesign — sumber aktif
 
@@ -24,8 +24,6 @@ Pintu masuk dokumentasi repository. Mulai dari ringkasan, lalu buka hanya pandua
 | [UI Foundation QA](ui/UI-FOUNDATION-QA.md) | Source audit, local command instructions, QA evidence, unresolved blockers |
 | [Domain Status Tokens](ui/DOMAIN-STATUS-TOKENS.md) | Attendance, Overtime Operational, and Overtime Approval presentation mapping |
 | [Semantic Color Audit](ui/SEMANTIC-COLOR-AUDIT.md) | Source-to-token migration and documented exceptions |
-| [Redesign QA log template](ui/redesign/QA-LOG-TEMPLATE.md) | Reusable evidence format for page/workflow QA |
-| [Redesign baseline findings](ui/redesign/F0-BASELINE-FINDINGS.md) | Historical baseline findings and their disposition |
 
 ## Pilih dokumen berdasarkan pekerjaan
 
@@ -55,4 +53,4 @@ Tidak perlu membaca semua dokumen pendukung untuk setiap task. Master plan menun
 3. Master Implementation Plan adalah satu-satunya sumber urutan task dan status program UI Redesign.
 4. Application-wide UI/UX Design, `DESIGN.md`, dan `docs/ui/UX-CONTRACT.md` adalah sumber keputusan desain dan interaksi aktif.
 5. Component Ownership dan Page Adoption Matrix menjelaskan owner serta cakupan; UI Foundation QA menyimpan bukti, bukan asumsi.
-6. Dokumen yang ditandai superseded/historical tidak boleh dipakai untuk mengesampingkan keputusan aktif. Jangan mempertahankan duplikasi; perbaiki dokumen aktif yang menjadi sumber konflik.
+6. Dokumen aktif harus mencerminkan source dan keputusan owner terbaru. Hapus dokumen yang sudah tidak relevan; jangan menyimpan salinan superseded sebagai sumber keputusan kedua.
