@@ -63,6 +63,20 @@ Approach B is now the mandatory execution strategy for T6–T8:
 5. **Exceptions are explicit.** A route may retain a different composition only for a documented domain/semantic reason, with owner approval and a verification plan. Do not use an exception to defer unfinished sizing or responsive work.
 6. **Reopen globally when needed.** If later work finds a defect in a completed shared component, reopen its component slice and re-check every consumer; do not patch only the page where the defect was noticed.
 
+#### Responsive filter and overflow decision — owner-approved 2026-11-12
+
+Apply this contract during the filter-panel component slice and every affected Admin route:
+
+- Desktop and tablet use the inline collapsible \`x-admin.filter-panel\`; tablet keeps the desktop interaction but adapts field grid, control sizing, and action wrapping to available width.
+- Mobile uses the modal filter pattern (\`x-ui.filter-toggle\` + \`x-ui.filter-panel\`) to avoid extending the page with long filter forms.
+- Both presentations must share the same filter definitions and preserve values, options, validation, applied state, URL/query or Livewire bindings, and apply/reset semantics. Do not duplicate filtering logic by viewport.
+- Keep inline Admin filter and modal UI filter ownership distinct. Preserve Alpine-local \`x-ui.modal\` and Livewire-owned \`flux:modal\` interaction contracts.
+- Page/document root, page container, filter panel, form, and modal must remain free of horizontal overflow. Horizontal scrolling is allowed only inside a component that needs it, such as a wide table, and must not widen the page.
+- Prefer a locally scrollable table with readable columns over compressed/clipped data. Verify headers, values, and row actions remain reachable.
+
+T6 component-slice acceptance must include all filter-panel consumers and responsive presentation. QA must cover 360, 390, 768, 1024, and 1280px plus widths around the configured filter presentation breakpoint; verify both filter patterns, wide tables, and absence of document-level horizontal scrolling in Light and Dark. Record evidence against the tested SHA; documentation alone does not mark implementation or browser QA complete.
+
+T6–T8 are workflow refinement batches, not permission to postpone global shared-component completion. T9 is final regression/visual acceptance, not a catch-up redesign phase.
 T6–T8 are workflow refinement batches, not permission to postpone global shared-component completion. T9 is final regression/visual acceptance, not a catch-up redesign phase.
 
 ## Current execution snapshot — 2026-11-11
