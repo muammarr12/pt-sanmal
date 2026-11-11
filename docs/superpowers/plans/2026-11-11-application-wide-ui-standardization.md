@@ -118,7 +118,7 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 - [ ] Fix the identified root cause; avoid global transition suppression or arbitrary delays.
 - [ ] Ensure theme changes update tokens atomically for text, surfaces, borders, icons, controls, popovers, dialogs, and Flatpickr.
 - [ ] Respect reduced-motion and avoid geometry/layout shifts.
-- [ ] Add Playwright checks for initial paint and repeated Light↔Dark switching on representative Admin, Employee, and Auth shells.
+- [ ] Owner-run manual browser check for initial paint, refresh, wire:navigate, and repeated Light↔Dark switching on representative Admin, Employee, and Auth shells. Playwright is intentionally deferred at the owner's request; do not claim browser verification until the manual result is recorded.
 
 **Acceptance:** No visible wrong-theme flash or component flicker in supported browser checks; reduced-motion remains correct; no theme-specific content or state is lost.
 
