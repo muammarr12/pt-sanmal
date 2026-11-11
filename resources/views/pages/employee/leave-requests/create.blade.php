@@ -30,17 +30,17 @@
             </x-ui.select>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <x-ui.input
+                <x-ui.date-picker
+                    mode="single"
                     name="start_date"
                     :label="__('Tanggal mulai')"
-                    type="date"
                     :value="old('start_date')"
                     required
                 />
-                <x-ui.input
+                <x-ui.date-picker
+                    mode="single"
                     name="end_date"
                     :label="__('Tanggal selesai')"
-                    type="date"
                     :value="old('end_date')"
                     required
                 />

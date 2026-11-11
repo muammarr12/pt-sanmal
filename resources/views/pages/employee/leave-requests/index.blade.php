@@ -148,18 +148,16 @@
                     <flux:select.option value="rejected" :selected="$filters['status'] === 'rejected'">{{ __('Ditolak') }}</flux:select.option>
                     <flux:select.option value="cancelled" :selected="$filters['status'] === 'cancelled'">{{ __('Dibatalkan') }}</flux:select.option>
                 </x-ui.select>
-                <x-ui.input
-                    name="from"
-                    label="{{ __('Dari tanggal') }}"
-                    type="date"
-                    :value="$filters['from']"
-                />
-                <x-ui.input
-                    name="to"
-                    label="{{ __('Sampai tanggal') }}"
-                    type="date"
-                    :value="$filters['to']"
-                />
+                <div class="sm:col-span-2 lg:col-span-2">
+                    <x-ui.date-picker
+                        mode="range"
+                        name="from"
+                        end-name="to"
+                        :label="__('Rentang tanggal')"
+                        :value="$filters['from']"
+                        :end-value="$filters['to']"
+                    />
+                </div>
                 <div class="flex flex-col gap-2 sm:col-span-2 lg:col-span-6 sm:flex-row sm:justify-end">
                     <x-ui.button href="{{ route('leave-requests.index') }}" variant="ghost" class="w-full sm:w-auto">{{ __('Reset filter') }}</x-ui.button>
                     <x-ui.button type="submit" variant="primary" icon="funnel" class="w-full sm:w-auto">{{ __('Terapkan filter') }}</x-ui.button>

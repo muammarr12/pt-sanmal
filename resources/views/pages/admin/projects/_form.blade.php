@@ -59,15 +59,15 @@
     </x-ui.select>
 
     <div class="grid gap-4 sm:grid-cols-2">
-        <x-ui.input
+        <x-ui.date-picker
+            mode="single"
             name="start_date"
-            type="date"
             :label="__('Tanggal mulai')"
             :value="old('start_date', $project?->start_date?->format('Y-m-d'))"
         />
-        <x-ui.input
+        <x-ui.date-picker
+            mode="single"
             name="end_date"
-            type="date"
             :label="__('Tanggal selesai')"
             :value="old('end_date', $project?->end_date?->format('Y-m-d'))"
         />

@@ -83,18 +83,16 @@
             :description="__('Pilih rentang tanggal dan urutan kelompok tanggal.')"
         >
             <form method="GET" action="{{ route('attendance-history.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <x-ui.input
-                    name="from"
-                    label="{{ __('Dari tanggal') }}"
-                    type="date"
-                    :value="$filters['from']"
-                />
-                <x-ui.input
-                    name="to"
-                    label="{{ __('Sampai tanggal') }}"
-                    type="date"
-                    :value="$filters['to']"
-                />
+                <div class="sm:col-span-2">
+                    <x-ui.date-picker
+                        mode="range"
+                        name="from"
+                        end-name="to"
+                        :label="__('Rentang tanggal')"
+                        :value="$filters['from']"
+                        :end-value="$filters['to']"
+                    />
+                </div>
                 <x-ui.select name="direction" label="{{ __('Urutan tanggal') }}">
                     <flux:select.option value="desc" :selected="$filters['direction'] === 'desc'">{{ __('Terbaru dahulu') }}</flux:select.option>
                     <flux:select.option value="asc" :selected="$filters['direction'] === 'asc'">{{ __('Terlama dahulu') }}</flux:select.option>

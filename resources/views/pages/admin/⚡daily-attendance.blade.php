@@ -219,15 +219,17 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <section aria-label="{{ __('Navigasi tanggal rekap') }}" class="flex min-w-0 flex-wrap items-center gap-2">
             <x-ui.button type="button" variant="outline" square icon="chevron-left" :aria-label="__('Hari sebelumnya')" wire:click="previousDay" />
-            <label class="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
-                <span class="sr-only">{{ __('Tanggal rekap') }}</span>
-                <input
-                    type="date"
-                    wire:model.live="date"
-                    aria-label="{{ __('Tanggal rekap') }}"
-                    class="min-h-11 min-w-0 flex-1 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card px-3 text-sm font-medium text-sanmal-text-primary sm:w-52 sm:flex-none"
-                >
-            </label>
+            <div class="min-w-0 flex-1 sm:w-56 sm:flex-none">
+                <x-ui.date-picker
+                    mode="single"
+                    name="date"
+                    :label="__('Tanggal rekap')"
+                    start-model="date"
+                    :value="$date"
+                    :clearable="false"
+                    class="w-full"
+                />
+            </div>
             <x-ui.button type="button" variant="outline" square icon="chevron-right" :aria-label="__('Hari berikutnya')" wire:click="nextDay" />
             <x-ui.button type="button" variant="ghost" wire:click="goToToday">
                 {{ __('Hari ini') }}
