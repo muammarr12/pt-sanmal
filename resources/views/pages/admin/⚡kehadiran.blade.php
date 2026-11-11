@@ -727,7 +727,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $activeFilterCount = collect($this->filterValues)->filter(fn ($value) => filled($value))->count();
         @endphp
         <x-admin.filter-panel
-            collapsible
+            :collapsible="true"
             :title="__('Filter absensi')"
             :summary="$activeFilterCount.' aktif'"
             class="w-full min-w-0"
