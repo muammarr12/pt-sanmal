@@ -7,7 +7,7 @@
 **Scope:** Attendance, Overtime Operational, Overtime Approval  
 **Purpose:** Single reference for status identity, labels, current mappings, canonical semantic tones, and UI adoption points.
 
-> This document records the source audit and the proposed canonical visual mapping. It does not change business state transitions, labels, persistence values, or UI code. A status token is a presentation identity, not a new domain state.
+> This registry is the canonical source for domain status presentation. A status token is a presentation identity, not a new domain state. The implementation maps each domain token to a shared semantic tone without changing business state transitions, labels, or persistence values.
 
 ## 1. Rules
 
@@ -70,7 +70,7 @@ Domain tokens must reference these existing SanMal semantic roles, not create se
 | info | `sanmal-info` / `sanmal-info-text` and badge info surface | Informational/active/permission |
 | neutral | SanMal neutral badge/surface/text | No record, cancelled, inactive |
 
-Current shared palette source is `resources/css/app.css`; current generic badge role mapping is `resources/views/components/ui/badge.blade.php`. Current visual badge colors are documented in `DESIGN.md` and must be preserved/verified when domain aliases are implemented. Domain token implementation must define Light and Dark values or alias theme-aware semantic tokens; no status-specific raw hex values in Blade.
+Shared palette source is `resources/css/app.css`; generic badge role mapping remains in `resources/views/components/ui/badge.blade.php`. Badge surfaces are exposed as Light/Dark theme-aware semantic aliases and preserve existing visual values. Domain token mappings are implemented by `App\\Presentation\\DomainStatusPresentation`; enum `badgeColor()` delegates to its generic tone, while `presentationToken()` exposes the stable domain token. No status-specific raw hex values are used in Blade.
 
 ## 4. Source audit — current implementation
 
@@ -139,7 +139,7 @@ Sources: `app/Enums/OvertimeState.php`, `app/Enums/OvertimeApprovalStatus.php`
 | Layer | Owner | Responsibility |
 |---|---|---|
 | Domain identity and labels | `app/Enums/DailyAttendanceStatus.php`, `OvertimeState.php`, `OvertimeApprovalStatus.php` | Stable persisted values and canonical labels. |
-| Domain-to-token mapping | Domain presentation adapter (to be selected/implemented in the approved implementation plan) | Map each enum case to its domain token/semantic tone; one mapping per domain status. |
+| Domain-to-token mapping | `App\\Presentation\\DomainStatusPresentation` | Maps each enum case to its unique domain token and generic semantic tone; enum compatibility methods delegate here. |
 | Semantic palette and theme | `resources/css/app.css` | Light/Dark token values and semantic aliases. |
 | Generic badge | `resources/views/components/ui/badge.blade.php` | Render generic semantic tone only; no business enums. |
 | Domain composition | attendance/admin/employee components and page view models | Supply the correct domain status token/label; do not recreate mapping. |
@@ -150,16 +150,16 @@ Do not move domain classification into Blade or into `x-ui.badge`. Do not change
 
 ## 6. Migration checklist
 
-- [ ] Add Light/Dark CSS aliases for all tokens in Sections 2.1–2.3.
-- [ ] Choose and document the exact adapter API for enum-to-token mapping.
-- [ ] Keep `x-ui.badge` generic; extend only its generic tone contract if required.
-- [ ] Migrate Admin dashboard status mapping.
-- [ ] Migrate Admin daily employee card accent and review note.
+- [x] Add Light/Dark CSS aliases for badge surfaces and use existing semantic roles for status markers.
+- [x] Define `DomainStatusPresentation::{attendance,overtimeOperational,overtimeApproval}()`; enums expose `badgeColor()` and `presentationToken()` as compatibility APIs.
+- [x] Keep `x-ui.badge` generic; translate semantic tones to supported Flux colors without embedding domain enums.
+- [x] Migrate Admin dashboard status mapping.
+- [x] Migrate Admin daily employee card accent and review note.
 - [ ] Migrate Employee attendance info-card status presentation where it represents a canonical domain status; preserve the multiple-session exception.
-- [ ] Migrate attendance calendar indicator.
-- [ ] Migrate Flatpickr attendance markers.
-- [ ] Migrate overtime queue/detail and employee overtime badges to domain tokens without merging approval and operational state.
-- [ ] Add focused tests for every enum case and each calendar marker adapter mapping.
+- [x] Migrate attendance calendar indicator.
+- [x] Migrate Flatpickr attendance markers.
+- [x] Migrate overtime queue/detail and employee overtime badges to domain tones/tokens without merging approval and operational state.
+- [x] Add focused tests for every enum case and calendar marker presentation.
 - [ ] Verify Light and Dark badge/marker contrast; verify dot-only markers have accessible labels.
 - [ ] Search for remaining duplicated status maps, raw palette classes, and hex values; document justified exceptions.
 - [ ] Update `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, and component ownership documentation if the adapter contract changes.
