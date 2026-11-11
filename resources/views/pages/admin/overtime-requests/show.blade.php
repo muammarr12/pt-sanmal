@@ -17,7 +17,7 @@
 
         <x-ui.card padding="p-5 sm:p-6" class="space-y-4">
             <div class="flex flex-wrap gap-2">
-                <x-ui.badge :color="$overtimeRequest->approval_status->badgeColor()">
+                <x-ui.badge :color="$overtimeRequest->approval_status->badgeColor()" :data-status-token="$overtimeRequest->approval_status->presentationToken()">
                     {{ $overtimeRequest->approval_status->label() }}
                 </x-ui.badge>
 
