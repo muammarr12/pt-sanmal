@@ -1,6 +1,6 @@
-# SanMal UI Redesign — Design Document
+# Historical design record — SanMal UI Redesign (2026-11-08)
 
-> **Status:** **Disetujui owner (8 November 2026)** — termasuk tiga keputusan milik owner di §11. Dicetuskan dari percakapan 8 November 2026.
+> **Status:** Historical / superseded for current execution. This document preserves the original 8 November design decisions. Its Light-only decision and original F0–F6 execution sequence are not current instructions. Current authority: `AGENTS.md`, `DESIGN.md`, `docs/ui/UX-CONTRACT.md`, `docs/superpowers/specs/2026-11-11-application-wide-ui-standardization-design.md`, and `docs/superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md`.
 > **Supersedes:** mode kerja "finalisasi kecil" pada UI V1 (aturan `AGENTS.md` §2 dan `docs/ui/DEVELOPMENT-HANDOFF.md`) *sepanjang lingkup redesain ini*; dokumen V1 tetap menjadi arsip acuan untuk pekerjaan di luar scope redesain.
 > **Prinsip dokumen:** statement di sini adalah keputusan owner (ditandai "owner merancang"), faktanya hasil riset source (ditandai fakta), atau call saya (perancang, ditandai CM — tolong pengecekan saat membaca).
 
