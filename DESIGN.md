@@ -37,7 +37,10 @@ Light and Dark must preserve the same semantic hierarchy. Theme initialization m
 - `x-ui.page` is the canonical owner of outer page width, centering, responsive horizontal gutters, and page-level vertical rhythm.
 - Preserve intentional spacing inside cards, sections, forms, and domain compositions.
 - Page width and density may vary by workflow; do not stretch focused forms or constrain dense operational views without reason.
-- Responsive layouts must be designed for 360px, 768px, and 1280px baseline widths, with additional checks for long content and zoom.
+- Responsive layouts must be designed for 360px, 768px, and 1280px baseline widths, with additional checks for long content and 200% zoom.
+- Define component and container sizing intentionally: min/max width, intrinsic content size, flexible growth/shrink, consistent control heights, and readable line lengths. Do not fix overflow by shrinking text or hiding essential content.
+- Grid and Flexbox are composition tools, not visual patches. Define the intended columns, gaps, alignment, wrapping, min-width behavior, and breakpoint transition. Check both the parent layout and the component's own intrinsic sizing at every usage.
+- At narrow widths, choose a deliberate stack/wrap/card/scroll strategy based on data semantics; preserve all important values and actions. Dense comparison tables may scroll, while independent record summaries may become cards.
 - Keep scroll ownership explicit. A table's internal scrolling must not clip sibling forms or the shared page shell.
 
 ## Shape, borders, elevation, and icons
@@ -58,7 +61,27 @@ Extend canonical owners before introducing new component dialects. Use explicit,
 - Badges and status indicators use semantic tone and retain readable text/icon cues.
 - Cards, tables, navigation, feedback, dialogs, popovers, and date controls follow the maintained UX contract.
 - Loading, empty, no-results, error, and disabled states reserve stable geometry and do not cause content jumps.
+- A reusable component's sizing, spacing, alignment, and responsive behavior must be consistent across every active route consumer before that component is considered complete. Role-specific composition may differ only when its domain purpose justifies the difference.
 
+
+## Component-first and route-composition completion
+
+SanMal uses a component-first, cross-route completion strategy during T6–T8:
+
+- When a shared component or repeated pattern is selected, inventory all active consumers across Admin, shared authenticated, Employee, and Auth routes. Finish the canonical owner and every consumer in one component slice; do not leave sibling pages for a later pass.
+- The component slice includes visual sizing, internal spacing, typography, alignment, width constraints, content wrapping, grid/flex parent integration, responsive behavior, and applicable interaction states in Light and Dark.
+- Once the shared dependencies are complete, finish page-specific composition for the active workflow: container width, vertical rhythm, information hierarchy, section grouping, grid/flex structure, action placement, table/card representation, and responsive transitions.
+- A shared component can be globally complete while a page remains pending composition. A page is not refined until both levels are complete.
+- A unique domain composition is allowed when semantics or task needs require it; document the reason and preserve accessibility, responsive, theme, and interaction invariants.
+- T9 is a final regression and visual-acceptance gate. Known sizing, grid/flex, overflow, or responsive defects must be fixed in T6–T8, not deferred to T9.
+
+### Minimum visual review for each component slice
+
+- Consistent dimensions, spacing, line-height, icon alignment, and content constraints across every consumer.
+- Parent/child grid and flex behavior at 360px, 768px, and 1280px, including wrapping, min-width, gaps, alignment, and overflow.
+- Long labels, translated Indonesian copy, empty/error/busy content, and wide numeric or tabular data.
+- Light/Dark contrast and selected, focus, disabled, and busy states.
+- Keyboard, touch target, reduced-motion, and zoom behavior where applicable.
 
 ## Component ownership and variants
 
