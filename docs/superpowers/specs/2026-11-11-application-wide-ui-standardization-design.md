@@ -1,6 +1,6 @@
 # SanMal Application-wide UI/UX Standardization — Design
 
-**Date:** 2026-11-11  
+**Date:** 2026-11-12  
 **Repository:** `leonsmith128/pt-sanmal`  
 **Working branch:** `feature/ui-foundation-standardization`  
 **PR target:** `feature/ui-redesign`  
@@ -11,7 +11,7 @@ This is the current design-decision authority. The only active implementation pl
 
 ## Intent
 
-Complete the transition from a partially standardized UI foundation to a coherent, accessible, responsive, and behaviorally consistent SanMal application across every active Admin, Employee, shared authenticated, Auth, and system page.
+Complete the transition from a partially standardized UI foundation to a coherent, accessible, responsive, and behaviorally consistent SanMal application across every active Admin, Employee, shared authenticated, Auth, and system page. A component or repeated pattern is finished only when every active route consumer is consistent; each route is finished only when its page-specific layout and responsive composition are also complete.
 
 The work addresses three observed classes of drift:
 1. Date inputs are not consistently using the existing Flatpickr capability; date-range filters may consume two visible fields where one range field is more usable.
@@ -41,6 +41,8 @@ The wider goal is to ensure that already-standardized components are actually ad
 - Apply semantic tokens consistently to shared components and all active pages.
 - Improve page information hierarchy when audit evidence shows unclear priority, duplicated information, poor grouping, or workflow friction.
 - Migrate all active pages in reviewable workflow batches.
+- Use component-first global slices: when a shared component is selected, inventory and finish every consumer across all 40 active route entries before declaring the component done.
+- Finish each workflow's route-specific layout, sizing, spacing, grid/flex structure, hierarchy, and responsive composition as part of that workflow batch; do not defer known layout defects to final QA.
 - Maintain an evidence-based QA record tied to commits.
 
 ## Non-goals
@@ -56,7 +58,7 @@ The wider goal is to ensure that already-standardized components are actually ad
 
 ## Approved product/design decisions
 
-1. **Migration approach:** foundation-first, then risk-prioritized workflow adoption. No big-bang rewrite.
+1. **Migration approach:** foundation-first, then component-first global completion across every route consumer, followed by route-family composition refinement in T6–T8. No big-bang rewrite.
 2. **Branch policy:** all work remains on `feature/ui-foundation-standardization`; PR targets `feature/ui-redesign`.
 3. **Page hierarchy:** page hierarchy and content grouping may be improved when audit identifies a real UX problem. Preserve all required information and protected domain behavior.
 4. **Date ownership:** all app-owned date-only inputs use a single shared Flatpickr-backed datepicker.
@@ -73,17 +75,19 @@ The wider goal is to ensure that already-standardized components are actually ad
 
 ## Approaches considered
 
-### A. Foundation-first, risk-prioritized migration — selected
+### A. Page-by-page redesign
 
-Audit current owners, establish contracts, harden shared primitives, then migrate complete workflows in risk-ordered batches. This gives every page a stable target and keeps changes reviewable.
+Complete one route at a time, including its local component instances, before moving to the next route. Rejected as the primary strategy because shared components remain inconsistent across other consumers and the same component can be revisited repeatedly.
 
-### B. Page-by-page redesign
+### B. Component-first global completion, then workflow refinement — selected
 
-Complete one screen at a time before consolidating shared owners. Rejected as the primary strategy because the same behavior may be implemented differently across screens and later require repeated rework. Page-family batches remain useful after shared foundations are stable.
+Select a shared component or repeated pattern, inventory every consumer across all 40 active routes, and finish its canonical owner, sizing, spacing, grid/flex integration, and responsive behavior at every usage in one component slice. Then complete page-specific composition for each route family in T6 (Admin), T7 (Employee/shared), and T8 (Auth/system). This best prevents repeated fixes: a shared component is not declared done while any consumer remains visually inconsistent, and a route is not declared refined while its page layout remains unfinished.
 
 ### C. Big-bang redesign
 
 Rewrite all pages and components in one large pass. Rejected because it creates a large regression surface, makes review difficult, and risks coupling visual changes to business behavior.
+
+**Execution rule:** T6–T8 workflow boundaries do not limit the scope of a shared component slice. If a component selected in an Admin page is also used by Employee or Auth routes, all of those consumers are completed in the same component slice. Route-specific page composition remains owned by the route-family task. T9 is a final regression/visual gate, not a backlog for unfinished layout work.
 
 ## Design and interaction contracts
 
@@ -133,9 +137,11 @@ Use [Domain Status Tokens](../../ui/DOMAIN-STATUS-TOKENS.md) as the detailed sou
 - Canonical semantic recommendations: present/completed/approved → success; incomplete/sick/pending/scheduled/awaiting-photo/needs-review → warning; permission/leave/in-progress → info; absent/rejected → danger; no-record/cancelled → neutral. Any departure requires a documented domain rationale and owner approval.
 - Add focused mapping tests for every enum case and calendar adapter key; verify accessible labels for dot-only markers and Light/Dark contrast before marking adoption complete.
 
-### Page hierarchy contract
+### Page hierarchy and composition contract
 
-For each page with an information-architecture finding, record the current hierarchy, user goal, observed friction, proposed ordering/grouping, preserved actions/data, and test evidence. A page may retain a unique composition or density when that better serves its task.
+For each page with an information-architecture or layout finding, record the user goal, current hierarchy/composition, observed friction, proposed ordering/grouping, sizing and responsive changes, preserved actions/data, and test evidence. A page may retain a unique composition or density when that better serves its task. Complete the entire route-family composition when that workflow is in scope; do not leave known grid/flex, sizing, overflow, or responsive defects for T9.
+
+For every shared component selected during that work, inventory all route consumers and complete them globally before closing the component slice. A component-level exception must identify the route, domain reason, owner approval, and verification plan.
 
 ## Constraints and protected contracts
 
@@ -163,3 +169,5 @@ For each page with an information-architecture finding, record the current hiera
 12. Tests, build, browser checks, and manual QA have actual evidence tied to a commit.
 13. Docs and ownership/adoption matrices match the final implementation.
 14. No unapproved backend, authorization, validation, route, or data behavior changes are introduced.
+15. No shared component slice is complete while any active route consumer remains inconsistent in sizing, spacing, alignment, or responsive behavior.
+16. Every active route has a completed page-specific composition (or approved documented exception) in addition to source-level component adoption.
