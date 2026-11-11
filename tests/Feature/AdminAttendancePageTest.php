@@ -52,7 +52,7 @@ it('renders the admin attendance date filter as one Livewire range picker', func
         ->not->toContain('type="date"');
 });
 
-it('renders the attendance filter disclosure without an outer card surface', function () {
+it('keeps the attendance filter header and fields inside one collapsible card', function () {
     $html = Livewire::actingAs(attendancePageAdmin())
         ->test('pages::admin.kehadiran')
         ->html();
@@ -64,16 +64,22 @@ it('renders the attendance filter disclosure without an outer card surface', fun
 
     expect($forms->length)->toBe(1);
 
-    $parent = $forms->item(0)->parentNode;
-    expect($parent)->toBeInstanceOf(DOMElement);
+    $form = $forms->item(0);
+    $panel = $xpath->query('ancestor::*[@x-show="open"]', $form)->item(0);
+    expect($panel)->toBeInstanceOf(DOMElement);
 
-    $classes = $parent->getAttribute('class');
+    $card = $xpath->query('ancestor::*[contains(@class, "rounded") and contains(@class, "border")]', $panel)->item(0);
+    expect($card)->toBeInstanceOf(DOMElement);
 
-    expect($classes)
-        ->not->toContain('rounded-[var(--sanmal-dialect-radius-lg)]')
-        ->not->toContain('border-sanmal-border')
-        ->not->toContain('bg-sanmal-surface-card');
+    $cardHtml = $document->saveHTML($card);
+
+    expect($cardHtml)
+        ->toContain('Filter absensi')
+        ->toContain('aria-expanded')
+        ->toContain('wire:submit="applyFilters"')
+        ->toContain('Terapkan Filter');
 });
+
 
 it('keeps draft attendance filters separate until the filter form is submitted', function () {
     $admin = attendancePageAdmin();
