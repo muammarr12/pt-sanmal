@@ -19,5 +19,5 @@ it('uses semantic theme tokens for shared button colors', function () {
         ->toContain('background-color: var(--sanmal-button-danger-background) !important;')
         ->toContain('background-color: var(--sanmal-button-danger-hover) !important;')
         ->toContain('background-color: var(--sanmal-button-danger-active) !important;')
-        ->not->toMatch('/#[0-9a-fA-F]{3,8}\\b/');
+        ->not->toMatch('/#[0-9a-fA-F]{3,8}/');
 });
