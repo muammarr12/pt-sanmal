@@ -250,7 +250,9 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
             @endforeach
         </section>
 
-        <x-admin.filter-panel collapsible class="w-full min-w-0">
+        @php($activeFilterCount = (int) ($search !== '') + (int) ($status !== '') + (int) ($activity !== 'all'))
+
+        <x-admin.filter-panel :collapsible="true" :summary="$activeFilterCount.' aktif'" class="w-full min-w-0">
             <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <div class="min-w-0">
                     <x-ui.input
