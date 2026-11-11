@@ -10,6 +10,18 @@
 
 @php
     $controlId = $id ?? $name;
+    $describedBy = collect(preg_split('/\\s+/', trim((string) $attributes->get('aria-describedby'))))
+        ->filter();
+
+    if (filled($description) && filled($controlId)) {
+        $describedBy->push($controlId.'-description');
+    }
+
+    if ($showError && filled($name) && ($errors ?? app('view')->shared('errors'))?->has($name) && filled($controlId)) {
+        $describedBy->push($controlId.'-error');
+    }
+
+    $describedBy = $describedBy->unique()->implode(' ');
 @endphp
 
 <x-ui.field
@@ -24,6 +36,7 @@
         :id="$controlId"
         :rows="$rows"
         :resize="$resize"
-        {{ $attributes->class(['w-full']) }}
+        :aria-describedby="$describedBy !== '' ? $describedBy : null"
+        {{ $attributes->except('aria-describedby')->class(['w-full']) }}
     >{{ $slot }}</flux:textarea>
 </x-ui.field>
