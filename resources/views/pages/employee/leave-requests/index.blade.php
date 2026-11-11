@@ -75,7 +75,7 @@
                     @endphp
                     <a
                         href="{{ route('leave-requests.index', $pillParams) }}"
-                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary shadow-xs' }}"
+                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-sanmal-brand-blue-foreground shadow-xs ' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary shadow-xs' }}"
                     >
                         @if ($statusValue === 'pending')
                             <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-warning' }}"></span>
