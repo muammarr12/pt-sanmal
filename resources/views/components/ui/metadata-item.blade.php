@@ -1,7 +1,7 @@
 @props([
     'label',
-    'labelClass' => 'text-sm text-zinc-500 ',
-    'valueClass' => 'mt-1 text-sm text-zinc-900 ',
+    'labelClass' => 'text-sm text-sanmal-text-muted ',
+    'valueClass' => 'mt-1 text-sm text-sanmal-text-primary ',
 ])
 
 <div {{ $attributes->class(['min-w-0 break-words']) }}>
