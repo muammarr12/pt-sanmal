@@ -7,135 +7,9 @@
     'todayDate',
     'showMonthlyCalendar' => false,
     'interaction' => 'livewire',
-    'prototype' => false,
 ])
 
-@if ($prototype)
-    @php
-        $initialIndicators = collect($weekDays)
-            ->mapWithKeys(fn (array $day) => [$day['date'] => $day['indicator'] ?? null])
-            ->all();
-    @endphp
-
-    <div x-data="{ useFlatpickrPrototype: true }" class="attendance-date-picker__prototype w-full">
-        <div class="mb-2 flex justify-end">
-            <button
-                type="button"
-                x-show="useFlatpickrPrototype"
-                x-ref="legacyFallbackButton"
-                x-on:click="useFlatpickrPrototype = false; $dispatch('attendance-calendar-fallback'); $nextTick(() => $refs.flatpickrPrototypeButton?.focus())"
-                class="min-h-9 rounded-lg px-3 text-xs font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
-            >
-                {{ __('Gunakan kalender lama') }}
-            </button>
-            <button
-                type="button"
-                x-cloak
-                x-show="!useFlatpickrPrototype"
-                x-ref="flatpickrPrototypeButton"
-                x-on:click="useFlatpickrPrototype = true; $nextTick(() => $refs.legacyFallbackButton?.focus())"
-                class="min-h-9 rounded-lg px-3 text-xs font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
-            >
-                {{ __('Coba kalender Flatpickr') }}
-            </button>
-        </div>
-
-        <div x-show="useFlatpickrPrototype" x-cloak>
-            <div
-                wire:ignore
-                x-data="attendanceDatePicker({
-                    selectedDate: @js($selectedDate),
-                    todayDate: @js($todayDate),
-                    indicators: @js($initialIndicators),
-                    onSelect: (date) => $wire.selectCalendarDate(date),
-                    onMonthChange: (month) => $wire.calendarIndicatorsForMonth(month),
-                })"
-                x-init="bindLivewire($wire)"
-                x-on:attendance-calendar-fallback.window="close(false)"
-                class="mx-auto w-full max-w-4xl min-w-0 rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm"
-            >
-                <div class="mb-2 flex items-center justify-between gap-2">
-                    <div class="flex min-w-0 items-center">
-                        <input x-ref="input" type="text" tabindex="-1" aria-hidden="true" class="sr-only">
-                        <button
-                            type="button"
-                            x-on:click="open()"
-                            class="attendance-date-picker__trigger group inline-flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2 -ml-2 text-left transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
-                        >
-                            <span data-month-label class="truncate text-sm font-semibold" x-text="monthLabel"></span>
-                            <flux:icon name="calendar-days" variant="outline" class="size-4 shrink-0 text-[var(--sanmal-text-secondary)] transition group-hover:text-[var(--sanmal-text-primary)]" />
-                        </button>
-                    </div>
-
-                    <div class="flex shrink-0 items-center gap-0.5">
-                        <button
-                            type="button"
-                            x-on:click="selectDate(todayDate)"
-                            class="min-h-9 rounded-lg px-2 text-xs font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
-                        >
-                            {{ __('Hari ini') }}
-                        </button>
-                    </div>
-                </div>
-
-                <div class="mx-auto grid max-w-3xl grid-cols-[2rem_repeat(7,minmax(0,1fr))_2rem] items-center gap-1 text-center sm:gap-1.5">
-                    <button
-                        type="button"
-                        x-on:click="shiftWeek(-1)"
-                        x-bind:disabled="!canShiftWeek(-1)"
-                        aria-label="{{ __('Minggu sebelumnya') }}"
-                        class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                        <flux:icon name="chevron-left" variant="micro" />
-                    </button>
-                    <template x-for="day in weekDays" x-bind:key="day.date">
-                        <button
-                            type="button"
-                            x-on:click="selectDate(day.date)"
-                            x-bind:aria-pressed="(selectedDate === day.date).toString()"
-                            x-bind:disabled="day.disabled"
-                            x-bind:class="{ 'is-selected': selectedDate === day.date, 'is-today': day.today, 'is-disabled': day.disabled }"
-                            class="attendance-calendar__week-day flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-sm transition"
-                        >
-                            <span
-                                x-bind:class="selectedDate === day.date ? 'is-selected' : ''"
-                                class="attendance-calendar__week-day-label text-xs"
-                                x-text="day.label"
-                            ></span>
-                            <span class="text-base font-semibold sanmal-numeric" x-text="day.day"></span>
-                            <span
-                                x-show="day.indicator"
-                                x-bind:class="`attendance-date-picker__week-marker is-${day.indicator}`"
-                                aria-hidden="true"
-                            ></span>
-                            <span class="sr-only" x-text="day.statusLabel"></span>
-                        </button>
-                    </template>
-                    <button
-                        type="button"
-                        x-on:click="shiftWeek(1)"
-                        x-bind:disabled="!canShiftWeek(1)"
-                        aria-label="{{ __('Minggu berikutnya') }}"
-                        class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                        <flux:icon name="chevron-right" variant="micro" />
-                    </button>
-                </div>
-
-                <div class="mt-2 min-h-5 text-center" aria-live="polite">
-                    <p x-show="loadingIndicators" x-cloak class="text-xs text-[var(--sanmal-text-muted)]">
-                        {{ __('Memuat indikator absensi…') }}
-                    </p>
-                    <p x-show="indicatorLoadError" x-cloak role="alert" class="text-xs text-[var(--sanmal-warning-text)]">
-                        {{ __('Indikator kalender tidak dapat dimuat. Pemilihan tanggal tetap tersedia.') }}
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div x-show="!useFlatpickrPrototype" x-cloak>
-@endif
-<div class="mx-auto w-full max-w-4xl min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm ' }}">
+<div class="mx-auto w-full max-w-4xl min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3 text-[var(--sanmal-text-primary)] shadow-sm' }}">
     <div class="mb-2 flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center">
             @if ($interaction === 'livewire')
@@ -253,9 +127,5 @@
                 @endforeach
             </div>
         </section>
-    </div>
-@endif
-@if ($prototype)
-        </div>
     </div>
 @endif

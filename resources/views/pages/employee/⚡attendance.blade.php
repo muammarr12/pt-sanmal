@@ -7,13 +7,13 @@ use App\Enums\AttendanceType;
 use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
 use App\Enums\WorkType;
-use App\Services\AttendanceCalendarService;
-use App\Services\DailyAttendanceStatusService;
 use App\Models\AttendanceRecord;
 use App\Models\OvertimeRequest;
+use App\Services\AttendanceCalendarService;
+use App\Services\DailyAttendanceStatusService;
 use App\Support\AttendanceEvidence;
-use Illuminate\Support\Carbon;
 use Flux\Flux;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -23,26 +23,42 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-new #[Title('Absensi')] class extends Component {
+new #[Title('Absensi')] class extends Component
+{
     use WithFileUploads;
 
     public string $workType = 'office';
+
     public $locationId = null;
+
     public $projectId = null;
 
     public $latitude = null;
+
     public $longitude = null;
+
     public $accuracy = null;
+
     public $addressSnapshot = null;
+
     public $capturedAt = null;
+
     public $selfie = null;
+
     public string $selfieSource = 'camera';
+
     public string $selectedDate = '';
+
     public string $todayDate = '';
+
     public string $calendarMonth = '';
+
     public bool $showMonthlyCalendar = false;
+
     public string $overtimeReason = '';
+
     public string $overtimeStartAt = '';
+
     public ?int $selectedOvertimeId = null;
 
     public function showOvertimeDetails(int $overtimeId): void
@@ -356,8 +372,8 @@ new #[Title('Absensi')] class extends Component {
     {
         $rules = [
             ...AttendanceEvidence::rules([
-                'latitude'=>'latitude','longitude'=>'longitude','accuracy'=>'accuracy',
-                'address'=>'addressSnapshot','selfie'=>'selfie',
+                'latitude' => 'latitude', 'longitude' => 'longitude', 'accuracy' => 'accuracy',
+                'address' => 'addressSnapshot', 'selfie' => 'selfie',
             ]),
             'selfieSource' => ['required', Rule::enum(SelfieSource::class)],
             'capturedAt' => ['nullable', 'date'],
@@ -441,7 +457,9 @@ new #[Title('Absensi')] class extends Component {
 
         Flux::toast(
             variant: 'success',
-            text: match ($attendanceType) { AttendanceType::ClockIn => 'Absensi masuk tercatat.', AttendanceType::OvertimeStart => 'Foto mulai lembur berhasil dikonfirmasi.', default => 'Absensi pulang tercatat.' },
+            text: match ($attendanceType) {
+                AttendanceType::ClockIn => 'Absensi masuk tercatat.', AttendanceType::OvertimeStart => 'Foto mulai lembur berhasil dikonfirmasi.', default => 'Absensi pulang tercatat.'
+            },
         );
     }
 }; ?>
@@ -486,7 +504,6 @@ new #[Title('Absensi')] class extends Component {
             :calendar-month-label="Carbon::parse($calendarMonth)->locale('id')->translatedFormat('F Y')"
             :today-date="$todayDate"
             :show-monthly-calendar="$showMonthlyCalendar"
-            :prototype="true"
         />
 
         {{-- Ringkasan waktu kerja --}}
