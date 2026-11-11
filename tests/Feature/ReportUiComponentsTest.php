@@ -61,3 +61,33 @@ it('renders a modal filter panel whose fields are supplied by the page', functio
         ->assertSee('Samping')
         ->assertSee('name="q"', false);
 });
+
+
+it('renders one adaptive Admin filter form with a mobile dialog and desktop disclosure', function () {
+    $view = $this->blade(<<<'BLADE'
+        <x-admin.filter-panel title="Filter contoh" :collapsible="true" open>
+            <form>
+                <input name="q" value="contoh">
+            </form>
+        </x-admin.filter-panel>
+    BLADE);
+
+    $html = $view->render();
+
+    expect(substr_count($html, 'name="q"'))->toBe(1)
+        ->and($html)->toContain('aria-controls')
+        ->and($html)->toContain('aria-expanded')
+        ->and($html)->toContain('role="dialog"')
+        ->and($html)->toContain('aria-modal="true"')
+        ->and($html)->toContain('x-trap.noscroll')
+        ->and($html)->toContain('min-width: 768px');
+
+    $this->blade(<<<'BLADE'
+        <x-admin.filter-panel title="Filter tetap" :collapsible="false">
+            <input name="status">
+        </x-admin.filter-panel>
+    BLADE)
+        ->assertSee('name="status"', false)
+        ->assertDontSee('role="dialog"', false)
+        ->assertDontSee('x-trap.noscroll', false);
+});
