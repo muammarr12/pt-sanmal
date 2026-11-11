@@ -25,7 +25,7 @@ it('renders a single-date picker with a localized visible control and a date-onl
         ->assertDontSee('type="date"', false);
 });
 
-it('renders one visible range control and preserves both backend field names and Livewire models', function () {
+it('renders one visible range control and preserves both backend field names with deferred Livewire models', function () {
     $this->blade('
         <x-ui.date-picker
             mode="range"
@@ -47,11 +47,33 @@ it('renders one visible range control and preserves both backend field names and
         ->assertSee('name="dateTo"', false)
         ->assertSee('value="2026-11-10"', false)
         ->assertSee('value="2026-11-15"', false)
-        ->assertSee('wire:model.live="dateFrom"', false)
-        ->assertSee('wire:model.live="dateTo"', false)
+        ->assertSee('wire:model="dateFrom"', false)
+        ->assertSee('wire:model="dateTo"', false)
         ->assertSee('x-init="bindLivewire($wire)"', false)
         ->assertSee('wire:loading.attr="disabled"', false)
         ->assertDontSee('type="date"', false);
+});
+
+it('uses one atomic Livewire action instead of independent endpoint bindings', function () {
+    $this->blade('
+        <x-ui.date-picker
+            mode="range"
+            name="dateFrom"
+            end-name="dateTo"
+            label="Periode absensi"
+            value="2026-11-10"
+            end-value="2026-11-15"
+            start-model="dateFrom"
+            end-model="dateTo"
+            range-action="applyDateRange"
+        />
+    ')
+        ->assertSee('data-date-picker-mode="range"', false)
+        ->assertSee('x-init="bindLivewire($wire)"', false)
+        ->assertSee('applyDateRange', false)
+        ->assertDontSee('wire:model="dateFrom"', false)
+        ->assertDontSee('wire:model="dateTo"', false)
+        ->assertDontSee('wire:model.live', false);
 });
 
 it('requires an accessible field label', function () {
