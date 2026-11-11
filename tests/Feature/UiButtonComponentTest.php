@@ -87,3 +87,36 @@ it('gives square icon-only buttons a minimum touch target', function () {
         ->assertSee('aria-label="Buka menu"', false)
         ->assertSee('min-h-11 min-w-11', false);
 });
+
+it('renders action buttons and navigation links with the correct native semantics', function () {
+    $action = $this->blade('<x-ui.button>Jalankan aksi</x-ui.button>')->render();
+    $link = $this->blade('<x-ui.button href="/tujuan">Buka halaman</x-ui.button>')->render();
+
+    expect($action)
+        ->toMatch('/<button\\b/')
+        ->not->toMatch('/<a\\b/');
+
+    expect($link)
+        ->toMatch('/<a\\b/')
+        ->not->toMatch('/<button\\b/')
+        ->not->toMatch('/\\btype=/');
+});
+
+it('treats secondary as a rendering alias for the supported outline variant', function () {
+    $outline = $this->blade('<x-ui.button variant="outline">Kembali</x-ui.button>')->render();
+    $secondary = $this->blade('<x-ui.button variant="secondary">Kembali</x-ui.button>')->render();
+
+    expect($secondary)->toBe($outline);
+});
+
+it('forwards interactive attributes exactly once to the rendered control', function () {
+    $rendered = $this->blade(
+        '<x-ui.button wire:click="save" x-on:click="track()" aria-label="Simpan" data-test="save" class="w-full">Simpan</x-ui.button>'
+    )->render();
+
+    expect(substr_count($rendered, 'wire:click="save"'))->toBe(1)
+        ->and(substr_count($rendered, 'x-on:click="track()"'))->toBe(1)
+        ->and(substr_count($rendered, 'aria-label="Simpan"'))->toBe(1)
+        ->and(substr_count($rendered, 'data-test="save"'))->toBe(1)
+        ->and(substr_count($rendered, 'w-full'))->toBe(1);
+});
