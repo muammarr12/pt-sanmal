@@ -374,6 +374,8 @@ After the shared component dependencies used by the workflow are globally comple
 
 **Deliverable:** Every active Admin route has globally consistent shared component consumers and a finished page-specific layout, sizing, grid/flex structure, and responsive behavior.
 
+**Subtask checkpoint — responsive Admin filters (2026-11-12):** The adaptive `x-admin.filter-panel` source slice and focused regression assertions for Kehadiran, Rekap Harian, Audit Log, Client, Project, Pegawai, and the three inline status-pill pages have been committed on the PR #41 workspace branch. The generic `x-ui.filter-panel` and `x-ui.modal` owners remain unchanged. Runtime syntax/tests, Pint, static analysis, asset build, and browser acceptance have not been run in this ChatGPT session; the component slice and route visual refinement remain pending until owner-local verification is recorded.
+
 - [x] Dashboard.
 - [x] Client and Location management.
 - [x] Project management.
