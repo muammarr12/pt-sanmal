@@ -562,7 +562,7 @@ new #[Title('Absensi')] class extends Component {
                 :status-color="$overtimeStatusColor"
             >
                 @if ($overtimeRequestsForDate->count() > 1)
-                    <p class="mb-3 text-sm text-amber-700 ">
+                    <p class="mb-3 text-sm text-sanmal-warning-text ">
                         {{ __('Ditemukan :count pengajuan lembur pada sesi ini. Seluruh riwayat ditampilkan.', ['count' => $overtimeRequestsForDate->count()]) }}
                     </p>
                 @endif
@@ -584,7 +584,7 @@ new #[Title('Absensi')] class extends Component {
                                 @php
                                     $actualOvertimeSeconds = max(0, (int) $overtimeItem->startRecord->recorded_at->copy()->setTimezone($overtimeItem->timezone)->diffInSeconds(now($overtimeItem->timezone)));
                                 @endphp
-                                <p class="mt-1 text-sm font-medium text-blue-700 ">
+                                <p class="mt-1 text-sm font-medium text-sanmal-info-text ">
                                     {{ __('Durasi aktual') }}: {{ intdiv($actualOvertimeSeconds, 3600) }}j {{ intdiv($actualOvertimeSeconds % 3600, 60) }}m
                                 </p>
                             @endif
@@ -610,7 +610,7 @@ new #[Title('Absensi')] class extends Component {
                             </div>
                         @endif
                         @if ($session && $overtimeItem->id === $sessionOvertime?->id && $overtimeItem->start_record_id === null && $overtimeItem->scheduled_start_at->lte(now()) && $overtimeItem->state !== OvertimeState::NeedsReview)
-                            <p class="mt-2 text-sm text-amber-700 ">{{ __('Waktu sejak jadwal mulai') }}: {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))), 3600) }}j {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))) % 3600, 60) }}m. {{ __('Segera konfirmasi lembur dengan foto.') }}</p>
+                            <p class="mt-2 text-sm text-sanmal-warning-text ">{{ __('Waktu sejak jadwal mulai') }}: {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))), 3600) }}j {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))) % 3600, 60) }}m. {{ __('Segera konfirmasi lembur dengan foto.') }}</p>
                         @endif
                         @if (in_array($overtimeItem->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true) && $overtimeItem->start_record_id === null)
                             <form method="POST" action="{{ route('overtime-requests.cancel', $overtimeItem) }}" class="mt-3" onsubmit="return confirm('Batalkan jadwal lembur ini? Anda harus membatalkannya sebelum dapat absen pulang.')">
@@ -621,7 +621,7 @@ new #[Title('Absensi')] class extends Component {
                         <button
                             type="button"
                             wire:click="showOvertimeDetails({{ $overtimeItem->id }})"
-                            class="mt-3 inline-flex min-h-11 items-center gap-1 rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium text-blue-600 hover:bg-blue-50  "
+                            class="mt-3 inline-flex min-h-11 items-center gap-1 rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium text-sanmal-link hover:bg-sanmal-surface-secondary  "
                         >
                             {{ __('Lihat detail') }}
                         </button>
@@ -636,7 +636,7 @@ new #[Title('Absensi')] class extends Component {
                     && ($session || ! RecordAttendance::hasClockInOnDate($this->employee, $selectedDate))
                 )
                     <flux:modal.trigger name="request-overtime">
-                        <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-blue-600 underline underline-offset-4 hover:text-blue-700  ">
+                        <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-sanmal-link underline underline-offset-4 hover:text-sanmal-info-text  ">
                             {{ __('Ajukan lembur') }} <span aria-hidden="true">↗</span>
                         </button>
                     </flux:modal.trigger>
@@ -693,7 +693,7 @@ new #[Title('Absensi')] class extends Component {
 
                 @if ($workType === 'office')
                     @if ($this->officeLocations->isEmpty())
-                        <flux:text class="text-red-500">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
+                        <flux:text class="text-sanmal-danger-text">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
                     @elseif ($this->officeLocations->count() === 1)
                         <div class="rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm  ">
                             <span class="font-medium">{{ __('Lokasi kantor') }}:</span>
@@ -708,7 +708,7 @@ new #[Title('Absensi')] class extends Component {
                     @endif
                 @else
                     @if ($this->projects->isEmpty())
-                        <flux:text class="text-red-500">{{ __('Belum ada proyek aktif yang tersedia untuk absensi. Hubungi admin.') }}</flux:text>
+                        <flux:text class="text-sanmal-danger-text">{{ __('Belum ada proyek aktif yang tersedia untuk absensi. Hubungi admin.') }}</flux:text>
                     @else
                         <x-ui.select name="projectId" wire:model.live="projectId" :label="__('Proyek')">
                             @foreach ($this->projects as $project)
@@ -739,8 +739,8 @@ new #[Title('Absensi')] class extends Component {
                 <x-attendance.photo-preview :selfie="$selfie" />
             @endif
 
-            @error('form') <flux:text class="text-red-500">{{ $message }}</flux:text> @enderror
-            @error('workType') <flux:text class="text-red-500">{{ $message }}</flux:text> @enderror
+            @error('form') <flux:text class="text-sanmal-danger-text">{{ $message }}</flux:text> @enderror
+            @error('workType') <flux:text class="text-sanmal-danger-text">{{ $message }}</flux:text> @enderror
 
             <div class="flex w-full items-center gap-2 pt-1">
                         @if ($mode === 'overtime_locked')
@@ -933,7 +933,7 @@ new #[Title('Absensi')] class extends Component {
                     rows="3"
                     :placeholder="__('Jika diperlukan, jelaskan pekerjaan yang perlu diselesaikan...')"
                 />
-                @error('form') <flux:text class="text-sm text-red-600 ">{{ $message }}</flux:text> @enderror
+                @error('form') <flux:text class="text-sm text-sanmal-danger-text ">{{ $message }}</flux:text> @enderror
                 <div class="flex justify-end gap-2">
                     <flux:modal.close><x-ui.button variant="ghost">{{ __('Batal') }}</x-ui.button></flux:modal.close>
                     <x-ui.button type="submit" variant="primary" class="min-h-12" wire:loading.attr="disabled" wire:target="requestOvertime">{{ __('Kirim pengajuan') }}</x-ui.button>
