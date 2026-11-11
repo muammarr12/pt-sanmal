@@ -69,3 +69,42 @@ it('supports a custom textarea id and suppresses its validation error', function
         ->assertSee('id="leave-reason"', false)
         ->assertDontSee('Alasan wajib diisi.');
 });
+
+it('associates a custom textarea id with its description and validation error', function () {
+    $this->withViewErrors([
+        'reason' => 'Alasan wajib diisi.',
+    ]);
+
+    $this->blade('
+        <x-ui.textarea
+            name="reason"
+            id="leave-reason"
+            label="Alasan"
+            description="Maksimal 5.000 karakter."
+            aria-describedby="reason-policy"
+        />
+    ')
+        ->assertSee('for="leave-reason"', false)
+        ->assertSee('id="leave-reason"', false)
+        ->assertSee('id="leave-reason-description"', false)
+        ->assertSee('id="leave-reason-error"', false)
+        ->assertSee('aria-describedby="reason-policy leave-reason-description leave-reason-error"', false);
+});
+
+it('does not reference a hidden textarea validation error', function () {
+    $this->withViewErrors([
+        'reason' => 'Alasan wajib diisi.',
+    ]);
+
+    $this->blade('
+        <x-ui.textarea
+            name="reason"
+            id="leave-reason"
+            label="Alasan"
+            description="Maksimal 5.000 karakter."
+            :show-error="false"
+        />
+    ')
+        ->assertSee('aria-describedby="leave-reason-description"', false)
+        ->assertDontSee('Alasan wajib diisi.');
+});
