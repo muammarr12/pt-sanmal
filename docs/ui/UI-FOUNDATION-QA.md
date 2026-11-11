@@ -541,3 +541,25 @@ The test had previously produced the expected RED against the registered resourc
 
 | 2026-11-11 | local environment; SHA not supplied | `php artisan test tests/Feature/AdminProjectTest.php` | PASS (owner-reported) | Project resource route regression test; GREEN after excluding show. |
 | 2026-11-11 | local environment; SHA not supplied | `vendor/bin/pint --test routes/web.php tests/Feature/AdminProjectTest.php` | PASS (owner-reported) | Formatting verification for route and regression test. |
+
+
+## T4 semantic color/token reconciliation
+
+Source audit: `docs/ui/SEMANTIC-COLOR-AUDIT.md`.
+
+Source implementation now:
+- Exposes theme-aware feedback surfaces, focus, link/link-hover, and brand-blue foreground as Tailwind v4 semantic aliases in `resources/css/app.css`.
+- Migrates the audited shared components and Admin/Employee views away from page-local red/amber/green/blue/zinc text, border, outline, and feedback-surface utilities.
+- Keeps the attendance camera's dark media/control chrome and photo-preview scrim as explicit overlay exceptions; keeps neutral RGB only in elevation/pressed-state shadows.
+- Preserves the existing brand palette, semantic feedback values, domain status identity, visible labels, and all business behavior.
+- Adds `tests/Feature/UiSemanticColorUtilityTest.php` as a static/token-drift regression guard.
+
+Owner-run verification (not yet executed in this environment):
+
+```bash
+php artisan test tests/Feature/UiSemanticColorUtilityTest.php tests/Feature/UiSemanticButtonColorTokenTest.php tests/Feature/UiBadgeComponentTest.php tests/Feature/AttendanceCalendarIndicatorTest.php tests/Unit/DomainStatusPresentationTest.php
+vendor/bin/pint --test tests/Feature/UiSemanticColorUtilityTest.php resources/views/components/auth-session-status.blade.php resources/views/components/dashboard/stat-card.blade.php resources/views/components/ui/metadata-item.blade.php resources/views/components/ui/photo-preview.blade.php resources/views/components/attendance/camera.blade.php resources/views/layouts/app.blade.php resources/views/layouts/app/sidebar.blade.php resources/views/pages/admin/attendance-corrections/index.blade.php resources/views/pages/admin/leave-requests/index.blade.php resources/views/pages/admin/overtime-requests/index.blade.php resources/views/pages/admin/overtime-requests/show.blade.php resources/views/pages/employee/attendance-history/index.blade.php resources/views/pages/employee/leave-requests/index.blade.php resources/views/pages/employee/overtime-requests/index.blade.php resources/views/pages/employee/⚡attendance.blade.php resources/views/pages/settings/⚡security.blade.php resources/views/pages/auth/forgot-password.blade.php
+npm run build
+```
+
+Manual visual QA: check Light/Dark at 360px, 768px, and 1280px for active filters, status markers/badges, warning/success surfaces, links and focus rings, camera permission/error/loading overlays, and photo preview. Confirm semantic status remains legible without relying on color alone. Record tested SHA and actual output; do not mark T4 accepted before these checks.
