@@ -251,7 +251,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
         </section>
 
         <x-admin.filter-panel collapsible class="w-full min-w-0">
-            <div class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(16rem,1fr)_minmax(12rem,0.7fr)_minmax(12rem,0.7fr)]">
+            <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <div class="min-w-0">
                     <x-ui.input
                         name="daily-attendance-search"
@@ -293,7 +293,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component {
             </div>
 
             @if ($search !== '' || $status !== '' || $activity !== 'all')
-                <div class="mt-3 flex justify-end">
+                <div class="mt-4 flex justify-end">
                     <x-ui.button type="button" variant="ghost" wire:click="resetFilters">
                         {{ __('Reset filter') }}
                     </x-ui.button>
