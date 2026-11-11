@@ -305,6 +305,46 @@ test('range selection applies both endpoints atomically on every completed range
     assert.equal(harness.end.events.length, 0);
 });
 
+test('completed range updates deferred Livewire models without refreshing the server', () => {
+    const harness = createHarness({
+        mode: 'range',
+        startModel: 'filterDateFrom',
+        endModel: 'filterDateTo',
+    });
+    const calls = [];
+    const wire = {
+        $watch() {
+            return () => {};
+        },
+        $call(...args) {
+            calls.push(args);
+        },
+        $refresh() {
+            assert.fail('Deferred date range selection must not trigger a Livewire request.');
+        },
+    };
+
+    harness.component.init();
+    harness.component.bindLivewire(wire);
+
+    harness.options.onChange([dateFromYmd('2026-11-10')], '', harness.instance);
+
+    assert.equal(harness.start.events.length, 0);
+    assert.equal(harness.end.events.length, 0);
+    assert.deepEqual(calls, []);
+
+    harness.options.onChange([
+        dateFromYmd('2026-11-10'),
+        dateFromYmd('2026-11-15'),
+    ], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-11-10');
+    assert.equal(harness.end.value, '2026-11-15');
+    assert.deepEqual(harness.start.events, [{ type: 'input', bubbles: true }]);
+    assert.deepEqual(harness.end.events, [{ type: 'input', bubbles: true }]);
+    assert.deepEqual(calls, []);
+});
+
 test('selecting a range synchronizes both hidden fields and notifies Livewire inputs', () => {
     const harness = createHarness({ mode: 'range' });
 
