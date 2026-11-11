@@ -713,7 +713,7 @@ The adaptive Admin filter owner and the planned Admin form consumers have been u
 |---|---|---|
 | GitHub source/documentation commits | Committed | Branch content fetched again after updates; see PR #41 commit history. |
 | PHP/Blade syntax | Not run | This ChatGPT session has no repository checkout or PHP/Laravel runtime. |
-| Focused Pest tests | Authored, not run | No GitHub Actions run or commit status was returned for the checkpoint. |
+| Focused Pest tests | Authored, not run | No GitHub Actions run or commit status was returned for the checkpoint. TDD RED/GREEN was not observed; no runtime is available in this session. |
 | Pint | Not run | No PHP runtime/vendor installation available in this session. |
 | PHPStan | Not run | No PHP runtime/vendor installation available in this session. |
 | Production asset build | Not run | No Node project checkout/runtime available in this session. |
