@@ -53,6 +53,7 @@ Extend canonical owners before introducing new component dialects. Use explicit,
 
 - Buttons separate **intent** (brand, neutral, success, warning, info, danger) from **emphasis** (solid, outline, ghost/link).
 - Shared button foreground and danger-state colors must resolve through the theme-aware `--sanmal-button-*` tokens in `resources/css/app.css`; button component rules must not embed palette literals. Brand buttons continue to use the canonical brand tokens.
+- Brand-blue active filter states that intentionally retain the canonical blue fill use `--sanmal-brand-blue-foreground` for their foreground; do not hardcode white text/dots beside a brand token.
 - Form fields share label, description, error, focus, disabled, and busy states.
 - Badges and status indicators use semantic tone and retain readable text/icon cues.
 - Cards, tables, navigation, feedback, dialogs, popovers, and date controls follow the maintained UX contract.
