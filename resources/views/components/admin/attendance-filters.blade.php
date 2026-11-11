@@ -87,5 +87,4 @@
             {{ $slot }}
         </div>
     @endif
-    </div>
 </div>
