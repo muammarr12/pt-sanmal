@@ -8,15 +8,32 @@
  *
  * Ini hanya mencegah klik ganda di sisi klien. Server tetap penjaga akhir.
  * `pageshow` mengembalikan tombol saat pengguna menekan Back (bfcache).
+ * Listener global dilepas ketika komponen Alpine dihancurkan.
  * Halaman Livewire memakai wire:loading dan wire:target, bukan penjaga ini.
  */
 export default () => ({
     submitting: false,
+    pageshowHandler: null,
 
     init() {
-        window.addEventListener('pageshow', () => {
+        if (this.pageshowHandler) {
+            return;
+        }
+
+        this.pageshowHandler = () => {
             this.submitting = false;
-        });
+        };
+
+        window.addEventListener('pageshow', this.pageshowHandler);
+    },
+
+    destroy() {
+        if (!this.pageshowHandler) {
+            return;
+        }
+
+        window.removeEventListener('pageshow', this.pageshowHandler);
+        this.pageshowHandler = null;
     },
 
     start() {
