@@ -37,7 +37,7 @@ The suffixes below are logical token identities. The implementation may expose t
 | `attendance-needs-review` | `needs_review` | Perlu ditinjau | warning | Review/action required; distinguish from confirmed absence. |
 | `attendance-no-record` | `no_record` | Belum ada data | neutral | Must not be treated as absent. |
 
-**Late / telat:** no `Late` case, `late` persisted value, or `telat` label was found in `DailyAttendanceStatus` or the audited UI mappings. Do not create `attendance-late` or map `incomplete` to late without a separately approved domain rule and source implementation. The current dashboard data contract also explicitly says not to add a lateness metric.
+**V1 web scope decision — Late / telat:** the product owner confirmed there is no late status in the current V1 web application. Lateness is explicitly out of scope: do not add a `DailyAttendanceStatus` case, persisted value, `attendance-late` token, calculation, metric, badge, or calendar marker. Do not reinterpret `incomplete` as late. Revisit only as a separately scoped product/domain decision in a future version.
 
 ### 2.2 Overtime Operational
 
@@ -169,7 +169,7 @@ Do not move domain classification into Blade or into `x-ui.badge`. Do not change
 
 - This is a source-level audit of the named branch and repository search results, not a browser-computed style audit.
 - No browser visual QA, local test suite, PHPStan, Pint, or build was run as part of this documentation pass.
-- No `Late` / `Telat` enum status was found in the audited source. This is recorded as an absence in the current model, not a product decision that lateness can never exist.
+- No `Late` / `Telat` status is in V1 web scope, per explicit product-owner decision. Future inclusion requires a separately scoped product/domain decision.
 - Leave-request approval statuses are outside the three approved namespaces. They remain owned by `LeaveRequestStatus`; do not silently reuse overtime approval tokens for leave.
 - Other unrelated status domains (employee active status, correction workflow, notification status, etc.) are not included in this registry and should be added only through a separate scoped audit.
 
