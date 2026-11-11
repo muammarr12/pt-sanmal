@@ -152,15 +152,8 @@
                     $todayStatus = $employeeDashboard['todayStatus'];
                     $monthly = $employeeDashboard['monthly'];
                     $pending = $employeeDashboard['pending'];
-                    $statusColor = match ($todayStatus['status']) {
-                        'present' => 'green',
-                        'incomplete' => 'amber',
-                        'leave' => 'purple',
-                        'sick' => 'amber',
-                        'permission' => 'sky',
-                        'needs_review', 'absent' => 'red',
-                        default => 'zinc',
-                    };
+                    $todayStatusEnum = \\App\\Enums\\DailyAttendanceStatus::tryFrom($todayStatus['status']);
+                    $statusColor = $todayStatusEnum?->badgeColor() ?? 'neutral';
                     $statusPresentation = match ($todayStatus['status']) {
                         'present' => [
                             'headline' => __('Absensi hari ini sudah selesai'),
@@ -219,7 +212,7 @@
                             <h2 id="today-attendance-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">
                                 {{ __('Status absensi hari ini') }}
                             </h2>
-                            <x-ui.badge :color="$statusColor" class="shrink-0 px-3 py-1 text-xs font-semibold">{{ $todayStatus['label'] }}</x-ui.badge>
+                            <x-ui.badge :color="$statusColor" :data-status-token="$todayStatusEnum?->presentationToken()" class="shrink-0 px-3 py-1 text-xs font-semibold">{{ $todayStatus['label'] }}</x-ui.badge>
                         </div>
 
                         <div class="space-y-5 px-5 pb-5 sm:px-6">
