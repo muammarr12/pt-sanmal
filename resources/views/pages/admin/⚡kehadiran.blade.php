@@ -179,6 +179,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             return;
         }
 
+        $this->syncDraftFiltersFromApplied();
         $this->invalidateAttendanceResults();
     }
 
