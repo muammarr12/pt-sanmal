@@ -36,11 +36,11 @@
                         : '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!bg-sanmal-surface-secondary hover:!text-sanmal-text-primary'"
                 >
                     @if ($statusValue === 'pending')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-amber-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-warning' }}"></span>
                     @elseif ($statusValue === 'approved')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-emerald-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-success' }}"></span>
                     @elseif ($statusValue === 'rejected')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-red-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white ' : 'bg-sanmal-danger' }}"></span>
                     @endif
                     <span>{{ $statusLabel }}</span>
                 </x-ui.button>
@@ -62,7 +62,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="inline-flex items-center rounded-md border border-sanmal-border px-2.5 py-1 text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Tinjau') }}</span>
-                            <x-ui.badge :color="match($correction->status) { 'pending' => 'amber', 'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'zinc', default => 'zinc' }">
+                            <x-ui.badge :color="match($correction->status) { 'pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'neutral', default => 'neutral' }">
                                 {{ match($correction->status) { 'pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', default => ucfirst($correction->status) } }}
                             </x-ui.badge>
                         </div>
