@@ -1,10 +1,12 @@
-# SanMal UI Foundation Standardization — Design
+# Historical design record — SanMal UI Foundation Standardization
 
 Date: 2026-11-11  
 Repository: leonsmith128/pt-sanmal  
 Source branch: `feature/ui-redesign`  
 Working branch: `feature/ui-foundation-standardization`  
-Scope: SanMal UI design-system standardization, reusable component contracts, shared typography/layout foundations, library evaluation, deployment compatibility, and calendar QA
+Scope: Historical source context for the consolidated UI Redesign program
+
+> **Status: Historical / superseded.** This standalone foundation spec is retained for rationale and traceability only. Its implementation sequence and any conflicting assumptions are superseded by `docs/superpowers/specs/2026-11-11-application-wide-ui-standardization-design.md`, `AGENTS.md`, and the single master plan at `docs/superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md`. Do not use this file as an active roadmap.
 
 ## Problem Statement
 
