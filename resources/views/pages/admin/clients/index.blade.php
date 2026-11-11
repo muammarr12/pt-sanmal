@@ -30,7 +30,7 @@
             $activeFilterSummary = $term !== '' ? '1 aktif' : '0 aktif';
         @endphp
 
-        <x-admin.filter-panel collapsible="true" :summary="$activeFilterSummary">
+        <x-admin.filter-panel :collapsible="true" :summary="$activeFilterSummary">
             <form
                 method="GET"
                 action="{{ route('admin.clients.index') }}"
