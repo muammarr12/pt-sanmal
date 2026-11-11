@@ -566,3 +566,50 @@ npm run build
 The JS suite includes `tests/js/attendance-photo.test.js`, which guards the attendance watermark's use of the canonical brand-yellow CSS token.
 
 Manual visual QA: check Light/Dark at 360px, 768px, and 1280px for active filters, status markers/badges, warning/success surfaces, links and focus rings, camera permission/error/loading overlays, and photo preview. Confirm semantic status remains legible without relying on color alone. Record tested SHA and actual output; do not mark T4 accepted before these checks.
+## T5 shared component verification
+
+The following source changes and contract tests were added during T5.5–T5.7. Run these commands from the repository root after pulling the latest `feature/ui-foundation-standardization`:
+
+```bash
+php artisan test \
+  tests/Feature/UiButtonComponentTest.php \
+  tests/Feature/UiFormControlsTest.php \
+  tests/Feature/UiSelectComponentTest.php \
+  tests/Feature/UiTextareaComponentTest.php \
+  tests/Feature/UiCheckboxComponentTest.php \
+  tests/Feature/UiBadgeComponentTest.php \
+  tests/Feature/UiCardComponentTest.php \
+  tests/Feature/UiFeedbackComponentsTest.php \
+  tests/Feature/UiLayoutComponentsTest.php \
+  tests/Feature/UiModalComponentTest.php \
+  tests/Feature/UiPhotoPreviewComponentTest.php \
+  tests/Feature/NotificationDropdownTest.php \
+  tests/Feature/ReportUiComponentsTest.php
+
+npm run test:js
+
+vendor/bin/pint --test \
+  tests/Feature/UiCardComponentTest.php \
+  tests/Feature/UiFeedbackComponentsTest.php \
+  tests/Feature/UiLayoutComponentsTest.php \
+  tests/Feature/UiPhotoPreviewComponentTest.php
+
+npm run build
+```
+
+The new T5 coverage includes:
+- Flash Message: session success, multiple validation errors, and no-feedback state.
+- Page Header: semantic level-one heading.
+- Card: non-linked cards remain non-interactive surfaces; linked cards remain anchors.
+- Photo Preview: explicit reduced-motion transition behavior.
+- Submit Guard: `pageshow` restores submitting state and Alpine `destroy()` removes the global listener safely.
+
+Manual browser acceptance remains required:
+1. In Light and Dark, inspect Badge tones, linked/non-linked Cards, Page Header actions, Empty State (including table-row mode), and success/error Flash Message.
+2. Keyboard through Modal, Filter Panel, Notification Dropdown, and Photo Preview. Confirm Escape/outside dismissal follows each component's contract and focus returns to the invoking control when the overlay closes.
+3. Confirm notification popover remains non-modal; do not trap focus or alter notification read authorization.
+4. Open/close Photo Preview with reduced motion enabled; confirm no animated opacity transition remains.
+5. Verify Checkbox keyboard operation and focus/contrast in both themes (the outstanding T5.4 browser gate).
+6. Inspect responsive behavior at 360px, 768px, and 1280px, including the Admin daily recap responsive export controls. Confirm mobile/desktop export dialogs have distinct IDs and each opens the correct option scope.
+
+Record command output, browser/version, viewport, theme, and tested commit SHA. These instructions are not evidence that any command or browser check has passed.
