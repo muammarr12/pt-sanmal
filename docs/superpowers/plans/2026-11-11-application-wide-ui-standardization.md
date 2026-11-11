@@ -140,6 +140,12 @@ The diagram shows logical blockers. T2–T5 may proceed in separate sequential s
 
 **Acceptance:** No unexplained hardcoded colors remain in migrated UI; semantic meaning and contrast are consistent across both themes.
 
+**Source implementation checkpoint — shared button colors (2026-11-11):**
+- Routed primary/danger foreground and danger default/hover/active colors through theme-aware `--sanmal-button-*` custom properties in `resources/css/app.css`, preserving the existing Light/Dark values.
+- Replaced the secondary button's raw navy foreground with the existing `--sanmal-link` semantic token; brand fills continue to use canonical brand tokens.
+- Added `UiSemanticButtonColorTokenTest` to guard the shared button rules against reintroducing hardcoded hex values, and documented the contract in `DESIGN.md`.
+- Remaining: owner-run focused test, Pint and Vite build; visual Light/Dark contrast and interaction QA; complete source-to-role inventory for remaining raw colors/legacy utility classes and review of links, icons, charts, overlays, and selected/active states. This checkpoint is not T4 acceptance.
+
 ## T5 — Shared component hardening
 
 **Blocked by:** T0, T1; coordinate with T2–T4 to avoid overlapping edits.
@@ -281,7 +287,7 @@ Focused tests should be run before broad suites. Playwright and visual checks re
 | T2 Datepicker foundation | In progress — canonical single/range component and pilots implemented; Admin Attendance now uses separate draft/applied filter state with one explicit Apply submission (no live filter requests); owner manual browser acceptance pending | x-ui.date-picker, resources/js/components/date-picker.js, Admin Attendance deferred draft form + applyFilters action, Audit Log GET range pilot, Employee joined_at create/edit single-date pilots. Latest CI evidence is tracked against the current head; manual browser QA remains required. |
 | T2 Datepicker single/range | In progress — shared component and pilots implemented; JS, Pint, targeted PHPStan, SQLite and T2 feature tests pass in CI; MariaDB has unrelated existing regression failures; owner browser acceptance pending | T2 section above + UI-FOUNDATION-QA.md CI checkpoint |
 | T3 Theme flicker | Not started | — |
-| T4 Semantic colors | In progress — domain status adapter, semantic badge tone bridge, attendance calendar markers, dashboard/card/overtime adoption, and focused regression tests committed; owner-run tests/build/visual contrast QA pending | `DomainStatusPresentation`, enum compatibility APIs, generic `x-ui.badge` tone normalization, Light/Dark badge surface aliases, calendar/Flatpickr marker semantic mapping, and `DOMAIN-STATUS-TOKENS.md`. No local PHP/JS runtime or browser verification executed in this session. |
+| T4 Semantic colors | In progress — domain status adapter, semantic badge tone bridge, attendance calendar markers, dashboard/card/overtime adoption, and shared button color tokens implemented; owner-run verification and full residual color audit pending | `DomainStatusPresentation`, enum compatibility APIs, generic `x-ui.badge` tone normalization, Light/Dark badge surface aliases, calendar/Flatpickr marker semantic mapping, theme-aware `--sanmal-button-*` tokens, `UiSemanticButtonColorTokenTest`, and `DOMAIN-STATUS-TOKENS.md`. Owner reported prior checks pass; the new button-token test and build after this CSS change still require local execution. |
 | T5 Shared components | In progress — Admin filter disclosure and three Admin status-filter links now use canonical shared button behavior; local runtime verification pending | `x-admin.filter-panel`, Admin leave/overtime/attendance-correction index views, `UiAdminFilterPanelTest`, UX contract and ownership map. No PHP/Blade/Pint/browser execution in this environment. |
 | T6 Admin adoption | Not started | — |
 | T7 Employee adoption | Not started | — |
