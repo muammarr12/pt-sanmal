@@ -63,7 +63,6 @@ it('reflects atomic Livewire date range actions in both hidden endpoint values',
         ->not->toContain('wire:model="dateTo"');
 });
 
-
 it('restores the selected attendance date range from the URL query string', function () {
     $html = Livewire::withQueryParams([
         'dateFrom' => '2026-11-01',
