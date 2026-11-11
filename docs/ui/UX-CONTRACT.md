@@ -44,8 +44,9 @@ Flux is the underlying component implementation. The SanMal-facing API is the ex
 | Alpine-local dialog | x-ui.modal | Caller owns the Alpine model; component owns dialog presentation, dismissal and focus behavior. |
 | Livewire named dialog | flux:modal | Use when named modal events and Livewire/server interaction own its state. |
 | Generic image dialog | x-ui.photo-preview | Attendance photo-preview remains a domain adapter for retake/download context. |
-| Modal filter | x-ui.filter-toggle + x-ui.filter-panel | Trigger does not own state; page owns the Alpine model and filter submission/bindings. |
-| Inline Admin filter card | x-admin.filter-panel | Distinct from modal filter; owns one card surface containing both the collapsible header and its filter content. Collapsible mode uses x-ui.button with a chevron icon, optional summary, dynamic accessible name/expanded state, and an explicit controlled region. |
+| Generic modal filter | x-ui.filter-toggle + x-ui.filter-panel | Generic modal-only composition. Trigger does not own state; caller owns the Alpine model and filter submission/bindings. |
+| Adaptive Admin filter | x-admin.filter-panel | One Admin form/slot DOM adapts by viewport: mobile uses an accessible modal overlay; tablet/desktop use an inline collapsible card. Owns the responsive presentation, trigger, dialog semantics, focus containment/restoration, Escape/backdrop dismissal, and breakpoint transition. Page/domain owners retain fields, values, validation, and filter behavior. |
+| Admin status quick filters | Non-collapsible x-admin.filter-panel card or inline section | Compact URL-navigation pills stay visible at every viewport; never hide them behind the mobile modal or a collapsed disclosure. |
 | Domain filters | x-admin.attendance-filters and other domain-specific owners | Own domain field composition and preserve Livewire/URL contracts. |
 | Notification preview | x-ui.notification-dropdown | User-scoped data and read mutation remain server-owned; this is not the generic navigation dropdown. |
 | Tables and record lists | Native semantic table, Flux table, or domain list/card | Choose from data semantics; there is no universal x-ui.table. Laravel/Livewire owns pagination mechanics. |
@@ -83,16 +84,17 @@ The wrapper forwards its variant to Flux. Do not assume a new semantic color or 
 
 - Use native HTML tables for read-oriented tabular data when native semantics are sufficient; Flux table is allowed where its component interaction is useful. Do not create a generic table abstraction without evidence that several workflows share the same stable API.
 - Use a card/article/list when each record is an independent entity summary. Preserve every important value and action on narrow screens; do not use a card merely to hide a dense comparison table.
-- Modal filters and inline disclosure filters are distinct interaction patterns. The inline Admin disclosure trigger reuses x-ui.button as an icon-only chevron control, exposes a localized dynamic accessible name and expanded state, and references its controlled region; the page owns filter values and URL/query behavior.
+- Generic modal filters and adaptive Admin filters have distinct owners. x-ui.filter-panel remains modal-only. x-admin.filter-panel renders one slot/form DOM and switches presentation: mobile modal overlay with dialog semantics, focus trap/restoration, Escape/backdrop dismissal and scroll lock; tablet/desktop inline collapsible card with a chevron trigger. The page owns filter values and URL/query behavior.
 - Status quick filters that navigate to a filtered URL remain semantic anchors and reuse x-ui.button through its href API. Preserve query parameters other than pagination, mark only the active destination with aria-current=page, and keep domain-specific status labels/indicators in the page or domain adapter.
 - Livewire loading indicators and disabled states must name the relevant wire:target. Traditional form submitGuard is only for the existing adopted forms; do not apply both guards to the same submission without a demonstrated reason.
 
 ### Responsive filter and overflow contract — owner-approved 2026-11-12
 
-- **Desktop and tablet:** Admin filter forms use the inline collapsible \`x-admin.filter-panel\`. Tablet retains this interaction pattern, while the field grid, control widths, and gaps adapt to the actual available content width.
-- **Mobile:** use the modal filter pattern composed from \`x-ui.filter-toggle\` and \`x-ui.filter-panel\`. This keeps long filter forms out of the page flow and reduces excessive page scrolling.
+- **Desktop and tablet (>=768 CSS px):** \`x-admin.filter-panel\` presents the single form inline in a collapsible Admin card. The panel initializes open by default; field grids and action placement adapt to available width.
+- **Mobile (<768 CSS px):** the same \`x-admin.filter-panel\` slot/form becomes a modal-style overlay opened by its visible Filter trigger. The overlay uses dialog semantics, focus containment/restoration, Escape/backdrop dismissal, and internal scrolling.
+- Compact status quick-filter pills on correction, leave, and overtime pages remain visible inline at all widths. Use a non-collapsible card or inline section; they are navigation controls, not long filter forms.
 - The viewport changes only the presentation. Field definitions, values, options, validation, applied-filter state, query-string/URL behavior, Livewire bindings, and apply/reset semantics remain the same. Do not implement separate filter logic for mobile and desktop.
-- Keep \`x-admin.filter-panel\` (inline card/disclosure) distinct from \`x-ui.filter-panel\` (modal filter). Keep \`x-ui.modal\` Alpine state ownership distinct from Livewire-owned \`flux:modal\`.
+- Keep \`x-admin.filter-panel\` (adaptive Admin owner) distinct from \`x-ui.filter-panel\` (generic modal-only owner). Keep \`x-ui.modal\` Alpine state ownership distinct from Livewire-owned \`flux:modal\`. Do not duplicate the slot or field DOM across breakpoints.
 - The page/document root, page container, filter panel, form, and modal must remain free of horizontal overflow.
 - Horizontal scrolling is permitted only within the smallest component that genuinely needs it (for example, a wide data table). The scroll region must contain the overflow; it must not widen the page or create document-level horizontal scrolling.
 - A table may retain readable minimum column widths and scroll locally. Do not compress dense data columns until values/actions become unreadable or inaccessible merely to avoid local table scrolling.
