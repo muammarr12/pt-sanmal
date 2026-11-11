@@ -96,8 +96,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
         if (filled($validated['dateFrom']) !== filled($validated['dateTo'])) {
             throw ValidationException::withMessages([
-                'filterDateFrom' => __('Tanggal awal dan akhir harus dipilih bersama.'),
-                'filterDateTo' => __('Tanggal awal dan akhir harus dipilih bersama.'),
+                'dateFrom' => __('Tanggal awal dan akhir harus dipilih bersama.'),
+                'dateTo' => __('Tanggal awal dan akhir harus dipilih bersama.'),
             ]);
         }
 
@@ -216,9 +216,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->findingNote = '';
         $this->findingDismissReason = '';
         $this->resetValidation();
-        unset($this->records, $this->notYetPresent, $this->findingsWorkspace);
-        $this->resetPage();
-        $this->resetPage('findingsPage');
+        $this->invalidateAttendanceResults();
     }
 
     /** @return Builder<AttendanceFinding> */
