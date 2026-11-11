@@ -9,7 +9,7 @@
 
 The application palette was not changed. This pass replaces audited page-local Tailwind palette utilities with existing SanMal semantic roles and exposes the existing theme-aware roles as Tailwind v4 utilities where a view needs them.
 
-The audit found no raw hex values in the audited Blade templates. Literal hex values in `resources/css/app.css` are retained in the central theme/token declarations (Tailwind compatibility palette, SanMal brand and semantic palette, Light/Dark surfaces/text/borders, button tokens, and Flux accent compatibility). They are the palette source of truth, not page-local component values.
+The audit found no raw hex values in the 120 tracked Blade templates. The only inline style declarations found in Blade were non-color layout styles or existing semantic CSS-variable declarations. Literal hex values in `resources/css/app.css` are retained in the central theme/token declarations (Tailwind compatibility palette, SanMal brand and semantic palette, Light/Dark surfaces/text/borders, button tokens, and Flux accent compatibility). They are the palette source of truth, not page-local component values.
 
 ## Source-to-semantic-role map
 
@@ -35,7 +35,8 @@ The new Tailwind aliases in `@theme inline` reference the existing Light/Dark cu
 - Admin workflows: attendance-correction, leave-request, and overtime-request status filter markers; correction status badge tones; overtime warning/success surfaces.
 - Employee workflows: attendance-history status badge tones, warning note, detail-link hover/focus; leave/overtime cancellation and validation feedback; attendance informational, warning, link, and validation states; account-security success feedback.
 - Shared theme: semantic feedback surface aliases, focus/link aliases, and brand-blue foreground alias in `resources/css/app.css`.
-- Regression coverage: `tests/Feature/UiSemanticColorUtilityTest.php`.
+- Regression coverage: `tests/Feature/UiSemanticColorUtilityTest.php` and `tests/js/attendance-photo.test.js`.
+- Attendance evidence watermark: replaced its page-independent `#f4c542` divider with the existing `--color-sanmal-brand-yellow` theme token, preserving the canonical brand palette.
 
 ## Reviewed interaction and domain areas
 
@@ -45,7 +46,7 @@ The new Tailwind aliases in `@theme inline` reference the existing Light/Dark cu
 - **Icons:** audited colored icon usages inherit semantic text roles or use existing brand/neutral roles; no new icon palette was introduced.
 - **Selected/active states:** active request filters use the existing brand-blue fill with an explicit semantic foreground token; calendar selection continues to use the existing accent/selected tokens.
 - **Charts:** no page-owned chart color declarations or chart palette definitions were found in the audited active Blade/CSS sources. Any future chart must define an explicit data-visualization semantic palette rather than borrow arbitrary status colors.
-- **Overlays:** camera error/loading overlays and photo-preview scrim remain deliberately dark/high-contrast overlays. Their foreground/scrim contrast is part of the media/dialog treatment, not a page surface token.
+- **Overlays:** camera error/loading overlays and photo-preview scrim remain deliberately dark/high-contrast overlays. Their foreground/scrim contrast is part of the media/dialog treatment, not a page surface token. The photo evidence watermark now reads the canonical brand-yellow CSS token; fixed white text and its neutral black text shadow remain for legibility over arbitrary captured imagery.
 - **Calendar:** existing attendance calendar and Flatpickr selected/marker styles already consume semantic status, surface, focus, and accent tokens; no behavior or marker vocabulary changed.
 
 ## Intentional exceptions
@@ -53,11 +54,12 @@ The new Tailwind aliases in `@theme inline` reference the existing Light/Dark cu
 1. The attendance camera uses `bg-zinc-900` / `bg-zinc-950` for the live-video and control-chrome backdrop. This is a deliberately dark media surface that must remain legible over arbitrary camera imagery. It is not an application page/card surface. White controls and the translucent black busy scrim are part of this same overlay contract.
 2. Photo preview uses a translucent black modal scrim. The dialog surface itself uses SanMal card/border tokens.
 3. Neutral translucent RGB values in CSS `box-shadow` declarations are elevation/pressed-state effects, not text, border, or component surface colors. They were retained to preserve existing elevation appearance.
-4. Literal colors in the `@theme`, `:root`, and `.dark` token declarations remain the canonical palette values. Tailwind's zinc compatibility palette and Flux accent compatibility aliases remain centralized; they are not permission for new view-level palette utilities.
+4. The attendance watermark retains fixed white text and a neutral translucent black shadow because the captured photo can contain arbitrary imagery; its accent now uses the canonical brand-yellow token.
+5. Literal colors in the `@theme`, `:root`, and `.dark` token declarations remain the canonical palette values. Tailwind's zinc compatibility palette and Flux accent compatibility aliases remain centralized; they are not permission for new view-level palette utilities.
 
 ## Verification still required
 
-The GitHub source-editing environment cannot run the repository's PHP, Pint, Vite, or browser runtime. The new regression test has been authored but must be run locally; do not treat source edits as a passing test or visual QA result.
+The GitHub source-editing environment cannot run the repository's PHP, Pint, Node test suite, Vite, or browser runtime. The new regression tests have been authored but must be run locally; do not treat source edits as a passing test or visual QA result.
 
 Run:
 
