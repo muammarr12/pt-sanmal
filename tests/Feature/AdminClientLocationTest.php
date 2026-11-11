@@ -677,3 +677,19 @@ it('limits client site project previews to three and links to the filtered proje
         ->assertSee('client_id='.$client->id)
         ->assertSee('location_id='.$site->id);
 });
+
+
+it('renders the client search as one responsive Admin filter form', function () {
+    $html = $this->actingAs(clientLocationAdminUser())
+        ->get(route('admin.clients.index', ['q' => 'Client UI']))
+        ->assertOk()
+        ->assertSee('x-bind:role=', false)
+        ->assertSee('x-bind:aria-modal=', false)
+        ->assertSee('x-trap.noscroll=', false)
+        ->assertSee('name="q"', false)
+        ->assertSee('value="Client UI"', false)
+        ->getContent();
+
+    expect(substr_count($html, 'name="q"'))->toBe(1)
+        ->and($html)->toContain('sm:grid-cols-[minmax(0,1fr)_auto]');
+});
