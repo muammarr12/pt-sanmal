@@ -132,4 +132,3 @@ it('supports an explicit invalid input state without a validation error', functi
         ->assertSee('aria-invalid="true"', false)
         ->assertSee('data-invalid', false);
 });
-
