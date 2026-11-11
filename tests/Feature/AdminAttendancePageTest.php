@@ -52,6 +52,29 @@ it('renders the admin attendance date filter as one Livewire range picker', func
         ->not->toContain('type="date"');
 });
 
+it('renders the attendance filter disclosure without an outer card surface', function () {
+    $html = Livewire::actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->html();
+
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+    $forms = $xpath->query('//form[@wire:submit="applyFilters"]');
+
+    expect($forms->length)->toBe(1);
+
+    $parent = $forms->item(0)->parentNode;
+    expect($parent)->toBeInstanceOf(DOMElement);
+
+    $classes = $parent->getAttribute('class');
+
+    expect($classes)
+        ->not->toContain('rounded-[var(--sanmal-dialect-radius-lg)]')
+        ->not->toContain('border-sanmal-border')
+        ->not->toContain('bg-sanmal-surface-card');
+});
+
 it('keeps draft attendance filters separate until the filter form is submitted', function () {
     $admin = attendancePageAdmin();
     $employee = attendancePageEmployee('Pegawai Draft Filter');
