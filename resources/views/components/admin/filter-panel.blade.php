@@ -43,7 +43,7 @@
                         type="button"
                         variant="outline"
                         icon="funnel"
-                        class="md:hidden"
+                        class="!min-h-11 md:hidden"
                         x-on:click="open = true"
                         x-bind:aria-expanded="open.toString()"
                         x-bind:aria-controls="$id('admin-filter-panel')"
