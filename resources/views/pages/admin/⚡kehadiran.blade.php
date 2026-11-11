@@ -46,6 +46,17 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
     public string $search = '';
     public string $attendanceType = '';
     public string $workType = '';
+
+    public string $filterDateFrom = '';
+    public string $filterDateTo = '';
+    public string $filterEmployeeId = '';
+    public string $filterClientId = '';
+    public string $filterLocationId = '';
+    public string $filterProjectId = '';
+    public string $filterSearch = '';
+    public string $filterAttendanceType = '';
+    public string $filterWorkType = '';
+
     public string $sortBy = 'recorded_at';
     public string $sortDirection = 'desc';
     public ?int $reviewingFindingId = null;
@@ -66,12 +77,17 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             $this->dateFrom = $today;
             $this->dateTo = $today;
         }
+
+        $this->syncDraftFiltersFromApplied();
     }
 
-    public function applyDateRange(string $start, string $end): void
+    public function applyFilters(): void
     {
         $validated = Validator::make(
-            ['dateFrom' => $start === '' ? null : $start, 'dateTo' => $end === '' ? null : $end],
+            [
+                'dateFrom' => $this->filterDateFrom === '' ? null : $this->filterDateFrom,
+                'dateTo' => $this->filterDateTo === '' ? null : $this->filterDateTo,
+            ],
             [
                 'dateFrom' => ['present', 'nullable', 'date_format:Y-m-d'],
                 'dateTo' => ['present', 'nullable', 'date_format:Y-m-d'],
@@ -80,8 +96,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
         if (filled($validated['dateFrom']) !== filled($validated['dateTo'])) {
             throw ValidationException::withMessages([
-                'dateFrom' => __('Tanggal awal dan akhir harus dipilih bersama.'),
-                'dateTo' => __('Tanggal awal dan akhir harus dipilih bersama.'),
+                'filterDateFrom' => __('Tanggal awal dan akhir harus dipilih bersama.'),
+                'filterDateTo' => __('Tanggal awal dan akhir harus dipilih bersama.'),
             ]);
         }
 
@@ -91,10 +107,35 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
 
         $this->dateFrom = $validated['dateFrom'] ?? '';
         $this->dateTo = $validated['dateTo'] ?? '';
+        $this->employeeId = $this->filterEmployeeId;
+        $this->clientId = $this->filterClientId;
+        $this->locationId = $this->filterLocationId;
+        $this->projectId = $this->filterProjectId;
+        $this->search = $this->filterSearch;
+        $this->attendanceType = $this->filterAttendanceType;
+        $this->workType = $this->filterWorkType;
 
-        $this->resetValidation('dateFrom');
-        $this->resetValidation('dateTo');
+        $this->syncDraftFiltersFromApplied();
+        $this->resetValidation();
 
+        $this->invalidateAttendanceResults();
+    }
+
+    private function syncDraftFiltersFromApplied(): void
+    {
+        $this->filterDateFrom = $this->dateFrom;
+        $this->filterDateTo = $this->dateTo;
+        $this->filterEmployeeId = $this->employeeId;
+        $this->filterClientId = $this->clientId;
+        $this->filterLocationId = $this->locationId;
+        $this->filterProjectId = $this->projectId;
+        $this->filterSearch = $this->search;
+        $this->filterAttendanceType = $this->attendanceType;
+        $this->filterWorkType = $this->workType;
+    }
+
+    private function invalidateAttendanceResults(): void
+    {
         unset(
             $this->records,
             $this->notYetPresent,
@@ -137,9 +178,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
             return;
         }
 
-        unset($this->records, $this->notYetPresent, $this->findingsWorkspace);
-        $this->resetPage();
-        $this->resetPage('findingsPage');
+        $this->invalidateAttendanceResults();
     }
 
     public function sort(string $column): void
@@ -171,6 +210,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         $this->clientId = '';
         $this->locationId = '';
         $this->projectId = '';
+        $this->syncDraftFiltersFromApplied();
         $this->reviewingFindingId = null;
         $this->showFindingReviewModal = false;
         $this->findingNote = '';
@@ -684,28 +724,41 @@ new #[Title('Kehadiran Pegawai')] class extends Component {
         </div>
 
         <x-ui.card padding="p-4 sm:p-5" class="overflow-hidden">
-            <x-admin.attendance-filters
-                :date-from="$this->dateFrom"
-                :date-to="$this->dateTo"
-                date-range-action="applyDateRange"
-                :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
-                :values="$this->filterValues"
-                :options="$this->filterOptions"
-                grid-class="sm:grid-cols-2 lg:grid-cols-2"
-            >
-                <div class="flex justify-end">
-                    <x-ui.button
-                        size="sm"
-                        type="button"
-                        variant="outline"
-                        class="w-full sm:w-auto"
-                        icon="arrow-path"
-                        wire:click="resetAdditionalFilters"
-                    >
-                        {{ __('Reset filter') }}
-                    </x-ui.button>
-                </div>
-            </x-admin.attendance-filters>
+            <form wire:submit="applyFilters" class="grid gap-3">
+                <x-admin.attendance-filters
+                    :draft-date-from="$this->filterDateFrom"
+                    :draft-date-to="$this->filterDateTo"
+                    :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
+                    :values="$this->filterValues"
+                    :options="$this->filterOptions"
+                    grid-class="sm:grid-cols-2 lg:grid-cols-2"
+                >
+                    <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+                        <x-ui.button
+                            size="sm"
+                            type="button"
+                            variant="outline"
+                            class="w-full sm:w-auto"
+                            icon="arrow-path"
+                            wire:click="resetAdditionalFilters"
+                            wire:loading.attr="disabled"
+                            wire:target="resetAdditionalFilters,applyFilters"
+                        >
+                            {{ __('Reset filter') }}
+                        </x-ui.button>
+                        <x-ui.button
+                            size="sm"
+                            type="submit"
+                            variant="primary"
+                            class="w-full sm:w-auto"
+                            wire:loading.attr="disabled"
+                            wire:target="applyFilters"
+                        >
+                            {{ __('Terapkan Filter') }}
+                        </x-ui.button>
+                    </div>
+                </x-admin.attendance-filters>
+            </form>
         </x-ui.card>
 
         @if ($findingWorkspace['failed'])
