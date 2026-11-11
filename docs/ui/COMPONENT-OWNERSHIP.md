@@ -70,7 +70,7 @@ Only current source-backed owners are listed below. Do not rely on removed V1 ca
 
 | Capability | Canonical owner | Current role / usage | Classification |
 |---|---|---|---|
-| Admin filter card/collapse | `x-admin.filter-panel` | One Admin card surface owns both the collapsible header and its slot content; supports title, optional summary, open, padding, and accessible x-ui.button chevron trigger. | Keep separate from x-ui.filter-panel: inline card disclosure and modal filter have different interaction contracts. |
+| Adaptive Admin filter | `x-admin.filter-panel` | One slot/form DOM and one Alpine state owner. At <768px it renders a mobile modal overlay with Filter trigger, dialog semantics, `x-trap.noscroll`, Escape/backdrop dismissal, close action, internal scrolling, and focus restoration. At >=768px it renders an inline collapsible card with an accessible chevron disclosure. Supports title, optional summary, open, padding, and forwarded attributes. | Canonical Admin presentation adapter. Keep separate from generic modal-only `x-ui.filter-panel`; do not duplicate fields or filter state. |
 | Admin attendance filters | `x-admin.attendance-filters` | Content-only field/action composition with applied-filter count, gridClass, option collections, and deferred draft bindings; dateFrom/dateTo use `x-ui.date-picker` in one range field. The page wraps it in `x-admin.filter-panel`, so header and controls share one card surface. | Domain-specific field composition and apply/reset lifecycle; outer disclosure/card belongs to x-admin.filter-panel, while date parsing/serialization and picker lifecycle remain owned by the generic datepicker. |
 | Admin date filter | `x-admin.date-calendar-filter` | WITA date, native mobile date input, week navigation and export controls for daily recap. | Admin daily-recap date control; do not confuse with Employee Flatpickr/Week Strip. |
 | Admin employee status | `x-admin.employee-status-badge` | Maps user active/password-change state to generic badge. | Domain adapter over x-ui.badge. |
@@ -142,24 +142,25 @@ These decisions resolve the overlapping source owners above. They define where n
 - Badges: x-ui.badge owns generic tone rendering. Enum/domain adapters own status labels and map domain states to generic tones. A generic badge must not know business enums. The audited Attendance and Overtime token registry is maintained in [DOMAIN-STATUS-TOKENS.md](DOMAIN-STATUS-TOKENS.md); keep Overtime Approval and Overtime Operational separate.
 - Feedback: x-ui.flash-message renders session status and validation errors; flux:callout is inline contextual feedback; the persisted shell-level flux:toast.group / flux:toast handles transient notifications. x-ui.empty-state owns empty collection presentation. These purposes are not interchangeable.
 - Overlays: every dialog must identify its state owner, dismissal rules, focus placement/containment, background interaction, and focus restoration. Alpine-local and Livewire/Flux state are not mixed for the same dialog.
-- Filters: x-ui.filter-toggle is only a trigger; its caller owns Alpine state. x-ui.filter-panel is a modal filter surface. x-admin.filter-panel is an inline card/disclosure. Domain filter components own their field composition and Livewire/URL bindings.
+- Filters: x-ui.filter-toggle remains a generic trigger primitive; x-ui.filter-panel remains a generic modal-only surface. x-admin.filter-panel owns one adaptive Admin form DOM (mobile modal overlay; tablet/desktop inline collapsible card). Domain filter components/pages own field composition and Livewire/URL bindings. Compact status navigation pills remain inline and non-collapsible.
 - Navigation: authenticated navigation belongs to the app shell and x-ui.sidebar-section; Auth keeps its own shell and x-auth-header composition. Use anchors for navigation and buttons for actions. User-menu and notification-preview responsibilities remain separate.
 - Tables/lists: no generic x-ui.table owner is approved. Use native semantic tables or Flux table primitives when the data is genuinely tabular; use purpose-built cards/articles for record summaries. Laravel/Livewire owns pagination mechanics.
 - Loading: Livewire actions use scoped wire:loading / wire:target and disable duplicate mutations; traditional form submission uses the existing submitGuard where adopted. Do not add a global loading/skeleton abstraction without recurring source evidence and a tested API.
 
 ### Responsive filter presentation contract — owner-approved 2026-11-12
 
-The canonical filter owners remain intentionally separate and are selected by viewport presentation:
+The canonical filter owners remain intentionally separate:
 
 | Viewport class | Presentation owner | Required behavior |
 |---|---|---|
-| Desktop | \`x-admin.filter-panel\` | Inline Admin card with collapsible header and filter content. |
-| Tablet | \`x-admin.filter-panel\` | Same inline collapsible interaction as desktop; field grid and controls adapt to the available width. |
-| Mobile | \`x-ui.filter-toggle\` + \`x-ui.filter-panel\` | Trigger opens the modal filter surface; page owns Alpine model, filter values, submission, and bindings. |
+| Desktop (>=768px) | `x-admin.filter-panel` | Inline Admin card with collapsible header and the single filter form DOM; initialize open by default. |
+| Tablet (>=768px) | `x-admin.filter-panel` | Same inline collapsible interaction; adapt field grid and controls to available width. |
+| Mobile (<768px) | `x-admin.filter-panel` | Same form DOM presented as a modal overlay; visible trigger, dialog semantics, focus containment/restoration, Escape/backdrop dismissal, scroll lock and internal scrolling. |
+| Generic modal-only workflows | `x-ui.filter-toggle` + `x-ui.filter-panel` | Retain the generic caller-owned model and x-ui.modal contract; do not use this pair as the mobile half of the Admin adapter. |
 
-The responsive adapter/composition may select which surface is visible, but it must not fork filter definitions or behavior. Both presentations preserve the same fields, values, options, validation, active/applied state, URL/query or Livewire bindings, and apply/reset semantics. Do not duplicate domain filtering logic.
+The Admin adapter changes only presentation, not form structure. Fields, values, options, validation, active/applied state, URL/query or Livewire bindings, and apply/reset semantics remain identical. Never render duplicate controls or fork domain filtering logic.
 
-This presentation rule does not change overlay ownership: \`x-ui.filter-panel\` continues to use the Alpine-local \`x-ui.modal\` contract; a Livewire named dialog continues to use \`flux:modal\`. Do not merge these owners.
+This presentation rule does not change overlay ownership: `x-ui.filter-panel` continues to use the Alpine-local `x-ui.modal` contract; a Livewire named dialog continues to use `flux:modal`. Do not merge these owners. Compact correction/leave/overtime status pills are navigation groups and remain visible inline; use a non-collapsible card/section.
 
 Overflow ownership:
 - Page/document root, page container, filter panel, and form must not introduce horizontal scrolling.
