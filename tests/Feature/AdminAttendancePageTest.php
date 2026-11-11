@@ -44,8 +44,8 @@ it('renders the admin attendance date filter as one Livewire range picker', func
         ->toContain('data-date-picker-mode="range"')
         ->toContain('name="dateFrom"')
         ->toContain('name="dateTo"')
-        ->toContain('wire:model="dateFrom"')
-        ->toContain('wire:model="dateTo"')
+        ->not->toContain('wire:model="dateFrom"')
+        ->not->toContain('wire:model="dateTo"')
         ->toContain('value="'.$today.'"')
         ->not->toContain('type="date"');
 });
@@ -53,15 +53,14 @@ it('renders the admin attendance date filter as one Livewire range picker', func
 it('reflects Livewire date range model updates in both hidden endpoint values', function () {
     $html = Livewire::actingAs(attendancePageAdmin())
         ->test('pages::admin.kehadiran')
-        ->set('dateFrom', '2026-11-10')
-        ->set('dateTo', '2026-11-15')
+        ->call('applyDateRange', '2026-11-10', '2026-11-15')
         ->html();
 
     expect($html)
         ->toContain('value="2026-11-10"')
         ->toContain('value="2026-11-15"')
-        ->toContain('wire:model="dateFrom"')
-        ->toContain('wire:model="dateTo"');
+        ->not->toContain('wire:model="dateFrom"')
+        ->not->toContain('wire:model="dateTo"');
 });
 
 
