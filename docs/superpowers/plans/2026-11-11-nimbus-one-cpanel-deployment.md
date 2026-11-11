@@ -8,8 +8,6 @@
 
 **Tech Stack:** Laravel 13, PHP ^8.3, Composer 2, Vite Plus build, Node 22 for build only, cPanel File Manager ZIP upload/extraction, PHP ZipArchive for package verification.
 
-**Spec:** `docs/superpowers/specs/2026-11-11-ui-foundation-standardization-design.md`
-
 ## Global Constraints
 
 - Production target is mandatory: DomaiNesia Nimbus One shared hosting managed through cPanel.
