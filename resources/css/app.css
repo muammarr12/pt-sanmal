@@ -86,6 +86,7 @@
     --color-sanmal-focus: var(--sanmal-focus);
     --color-sanmal-link: var(--sanmal-link);
     --color-sanmal-link-hover: var(--sanmal-link-hover);
+    --color-sanmal-brand-blue-foreground: var(--sanmal-brand-blue-foreground);
     --color-sanmal-control-border: var(--sanmal-control-border);
     --color-sanmal-icon-neutral: var(--sanmal-icon-neutral);
     --color-sanmal-icon-surface: var(--sanmal-icon-surface);
@@ -109,6 +110,7 @@
     --sanmal-focus: #0e3b6b;
     --sanmal-link: #0e3b6b;
     --sanmal-link-hover: #092b4d;
+    --sanmal-brand-blue-foreground: #ffffff;
     --sanmal-icon-neutral: #526579;
     --sanmal-icon-surface: #eaf0f6;
     --sanmal-sidebar-active-bg: #e3ebf3;
