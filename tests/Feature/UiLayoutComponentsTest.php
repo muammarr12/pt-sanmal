@@ -6,6 +6,7 @@ it('renders the generic page header with title, description, and action slot', f
         '<a href="/pegawai/create">Tambah pegawai</a>'.
         '</x-ui.page-header>'
     )
+        ->assertSee('<h1', false)
         ->assertSee('Daftar Pegawai')
         ->assertSee('Kelola data pegawai')
         ->assertSee('Tambah pegawai')
