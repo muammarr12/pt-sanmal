@@ -30,7 +30,7 @@
         />
     @endif
     @if (in_array('client', $filters, true))
-        <x-ui.select name="clientId" size="sm" wire:model="filterClientId" :label="__('Client')" class="w-full min-w-0">
+        <x-ui.select name="clientId" wire:model="filterClientId" :label="__('Client')" class="w-full min-w-0">
             <flux:select.option value="">{{ __('Semua Client') }}</flux:select.option>
             @foreach ($options['clients'] ?? [] as $option)
                 <flux:select.option value="{{ $option['id'] }}">{{ $option['label'] }}</flux:select.option>
@@ -38,7 +38,7 @@
         </x-ui.select>
     @endif
     @if (in_array('location', $filters, true))
-        <x-ui.select name="locationId" size="sm" wire:model="filterLocationId" :label="__('Location')" class="w-full min-w-0">
+        <x-ui.select name="locationId" wire:model="filterLocationId" :label="__('Location')" class="w-full min-w-0">
             <flux:select.option value="">{{ __('Semua Location') }}</flux:select.option>
             @foreach ($options['locations'] ?? [] as $option)
                 <flux:select.option value="{{ $option['id'] }}">{{ $option['label'] }}</flux:select.option>
@@ -46,7 +46,7 @@
         </x-ui.select>
     @endif
     @if (in_array('project', $filters, true))
-        <x-ui.select name="projectId" size="sm" wire:model="filterProjectId" :label="__('Project')" class="w-full min-w-0">
+        <x-ui.select name="projectId" wire:model="filterProjectId" :label="__('Project')" class="w-full min-w-0">
             <flux:select.option value="">{{ __('Semua Project') }}</flux:select.option>
             @foreach ($options['projects'] ?? [] as $option)
                 <flux:select.option value="{{ $option['id'] }}">{{ $option['label'] }}</flux:select.option>
@@ -54,7 +54,7 @@
         </x-ui.select>
     @endif
     @if (in_array('employee', $filters, true))
-        <x-ui.select name="employeeId" size="sm" wire:model="filterEmployeeId" :label="__('Pegawai')" class="w-full min-w-0">
+        <x-ui.select name="employeeId" wire:model="filterEmployeeId" :label="__('Pegawai')" class="w-full min-w-0">
             <flux:select.option value="">{{ __('Semua pegawai') }}</flux:select.option>
             @foreach ($options['employees'] ?? [] as $option)
                 <flux:select.option value="{{ $option['id'] }}">{{ $option['label'] }}</flux:select.option>
@@ -62,10 +62,10 @@
         </x-ui.select>
     @endif
     @if (in_array('search', $filters, true))
-        <x-ui.input name="search" size="sm" wire:model="filterSearch" :label="__('Pencarian')" :placeholder="__('Nama / nomor / catatan')" class="w-full min-w-0" />
+        <x-ui.input name="search" wire:model="filterSearch" :label="__('Pencarian')" :placeholder="__('Nama / nomor / catatan')" class="w-full min-w-0" />
     @endif
     @if (in_array('attendance_type', $filters, true))
-        <x-ui.select name="attendanceType" size="sm" wire:model="filterAttendanceType" :label="__('Jenis absensi')" class="w-full min-w-0">
+        <x-ui.select name="attendanceType" wire:model="filterAttendanceType" :label="__('Jenis absensi')" class="w-full min-w-0">
             <flux:select.option value="">{{ __('Semua jenis') }}</flux:select.option>
             @foreach ($options['attendance_types'] ?? [] as $option)
                 <flux:select.option value="{{ $option['value'] }}">{{ $option['label'] }}</flux:select.option>
@@ -73,7 +73,7 @@
         </x-ui.select>
     @endif
     @if (in_array('work_type', $filters, true))
-        <x-ui.select name="workType" size="sm" wire:model="filterWorkType" :label="__('Jenis kerja')" class="w-full min-w-0">
+        <x-ui.select name="workType" wire:model="filterWorkType" :label="__('Jenis kerja')" class="w-full min-w-0">
             <flux:select.option value="">{{ __('Semua jenis kerja') }}</flux:select.option>
             @foreach ($options['work_types'] ?? [] as $option)
                 <flux:select.option value="{{ $option['value'] }}">{{ $option['label'] }}</flux:select.option>
