@@ -77,7 +77,6 @@ Implement the approved detailed design in `docs/superpowers/specs/2026-11-12-adm
 
 T6 component-slice acceptance includes every active consumer of the Admin adaptive form pattern and explicit inline quick-pill exceptions. QA must cover 360, 390, 768, 1024, and 1280px plus widths immediately around the 768px presentation breakpoint; verify the presentation switches without remounting controls, wide tables remain locally scrollable, and the document has no horizontal overflow in Light and Dark. Record evidence against the tested SHA; documentation alone does not mark implementation or browser QA complete.
 T6–T8 are workflow refinement batches, not permission to postpone global shared-component completion. T9 is final regression/visual acceptance, not a catch-up redesign phase.
-T6–T8 are workflow refinement batches, not permission to postpone global shared-component completion. T9 is final regression/visual acceptance, not a catch-up redesign phase.
 
 ## Current execution snapshot — 2026-11-11
 
