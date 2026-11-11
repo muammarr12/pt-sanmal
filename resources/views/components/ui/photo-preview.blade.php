@@ -20,7 +20,7 @@
         aria-controls="{{ $previewId }}"
         aria-haspopup="dialog"
         aria-label="{{ $triggerLabel }}"
-        {{ $attributes->class(['inline-flex max-w-full rounded-lg text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-blue-600']) }}
+        {{ $attributes->class(['inline-flex max-w-full rounded-lg text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-sanmal-focus']) }}
     >
         @if ($slot->isNotEmpty())
             {{ $slot }}
@@ -59,7 +59,7 @@
                         <a
                             href="{{ $downloadUrl }}"
                             download="{{ $downloadName }}"
-                            class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-blue-600"
+                            class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-sanmal-focus"
                         >
                             <flux:icon name="arrow-down-tray" variant="micro" />
                             {{ __('Unduh') }}
@@ -68,7 +68,7 @@
                     <button
                         type="button"
                         x-on:click="previewOpen = false"
-                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-blue-600"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-sanmal-focus"
                         aria-label="{{ __('Tutup pratinjau foto') }}"
                     >
                         <flux:icon name="x-mark" variant="micro" />
