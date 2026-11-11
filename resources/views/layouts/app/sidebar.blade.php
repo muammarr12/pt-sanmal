@@ -10,36 +10,31 @@
         <flux:sidebar
             sticky
             collapsible
-            class="h-dvh min-h-dvh overflow-x-hidden bg-sanmal-surface-sidebar dark:bg-sanmal-surface-sidebar-dark"
+            class="h-dvh min-h-dvh overflow-x-hidden overflow-y-auto bg-sanmal-surface-sidebar dark:bg-sanmal-surface-sidebar-dark no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden !gap-2 !p-3 in-data-flux-sidebar-collapsed-desktop:!p-2 in-data-flux-sidebar-collapsed-desktop:!gap-1.5"
         >
-            <flux:sidebar.header>
-                <div class="flex w-full items-center justify-between gap-2">
-                    <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate class="in-data-flux-sidebar-collapsed-desktop:hidden" />
-                    <div class="flex items-center gap-1">
-                        <x-ui.notification-dropdown
-                            class="in-data-flux-sidebar-collapsed-desktop:hidden"
-                            :notifications="$latestSystemNotifications"
-                            :unread-count="$unreadSystemNotifications"
-                        />
-                        <x-ui.button
-                            variant="ghost"
-                            size="sm"
-                            square
-                            class="shrink-0"
-                            data-test="sidebar-theme-toggle"
-                            x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
-                            x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
-                            aria-label="{{ __('Ganti tema') }}"
-                        >
-                            <flux:icon name="sun" class="size-5" x-show="!$flux.dark" x-cloak />
-                            <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
-                        </x-ui.button>
-                    </div>
+            <flux:sidebar.header class="in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:px-0">
+                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate class="in-data-flux-sidebar-collapsed-desktop:hidden" />
+
+                <div class="flex items-center gap-1 in-data-flux-sidebar-collapsed-desktop:w-full in-data-flux-sidebar-collapsed-desktop:justify-center">
+                    <x-ui.button
+                        variant="ghost"
+                        size="sm"
+                        square
+                        class="size-8 shrink-0 rounded-lg text-sanmal-text-sidebar transition-all duration-150 hover:bg-black/5 hover:text-sanmal-text-primary dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white in-data-flux-sidebar-collapsed-desktop:hidden"
+                        data-test="sidebar-theme-toggle"
+                        x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
+                        x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
+                        aria-label="{{ __('Ganti tema') }}"
+                    >
+                        <flux:icon name="sun" class="size-4.5" x-show="!$flux.dark" x-cloak />
+                        <flux:icon name="moon" class="size-4.5" x-show="$flux.dark" x-cloak />
+                    </x-ui.button>
+
+                    <flux:sidebar.collapse class="!opacity-100 !static size-8 rounded-lg transition-all duration-150 hover:bg-black/5 dark:hover:bg-white/10 in-data-flux-sidebar-collapsed-desktop:!opacity-100 in-data-flux-sidebar-collapsed-desktop:!static in-data-flux-sidebar-collapsed-desktop:size-10 in-data-flux-sidebar-collapsed-desktop:rounded-xl" />
                 </div>
-                <flux:sidebar.collapse class="!opacity-100" />
             </flux:sidebar.header>
 
-            <flux:sidebar.nav aria-label="{{ __('Navigasi utama') }}">
+            <flux:sidebar.nav aria-label="{{ __('Navigasi utama') }}" class="gap-1 in-data-flux-sidebar-collapsed-desktop:gap-0.5">
                 @if ($isManager)
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('notifications.*') ? 'sanmal-sidebar-active' : '' }}" icon="bell" :href="route('notifications.index')" :current="request()->routeIs('notifications.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
                         {{ __('Notifikasi') }}

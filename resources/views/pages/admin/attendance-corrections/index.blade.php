@@ -50,19 +50,19 @@
         </x-admin.filter-panel>
 
         <x-ui.card padding="p-0" class="overflow-hidden">
-            <div class="divide-y divide-sanmal-border">
+            <div class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
                 @forelse ($corrections as $correction)
-                    <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-3 transition-colors hover:bg-sanmal-surface-secondary/50">
-                        <div>
-                            <p class="font-medium text-[var(--sanmal-text-primary)]">{{ $correction->employee->user->name }}</p>
-                            <p class="mt-0.5 text-sm text-[var(--sanmal-text-secondary)]">
+                    <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-sanmal-surface-secondary/40 sm:p-5">
+                        <div class="space-y-1">
+                            <p class="font-semibold text-[var(--sanmal-text-primary)]">{{ $correction->employee->user->name }}</p>
+                            <p class="text-sm text-[var(--sanmal-text-secondary)]">
                                 {{ $correction->attendance_date->format('d M Y') }} ·
-                                <span class="uppercase font-medium text-[var(--sanmal-text-primary)]">{{ str_replace('_', ' ', $correction->requested_type) }}</span> ·
+                                <span class="font-medium text-[var(--sanmal-text-primary)]">{{ str_replace('_', ' ', $correction->requested_type) }}</span> ·
                                 <span class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $correction->requested_recorded_at->format('H:i') }}</span>
                             </p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-md border border-sanmal-border px-2.5 py-1 text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Tinjau') }}</span>
+                        <div class="flex items-center gap-2.5">
+                            <span class="inline-flex items-center rounded-lg bg-sanmal-surface-secondary px-3 py-1 text-xs font-semibold text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary/80 dark:bg-sanmal-surface-secondary-dark">{{ __('Tinjau') }}</span>
                             <x-ui.badge :color="match($correction->status) { 'pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'neutral', default => 'neutral' }">
                                 {{ match($correction->status) { 'pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', default => ucfirst($correction->status) } }}
                             </x-ui.badge>

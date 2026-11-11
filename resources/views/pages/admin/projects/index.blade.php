@@ -82,7 +82,7 @@
                                 </x-ui.metadata-item>
                             </dl>
 
-                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border pt-2 text-xs">
+                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border/60 pt-2.5 text-xs dark:border-sanmal-border-dark/40">
                                 <span class="text-[var(--sanmal-text-secondary)] sanmal-numeric">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
                                 <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue">
                                     {{ __('Detail proyek') }}
@@ -91,7 +91,7 @@
                             </div>
                         </summary>
 
-                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary p-3 text-sm sm:grid-cols-2">
+                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/60 sm:grid-cols-2">
                             <x-ui.metadata-item
                                 :label="__('Periode mulai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"

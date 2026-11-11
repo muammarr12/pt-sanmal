@@ -34,16 +34,16 @@
                 <input type="hidden" name="client_id" value="{{ $location->client_id ?? '' }}">
                 <input type="hidden" name="type" value="{{ $location->type }}">
 
-                <div class="space-y-2 rounded-xl border border-sanmal-border bg-sanmal-surface-secondary p-3 dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark">
+                <div class="space-y-2 rounded-xl bg-sanmal-surface-secondary/70 p-4 dark:bg-sanmal-surface-secondary-dark/60">
                     <div>
-                        <p class="text-xs font-medium text-sanmal-text-muted">{{ __('Pemilik lokasi') }}</p>
+                        <p class="text-xs font-semibold text-sanmal-text-muted">{{ __('Pemilik lokasi') }}</p>
                         <p class="text-sm font-medium text-sanmal-text-primary">{{ $location->client ? $location->client->name.' ('.$location->client->code.')' : __('Office Internal SanMal') }}</p>
                     </div>
                     <div>
-                        <p class="text-xs font-medium text-sanmal-text-muted">{{ __('Jenis lokasi') }}</p>
+                        <p class="text-xs font-semibold text-sanmal-text-muted">{{ __('Jenis lokasi') }}</p>
                         <p class="text-sm font-medium text-sanmal-text-primary">{{ $location->type === 'office' ? __('Office Internal') : __('Site / lapangan') }}</p>
                     </div>
-                    <p class="text-sm text-sanmal-text-secondary">{{ __('Pemilik dan jenis lokasi dikunci karena lokasi ini sudah memiliki riwayat Project atau absensi. Data historis harus tetap terhubung dengan lokasi yang sama.') }}</p>
+                    <p class="text-xs leading-relaxed text-sanmal-text-secondary">{{ __('Pemilik dan jenis lokasi dikunci karena lokasi ini sudah memiliki riwayat Project atau absensi. Data historis harus tetap terhubung dengan lokasi yang sama.') }}</p>
                 </div>
             @else
                 <x-ui.select name="client_id" :label="__('Pemilik lokasi')">

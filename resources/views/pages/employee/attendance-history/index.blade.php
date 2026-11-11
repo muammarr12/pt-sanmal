@@ -392,7 +392,7 @@
                         <a
                             x-show="selectedEvent?.photoDownloadUrl"
                             x-bind:href="selectedEvent?.photoDownloadUrl"
-                            class="mt-3 inline-flex items-center gap-2 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border px-3 py-2 text-sm font-medium hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-sanmal-brand-blue"
+                            class="mt-3 inline-flex items-center gap-2 rounded-xl bg-sanmal-surface-secondary px-3.5 py-2 text-sm font-semibold text-[var(--sanmal-text-primary)] transition hover:bg-sanmal-surface-secondary/80 focus-visible:outline-2 focus-visible:outline-sanmal-brand-blue dark:bg-sanmal-surface-secondary-dark"
                         >
                             <flux:icon name="arrow-down-tray" class="size-4" />
                             {{ __('Unduh foto privat') }}

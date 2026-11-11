@@ -48,23 +48,23 @@
                 class="overflow-x-auto"
             >
             <table class="w-full min-w-[48rem] text-sm">
-                <thead class="bg-sanmal-surface-secondary text-left text-[var(--sanmal-text-muted)]">
+                <thead class="bg-sanmal-surface-secondary text-left text-xs font-semibold text-[var(--sanmal-text-muted)]">
                     <tr>
-                        <th scope="col" class="px-3 py-2">{{ __('Waktu') }}</th>
-                        <th scope="col" class="px-3 py-2">{{ __('Pelaku') }}</th>
-                        <th scope="col" class="px-3 py-2">{{ __('Aksi') }}</th>
-                        <th scope="col" class="px-3 py-2">{{ __('Objek') }}</th>
-                        <th scope="col" class="px-3 py-2">{{ __('IP') }}</th>
+                        <th scope="col" class="px-4 py-3">{{ __('Waktu') }}</th>
+                        <th scope="col" class="px-4 py-3">{{ __('Pelaku') }}</th>
+                        <th scope="col" class="px-4 py-3">{{ __('Aksi') }}</th>
+                        <th scope="col" class="px-4 py-3">{{ __('Objek') }}</th>
+                        <th scope="col" class="px-4 py-3">{{ __('IP') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-sanmal-border">
+                <tbody class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
                     @forelse ($logs as $log)
-                        <tr>
-                            <td class="whitespace-nowrap px-3 py-2">{{ $log->created_at?->format('d M Y H:i:s') }}</td>
-                            <td class="px-3 py-2">{{ $log->user?->name ?? __('Akun dihapus') }}</td>
-                            <td class="px-3 py-2 font-mono text-xs">{{ $log->action }}</td>
-                            <td class="px-3 py-2">{{ class_basename($log->auditable_type ?? '') }} #{{ $log->auditable_id ?? '—' }}</td>
-                            <td class="px-3 py-2">{{ $log->ip_address ?? '—' }}</td>
+                        <tr class="transition-colors hover:bg-sanmal-surface-secondary/40">
+                            <td class="whitespace-nowrap px-4 py-3 text-xs font-mono text-[var(--sanmal-text-muted)]">{{ $log->created_at?->format('d M Y H:i:s') }}</td>
+                            <td class="px-4 py-3 font-medium text-[var(--sanmal-text-primary)]">{{ $log->user?->name ?? __('Akun dihapus') }}</td>
+                            <td class="px-4 py-3 font-mono text-xs text-[var(--sanmal-text-secondary)]">{{ $log->action }}</td>
+                            <td class="px-4 py-3 text-sm text-[var(--sanmal-text-secondary)]">{{ class_basename($log->auditable_type ?? '') }} #{{ $log->auditable_id ?? '—' }}</td>
+                            <td class="px-4 py-3 font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $log->ip_address ?? '—' }}</td>
                         </tr>
                     @empty
                         <x-ui.empty-state
@@ -80,23 +80,23 @@
 
         <div class="md:hidden space-y-3">
             @forelse ($logs as $log)
-                <x-ui.card padding="p-3">
+                <x-ui.card padding="p-4" class="transition-all duration-200 hover:-translate-y-0.5">
                     <div class="flex min-w-0 items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $log->user?->name ?? __('Akun dihapus') }}</p>
-                            <p class="mt-1 text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">{{ $log->created_at?->format('d M Y H:i:s') }}</p>
+                            <p class="text-base font-semibold text-[var(--sanmal-text-primary)]">{{ $log->user?->name ?? __('Akun dihapus') }}</p>
+                            <p class="mt-0.5 text-xs font-mono text-[var(--sanmal-text-muted)]">{{ $log->created_at?->format('d M Y H:i:s') }}</p>
                         </div>
                     </div>
 
-                    <div class="mt-3 min-w-0 rounded-md bg-sanmal-surface-secondary px-3 py-2">
-                        <p class="text-[11px] font-medium uppercase tracking-wide text-[var(--sanmal-text-muted)]">{{ __('Aksi') }}</p>
+                    <div class="mt-3 min-w-0 rounded-xl bg-sanmal-surface-secondary/70 px-3 py-2.5 dark:bg-sanmal-surface-secondary-dark/60">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Aksi') }}</p>
                         <p class="mt-1 min-w-0 break-all font-mono text-xs leading-relaxed text-[var(--sanmal-text-primary)]">{{ $log->action }}</p>
                     </div>
 
-                    <dl class="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+                    <dl class="mt-3 grid grid-cols-1 gap-3 rounded-xl bg-sanmal-surface-secondary/40 p-3 text-xs dark:bg-sanmal-surface-secondary-dark/30 sm:grid-cols-2">
                         <div class="min-w-0">
                             <dt class="font-medium text-[var(--sanmal-text-muted)]">{{ __('Objek') }}</dt>
-                            <dd class="mt-1 break-words text-[var(--sanmal-text-primary)]">{{ class_basename($log->auditable_type ?? '') }} #{{ $log->auditable_id ?? '—' }}</dd>
+                            <dd class="mt-1 break-words font-medium text-[var(--sanmal-text-primary)]">{{ class_basename($log->auditable_type ?? '') }} #{{ $log->auditable_id ?? '—' }}</dd>
                         </div>
                         <div class="min-w-0">
                             <dt class="font-medium text-[var(--sanmal-text-muted)]">{{ __('IP address') }}</dt>

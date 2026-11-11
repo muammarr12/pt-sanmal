@@ -662,7 +662,7 @@ new #[Title('Absensi')] class extends Component
         </div>
 
         {{-- Form absensi --}}
-        <form id="attendance-form" wire:submit="confirm('{{ $mode }}')" class="flex flex-col gap-5 rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-card p-4    sm:p-5 {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
+        <form id="attendance-form" wire:submit="confirm('{{ $mode }}')" class="flex flex-col gap-5 rounded-2xl bg-sanmal-surface-card p-5 sm:p-6 shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)] {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
             <div class="space-y-1">
                 <flux:heading size="sm">
                     {{ match ($mode) {
@@ -712,9 +712,9 @@ new #[Title('Absensi')] class extends Component
                     @if ($this->officeLocations->isEmpty())
                         <flux:text class="text-sanmal-danger-text">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
                     @elseif ($this->officeLocations->count() === 1)
-                        <div class="rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm  ">
-                            <span class="font-medium">{{ __('Lokasi kantor') }}:</span>
-                            {{ $this->officeLocations->first()->name }}
+                        <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                            <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi kantor') }}:</span>
+                            <span class="text-[var(--sanmal-text-secondary)]">{{ $this->officeLocations->first()->name }}</span>
                         </div>
                     @else
                         <x-ui.select name="locationId" wire:model="locationId" :label="__('Kantor')">
@@ -735,10 +735,10 @@ new #[Title('Absensi')] class extends Component
                             @endforeach
                         </x-ui.select>
                         @if ($selectedProject = $this->projects->firstWhere('id', (int) $projectId))
-                            <div class="rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm  ">
-                                <p><span class="font-medium">{{ __('Client') }}:</span> {{ $selectedProject->client->name }}</p>
-                                <p><span class="font-medium">{{ __('Lokasi Site') }}:</span> {{ $selectedProject->location->name }}</p>
-                                <p><span class="font-medium">{{ __('Jenis layanan') }}:</span> {{ $selectedProject->project_type->label() }}</p>
+                            <div class="space-y-1.5 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Client') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->client->name }}</span></p>
+                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi Site') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->location->name }}</span></p>
+                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Jenis layanan') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->project_type->label() }}</span></p>
                             </div>
                         @endif
                     @endif
@@ -761,33 +761,38 @@ new #[Title('Absensi')] class extends Component
 
             <div class="flex w-full items-center gap-2 pt-1">
                         @if ($mode === 'overtime_locked')
-                            <x-ui.button type="button" variant="primary" class="min-h-12 min-w-0 flex-1" disabled icon="lock-closed">
+                            <x-ui.button type="button" variant="primary" class="min-h-14 min-w-0 flex-1 rounded-xl text-base font-semibold" disabled icon="lock-closed">
                                 {{ __('Konfirmasi Lembur') }}
                             </x-ui.button>
                         @elseif ($mode === 'clock_in_blocked')
-                            <x-ui.button type="button" variant="primary" class="min-h-12 min-w-0 flex-1" disabled icon="lock-closed">
+                            <x-ui.button type="button" variant="primary" class="min-h-14 min-w-0 flex-1 rounded-xl text-base font-semibold" disabled icon="lock-closed">
                                 {{ __('Sesi hari ini sudah digunakan') }}
                             </x-ui.button>
                         @else
+                            @php
+                                $btnTheme = match ($mode) {
+                                    'clock_in' => 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-700/20 active:bg-emerald-800',
+                                    'overtime_start' => 'bg-amber-500 hover:bg-amber-600 text-zinc-950 font-bold shadow-amber-600/20 active:bg-amber-700',
+                                    default => 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-700/20 active:bg-rose-800',
+                                };
+                            @endphp
                             @if ($selfie)
-                                <x-ui.button
+                                <button
                                     type="submit"
-                                    variant="primary"
-                                    class="min-h-12 min-w-0 flex-1"
+                                    class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $btnTheme }}"
                                     wire:loading.attr="disabled"
                                     wire:target="confirm,submit,selfie"
                                 >
                                     {{ __('Lanjutkan') }}
-                                </x-ui.button>
+                                </button>
                             @else
-                                <x-ui.button
+                                <button
                                     type="button"
-                                    variant="primary"
-                                    class="min-h-12 min-w-0 flex-1"
+                                    class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $btnTheme }}"
                                     x-on:click="$dispatch('attendance-camera-open')"
                                 >
                                     {{ match ($mode) { 'clock_in' => __('Absen Masuk'), 'overtime_start' => __('Konfirmasi Lembur'), default => __('Absen Pulang') } }}
-                                </x-ui.button>
+                                </button>
                             @endif
                         @endif
             </div>

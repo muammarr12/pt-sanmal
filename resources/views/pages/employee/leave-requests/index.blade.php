@@ -252,7 +252,7 @@
                             </div>
 
                             @if ($item->reviewer || $item->decision_note)
-                                <div class="rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border/50 bg-sanmal-surface-inset/60 p-3 text-xs">
+                                <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3 text-xs dark:bg-sanmal-surface-secondary-dark/60">
                                     <div class="flex items-center gap-1.5 font-medium text-sanmal-text-primary">
                                         <flux:icon name="user" class="size-3.5 text-sanmal-brand-blue" />
                                         <span>{{ __('Diproses oleh') }}: {{ $item->reviewer ?? 'Admin' }}</span>

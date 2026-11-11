@@ -11,12 +11,12 @@
         <x-admin.flash-message />
 
         <x-ui.card padding="p-0" class="overflow-hidden">
-            <div class="divide-y divide-sanmal-border ">
+            <div class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
                 @forelse ($requests as $resetRequest)
-                    <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
-                        <div class="min-w-0 flex-1 space-y-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <p class="font-semibold">{{ $resetRequest->user->name }}</p>
+                    <div class="flex flex-col gap-4 p-4 transition-colors hover:bg-sanmal-surface-secondary/40 sm:flex-row sm:items-start sm:justify-between sm:p-5">
+                        <div class="min-w-0 flex-1 space-y-3">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <p class="text-base font-semibold text-[var(--sanmal-text-primary)]">{{ $resetRequest->user->name }}</p>
                                 @php
                                     $isExpiredApproval = $resetRequest->status === 'approved' && $resetRequest->expires_at?->isPast();
                                     $statusLabel = $isExpiredApproval ? __('Tautan kedaluwarsa') : match ($resetRequest->status) {
@@ -36,15 +36,15 @@
                                 @endphp
                                 <x-ui.badge :color="$statusColor">{{ $statusLabel }}</x-ui.badge>
                             </div>
-                            <p class="break-all text-sm text-[var(--sanmal-text-muted)]">{{ $resetRequest->user->email }}</p>
-                            <dl class="grid gap-2 text-xs text-[var(--sanmal-text-muted)] sm:grid-cols-2">
+                            <p class="break-all font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $resetRequest->user->email }}</p>
+                            <dl class="grid gap-2.5 rounded-xl bg-sanmal-surface-secondary/50 p-3 text-xs text-[var(--sanmal-text-muted)] dark:bg-sanmal-surface-secondary-dark/40 sm:grid-cols-2">
                                 <div>
-                                    <dt>{{ __('Diajukan') }}</dt>
+                                    <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Diajukan') }}</dt>
                                     <dd class="mt-0.5 font-medium font-mono tabular-nums text-[var(--sanmal-text-primary)]">{{ $resetRequest->created_at->format('d M Y H:i') }}</dd>
                                 </div>
                                 @if ($resetRequest->reviewed_at)
                                     <div>
-                                        <dt>{{ __('Ditinjau') }}</dt>
+                                        <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Ditinjau') }}</dt>
                                         <dd class="mt-0.5 font-medium font-mono tabular-nums text-[var(--sanmal-text-primary)]">
                                             {{ $resetRequest->reviewed_at->format('d M Y H:i') }}
                                             @if ($resetRequest->reviewer)
@@ -55,15 +55,15 @@
                                 @endif
                                 @if ($resetRequest->expires_at && $resetRequest->status === 'approved')
                                     <div>
-                                        <dt>{{ __('Tautan reset berlaku sampai') }}</dt>
+                                        <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Tautan berlaku sampai') }}</dt>
                                         <dd class="mt-0.5 font-medium font-mono tabular-nums text-[var(--sanmal-text-primary)]">{{ $resetRequest->expires_at->format('d M Y H:i') }}</dd>
                                     </div>
                                 @endif
                             </dl>
                             @if ($resetRequest->review_note)
-                                <div class="rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary p-3 text-sm ">
-                                    <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Catatan admin') }}</p>
-                                    <p class="mt-1 whitespace-pre-line">{{ $resetRequest->review_note }}</p>
+                                <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                                    <p class="text-xs font-semibold text-[var(--sanmal-text-muted)]">{{ __('Catatan admin') }}</p>
+                                    <p class="mt-1 whitespace-pre-line text-sm text-[var(--sanmal-text-secondary)]">{{ $resetRequest->review_note }}</p>
                                 </div>
                             @endif
                         </div>

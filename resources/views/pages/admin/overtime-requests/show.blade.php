@@ -58,15 +58,15 @@
             </div>
 
             @if ($overtimeRequest->decision_note)
-                <div class="mt-4 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm ">
-                    <strong>{{ __('Catatan keputusan') }}</strong>
-                    <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->decision_note }}</p>
+                <div class="mt-4 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Catatan keputusan') }}</p>
+                    <p class="mt-1 whitespace-pre-line text-sm text-[var(--sanmal-text-secondary)]">{{ $overtimeRequest->decision_note }}</p>
                 </div>
             @endif
 
             @if ($overtimeRequest->photo_exception_reason)
-                <div class="mt-4 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-warning-text bg-sanmal-warning-surface p-3 text-sm text-sanmal-warning-text   ">
-                    <strong>{{ __('Pengecualian foto tercatat') }}</strong>
+                <div class="mt-4 rounded-xl bg-amber-500/10 p-3.5 text-sm text-sanmal-warning-text dark:bg-amber-500/15">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">{{ __('Pengecualian foto tercatat') }}</p>
                     <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->photo_exception_reason }}</p>
                 </div>
             @endif

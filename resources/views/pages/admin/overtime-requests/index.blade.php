@@ -50,17 +50,17 @@
 
         <div class="space-y-3 md:hidden">
             @forelse ($requests as $request)
-                <x-ui.card padding="p-3">
+                <x-ui.card padding="p-4" class="transition-all duration-200 hover:-translate-y-0.5">
                     <article class="space-y-3">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <h2 class="break-words font-semibold text-[var(--sanmal-text-primary)]">{{ $request->employee->user->name }}</h2>
-                                <p class="mt-1 text-sm sanmal-numeric text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</p>
+                                <h2 class="break-words text-base font-semibold text-[var(--sanmal-text-primary)]">{{ $request->employee->user->name }}</h2>
+                                <p class="mt-0.5 text-sm sanmal-numeric text-[var(--sanmal-text-secondary)]">{{ $request->scheduledStartLocal()->format('d M Y, H:i') }}</p>
                             </div>
                             <x-ui.badge :color="$request->approval_status->badgeColor()" :data-status-token="$request->approval_status->presentationToken()">{{ $request->approval_status->label() }}</x-ui.badge>
                         </div>
-                        <p class="text-sm text-[var(--sanmal-text-secondary)]">{{ Str::limit($request->reason ?? 'Alasan tidak dicantumkan', 110) }}</p>
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3">
+                        <p class="text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ Str::limit($request->reason ?? 'Alasan tidak dicantumkan', 110) }}</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sanmal-surface-secondary/50 p-2.5 dark:bg-sanmal-surface-secondary-dark/40">
                             <x-ui.badge :color="$request->state->badgeColor()" :data-status-token="$request->state->presentationToken()">{{ $request->state->label() }}</x-ui.badge>
                             <x-ui.button href="{{ route('admin.overtime-requests.show', $request) }}" size="sm" variant="outline">
                                 {{ __('Tinjau') }}
@@ -86,7 +86,7 @@
                             <th scope="col" class="px-3 py-2 text-right">{{ __('Aksi') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-sanmal-border">
+                    <tbody class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
                         @forelse ($requests as $request)
                             <tr class="transition-colors hover:bg-sanmal-surface-secondary/40">
                                 <td class="px-3 py-2 font-medium text-[var(--sanmal-text-primary)]">{{ $request->employee->user->name }}</td>

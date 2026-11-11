@@ -309,12 +309,12 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             @endif
         </x-admin.filter-panel>
 
-        <div wire:loading.delay class="min-h-24 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-card p-6 text-sm text-sanmal-text-secondary" role="status">
+        <div wire:loading.delay class="min-h-24 rounded-2xl bg-sanmal-surface-card p-6 text-sm text-sanmal-text-secondary shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40" role="status">
             {{ __('Memuat rekap absensi...') }}
         </div>
 
         @if ($this->rows->count() > 0)
-            <div wire:loading.remove class="hidden overflow-hidden rounded-[var(--sanmal-dialect-radius-lg)] border border-sanmal-border bg-sanmal-surface-card lg:block">
+            <div wire:loading.remove class="hidden overflow-hidden rounded-2xl bg-sanmal-surface-card shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40 lg:block">
                 <table aria-label="{{ __('Daftar rekap absensi harian') }}" class="w-full min-w-0 border-collapse text-left text-sm">
                     <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-sanmal-text-secondary">
                         <tr>

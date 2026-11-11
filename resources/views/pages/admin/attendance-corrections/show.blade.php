@@ -41,8 +41,8 @@
 
             @php($snapshotRecord = $correction->sessionAnchor ?? $correction->attendanceRecord)
             @if ($snapshotRecord)
-                <div class="rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 ">
-                    <p class="mb-2 text-sm font-medium">{{ __('Identitas pekerjaan saat Clock In') }}</p>
+                <div class="rounded-xl bg-sanmal-surface-secondary/70 p-4 dark:bg-sanmal-surface-secondary-dark/60">
+                    <p class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Identitas pekerjaan saat Clock In') }}</p>
                     <dl class="grid gap-2 text-sm sm:grid-cols-2">
                         @if ($snapshotRecord->client_name_snapshot)
                             <x-ui.metadata-item :label="__('Client')" label-class="text-[var(--sanmal-text-muted)]" value-class="text-[var(--sanmal-text-primary)]">

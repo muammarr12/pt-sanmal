@@ -47,7 +47,7 @@
             </div>
 
             @forelse ($client->locations as $location)
-                <article class="min-w-0 rounded-xl border border-sanmal-border bg-sanmal-surface-card p-4 sm:p-5 dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
+                <article class="min-w-0 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-sanmal-hover)] sm:p-5 dark:border dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-card-dark">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
@@ -65,13 +65,13 @@
                         <x-ui.button size="base" variant="ghost" href="{{ route('admin.locations.edit', $location) }}" class="min-h-11 self-start sm:shrink-0">{{ __('Edit Site') }}</x-ui.button>
                     </div>
 
-                    <div class="mt-4 border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
+                    <div class="mt-4 border-t border-sanmal-border/60 pt-3 dark:border-sanmal-border-dark/40">
                         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-semibold text-sanmal-text-primary">{{ __('Project di Site ini') }}</h4>
                             <span class="text-xs sanmal-numeric text-sanmal-text-muted">{{ number_format($location->projects_count) }} {{ __('Project') }}</span>
                         </div>
                         @if ($location->projects->isNotEmpty())
-                            <ul class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+                            <ul class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
                                 @foreach ($location->projects->take(3) as $project)
                                     <li class="flex flex-col gap-2.5 py-3 first:pt-1 sm:flex-row sm:items-center sm:justify-between">
                                         <div class="min-w-0">

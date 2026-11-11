@@ -700,16 +700,37 @@ select:focus[data-flux-control] {
     --color-accent-foreground: #0c1520;
 }
 
-/* Sidebar navigation inactive labels must meet 4.5:1 on the sidebar surface.
-   Override Flux's default text-zinc-500 which is too faint on #cad6e2. */
-.sanmal-sidebar-item[data-flux-sidebar-item] {
-    color: var(--sanmal-text-sidebar) !important;
+/* Sidebar scrollbar suppression across all engines */
+[data-flux-sidebar],
+.no-scrollbar {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
 }
 
-/* Inactive items keep their normal label color on hover. Do not apply this
-   override to active items: their navy background requires a white label. */
-.sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
+[data-flux-sidebar]::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Sidebar navigation inactive labels */
+.sanmal-sidebar-item[data-flux-sidebar-item] {
     color: var(--sanmal-text-sidebar) !important;
+    border-radius: var(--sanmal-sidebar-item-radius) !important;
+}
+
+/* Consistent hover background & typography on inactive items */
+body .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
+    background-color: rgba(255, 255, 255, 0.55) !important;
+    color: var(--sanmal-text-primary) !important;
+    transform: translateX(2px);
+}
+
+.dark body .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    transform: translateX(2px);
 }
 
 /* Active sidebar item — soft theme-aware surface; icon and label share one semantic foreground. */
@@ -719,12 +740,52 @@ body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
     background-color: var(--sanmal-sidebar-active-bg) !important;
     color: var(--sanmal-sidebar-active-fg) !important;
     font-weight: 600;
-    border-radius: var(--sanmal-sidebar-item-radius);
+    border-radius: var(--sanmal-sidebar-item-radius) !important;
     border-left: 0 !important;
+    box-shadow: 0 1px 3px rgba(14, 59, 107, 0.08);
+}
+
+body .sanmal-sidebar-item[data-flux-sidebar-item] {
+    transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Collapsed rail icon centering & container rounding */
+[data-flux-sidebar-collapsed-desktop] .sanmal-sidebar-item[data-flux-sidebar-item] {
+    justify-content: center !important;
+    width: 2.375rem !important;
+    height: 2.375rem !important;
+    min-height: 2.375rem !important;
+    padding: 0 !important;
+    margin-inline: auto !important;
+    margin-block: 1px !important;
+    border-radius: 0.625rem !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
+    transform: scale(1.05) !important;
 }
 
 body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
     color: inherit !important;
+}
+
+/* Consistent hover for header buttons (theme toggle & collapse) */
+[data-flux-sidebar] [data-flux-sidebar-collapse] button,
+[data-flux-sidebar] [data-test="sidebar-theme-toggle"] {
+    border-radius: var(--sanmal-sidebar-item-radius) !important;
+    transition: all 150ms ease-in-out !important;
+}
+
+[data-flux-sidebar] [data-flux-sidebar-collapse] button:hover,
+[data-flux-sidebar] [data-test="sidebar-theme-toggle"]:hover {
+    background-color: rgba(255, 255, 255, 0.55) !important;
+    color: var(--sanmal-text-primary) !important;
+}
+
+.dark [data-flux-sidebar] [data-flux-sidebar-collapse] button:hover,
+.dark [data-flux-sidebar] [data-test="sidebar-theme-toggle"]:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
 }
 
 /* Standalone text links are explicit opt-ins; navigation and button-like links stay untouched. */

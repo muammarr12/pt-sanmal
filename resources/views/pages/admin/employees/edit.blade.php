@@ -61,7 +61,7 @@
 
                 </section>
 
-                <form x-ref="employeeUpdateForm" x-on:submit.prevent="saveConfirmOpen = true" method="POST" action="{{ route('admin.employees.update', $employee) }}" class="mt-4 space-y-4 border-t border-sanmal-border pt-4 sm:mt-5 sm:space-y-5 sm:pt-5" novalidate>
+                <form x-ref="employeeUpdateForm" x-on:submit.prevent="saveConfirmOpen = true" method="POST" action="{{ route('admin.employees.update', $employee) }}" class="mt-4 space-y-4 border-t border-sanmal-border/60 pt-4 dark:border-sanmal-border-dark/40 sm:mt-5 sm:space-y-5 sm:pt-5" novalidate>
                     @csrf
                     @method('PUT')
 
@@ -108,7 +108,7 @@
                         </div>
                     </section>
 
-                    <section aria-labelledby="employee-profile-data-heading" class="space-y-3 border-t border-sanmal-border pt-4 sm:pt-5">
+                    <section aria-labelledby="employee-profile-data-heading" class="space-y-3 border-t border-sanmal-border/60 pt-4 dark:border-sanmal-border-dark/40 sm:pt-5">
                         <h2 id="employee-profile-data-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Data kepegawaian') }}</h2>
 
                         <div class="grid min-w-0 gap-3 sm:grid-cols-2">
@@ -182,7 +182,7 @@
                         </div>
                     </section>
 
-                    <section aria-labelledby="employee-account-state-heading" class="space-y-3 border-t border-sanmal-border pt-4 sm:pt-5">
+                    <section aria-labelledby="employee-account-state-heading" class="space-y-3 border-t border-sanmal-border/60 pt-4 dark:border-sanmal-border-dark/40 sm:pt-5">
                         <h2 id="employee-account-state-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Status akses') }}</h2>
 
                         <x-ui.select
@@ -205,7 +205,7 @@
                         </x-ui.select>
                     </section>
 
-                    <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-4 sm:flex-row sm:justify-end sm:pt-5">
+                    <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border/60 pt-4 dark:border-sanmal-border-dark/40 sm:flex-row sm:justify-end sm:pt-5">
                         <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
                             {{ __('Batal') }}
                         </x-ui.button>
@@ -218,7 +218,7 @@
                 @if ($employee->user->is_active && $employee->user->must_change_password && $employee->user->accountCredential)
                     <section
                         aria-labelledby="temporary-password-heading"
-                        class="mt-5 space-y-4 border-t border-sanmal-border pt-5"
+                        class="mt-5 space-y-4 border-t border-sanmal-border/60 pt-5 dark:border-sanmal-border-dark/40"
                         x-data="temporaryPasswordCopy({
                             url: @js(route('admin.employees.temporary-password', $employee)),
                             csrf: @js(csrf_token()),
@@ -262,11 +262,11 @@
                                         readonly
                                         autocomplete="off"
                                         spellcheck="false"
-                                        class="min-h-11 w-full min-w-0 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                                        class="min-h-11 w-full min-w-0 rounded-xl bg-sanmal-surface-secondary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] shadow-inner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-secondary-dark"
                                     />
                                     <button
                                         type="button"
-                                        class="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-[var(--sanmal-dialect-radius)] text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-inset hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)]"
+                                        class="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-xl text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-inset hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)]"
                                         x-on:click="passwordVisible = !passwordVisible"
                                         x-bind:aria-label="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password'"
                                         x-bind:aria-pressed="passwordVisible"
@@ -303,7 +303,7 @@
                 @endif
 
                 @if ($employee->user->is_active && $employee->user->must_change_password)
-                    <section aria-labelledby="employee-activation-actions-heading" class="mt-5 space-y-4 border-t border-sanmal-border pt-5">
+                    <section aria-labelledby="employee-activation-actions-heading" class="mt-5 space-y-4 border-t border-sanmal-border/60 pt-5 dark:border-sanmal-border-dark/40">
                         <div>
                             <h2 id="employee-activation-actions-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Tindakan aktivasi') }}</h2>
                         </div>

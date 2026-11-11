@@ -53,18 +53,18 @@
 
         <div class="space-y-3 md:hidden">
             @forelse ($requests as $item)
-                <x-ui.card padding="p-3">
+                <x-ui.card padding="p-4" class="transition-all duration-200 hover:-translate-y-0.5">
                     <article class="space-y-3">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <h2 class="break-words font-semibold text-[var(--sanmal-text-primary)]">
+                                <h2 class="break-words text-base font-semibold text-[var(--sanmal-text-primary)]">
                                     {{ $item->employee?->user?->name ?? 'Pegawai #'.$item->employee_id }}
                                 </h2>
                                 <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ $item->leaveType?->name ?? '—' }}</p>
                             </div>
                             <x-admin.request-status-badge :status="$item->status" />
                         </div>
-                        <dl class="grid grid-cols-2 gap-3 border-t border-sanmal-border pt-3 text-sm">
+                        <dl class="grid grid-cols-2 gap-3 rounded-xl bg-sanmal-surface-secondary/50 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/40">
                             <x-ui.metadata-item :label="__('Periode')" value-class="mt-0.5 font-medium sanmal-numeric">
                                 {{ $item->start_date->format('d/m/Y') }} – {{ $item->end_date->format('d/m/Y') }}
                             </x-ui.metadata-item>
@@ -72,7 +72,7 @@
                                 {{ $item->created_at->format('d/m/Y H:i') }}
                             </x-ui.metadata-item>
                         </dl>
-                        <div class="flex justify-end">
+                        <div class="flex justify-end pt-1">
                             <x-ui.button href="{{ route('admin.leave-requests.show', $item) }}" size="sm" variant="outline">
                                 {{ __('Buka detail') }}
                             </x-ui.button>
@@ -97,7 +97,7 @@
                             <th class="px-3 py-2 text-right">{{ __('Detail') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-sanmal-border">
+                    <tbody class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
                         @forelse ($requests as $item)
                             <tr class="transition-colors hover:bg-sanmal-surface-secondary/40">
                                 <td class="px-3 py-2 font-medium text-[var(--sanmal-text-primary)]">

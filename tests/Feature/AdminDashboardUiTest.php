@@ -13,4 +13,6 @@ test('admin dashboard renders operational overview and triage queue', function (
     $response->assertOk();
     $response->assertSee('data-test="admin-operational-hero"', false);
     $response->assertSee(__('Antrean tindakan'));
+    $response->assertSee(__('Kehadiran hari ini'));
+    $response->assertSee(__('Permohonan menunggu'));
 });

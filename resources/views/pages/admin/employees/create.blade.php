@@ -40,7 +40,7 @@
                     </x-ui.select>
                 </fieldset>
 
-                <fieldset class="grid min-w-0 gap-4 border-t border-sanmal-border pt-5 sm:grid-cols-2">
+                <fieldset class="grid min-w-0 gap-4 border-t border-sanmal-border/60 pt-5 dark:border-sanmal-border-dark/40 sm:grid-cols-2">
                     <legend class="mb-1 text-sm font-semibold text-[var(--sanmal-text-primary)] sm:col-span-2">
                         {{ __('Data kepegawaian') }}
                     </legend>
@@ -105,7 +105,7 @@
                 </fieldset>
 
 
-                <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-5 sm:flex-row sm:justify-end">
+                <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border/60 pt-5 dark:border-sanmal-border-dark/40 sm:flex-row sm:justify-end">
                     <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
                         {{ __('Batal') }}
                     </x-ui.button>
