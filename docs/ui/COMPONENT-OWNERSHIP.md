@@ -11,10 +11,10 @@ When documentation and implementation differ, use this order:
 
 1. Current component/layout/page source on the branch being changed.
 2. Focused tests and broader feature tests on that same branch.
-3. This ownership map and the active page adoption matrix.
-4. Historical UI references under `docs/ui/v1-archive/`.
+3. `AGENTS.md`, `DESIGN.md`, and the active UI/UX contract.
+4. This ownership map and the active page adoption matrix.
 
-The archived Component Catalog, Reusable Blade Components, Design Foundation, and Page Inventory remain useful design context. They are historical guidance, not proof of current usage or API. The current source tree contains more owners than the archived catalog's original 14 core primitives; this audit records the source that exists now.
+Only current source-backed owners are listed below. Do not rely on removed V1 catalogs or historical component inventories to infer current APIs.
 
 ## Ownership principles
 
