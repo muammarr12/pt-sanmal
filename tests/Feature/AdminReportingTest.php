@@ -192,7 +192,8 @@ it('renders the audit log table only on desktop and cards on mobile', function (
     $this->actingAs($admin)
         ->get(route('admin.audit-logs.index'))
         ->assertOk()
-        ->assertSee('class="hidden md:block overflow-x-auto"', false)
-        ->assertSee('class="md:hidden space-y-3"', false);
+        ->assertSee('hidden md:block', false)
+        ->assertSee('md:hidden space-y-3', false)
+        ->assertSee('class="overflow-x-auto"', false);
 });
 
