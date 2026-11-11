@@ -49,7 +49,7 @@ Check every applicable route for container sizing/gutters, vertical rhythm, sect
 Do not mark a reusable component complete until all consumers in this matrix are updated or have approved exceptions. Do not mark a route refined while its page-specific composition remains unfinished.
 ## Component-slice ledger
 
-This ledger tracks the reusable owners and repeated layout patterns that may be selected during T6–T8. `not assessed` means the component slice has not yet been worked through under the new cross-route completion rule; it does not assert that the component is defective. Before closing a slice, reconcile every consumer against the 40 route rows above. If no change is warranted, record `no change required` with source/test evidence rather than leaving the slice ambiguous.
+This ledger tracks the reusable owners and repeated layout patterns that may be selected during T6–T8. `not assessed` means the component slice has not yet been worked through under the new cross-route completion rule; it does not assert that the component is defective. Before closing a slice, reconcile every consumer against the 40 route rows in this matrix. If no change is warranted, record `no change required` with source/test evidence rather than leaving the slice ambiguous.
 
 | Component / pattern slice | Canonical owner(s) | Consumer scope | Status | Evidence / decision |
 |---|---|---|---|---|
