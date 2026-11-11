@@ -156,10 +156,9 @@ Aturan domain yang telah disepakati dan diterapkan pada perubahan PR #24:
 
 ## 6. UI primitives dan aturan presentasi
 
-Baca juga [SanMal Design Foundation](ui/DESIGN-FOUNDATION.md) sebelum mengubah tampilan atau komponen bersama. Dokumen tersebut menetapkan warna brand, prinsip seamless-first, prioritas responsive per role, dan urutan implementasi komponen. Pegang dua strategi: Employee mobile-first; Admin desktop/tablet information-first tetapi tetap mobile-friendly. Implementasi desain tahap ini dilakukan langsung di source code dan diverifikasi di browser; Figma bukan prasyarat.
+Sebelum mengubah tampilan atau komponen bersama, baca [DESIGN.md](../DESIGN.md), [UI/UX Contract](ui/UX-CONTRACT.md), dan [Component Ownership](ui/COMPONENT-OWNERSHIP.md). Admin menggunakan dialek Instrumen Presisi; Employee menggunakan Hangat Operasional. Keduanya berbagi kontrak interaksi, aksesibilitas, dan semantic tokens tanpa harus memiliki density atau komposisi yang identik.
 
-
-Prinsip desain: **Seamless-First Design System**. Konsistensi tidak berarti semua konten harus dibungkus card, border, atau shadow. Hindari card-in-card dan abstraksi berlebihan.
+Ikuti master plan UI aktif yang ditautkan melalui [UI documentation guide](ui/README.md). Implementasi harus diverifikasi dengan test dan browser/device QA yang relevan; jangan menganggap source audit sebagai bukti runtime.
 
 Primitive yang telah tersedia dan perlu diperiksa sebelum membuat yang baru:
 
