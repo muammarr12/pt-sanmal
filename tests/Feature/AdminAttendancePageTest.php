@@ -170,9 +170,10 @@ it('supports an allowlisted attendance table sort and toggles its direction', fu
 
 it('applies repeated attendance filter drafts only after each explicit submission', function () {
     $admin = attendancePageAdmin();
-    $employee = attendancePageEmployee('Pegawai Filter Rentang Atomik');
 
     foreach (['2026-11-10', '2026-11-12', '2026-11-15', '2026-11-18'] as $date) {
+        $employee = attendancePageEmployee('Pegawai Filter '.$date);
+
         AttendanceRecord::query()->create([
             'employee_id' => $employee->id,
             'type' => AttendanceType::ClockIn,
@@ -197,6 +198,7 @@ it('applies repeated attendance filter drafts only after each explicit submissio
         ->assertSee('value="2026-11-10"', false)
         ->assertSee('value="2026-11-15"', false)
         ->assertSee('data-record-count="3"', false)
+        ->assertSee('data-present-employee-count="3"', false)
         ->set('filterDateFrom', '2026-11-12')
         ->set('filterDateTo', '2026-11-12')
         ->assertSet('dateFrom', '2026-11-10')
@@ -207,6 +209,7 @@ it('applies repeated attendance filter drafts only after each explicit submissio
         ->assertSet('dateTo', '2026-11-12')
         ->assertSee('value="2026-11-12"', false)
         ->assertSee('data-record-count="1"', false)
+        ->assertSee('data-present-employee-count="1"', false)
         ->set('filterDateFrom', '2026-11-18')
         ->set('filterDateTo', '2026-11-18')
         ->assertSet('dateFrom', '2026-11-12')
