@@ -11,6 +11,9 @@ it('renders the collapsible admin filter trigger as an accessible icon-only butt
         ->assertSee('x-id=', false)
         ->assertSee('chevron-down', false)
         ->assertSee('rotate-180', false)
+        ->assertDontSee('rounded-[var(--sanmal-dialect-radius-lg)]', false)
+        ->assertDontSee('border-sanmal-border', false)
+        ->assertDontSee('bg-sanmal-surface-card', false)
         ->assertDontSee('>Buka<', false)
         ->assertDontSee('>Lipat<', false)
         ->assertSee('Filter content');
