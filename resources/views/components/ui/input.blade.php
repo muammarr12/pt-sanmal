@@ -10,7 +10,7 @@
 
 @php
     $controlId = $id ?? $name;
-    $describedBy = collect(preg_split('/\\s+/', trim((string) $attributes->get('aria-describedby'))))
+    $describedBy = collect(preg_split('/\s+/', trim((string) $attributes->get('aria-describedby'))))
         ->filter();
 
     if (filled($description) && filled($controlId)) {
