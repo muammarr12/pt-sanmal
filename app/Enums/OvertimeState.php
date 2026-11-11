@@ -13,12 +13,12 @@ enum OvertimeState: string
 
     public function badgeColor(): string
     {
-        return \\App\\Presentation\\DomainStatusPresentation::overtimeOperational($this)['tone'];
+        return \App\Presentation\DomainStatusPresentation::overtimeOperational($this)['tone'];
     }
 
     public function presentationToken(): string
     {
-        return \\App\\Presentation\\DomainStatusPresentation::overtimeOperational($this)['token'];
+        return \App\Presentation\DomainStatusPresentation::overtimeOperational($this)['token'];
     }
     public function label(): string
     {
