@@ -7,23 +7,29 @@
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel collapsible>
-            <form method="GET" class="flex flex-wrap items-end gap-3">
-                <x-ui.input
-                    name="action"
-                    :label="__('Aksi')"
-                    :value="request('action')"
-                    placeholder="leave.approved"
-                />
-                <x-ui.date-picker
-                    mode="range"
-                    name="from"
-                    end-name="to"
-                    :label="__('Rentang tanggal')"
-                    :value="request('from')"
-                    :end-value="request('to')"
-                />
-                <x-ui.button type="submit" variant="outline" class="ml-auto">
+        <x-admin.filter-panel collapsible :title="__('Filter audit log')">
+            <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,1.2fr)_auto]">
+                <div class="min-w-0">
+                    <x-ui.input
+                        name="action"
+                        :label="__('Aksi')"
+                        :value="request('action')"
+                        placeholder="leave.approved"
+                        class="w-full min-w-0"
+                    />
+                </div>
+                <div class="min-w-0">
+                    <x-ui.date-picker
+                        mode="range"
+                        name="from"
+                        end-name="to"
+                        :label="__('Rentang tanggal')"
+                        :value="request('from')"
+                        :end-value="request('to')"
+                        class="w-full min-w-0"
+                    />
+                </div>
+                <x-ui.button type="submit" variant="outline" class="w-full md:col-span-2 xl:col-span-1 xl:w-auto">
                     {{ __('Filter') }}
                 </x-ui.button>
             </form>
