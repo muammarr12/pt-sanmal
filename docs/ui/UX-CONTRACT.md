@@ -91,7 +91,7 @@ The wrapper forwards its variant to Flux. Do not assume a new semantic color or 
 ### Responsive filter and overflow contract — owner-approved 2026-11-12
 
 - **Desktop and tablet (>=768 CSS px):** \`x-admin.filter-panel\` presents the single form inline in a collapsible Admin card. The panel initializes open by default; field grids and action placement adapt to available width.
-- **Mobile (<768 CSS px):** the same \`x-admin.filter-panel\` slot/form becomes a modal-style overlay opened by its visible Filter trigger. The overlay uses dialog semantics, focus containment/restoration, Escape/backdrop dismissal, and internal scrolling.
+- **Mobile (<768 CSS px):** the same \`x-admin.filter-panel\` slot/form becomes a modal-style overlay opened by a compact horizontal Filter button placed directly in the page flow, outside the desktop card surface. Show the active-filter count beside the button. The overlay uses dialog semantics, focus containment/restoration, Escape/backdrop dismissal, and internal scrolling.
 - Compact status quick-filter pills on correction, leave, and overtime pages remain visible inline at all widths. Use a non-collapsible card or inline section; they are navigation controls, not long filter forms.
 - The viewport changes only the presentation. Field definitions, values, options, validation, applied-filter state, query-string/URL behavior, Livewire bindings, and apply/reset semantics remain the same. Do not implement separate filter logic for mobile and desktop.
 - Keep \`x-admin.filter-panel\` (adaptive Admin owner) distinct from \`x-ui.filter-panel\` (generic modal-only owner). Keep \`x-ui.modal\` Alpine state ownership distinct from Livewire-owned \`flux:modal\`. Do not duplicate the slot or field DOM across breakpoints.
