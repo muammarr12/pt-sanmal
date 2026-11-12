@@ -465,7 +465,7 @@ new #[Title('Absensi')] class extends Component
 }; ?>
 
 <section class="w-full" wire:poll.30s>
-    <x-ui.page gap="4">
+    <x-ui.page gap="4" class="md:max-w-5xl">
         @php
             $attendanceUser = $this->employee->user;
             $employeeDescription = implode(' · ', [
@@ -534,12 +534,19 @@ new #[Title('Absensi')] class extends Component
                 ?? ($selectedDate === now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? $session?->address_snapshot : null);
             $overtimeRequestsForDate = $this->selectedDateOvertimeRequests;
             $overtimeForDate = $overtimeRequestsForDate->last();
-            $overtimeStatus = $overtimeRequestsForDate->count() > 1
-                ? __('Perlu ditinjau')
-                : ($overtimeForDate?->state->label() ?? __('Tidak mengajukan'));
-            $overtimeStatusColor = $overtimeRequestsForDate->count() > 1
-                ? 'amber'
-                : ($overtimeForDate?->state->badgeColor() ?? 'zinc');
+            $latestOvertimeForHeader = $overtimeRequestsForDate->sortByDesc('created_at')->first();
+            $overtimeStatus = $latestOvertimeForHeader?->state->label() ?? __('Tidak mengajukan');
+            $overtimeStatusColor = $latestOvertimeForHeader?->state->badgeColor() ?? 'zinc';
+            $overtimeHeaderStateLabel = $latestOvertimeForHeader
+                ? match ($latestOvertimeForHeader->state) {
+                    OvertimeState::Scheduled => __('Terjadwal'),
+                    OvertimeState::AwaitingPhoto => __('Menunggu foto'),
+                    OvertimeState::InProgress => __('Lembur berjalan'),
+                    OvertimeState::Completed => __('Selesai'),
+                    OvertimeState::Cancelled => __('Dibatalkan'),
+                    OvertimeState::NeedsReview => __('Perlu ditinjau'),
+                }
+                : null;
         @endphp
 
         {{-- Ringkasan jam --}}
@@ -565,11 +572,20 @@ new #[Title('Absensi')] class extends Component
                     <p class="mt-1 break-words text-sm text-[var(--sanmal-text-muted)]">{{ $attendanceAddress }}</p>
                 @endif
                 @if ($clockInForDisplay)
-                    <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">
-                        {{ __('Masuk') }}: {{ $clockInForDisplay?->effectiveRecordedAtLocal()->format('H:i') ?? '—' }}
-                        <span aria-hidden="true">·</span>
-                        {{ __('Pulang') }}: {{ $clockOutRecord?->effectiveRecordedAtLocal()->format('H:i') ?? '—' }}
-                    </p>
+                    <dl class="mt-3 space-y-3 text-sm">
+                        <div class="flex flex-col gap-1">
+                            <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Masuk') }}</dt>
+                            <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
+                                {{ $clockInForDisplay->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}
+                            </dd>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Pulang') }}</dt>
+                            <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
+                                {{ $clockOutRecord?->effectiveRecordedAtLocal()->format('d M Y · H:i T') ?? '—' }}
+                            </dd>
+                        </div>
+                    </dl>
                 @endif
             </x-attendance.info-card>
 
@@ -578,48 +594,78 @@ new #[Title('Absensi')] class extends Component
                 :status="$overtimeStatus"
                 :status-color="$overtimeStatusColor"
             >
+                <x-slot:header>
+                    <div class="flex w-full min-w-0 items-center gap-1.5">
+                        <flux:text class="shrink-0 text-sm">{{ __('Lembur') }}</flux:text>
+                        @if ($latestOvertimeForHeader)
+                            <div class="ml-auto flex shrink-0 items-center gap-1">
+                                <x-ui.badge
+                                    :color="$latestOvertimeForHeader->state->badgeColor()"
+                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-[10px] leading-3 md:px-2 md:text-xs md:leading-4"
+                                >{{ $overtimeHeaderStateLabel }}</x-ui.badge>
+                                <x-ui.badge
+                                    :color="$latestOvertimeForHeader->approval_status->badgeColor()"
+                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-[10px] leading-3 md:px-2 md:text-xs md:leading-4"
+                                >{{ $latestOvertimeForHeader->approval_status->label() }}</x-ui.badge>
+                            </div>
+                        @endif
+                    </div>
+                </x-slot:header>
                 @if ($overtimeRequestsForDate->count() > 1)
                     <p class="mb-3 text-sm text-sanmal-warning-text ">
                         {{ __('Ditemukan :count pengajuan lembur pada sesi ini. Seluruh riwayat ditampilkan.', ['count' => $overtimeRequestsForDate->count()]) }}
                     </p>
                 @endif
                 @forelse ($overtimeRequestsForDate as $overtimeItem)
-                    <div @class(['border-b border-sanmal-border pb-3 ' => ! $loop->last, 'pt-2' => ! $loop->first])>
-                        <p>{{ __('Mulai terjadwal') }}: {{ $overtimeItem->scheduledStartLocal()->format('d M Y, H:i') }}</p>
-                        @if ($overtimeItem->scheduledEndLocal())
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">
-                                {{ __('Selesai terjadwal (riwayat)') }}: {{ $overtimeItem->scheduledEndLocal()->format('d M Y, H:i') }}
-                            </p>
-                        @endif
-                        <x-ui.badge class="mt-2" :color="$overtimeItem->state->badgeColor()">{{ $overtimeItem->state->label() }}</x-ui.badge>
-                        <x-ui.badge class="mt-2" :color="$overtimeItem->approval_status->badgeColor()">{{ $overtimeItem->approval_status->label() }}</x-ui.badge>
-                        @if ($overtimeItem->startRecord)
-                            <p class="mt-2 text-sm text-[var(--sanmal-text-secondary)]">
-                                {{ __('Mulai aktual') }}: {{ $overtimeItem->startRecord->effectiveRecordedAtLocal()->format('d M Y, H:i') }}
-                            </p>
-                            @if ($session && $overtimeItem->id === $sessionOvertime?->id && $overtimeItem->isInProgress() && ! $overtimeItem->clockOutRecord)
-                                @php
-                                    $actualOvertimeSeconds = max(0, (int) $overtimeItem->startRecord->recorded_at->copy()->setTimezone($overtimeItem->timezone)->diffInSeconds(now($overtimeItem->timezone)));
-                                @endphp
-                                <p class="mt-1 text-sm font-medium text-sanmal-info-text ">
-                                    {{ __('Durasi aktual') }}: {{ intdiv($actualOvertimeSeconds, 3600) }}j {{ intdiv($actualOvertimeSeconds % 3600, 60) }}m
-                                </p>
+                    <div
+                        x-data="{ cancelOvertimeOpen: false }"
+                        @class(['border-b border-sanmal-border pb-3 ' => ! $loop->last, 'pt-2' => ! $loop->first])
+                    >
+                        <dl class="space-y-3 text-sm">
+                            <div class="flex flex-col gap-1">
+                                <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Mulai terjadwal') }}</dt>
+                                <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
+                                    {{ $overtimeItem->scheduledStartLocal()->format('d M Y · H:i T') }}
+                                </dd>
+                            </div>
+                            @if ($overtimeItem->scheduledEndLocal())
+                                <div class="flex flex-col gap-1">
+                                    <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Selesai terjadwal (riwayat)') }}</dt>
+                                    <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
+                                        {{ $overtimeItem->scheduledEndLocal()->format('d M Y · H:i T') }}
+                                    </dd>
+                                </div>
                             @endif
-                        @else
-                            <p class="mt-2 text-sm text-[var(--sanmal-text-muted)]">{{ __('Mulai aktual') }}: —</p>
-                        @endif
-                        @if ($overtimeItem->clockOutRecord)
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
-                                {{ __('Selesai aktual') }}: {{ $overtimeItem->clockOutRecord->effectiveRecordedAtLocal()->format('d M Y, H:i') }}
+                            <div class="flex flex-col gap-1">
+                                <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Mulai aktual') }}</dt>
+                                <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
+                                    {{ $overtimeItem->startRecord?->effectiveRecordedAtLocal()->format('d M Y · H:i T') ?? '—' }}
+                                </dd>
+                            </div>
+                            @if ($overtimeItem->clockOutRecord)
+                                <div class="flex flex-col gap-1">
+                                    <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Selesai aktual') }}</dt>
+                                    <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
+                                        {{ $overtimeItem->clockOutRecord->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}
+                                    </dd>
+                                </div>
+                            @endif
+                        </dl>
+                        @if ($session && $overtimeItem->id === $sessionOvertime?->id && $overtimeItem->isInProgress() && ! $overtimeItem->clockOutRecord)
+                            @php
+                                $actualOvertimeSeconds = max(0, (int) $overtimeItem->startRecord->recorded_at->copy()->setTimezone($overtimeItem->timezone)->diffInSeconds(now($overtimeItem->timezone)));
+                            @endphp
+                            <p class="mt-2 text-sm font-medium text-sanmal-info-text ">
+                                {{ __('Durasi aktual') }}: {{ intdiv($actualOvertimeSeconds, 3600) }}j {{ intdiv($actualOvertimeSeconds % 3600, 60) }}m
                             </p>
-                        @elseif ($overtimeItem->isInProgress())
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ __('Lembur sedang berjalan.') }}</p>
                         @endif
                         @if ($overtimeItem->finalized_at)
                             <div class="mt-3 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm ">
                                 <p class="font-medium">{{ __('Waktu final admin') }}</p>
-                                <p>{{ $overtimeItem->final_start_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y, H:i') ?? '—' }}
-                                    – {{ $overtimeItem->final_end_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y, H:i') ?? '—' }}</p>
+                                <p class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
+                                    {{ $overtimeItem->final_start_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y · H:i T') ?? '—' }}
+                                    – {{ $overtimeItem->final_end_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y · H:i T') ?? '—' }}
+                                </p>
                                 <p class="mt-1 text-[var(--sanmal-text-muted)]">{{ __('Sumber') }}: {{ $overtimeItem->finalization_source }}</p>
                                 @if ($overtimeItem->finalization_reason)
                                     <p class="mt-1 text-[var(--sanmal-text-muted)]">{{ __('Alasan final admin') }}: {{ $overtimeItem->finalization_reason }}</p>
@@ -629,19 +675,51 @@ new #[Title('Absensi')] class extends Component
                         @if ($session && $overtimeItem->id === $sessionOvertime?->id && $overtimeItem->start_record_id === null && $overtimeItem->scheduled_start_at->lte(now()) && $overtimeItem->state !== OvertimeState::NeedsReview)
                             <p class="mt-2 text-sm text-sanmal-warning-text ">{{ __('Waktu sejak jadwal mulai') }}: {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))), 3600) }}j {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))) % 3600, 60) }}m. {{ __('Segera konfirmasi lembur dengan foto.') }}</p>
                         @endif
+                        <div class="mt-3 flex flex-nowrap items-center gap-2">
+                            @if (in_array($overtimeItem->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true) && $overtimeItem->start_record_id === null)
+                                <x-ui.button
+                                    type="button"
+                                    variant="outline"
+                                    color="red"
+                                    size="sm"
+                                    icon="x-circle"
+                                    x-on:click="cancelOvertimeOpen = true"
+                                >{{ __('Batalkan Lembur') }}</x-ui.button>
+                            @endif
+                            <button
+                                type="button"
+                                wire:click="showOvertimeDetails({{ $overtimeItem->id }})"
+                                class="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium text-sanmal-link hover:bg-sanmal-surface-secondary"
+                            >
+                                {{ __('Lihat detail') }}
+                            </button>
+                        </div>
                         @if (in_array($overtimeItem->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true) && $overtimeItem->start_record_id === null)
-                            <form method="POST" action="{{ route('overtime-requests.cancel', $overtimeItem) }}" class="mt-3" onsubmit="return confirm('Batalkan jadwal lembur ini? Anda harus membatalkannya sebelum dapat absen pulang.')">
-                                @csrf @method('PATCH')
-                                <x-ui.button type="submit" variant="outline" color="red" size="sm" icon="x-circle">{{ __('Batalkan Lembur') }}</x-ui.button>
-                            </form>
+                            <x-ui.modal
+                                id="cancel-overtime-{{ $overtimeItem->id }}"
+                                :title="__('Konfirmasi pembatalan lembur')"
+                                model="cancelOvertimeOpen"
+                                max-width="max-w-md"
+                            >
+                                <p class="text-sm text-[var(--sanmal-text-secondary)]">
+                                    {{ __('Batalkan jadwal lembur ini?') }}
+                                </p>
+                                <x-slot:actions>
+                                    <x-ui.button
+                                        type="button"
+                                        variant="outline"
+                                        x-on:click="cancelOvertimeOpen = false"
+                                    >{{ __('Kembali') }}</x-ui.button>
+                                    <form method="POST" action="{{ route('overtime-requests.cancel', $overtimeItem) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <x-ui.button type="submit" variant="primary" color="red">
+                                            {{ __('Konfirmasi') }}
+                                        </x-ui.button>
+                                    </form>
+                                </x-slot:actions>
+                            </x-ui.modal>
                         @endif
-                        <button
-                            type="button"
-                            wire:click="showOvertimeDetails({{ $overtimeItem->id }})"
-                            class="mt-3 inline-flex min-h-11 items-center gap-1 rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium text-sanmal-link hover:bg-sanmal-surface-secondary  "
-                        >
-                            {{ __('Lihat detail') }}
-                        </button>
                     </div>
                 @empty
                     <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Belum ada pengajuan lembur untuk tanggal ini.') }}</p>
@@ -699,7 +777,7 @@ new #[Title('Absensi')] class extends Component
                     <flux:callout.text>
                         {{ __('Konfirmasi Lembur tersedia setelah jadwal mulai:') }}
                         <strong>{{ $sessionOvertime->scheduledStartLocal()->format('d M Y, H:i') }}</strong>.
-                        {{ __('Tombol Clock Out tidak tersedia selama pengajuan ini masih aktif. Jika tidak jadi lembur, batalkan pengajuan terlebih dahulu.') }}
+                        {{ __('Jika tidak jadi lembur, batalkan pengajuan terlebih dahulu.') }}
                     </flux:callout.text>
                 </flux:callout>
             @elseif ($mode === 'clock_in')
@@ -788,10 +866,23 @@ new #[Title('Absensi')] class extends Component
                             @else
                                 <button
                                     type="button"
+                                    x-data="{ cameraStarting: false }"
+                                    x-on:attendance-camera-starting.window="cameraStarting = $event.detail.starting === true"
+                                    x-bind:disabled="cameraStarting"
+                                    x-bind:aria-busy="cameraStarting"
                                     class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $btnTheme }}"
                                     x-on:click="$dispatch('attendance-camera-open')"
                                 >
-                                    {{ match ($mode) { 'clock_in' => __('Absen Masuk'), 'overtime_start' => __('Konfirmasi Lembur'), default => __('Absen Pulang') } }}
+                                    <span x-show="! cameraStarting" x-cloak>
+                                        {{ match ($mode) { 'clock_in' => __('Absen Masuk'), 'overtime_start' => __('Konfirmasi Lembur'), default => __('Absen Pulang') } }}
+                                    </span>
+                                    <span x-show="cameraStarting" x-cloak class="inline-flex items-center gap-2">
+                                        <span
+                                            aria-hidden="true"
+                                            class="size-5 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:hidden"
+                                        ></span>
+                                        {{ __('Menyiapkan kamera...') }}
+                                    </span>
                                 </button>
                             @endif
                         @endif

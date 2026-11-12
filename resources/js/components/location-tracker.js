@@ -28,12 +28,16 @@ export default class LocationTracker {
         this.locationError = null;
         this.snapshotRequestId = 0;
         this.waiters = [];
+        this.snapshotWaiters = [];
         this.gpsReady = false;
         this.gpsStatusText = 'Memeriksa izin dan layanan lokasi…';
         this.accessGranted = false;
         this.accessError = null;
         this.permissionStatus = null;
         this.permissionChangeHandler = null;
+        this.sessionId = 0;
+        this.candidateRequestId = 0;
+        this.latestCandidateMeasuredAt = 0;
     }
 
     snapshot() {
@@ -85,6 +89,7 @@ export default class LocationTracker {
     }
 
     async prepareAccess(timeoutMs = 5000) {
+        const sessionId = this.sessionId;
         if (!navigator.geolocation) {
             this.accessGranted = false;
             this.accessError = 'no-geolocation';
@@ -106,6 +111,7 @@ export default class LocationTracker {
                 }
 
                 this.permissionChangeHandler = () => {
+                    if (sessionId !== this.sessionId) return;
                     if (this.permissionStatus?.state !== 'granted') {
                         this.accessGranted = false;
                         this.accessError = 'permission-denied';
@@ -124,9 +130,15 @@ export default class LocationTracker {
             this.permissionStatus = null;
         }
 
+        if (sessionId !== this.sessionId) return false;
+
         return new Promise((resolve, reject) => {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
+                    if (sessionId !== this.sessionId) {
+                        resolve(false);
+                        return;
+                    }
                     this.accessGranted = true;
                     this.accessError = null;
                     this.handlePosition(this.toPlain(position));
@@ -134,6 +146,10 @@ export default class LocationTracker {
                     resolve(true);
                 },
                 (error) => {
+                    if (sessionId !== this.sessionId) {
+                        resolve(false);
+                        return;
+                    }
                     if (error.code === 1) {
                         this.accessGranted = false;
                         this.accessError = 'permission-denied';
@@ -177,9 +193,13 @@ export default class LocationTracker {
             return;
         }
 
+        const sessionId = ++this.sessionId;
         this.watchId = navigator.geolocation.watchPosition(
-            (position) => this.handlePosition(this.toPlain(position)),
+            (position) => {
+                if (sessionId === this.sessionId) this.handlePosition(this.toPlain(position));
+            },
             (error) => {
+                if (sessionId !== this.sessionId) return;
                 if (error.code === 1) {
                     this.accessGranted = false;
                     this.accessError = 'permission-denied';
@@ -223,48 +243,86 @@ export default class LocationTracker {
             });
         }
 
-        // GPS boleh terus diperbarui, tetapi tidak mengubah snapshot sesi
-        // setelah koordinat dan alamat untuk watermark berhasil dibekukan.
+        // Geocoding berjalan di belakang layar. Snapshot hanya dipromosikan
+        // setelah alamat untuk pembacaan yang sama berhasil diperoleh.
         this.publish();
+        // Do not cancel an in-flight reverse-geocoding request for every GPS
+        // jitter. Let it finish, then subsequent watch readings can be tried
+        // if no usable address was returned.
+        if (validAccuracy && !this.addressLoading) this.resolveCandidate(reading);
     }
 
-    async prepareSnapshot() {
-        const requestId = ++this.snapshotRequestId;
-        this.locationSnapshot = null;
-        this.locationStatus = 'searching';
+    async resolveCandidate(position) {
+        const sessionId = this.sessionId;
+        const measuredAt = position.measuredAt ?? position.receivedAt;
+        if (measuredAt < this.latestCandidateMeasuredAt) return null;
+        this.latestCandidateMeasuredAt = measuredAt;
+        const requestId = ++this.candidateRequestId;
+        const candidate = Object.freeze({ ...position });
+        this.locationStatus = 'geocoding';
         this.locationError = null;
-        this.address = '';
         this.publish();
 
-        try {
-            const position = await this.getFreshPosition();
-            if (requestId !== this.snapshotRequestId) throw new Error('location-stopped');
-
-            const positionSnapshot = Object.freeze({ ...position });
-            this.locationStatus = 'geocoding';
-            this.publish();
-
-            const address = await this.resolveAddress(positionSnapshot);
-            if (requestId !== this.snapshotRequestId) throw new Error('location-stopped');
-            if (!address) throw new Error('address-not-found');
-
-            this.locationSnapshot = Object.freeze({
-                ...positionSnapshot,
-                address,
-            });
-            this.locationStatus = 'ready';
-            this.publish();
-
-            return this.locationSnapshot;
-        } catch (error) {
-            if (requestId === this.snapshotRequestId) {
-                this.locationSnapshot = null;
+        const address = await this.resolveAddress(candidate);
+        if (sessionId !== this.sessionId || requestId !== this.candidateRequestId) return null;
+        if (!address || !this.samePosition(this.lastGeocodedPosition, candidate)) {
+            if (!this.locationSnapshot) {
                 this.locationStatus = 'failed';
-                this.locationError = error.message;
-                this.publish();
+                this.locationError = 'address-not-found';
+            } else {
+                this.locationStatus = 'ready';
             }
-            throw error;
+            this.publish();
+            return null;
         }
+
+        // Coordinates, accuracy, timestamps, and address are promoted as
+        // one immutable unit; no partial candidate can replace a good one.
+        this.locationSnapshot = Object.freeze({
+            ...candidate,
+            address,
+        });
+        this.locationStatus = 'ready';
+        this.locationError = null;
+        this.publish();
+        this.resolveSnapshotWaiters(this.locationSnapshot);
+
+        return this.locationSnapshot;
+    }
+
+    prepareSnapshot(timeoutMs = 20_000) {
+        if (this.locationSnapshot) return Promise.resolve(this.locationSnapshot);
+        if (this.watchId === null) this.start();
+
+        return new Promise((resolve, reject) => {
+            const waiter = {
+                resolve: (snapshot) => {
+                    window.clearTimeout(waiter.timer);
+                    this.snapshotWaiters = this.snapshotWaiters.filter((item) => item !== waiter);
+                    resolve(snapshot);
+                },
+                reject: (error) => {
+                    window.clearTimeout(waiter.timer);
+                    this.snapshotWaiters = this.snapshotWaiters.filter((item) => item !== waiter);
+                    reject(error);
+                },
+                timer: window.setTimeout(() => {
+                    waiter.reject(new Error('location-snapshot-timeout'));
+                }, timeoutMs),
+            };
+
+            this.snapshotWaiters.push(waiter);
+
+            // A snapshot may have been promoted between the initial check
+            // and waiter registration.
+            if (this.locationSnapshot) waiter.resolve(this.locationSnapshot);
+        });
+    }
+
+    resolveSnapshotWaiters(snapshot) {
+        const waiters = [...this.snapshotWaiters];
+        this.snapshotWaiters = [];
+        waiters.forEach((waiter) => waiter.resolve(snapshot));
     }
 
     samePosition(a, b) {
@@ -286,8 +344,8 @@ export default class LocationTracker {
             return this.address;
         }
 
-        // Hindari request duplikat untuk koordinat yang sama, tetapi jangan
-        // menahan koordinat baru di belakang request lama.
+        // Hindari request duplikat untuk koordinat yang sama. Pemanggil
+        // menserialisasi geocoding kandidat agar noise GPS tidak membatalkan request.
         if (this.addressRequestPromise && this.samePosition(this.pendingGeocodePosition, position)) {
             return this.addressRequestPromise;
         }
@@ -295,8 +353,8 @@ export default class LocationTracker {
         const requestId = ++this.addressRequestId;
         const positionSnapshot = { ...position };
         this.pendingGeocodePosition = positionSnapshot;
-        this.address = '';
-        this.lastGeocodedPosition = null;
+        // Keep the last successful address/cache while a newer candidate is
+        // resolving. A failed request must not erase an accepted snapshot.
         this.addressLoading = true;
         this.publish();
 
@@ -402,6 +460,9 @@ export default class LocationTracker {
     }
 
     stop() {
+        this.sessionId += 1;
+        this.candidateRequestId += 1;
+        this.latestCandidateMeasuredAt = 0;
         this.snapshotRequestId += 1;
         this.locationSnapshot = null;
         this.locationStatus = 'searching';
@@ -437,6 +498,11 @@ export default class LocationTracker {
             window.clearTimeout(waiter.timer);
             waiter.reject(new Error('location-stopped'));
         });
+
+        const snapshotWaiters = [...this.snapshotWaiters];
+        this.snapshotWaiters = [];
+        snapshotWaiters.forEach((waiter) => waiter.reject(new Error('location-stopped')));
+
         this.publish();
     }
 }

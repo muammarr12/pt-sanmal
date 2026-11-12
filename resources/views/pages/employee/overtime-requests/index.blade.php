@@ -36,7 +36,7 @@
             <flux:heading size="lg">{{ __('Riwayat pengajuan lembur') }}</flux:heading>
             @forelse ($requests as $request)
                 <x-ui.card padding="p-4">
-                    <article>
+                    <article x-data="{ cancelOvertimeOpen: false }">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="font-medium text-[var(--sanmal-text-primary)]">{{ __('Mulai terjadwal:') }} {{ $request->scheduledStartLocal()->format('D, d M Y · H:i') }}</p>
@@ -55,10 +55,40 @@
                             </div>
                         @endif
                         @if (in_array($request->state->value, ['scheduled', 'awaiting_photo'], true) && $request->start_record_id === null)
-                            <form method="POST" action="{{ route('overtime-requests.cancel', $request) }}" class="mt-3" onsubmit="return confirm('Batalkan jadwal lembur ini? Setelah dibatalkan, Anda dapat clock-out jika sesi masih aktif.')">
-                                @csrf @method('PATCH')
-                                <x-ui.button type="submit" variant="ghost" size="sm" icon="x-circle" class="text-sanmal-danger-text hover:bg-sanmal-danger-surface hover:text-sanmal-danger-text  ">{{ __('Batalkan Lembur') }}</x-ui.button>
-                            </form>
+                            <div class="mt-3">
+                                <x-ui.button
+                                    type="button"
+                                    variant="outline"
+                                    color="red"
+                                    size="sm"
+                                    icon="x-circle"
+                                    x-on:click="cancelOvertimeOpen = true"
+                                >{{ __('Batalkan Lembur') }}</x-ui.button>
+                            </div>
+                            <x-ui.modal
+                                id="cancel-overtime-{{ $request->id }}"
+                                :title="__('Konfirmasi pembatalan lembur')"
+                                model="cancelOvertimeOpen"
+                                max-width="max-w-md"
+                            >
+                                <p class="text-sm text-[var(--sanmal-text-secondary)]">
+                                    {{ __('Batalkan jadwal lembur ini?') }}
+                                </p>
+                                <x-slot:actions>
+                                    <x-ui.button
+                                        type="button"
+                                        variant="outline"
+                                        x-on:click="cancelOvertimeOpen = false"
+                                    >{{ __('Kembali') }}</x-ui.button>
+                                    <form method="POST" action="{{ route('overtime-requests.cancel', $request) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <x-ui.button type="submit" variant="primary" color="red">
+                                            {{ __('Konfirmasi') }}
+                                        </x-ui.button>
+                                    </form>
+                                </x-slot:actions>
+                            </x-ui.modal>
                         @endif
                     </article>
                 </x-ui.card>

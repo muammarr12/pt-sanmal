@@ -100,7 +100,7 @@
                                     type="button"
                                     x-show="! capturedUrl"
                                     x-on:click="capture()"
-                                    x-bind:disabled="busy || starting || ! videoReady || ! locationSnapshotReady"
+                                    x-bind:disabled="busy || starting || ! videoReady"
                                     class="flex size-14 items-center justify-center rounded-full border-[3px] border-white bg-white/15 text-white shadow-lg outline outline-2 outline-offset-2 outline-white/40 transition active:scale-95 disabled:opacity-50 sm:size-16"
                                     aria-label="{{ __('Ambil foto') }}"
                                     title="{{ __('Ambil foto') }}"
@@ -156,16 +156,6 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <div
-                    x-show="starting && ! active"
-                    x-cloak
-                    role="status"
-                    aria-live="polite"
-                    class="rounded-xl bg-sanmal-surface-secondary p-3 text-sm text-sanmal-text-secondary  "
-                >
-                    {{ __('Memeriksa izin dan layanan lokasi. Proses pencarian lokasi dibatasi 5 detik setelah izin diberikan; koordinat dapat menyusul.') }}
                 </div>
 
                 <div x-show="fallback && ! active" x-cloak class="rounded-xl bg-sanmal-surface-secondary p-3 text-sm text-sanmal-text-secondary  ">

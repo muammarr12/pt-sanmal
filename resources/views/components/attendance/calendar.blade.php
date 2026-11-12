@@ -9,7 +9,7 @@
     'interaction' => 'livewire',
 ])
 
-<div class="mx-auto w-full max-w-4xl min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3.5 text-[var(--sanmal-text-primary)] shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)]' }}">
+<div class="mx-auto w-full {{ $interaction === 'livewire' ? 'max-w-none' : 'max-w-4xl' }} min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3.5 text-[var(--sanmal-text-primary)] shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)] sm:px-6 md:px-8' }}">
     <div class="mb-2 flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center">
             @if ($interaction === 'livewire')
@@ -46,7 +46,7 @@
     <div
         @if ($interaction === 'livewire')
             data-calendar-week-strip="employee"
-            class="mx-auto grid w-full max-w-3xl grid-cols-[2rem_repeat(7,minmax(0,1fr))_2rem] items-center gap-1 text-center sm:gap-1.5"
+            class="mx-auto grid w-full max-w-3xl grid-cols-[1.5rem_repeat(7,minmax(0,1fr))_1.5rem] items-center gap-0.5 text-center sm:grid-cols-[2rem_repeat(7,minmax(0,1fr))_2rem] sm:gap-1.5"
         @else
             class="mx-auto grid max-w-3xl grid-cols-7 gap-1 text-center sm:gap-1.5"
         @endif
@@ -57,7 +57,7 @@
                 data-calendar-week-previous
                 wire:click="shiftWeek(-1)"
                 aria-label="{{ __('Minggu sebelumnya') }}"
-                class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue"
+                class="flex h-11 w-6 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue sm:size-8"
             >
                 <flux:icon name="chevron-left" variant="micro" />
             </button>
@@ -85,7 +85,7 @@
                 data-calendar-week-next
                 wire:click="shiftWeek(1)"
                 aria-label="{{ __('Minggu berikutnya') }}"
-                class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40"
+                class="flex h-11 w-6 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] transition hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-40 sm:size-8"
             >
                 <flux:icon name="chevron-right" variant="micro" />
             </button>

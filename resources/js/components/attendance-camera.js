@@ -44,6 +44,7 @@ export default function attendanceCamera(config = {}) {
         locationSnapshot: null,
         locationSnapshotReady: false,
         locationSnapshotFailed: false,
+        locationStartupTimedOut: false,
         locationStatusMessage: 'Sedang mencari lokasi...',
 
         capturedBlob: null,
@@ -90,20 +91,32 @@ export default function attendanceCamera(config = {}) {
             this.locationTracker = new LocationTracker({
                 reverseGeocodeUrl: this.$el?.dataset?.reverseGeocodeUrl,
                 onChange: (state) => {
+                    // Ignore delayed tracker callbacks after this camera
+                    // session has terminated.
+                    if (!this.active && !this.starting) return;
                     this.best = state.best;
                     this.liveAccuracy = state.liveAccuracy;
                     this.address = state.address;
                     this.addressLoading = state.addressLoading;
-                    this.locationSnapshot = state.locationSnapshot;
-                    this.locationSnapshotReady = state.locationStatus === 'ready' && Boolean(state.locationSnapshot?.address);
-                    this.locationSnapshotFailed = state.locationStatus === 'failed';
+                    // Never let a transient tracker state erase the last
+                    // successfully resolved snapshot for this camera session.
+                    if (state.locationSnapshot?.address) {
+                        this.locationSnapshot = state.locationSnapshot;
+                        this.locationStartupTimedOut = false;
+                    }
+                    this.locationSnapshotReady = Boolean(this.locationSnapshot?.address);
+                    this.locationSnapshotFailed = state.locationStatus === 'failed' && !this.locationSnapshot?.address;
                     this.locationStatusMessage = state.locationStatus === 'geocoding'
                         ? 'Sedang menyiapkan alamat lokasi...'
                         : state.locationStatus === 'failed'
-                            ? state.locationError === 'address-not-found'
-                                ? 'Alamat belum berhasil ditemukan. Coba buka kembali kamera.'
-                                : 'Lokasi GPS belum berhasil ditemukan. Coba buka kembali kamera.'
-                            : 'Sedang mencari lokasi...';
+                            ? this.locationSnapshot?.address
+                                ? 'Lokasi sebelumnya tetap digunakan.'
+                                : 'Alamat tidak ditemukan · GPS masih dicari...'
+                            : this.locationSnapshot?.address
+                                ? 'Lokasi berhasil ditemukan.'
+                                : this.locationStartupTimedOut
+                                    ? 'Alamat tidak tersedia · GPS masih dicari...'
+                                    : 'Sedang mencari lokasi presisi...';
                     this.gpsReady = state.gpsReady;
                     this.locationAccessReady = state.accessGranted;
                     this.gpsStatusText = state.gpsStatusText;
@@ -120,11 +133,11 @@ export default function attendanceCamera(config = {}) {
             this.prepareLocationSnapshot();
         },
 
-        async prepareLocationSnapshot() {
+        async prepareLocationSnapshot(timeoutMs = 20_000) {
             this.locationSnapshotReady = false;
             this.locationSnapshotFailed = false;
             try {
-                const snapshot = await this.locationTracker.prepareSnapshot();
+                const snapshot = await this.locationTracker.prepareSnapshot(timeoutMs);
                 if (!snapshot || !Number.isFinite(snapshot.latitude) || !Number.isFinite(snapshot.longitude) || !snapshot.address) {
                     throw new Error('location-snapshot-incomplete');
                 }
@@ -132,10 +145,16 @@ export default function attendanceCamera(config = {}) {
                 this.locationSnapshot = snapshot;
                 this.locationSnapshotReady = true;
                 this.locationSnapshotFailed = false;
+                this.locationStartupTimedOut = false;
                 return snapshot;
             } catch (error) {
-                // Status gagal sudah dipublikasikan oleh LocationTracker.
+                // A timeout is not a camera error. LocationTracker keeps
+                // watching and can still promote a complete snapshot later.
                 this.locationSnapshotFailed = true;
+                this.locationStartupTimedOut = error.message === 'location-snapshot-timeout';
+                if (this.locationStartupTimedOut) {
+                    this.locationStatusMessage = 'Alamat tidak tersedia · GPS masih dicari...';
+                }
                 throw error;
             }
         },
@@ -161,29 +180,9 @@ export default function attendanceCamera(config = {}) {
         },
 
         getWatermarkSnapshot(timestamp = new Date(), position = this.locationSnapshot || this.best) {
-            const age = position
-                ? Date.now() - (position.measuredAt ?? position.receivedAt)
-                : Infinity;
-            const isFrozenSnapshot = Boolean(
-                this.locationSnapshot
-                && position === this.locationSnapshot
-            );
-            const positionIsUsable = Boolean(
-                isFrozenSnapshot
-                || (
-                    position
-                    && age >= 0
-                    && age <= 15_000
-                    && Number.isFinite(position.accuracy)
-                    && position.accuracy >= 0
-                    && position.accuracy <= 100
-                )
-            );
-            const address = isFrozenSnapshot
-                ? this.locationSnapshot.address
-                : positionIsUsable
-                    ? this.locationTracker?.getAddressForPosition(position) || this.locationStatusMessage
-                    : this.locationStatusMessage;
+            // The watermark must describe the exact position object that
+            // capture will persist; never look up an unrelated mutable address.
+            const address = position?.address || 'Alamat tidak ditemukan';
 
             return Object.freeze({
                 name: this.name,
@@ -291,17 +290,27 @@ export default function attendanceCamera(config = {}) {
             this.canSwitchCamera = this.cameraInputs.length > 1;
         },
 
+        setCameraStartupState(starting) {
+            if (this.starting === starting) return;
+
+            this.starting = starting;
+            window.dispatchEvent(new CustomEvent('attendance-camera-starting', {
+                detail: { starting },
+            }));
+        },
+
         async start() {
             if (this.starting || this.active) return;
 
             this.error = null;
             this.fallback = false;
-            this.starting = true;
+            this.setCameraStartupState(true);
             this.locationAccessReady = false;
             this.locationSnapshot = null;
             this.locationSnapshotReady = false;
             this.locationSnapshotFailed = false;
-            this.locationStatusMessage = 'Sedang mencari lokasi...';
+            this.locationStartupTimedOut = false;
+            this.locationStatusMessage = 'Sedang mencari lokasi presisi...';
             this.startingLocation = true;
             const sessionId = ++this.cameraSessionId;
 
@@ -310,17 +319,28 @@ export default function attendanceCamera(config = {}) {
                     throw new Error('camera-unavailable');
                 }
 
-                // GPS permission and the device location service are mandatory.
-                // Permission and device location service are checked first.
-                // A fresh, accurate coordinate and its resolved address are
-                // prepared asynchronously before the shutter becomes available.
-                await this.locationTracker.prepareAccess(5000);
-                if (sessionId !== this.cameraSessionId) return;
-                this.locationAccessReady = true;
+                // Start watching immediately so GPS and reverse geocoding can
+                // complete in the background while the camera is opening.
+                try {
+                    this.locationTracker.start();
+                } catch (error) {
+                    this.gpsStatusText = 'Lokasi belum tersedia; kamera tetap dapat digunakan.';
+                    console.warn('Pemantauan GPS tidak dapat dimulai:', error);
+                }
 
-                // Kamera tidak boleh dibuka sebelum koordinat segar dan alamat snapshot siap.
-                await this.prepareLocationSnapshot();
+                // Ask for location permission and wait for one complete,
+                // accurate coordinate+address snapshot. This wait is bounded
+                // to 20 seconds; GPS/geocoding continues after timeout.
+                this.locationTracker.prepareAccess(20_000).catch((error) => {
+                    this.gpsStatusText = error.message === 'permission-denied'
+                        ? 'Izin lokasi tidak diberikan.'
+                        : 'Lokasi belum tersedia; pencarian tetap dilanjutkan.';
+                    return false;
+                });
+
+                await this.prepareLocationSnapshot(20_000).catch(() => null);
                 if (sessionId !== this.cameraSessionId) return;
+                this.locationAccessReady = Boolean(this.locationTracker.accessGranted);
 
                 const stream = await this.openCamera();
                 if (sessionId !== this.cameraSessionId) {
@@ -376,7 +396,7 @@ export default function attendanceCamera(config = {}) {
 
                 this.fallback = true;
             } finally {
-                this.starting = false;
+                this.setCameraStartupState(false);
             }
         },
 
@@ -484,8 +504,15 @@ export default function attendanceCamera(config = {}) {
             this.activeDeviceId = null;
             this.videoReady = false;
             this.active = false;
-            this.starting = false;
+            this.setCameraStartupState(false);
             this.stopLocationWatch();
+            // This method is the single boundary for every camera-session
+            // termination path (close, ended track, page lifecycle, fatal error).
+            this.locationSnapshot = null;
+            this.locationSnapshotReady = false;
+            this.locationSnapshotFailed = false;
+            this.locationStartupTimedOut = false;
+            this.locationStatusMessage = 'Sedang mencari lokasi...';
         },
 
         stop() {
@@ -494,6 +521,7 @@ export default function attendanceCamera(config = {}) {
             this.locationSnapshot = null;
             this.locationSnapshotReady = false;
             this.locationSnapshotFailed = false;
+            this.locationStartupTimedOut = false;
             this.locationStatusMessage = 'Sedang mencari lokasi...';
             this.clearCapturedPhoto();
         },
@@ -510,20 +538,30 @@ export default function attendanceCamera(config = {}) {
         async capture() {
             const video = this.getVideoElement();
             if (!video || !this.videoReady || !video.videoWidth || !video.videoHeight || this.busy) return;
-            if (!this.locationSnapshotReady || !this.locationSnapshot?.address) {
-                this.error = 'Lokasi belum siap. Tunggu sampai alamat ditemukan atau buka kembali kamera jika pencarian gagal.';
-                return;
-            }
-
             this.error = null;
             this.busy = true;
             this.clearCapturedPhoto();
             try {
-                // Koordinat dan alamat selalu berasal dari snapshot sesi kamera.
-                const position = this.locationSnapshot;
+                // Prefer the last complete session snapshot. If no address
+                // has resolved, retain a currently fresh GPS reading with a
+                // null address; otherwise capture without location metadata.
+                const latest = this.best;
+                const latestAge = latest
+                    ? Date.now() - (latest.measuredAt ?? latest.receivedAt)
+                    : Infinity;
+                const position = this.locationSnapshot || (
+                    latest
+                    && latestAge >= 0
+                    && latestAge <= 15_000
+                    && Number.isFinite(latest.accuracy)
+                    && latest.accuracy >= 0
+                    && latest.accuracy <= 100
+                        ? Object.freeze({ ...latest, address: null })
+                        : null
+                );
                 const capturedAt = new Date();
                 const watermarkSnapshot = this.getWatermarkSnapshot(capturedAt, position);
-                const addressSnapshot = position.address;
+                const addressSnapshot = position?.address ?? null;
                 this.updateWatermarkPreview(watermarkSnapshot);
                 const photo = await createAttendancePhoto({
                     video,
@@ -531,13 +569,13 @@ export default function attendanceCamera(config = {}) {
                     watermarkSnapshot,
                 });
                 this.capturedAt = photo.capturedAt;
-                this.capturedPosition = Object.freeze({
+                this.capturedPosition = position ? Object.freeze({
                     latitude: position.latitude,
                     longitude: position.longitude,
                     accuracy: position.accuracy,
                     measuredAt: position.measuredAt,
                     receivedAt: position.receivedAt,
-                });
+                }) : null;
                 this.capturedAddress = addressSnapshot;
                 this.capturedBlob = photo.blob;
                 this.capturedUrl = URL.createObjectURL(photo.blob);
@@ -569,7 +607,7 @@ export default function attendanceCamera(config = {}) {
                 this.$wire.longitude = position?.longitude ?? null;
                 this.$wire.accuracy = position?.accuracy ?? null;
                 this.$wire.capturedAt = this.capturedAt;
-                this.$wire.addressSnapshot = this.capturedAddress || '';
+                this.$wire.addressSnapshot = this.capturedAddress;
                 this.$wire.selfieSource = 'camera';
 
                 const file = new File([this.capturedBlob], 'attendance-selfie.jpg', {
