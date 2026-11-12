@@ -76,10 +76,27 @@ test('release_archive_excludes_environment_secrets_and_development_artifacts', f
         expect($entry)->not->toContain('/e2e/baseline-shots/');
         expect($entry)->not->toContain('sanmal/.agents/');
         expect($entry)->not->toContain('sanmal/.superpowers/');
-        expect($entry)->not->toContain('sanmal/storage/framework/cache/');
-        expect($entry)->not->toContain('sanmal/storage/framework/testing/');
-        expect($entry)->not->toContain('sanmal/storage/framework/views/');
-        expect($entry)->not->toContain('sanmal/storage/framework/sessions/');
+    }
+});
+
+test('release_archive_keeps_writable_framework_directories_empty', function () {
+    $entries = ReleasePackage::entries();
+
+    $writableDirectories = [
+        'sanmal/storage/framework/cache',
+        'sanmal/storage/framework/testing',
+        'sanmal/storage/framework/views',
+        'sanmal/storage/framework/sessions',
+    ];
+
+    foreach ($writableDirectories as $directory) {
+        $unexpected = array_filter(
+            $entries,
+            fn (string $entry): bool => str_starts_with($entry, $directory.'/')
+                && ! str_ends_with($entry, '/.gitignore')
+        );
+
+        expect($unexpected)->toBe([], "Direktori writable {$directory} harus kosong pada arsip rilis.");
     }
 });
 

@@ -771,9 +771,9 @@ new #[Title('Absensi')] class extends Component
                         @else
                             @php
                                 $btnTheme = match ($mode) {
-                                    'clock_in' => 'bg-sanmal-success hover:bg-sanmal-success/90 text-white shadow-sanmal-success/20',
-                                    'overtime_start' => 'bg-sanmal-warning hover:bg-sanmal-warning/90 text-white font-bold shadow-sanmal-warning/20',
-                                    default => 'bg-sanmal-danger hover:bg-sanmal-danger/90 text-white shadow-sanmal-danger/20',
+                                    'clock_in' => 'bg-sanmal-success hover:brightness-95 active:brightness-90 text-white shadow-sanmal-success/20',
+                                    'overtime_start' => 'bg-sanmal-warning hover:brightness-95 active:brightness-90 text-white font-bold shadow-sanmal-warning/20',
+                                    default => 'bg-sanmal-danger hover:brightness-95 active:brightness-90 text-white shadow-sanmal-danger/20',
                                 };
                             @endphp
                             @if ($selfie)

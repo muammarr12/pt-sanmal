@@ -1194,12 +1194,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             <x-ui.input
                                 type="datetime-local"
                                 name="recorded_at_local"
+                                :id="'recorded_at_local_'.$record->id"
                                 :label="__('Waktu efektif')"
                                 :value="$record->effectiveRecordedAtLocal()->format('Y-m-d\TH:i')"
                                 required
                             />
                             <x-ui.textarea
                                 name="reason"
+                                :id="'reason_'.$record->id"
                                 :label="__('Alasan wajib')"
                                 required
                                 minlength="5"

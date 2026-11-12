@@ -38,7 +38,7 @@
 
     /* SanMal semantic feedback palette (fills and icons; do not use as small text color, use the *-text tokens) */
     --color-sanmal-success: #258640;
-    --color-sanmal-warning: #b2640a;
+    --color-sanmal-warning: #a35c08;
     --color-sanmal-danger: #bd1f1f;
     --color-sanmal-info: #145985;
 

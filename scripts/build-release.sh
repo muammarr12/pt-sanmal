@@ -90,6 +90,12 @@ tar -cf - \
     --exclude='./.phpunit.result.cache' \
     --exclude='./test-results' \
     --exclude='./.codegraph' \
+    --exclude='./.agents' \
+    --exclude='./.superpowers' \
+    --exclude='./storage/framework/cache/*' \
+    --exclude='./storage/framework/testing/*' \
+    --exclude='./storage/framework/views/*' \
+    --exclude='./storage/framework/sessions/*' \
     --exclude='./database/*.sqlite' \
     --exclude='./database/*.sqlite-journal' \
     . | tar -xf - -C "$APP_STAGE"
@@ -131,9 +137,10 @@ cat > "$DOCROOT_STAGE/index.php" <<'PHP'
 /*
  * Adapter document root cPanel ke folder aplikasi Laravel di luar public_html.
  * Path relatif ini harus disesuaikan dengan nama folder aplikasi di server.
+ *
+ * LARAVEL_START didefinisikan oleh public/index.php milik Laravel, jadi adapter
+ * tidak boleh mendefinisikanya lagi (PHP 9 akan memperlakukannya sebagai error).
  */
-
-define('LARAVEL_START', microtime(true));
 
 require __DIR__.'/../sanmal/public/index.php';
 PHP
