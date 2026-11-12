@@ -69,7 +69,7 @@ final class ReleasePackage
             $name = $zip->getNameIndex($index);
 
             if ($name !== false) {
-                $entries[] = $name;
+                $entries[] = rtrim($name, '/');
             }
         }
 

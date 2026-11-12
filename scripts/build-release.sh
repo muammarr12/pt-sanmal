@@ -85,6 +85,8 @@ tar -cf - \
     --exclude='./docs' \
     --exclude='./.phpunit.result.cache' \
     --exclude='./test-results' \
+    --exclude='./database/*.sqlite' \
+    --exclude='./database/*.sqlite-journal' \
     . | tar -xf - -C "$APP_STAGE"
 
 # Pastikan struktur direktori writable tersedia di arsip.
