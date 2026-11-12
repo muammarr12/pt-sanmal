@@ -4,12 +4,12 @@ test('login page renders auth form on navy backdrop', function () {
     $response = $this->get(route('login'));
 
     $response->assertOk()
-        ->assertSee('Log in to your account', false)
-        ->assertSee('Enter your email and password below to log in', false)
+        ->assertSee('Masuk ke akun Anda', false)
+        ->assertSee('Masukkan alamat email dan kata sandi Anda untuk melanjutkan', false)
         ->assertSee('name="email"', false)
         ->assertSee('name="password"', false)
         ->assertSee('Ajukan reset password', false)
-        ->assertSee('Log in', false);
+        ->assertSee('Masuk', false);
 });
 
 test('login page has navy backdrop class on body', function () {

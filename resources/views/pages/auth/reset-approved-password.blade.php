@@ -5,7 +5,7 @@
             @csrf
             <x-ui.input name="password" type="password" :label="__('Password baru')" required autocomplete="new-password"/>
             <x-ui.input name="password_confirmation" type="password" :label="__('Konfirmasi password')" required autocomplete="new-password"/>
-            <x-ui.button type="submit" variant="primary" class="w-full">{{ __('Simpan password') }}</x-ui.button>
+            <x-ui.button type="submit" variant="primary" class="w-full min-h-12 text-base font-semibold">{{ __('Simpan password') }}</x-ui.button>
         </form>
     </div>
 </x-layouts::auth>
