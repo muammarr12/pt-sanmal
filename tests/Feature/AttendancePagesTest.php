@@ -403,7 +403,7 @@ test('collapsed admin sidebar keeps every navigation item visible as an icon', f
         ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:block');
 });
 
-test('attendance status and overtime cards use a responsive two-column grid with overtime details modal', function () {
+test('attendance overtime detail action navigates to the employee overtime requests page', function () {
     $employee = userWithRole(UserRole::Employee);
 
     $clockIn = AttendanceRecord::create([
@@ -415,7 +415,7 @@ test('attendance status and overtime cards use a responsive two-column grid with
         'attendance_date' => now('Asia/Makassar')->toDateString(),
     ]);
 
-    $overtime = OvertimeRequest::create([
+    OvertimeRequest::create([
         'employee_id' => $employee->employee->id,
         'session_date' => $clockIn->attendance_date->toDateString(),
         'clock_in_record_id' => $clockIn->id,
@@ -430,13 +430,10 @@ test('attendance status and overtime cards use a responsive two-column grid with
         ->get(route('attendance'))
         ->assertOk()
         ->assertSee('grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2', false)
-        ->assertSee('showOvertimeDetails('.$overtime->id.')', false)
+        ->assertSee('href="'.route('overtime-requests.index').'"', false)
+        ->assertSee(__('Lihat detail'))
+        ->assertDontSee('overtime-details', false)
         ->assertSee('wire:submit="requestOvertime"', false);
-
-    Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
-        ->call('showOvertimeDetails', $overtime->id)
-        ->assertSet('selectedOvertimeId', $overtime->id);
 });
 
 test('attendance page orders calendar, time summary, status cards, and one attendance form with its action', function () {
