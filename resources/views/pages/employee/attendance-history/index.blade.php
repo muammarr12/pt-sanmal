@@ -5,6 +5,7 @@
         x-data="{
             detailOpen: false,
             filterOpen: false,
+            filterDesktopOpen: true,
             selectedEvent: null,
             lastTrigger: null,
             openEvent(event, trigger) {
@@ -22,67 +23,46 @@
     >
         <x-ui.page-header
             :title="__('Riwayat Absensi')"
-            :description="__('Tinjau ringkasan kehadiran dan bukti absensi berdasarkan tanggal sesi.')"
+            :description="__('Lihat catatan kehadiran dan detail absensi Anda.')"
         >
         </x-ui.page-header>
 
+        <div class="flex flex-col gap-3 sm:gap-5">
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-3 gap-2 sm:gap-3">
-            <x-ui.card padding="p-2.5 sm:p-4">
-                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-xs leading-tight text-sanmal-text-muted sm:gap-2 sm:text-sm">
+            <x-ui.card padding="p-3 sm:p-4">
+                <div class="flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
                     <flux:icon name="calendar" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Hari hadir') }}
                 </div>
-                <p class="mt-1.5 text-xl font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['present_days']) }}</p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Termasuk koreksi hadir dari admin.') }}</p>
+                <p class="mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['present_days']) }}</p>
+                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Termasuk penyesuaian dari admin.') }}</p>
             </x-ui.card>
-            <x-ui.card padding="p-2.5 sm:p-4">
-                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-xs leading-tight text-sanmal-text-muted sm:gap-2 sm:text-sm">
+            <x-ui.card padding="p-3 sm:p-4">
+                <div class="flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
                     <flux:icon name="check-circle" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Absensi lengkap') }}
                 </div>
-                <p class="mt-1.5 text-xl font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['complete_days']) }}</p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Memiliki Clock In dan Clock Out yang valid.') }}</p>
+                <p class="mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['complete_days']) }}</p>
+                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Masuk dan pulang tercatat.') }}</p>
             </x-ui.card>
-            <x-ui.card padding="p-2.5 sm:p-4">
-                <div class="flex min-w-0 items-center gap-1 whitespace-nowrap text-xs leading-tight text-sanmal-text-muted sm:gap-2 sm:text-sm">
+            <x-ui.card padding="p-3 sm:p-4">
+                <div class="flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
                     <flux:icon name="exclamation-triangle" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Perlu ditinjau') }}
                 </div>
-                <p class="mt-1.5 text-xl font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['needs_review_days']) }}</p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Tanggal dengan bukti atau status yang perlu diperiksa.') }}</p>
+                <p class="mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['needs_review_days']) }}</p>
+                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Perlu pemeriksaan.') }}</p>
             </x-ui.card>
         </section>
-
-        <div class="flex w-full flex-row justify-end gap-2">
-            <x-ui.export-button
-                :options="$exportOptions"
-                :confirm-title="__('Konfirmasi export riwayat absensi')"
-                :warning="__('Export memuat satu baris per tanggal yang memiliki catatan absensi. Periksa kembali rentang sebelum melanjutkan.')"
-                class="min-w-0 flex-1 whitespace-nowrap sm:flex-none"
-            />
-            <x-ui.filter-toggle
-                controls="attendance-history-filter-panel"
-                :count="$activeFilterCount"
-                class="min-w-0 flex-1 whitespace-nowrap sm:flex-none"
-            />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sanmal-text-secondary" aria-live="polite">
-            <span>
-                <span class="font-medium text-sanmal-text-primary">{{ __('Periode:') }}</span>
-                {{ \Illuminate\Support\Carbon::parse($filters['from'])->locale('id')->translatedFormat('j F Y') }}
-                – {{ \Illuminate\Support\Carbon::parse($filters['to'])->locale('id')->translatedFormat('j F Y') }}
-            </span>
-            <span class="text-sanmal-text-muted" aria-hidden="true">·</span>
-            <span>{{ $filters['direction'] === 'desc' ? __('Terbaru dahulu') : __('Terlama dahulu') }}</span>
-        </div>
 
         <x-ui.filter-panel
             id="attendance-history-filter-panel"
             :title="__('Filter riwayat')"
-            :description="__('Pilih rentang tanggal dan urutan kelompok tanggal.')"
+            :description="__('Atur tanggal dan urutan catatan absensi.')"
+            presentation="responsive"
+            desktop-model="filterDesktopOpen"
         >
-            <form method="GET" action="{{ route('attendance-history.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <form method="GET" action="{{ route('attendance-history.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
                 <div class="sm:col-span-2">
                     <x-ui.date-picker
                         mode="range"
@@ -97,7 +77,7 @@
                     <flux:select.option value="desc" :selected="$filters['direction'] === 'desc'">{{ __('Terbaru dahulu') }}</flux:select.option>
                     <flux:select.option value="asc" :selected="$filters['direction'] === 'asc'">{{ __('Terlama dahulu') }}</flux:select.option>
                 </x-ui.select>
-                <div class="flex flex-col justify-end gap-2 sm:col-span-2 sm:flex-row lg:col-span-1">
+                <div class="flex w-full flex-col justify-end gap-2 sm:col-span-2 sm:flex-row lg:col-span-1">
                     <x-ui.button href="{{ route('attendance-history.index') }}" variant="ghost" class="w-full sm:w-auto">
                         {{ __('Reset') }}
                     </x-ui.button>
@@ -108,19 +88,37 @@
             </form>
         </x-ui.filter-panel>
 
+        <div class="flex w-full min-w-0 flex-row justify-end gap-2">
+            <div class="w-28 shrink-0 md:hidden">
+                <x-ui.filter-toggle
+                    controls="attendance-history-filter-panel"
+                    :count="$activeFilterCount"
+                    class="w-full whitespace-nowrap"
+                />
+            </div>
+            <div class="w-28 shrink-0 sm:w-auto">
+                <x-ui.export-button
+                    :options="$exportOptions"
+                    :confirm-title="__('Konfirmasi export riwayat absensi')"
+                    :warning="__('Export memuat satu baris per tanggal yang memiliki catatan absensi. Periksa kembali rentang sebelum melanjutkan.')"
+                    class="w-full whitespace-nowrap sm:w-auto"
+                />
+            </div>
+        </div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
                 <flux:heading size="lg">{{ __('Riwayat per tanggal') }}</flux:heading>
-                <flux:text class="mt-1 text-sm">{{ number_format($dateGroups->total()) }} {{ __('tanggal tercatat') }}</flux:text>
+                <flux:text class="mt-1 text-sm">{{ number_format($dateGroups->total()) }} {{ __('tanggal') }}</flux:text>
             </div>
-            <span class="text-xs text-sanmal-text-muted">{{ __('Maksimal 10 tanggal per halaman') }}</span>
         </div>
 
         @if ($dateGroups->isEmpty())
             <x-ui.card padding="p-5" class="text-center">
                 <flux:icon.calendar-days class="mx-auto size-9 text-sanmal-brand-blue" />
-                <flux:heading size="md" class="mt-3">{{ __('Belum ada riwayat absensi') }}</flux:heading>
-                <flux:text class="mt-1">{{ __('Tidak ada status kehadiran atau event pada rentang tanggal ini. Coba ubah filter tanggal.') }}</flux:text>
+                <flux:heading size="md" class="mt-3">{{ __('Belum ada riwayat') }}</flux:heading>
+                <flux:text class="mt-1">{{ __('Belum ada catatan absensi pada rentang tanggal ini. Coba pilih tanggal lain.') }}</flux:text>
             </x-ui.card>
         @else
             <div class="space-y-3">
@@ -143,28 +141,28 @@
                                 <h2 class="font-semibold text-sanmal-text-primary">
                                     {{ \Illuminate\Support\Carbon::parse($group['date'])->locale('id')->translatedFormat('l, d F Y') }}
                                 </h2>
-                                <p class="mt-0.5 text-xs text-sanmal-text-muted">{{ $group['events']->count() }} {{ __('event absensi') }}</p>
+                                <p class="mt-0.5 text-xs text-sanmal-text-muted">{{ $group['events']->count() }} {{ __('aktivitas') }}</p>
                             </div>
                             <x-ui.badge :color="$statusColor">{{ $group['label'] }}</x-ui.badge>
                         </header>
 
                         @if ($group['reason'])
                             <div class="mx-4 mt-4 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-warning-surface px-3 py-2 text-sm text-sanmal-warning-text sm:mx-5">
-                                <p class="font-medium">{{ __('Catatan status') }}</p>
+                                <p class="font-medium">{{ __('Keterangan') }}</p>
                                 <p class="mt-0.5 break-words">{{ $group['reason'] }}</p>
                             </div>
                         @endif
 
                         @if ($group['correction'])
                             <div class="mx-4 mt-3 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2 text-sm sm:mx-5">
-                                <p class="font-medium">{{ __('Koreksi administratif') }}</p>
+                                <p class="font-medium">{{ __('Penyesuaian oleh admin') }}</p>
                                 <p class="mt-0.5 break-words text-sanmal-text-secondary">{{ $group['correction']->reason }}</p>
                             </div>
                         @endif
 
                         @if ($group['leaveRequests']->isNotEmpty())
                             <div class="mx-4 mt-3 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2 text-sm sm:mx-5">
-                                <p class="font-medium">{{ __('Permohonan disetujui') }}</p>
+                                <p class="font-medium">{{ __('Izin disetujui') }}</p>
                                 @foreach ($group['leaveRequests'] as $leaveRequest)
                                     <p class="mt-0.5 text-sanmal-text-secondary">{{ $leaveRequest->leaveType?->name ?? __('Permohonan') }}</p>
                                 @endforeach
@@ -175,14 +173,14 @@
                             <div class="px-4 py-5 text-sm text-sanmal-text-muted sm:px-5">
                                 <div class="flex items-center gap-2">
                                     <flux:icon name="clock" class="size-4 shrink-0" />
-                                    {{ __('Tidak ada event foto atau waktu untuk tanggal ini. Status berasal dari catatan administratif atau permohonan.') }}
+                                    {{ __('Belum ada catatan masuk atau pulang untuk tanggal ini.') }}
                                 </div>
                             </div>
                         @else
                             <ol class="divide-y divide-sanmal-border">
                                 @foreach ($group['events'] as $record)
                                     @php
-                                        $validCoordinates = $record->location_status === 'captured'
+                                        $hasLocationCoordinates = $record->location_status === 'captured'
                                             && is_numeric($record->latitude)
                                             && is_numeric($record->longitude)
                                             && (float) $record->latitude >= -90
@@ -194,10 +192,7 @@
                                             'workType' => $record->work_type->label(),
                                             'recordedAt' => $record->recordedAtLocal()->translatedFormat('d M Y, H:i:s'),
                                             'effectiveAt' => $record->effectiveRecordedAtLocal()->translatedFormat('d M Y, H:i:s'),
-                                            'timezone' => $record->timezone,
-                                            'timezoneSource' => $record->timezone_source,
-                                            'locationStatus' => $record->location_status,
-                                            'gpsVerified' => $validCoordinates,
+                                            'hasLocationCoordinates' => $hasLocationCoordinates,
                                             'accuracy' => $record->accuracy_m,
                                             'latitude' => $record->latitude,
                                             'longitude' => $record->longitude,
@@ -205,11 +200,10 @@
                                             'client' => $record->client_name_snapshot ? trim(($record->client_code_snapshot ? $record->client_code_snapshot.' · ' : '').$record->client_name_snapshot) : null,
                                             'project' => $record->project_name_snapshot ? trim(($record->project_code_snapshot ? $record->project_code_snapshot.' · ' : '').$record->project_name_snapshot) : null,
                                             'address' => $record->address_snapshot ?: __('Alamat tidak tersedia'),
-                                            'mapUrl' => $validCoordinates ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($record->latitude.','.$record->longitude) : null,
+                                            'mapUrl' => $hasLocationCoordinates ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($record->latitude.','.$record->longitude) : null,
                                             'photoUrl' => $record->selfie_path && ! $record->local_deleted_at ? route('attendance-history.selfie', $record) : null,
                                             'photoDownloadUrl' => $record->selfie_path ? route('attendance-history.selfie.download', $record) : null,
                                             'photoInDrive' => (bool) ($record->selfie_path && $record->local_deleted_at),
-                                            'snapshotSource' => $record->snapshot_source,
                                             'notes' => $record->notes,
                                             'hasCorrection' => $record->approvedCorrection !== null,
                                         ];
@@ -229,7 +223,7 @@
                                                 <div class="flex flex-wrap items-center gap-2">
                                                     <p class="font-medium text-sanmal-text-primary">{{ $record->type->label() }}</p>
                                                     @if ($record->approvedCorrection)
-                                                        <x-ui.badge color="amber">{{ __('Waktu dikoreksi') }}</x-ui.badge>
+                                                        <x-ui.badge color="amber">{{ __('Waktu disesuaikan') }}</x-ui.badge>
                                                     @endif
                                                 </div>
                                                 <p class="mt-1 text-sm sanmal-numeric text-sanmal-text-secondary">{{ $record->effectiveRecordedAtLocal()->translatedFormat('H:i') }}</p>
@@ -245,7 +239,7 @@
                                             @if ($record->selfie_path)
                                                 <span class="inline-flex items-center gap-1.5 text-xs text-sanmal-text-muted">
                                                     <flux:icon name="{{ $record->local_deleted_at ? 'cloud' : 'camera' }}" class="size-4" />
-                                                    {{ $record->local_deleted_at ? __('Foto di Drive') : __('Foto tersedia') }}
+                                                    {{ $record->local_deleted_at ? __('Foto tersimpan di Drive') : __('Foto tersimpan') }}
                                                 </span>
                                             @endif
                                             <button
@@ -269,9 +263,11 @@
                 @endforeach
             </div>
 
-            <nav class="pt-2" aria-label="{{ __('Navigasi halaman riwayat absensi') }}">
-                {{ $dateGroups->links() }}
-            </nav>
+            @if ($dateGroups->hasPages())
+                <div class="pt-2">
+                    {{ $dateGroups->links('pagination::tailwind', ['compact' => true, 'label' => __('Navigasi halaman riwayat absensi')]) }}
+                </div>
+            @endif
         @endif
 
         <div
@@ -289,7 +285,7 @@
             <section class="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-card shadow-2xl sm:max-h-[calc(100dvh-2.5rem)]">
                 <header class="flex shrink-0 items-center justify-between gap-3 border-b border-sanmal-border px-4 py-3 sm:px-5">
                     <div class="min-w-0">
-                        <h2 id="attendance-event-detail-title" class="font-semibold text-sanmal-text-primary">{{ __('Detail event absensi') }}</h2>
+                        <h2 id="attendance-event-detail-title" class="font-semibold text-sanmal-text-primary">{{ __('Detail absensi') }}</h2>
                         <p class="text-xs text-sanmal-text-muted" x-text="selectedEvent?.type"></p>
                     </div>
                     <button
@@ -304,68 +300,58 @@
                 </header>
 
                 <div class="min-h-0 space-y-5 overflow-y-auto p-4 sm:p-5">
-                    <section>
-                        <h3 class="mb-2 text-sm font-semibold">{{ __('Waktu pencatatan') }}</h3>
-                        <dl class="grid grid-cols-1 gap-3 rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-secondary p-3 text-sm sm:grid-cols-2">
+                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                        <h3 class="mb-2 text-sm font-semibold">{{ __('Waktu') }}</h3>
+                        <dl class="grid grid-cols-1 gap-3 rounded-xl bg-sanmal-surface-card p-3 text-sm sm:grid-cols-2 dark:bg-sanmal-surface-card-dark">
                             <div>
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Waktu asli') }}</dt>
+                                <dt class="text-xs text-sanmal-text-muted">{{ __('Waktu tercatat') }}</dt>
                                 <dd class="mt-1 font-medium sanmal-numeric" x-text="selectedEvent?.recordedAt"></dd>
                             </div>
-                            <div>
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Waktu efektif') }}</dt>
+                            <div x-show="selectedEvent?.hasCorrection">
+                                <dt class="text-xs text-sanmal-text-muted">{{ __('Waktu setelah penyesuaian') }}</dt>
                                 <dd class="mt-1 font-medium sanmal-numeric" x-text="selectedEvent?.effectiveAt"></dd>
                             </div>
-                            <div>
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Zona waktu sesi') }}</dt>
-                                <dd class="mt-1 font-medium" x-text="selectedEvent?.timezone"></dd>
-                            </div>
-                            <div>
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Jenis kerja') }}</dt>
-                                <dd class="mt-1 font-medium" x-text="selectedEvent?.workType"></dd>
-                            </div>
+
                         </dl>
-                        <p class="mt-2 text-xs text-sanmal-text-muted" x-show="selectedEvent?.hasCorrection">{{ __('Waktu efektif mengikuti koreksi yang disetujui; waktu asli tetap ditampilkan sebagai bukti pencatatan.') }}</p>
+                        <p class="mt-2 text-xs text-sanmal-text-muted" x-show="selectedEvent?.hasCorrection">{{ __('Waktu ini sudah disesuaikan oleh admin. Waktu awal tetap tersimpan sebagai bukti.') }}</p>
                     </section>
 
-                    <section>
-                        <h3 class="mb-2 text-sm font-semibold">{{ __('Lokasi dan GPS') }}</h3>
-                        <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                            <div>
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Lokasi kerja') }}</dt>
-                                <dd class="mt-1 font-medium" x-text="selectedEvent?.location || '—'"></dd>
-                            </div>
-                            <div>
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Status GPS') }}</dt>
-                                <dd class="mt-1 font-medium" x-text="selectedEvent?.gpsVerified ? 'Terverifikasi' : 'Tidak terverifikasi'"></dd>
-                            </div>
-                            <div>
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Akurasi') }}</dt>
-                                <dd class="mt-1 font-medium" x-text="selectedEvent?.accuracy ? selectedEvent.accuracy + ' m' : '—'"></dd>
-                            </div>
-                            <div>
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Koordinat') }}</dt>
-                                <dd class="mt-1 break-all font-medium sanmal-numeric" x-text="selectedEvent?.latitude && selectedEvent?.longitude ? selectedEvent.latitude + ', ' + selectedEvent.longitude : '—'"></dd>
-                            </div>
-                        </dl>
-                        <p class="mt-3 break-words text-sm text-sanmal-text-secondary" x-text="selectedEvent?.address"></p>
+                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                        <h3 class="mb-2 text-sm font-semibold">{{ __('Lokasi kerja') }}</h3>
+                        <p class="font-medium text-sanmal-text-primary" x-text="selectedEvent?.location || '—'"></p>
+                        <p class="mt-2 break-words text-sm text-sanmal-text-secondary" x-text="selectedEvent?.address"></p>
                         <a
                             x-show="selectedEvent?.mapUrl"
                             x-bind:href="selectedEvent?.mapUrl"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="sanmal-link mt-2 inline-flex items-center gap-2 text-sm font-medium"
+                            class="sanmal-link mt-3 inline-flex items-center gap-2 text-sm font-medium"
                         >
                             <flux:icon name="map-pin" class="size-4" />
-                            {{ __('Buka koordinat di peta') }}
+                            {{ __('Buka di Google Maps') }}
                         </a>
-                        <p class="mt-2 text-xs text-sanmal-text-muted" x-show="selectedEvent?.timezoneSource === 'fallback'">{{ __('Zona waktu menggunakan fallback dan perlu ditinjau.') }}</p>
                     </section>
 
-                    <section>
-                        <h3 class="mb-2 text-sm font-semibold">{{ __('Konteks pekerjaan') }}</h3>
+                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                        <h3 class="mb-2 text-sm font-semibold">{{ __('Bukti lokasi') }}</h3>
+                        <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                            <div x-show="selectedEvent?.accuracy !== null && selectedEvent?.accuracy !== undefined">
+                                <dt class="text-xs text-sanmal-text-muted">{{ __('Ketepatan lokasi') }}</dt>
+                                <dd class="mt-1 font-medium" x-text="selectedEvent?.accuracy + ' m'"></dd>
+                            </div>
+                            <div x-show="selectedEvent?.hasLocationCoordinates">
+                                <dt class="text-xs text-sanmal-text-muted">{{ __('Titik lokasi') }}</dt>
+                                <dd class="mt-1 break-all font-medium sanmal-numeric" x-text="selectedEvent?.latitude + ', ' + selectedEvent?.longitude"></dd>
+                            </div>
+                        </dl>
+                        <p x-show="!selectedEvent?.hasLocationCoordinates" class="mt-2 text-xs text-sanmal-text-muted">{{ __('Titik lokasi belum tersedia.') }}</p>
+                    </section>
+
+                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                        <h3 class="mb-2 text-sm font-semibold">{{ __('Pekerjaan') }}</h3>
                         <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                             <div x-show="selectedEvent?.client">
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Client') }}</dt>
+                                <dt class="text-xs text-sanmal-text-muted">{{ __('Klien') }}</dt>
                                 <dd class="mt-1 break-words font-medium" x-text="selectedEvent?.client"></dd>
                             </div>
                             <div x-show="selectedEvent?.project">
@@ -375,33 +361,30 @@
                         </dl>
                     </section>
 
-                    <section x-show="selectedEvent?.notes">
+                    <section x-show="selectedEvent?.notes" class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Catatan') }}</h3>
                         <p class="whitespace-pre-line break-words text-sm text-sanmal-text-secondary" x-text="selectedEvent?.notes"></p>
                     </section>
 
-                    <section>
+                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
                         <div class="mb-2 flex items-center justify-between gap-3">
-                            <h3 class="text-sm font-semibold">{{ __('Bukti foto') }}</h3>
-                            <span class="text-xs text-sanmal-text-muted" x-show="selectedEvent?.photoInDrive">{{ __('Dicadangkan di Drive') }}</span>
+                            <h3 class="text-sm font-semibold">{{ __('Foto absensi') }}</h3>
+                            <span class="text-xs text-sanmal-text-muted" x-show="selectedEvent?.photoInDrive">{{ __('Foto tersimpan di Drive') }}</span>
                         </div>
                         <template x-if="selectedEvent?.photoUrl">
                             <img x-bind:src="selectedEvent.photoUrl" alt="{{ __('Foto bukti absensi') }}" class="max-h-80 w-full rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-secondary object-contain" />
                         </template>
-                        <p x-show="!selectedEvent?.photoUrl && !selectedEvent?.photoInDrive" class="text-sm text-sanmal-text-muted">{{ __('Foto tidak tersedia untuk event ini.') }}</p>
+                        <p x-show="!selectedEvent?.photoUrl && !selectedEvent?.photoInDrive" class="text-sm text-sanmal-text-muted">{{ __('Foto belum tersedia.') }}</p>
                         <a
                             x-show="selectedEvent?.photoDownloadUrl"
                             x-bind:href="selectedEvent?.photoDownloadUrl"
                             class="mt-3 inline-flex items-center gap-2 rounded-xl bg-sanmal-surface-secondary px-3.5 py-2 text-sm font-semibold text-[var(--sanmal-text-primary)] transition hover:bg-sanmal-surface-secondary/80 focus-visible:outline-2 focus-visible:outline-sanmal-brand-blue dark:bg-sanmal-surface-secondary-dark"
                         >
                             <flux:icon name="arrow-down-tray" class="size-4" />
-                            {{ __('Unduh foto privat') }}
+                            {{ __('Unduh foto') }}
                         </a>
                     </section>
 
-                    <p class="text-xs text-sanmal-text-muted" x-show="selectedEvent?.snapshotSource === 'migration_backfill'">
-                        {{ __('Identitas pekerjaan berasal dari baseline migrasi, bukan snapshot historis terverifikasi.') }}
-                    </p>
                 </div>
             </section>
         </div>

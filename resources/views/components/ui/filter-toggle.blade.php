@@ -1,5 +1,5 @@
 {{--
-    Tombol pembuka modal filter. Hanya UI: halaman yang mendefinisikan state Alpine
+    Tombol pembuka panel filter. Hanya UI: halaman yang mendefinisikan state Alpine
     (default `filterOpen`) dan menentukan panel mana yang dikontrol lewat `controls`.
 --}}
 @props([

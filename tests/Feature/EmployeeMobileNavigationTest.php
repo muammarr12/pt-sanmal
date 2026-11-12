@@ -32,4 +32,6 @@ test('employee layout contains bottom padding compensation for mobile dock', fun
     $response = $this->get(route('dashboard'));
     $response->assertOk();
     $response->assertSee('pb-28 lg:pb-0', false);
+    $response->assertSee('min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark', false);
+    $response->assertDontSee('min-h-dvh bg-sanmal-surface-sidebar dark:bg-sanmal-surface-page-dark', false);
 });

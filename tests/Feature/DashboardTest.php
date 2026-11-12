@@ -82,7 +82,7 @@ test('admin personal dashboard is separate from the admin overview', function ()
 
     $this->actingAs($user)->get(route('my-dashboard'))
         ->assertOk()
-        ->assertSee('Status absensi hari ini')
+        ->assertSee('Absensi hari ini')
         ->assertDontSee('Pegawai aktif');
 
     $this->get(route('dashboard'))->assertOk()->assertSee('Pegawai aktif');
@@ -133,7 +133,7 @@ test('employee dashboard presents a clear no-record state without fabricated att
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Belum ada catatan absensi hari ini')
+        ->assertSee('Belum ada absensi hari ini')
         ->assertSee('Belum ada data')
         ->assertDontSee('Jam masuk hari ini')
         ->assertDontSee('Durasi kerja hari ini');
@@ -159,12 +159,16 @@ test('employee dashboard explains an open attendance session and shows its live 
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Sesi kerja Anda masih berlangsung')
+            ->assertSee('Anda masih bekerja')
+            ->assertDontSee('Sesi kerja Anda masih berlangsung')
             ->assertSee('Jam masuk')
             ->assertSee('Jam pulang')
-            ->assertSee('Durasi kerja')
-            ->assertSee('Sedang berjalan')
-            ->assertSee('Jangan lupa melakukan clock-out');
+            ->assertSee('Belum tercatat')
+            ->assertSee('Durasi')
+            ->assertSee('Perkiraan sementara')
+            ->assertSee('Berjalan')
+            ->assertSee('Jangan lupa absen pulang')
+            ->assertDontSee('clock-out');
     } finally {
         Carbon::setTestNow();
     }
@@ -213,7 +217,7 @@ test('employee dashboard shows pending leave request breakdown for the authentic
         ->assertSee('Selamat datang')
         ->assertSee('text-xl font-bold tracking-tight', false)
         ->assertSee('size-14', false)
-        ->assertSee('Belum ada aktivitas absensi.')
+        ->assertSee('Belum ada aktivitas.')
         ->assertDontSee('Tidak hadir')
         ->assertSee('Cuti Tahunan:')
         ->assertSee('Sakit:')

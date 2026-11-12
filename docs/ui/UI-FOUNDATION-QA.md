@@ -831,3 +831,14 @@ Zoom 200 % was approximated by rendering the 1280 px layouts in a 640 CSS px vie
 - Framework 404/403 fallback pages are unbranded (owner decision §10.5) and remain in English.
 - `backdrop-filter` on a dialog `::backdrop` is not honoured by Chromium; the blur is progressive enhancement only, the dimming and elevation are the reliable part.
 - The admin recap week strip (`x-attendance.calendar` with Alpine interaction) is now only reachable through the `x-admin.date-calendar-filter` owner; the active recap route uses the shared `x-ui.date-picker`.
+
+
+## Employee Attendance History refinement — 2026-11-13
+
+- **Branch:** `fix/attendance-camera-location-snapshot`
+- **Spec:** `docs/superpowers/specs/2026-11-13-employee-attendance-history-responsive-filter-design.md`
+- **Plan:** `docs/superpowers/plans/2026-11-13-employee-attendance-history-refinement.md`
+- **Source changes:** opt-in responsive `x-ui.filter-panel`, attendance-history toolbar order, opt-in compact Laravel paginator, human-language summary/date/event/detail copy, and grouped detail evidence cards.
+- **Tests added/updated:** `UiFilterPanelComponentTest`, `UiPaginationCompactTest`, and `AttendancePagesTest`.
+- **Execution status:** source and test files were written through the GitHub connector. This session has no project runtime or workflow-dispatch capability, so Pest, Pint, frontend build, strict project audit, and browser checks have **not** been executed. The TDD RED/GREEN cycle is therefore not evidenced here; do not mark these tests as passing until run locally/CI.
+- **Visual status:** in progress. Required viewport/theme/accessibility checks remain pending.

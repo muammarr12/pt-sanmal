@@ -68,21 +68,97 @@ test('employees can visit their own attendance history', function () {
         ->assertSee(__('Riwayat Absensi'))
         ->assertSee(__('Export'))
         ->assertSee(__('Absen'))
-        ->assertSee(__('Belum ada riwayat absensi'))
+        ->assertSee(__('Belum ada riwayat'))
         ->assertSee(__('Hari hadir'))
         ->assertSee(__('Absensi lengkap'))
         ->assertSee(__('Perlu ditinjau'))
+        ->assertSee(__('Masuk dan pulang tercatat.'))
+        ->assertSee(__('Perlu pemeriksaan.'))
+        ->assertDontSee(__('Memiliki Clock In dan Clock Out yang valid.'))
+        ->assertDontSee(__('Termasuk koreksi hadir dari admin.'))
         ->assertSee('grid grid-cols-3 gap-2 sm:gap-3', false)
-        ->assertSee('flex w-full flex-row justify-end gap-2', false)
-        ->assertSee('flex-1 whitespace-nowrap sm:flex-none', false)
-        ->assertSee('whitespace-nowrap sm:flex-none', false)
+        ->assertSee('flex flex-col gap-3 sm:gap-5', false)
+        ->assertSee('text-[1.375rem] leading-7 font-semibold sanmal-numeric', false)
+        ->assertSee('flex w-full min-w-0 flex-row justify-end gap-2', false)
+        ->assertSee('w-28 shrink-0 md:hidden', false)
+        ->assertSee('w-28 shrink-0 sm:w-auto', false)
+        ->assertSee('w-full whitespace-nowrap sm:w-auto', false)
+        ->assertSee('p-3 sm:p-4', false)
+        ->assertSee('min-h-8 min-w-0 items-center gap-1 text-xs leading-4', false)
         ->assertSee('aria-controls="attendance-history-filter-panel"', false)
-        ->assertSee('x-show="filterOpen"', false)
+        ->assertSee('x-show="isDesktop || filterOpen"', false)
+        ->assertSee('x-show="isDesktop ? filterDesktopOpen : true"', false)
+        ->assertSee("window.matchMedia('(min-width: 768px)')", false)
+        ->assertSee('x-bind:role="isDesktop ? null : \'dialog\'"', false)
+        ->assertSee('x-trap.noscroll="filterOpen && !isDesktop"', false)
         ->assertSee('x-bind:aria-expanded="filterOpen.toString()"', false)
-        ->assertSee(__('Periode:'))
+        ->assertSee('md:static', false)
+        ->assertDontSee(__('Periode:'))
         ->assertSee(__('Terbaru dahulu'))
         ->assertSee('name="direction"', false)
+        ->assertDontSee(__('Maksimal 10 tanggal per halaman'))
+        ->assertSee(__('Belum ada catatan absensi pada rentang tanggal ini. Coba pilih tanggal lain.'))
         ->assertViewHas('activeFilterCount', 0);
+});
+
+test('employee leave request filters retain the generic modal presentation', function () {
+    $this->actingAs(userWithRole(UserRole::Employee));
+
+    $this->get(route('leave-requests.index'))
+        ->assertOk()
+        ->assertSee('role="dialog"', false)
+        ->assertSee('aria-modal="true"', false)
+        ->assertSee('x-trap.noscroll="filterOpen"', false)
+        ->assertSee(__('Filter permohonan'));
+});
+
+test('attendance history shows an initially open collapsible filter above export on desktop', function () {
+    $this->actingAs(userWithRole(UserRole::Employee));
+
+    $html = $this->get(route('attendance-history.index'))->assertOk()->getContent();
+
+    $panelPosition = strpos($html, 'id="attendance-history-filter-panel"');
+    $exportPosition = strpos($html, __('Export'));
+    $mobileTriggerPosition = strpos($html, 'class="min-w-0 flex-1 whitespace-nowrap md:hidden"');
+
+    expect($panelPosition)->not->toBeFalse()
+        ->and($exportPosition)->not->toBeFalse()
+        ->and($mobileTriggerPosition)->not->toBeFalse()
+        ->and($panelPosition)->toBeLessThan($exportPosition)
+        ->and($mobileTriggerPosition)->toBeLessThan($exportPosition)
+        ->and($html)->toContain('filterDesktopOpen: true')
+        ->and($html)->toContain('class="min-w-0 flex-1 whitespace-nowrap md:hidden"')
+        ->and($html)->toContain('x-on:click="filterDesktopOpen = !filterDesktopOpen"')
+        ->and($html)->toContain('class="flex w-full flex-row justify-end gap-2"');
+});
+
+test('attendance history presents saved selfie availability in plain language', function () {
+    $employee = userWithRole(UserRole::Employee);
+
+    AttendanceRecord::create([
+        'employee_id' => $employee->employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => now('Asia/Makassar')->toDateString(),
+        'selfie_path' => 'selfies/'.$employee->employee->id.'/attendance.jpg',
+    ]);
+
+    $this->actingAs($employee)
+        ->get(route('attendance-history.index'))
+        ->assertOk()
+        ->assertSee(__('Foto tersimpan'))
+        ->assertSee('1 aktivitas')
+        ->assertDontSee(__('Foto tersedia'));
+});
+
+test('attendance history hides pagination when the selected range has one page', function () {
+    $this->actingAs(userWithRole(UserRole::Employee));
+
+    $this->get(route('attendance-history.index'))
+        ->assertOk()
+        ->assertDontSee('aria-label="'.__('Navigasi halaman riwayat absensi').'"', false);
 });
 
 test('attendance history date filters use shared controls and retain submitted values', function () {
@@ -98,6 +174,8 @@ test('attendance history date filters use shared controls and retain submitted v
         ->assertSee('value="2026-11-01"', false)
         ->assertSee('name="to"', false)
         ->assertSee('value="2026-11-03"', false)
+        ->assertSee('grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end', false)
+        ->assertSee('flex w-full flex-col justify-end gap-2 sm:col-span-2 sm:flex-row lg:col-span-1', false)
         ->assertSee(__('Terapkan'))
         ->assertSee(__('Reset'))
         ->assertSee('aria-controls="attendance-history-filter-panel"', false)
@@ -115,7 +193,7 @@ test('attendance history counts only applied date and direction filters', functi
         ]))
         ->assertOk()
         ->assertSee(__('Terlama dahulu'))
-        ->assertSee('Periode:')
+        ->assertDontSee('Periode:')
         ->assertViewHas('activeFilterCount', 2)
         ->assertViewHas('filters', fn (array $filters): bool => $filters['from'] === '2026-10-01'
             && $filters['to'] === '2026-10-31'
@@ -155,6 +233,65 @@ test('saved address snapshots are visible to employees and admins', function () 
         ->assertOk()
         ->assertSee(__('Alamat tersimpan:'))
         ->assertSee($address);
+});
+
+test('attendance history treats zero latitude and longitude as valid coordinates', function () {
+    $employee = userWithRole(UserRole::Employee);
+
+    AttendanceRecord::create([
+        'employee_id' => $employee->employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => now('Asia/Makassar')->toDateString(),
+        'location_status' => 'captured',
+        'latitude' => 0,
+        'longitude' => 0,
+    ]);
+
+    $response = $this->actingAs($employee)
+        ->get(route('attendance-history.index'))
+        ->assertOk();
+
+    preg_match('/data-event="([^"]+)"/', $response->getContent(), $matches);
+    expect($matches)->toHaveKey(1);
+
+    $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($payload['hasLocationCoordinates'])->toBeTrue()
+        ->and($payload['mapUrl'])->toContain('query=0%2C0');
+});
+
+test('employee attendance history details use human labels without technical diagnostics', function () {
+    $employee = userWithRole(UserRole::Employee);
+
+    AttendanceRecord::create([
+        'employee_id' => $employee->employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => now('Asia/Makassar')->toDateString(),
+        'latitude' => -5.1477,
+        'longitude' => 119.4327,
+        'accuracy_m' => 12,
+        'address_snapshot' => 'Jl. Contoh, Makassar',
+    ]);
+
+    $this->actingAs($employee)
+        ->get(route('attendance-history.index'))
+        ->assertOk()
+        ->assertSee(__('Waktu tercatat'))
+        ->assertSee(__('Waktu setelah penyesuaian'))
+        ->assertSee(__('Titik lokasi'))
+        ->assertSee(__('Ketepatan lokasi'))
+        ->assertSee(__('Titik lokasi'))
+        ->assertSee(__('Buka di Google Maps'))
+        ->assertSee(__('Foto absensi'))
+        ->assertDontSee(__('Zona waktu sesi'))
+        ->assertDontSee(__('Zona waktu menggunakan fallback dan perlu ditinjau.'))
+        ->assertDontSee(__('Identitas pekerjaan berasal dari baseline migrasi, bukan snapshot historis terverifikasi.'));
 });
 
 test('employees are forbidden from the admin attendance page', function () {
