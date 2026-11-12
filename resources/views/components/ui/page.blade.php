@@ -19,7 +19,7 @@
         '3' => 'gap-3',
         '4' => 'gap-4 sm:gap-5',
         '5' => 'gap-5 sm:gap-6',
-        '6' => 'gap-6 sm:gap-8',
+        '6' => 'gap-6 sm:gap-6',
         default => 'gap-5 sm:gap-6',
     };
 @endphp
