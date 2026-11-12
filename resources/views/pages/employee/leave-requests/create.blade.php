@@ -16,8 +16,13 @@
             </flux:callout>
         @endif
 
-        <x-ui.card padding="p-4 sm:p-6">
-            <form method="POST" action="{{ route('leave-requests.store') }}" enctype="multipart/form-data" class="space-y-5">
+        <flux:callout variant="info" icon="information-circle">
+            <flux:callout.heading>{{ __('Sebelum mengirim') }}</flux:callout.heading>
+            <flux:callout.text>{{ __('Pastikan jenis permohonan, periode, dan alasan sudah tepat. Pengajuan akan menunggu keputusan admin dan statusnya dapat dipantau di Permohonan Saya.') }}</flux:callout.text>
+        </flux:callout>
+
+        <x-ui.card padding="p-5 sm:p-6">
+            <form method="POST" action="{{ route('leave-requests.store') }}" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
             <x-ui.select name="leave_type_id" :label="__('Jenis permohonan')" required>
@@ -29,7 +34,7 @@
                 @endforeach
             </x-ui.select>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 <x-ui.date-picker
                     mode="single"
                     name="start_date"
@@ -64,7 +69,7 @@
                 accept=".jpg,.jpeg,.png,.pdf"
             />
 
-            <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-4  sm:flex-row sm:justify-end">
+            <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <x-ui.button href="{{ route('leave-requests.index') }}" variant="ghost" class="w-full sm:w-auto">
                     {{ __('Batal') }}
                 </x-ui.button>
