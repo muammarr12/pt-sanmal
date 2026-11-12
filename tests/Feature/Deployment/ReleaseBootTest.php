@@ -128,6 +128,27 @@ PHP);
         ->and($payload['asset_url'])->toStartWith('http')
         ->and($payload['asset_url'])->not->toContain('vite');
 
+    // Adapter document root tidak boleh mendefinisikan LARAVEL_START dua kali.
+    $adapter = (string) file_get_contents($appRoot.'/../public_html/index.php');
+
+    expect($adapter)->not->toContain("define('LARAVEL_START'");
+
+    $adapterProcess = proc_open(
+        ['php', $appRoot.'/../public_html/index.php'],
+        [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        $adapterPipes,
+        $appRoot,
+        $environment
+    );
+
+    $adapterStdout = stream_get_contents($adapterPipes[1]);
+    $adapterStderr = stream_get_contents($adapterPipes[2]);
+    fclose($adapterPipes[1]);
+    fclose($adapterPipes[2]);
+    proc_close($adapterProcess);
+
+    expect($adapterStdout.$adapterStderr)->not->toContain('already defined');
+
     unlink($bootScript);
     unlink($appRoot.'/.env');
     unlink($appRoot.'/database/testing.sqlite');

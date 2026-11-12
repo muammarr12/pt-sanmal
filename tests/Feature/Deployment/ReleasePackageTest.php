@@ -74,6 +74,12 @@ test('release_archive_excludes_environment_secrets_and_development_artifacts', f
         expect($entry)->not->toContain('/.phpunit.result.cache');
         expect($entry)->not->toContain('/test-results/');
         expect($entry)->not->toContain('/e2e/baseline-shots/');
+        expect($entry)->not->toContain('sanmal/.agents/');
+        expect($entry)->not->toContain('sanmal/.superpowers/');
+        expect($entry)->not->toContain('sanmal/storage/framework/cache/');
+        expect($entry)->not->toContain('sanmal/storage/framework/testing/');
+        expect($entry)->not->toContain('sanmal/storage/framework/views/');
+        expect($entry)->not->toContain('sanmal/storage/framework/sessions/');
     }
 });
 

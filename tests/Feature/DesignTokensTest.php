@@ -157,3 +157,37 @@ test('informational dashboard icons use neutral tokens while status and action i
     expect($dashboard)->toContain('bg-sanmal-warning-surface text-sanmal-warning-text');
     expect($dashboard)->toContain('text-sanmal-warning');
 });
+
+test('attendance action buttons keep readable contrast in both themes', function () {
+    $attendance = file_get_contents(resource_path('views/pages/employee/⚡attendance.blade.php'));
+
+    // Tombol aksi absensi tidak boleh memakai alpha hover yang menurunkan kontras teks.
+    expect($attendance)->not->toContain('hover:bg-sanmal-success/90');
+    expect($attendance)->not->toContain('hover:bg-sanmal-warning/90');
+    expect($attendance)->not->toContain('hover:bg-sanmal-danger/90');
+
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain('--color-sanmal-warning:');
+
+    // Token warning harus tetap mencapai rasio kontras 4.5:1 terhadap teks putih.
+    preg_match('/--color-sanmal-warning:\s*#([0-9a-f]{6});/i', $css, $token);
+
+    expect($token)->toHaveCount(2);
+
+    $hex = $token[1];
+    $channels = array_map(
+        fn (string $part): float => hexdec($part) / 255,
+        str_split($hex, 2)
+    );
+
+    $linear = array_map(
+        fn (float $value): float => $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4,
+        $channels
+    );
+
+    $luminance = 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
+    $contrast = 1.05 / ($luminance + 0.05);
+
+    expect($contrast)->toBeGreaterThanOrEqual(4.5);
+});

@@ -1218,3 +1218,36 @@ test('admin attendance record cards expose touch friendly row actions', function
         ->toContain('data-test="attendance-row-actions"')
         ->toContain('min-h-10');
 });
+
+test('admin attendance correction modal fields use unique ids per record', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Modal Unik');
+
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Onsite,
+        'recorded_at' => '2026-11-04 01:00:00',
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => '2026-11-04',
+    ]);
+
+    $html = Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->set('dateFrom', '2026-11-04')
+        ->set('dateTo', '2026-11-04')
+        ->html();
+
+    preg_match_all('/id="(recorded_at_local[^"]*)"/', $html, $matches);
+    $ids = $matches[1] ?? [];
+
+    expect($ids)->not->toBeEmpty();
+    expect(count($ids))->toBe(count(array_unique($ids)));
+    expect($ids)->not->toContain('recorded_at_local');
+
+    preg_match_all('/id="(reason_[^"]*)"/', $html, $reasonMatches);
+    $reasonIds = $reasonMatches[1] ?? [];
+
+    expect($reasonIds)->not->toBeEmpty();
+    expect(count($reasonIds))->toBe(count(array_unique($reasonIds)));
+});
