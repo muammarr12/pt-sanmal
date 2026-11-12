@@ -98,7 +98,7 @@ test('release_archive_contains_runtime_files_and_production_vendor', function ()
         ->and($entries)->toContain('sanmal/composer.json')
         ->and($entries)->toContain('sanmal/composer.lock')
         ->and($entries)->toContain('sanmal/vendor/autoload.php')
-        ->and($entries)->toContain('sanmal/app/Http/Controllers/Admin/AdminEmployeeController.php')
+        ->and($entries)->toContain('sanmal/app/Http/Controllers/AdminEmployeeController.php')
         ->and($entries)->toContain('sanmal/bootstrap/app.php')
         ->and($entries)->toContain('sanmal/config/app.php')
         ->and($entries)->toContain('sanmal/routes/web.php')
@@ -153,7 +153,7 @@ test('release_archive_excludes_environment_secrets_and_development_artifacts', f
         expect($entry)->not->toMatch('#(^|/)\.env(\.|$)#');
         expect($entry)->not->toContain('node_modules/');
         expect($entry)->not->toContain('/tests/');
-        expect($entry)->not->Contain('/.git/');
+        expect($entry)->not->toContain('/.git/');
         expect($entry)->not->toContain('/storage/logs/laravel.log');
         expect($entry)->not->toContain('/bootstrap/cache/config.php');
         expect($entry)->not->toContain('/.phpunit.result.cache');
