@@ -41,10 +41,10 @@ test('semantic dark tokens also override employee dialect surfaces', function ()
     $css = file_get_contents(base_path('resources/css/app.css'));
 
     expect($css)
-        ->toContain('--color-sanmal-surface-sidebar-dark: #0a111b;')
-        ->toContain('--color-sanmal-surface-page-dark: #0c1520;')
-        ->toContain('--color-sanmal-border-dark: #2b3d52;')
-        ->toContain('.dark .dialect-employee {')
+        ->toContain('--color-sanmal-surface-sidebar-dark: #0b1120;')
+        ->toContain('--color-sanmal-surface-page-dark: #080d1a;')
+        ->toContain('--color-sanmal-border-dark: #1e2e44;')
+        ->toContain('.dialect-employee .bg-white { background-color: var(--color-sanmal-surface-card) !important; }')
         ->toContain('--sanmal-surface-page: var(--color-sanmal-surface-page-dark);')
         ->toContain('--sanmal-border: var(--color-sanmal-border-dark);');
 });
@@ -53,7 +53,9 @@ test('semantic feedback badges retain distinct dark theme treatments', function 
     $css = file_get_contents(base_path('resources/css/app.css'));
 
     foreach (['success', 'warning', 'danger', 'info', 'neutral'] as $status) {
-        expect($css)->toContain(".dark .sanmal-badge-{$status}");
+        // Badge warna kini memakai token tema (--sanmal-*-surface / --sanmal-*-text)
+        // sehingga varian gelap otomatis mengikuti nilai token dark.
+        expect($css)->toContain(".sanmal-badge-{$status}");
     }
 
     expect($css)

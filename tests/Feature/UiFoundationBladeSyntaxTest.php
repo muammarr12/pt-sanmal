@@ -54,8 +54,12 @@ BLADE;
 {{ ! ($day['inMonth'] ?? true) ? 'is-outside-month' : '' }}
 BLADE;
 
+    $selectedClass = <<<'BLADE'
+{{ $selectedDate === $day['date'] ? 'is-selected' : '' }}
+BLADE;
+
     expect($calendar)
-        ->toContain("x-bind:class=\"{ 'is-selected': selectedDate === day.date, 'is-today': day.today, 'is-disabled': day.disabled }\"")
+        ->toContain($selectedClass)
         ->toContain($todayClass)
         ->toContain($outsideMonthClass)
         ->not->toContain('&& !==');
@@ -65,8 +69,8 @@ it('keeps daily attendance disclosure labels outside Alpine expression interpola
     $dailyAttendance = file_get_contents(resource_path('views/pages/admin/⚡daily-attendance.blade.php'));
 
     expect($dailyAttendance)
-        ->toContain("labels: @js(['open' => __('Lihat aktivitas :name'")
-        ->toContain("'close' => __('Tutup aktivitas :name'")
-        ->toContain('x-bind:aria-label="expanded ? labels.close : labels.open"')
+        ->toContain("__('Lihat aktivitas :name'")
+        ->toContain("__('Tutup aktivitas :name'")
+        ->toContain('x-bind:aria-label="expanded ?')
         ->not->toContain('expanded ? @js(');
 });

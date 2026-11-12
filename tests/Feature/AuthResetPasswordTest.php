@@ -36,6 +36,6 @@ test('confirm password page renders on navy backdrop', function () {
 
     $response->assertOk()
         ->assertSee('name="password"', false)
-        ->assertSee('Confirm', false)
+        ->assertSee('Konfirmasi', false)
         ->assertSee('sm:bg-sanmal-brand-blue', false);
 });

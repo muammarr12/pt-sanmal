@@ -67,8 +67,8 @@
             @endif
 
             @if ($overtimeRequest->photo_exception_reason)
-                <div class="space-y-1.5 rounded-2xl bg-amber-500/10 p-4 dark:bg-amber-500/15">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">{{ __('Pengecualian foto tercatat') }}</p>
+                <div class="space-y-1.5 rounded-2xl bg-sanmal-warning-surface/50 p-4 dark:bg-sanmal-warning-surface/20">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-sanmal-warning-text">{{ __('Pengecualian foto tercatat') }}</p>
                     <p class="whitespace-pre-line text-sm leading-relaxed text-sanmal-warning-text">{{ $overtimeRequest->photo_exception_reason }}</p>
                 </div>
             @endif

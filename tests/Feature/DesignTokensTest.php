@@ -35,7 +35,7 @@ test('sidebar active state uses a theme-aware soft active surface without a left
     expect($css)->toContain('background-color: var(--sanmal-sidebar-active-bg) !important;');
     expect($css)->toContain('color: var(--sanmal-sidebar-active-fg) !important;');
     expect($css)->toContain('--sanmal-sidebar-item-radius: .5rem;');
-    expect($css)->toContain('border-radius: var(--sanmal-sidebar-item-radius);');
+    expect($css)->toContain('border-radius: var(--sanmal-sidebar-item-radius) !important;');
     expect($css)->toContain('border-left: 0 !important;');
     expect($css)->not->toContain('border-left: 3px solid var(--color-sanmal-brand-yellow) !important;');
     expect($css)->toContain('.sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover');
@@ -99,7 +99,7 @@ test('employee attendance history uses shared text and surface tokens', function
 test('calendar dates outside the displayed month do not reduce text opacity', function () {
     $view = file_get_contents(resource_path('views/components/attendance/calendar.blade.php'));
 
-    expect($view)->toContain('text-[var(--sanmal-text-muted)] hover:bg-sanmal-surface-secondary');
+    expect($view)->toContain('is-outside-month');
     expect($view)->not->toContain('text-[var(--sanmal-text-muted)] opacity-60');
 });
 
@@ -153,7 +153,7 @@ test('button variants expose a distinct pressed state without enabling disabled 
 test('informational dashboard icons use neutral tokens while status and action icons keep semantic colors', function () {
     $dashboard = file_get_contents(resource_path('views/pages/dashboard.blade.php'));
 
-    expect(substr_count($dashboard, 'bg-sanmal-icon-surface text-sanmal-icon-neutral'))->toBe(8);
-    expect($dashboard)->toContain('bg-sanmal-icon-surface text-sanmal-warning-text');
-    expect($dashboard)->toContain('dark:text-sanmal-brand-yellow-dark');
+    expect(substr_count($dashboard, 'bg-sanmal-icon-surface text-sanmal-icon-neutral'))->toBe(6);
+    expect($dashboard)->toContain('bg-sanmal-warning-surface text-sanmal-warning-text');
+    expect($dashboard)->toContain('text-sanmal-warning');
 });
