@@ -437,7 +437,8 @@ The existing matrix count remains **40 app-owned rendered page entries** as curr
 | 2026-11-11 | local environment; SHA not supplied | Admin attendance + daily recap + calendar + Employee shell + Auth test command (six test files) | FAIL (10 failed, 56 passed, 299 assertions) | Six failures in `AdminAttendancePageTest`, four in `AdminDailyAttendanceLivewireTest`; calendar, Employee shell, and Auth tests passed. Failures are not yet diagnosed. |
 | Pending | — | `npm run test:js` | NOT RUN | Await owner execution. |
 | Pending | — | `npx playwright test e2e/attendance-date-picker.spec.js` | NOT RUN | Browser evidence must be supplied by owner. |
-| Pending | — | `npm run ui:baseline` | NOT RUN | Full route/theme review remains later in the plan. |
+| 2026-11-12 | `cd5b920` + e2e/playwright commits | `npm run ui:baseline` (ADMIN_*/EMPLOYEE_* env, local server) | PASS (3 passed, 5.1m) | Extended spec: 29 admin routes (incl. create + resolved detail/edit), 10 employee routes, 2 auth routes at 360/768/1280; artifacts in `e2e/baseline-shots/`. |
+| 2026-11-12 | `cd5b920` | Browser QA: 404 (auth + public), 403, 200 % zoom (absensi, approval), reduced-motion emulation | PASS | Fallback error pages accepted per owner decision §10.5; no horizontal overflow at 640 px; transitions collapse to 1e-05s under reduced motion. |
 
 ### Local QA triage — owner output supplied 2026-11-11
 
@@ -776,3 +777,57 @@ This section records implementation and handoff only. It does not mark the T6 ta
   - `composer lint:check` (Pint): PASSED.
   - Focused UI Pest tests (`UiCardComponentTest`, `UiLayoutComponentsTest`, `ReportUiComponentsTest`, `UiModalComponentTest`): 20/20 PASSED.
   - `npm run build`: Vite compiled assets successfully (0 errors).
+
+## Release-completion QA run — 2026-11-12 (Fase 3, Task 19)
+
+**Branch:** `feature/ui-foundation-standardization` · **Tested head:** `cd5b920` (+ commits `e2e/ui-baseline.spec.js`, `playwright.config.js`)
+**Environment:** local app at `http://127.0.0.1:8000` (PHP artisan serve), MariaDB dev database, Chromium via Playwright, Light + Dark.
+
+### 1. Extended Playwright baseline
+
+`e2e/ui-baseline.spec.js` now covers, at 360 / 768 / 1280 px:
+
+| Set | Routes |
+|---|---|
+| Admin | 14 index/report routes + `/admin/clients/create`, `/admin/projects/create`, `/admin/pegawai/create`, `/admin/locations/create` + detail/edit routes resolved from the live index pages (client, project, employee, location, leave request, overtime request, attendance correction) |
+| Employee | 10 routes (`/dashboard-saya`, `/absensi`, `/riwayat-absensi`, `/permohonan`, `/permohonan/buat`, `/koreksi-absensi/buat`, `/lembur`, `/profil`, `/keamanan-akun`, `/notifikasi`) |
+| Auth (no session) | `/login`, `/ajukan-reset-password` |
+
+Command and result:
+
+```bash
+ADMIN_EMAIL=... ADMIN_PASSWORD=... EMPLOYEE_EMAIL=... EMPLOYEE_PASSWORD=... npm run ui:baseline
+# 3 passed (5.1m) — admin (3.6m), employee (1.2m), auth (12.5s)
+# artifacts: e2e/baseline-shots/{admin,employee,auth} (87 admin route renders, 6 auth renders)
+```
+
+The spec fails a route only on HTTP ≥ 500; 4xx pages are captured as screenshots instead. Playwright timeout was raised from 120 s to 900 s because the admin set now walks 29 routes × 3 widths.
+
+### 2. Error screens
+
+| Case | URL | Result |
+|---|---|---|
+| 404 authenticated | `/admin/clients/9999` | Framework fallback page ("404 Not Found"), SanMal shell absent — accepted per owner decision §10.5 (fallback accepted as-is) |
+| 404 public | `/halaman-yang-tidak-ada` | Same framework fallback, no Auth shell |
+| 403 | `/absensi` while signed in as an account without an Employee profile | Framework fallback "403 Forbidden" — correct guard behaviour (`abort_unless($user->is_active && $user->employee, 403)`) |
+
+No app-owned error screen exists today; the fallback is the documented product decision, so no branded error page was added in this branch.
+
+### 3. 200 % zoom on critical flows
+
+Zoom 200 % was approximated by rendering the 1280 px layouts in a 640 CSS px viewport (the effective CSS viewport of a 200 % zoom on a 1280 px screen).
+
+| Flow | Viewport | Result |
+|---|---|---|
+| Employee attendance (`/absensi`) | 640 px | No horizontal overflow (`scrollWidth === clientWidth === 640`); week strip, stat tiles and the clock-in form stack correctly; the employee dock stays fixed at the bottom |
+| Admin approval (`/admin/permohonan/1`) | 640 px | No horizontal overflow; decision form, reason panel and actions stack; Flux confirmation dialog remains centred |
+
+### 4. Reduced motion
+
+`prefers-reduced-motion: reduce` was emulated in Chromium (DevTools media emulation) on the approval page: computed `transition-duration` of shared buttons collapsed to `1e-05s`, and `window.matchMedia('(prefers-reduced-motion: reduce)').matches` returned `true`. Source support: `resources/css/app.css` reduced-motion blocks for controls, buttons, menu items, links, dock and press feedback, plus `motion-reduce:` utilities in the shared modal, photo preview, filter panel, dashboard action card and notification dropdown.
+
+### 5. Known items carried to release
+
+- Framework 404/403 fallback pages are unbranded (owner decision §10.5) and remain in English.
+- `backdrop-filter` on a dialog `::backdrop` is not honoured by Chromium; the blur is progressive enhancement only, the dimming and elevation are the reliable part.
+- The admin recap week strip (`x-attendance.calendar` with Alpine interaction) is now only reachable through the `x-admin.date-calendar-filter` owner; the active recap route uses the shared `x-ui.date-picker`.
