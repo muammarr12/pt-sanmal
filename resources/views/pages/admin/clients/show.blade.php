@@ -18,19 +18,19 @@
         <section aria-labelledby="client-summary-heading" class="space-y-2">
             <flux:heading id="client-summary-heading" level="2" size="lg">{{ __('Ringkasan Client') }}</flux:heading>
             <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-            <div class="border-b border-sanmal-border py-3 dark:border-sanmal-border-dark">
+            <div class="rounded-xl bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Total Site') }}</dt>
                 <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->count() }}</dd>
             </div>
-            <div class="border-b border-sanmal-border py-3 dark:border-sanmal-border-dark">
+            <div class="rounded-xl bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Site aktif') }}</dt>
                 <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->where('is_active', true)->count() }}</dd>
             </div>
-            <div class="border-b border-sanmal-border py-3 dark:border-sanmal-border-dark">
+            <div class="rounded-xl bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Site nonaktif') }}</dt>
                 <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->where('is_active', false)->count() }}</dd>
             </div>
-            <div class="border-b border-sanmal-border py-3 dark:border-sanmal-border-dark">
+            <div class="rounded-xl bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Total Project') }}</dt>
                 <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ number_format($client->projects_count) }}</dd>
             </div>
@@ -65,15 +65,15 @@
                         <x-ui.button size="base" variant="ghost" href="{{ route('admin.locations.edit', $location) }}" class="min-h-11 self-start sm:shrink-0">{{ __('Edit Site') }}</x-ui.button>
                     </div>
 
-                    <div class="mt-4 border-t border-sanmal-border/60 pt-3 dark:border-sanmal-border-dark/40">
+                    <div class="mt-4 pt-1">
                         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-semibold text-sanmal-text-primary">{{ __('Project di Site ini') }}</h4>
                             <span class="text-xs sanmal-numeric text-sanmal-text-muted">{{ number_format($location->projects_count) }} {{ __('Project') }}</span>
                         </div>
                         @if ($location->projects->isNotEmpty())
-                            <ul class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
+                            <ul class="space-y-1">
                                 @foreach ($location->projects->take(3) as $project)
-                                    <li class="flex flex-col gap-2.5 py-3 first:pt-1 sm:flex-row sm:items-center sm:justify-between">
+                                    <li class="flex flex-col gap-2.5 rounded-xl px-2 py-2.5 hover:bg-sanmal-surface-secondary/50 dark:hover:bg-sanmal-surface-elevated-dark/70 sm:flex-row sm:items-center sm:justify-between">
                                         <div class="min-w-0">
                                             <p class="break-words text-sm font-semibold leading-snug text-sanmal-text-primary">{{ $project->name }}</p>
                                             <p class="mt-0.5 sanmal-numeric text-xs text-sanmal-text-muted">{{ $project->code }} · {{ $project->project_type->label() }}</p>
