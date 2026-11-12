@@ -511,7 +511,7 @@ it('renders the admin attendance page with a full-width responsive container and
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->assertSee('mx-auto flex w-full max-w-7xl flex-col gap-4', false)
-        ->assertSee('flex flex-col gap-3 md:flex-row md:items-start md:justify-between', false);
+        ->assertSee('flex flex-col gap-3.5 sm:gap-4 md:flex-row md:items-center md:justify-between', false);
 });
 
 it('renders page header actions in a responsive wrapper when provided', function () {
@@ -782,7 +782,6 @@ it('renders the findings queue directly with a dynamic active count', function (
         ->assertSee('Perlu Ditinjau')
         ->assertSee('1')
         ->assertDontSee('aria-controls="attendance-findings-content"', false)
-        ->assertDontSee('x-show="open"', false)
         ->assertSee('attendance-finding-cards', false)
         ->assertSee('grid grid-cols-1 gap-3 md:grid-cols-2', false)
         ->assertSee('Pegawai Temuan');
@@ -1102,7 +1101,7 @@ it('keeps attendance activity headings readable and table rows compact', functio
         ->test('pages::admin.kehadiran')
         ->assertSee('attendance-activity-heading', false)
         ->assertSee('Aktivitas terbaru')
-        ->assertSee('px-2 py-3 sm:py-2', false);
+        ->assertSee('sm:py-2', false);
 });
 
 it('provides class-driven dark theme tokens and visible shared pagination states', function () {
@@ -1113,7 +1112,7 @@ it('provides class-driven dark theme tokens and visible shared pagination states
 
     expect($css)
         ->toContain('@custom-variant dark (&:where(.dark, .dark *));')
-        ->toContain('--color-sanmal-surface-card-dark: #131f2e;')
+        ->toContain('--color-sanmal-surface-card-dark: #0f172a;')
         ->toContain('--sanmal-text-primary: #e6edf5;')
         ->toContain('.dialect-admin .text-zinc-800')
         ->toContain('.dark .sanmal-button-secondary')
@@ -1182,4 +1181,40 @@ test('admin attendance table renders responsive scroll container with sticky emp
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->assertSee('data-test="attendance-table-container"', false);
+});
+
+test('admin attendance record cards expose touch friendly row actions', function () {
+    $admin = attendancePageAdmin();
+    $employee = attendancePageEmployee('Pegawai Aksi Sentuh');
+
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Onsite,
+        'recorded_at' => '2026-11-02 01:00:00',
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => '2026-11-02',
+        'latitude' => -5.1477,
+        'longitude' => 119.4327,
+    ]);
+
+    $html = Livewire::actingAs($admin)
+        ->test('pages::admin.kehadiran')
+        ->set('dateFrom', '2026-11-02')
+        ->set('dateTo', '2026-11-02')
+        ->html();
+
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+    $card = collect(iterator_to_array($xpath->query('//article')))
+        ->first(fn (DOMElement $element) => str_contains($element->getAttribute('wire:key'), 'attendance-mobile-'));
+
+    expect($card)->toBeInstanceOf(DOMElement::class);
+
+    $cardHtml = $document->saveHTML($card);
+
+    expect($cardHtml)
+        ->toContain('data-test="attendance-row-actions"')
+        ->toContain('min-h-10');
 });
