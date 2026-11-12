@@ -2,7 +2,9 @@
     <x-ui.page max-width="3xl" gap="5">
         <x-ui.page-header
             :title="__('Notifikasi sistem')"
-            :description="__('Pemberitahuan aktivitas dan perubahan yang tercatat oleh sistem.')"
+            :description="auth()->user()->unreadNotifications()->exists()
+                ? __('Pemberitahuan aktivitas dan perubahan yang tercatat oleh sistem.') . ' ' . __('Ada notifikasi yang belum dibaca.')
+                : __('Pemberitahuan aktivitas dan perubahan yang tercatat oleh sistem.')"
         >
             @if (auth()->user()->unreadNotifications()->exists())
                 <form method="POST" action="{{ route('notifications.read-all') }}">
@@ -15,12 +17,18 @@
 
         <x-ui.flash-message />
 
-        <x-ui.section>
+        <x-ui.section class="gap-4">
             @forelse ($notifications as $notification)
                 @php
                     $data = $notification->data;
                     $isResolved = ($data['event_status'] ?? null) === 'cancelled';
                     $url = $data['url'] ?? route('dashboard');
+                    $eventBadge = match ($data['event'] ?? null) {
+                        'reminder' => ['label' => __('Pengingat'), 'color' => 'amber'],
+                        'due' => ['label' => __('Jadwal dimulai'), 'color' => 'sky'],
+                        'cancelled' => ['label' => __('Dibatalkan'), 'color' => 'zinc'],
+                        default => null,
+                    };
                 @endphp
                 <x-ui.card
                     padding="p-4 sm:p-5"
@@ -38,10 +46,15 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-start justify-between gap-2">
-                                <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ $data['title'] ?? __('Notifikasi sistem') }}</h2>
-                                @if (! $notification->read_at)
-                                    <x-ui.badge color="sky">{{ __('Baru') }}</x-ui.badge>
-                                @endif
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ $data['title'] ?? __('Notifikasi sistem') }}</h2>
+                                    @if ($eventBadge)
+                                        <x-ui.badge :color="$eventBadge['color']">{{ $eventBadge['label'] }}</x-ui.badge>
+                                    @endif
+                                    @if (! $notification->read_at)
+                                        <x-ui.badge color="sky">{{ __('Baru') }}</x-ui.badge>
+                                    @endif
+                                </div>
                             </div>
                             <p class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-primary)]">{{ $data['message'] ?? __('Ada pembaruan pada akun Anda.') }}</p>
                             @if ($isResolved)
@@ -68,10 +81,14 @@
                     </article>
                 </x-ui.card>
             @empty
-                <x-ui.card padding="p-8" class="text-center">
-                    <flux:icon name="bell" class="mx-auto size-8 text-sanmal-brand-blue " />
-                    <flux:heading size="md" class="mt-3 text-[var(--sanmal-text-primary)]">{{ __('Belum ada notifikasi') }}</flux:heading>
-                    <flux:text class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Pemberitahuan sistem akan muncul di halaman ini.') }}</flux:text>
+                <x-ui.card padding="p-5 sm:p-6">
+                    <x-ui.empty-state
+                        dashed
+                        icon="bell"
+                        :title="__('Belum ada notifikasi')"
+                    >
+                        {{ __('Pemberitahuan sistem akan muncul di halaman ini.') }}
+                    </x-ui.empty-state>
                 </x-ui.card>
             @endforelse
             {{ $notifications->links() }}
