@@ -152,7 +152,9 @@ test('release_archive_excludes_environment_secrets_and_development_artifacts', f
     foreach ($entries as $entry) {
         expect($entry)->not->toMatch('#(^|/)\.env(\.|$)#');
         expect($entry)->not->toContain('node_modules/');
-        expect($entry)->not->toContain('/tests/');
+        // Hanya direktori tests milik aplikasi yang dilarang; paket vendor
+        // tetap boleh menyertakan berkas test miliknya sendiri.
+        expect($entry)->not->toContain('sanmal/tests/');
         expect($entry)->not->toContain('/.git/');
         expect($entry)->not->toContain('/storage/logs/laravel.log');
         expect($entry)->not->toContain('/bootstrap/cache/config.php');
