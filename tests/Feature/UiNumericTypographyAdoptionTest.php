@@ -13,6 +13,6 @@ it('uses the shared IBM Plex Sans numeric treatment across representative page f
 
     foreach ($numericOwners as $owner) {
         expect(file_get_contents(base_path($owner)))
-            ->toContain('sanmal-numeric', "Expected {$owner} to use the shared numeric-data typography contract.");
+            ->toContain('sanmal-numeric');
     }
 });

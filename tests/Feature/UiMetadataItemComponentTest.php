@@ -10,7 +10,7 @@ it('renders a semantic metadata item with its label and value', function () {
 
 it('provides consistent default label and value styling', function () {
     $this->blade('<dl><x-ui.metadata-item label="Jenis">Clock In</x-ui.metadata-item></dl>')
-        ->assertSee('text-sm text-zinc-500', false);
+        ->assertSee('text-sm text-sanmal-text-muted', false);
 });
 
 it('allows callers to customize label and value classes', function () {

@@ -957,7 +957,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             <div id="attendance-records" data-record-count="{{ $records->total() }}" data-test="attendance-table-container" class="attendance-responsive-table p-3 sm:p-4 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:bg-sanmal-surface-secondary">
                 <div class="attendance-mobile-list gap-3">
                 @forelse ($records as $record)
-                    <article wire:key="attendance-mobile-{{ $record->id }}" class="flex gap-3 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
+                    <x-ui.card as="article" wire:key="attendance-mobile-{{ $record->id }}" padding="p-4" class="flex gap-3">
                         <div class="w-20 shrink-0">
                             @if ($record->selfie_path)
                                 <x-ui.photo-preview
@@ -1003,14 +1003,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 </flux:modal.trigger>
                             </div>
                         </div>
-                    </article>
+                    </x-ui.card>
                 @empty
                     @if ($notYetPresent === null || $notYetPresent->isEmpty())
                         <x-admin.empty-state :message="__('Tidak ada catatan pada filter ini.')" />
                     @endif
                 @endforelse
                 @foreach (($notYetPresent ?? collect()) as $employee)
-                    <article wire:key="attendance-mobile-not-present-{{ $employee->id }}" class="flex gap-3 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
+                    <x-ui.card as="article" wire:key="attendance-mobile-not-present-{{ $employee->id }}" padding="p-4" class="flex gap-3">
                         <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
                             <flux:icon name="user" class="size-6" />
                         </div>
@@ -1018,7 +1018,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             <p class="truncate text-sm font-semibold">{{ $employee->user->name }}</p>
                             <x-ui.badge color="amber">{{ __('Belum ada absensi') }}</x-ui.badge>
                         </div>
-                    </article>
+                    </x-ui.card>
                 @endforeach
                 <div class="pt-1">{{ $records->links() }}</div>
             </div>

@@ -2,6 +2,7 @@
     'href' => null,
     'padding' => 'p-4 sm:p-5',
     'shadow' => true,
+    'as' => 'div',
 ])
 
 @if ($href !== null)
@@ -18,7 +19,7 @@
         {{ $slot }}
     </a>
 @else
-    <div
+    <{{ $as }}
         {{ $attributes->class([
             'min-w-0 rounded-2xl bg-sanmal-surface-card text-[var(--sanmal-text-primary)] transition-shadow duration-200',
             $shadow ? 'shadow-[var(--shadow-sanmal-card)]' : '',
@@ -27,5 +28,5 @@
         ]) }}
     >
         {{ $slot }}
-    </div>
+    </{{ $as }}>
 @endif

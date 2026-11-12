@@ -309,12 +309,12 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             @endif
         </x-admin.filter-panel>
 
-        <div wire:loading.delay class="min-h-24 rounded-2xl bg-sanmal-surface-card p-6 text-sm text-sanmal-text-secondary shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40" role="status">
+        <x-ui.card wire:loading.delay padding="p-6" class="min-h-24 text-sm text-sanmal-text-secondary" role="status">
             {{ __('Memuat rekap absensi...') }}
-        </div>
+        </x-ui.card>
 
         @if ($this->rows->count() > 0)
-            <div wire:loading.remove class="hidden overflow-hidden rounded-2xl bg-sanmal-surface-card shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40 lg:block">
+            <x-ui.card wire:loading.remove padding="p-0" class="hidden overflow-hidden lg:block">
                 <table aria-label="{{ __('Daftar rekap absensi harian') }}" class="w-full min-w-0 border-collapse text-left text-sm">
                     <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-sanmal-text-secondary">
                         <tr>
@@ -437,7 +437,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                             </tbody>
                         @endforeach
                 </table>
-            </div>
+            </x-ui.card>
 
             <div class="daily-attendance-mobile-list grid gap-3 lg:hidden" wire:loading.remove>
                 @foreach ($this->rows as $row)
@@ -449,7 +449,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                         $clockOut = $daily['events']->first(fn ($event) => $event->type === AttendanceType::ClockOut);
                         $employeeName = $employee->user?->name ?? 'Pegawai #'.$employee->id;
                     @endphp
-                    <article wire:key="daily-attendance-mobile-{{ $employee->id }}" x-data="{ expanded: false }" class="min-w-0 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
+                    <x-ui.card as="article" wire:key="daily-attendance-mobile-{{ $employee->id }}" padding="p-4" class="min-w-0" x-data="{ expanded: false }">
                         <div class="flex min-w-0 items-start justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
                                 <x-ui.avatar :name="$employeeName" size="sm" />
@@ -547,7 +547,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                 <p class="mt-3 text-sm text-sanmal-text-secondary">{{ __('Belum ada aktivitas tambahan pada tanggal ini.') }}</p>
                             @endif
                         </section>
-                    </article>
+                    </x-ui.card>
                 @endforeach
             </div>
         @else

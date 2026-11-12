@@ -2,8 +2,8 @@
 
 it('renders a content card with a modern shadow surface, default spacing, and forwarded attributes', function () {
     $this->blade('<x-ui.card class="md:col-span-2"><p>Konten card</p></x-ui.card>')
-        ->assertSee('rounded-xl bg-sanmal-surface-card text-[var(--sanmal-text-primary)]', false)
-        ->assertSee('shadow-', false)
+        ->assertSee('rounded-2xl bg-sanmal-surface-card text-[var(--sanmal-text-primary)]', false)
+        ->assertSee('shadow-[var(--shadow-sanmal-card)]', false)
         ->assertSee('p-4 sm:p-5', false)
         ->assertSee('md:col-span-2', false)
         ->assertDontSee('<a', false)

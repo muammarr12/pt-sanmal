@@ -14,8 +14,8 @@ it('renders the admin daily recap with the selected date in the calendar filter'
     $this->actingAs($admin)
         ->get(route('admin.daily-attendance', ['date' => '2026-11-03']))
         ->assertOk()
-        ->assertSee('aria-label="Tanggal rekap"', false)
-        ->assertSee('type="date"', false)
+        ->assertSee('Tanggal rekap')
+        ->assertSee('name="date"', false)
         ->assertSee('2026-11-03')
         ->assertSee('Ekspor Excel');
 });

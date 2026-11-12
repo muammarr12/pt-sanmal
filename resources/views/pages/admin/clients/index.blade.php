@@ -75,7 +75,7 @@
             </div>
 
             @if ($offices->count() > 0)
-                <div class="hidden overflow-hidden rounded-2xl bg-sanmal-surface-card shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40 md:block">
+                <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[760px] text-left text-sm">
                             <thead class="bg-sanmal-surface-secondary text-xs text-sanmal-text-secondary dark:bg-sanmal-surface-secondary-dark">
@@ -102,11 +102,11 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </x-ui.card>
 
                 <div class="grid gap-2.5 md:hidden">
                     @foreach ($offices as $office)
-                        <article class="min-w-0 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
+                        <x-ui.card as="article" padding="p-4" class="min-w-0">
                             <div class="flex min-w-0 items-start justify-between gap-3">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -136,7 +136,7 @@
                                     <span>{{ number_format($office->attendance_records_count) }} {{ __('catatan absensi') }}</span>
                                 </div>
                             </div>
-                        </article>
+                        </x-ui.card>
                     @endforeach
                 </div>
             @else
@@ -161,7 +161,7 @@
             </div>
 
             @if ($clients->count() > 0)
-                <div class="hidden overflow-hidden rounded-2xl bg-sanmal-surface-card shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40 md:block">
+                <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[760px] text-left text-sm">
                             <thead class="bg-sanmal-surface-secondary text-xs text-sanmal-text-secondary dark:bg-sanmal-surface-secondary-dark">
@@ -198,11 +198,11 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </x-ui.card>
 
                 <div class="grid gap-3 md:hidden">
                     @foreach ($clients as $client)
-                        <article class="min-w-0 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:border dark:border-sanmal-border-dark/40">
+                        <x-ui.card as="article" padding="p-4" class="min-w-0">
                             <div class="flex min-w-0 items-start justify-between gap-3">
                                 <div class="min-w-0 flex-1">
                                     <a
@@ -256,7 +256,7 @@
                                     {{ __('Detail Client') }}
                                 </x-ui.button>
                             </div>
-                        </article>
+                        </x-ui.card>
                     @endforeach
                 </div>
             @else
