@@ -39,9 +39,7 @@ test('release extraction keeps the document root free of application internals',
         ->and(is_dir($destination.'/sanmal/storage/app/private'))->toBeTrue()
         ->and(file_exists($destination.'/sanmal/.env'))->toBeFalse();
 
-    unlink($documentRoot.'/index.php');
-    unlink($documentRoot.'.htaccess');
-    rmdir($documentRoot);
+    // Pembersihan direktori ekstraksi ditangani ReleasePackage::removeDirectory().
 });
 
 test('release boots with only php, the production autoloader, and the compiled vite manifest', function () {
