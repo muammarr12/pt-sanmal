@@ -18,6 +18,7 @@
                 autofocus
                 autocomplete="email"
                 placeholder="nama@sanmal.co.id"
+                class="!h-12"
             />
 
             <!-- Password -->
@@ -29,6 +30,7 @@
                     required
                     autocomplete="current-password"
                     :placeholder="__('Kata sandi')"
+                    class="!h-12"
                     viewable
                 />
 
