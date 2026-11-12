@@ -262,11 +262,11 @@
                                         readonly
                                         autocomplete="off"
                                         spellcheck="false"
-                                        class="min-h-11 w-full min-w-0 rounded-xl bg-sanmal-surface-secondary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] shadow-inner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-secondary-dark"
+                                        class="h-10 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-inset-dark"
                                     />
                                     <button
                                         type="button"
-                                        class="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-xl text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-inset hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)]"
+                                        class="absolute inset-y-0 right-0 inline-flex min-h-10 min-w-11 items-center justify-center rounded-r-lg text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-inset hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)]"
                                         x-on:click="passwordVisible = !passwordVisible"
                                         x-bind:aria-label="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password'"
                                         x-bind:aria-pressed="passwordVisible"

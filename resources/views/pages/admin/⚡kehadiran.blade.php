@@ -1190,14 +1190,21 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 <flux:heading size="lg">{{ __('Koreksi timestamp') }}</flux:heading>
                                 <flux:text class="mt-1">{{ $record->employee->user->name }} · {{ $record->type->label() }}</flux:text>
                             </div>
-                            <label class="grid gap-1 text-sm">
-                                <span class="font-medium">{{ __('Waktu efektif') }}</span>
-                                <input type="datetime-local" name="recorded_at_local" required value="{{ $record->effectiveRecordedAtLocal()->format('Y-m-d\TH:i') }}" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm">
-                            </label>
-                            <label class="grid gap-1 text-sm">
-                                <span class="font-medium">{{ __('Alasan wajib') }}</span>
-                                <textarea name="reason" required minlength="5" maxlength="2000" rows="3" class="rounded-md border-sanmal-border bg-sanmal-surface-primary text-sm"></textarea>
-                            </label>
+                            <x-ui.input
+                                type="datetime-local"
+                                name="recorded_at_local"
+                                :label="__('Waktu efektif')"
+                                :value="$record->effectiveRecordedAtLocal()->format('Y-m-d\TH:i')"
+                                required
+                            />
+                            <x-ui.textarea
+                                name="reason"
+                                :label="__('Alasan wajib')"
+                                required
+                                minlength="5"
+                                maxlength="2000"
+                                rows="3"
+                            />
                             <div class="grid gap-1 rounded-lg border border-sanmal-warning/25 bg-sanmal-warning/5 p-3">
                                 <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Koreksi akan langsung diterapkan setelah disimpan.') }}</p>
                                 <p class="text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Timestamp asli tetap tersimpan dan perubahan tercatat dalam audit log.') }}</p>
