@@ -128,14 +128,27 @@ Belum dijalankan (memerlukan akun cPanel): unggah/ekstraksi, pembuatan `.env`, m
 | Item | Nilai |
 |---|---|
 | Perintah | `bash scripts/build-release.sh ../release-artifacts/sanmal-cpanel-release.zip` |
-| Source commit | `53d37dbc` (head cabang `feature/ui-foundation-standardization`; `main` belum memuat pekerjaan ini karena merge masih milik owner) |
-| Ukuran arsip | 59 MB |
-| SHA256 | `864e6001a73a32868f3d3d2dffc22ee937c855bb0b3b0e2413a840646b2377c7` |
+| Source commit | `a7b49710` (head cabang `feature/ui-foundation-standardization`; `main` belum memuat pekerjaan ini karena merge masih milik owner) |
+| Ukuran arsip | 18 MB (sebelum perbaikan higiene arsip: 59 MB — 41 MB artefak dev ikut terbawa) |
+| SHA256 | `c87f8e82cc6180cd026e4ce0485e9f06a3001635d38a6fe480bba224f7e9c728` |
 | Berkas pendamping | `sanmal-cpanel-release.commit`, `sanmal-cpanel-release.sha256` |
 | Isi | `sanmal/` (aplikasi + `vendor/` produksi + `public/build`) dan `public_html/` (`index.php` adapter + `.htaccess`) |
-| Verifikasi | `tests/Feature/Deployment` → 6 passed; suite penuh → 689 test, 687 passed, 2 skipped, 0 failed |
+| Verifikasi | `tests/Feature/Deployment` → 7 passed; suite penuh → dijalankan ulang setelah perbaikan (lihat catatan review di bawah) |
 
 Arsip sengaja **tidak** disimpan di dalam repository (artefak.binary); simpan di luar repo atau di penyimpanan artefak CI.
+
+## 4d. Hasil review akhir cabang dan perbaikannya
+
+Reviewer independen menemukan 1 Critical dan 3 Important; semuanya diperbaiki dalam satu pass dengan test RED→GREEN:
+
+| Temuan | Perbaikan | Bukti |
+|---|---|---|
+| **Critical** — adapter `public_html/index.php` mendefinisikan `LARAVEL_START` yang juga didefinisikan `public/index.php` → warning "Constant already defined" pada setiap request produksi | Adapter tidak lagi mendefinisikan konstanta; `ReleaseBootTest` mengeksekusi adapter sungguhan dan memastikan tidak ada warning | `tests/Feature/Deployment/ReleaseBootTest.php` |
+| **Important** — arsip memuat artefak dev (cache PhpSpreadsheet 28 MB, cache laravel-excel 11 MB, `storage/framework/testing`, `.agents/`, `.superpowers/`) | Exclude baru pada build script + assertion "writable framework directories kosong"; arsip turun 59 MB → **18 MB** | `tests/Feature/Deployment/ReleasePackageTest.php` |
+| **Important** — id DOM duplikat pada modal koreksi absensi (`recorded_at_local`, `reason` berulang per record) | Id dibuat unik per record (`recorded_at_local_{id}`, `reason_{id}`); nama field/payload tidak berubah | `tests/Feature/AdminAttendancePageTest.php` |
+| **Important** — kontras tombol aksi absensi turun (warning + teks putih ≈ 4,45:1, hover alpha menurunkan kontras) | Token warning digelapkan ke `#a35c08` (≥ 4,5:1), hover diganti `brightness-95` + `active:brightness-90` (tanpa alpha), test kontras di `DesignTokensTest` | `tests/Feature/DesignTokensTest.php` |
+
+Minor yang sengaja ditunda (tercatat di ledger, menunggu keputusan owner): target sentuh tombol disclosure filter 32 px, whitelist prop `as` pada `x-ui.card`, ritme `space-y` antar form, `aria-describedby` pada select lokasi proyek, query notifikasi ganda, shell halaman ganti-password awal, dan ketergantungan test paket pada toolchain Node.
 
 ## 5. Go / no-go
 
