@@ -3,7 +3,11 @@
         <x-ui.page-header
             :title="__('Tambah Proyek')"
             :description="__('Daftarkan pekerjaan kalibrasi atau pelatihan untuk satu Client dan satu lokasi Site.')"
-        />
+        >
+            <x-ui.button :href="route('admin.projects.index')" variant="outline" icon="arrow-left">
+                {{ __('Kembali ke Daftar Proyek') }}
+            </x-ui.button>
+        </x-ui.page-header>
 
         <x-admin.flash-message />
 
