@@ -211,19 +211,19 @@ new #[Title('Keamanan Akun')] class extends Component {
     }
 }; ?>
 
-<x-ui.page max-width="3xl" gap="4">
+<x-ui.page max-width="3xl" gap="6">
     <x-ui.page-header
         :title="__('Keamanan Akun')"
         :description="__('Kelola email login dan kata sandi. Konfirmasi kata sandi diperlukan sebelum membuka halaman ini.')"
     />
 
-    <x-ui.card padding="p-6">
+    <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
         <flux:heading size="lg">{{ __('Alamat email') }}</flux:heading>
-        <flux:subheading class="mt-1">
+        <flux:subheading>
             {{ __('Gunakan email yang dapat Anda akses. Email baru harus diverifikasi sebelum dianggap terverifikasi.') }}
         </flux:subheading>
 
-        <form wire:submit="updateEmail" class="mt-5 space-y-4">
+        <form wire:submit="updateEmail" class="space-y-4">
             <x-ui.input
                 name="email"
                 wire:model="email"
@@ -233,8 +233,8 @@ new #[Title('Keamanan Akun')] class extends Component {
                 autocomplete="email"
             />
 
-            <div class="flex justify-end">
-                <x-ui.button variant="primary" type="submit" wire:loading.attr="disabled" wire:target="updateEmail">
+            <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                <x-ui.button variant="primary" type="submit" class="w-full sm:w-auto" wire:loading.attr="disabled" wire:target="updateEmail">
                     {{ __('Simpan email') }}
                 </x-ui.button>
             </div>
@@ -255,19 +255,19 @@ new #[Title('Keamanan Akun')] class extends Component {
         @endif
 
         @if (session('status') === 'verification-link-sent')
-            <flux:text class="mt-3 text-sm font-medium text-sanmal-success-text ">
+            <flux:text class="mt-3 text-sm font-medium text-sanmal-success-text">
                 {{ __('Tautan verifikasi telah dikirim ke alamat email Anda.') }}
             </flux:text>
         @endif
     </x-ui.card>
 
-    <x-ui.card padding="p-6">
+    <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
         <flux:heading size="lg">{{ __('Ubah kata sandi') }}</flux:heading>
-        <flux:subheading class="mt-1">
+        <flux:subheading>
             {{ __('Gunakan kata sandi yang kuat dan tidak digunakan pada layanan lain.') }}
         </flux:subheading>
 
-        <form wire:submit="updatePassword" class="mt-5 space-y-5">
+        <form wire:submit="updatePassword" class="space-y-5">
             <x-ui.input
                 name="current_password"
                 wire:model="current_password"
@@ -298,8 +298,8 @@ new #[Title('Keamanan Akun')] class extends Component {
                 viewable
             />
 
-            <div class="flex justify-end">
-                <x-ui.button variant="primary" type="submit" wire:loading.attr="disabled" wire:target="updatePassword">
+            <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                <x-ui.button variant="primary" type="submit" class="w-full sm:w-auto" wire:loading.attr="disabled" wire:target="updatePassword">
                     {{ __('Perbarui kata sandi') }}
                 </x-ui.button>
             </div>
