@@ -3,6 +3,7 @@
 namespace Tests\Feature\Deployment;
 
 use RuntimeException;
+use Tests\Support\ReleasePackage;
 use Tests\TestCase;
 
 /**
