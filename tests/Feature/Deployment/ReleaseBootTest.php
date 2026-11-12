@@ -19,6 +19,8 @@ test('release extraction keeps the document root free of application internals',
 
     $documentRoot = $destination.'/public_html';
 
+    file_put_contents('/tmp/opencode/boot-debug.txt', "destination=".$destination." entries=".json_encode(scandir($documentRoot) ?: [])." archive=".ReleasePackage::archivePath()."\n", FILE_APPEND);
+
     expect(is_dir($documentRoot))->toBeTrue()
         ->and(is_dir($destination.'/sanmal'))->toBeTrue()
         ->and(is_file($documentRoot.'/index.php'))->toBeTrue()
