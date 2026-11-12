@@ -77,7 +77,7 @@ final class ReleasePackage
         return $entries;
     }
 
-    public static function extractTo(string $destination): void
+    public static function extractTo(string $destination): string
     {
         $zip = new ZipArchive;
 
@@ -87,5 +87,30 @@ final class ReleasePackage
 
         $zip->extractTo($destination);
         $zip->close();
+
+        // Ekstraksi memakai ruang disk sementara; dibersihkan otomatis saat proses selesai.
+        register_shutdown_function(function () use ($destination) {
+            self::removeDirectory($destination);
+        });
+
+        return $destination;
+    }
+
+    public static function removeDirectory(string $directory): void
+    {
+        if (! is_dir($directory)) {
+            return;
+        }
+
+        $items = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST
+        );
+
+        foreach ($items as $item) {
+            $item->isDir() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
+        }
+
+        @rmdir($directory);
     }
 }
