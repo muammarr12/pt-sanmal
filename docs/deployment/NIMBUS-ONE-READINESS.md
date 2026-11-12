@@ -123,6 +123,20 @@ Menjalankan `overtime:refresh-states` dan `attendance:detect-findings` sesuai ja
 
 Belum dijalankan (memerlukan akun cPanel): unggah/ekstraksi, pembuatan `.env`, migrasi, cron, smoke test, dan rollback (lihat §5 runbook dan §2 P-01…P-10).
 
+## 4c. Kandidat rilis (Task 27, langkah 1)
+
+| Item | Nilai |
+|---|---|
+| Perintah | `bash scripts/build-release.sh ../release-artifacts/sanmal-cpanel-release.zip` |
+| Source commit | `53d37dbc` (head cabang `feature/ui-foundation-standardization`; `main` belum memuat pekerjaan ini karena merge masih milik owner) |
+| Ukuran arsip | 59 MB |
+| SHA256 | `864e6001a73a32868f3d3d2dffc22ee937c855bb0b3b0e2413a840646b2377c7` |
+| Berkas pendamping | `sanmal-cpanel-release.commit`, `sanmal-cpanel-release.sha256` |
+| Isi | `sanmal/` (aplikasi + `vendor/` produksi + `public/build`) dan `public_html/` (`index.php` adapter + `.htaccess`) |
+| Verifikasi | `tests/Feature/Deployment` → 6 passed; suite penuh → 689 test, 687 passed, 2 skipped, 0 failed |
+
+Arsip sengaja **tidak** disimpan di dalam repository (artefak.binary); simpan di luar repo atau di penyimpanan artefak CI.
+
 ## 5. Go / no-go
 
 **Status: NO-GO untuk deploy produksi** sampai:
