@@ -9,7 +9,7 @@ it('renders the collapsible admin filter trigger as an accessible icon-only butt
         ->assertSee('aria-expanded', false)
         ->assertSee('aria-controls', false)
         ->assertSee('x-id=', false)
-        ->assertSee('chevron-down', false)
+        ->assertSee('data-flux-icon', false)
         ->assertSee('rotate-180', false)
         ->assertDontSee('>Buka<', false)
         ->assertDontSee('>Lipat<', false)
@@ -20,7 +20,7 @@ it('keeps non-collapsible admin filter panels free of disclosure controls', func
     $this->blade(
         '<x-admin.filter-panel title="Filter"><span>Filter content</span></x-admin.filter-panel>'
     )
-        ->assertDontSee('chevron-down', false)
+        ->assertDontSee('data-flux-icon', false)
         ->assertDontSee('aria-expanded', false)
         ->assertSee('Filter content');
 });
