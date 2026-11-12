@@ -2,16 +2,21 @@
     <x-ui.page max-width="2xl">
         <x-admin.page-header
             :title="__('Tambah Akun')"
-        />
+            :description="__('Buat akun login sekaligus data kepegawaiannya.')"
+        >
+            <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" icon="arrow-left">
+                {{ __('Kembali ke Daftar Akun') }}
+            </x-ui.button>
+        </x-admin.page-header>
 
         <x-admin.flash-message />
 
         <x-ui.card padding="p-5 sm:p-6" class="overflow-hidden">
-            <form method="POST" action="{{ route('admin.employees.store') }}" class="space-y-5" x-data="{ accountRole: @js(old('role', 'employee')), position: @js(old('position', 'technician')) }" novalidate>
+            <form method="POST" action="{{ route('admin.employees.store') }}" class="space-y-8" x-data="{ accountRole: @js(old('role', 'employee')), position: @js(old('position', 'technician')) }" novalidate>
                 @csrf
 
-                <fieldset class="grid min-w-0 gap-4">
-                    <legend class="mb-1 text-sm font-semibold text-[var(--sanmal-text-primary)]">
+                <fieldset class="grid min-w-0 gap-4 sm:gap-5">
+                    <legend class="mb-1.5 text-base font-semibold text-[var(--sanmal-text-primary)]">
                         {{ __('Akun login') }}
                     </legend>
 
@@ -40,8 +45,8 @@
                     </x-ui.select>
                 </fieldset>
 
-                <fieldset class="grid min-w-0 gap-4 border-t border-sanmal-border/60 pt-5 dark:border-sanmal-border-dark/40 sm:grid-cols-2">
-                    <legend class="mb-1 text-sm font-semibold text-[var(--sanmal-text-primary)] sm:col-span-2">
+                <fieldset class="grid min-w-0 gap-4 sm:grid-cols-2 sm:gap-5">
+                    <legend class="mb-1.5 text-base font-semibold text-[var(--sanmal-text-primary)] sm:col-span-2">
                         {{ __('Data kepegawaian') }}
                     </legend>
 
@@ -104,8 +109,7 @@
                     />
                 </fieldset>
 
-
-                <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border/60 pt-5 dark:border-sanmal-border-dark/40 sm:flex-row sm:justify-end">
+                <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                     <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
                         {{ __('Batal') }}
                     </x-ui.button>
