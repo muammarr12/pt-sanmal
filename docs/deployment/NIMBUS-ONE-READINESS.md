@@ -111,6 +111,18 @@ Menjalankan `overtime:refresh-states` dan `attendance:detect-findings` sesuai ja
 | Memori | `memory_limit` lokal 128 MB; build Vite & ekspor XLSX butuh headroom (`phpunit.xml` memakai 256 M) | batas akun belum dikonfirmasi | perlu P-07; konfigurasi yang disarankan: `memory_limit=256M` |
 | Database | 110 paket produksi + tabel absensi, audit, temuan, notifikasi, sesi, antrean | kuota DB belum dikonfirmasi | perlu P-07 |
 
+## 4b. Bukti paket rilis (Task 26)
+
+| Item | Nilai |
+|---|---|
+| Script build | `scripts/build-release.sh <output-zip-path>` (menolak working tree kotor, membangun aset, `composer install --no-dev`, membuat adapter `public_html/`) |
+| Test paket | `tests/Feature/Deployment/ReleasePackageTest.php` — 4 test (isi runtime + vendor produksi, manifest Vite, pengecualian rahasia/dev, privat di luar document root) — **4 passed** |
+| Test boot/layout | `tests/Feature/Deployment/ReleaseBootTest.php` — 2 test (document root hanya berisi `index.php` + `.htaccess`; boot aplikasi staging dengan PHP saja, autoloader produksi, dan manifest Vite tanpa dev-server) — **2 passed** |
+| Isi arsip | `sanmal/` (aplikasi + `vendor/` produksi + `public/build`) dan `public_html/` (`index.php` adapter + `.htaccess`) |
+| Runbook | `docs/deployment/NIMBUS-ONE-CPANEL.md` |
+
+Belum dijalankan (memerlukan akun cPanel): unggah/ekstraksi, pembuatan `.env`, migrasi, cron, smoke test, dan rollback (lihat §5 runbook dan §2 P-01…P-10).
+
 ## 5. Go / no-go
 
 **Status: NO-GO untuk deploy produksi** sampai:
