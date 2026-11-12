@@ -94,6 +94,8 @@ test('release_archive_keeps_writable_framework_directories_empty', function () {
             $entries,
             fn (string $entry): bool => str_starts_with($entry, $directory.'/')
                 && ! str_ends_with($entry, '/.gitignore')
+                // Subdirektori kosong yang memang disiapkan untuk runtime.
+                && $entry !== 'sanmal/storage/framework/cache/data'
         );
 
         expect($unexpected)->toBe([], "Direktori writable {$directory} harus kosong pada arsip rilis.");
