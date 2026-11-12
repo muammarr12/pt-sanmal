@@ -65,7 +65,7 @@
                                 x-cloak
                                 x-text="error"
                                 role="alert"
-                                class="absolute left-1/2 top-[18%] z-30 w-[90%] -translate-x-1/2 rounded-lg bg-red-950/90 px-3 py-2 text-center text-sm text-white shadow-lg"
+                                class="absolute left-1/2 top-[18%] z-30 w-[90%] -translate-x-1/2 rounded-lg bg-sanmal-danger/90 px-3 py-2 text-center text-sm text-white shadow-lg"
                             ></div>
 
                             <div x-show="busy" x-cloak class="absolute inset-0 z-30 flex items-center justify-center bg-black/35 text-sm font-medium text-white">
@@ -81,7 +81,7 @@
                                 role="status"
                                 aria-live="polite"
                                 class="max-w-full text-center text-xs text-white/80"
-                                :class="locationSnapshotFailed ? 'text-red-300' : 'text-white/80'"
+                                :class="locationSnapshotFailed ? 'text-sanmal-danger-text' : 'text-white/80'"
                             ></p>
                             <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                                 <button
@@ -163,20 +163,20 @@
                     x-cloak
                     role="status"
                     aria-live="polite"
-                    class="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                    class="rounded-xl bg-sanmal-surface-secondary p-3 text-sm text-sanmal-text-secondary  "
                 >
                     {{ __('Memeriksa izin dan layanan lokasi. Proses pencarian lokasi dibatasi 5 detik setelah izin diberikan; koordinat dapat menyusul.') }}
                 </div>
 
-                <div x-show="fallback && ! active" x-cloak class="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                <div x-show="fallback && ! active" x-cloak class="rounded-xl bg-sanmal-surface-secondary p-3 text-sm text-sanmal-text-secondary  ">
                     <p>{{ __('Kamera tidak tersedia. Pastikan izin kamera diberikan dan halaman dibuka melalui HTTPS atau localhost.') }}</p>
-                    <p x-show="error" x-text="error" class="mt-1 text-red-600 dark:text-red-400"></p>
+                    <p x-show="error" x-text="error" class="mt-1 text-sanmal-danger-text "></p>
                 </div>
 
-                <flux:text x-show="$wire.latitude !== null" x-cloak class="text-sm text-green-600 dark:text-green-400">
+                <flux:text x-show="$wire.latitude !== null" x-cloak class="text-sm text-sanmal-success-text ">
                     {{ __('Lokasi terambil') }} &middot; {{ __('akurasi') }} &plusmn;<span x-text="Math.round($wire.accuracy ?? 0)"></span> m
                 </flux:text>
 
-                <flux:text x-show="error && ! active" x-cloak x-text="error" class="text-sm text-red-500"></flux:text>
-                @error('selfie') <flux:text class="text-red-500">{{ $message }}</flux:text> @enderror
+                <flux:text x-show="error && ! active" x-cloak x-text="error" class="text-sm text-sanmal-danger-text"></flux:text>
+                @error('selfie') <flux:text class="text-sanmal-danger-text">{{ $message }}</flux:text> @enderror
             </div>

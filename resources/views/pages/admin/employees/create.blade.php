@@ -1,18 +1,22 @@
 <x-layouts::app :title="__('Tambah Akun')">
-    <x-ui.page class="!max-w-2xl gap-5">
+    <x-ui.page max-width="2xl">
         <x-admin.page-header
             :title="__('Tambah Akun')"
-            :description="__('Buat akun Employee atau Admin beserta data kepegawaiannya.')"
-        />
+            :description="__('Buat akun login sekaligus data kepegawaiannya.')"
+        >
+            <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" icon="arrow-left">
+                {{ __('Kembali ke Daftar Akun') }}
+            </x-ui.button>
+        </x-admin.page-header>
 
         <x-admin.flash-message />
 
-        <x-ui.card padding="p-5 sm:p-6">
-            <form method="POST" action="{{ route('admin.employees.store') }}" class="space-y-6" x-data="{ accountRole: @js(old('role', 'employee')) }">
+        <x-ui.card padding="p-5 sm:p-6" class="overflow-hidden">
+            <form method="POST" action="{{ route('admin.employees.store') }}" class="space-y-8" x-data="{ accountRole: @js(old('role', 'employee')), position: @js(old('position', 'technician')) }" novalidate>
                 @csrf
 
-                <fieldset class="grid min-w-0 gap-4">
-                    <legend class="mb-1 text-sm font-semibold text-[var(--sanmal-text-primary)]">
+                <fieldset class="grid min-w-0 gap-4 sm:gap-5">
+                    <legend class="mb-1.5 text-base font-semibold text-[var(--sanmal-text-primary)]">
                         {{ __('Akun login') }}
                     </legend>
 
@@ -34,28 +38,30 @@
                         name="role"
                         :label="__('Jenis akun')"
                         :value="old('role', 'employee')"
-                        x-on:change="accountRole = $event.target.value"
+                        x-on:change="accountRole = $event.target.value; position = accountRole === 'admin' ? 'staff_administration' : 'technician'"
                     >
                         <flux:select.option value="employee">{{ __('Employee') }}</flux:select.option>
                         <flux:select.option value="admin">{{ __('Admin') }}</flux:select.option>
                     </x-ui.select>
                 </fieldset>
 
-                <fieldset class="grid min-w-0 gap-4 sm:grid-cols-2">
-                    <legend class="mb-1 text-sm font-semibold text-[var(--sanmal-text-primary)] sm:col-span-2">
+                <fieldset class="grid min-w-0 gap-4 sm:grid-cols-2 sm:gap-5">
+                    <legend class="mb-1.5 text-base font-semibold text-[var(--sanmal-text-primary)] sm:col-span-2">
                         {{ __('Data kepegawaian') }}
                     </legend>
 
                     <x-ui.input
                         name="employee_number"
                         :label="__('Nomor pegawai')"
-                        :description="__('Dibuat otomatis oleh sistem dan tidak dapat diubah.')"
                         :value="$employeeNumberPreview"
                         readonly
                     />
 
                     <x-ui.input
                         name="phone"
+                        type="tel"
+                        autocomplete="tel"
+                        inputmode="tel"
                         :label="__('Nomor telepon')"
                         :value="old('phone')"
                     />
@@ -63,8 +69,11 @@
                     <div x-show="accountRole === 'employee'" x-cloak>
                         <x-ui.select
                             name="position"
+                            id="employee-position"
                             :label="__('Jabatan Employee')"
                             :value="old('position')"
+                            x-bind:value="position"
+                            x-on:change="position = $event.target.value"
                             x-bind:disabled="accountRole !== 'employee'"
                         >
                             @foreach ($employeePositions as $position)
@@ -78,8 +87,11 @@
                     <div x-show="accountRole === 'admin'" x-cloak>
                         <x-ui.select
                             name="position"
+                            id="admin-position"
                             :label="__('Jabatan Admin')"
                             :value="old('position')"
+                            x-bind:value="position"
+                            x-on:change="position = $event.target.value"
                             x-bind:disabled="accountRole !== 'admin'"
                         >
                             @foreach ($adminPositions as $position)
@@ -90,19 +102,14 @@
                         </x-ui.select>
                     </div>
 
-                    <x-ui.input
+                    <x-ui.date-picker
                         name="joined_at"
-                        type="date"
                         :label="__('Tanggal bergabung')"
                         :value="old('joined_at')"
                     />
                 </fieldset>
 
-                <flux:callout variant="warning">
-                    {{ __('Password sementara dibuat otomatis. Tautan aktivasi dikirim ke email akun; jika email gagal, admin dapat menyalin password sementara dari halaman detail akun.') }}
-                </flux:callout>
-
-                <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                     <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
                         {{ __('Batal') }}
                     </x-ui.button>

@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Manajemen Akun')">
-    <x-ui.page x-data="{ filterOpen: false }">
+    <x-ui.page>
         <x-admin.page-header
             :title="__('Manajemen Pegawai')"
             :description="__('Kelola akun Employee dan Admin beserta data kepegawaiannya.')"
@@ -8,7 +8,6 @@
                 <x-ui.button href="{{ route('admin.password-reset-requests.index') }}" variant="outline">
                     {{ __('Permintaan reset password') }}
                 </x-ui.button>
-                <x-ui.filter-toggle controls="employee-filter-dialog" :count="(int) request()->filled('q') + (int) request()->filled('status')" />
                 @if (auth()->user()?->isSuperadmin())
                     <x-ui.button href="{{ route('admin.employees.create') }}" variant="primary" icon="plus">
                         {{ __('Tambah akun') }}
@@ -19,10 +18,15 @@
 
         <x-admin.flash-message />
 
-        <x-ui.filter-panel id="employee-filter-dialog" :title="__('Filter akun')">
+        @php
+            $activeFilterCount = (int) request()->filled('q') + (int) request()->filled('status');
+            $activeFilterSummary = $activeFilterCount.' aktif';
+        @endphp
+
+        <x-admin.filter-panel :collapsible="true" title="Filter akun" :summary="$activeFilterSummary">
             <form
                 method="GET"
-                class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
+                class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.7fr)_auto] xl:items-end"
             >
                 <x-ui.input
                     name="q"
@@ -38,7 +42,7 @@
                     <flux:select.option value="inactive">{{ __('Nonaktif') }}</flux:select.option>
                 </x-ui.select>
 
-                <div class="flex gap-2 sm:col-span-2 sm:justify-end lg:col-span-1">
+                <div class="flex flex-wrap gap-2 md:col-span-2 md:justify-end xl:col-span-1">
                     <x-ui.button
                         type="submit"
                         variant="outline"
@@ -61,7 +65,7 @@
                     @endif
                 </div>
             </form>
-        </x-ui.filter-panel>
+        </x-admin.filter-panel>
 
         @if ($employees->count())
             <p class="text-sm text-[var(--sanmal-text-muted)]">
@@ -93,11 +97,11 @@
                                 <x-admin.employee-status-badge :user="$employee->user" class="shrink-0" />
                             </div>
 
-                            <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-sanmal-border pt-3 text-sm dark:border-sanmal-border-dark">
+                            <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-sanmal-border pt-3 text-sm">
                                 <x-ui.metadata-item
                                     :label="__('Nomor pegawai')"
                                     label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                    value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)]"
+                                    value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
                                 >{{ $employee->employee_number ?: '—' }}</x-ui.metadata-item>
                                 <x-ui.metadata-item
                                     :label="__('Role')"
@@ -109,9 +113,14 @@
                                     label-class="text-xs text-[var(--sanmal-text-muted)]"
                                     value-class="mt-0.5 break-words font-medium text-[var(--sanmal-text-primary)]"
                                 >{{ $employee->positionLabel() ?: '—' }}</x-ui.metadata-item>
+                                <x-ui.metadata-item
+                                    :label="__('Nomor telepon')"
+                                    label-class="text-xs text-[var(--sanmal-text-muted)]"
+                                    value-class="mt-0.5 break-all font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
+                                >{{ $employee->phone ?: '—' }}</x-ui.metadata-item>
                             </dl>
 
-                            <div class="mt-auto border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
+                            <div class="mt-auto border-t border-sanmal-border pt-3">
                                 <x-ui.button
                                     size="sm"
                                     variant="outline"
@@ -133,21 +142,59 @@
                     aria-label="{{ __('Tabel manajemen akun; geser horizontal untuk melihat seluruh kolom') }}"
                     tabindex="0"
                 >
-                    <table class="min-w-[52rem] w-full text-sm">
-                        <thead class="bg-sanmal-surface-secondary text-left dark:bg-sanmal-surface-secondary-dark">
+                    @php
+                        $currentSort = $sort;
+                        $currentDirection = $direction;
+                        $sortQuery = request()->query();
+                        unset($sortQuery['page']);
+                        $sortUrl = function (string $column) use ($currentSort, $currentDirection, $sortQuery): string {
+                            $direction = $currentSort === $column && $currentDirection === 'asc' ? 'desc' : 'asc';
+
+                            return route('admin.employees.index', array_merge($sortQuery, [
+                                'sort' => $column,
+                                'direction' => $direction,
+                            ]));
+                        };
+                        $sortIcon = fn (string $column): string => $currentSort !== $column
+                            ? 'chevron-up-down'
+                            : ($currentDirection === 'asc' ? 'chevron-up' : 'chevron-down');
+                    @endphp
+                    <table class="min-w-[60rem] w-full text-sm">
+                        <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
-                                <th scope="col" class="px-4 py-3">{{ __('Akun') }}</th>
-                                <th scope="col" class="px-4 py-3">{{ __('Nomor') }}</th>
-                                <th scope="col" class="px-4 py-3">{{ __('Role') }}</th>
-                                <th scope="col" class="px-4 py-3">{{ __('Jabatan') }}</th>
-                                <th scope="col" class="px-4 py-3">{{ __('Status') }}</th>
-                                <th scope="col" class="px-4 py-3"><span class="sr-only">{{ __('Aksi') }}</span></th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'account' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('account') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan akun') }}">
+                                        {{ __('Akun') }}
+                                        <flux:icon :name="$sortIcon('account')" variant="micro" class="size-4 shrink-0 text-sanmal-text-muted" aria-hidden="true" />
+                                    </a>
+                                </th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'number' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('number') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan nomor pegawai') }}">
+                                        {{ __('Nomor') }}
+                                        <flux:icon :name="$sortIcon('number')" variant="micro" class="size-4 shrink-0 text-sanmal-text-muted" aria-hidden="true" />
+                                    </a>
+                                </th>
+                                <th scope="col" class="px-3 py-2">{{ __('Telepon') }}</th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'role' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('role') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan role') }}">
+                                        {{ __('Role') }}
+                                        <flux:icon :name="$sortIcon('role')" variant="micro" class="size-4 shrink-0 text-sanmal-text-muted" aria-hidden="true" />
+                                    </a>
+                                </th>
+                                <th scope="col" aria-sort="{{ $currentSort === 'position' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
+                                    <a href="{{ $sortUrl('position') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan jabatan') }}">
+                                        {{ __('Jabatan') }}
+                                        <flux:icon :name="$sortIcon('position')" variant="micro" class="size-4 shrink-0 text-sanmal-text-muted" aria-hidden="true" />
+                                    </a>
+                                </th>
+                                <th scope="col" class="px-3 py-2">{{ __('Status') }}</th>
+                                <th scope="col" class="px-3 py-2"><span class="sr-only">{{ __('Aksi') }}</span></th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+                        <tbody class="divide-y divide-sanmal-border">
                             @foreach ($employees as $employee)
                                 <tr>
-                                    <td class="px-4 py-3">
+                                    <td class="px-3 py-2">
                                         <div class="flex items-center gap-3">
                                             <x-ui.avatar :name="$employee->user->name" size="sm" />
 
@@ -157,13 +204,14 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="max-w-40 break-words px-4 py-3">{{ $employee->employee_number ?: '—' }}</td>
-                                    <td class="px-4 py-3">{{ $employee->user->role->label() }}</td>
-                                    <td class="max-w-56 break-words px-4 py-3">{{ $employee->positionLabel() ?: '—' }}</td>
-                                    <td class="whitespace-nowrap px-4 py-3">
+                                    <td class="max-w-40 break-words px-3 py-2 sanmal-numeric">{{ $employee->employee_number ?: '—' }}</td>
+                                    <td class="max-w-36 break-all px-3 py-2 sanmal-numeric">{{ $employee->phone ?: '—' }}</td>
+                                    <td class="px-3 py-2">{{ $employee->user->role->label() }}</td>
+                                    <td class="max-w-56 break-words px-3 py-2">{{ $employee->positionLabel() ?: '—' }}</td>
+                                    <td class="whitespace-nowrap px-3 py-2">
                                         <x-admin.employee-status-badge :user="$employee->user" />
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-right">
+                                    <td class="whitespace-nowrap px-3 py-2 text-right">
                                         <x-ui.button size="sm" variant="outline" href="{{ route('admin.employees.edit', $employee) }}">
                                             {{ __('Edit') }}
                                         </x-ui.button>
@@ -176,7 +224,8 @@
             </x-ui.card>
         @else
             <x-ui.empty-state
-                class="!border-dashed !border-sanmal-border !bg-transparent !px-4 !py-10 dark:!border-sanmal-border-dark"
+                dashed
+                class="px-4 py-10"
                 :message="__('Belum ada akun yang sesuai dengan filter.')"
             />
         @endif

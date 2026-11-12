@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 class UpdateEmployee
 {
     /**
-     * @param  array{name: string, email: string, position: string, phone?: string|null, joined_at?: string|null, is_active: bool}  $data
+     * @param  array{name: string, email: string, position: string, role?: UserRole, phone?: string|null, joined_at?: string|null, is_active: bool}  $data
      */
     public function handle(Employee $employee, array $data): Employee
     {
@@ -21,6 +21,7 @@ class UpdateEmployee
                 'name' => $user->name,
                 'email' => $user->email,
                 'is_active' => $user->is_active,
+                'role' => $user->role->value,
                 'employee_number' => $employee->employee_number,
                 'position' => $employee->position,
             ];
@@ -35,6 +36,10 @@ class UpdateEmployee
 
             if ($emailChanged) {
                 $userAttributes['email_verified_at'] = null;
+            }
+
+            if (isset($data['role'])) {
+                $userAttributes['role'] = $data['role'];
             }
 
             $user->forceFill($userAttributes)->save();
@@ -65,6 +70,7 @@ class UpdateEmployee
                 'name' => $user->name,
                 'email' => $user->email,
                 'is_active' => $user->is_active,
+                'role' => $user->role->value,
                 'employee_number' => $employee->employee_number,
                 'position' => $employee->position,
             ]);

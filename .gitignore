@@ -46,3 +46,5 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+.superpowers/
+/e2e/baseline-shots/

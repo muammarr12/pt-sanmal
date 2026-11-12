@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Tambah Location')">
-    <x-ui.page class="!max-w-2xl gap-5">
+    <x-ui.page max-width="2xl">
         <x-ui.page-header
             :title="__('Tambah Location')"
             :description="$selectedClient
@@ -23,23 +23,29 @@
         <form
             method="POST"
             action="{{ route('admin.locations.store') }}"
-            class="space-y-4"
+            class="space-y-6"
         >
             @csrf
+
+            <section aria-labelledby="location-identity-heading" class="space-y-5">
+                <div>
+                    <flux:heading id="location-identity-heading" level="2" size="lg">{{ __('Informasi lokasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Tentukan pemilik dan nama lokasi yang akan dikelola.') }}</flux:text>
+                </div>
 
             @if ($selectedClient)
                 <input type="hidden" name="client_id" value="{{ $selectedClient->id }}">
                 <input type="hidden" name="type" value="site">
 
-                <div class="rounded-lg bg-sanmal-surface-inset p-3 text-sm dark:bg-sanmal-surface-inset-dark">
+                <div class="rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm">
                     <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Client') }}</p>
-                    <p class="font-medium">{{ $selectedClient->name }} ({{ $selectedClient->code }})</p>
+                    <p class="font-medium tabular-nums">{{ $selectedClient->name }} ({{ $selectedClient->code }})</p>
                 </div>
             @elseif ($officeMode)
                 <input type="hidden" name="client_id" value="">
                 <input type="hidden" name="type" value="office">
 
-                <div class="rounded-lg bg-sanmal-surface-inset p-3 text-sm dark:bg-sanmal-surface-inset-dark">
+                <div class="rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm">
                     <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Jenis Location') }}</p>
                     <p class="font-medium">{{ __('Office Internal SanMal') }}</p>
                 </div>
@@ -75,30 +81,15 @@
                 required
             />
 
-            <x-ui.textarea
-                name="address"
-                :label="__('Alamat lengkap')"
-                :rows="3"
-            >{{ old('address') }}</x-ui.textarea>
+            </section>
 
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-ui.input
-                    name="latitude"
-                    type="number"
-                    step="any"
-                    :label="__('Latitude')"
-                    :value="old('latitude')"
-                />
+            <x-admin.location-address-picker />
 
-                <x-ui.input
-                    name="longitude"
-                    type="number"
-                    step="any"
-                    :label="__('Longitude')"
-                    :value="old('longitude')"
-                />
-            </div>
-
+            <section aria-labelledby="location-settings-heading" class="space-y-5">
+                <div>
+                    <flux:heading id="location-settings-heading" level="2" size="lg">{{ __('Pengaturan lokasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Atur zona waktu yang digunakan untuk pencatatan absensi.') }}</flux:text>
+                </div>
             <x-ui.input
                 name="timezone"
                 :label="__('Timezone lokasi')"
@@ -109,8 +100,9 @@
             />
 
             <input type="hidden" name="is_active" value="1">
+            </section>
 
-            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <x-ui.button
                     :href="$selectedClient ? route('admin.clients.show', $selectedClient) : route('admin.clients.index')"
                     variant="outline"

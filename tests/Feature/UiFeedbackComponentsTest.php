@@ -4,7 +4,14 @@ it('renders a reusable empty state with a message and forwarded classes', functi
     $this->blade('<x-ui.empty-state message="Belum ada data." class="mt-4" />')
         ->assertSee('Belum ada data.')
         ->assertSee('mt-4', false)
-        ->assertSee('rounded-xl border', false);
+        ->assertSee('rounded-xl bg-sanmal-surface-card p-6', false)
+        ->assertSee('shadow-[0_2px_12px_-4px_rgba(14,59,107,0.06),0_1px_3px_rgba(0,0,0,0.04)]', false);
+});
+
+it('renders a dashed empty state with the dialect radius token when it is requested', function () {
+    $this->blade('<x-ui.empty-state dashed message="Belum ada data." />')
+        ->assertSee('Belum ada data.')
+        ->assertSee('rounded-[var(--sanmal-dialect-radius-lg)] border', false);
 });
 
 it('renders an empty state with a title and an action without removing the message', function () {
@@ -54,4 +61,28 @@ it('forwards attributes to the table cell for a table empty state', function () 
         ->assertSee('font-medium', false)
         ->assertSee('data-testid="empty-attendance"', false)
         ->assertSee('Tidak ada catatan.');
+});
+
+it('renders session status as persistent success feedback', function () {
+    $this->withSession(['status' => 'Perubahan berhasil disimpan.'])
+        ->withViewErrors([])
+        ->blade('<x-ui.flash-message />')
+        ->assertSee('Perubahan berhasil disimpan.');
+});
+
+it('renders every validation error as persistent error feedback', function () {
+    $this->withViewErrors([
+        'email' => ['Alamat email wajib diisi.'],
+        'name' => ['Nama pegawai tidak valid.'],
+    ])
+        ->blade('<x-ui.flash-message />')
+        ->assertSee('Alamat email wajib diisi.')
+        ->assertSee('Nama pegawai tidak valid.');
+});
+
+it('renders no flash feedback when there is no session status or validation error', function () {
+    $this->withViewErrors([])
+        ->blade('<x-ui.flash-message />')
+        ->assertDontSee('Perubahan berhasil disimpan.')
+        ->assertDontSee('Alamat email wajib diisi.');
 });

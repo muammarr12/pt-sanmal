@@ -18,10 +18,10 @@
     {{ $slot }}
 
     @if (filled($description))
-        <flux:description>{{ $description }}</flux:description>
+        <flux:description :id="filled($controlId) ? $controlId.'-description' : null">{{ $description }}</flux:description>
     @endif
 
     @if ($showError && filled($name))
-        <flux:error :name="$name" />
+        <flux:error :name="$name" :id="filled($controlId) ? $controlId.'-error' : null" />
     @endif
 </flux:field>

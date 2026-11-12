@@ -7,40 +7,58 @@ use App\Enums\AttendanceType;
 use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
 use App\Enums\WorkType;
-use App\Services\AttendanceCalendarService;
-use App\Services\DailyAttendanceStatusService;
 use App\Models\AttendanceRecord;
 use App\Models\OvertimeRequest;
+use App\Services\AttendanceCalendarService;
+use App\Services\DailyAttendanceStatusService;
 use App\Support\AttendanceEvidence;
-use Illuminate\Support\Carbon;
 use Flux\Flux;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Json;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-new #[Title('Absensi')] class extends Component {
+new #[Title('Absensi')] class extends Component
+{
     use WithFileUploads;
 
     public string $workType = 'office';
+
     public $locationId = null;
+
     public $projectId = null;
 
     public $latitude = null;
+
     public $longitude = null;
+
     public $accuracy = null;
+
     public $addressSnapshot = null;
+
     public $capturedAt = null;
+
     public $selfie = null;
+
     public string $selfieSource = 'camera';
+
     public string $selectedDate = '';
+
+    public string $todayDate = '';
+
     public string $calendarMonth = '';
+
     public bool $showMonthlyCalendar = false;
+
     public string $overtimeReason = '';
+
     public string $overtimeStartAt = '';
+
     public ?int $selectedOvertimeId = null;
 
     public function showOvertimeDetails(int $overtimeId): void
@@ -58,10 +76,16 @@ new #[Title('Absensi')] class extends Component {
         // Superadmin (tanpa profil pegawai) dan akun nonaktif tidak boleh absen.
         abort_unless($user->is_active && $user->employee, 403);
 
-        $this->selectedDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->selectedDate = $this->todayDate;
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
         $this->locationId = $this->officeLocations->first()?->id;
         $this->projectId = $this->projects->first()?->id;
+    }
+
+    public function hydrate(): void
+    {
+        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
     }
 
     #[Computed]
@@ -120,7 +144,7 @@ new #[Title('Absensi')] class extends Component {
 
         return collect(range(0, 6))->map(fn (int $offset) => [
             'date' => $start->copy()->addDays($offset)->toDateString(),
-            'label' => $start->copy()->addDays($offset)->translatedFormat('D'),
+            'label' => $start->copy()->addDays($offset)->locale('id')->translatedFormat('D'),
             'day' => $start->copy()->addDays($offset)->format('j'),
             'today' => $start->copy()->addDays($offset)->isSameDay($today),
         ])->all();
@@ -132,6 +156,44 @@ new #[Title('Absensi')] class extends Component {
             $this->employee,
             $startDate,
             $endDate,
+        );
+    }
+
+    private function parseStrictCalendarValue(string $value, string $format): ?Carbon
+    {
+        try {
+            $date = Carbon::createFromFormat('!'.$format, $value, RecordAttendance::DEFAULT_TIMEZONE);
+        } catch (\InvalidArgumentException|\ValueError) {
+            return null;
+        }
+
+        $errors = Carbon::getLastErrors();
+
+        if (
+            $date === false
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $date->format($format) !== $value
+        ) {
+            return null;
+        }
+
+        return $date;
+    }
+
+    #[Json]
+    public function calendarIndicatorsForMonth(string $month): array
+    {
+        $monthDate = $this->parseStrictCalendarValue($month, 'Y-m');
+        abort_unless($monthDate !== null, 422);
+
+        $start = $monthDate->copy()
+            ->startOfMonth()
+            ->startOfWeek(Carbon::MONDAY);
+        $end = $start->copy()->addDays(41);
+
+        return $this->attendanceIndicatorsForRange(
+            $start->toDateString(),
+            $end->toDateString(),
         );
     }
 
@@ -194,14 +256,11 @@ new #[Title('Absensi')] class extends Component {
 
     public function selectCalendarDate(string $date): void
     {
-        abort_unless(
-            Carbon::hasFormat($date, 'Y-m-d')
-                && collect($this->monthDays)->contains(fn (array $day) => $day['date'] === $date),
-            422,
-        );
+        $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
+        abort_unless($selectedDate !== null, 422);
 
-        $this->selectedDate = $date;
-        $this->calendarMonth = Carbon::parse($date)->startOfMonth()->toDateString();
+        $this->selectedDate = $selectedDate->toDateString();
+        $this->calendarMonth = $selectedDate->copy()->startOfMonth()->toDateString();
         $this->showMonthlyCalendar = false;
 
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
@@ -209,7 +268,13 @@ new #[Title('Absensi')] class extends Component {
 
     public function selectDate(string $date): void
     {
-        abort_unless(Carbon::hasFormat($date, 'Y-m-d') && (collect($this->weekDays)->contains(fn ($day) => $day['date'] === $date) || $date === now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()), 422);
+        $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
+        abort_unless(
+            $selectedDate !== null
+                && collect($this->weekDays)->contains(fn ($day) => $day['date'] === $date),
+            422,
+        );
+
         $this->selectedDate = $date;
         $this->calendarMonth = Carbon::parse($date)->startOfMonth()->toDateString();
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
@@ -219,7 +284,9 @@ new #[Title('Absensi')] class extends Component {
     {
         abort_unless(in_array($direction, [-1, 1], true), 422);
         $current = Carbon::parse($this->selectedDate ?: now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString());
-        $this->selectedDate = $current->addWeeks($direction)->startOfWeek(Carbon::MONDAY)->toDateString();
+        $nextWeekStart = $current->copy()->addWeeks($direction)->startOfWeek(Carbon::MONDAY);
+
+        $this->selectedDate = $nextWeekStart->toDateString();
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
     }
@@ -305,8 +372,8 @@ new #[Title('Absensi')] class extends Component {
     {
         $rules = [
             ...AttendanceEvidence::rules([
-                'latitude'=>'latitude','longitude'=>'longitude','accuracy'=>'accuracy',
-                'address'=>'addressSnapshot','selfie'=>'selfie',
+                'latitude' => 'latitude', 'longitude' => 'longitude', 'accuracy' => 'accuracy',
+                'address' => 'addressSnapshot', 'selfie' => 'selfie',
             ]),
             'selfieSource' => ['required', Rule::enum(SelfieSource::class)],
             'capturedAt' => ['nullable', 'date'],
@@ -382,11 +449,17 @@ new #[Title('Absensi')] class extends Component {
         $this->reset('latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt', 'selfie', 'selfieSource');
         unset($this->openSession, $this->history, $this->overtimeRequest, $this->selectedDateOvertimeRequests, $this->hasClockInToday);
 
+        if ($attendanceType !== AttendanceType::OvertimeStart) {
+            $this->dispatch('attendance-recorded');
+        }
+
         Flux::modal('confirm-attendance')->close();
 
         Flux::toast(
             variant: 'success',
-            text: match ($attendanceType) { AttendanceType::ClockIn => 'Absensi masuk tercatat.', AttendanceType::OvertimeStart => 'Foto mulai lembur berhasil dikonfirmasi.', default => 'Absensi pulang tercatat.' },
+            text: match ($attendanceType) {
+                AttendanceType::ClockIn => 'Absensi masuk tercatat.', AttendanceType::OvertimeStart => 'Foto mulai lembur berhasil dikonfirmasi.', default => 'Absensi pulang tercatat.'
+            },
         );
     }
 }; ?>
@@ -427,9 +500,9 @@ new #[Title('Absensi')] class extends Component {
             :week-days="$this->weekCalendarDays"
             :month-days="$this->monthDays"
             :selected-date="$selectedDate"
-            :selected-month-label="Carbon::parse($selectedDate)->translatedFormat('F Y')"
-            :calendar-month-label="Carbon::parse($calendarMonth)->translatedFormat('F Y')"
-            :today-date="now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()"
+            :selected-month-label="Carbon::parse($selectedDate)->locale('id')->translatedFormat('F Y')"
+            :calendar-month-label="Carbon::parse($calendarMonth)->locale('id')->translatedFormat('F Y')"
+            :today-date="$todayDate"
             :show-monthly-calendar="$showMonthlyCalendar"
         />
 
@@ -506,12 +579,12 @@ new #[Title('Absensi')] class extends Component {
                 :status-color="$overtimeStatusColor"
             >
                 @if ($overtimeRequestsForDate->count() > 1)
-                    <p class="mb-3 text-sm text-amber-700 dark:text-amber-300">
+                    <p class="mb-3 text-sm text-sanmal-warning-text ">
                         {{ __('Ditemukan :count pengajuan lembur pada sesi ini. Seluruh riwayat ditampilkan.', ['count' => $overtimeRequestsForDate->count()]) }}
                     </p>
                 @endif
                 @forelse ($overtimeRequestsForDate as $overtimeItem)
-                    <div @class(['border-b border-sanmal-border pb-3 dark:border-sanmal-border-dark' => ! $loop->last, 'pt-2' => ! $loop->first])>
+                    <div @class(['border-b border-sanmal-border pb-3 ' => ! $loop->last, 'pt-2' => ! $loop->first])>
                         <p>{{ __('Mulai terjadwal') }}: {{ $overtimeItem->scheduledStartLocal()->format('d M Y, H:i') }}</p>
                         @if ($overtimeItem->scheduledEndLocal())
                             <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">
@@ -528,7 +601,7 @@ new #[Title('Absensi')] class extends Component {
                                 @php
                                     $actualOvertimeSeconds = max(0, (int) $overtimeItem->startRecord->recorded_at->copy()->setTimezone($overtimeItem->timezone)->diffInSeconds(now($overtimeItem->timezone)));
                                 @endphp
-                                <p class="mt-1 text-sm font-medium text-blue-700 dark:text-blue-300">
+                                <p class="mt-1 text-sm font-medium text-sanmal-info-text ">
                                     {{ __('Durasi aktual') }}: {{ intdiv($actualOvertimeSeconds, 3600) }}j {{ intdiv($actualOvertimeSeconds % 3600, 60) }}m
                                 </p>
                             @endif
@@ -543,7 +616,7 @@ new #[Title('Absensi')] class extends Component {
                             <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ __('Lembur sedang berjalan.') }}</p>
                         @endif
                         @if ($overtimeItem->finalized_at)
-                            <div class="mt-3 rounded-lg bg-sanmal-surface-inset p-3 text-sm dark:bg-sanmal-surface-inset-dark">
+                            <div class="mt-3 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm ">
                                 <p class="font-medium">{{ __('Waktu final admin') }}</p>
                                 <p>{{ $overtimeItem->final_start_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y, H:i') ?? '—' }}
                                     – {{ $overtimeItem->final_end_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y, H:i') ?? '—' }}</p>
@@ -554,7 +627,7 @@ new #[Title('Absensi')] class extends Component {
                             </div>
                         @endif
                         @if ($session && $overtimeItem->id === $sessionOvertime?->id && $overtimeItem->start_record_id === null && $overtimeItem->scheduled_start_at->lte(now()) && $overtimeItem->state !== OvertimeState::NeedsReview)
-                            <p class="mt-2 text-sm text-amber-700 dark:text-amber-300">{{ __('Waktu sejak jadwal mulai') }}: {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))), 3600) }}j {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))) % 3600, 60) }}m. {{ __('Segera konfirmasi lembur dengan foto.') }}</p>
+                            <p class="mt-2 text-sm text-sanmal-warning-text ">{{ __('Waktu sejak jadwal mulai') }}: {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))), 3600) }}j {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))) % 3600, 60) }}m. {{ __('Segera konfirmasi lembur dengan foto.') }}</p>
                         @endif
                         @if (in_array($overtimeItem->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true) && $overtimeItem->start_record_id === null)
                             <form method="POST" action="{{ route('overtime-requests.cancel', $overtimeItem) }}" class="mt-3" onsubmit="return confirm('Batalkan jadwal lembur ini? Anda harus membatalkannya sebelum dapat absen pulang.')">
@@ -565,7 +638,7 @@ new #[Title('Absensi')] class extends Component {
                         <button
                             type="button"
                             wire:click="showOvertimeDetails({{ $overtimeItem->id }})"
-                            class="mt-3 inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/40"
+                            class="mt-3 inline-flex min-h-11 items-center gap-1 rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium text-sanmal-link hover:bg-sanmal-surface-secondary  "
                         >
                             {{ __('Lihat detail') }}
                         </button>
@@ -580,7 +653,7 @@ new #[Title('Absensi')] class extends Component {
                     && ($session || ! RecordAttendance::hasClockInOnDate($this->employee, $selectedDate))
                 )
                     <flux:modal.trigger name="request-overtime">
-                        <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-blue-600 underline underline-offset-4 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+                        <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-sanmal-link underline underline-offset-4 hover:text-sanmal-link-hover  ">
                             {{ __('Ajukan lembur') }} <span aria-hidden="true">↗</span>
                         </button>
                     </flux:modal.trigger>
@@ -589,7 +662,7 @@ new #[Title('Absensi')] class extends Component {
         </div>
 
         {{-- Form absensi --}}
-        <form id="attendance-form" wire:submit="confirm('{{ $mode }}')" class="flex flex-col gap-5 rounded-xl bg-sanmal-surface-card p-4 shadow-sm dark:bg-sanmal-surface-card-dark dark:shadow-black/20 sm:p-5 {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
+        <form id="attendance-form" wire:submit="confirm('{{ $mode }}')" class="flex flex-col gap-5 rounded-2xl bg-sanmal-surface-card p-5 sm:p-6 shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)] {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
             <div class="space-y-1">
                 <flux:heading size="sm">
                     {{ match ($mode) {
@@ -637,11 +710,11 @@ new #[Title('Absensi')] class extends Component {
 
                 @if ($workType === 'office')
                     @if ($this->officeLocations->isEmpty())
-                        <flux:text class="text-red-500">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
+                        <flux:text class="text-sanmal-danger-text">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
                     @elseif ($this->officeLocations->count() === 1)
-                        <div class="rounded-lg border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark">
-                            <span class="font-medium">{{ __('Lokasi kantor') }}:</span>
-                            {{ $this->officeLocations->first()->name }}
+                        <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                            <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi kantor') }}:</span>
+                            <span class="text-[var(--sanmal-text-secondary)]">{{ $this->officeLocations->first()->name }}</span>
                         </div>
                     @else
                         <x-ui.select name="locationId" wire:model="locationId" :label="__('Kantor')">
@@ -652,7 +725,7 @@ new #[Title('Absensi')] class extends Component {
                     @endif
                 @else
                     @if ($this->projects->isEmpty())
-                        <flux:text class="text-red-500">{{ __('Belum ada proyek aktif yang tersedia untuk absensi. Hubungi admin.') }}</flux:text>
+                        <flux:text class="text-sanmal-danger-text">{{ __('Belum ada proyek aktif yang tersedia untuk absensi. Hubungi admin.') }}</flux:text>
                     @else
                         <x-ui.select name="projectId" wire:model.live="projectId" :label="__('Proyek')">
                             @foreach ($this->projects as $project)
@@ -662,10 +735,10 @@ new #[Title('Absensi')] class extends Component {
                             @endforeach
                         </x-ui.select>
                         @if ($selectedProject = $this->projects->firstWhere('id', (int) $projectId))
-                            <div class="rounded-lg border border-sanmal-border bg-sanmal-surface-secondary p-3 text-sm dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark">
-                                <p><span class="font-medium">{{ __('Client') }}:</span> {{ $selectedProject->client->name }}</p>
-                                <p><span class="font-medium">{{ __('Lokasi Site') }}:</span> {{ $selectedProject->location->name }}</p>
-                                <p><span class="font-medium">{{ __('Jenis layanan') }}:</span> {{ $selectedProject->project_type->label() }}</p>
+                            <div class="space-y-1.5 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Client') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->client->name }}</span></p>
+                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi Site') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->location->name }}</span></p>
+                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Jenis layanan') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->project_type->label() }}</span></p>
                             </div>
                         @endif
                     @endif
@@ -683,38 +756,43 @@ new #[Title('Absensi')] class extends Component {
                 <x-attendance.photo-preview :selfie="$selfie" />
             @endif
 
-            @error('form') <flux:text class="text-red-500">{{ $message }}</flux:text> @enderror
-            @error('workType') <flux:text class="text-red-500">{{ $message }}</flux:text> @enderror
+            @error('form') <flux:text class="text-sanmal-danger-text">{{ $message }}</flux:text> @enderror
+            @error('workType') <flux:text class="text-sanmal-danger-text">{{ $message }}</flux:text> @enderror
 
             <div class="flex w-full items-center gap-2 pt-1">
                         @if ($mode === 'overtime_locked')
-                            <x-ui.button type="button" variant="primary" class="min-h-12 min-w-0 flex-1" disabled icon="lock-closed">
+                            <x-ui.button type="button" variant="primary" class="min-h-14 min-w-0 flex-1 rounded-xl text-base font-semibold" disabled icon="lock-closed">
                                 {{ __('Konfirmasi Lembur') }}
                             </x-ui.button>
                         @elseif ($mode === 'clock_in_blocked')
-                            <x-ui.button type="button" variant="primary" class="min-h-12 min-w-0 flex-1" disabled icon="lock-closed">
+                            <x-ui.button type="button" variant="primary" class="min-h-14 min-w-0 flex-1 rounded-xl text-base font-semibold" disabled icon="lock-closed">
                                 {{ __('Sesi hari ini sudah digunakan') }}
                             </x-ui.button>
                         @else
+                            @php
+                                $btnTheme = match ($mode) {
+                                    'clock_in' => 'bg-sanmal-success hover:brightness-95 active:brightness-90 text-white shadow-sanmal-success/20',
+                                    'overtime_start' => 'bg-sanmal-warning hover:brightness-95 active:brightness-90 text-white font-bold shadow-sanmal-warning/20',
+                                    default => 'bg-sanmal-danger hover:brightness-95 active:brightness-90 text-white shadow-sanmal-danger/20',
+                                };
+                            @endphp
                             @if ($selfie)
-                                <x-ui.button
+                                <button
                                     type="submit"
-                                    variant="primary"
-                                    class="min-h-12 min-w-0 flex-1"
+                                    class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $btnTheme }}"
                                     wire:loading.attr="disabled"
                                     wire:target="confirm,submit,selfie"
                                 >
                                     {{ __('Lanjutkan') }}
-                                </x-ui.button>
+                                </button>
                             @else
-                                <x-ui.button
+                                <button
                                     type="button"
-                                    variant="primary"
-                                    class="min-h-12 min-w-0 flex-1"
+                                    class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $btnTheme }}"
                                     x-on:click="$dispatch('attendance-camera-open')"
                                 >
                                     {{ match ($mode) { 'clock_in' => __('Absen Masuk'), 'overtime_start' => __('Konfirmasi Lembur'), default => __('Absen Pulang') } }}
-                                </x-ui.button>
+                                </button>
                             @endif
                         @endif
             </div>
@@ -760,7 +838,7 @@ new #[Title('Absensi')] class extends Component {
                             @if ($accuracy !== null) &plusmn;{{ round((float) $accuracy) }} m @else — @endif
                         </dd>
                     </div>
-                    <div class="grid gap-1 border-t border-sanmal-border pt-2 dark:border-sanmal-border-dark">
+                    <div class="grid gap-1 border-t border-sanmal-border pt-2 ">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Alamat pada watermark dan bukti yang akan disimpan') }}</dt>
                         <dd class="break-words font-medium">{{ filled($addressSnapshot ?? null) ? $addressSnapshot : __('Alamat belum tersedia untuk koordinat ini.') }}</dd>
                         <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Alamat yang ditampilkan di sini adalah snapshot yang sama dengan yang dikirim bersama foto.') }}</p>
@@ -772,7 +850,7 @@ new #[Title('Absensi')] class extends Component {
                 </dl>
 
                 @if ($selfie && $selfie->isPreviewable())
-                    <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-32 w-32 rounded-lg object-cover" />
+                    <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-32 w-32 rounded-[var(--sanmal-dialect-radius)] object-cover" />
                 @endif
 
                 <flux:text class="text-sm">
@@ -810,7 +888,7 @@ new #[Title('Absensi')] class extends Component {
                         <x-ui.badge :color="$selectedOvertime->state->badgeColor()">{{ $selectedOvertime->state->label() }}</x-ui.badge>
                         <x-ui.badge :color="$selectedOvertime->approval_status->badgeColor()">{{ $selectedOvertime->approval_status->label() }}</x-ui.badge>
                     </div>
-                    <dl class="grid gap-3 rounded-xl bg-sanmal-surface-inset p-4 text-sm dark:bg-sanmal-surface-inset-dark">
+                    <dl class="grid gap-3 rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-inset p-4 text-sm ">
                         <div>
                             <dt class="text-[var(--sanmal-text-muted)]">{{ __('Mulai terjadwal') }}</dt>
                             <dd class="mt-1 font-medium">{{ $selectedOvertime->scheduledStartLocal()->format('d M Y, H:i T') }}</dd>
@@ -877,7 +955,7 @@ new #[Title('Absensi')] class extends Component {
                     rows="3"
                     :placeholder="__('Jika diperlukan, jelaskan pekerjaan yang perlu diselesaikan...')"
                 />
-                @error('form') <flux:text class="text-sm text-red-600 dark:text-red-400">{{ $message }}</flux:text> @enderror
+                @error('form') <flux:text class="text-sm text-sanmal-danger-text ">{{ $message }}</flux:text> @enderror
                 <div class="flex justify-end gap-2">
                     <flux:modal.close><x-ui.button variant="ghost">{{ __('Batal') }}</x-ui.button></flux:modal.close>
                     <x-ui.button type="submit" variant="primary" class="min-h-12" wire:loading.attr="disabled" wire:target="requestOvertime">{{ __('Kirim pengajuan') }}</x-ui.button>

@@ -3,6 +3,8 @@
     'colspan' => null,
     'icon' => null,
     'title' => null,
+    'flat' => false,
+    'dashed' => false,
 ])
 
 @if ($colspan)
@@ -13,8 +15,10 @@
     </tr>
 @else
     <div {{ $attributes->class([
-        'rounded-xl border border-sanmal-border bg-sanmal-surface-card p-6 text-center text-sm text-[var(--sanmal-text-muted)]',
-        'dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark',
+        'text-center text-sm text-[var(--sanmal-text-muted)]',
+        $flat ? 'rounded-none border-0 bg-transparent p-6'
+            : ($dashed ? 'rounded-[var(--sanmal-dialect-radius-lg)] border border-dashed border-sanmal-border bg-transparent p-6'
+            : 'rounded-xl bg-sanmal-surface-card p-6 shadow-[0_2px_12px_-4px_rgba(14,59,107,0.06),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-none'),
     ]) }}>
         @if ($icon)
             <flux:icon :icon="$icon" class="mx-auto mb-3 size-6 text-[var(--sanmal-text-muted)]" aria-hidden="true" />

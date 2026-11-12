@@ -14,18 +14,19 @@ it('renders the admin daily recap with the selected date in the calendar filter'
     $this->actingAs($admin)
         ->get(route('admin.daily-attendance', ['date' => '2026-11-03']))
         ->assertOk()
-        ->assertSee('admin-calendar-select', false)
+        ->assertSee('Tanggal rekap')
         ->assertSee('name="date"', false)
-        ->assertSee('type="date"', false)
         ->assertSee('2026-11-03')
-        ->assertSee('Export');
+        ->assertSee('Ekspor Excel');
 });
 
 it('rejects an invalid date on the admin daily recap route', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
 
-    $this->actingAs($admin)
-        ->get(route('admin.daily-attendance', ['date' => 'not-a-date']))
-        ->assertSessionHasErrors('date');
+    $this->actingAs($admin);
+
+    Livewire::withQueryParams(['date' => 'not-a-date'])
+        ->test('pages::admin.daily-attendance')
+        ->assertHasErrors('date');
 });

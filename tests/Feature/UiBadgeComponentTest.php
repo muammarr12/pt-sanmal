@@ -37,3 +37,15 @@ it('supports status labels and colors supplied by existing enums', function () {
         ->assertSee($status->label())
         ->assertSee($status->badgeColor(), false);
 });
+
+it('translates semantic tones to Flux colors while retaining semantic badge classes', function (string $tone, string $fluxColor, string $class) {
+    $this->blade('<x-ui.badge :color="$tone">Status</x-ui.badge>', compact('tone'))
+        ->assertSee($fluxColor, false)
+        ->assertSee($class, false);
+})->with([
+    'success' => ['success', 'green', 'sanmal-badge-success'],
+    'warning' => ['warning', 'amber', 'sanmal-badge-warning'],
+    'danger' => ['danger', 'red', 'sanmal-badge-danger'],
+    'info' => ['info', 'blue', 'sanmal-badge-info'],
+    'neutral' => ['neutral', 'zinc', 'sanmal-badge-neutral'],
+]);

@@ -9,28 +9,41 @@
 
         <x-admin.flash-message />
 
-        <x-admin.filter-panel class="!p-3">
-            <form method="GET" class="flex flex-wrap items-end gap-2">
-                <x-ui.input size="sm" name="q" :value="request('q')" :label="__('Cari proyek')" placeholder="Kode atau nama proyek" />
-                <x-ui.select size="sm" name="client_id" :label="__('Client')" :value="request('client_id')">
+        @php
+            $activeFilterCount = collect(request()->only(['q', 'client_id', 'location_id', 'project_type', 'status']))
+                ->filter(fn ($value) => filled($value))
+                ->count();
+            $activeFilterSummary = $activeFilterCount.' aktif';
+        @endphp
+
+        <x-admin.filter-panel :collapsible="true" :summary="$activeFilterSummary">
+            <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+                <x-ui.input class="w-full min-w-0" name="q" :value="request('q')" :label="__('Cari proyek')" placeholder="Kode atau nama proyek" />
+                <x-ui.select class="w-full min-w-0" name="client_id" :label="__('Client')" :value="request('client_id')">
                     <flux:select.option value="">{{ __('Semua Client') }}</flux:select.option>
                     @foreach ($clients as $client)
                         <flux:select.option value="{{ $client->id }}">{{ $client->name }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select size="sm" name="project_type" :label="__('Jenis layanan')" :value="request('project_type')">
+                <x-ui.select class="w-full min-w-0" name="location_id" :label="__('Site')" :value="request('location_id')">
+                    <flux:select.option value="">{{ __('Semua Site') }}</flux:select.option>
+                    @foreach ($locations as $location)
+                        <flux:select.option value="{{ $location->id }}">{{ $location->client->name }} — {{ $location->name }}</flux:select.option>
+                    @endforeach
+                </x-ui.select>
+                <x-ui.select class="w-full min-w-0" name="project_type" :label="__('Jenis layanan')" :value="request('project_type')">
                     <flux:select.option value="">{{ __('Semua jenis') }}</flux:select.option>
                     @foreach ($projectTypes as $type)
                         <flux:select.option value="{{ $type->value }}">{{ $type->label() }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select size="sm" name="status" :label="__('Status')" :value="request('status')">
+                <x-ui.select class="w-full min-w-0" name="status" :label="__('Status')" :value="request('status')">
                     <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>
                     @foreach ($statuses as $status)
                         <flux:select.option value="{{ $status->value }}">{{ $status->label() }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.button size="sm" type="submit" variant="outline">{{ __('Filter') }}</x-ui.button>
+                <x-ui.button type="submit" variant="outline" class="w-full md:w-auto">{{ __('Filter') }}</x-ui.button>
             </form>
         </x-admin.filter-panel>
 
@@ -44,7 +57,7 @@
                                 <div class="min-w-0">
                                     <p class="break-words font-semibold text-[var(--sanmal-text-primary)]">{{ $project->name }}</p>
                                     <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                                        <span class="font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $project->code }}</span>
+                                        <span class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $project->code }}</span>
                                         <x-ui.badge size="sm" color="blue">{{ $project->project_type->label() }}</x-ui.badge>
                                     </div>
                                 </div>
@@ -69,26 +82,38 @@
                                 </x-ui.metadata-item>
                             </dl>
 
-                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border pt-2 text-xs dark:border-sanmal-border-dark">
-                                <span class="text-[var(--sanmal-text-secondary)]">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
-                                <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue dark:text-sanmal-brand-blue-light">
+                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border/60 pt-2.5 text-xs dark:border-sanmal-border-dark/40">
+                                <span class="text-[var(--sanmal-text-secondary)] sanmal-numeric">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
+                                <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue">
                                     {{ __('Detail proyek') }}
                                     <flux:icon name="chevron-down" variant="micro" class="transition-transform group-open:rotate-180" />
                                 </span>
                             </div>
                         </summary>
 
-                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-sanmal-surface-secondary p-3 text-sm dark:bg-sanmal-surface-secondary-dark sm:grid-cols-2">
+                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/60 sm:grid-cols-2">
                             <x-ui.metadata-item
                                 :label="__('Periode mulai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                value-class="mt-0.5 font-medium"
-                            >{{ $project->start_date?->format('d M Y') ?? '—' }}</x-ui.metadata-item>
+                                value-class="mt-0.5 font-medium sanmal-numeric"
+                            >
+                                @if ($project->start_date)
+                                    <time datetime="{{ $project->start_date->toIso8601String() }}">{{ $project->start_date->format('d M Y') }}</time>
+                                @else
+                                    —
+                                @endif
+                            </x-ui.metadata-item>
                             <x-ui.metadata-item
                                 :label="__('Periode selesai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                value-class="mt-0.5 font-medium"
-                            >{{ $project->end_date?->format('d M Y') ?? '—' }}</x-ui.metadata-item>
+                                value-class="mt-0.5 font-medium sanmal-numeric"
+                            >
+                                @if ($project->end_date)
+                                    <time datetime="{{ $project->end_date->toIso8601String() }}">{{ $project->end_date->format('d M Y') }}</time>
+                                @else
+                                    —
+                                @endif
+                            </x-ui.metadata-item>
                             <x-ui.metadata-item
                                 :label="__('Status Site')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
@@ -98,14 +123,14 @@
                         </dl>
                     </details>
 
-                    <div class="mt-3 flex justify-end border-t border-sanmal-border pt-2 dark:border-sanmal-border-dark">
+                    <div class="mt-3 flex justify-end border-t border-sanmal-border pt-2">
                         <x-ui.button size="sm" variant="outline" href="{{ route('admin.projects.edit', $project) }}">{{ __('Edit proyek') }}</x-ui.button>
                     </div>
                     </x-ui.card>
                 </article>
             @empty
                 <x-ui.empty-state
-                    class="col-span-full !p-6"
+                    class="col-span-full"
                     :message="__('Belum ada data proyek.')"
                 />
             @endforelse

@@ -47,7 +47,16 @@ test('administrators see the administrative dashboard operational overview', fun
         ->assertSee('Kehadiran hari ini')
         ->assertSee('Antrean tindakan')
         ->assertSee('Aktivitas absensi terbaru')
-        ->assertSee('Permohonan menunggu');
+        ->assertSee('Permohonan menunggu')
+        ->assertSee('xl:items-stretch', false)
+        ->assertSee('xl:h-full', false)
+        ->assertSee('xl:flex-1', false)
+        ->assertSee('flex h-full flex-col', false)
+        ->assertSee('grid flex-1 grid-cols-1 sm:grid-cols-3 gap-3', false)
+        ->assertSee('bg-sanmal-surface-sidebar', false)
+        ->assertSee('text-[var(--sanmal-text-primary)]', false)
+        ->assertSee('role="progressbar"', false)
+        ->assertSee('aria-valuenow=', false);
 });
 
 test('admin dashboard daily attendance action uses the WITA reporting date', function () {
@@ -100,7 +109,7 @@ test('dashboard metric cards center labels and values without separators', funct
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Ringkasan bulan ini')
-        ->assertSee('grid-cols-2 gap-4 text-center xl:grid-cols-4', false)
+        ->assertSee('grid grid-cols-2 gap-3 xl:grid-cols-4', false)
         ->assertSee('items-center', false)
         ->assertSee('text-center', false);
 
@@ -114,6 +123,51 @@ test('dashboard metric cards center labels and values without separators', funct
     }
 
     expect($document->saveHTML($monthlySummary))->not->toContain('divide-sanmal-border');
+});
+
+test('employee dashboard presents a clear no-record state without fabricated attendance metrics', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Belum ada catatan absensi hari ini')
+        ->assertSee('Belum ada data')
+        ->assertDontSee('Jam masuk hari ini')
+        ->assertDontSee('Durasi kerja hari ini');
+});
+
+test('employee dashboard explains an open attendance session and shows its live duration', function () {
+    Carbon::setTestNow(Carbon::parse('2026-11-09 04:00:00', 'UTC'));
+
+    try {
+        $user = User::factory()->create();
+        $user->forceFill(['role' => UserRole::Employee])->save();
+        $employee = Employee::create(['user_id' => $user->id]);
+
+        AttendanceRecord::create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => Carbon::parse('2026-11-09 01:00:00', 'UTC'),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => '2026-11-09',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Sesi kerja Anda masih berlangsung')
+            ->assertSee('Jam masuk')
+            ->assertSee('Jam pulang')
+            ->assertSee('Durasi kerja')
+            ->assertSee('Sedang berjalan')
+            ->assertSee('Jangan lupa melakukan clock-out');
+    } finally {
+        Carbon::setTestNow();
+    }
 });
 
 test('employee dashboard shows pending leave request breakdown for the authenticated employee and keeps notifications visible on mobile', function () {
@@ -164,8 +218,6 @@ test('employee dashboard shows pending leave request breakdown for the authentic
         ->assertSee('Cuti Tahunan:')
         ->assertSee('Sakit:')
         ->assertSee('bg-sanmal-surface-inset', false)
-        ->assertSee('dark:bg-sanmal-surface-inset-dark', false)
-        ->assertSee('divide-sanmal-border dark:divide-sanmal-border-dark', false)
         ->assertSee('aria-label="Buka notifikasi"', false);
 });
 

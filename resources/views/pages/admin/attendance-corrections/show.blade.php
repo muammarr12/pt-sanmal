@@ -1,49 +1,53 @@
 <x-layouts::app :title="__('Detail Koreksi Absensi')">
-    <x-ui.page class="!max-w-3xl gap-5">
+    <x-ui.page gap="6">
         <x-ui.page-header
             :title="__('Detail Koreksi Absensi')"
             :description="$correction->employee?->user?->name ?? 'Pegawai #'.$correction->employee_id"
         >
-            <x-ui.button href="{{ route('admin.attendance-corrections.index') }}" variant="outline">
-                {{ __('Kembali') }}
+            <x-ui.button href="{{ route('admin.attendance-corrections.index') }}" variant="outline" icon="arrow-left">
+                {{ __('Kembali ke Daftar Koreksi') }}
             </x-ui.button>
         </x-ui.page-header>
 
         <x-admin.flash-message />
 
-        <x-ui.card padding="p-5 sm:p-6" class="space-y-4">
-            <dl class="grid gap-3 sm:grid-cols-2">
-                <x-ui.metadata-item :label="__('Tanggal')">
-                    {{ $correction->attendance_date->format('d M Y') }}
-                </x-ui.metadata-item>
-                <x-ui.metadata-item :label="__('Jenis')">
-                    {{ $correction->requested_type }}
-                </x-ui.metadata-item>
-                @if ($correction->sessionAnchor)
-                    <x-ui.metadata-item :label="__('Anchor sesi Clock In')">
-                        #{{ $correction->sessionAnchor->id }} · {{ $correction->sessionAnchor->recordedAtLocal()->format('d M Y H:i T') }}
-                    </x-ui.metadata-item>
-                @endif
-                @if ($correction->attendanceRecord)
-                    <x-ui.metadata-item :label="__('Waktu bukti asli (immutable)')">
-                        {{ $correction->attendanceRecord->recordedAtLocal()->format('d M Y H:i T') }}
-                    </x-ui.metadata-item>
-                @endif
-                <x-ui.metadata-item :label="__('Waktu yang diminta')">
-                    {{ $correction->requested_recorded_at->setTimezone($correction->sessionAnchor?->timezone ?? $correction->attendanceRecord?->timezone ?? config('app.timezone'))->format('d M Y H:i T') }}
-                </x-ui.metadata-item>
-                <x-ui.metadata-item :label="__('Status')">
+        <x-ui.card padding="p-5 sm:p-6" class="space-y-6">
+            <section aria-labelledby="correction-summary-heading" class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="correction-summary-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Ringkasan permohonan') }}</h2>
                     <x-ui.badge :color="match($correction->status) { 'pending' => 'amber', 'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'zinc', default => 'zinc' }">
-                        {{ ucfirst($correction->status) }}
+                        {{ match($correction->status) { 'pending' => __('Menunggu'), 'approved' => __('Disetujui'), 'rejected' => __('Ditolak'), 'cancelled' => __('Dibatalkan'), default => ucfirst($correction->status) } }}
                     </x-ui.badge>
-                </x-ui.metadata-item>
-            </dl>
+                </div>
+
+                <dl class="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                    <x-ui.metadata-item :label="__('Tanggal')" value-class="sanmal-numeric">
+                        {{ $correction->attendance_date->format('d M Y') }}
+                    </x-ui.metadata-item>
+                    <x-ui.metadata-item :label="__('Jenis')">
+                        {{ match($correction->requested_type) { 'clock_in' => __('Clock In'), 'clock_out' => __('Clock Out'), default => ucfirst($correction->requested_type) } }}
+                    </x-ui.metadata-item>
+                    @if ($correction->sessionAnchor)
+                        <x-ui.metadata-item :label="__('Anchor sesi Clock In')" value-class="sanmal-numeric">
+                            #{{ $correction->sessionAnchor->id }} · {{ $correction->sessionAnchor->recordedAtLocal()->format('d M Y H:i T') }}
+                        </x-ui.metadata-item>
+                    @endif
+                    @if ($correction->attendanceRecord)
+                        <x-ui.metadata-item :label="__('Waktu bukti asli (immutable)')" value-class="sanmal-numeric">
+                            {{ $correction->attendanceRecord->recordedAtLocal()->format('d M Y H:i T') }}
+                        </x-ui.metadata-item>
+                    @endif
+                    <x-ui.metadata-item :label="__('Waktu yang diminta')" value-class="sanmal-numeric">
+                        {{ $correction->requested_recorded_at->setTimezone($correction->sessionAnchor?->timezone ?? $correction->attendanceRecord?->timezone ?? config('app.timezone'))->format('d M Y H:i T') }}
+                    </x-ui.metadata-item>
+                </dl>
+            </section>
 
             @php($snapshotRecord = $correction->sessionAnchor ?? $correction->attendanceRecord)
             @if ($snapshotRecord)
-                <div class="rounded-lg bg-sanmal-surface-inset p-3 dark:bg-sanmal-surface-inset-dark">
-                    <p class="mb-2 text-sm font-medium">{{ __('Identitas pekerjaan saat Clock In') }}</p>
-                    <dl class="grid gap-2 text-sm sm:grid-cols-2">
+                <section aria-labelledby="correction-snapshot-heading" class="space-y-3 rounded-2xl bg-sanmal-surface-secondary/70 p-4 dark:bg-sanmal-surface-secondary-dark/60 sm:p-5">
+                    <h3 id="correction-snapshot-heading" class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Identitas pekerjaan saat Clock In') }}</h3>
+                    <dl class="grid gap-3 text-sm sm:grid-cols-2 sm:gap-4">
                         @if ($snapshotRecord->client_name_snapshot)
                             <x-ui.metadata-item :label="__('Client')" label-class="text-[var(--sanmal-text-muted)]" value-class="text-[var(--sanmal-text-primary)]">
                                 {{ $snapshotRecord->client_code_snapshot ? $snapshotRecord->client_code_snapshot.' · ' : '' }}{{ $snapshotRecord->client_name_snapshot }}
@@ -63,69 +67,79 @@
                             {{ $snapshotRecord->snapshot_source === 'migration_backfill' ? __('Backfill migrasi (baseline data master)') : ($snapshotRecord->snapshot_source === 'clock_in' ? __('Diambil saat Clock In') : '—') }}
                         </x-ui.metadata-item>
                     </dl>
-                </div>
+                </section>
             @endif
 
             @if ($correction->status === 'approved' && $correction->attendanceRecord)
-                <div>
-                    <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Waktu efektif saat ini') }}</p>
-                    <p>{{ $correction->attendanceRecord->effectiveRecordedAtLocal()->format('d M Y H:i T') }}</p>
+                <section aria-labelledby="correction-effective-heading" class="space-y-2">
+                    <h3 id="correction-effective-heading" class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Waktu efektif saat ini') }}</h3>
+                    <p class="sanmal-numeric">{{ $correction->attendanceRecord->effectiveRecordedAtLocal()->format('d M Y H:i T') }}</p>
                     @if ($correction->attendanceRecord->approvedCorrection?->is($correction))
-                        <flux:callout variant="success" icon="check-circle" class="mt-2">
+                        <flux:callout variant="success" icon="check-circle" class="mt-3">
                             <flux:callout.text>{{ __('Permohonan ini menjadi koreksi terakhir yang menentukan waktu efektif. Timestamp bukti asli tetap tersimpan tanpa perubahan.') }}</flux:callout.text>
                         </flux:callout>
                     @else
-                        <flux:callout variant="warning" icon="information-circle" class="mt-2">
+                        <flux:callout variant="warning" icon="information-circle" class="mt-3">
                             <flux:callout.text>{{ __('Permohonan ini pernah disetujui, tetapi sudah ada koreksi yang lebih baru. Waktu efektif saat ini mengikuti koreksi terakhir.') }}</flux:callout.text>
                         </flux:callout>
                     @endif
-                </div>
+                </section>
             @endif
+
             @if ($correction->generatedAttendanceRecord)
                 <flux:callout variant="success" icon="check-circle">
                     <flux:callout.text>
                         {{ __('Event Clock Out baru #') }}{{ $correction->generatedAttendanceRecord->id }}{{ __(' dibuat dan ditautkan ke sesi asli.') }}
-                        {{ __('Waktu efektif event:') }} {{ $correction->generatedAttendanceRecord->effectiveRecordedAtLocal()->format('d M Y H:i T') }}
+                        {{ __('Waktu efektif event:') }} <span class="sanmal-numeric">{{ $correction->generatedAttendanceRecord->effectiveRecordedAtLocal()->format('d M Y H:i T') }}</span>
                     </flux:callout.text>
                 </flux:callout>
             @endif
 
-            <div>
-                <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Alasan pegawai') }}</p>
-                <p class="whitespace-pre-line">{{ $correction->reason }}</p>
-            </div>
+            <section aria-labelledby="correction-reason-heading" class="space-y-2">
+                <h3 id="correction-reason-heading" class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Alasan pegawai') }}</h3>
+                <p class="whitespace-pre-line leading-relaxed text-[var(--sanmal-text-primary)]">{{ $correction->reason }}</p>
+            </section>
 
             @if ($correction->review_note)
-                <div>
-                    <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Catatan peninjau') }}</p>
-                    <p>{{ $correction->review_note }}</p>
-                </div>
+                <section aria-labelledby="correction-review-note-heading" class="space-y-2">
+                    <h3 id="correction-review-note-heading" class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Catatan peninjau') }}</h3>
+                    <p class="leading-relaxed text-[var(--sanmal-text-primary)]">{{ $correction->review_note }}</p>
+                </section>
             @endif
 
             @if ($correction->attachment_path)
-                <x-ui.button href="{{ route('admin.attendance-corrections.attachment', $correction) }}" variant="outline" icon="paperclip">
-                    {{ __('Unduh lampiran') }}
-                </x-ui.button>
+                <div class="pt-1">
+                    <x-ui.button href="{{ route('admin.attendance-corrections.attachment', $correction) }}" variant="outline" icon="paperclip">
+                        {{ __('Unduh lampiran') }}
+                    </x-ui.button>
+                </div>
             @endif
         </x-ui.card>
 
         @if ($correction->status === 'pending')
-            <x-ui.card padding="p-5 sm:p-6">
-            <form method="POST" action="{{ route('admin.attendance-corrections.decide', $correction) }}" class="space-y-3">
-                @csrf
-                <x-ui.select name="decision" :label="__('Keputusan')" :value="old('decision')" required>
-                    <flux:select.option value="approved">{{ __('Setujui') }}</flux:select.option>
-                    <flux:select.option value="rejected">{{ __('Tolak') }}</flux:select.option>
-                </x-ui.select>
+            <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
+                <div>
+                    <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Keputusan peninjau') }}</h2>
+                    <p class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Pilih keputusan dan tambahkan catatan bila perlu. Keputusan langsung tersimpan setelah formulir dikirim.') }}</p>
+                </div>
 
-                <x-ui.textarea
-                    name="review_note"
-                    :label="__('Catatan (opsional)')"
-                    :rows="3"
-                >{{ old('review_note') }}</x-ui.textarea>
+                <form method="POST" action="{{ route('admin.attendance-corrections.decide', $correction) }}" class="space-y-4">
+                    @csrf
+                    <x-ui.select name="decision" :label="__('Keputusan')" :value="old('decision')" required>
+                        <flux:select.option value="approved">{{ __('Setujui') }}</flux:select.option>
+                        <flux:select.option value="rejected">{{ __('Tolak') }}</flux:select.option>
+                    </x-ui.select>
 
-                <x-ui.button type="submit" variant="primary">{{ __('Simpan keputusan') }}</x-ui.button>
-            </form>
+                    <x-ui.textarea
+                        name="review_note"
+                        :label="__('Catatan (opsional)')"
+                        :rows="3"
+                    >{{ old('review_note') }}</x-ui.textarea>
+
+                    <div class="flex flex-col gap-2 pt-1 sm:flex-row sm:justify-end">
+                        <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">{{ __('Simpan keputusan') }}</x-ui.button>
+                    </div>
+                </form>
             </x-ui.card>
         @endif
     </x-ui.page>

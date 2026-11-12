@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use App\Models\Location;
+use App\Services\GoogleMapsUrlResolver;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,16 +49,19 @@ class AdminLocationController extends Controller
 
     public function edit(Location $location): View
     {
+        $location->loadMissing('client');
+        $hasHistory = $location->projects()->exists() || $location->attendanceRecords()->exists();
+
         return view('pages::admin.locations.edit', [
             'location' => $location,
             'clients' => Client::query()->orderBy('name')->get(),
+            'hasHistory' => $hasHistory,
         ]);
     }
 
     public function update(Request $request, Location $location): RedirectResponse
     {
         $data = $this->validatedData($request);
-
         $location->update($data);
 
         $destination = $location->client_id !== null
@@ -68,7 +72,7 @@ class AdminLocationController extends Controller
     }
 
     /**
-     * @return array{client_id:int|null,name:string,type:string,address:?string,latitude:?string,longitude:?string,timezone:string,is_active:bool}
+     * @return array{client_id:int|null,name:string,type:string,address:?string,google_maps_url:?string,latitude:?string,longitude:?string,timezone:string,is_active:bool}
      */
     private function validatedData(Request $request): array
     {
@@ -77,6 +81,7 @@ class AdminLocationController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::in(['office', 'site'])],
             'address' => ['nullable', 'string', 'max:2000'],
+            'google_maps_url' => ['nullable', 'string', 'max:2048', 'url'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'timezone' => ['required', 'string', 'max:50', Rule::in(DateTimeZone::listIdentifiers())],
@@ -84,6 +89,12 @@ class AdminLocationController extends Controller
         ]);
 
         $validator->after(function (Validator $validator) use ($request): void {
+            $googleMapsUrl = trim((string) $request->input('google_maps_url', ''));
+
+            if ($googleMapsUrl !== '' && ! GoogleMapsUrlResolver::isAllowedUrl($googleMapsUrl)) {
+                $validator->errors()->add('google_maps_url', 'Gunakan URL Google Maps HTTPS yang valid.');
+            }
+
             if ($request->filled('latitude') xor $request->filled('longitude')) {
                 $validator->errors()->add('latitude', 'Koordinat latitude dan longitude harus diisi berpasangan.');
             }
@@ -102,6 +113,7 @@ class AdminLocationController extends Controller
 
         $data = $validator->validate();
         $data['client_id'] = filled($data['client_id'] ?? null) ? (int) $data['client_id'] : null;
+        $data['google_maps_url'] = filled($data['google_maps_url'] ?? null) ? trim($data['google_maps_url']) : null;
         $data['latitude'] = $data['latitude'] ?? null;
         $data['longitude'] = $data['longitude'] ?? null;
 

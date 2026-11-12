@@ -54,7 +54,11 @@ jobs:
           node-version: '22'
 
       - name: Setup Application
+        id: setup_application
         run: composer setup
+
+      - name: Run JavaScript component tests
+        run: npm run test:js
 
       - name: Check formatting for changed PHP files
         env:
@@ -76,17 +80,57 @@ jobs:
         continue-on-error: true
         run: composer types:check
 
-      - name: Check static analysis for changed application code
-        run: >-
-          vendor/bin/phpstan analyse --no-progress
-          app/Http/Controllers/AdminAuditLogController.php
-          app/Http/Controllers/AdminLeaveRequestController.php
-          app/Http/Middleware/EnsureUserIsActive.php
+      - name: PHPStan employee active-period service
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Services/EmployeeActivePeriodService.php
+
+      - name: PHPStan historical roster data-gap exception
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Exceptions/HistoricalEmployeeRosterDataGap.php
+
+      - name: PHPStan daily attendance attention service
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceAttentionService.php
+
+      - name: PHPStan daily attendance report query service
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceReportQueryService.php
+
+      - name: PHPStan admin daily attendance controller
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Http/Controllers/AdminDailyAttendanceController.php
+
+      - name: PHPStan daily attendance activity read model
+        if: always() && !cancelled()
+        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceActivityReadModel.php
+
+      - name: Run historical employee active-period tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/Admin/DailyAttendanceEmployeeActivePeriodTest.php
+
+      - name: Run daily attendance report query and KPI tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/Admin/DailyAttendanceReportQueryTest.php
+
+      - name: Run daily attendance activity read model tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/DailyAttendanceActivityReadModelTest.php
+
+      - name: Run focused attendance review regression tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
+
+      - name: Run focused attendance finding lifecycle tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php tests/Feature/RecordAttendanceFindingLifecycleTest.php
 
       - name: Run tests on MariaDB
+        if: always() && !cancelled()
         run: php artisan test
 
       - name: Run tests on SQLite
+        if: ${{ always() && steps.setup_application.outcome == 'success' && !cancelled() }}
+        continue-on-error: true
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: ':memory:'

@@ -1,9 +1,17 @@
 <x-layouts::app :title="__('Detail Pengajuan Lembur')">
-    <x-ui.page class="!max-w-3xl gap-6">
+    <x-ui.page gap="6">
         <x-ui.page-header
             :title="__('Detail pengajuan lembur')"
             :description="$overtimeRequest->employee->user->name"
         >
+            <x-ui.badge :color="$overtimeRequest->approval_status->badgeColor()" :data-status-token="$overtimeRequest->approval_status->presentationToken()">
+                {{ $overtimeRequest->approval_status->label() }}
+            </x-ui.badge>
+
+            <x-ui.badge :color="$overtimeRequest->state->badgeColor()" :data-status-token="$overtimeRequest->state->presentationToken()">
+                {{ $overtimeRequest->state->label() }}
+            </x-ui.badge>
+
             <x-ui.button
                 href="{{ route('admin.overtime-requests.index') }}"
                 variant="outline"
@@ -15,65 +23,59 @@
 
         <x-admin.flash-message />
 
-        <x-ui.card padding="p-5 sm:p-6" class="space-y-4">
-            <div class="flex flex-wrap gap-2">
-                <x-ui.badge :color="$overtimeRequest->approval_status->badgeColor()">
-                    {{ $overtimeRequest->approval_status->label() }}
-                </x-ui.badge>
+        <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
+            <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Rincian lembur') }}</h2>
 
-                <x-ui.badge :color="$overtimeRequest->state->badgeColor()">
-                    {{ $overtimeRequest->state->label() }}
-                </x-ui.badge>
-            </div>
-
-            <dl class="mt-4 grid gap-4 sm:grid-cols-2">
-                <x-ui.metadata-item :label="__('Waktu mulai terjadwal')" value-class="mt-1 font-medium">
+            <dl class="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                <x-ui.metadata-item :label="__('Waktu mulai terjadwal')" value-class="mt-1 font-medium sanmal-numeric">
                     {{ $overtimeRequest->scheduledStartLocal()->format('d M Y, H:i T') }}
                 </x-ui.metadata-item>
 
-                <x-ui.metadata-item :label="__('Waktu selesai terjadwal (data lama)')" value-class="mt-1 font-medium">
+                <x-ui.metadata-item :label="__('Waktu selesai terjadwal (data lama)')" value-class="mt-1 font-medium sanmal-numeric">
                     {{ $overtimeRequest->scheduledEndLocal()?->format('d M Y, H:i T') ?? '—' }}
                 </x-ui.metadata-item>
 
-                <x-ui.metadata-item :label="__('Waktu aktual mulai')" value-class="mt-1 font-medium">
+                <x-ui.metadata-item :label="__('Waktu aktual mulai')" value-class="mt-1 font-medium sanmal-numeric">
                     {{ $overtimeRequest->startRecord?->effectiveRecordedAtLocal()->format('d M Y, H:i T') ?? '—' }}
                 </x-ui.metadata-item>
 
-                <x-ui.metadata-item :label="__('Waktu foto konfirmasi')" value-class="mt-1 font-medium">
+                <x-ui.metadata-item :label="__('Waktu foto konfirmasi')" value-class="mt-1 font-medium sanmal-numeric">
                     {{ $overtimeRequest->photo_confirmed_at?->setTimezone($overtimeRequest->timezone)->format('d M Y, H:i T') ?? '—' }}
                 </x-ui.metadata-item>
 
-                <x-ui.metadata-item :label="__('Clock-in terkait')" value-class="mt-1 font-medium">
+                <x-ui.metadata-item :label="__('Clock-in terkait')" value-class="mt-1 font-medium sanmal-numeric">
                     {{ $overtimeRequest->clockInRecord?->effectiveRecordedAtLocal()->format('d M Y, H:i') ?? '—' }}
                 </x-ui.metadata-item>
 
-                <x-ui.metadata-item :label="__('Clock-out terkait')" value-class="mt-1 font-medium">
+                <x-ui.metadata-item :label="__('Clock-out terkait')" value-class="mt-1 font-medium sanmal-numeric">
                     {{ $overtimeRequest->clockOutRecord?->effectiveRecordedAtLocal()->format('d M Y, H:i') ?? '—' }}
                 </x-ui.metadata-item>
             </dl>
 
-            <div class="mt-4">
-                <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Alasan') }}</p>
-                <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->reason }}</p>
-            </div>
+            @if (filled($overtimeRequest->reason))
+                <div class="space-y-1.5 rounded-2xl bg-sanmal-surface-secondary/60 p-4 dark:bg-sanmal-surface-secondary-dark/50">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Alasan') }}</p>
+                    <p class="whitespace-pre-line text-sm leading-relaxed text-[var(--sanmal-text-primary)]">{{ $overtimeRequest->reason }}</p>
+                </div>
+            @endif
 
             @if ($overtimeRequest->decision_note)
-                <div class="mt-4 rounded-lg bg-sanmal-surface-inset p-3 text-sm dark:bg-sanmal-surface-inset-dark">
-                    <strong>{{ __('Catatan keputusan') }}</strong>
-                    <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->decision_note }}</p>
+                <div class="space-y-1.5 rounded-2xl bg-sanmal-surface-secondary/60 p-4 dark:bg-sanmal-surface-secondary-dark/50">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Catatan keputusan') }}</p>
+                    <p class="whitespace-pre-line text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ $overtimeRequest->decision_note }}</p>
                 </div>
             @endif
 
             @if ($overtimeRequest->photo_exception_reason)
-                <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                    <strong>{{ __('Pengecualian foto tercatat') }}</strong>
-                    <p class="mt-1 whitespace-pre-line">{{ $overtimeRequest->photo_exception_reason }}</p>
+                <div class="space-y-1.5 rounded-2xl bg-sanmal-warning-surface/50 p-4 dark:bg-sanmal-warning-surface/20">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-sanmal-warning-text">{{ __('Pengecualian foto tercatat') }}</p>
+                    <p class="whitespace-pre-line text-sm leading-relaxed text-sanmal-warning-text">{{ $overtimeRequest->photo_exception_reason }}</p>
                 </div>
             @endif
 
             @if ($overtimeRequest->startRecord?->selfie_path)
-                <div class="mt-5">
-                    <p class="mb-2 text-sm font-medium">{{ __('Foto mulai lembur') }}</p>
+                <div class="space-y-2 pt-1">
+                    <h3 class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Foto mulai lembur') }}</h3>
 
                     <x-ui.button
                         href="{{ route('admin.attendance.selfie', $overtimeRequest->startRecord) }}"
@@ -81,11 +83,12 @@
                         rel="noopener noreferrer"
                         variant="outline"
                         icon="photo"
+                        class="w-full sm:w-auto"
                     >
                         {{ __('Lihat foto tersimpan') }}
                     </x-ui.button>
 
-                    <p class="mt-2 text-sm text-[var(--sanmal-text-muted)]">
+                    <p class="text-sm text-[var(--sanmal-text-muted)]">
                         {{ $overtimeRequest->startRecord->address_snapshot ?? __('Alamat tidak tersedia') }}
                     </p>
                 </div>
@@ -93,32 +96,34 @@
         </x-ui.card>
 
         @if ($overtimeRequest->finalized_at)
-            <x-ui.card padding="p-5 sm:p-6" class="bg-emerald-50 dark:bg-emerald-950/30">
-                <flux:heading size="lg">{{ __('Rentang waktu final') }}</flux:heading>
-                <dl class="mt-3 grid gap-3 sm:grid-cols-2">
+            <x-ui.card padding="p-5 sm:p-6" class="space-y-4 bg-sanmal-success-surface">
+                <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Rentang waktu final') }}</h2>
+                <dl class="grid gap-4 sm:grid-cols-2 sm:gap-5">
                     <x-ui.metadata-item :label="__('Sumber')" value-class="font-medium">
                         {{ ucfirst($overtimeRequest->finalization_source) }}
                     </x-ui.metadata-item>
-                    <x-ui.metadata-item :label="__('Diputuskan pada')" value-class="font-medium">
+                    <x-ui.metadata-item :label="__('Diputuskan pada')" value-class="font-medium sanmal-numeric">
                         {{ $overtimeRequest->finalized_at->setTimezone($overtimeRequest->timezone)->format('d M Y, H:i') }}
                     </x-ui.metadata-item>
-                    <x-ui.metadata-item :label="__('Mulai final')" value-class="font-medium">
+                    <x-ui.metadata-item :label="__('Mulai final')" value-class="font-medium sanmal-numeric">
                         {{ $overtimeRequest->final_start_at?->setTimezone($overtimeRequest->timezone)->format('d M Y, H:i') ?? '—' }}
                     </x-ui.metadata-item>
-                    <x-ui.metadata-item :label="__('Selesai final')" value-class="font-medium">
+                    <x-ui.metadata-item :label="__('Selesai final')" value-class="font-medium sanmal-numeric">
                         {{ $overtimeRequest->final_end_at?->setTimezone($overtimeRequest->timezone)->format('d M Y, H:i') ?? '—' }}
                     </x-ui.metadata-item>
                 </dl>
-                <p class="mt-3 whitespace-pre-line text-sm">{{ $overtimeRequest->finalization_reason }}</p>
+                <p class="whitespace-pre-line text-sm leading-relaxed">{{ $overtimeRequest->finalization_reason }}</p>
             </x-ui.card>
         @endif
 
         @if ($overtimeRequest->clock_out_record_id)
             <x-ui.card padding="p-5 sm:p-6" class="space-y-4">
-                <flux:heading size="lg">{{ __('Finalisasi rentang lembur') }}</flux:heading>
-                <flux:text class="mt-1">{{ $overtimeRequest->scheduled_end_at ? __('Pilih rentang jadwal lama, aktual, atau koreksi manual. Data event asli tidak akan diubah. Alasan wajib dicatat.') : __('Jadwal baru hanya menyimpan waktu mulai. Pilih waktu aktual atau koreksi manual untuk menetapkan rentang final. Data event asli tidak akan diubah.') }}</flux:text>
+                <div>
+                    <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Finalisasi rentang lembur') }}</h2>
+                    <p class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ $overtimeRequest->scheduled_end_at ? __('Pilih rentang jadwal lama, aktual, atau koreksi manual. Data event asli tidak akan diubah. Alasan wajib dicatat.') : __('Jadwal baru hanya menyimpan waktu mulai. Pilih waktu aktual atau koreksi manual untuk menetapkan rentang final. Data event asli tidak akan diubah.') }}</p>
+                </div>
 
-                <form method="POST" action="{{ route('admin.overtime-requests.finalize', $overtimeRequest) }}" class="mt-4 flex flex-col gap-4">
+                <form method="POST" action="{{ route('admin.overtime-requests.finalize', $overtimeRequest) }}" class="flex flex-col gap-4">
                     @csrf
                     <x-ui.select
                         name="finalization_source"
@@ -133,7 +138,7 @@
                         <flux:select.option value="manual">{{ __('Koreksi manual') }}</flux:select.option>
                     </x-ui.select>
 
-                    <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-4 sm:grid-cols-2 sm:gap-5">
                         <x-ui.input
                             name="final_start_local"
                             type="datetime-local"
@@ -155,8 +160,8 @@
                         required
                     >{{ old('finalization_reason', $overtimeRequest->finalization_reason) }}</x-ui.textarea>
 
-                    <div>
-                        <x-ui.button type="submit" variant="primary">{{ __('Simpan rentang final') }}</x-ui.button>
+                    <div class="pt-1">
+                        <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">{{ __('Simpan rentang final') }}</x-ui.button>
                     </div>
                 </form>
             </x-ui.card>
@@ -164,12 +169,15 @@
 
         @if ($overtimeRequest->approval_status->value === 'pending')
             <x-ui.card padding="p-5 sm:p-6" class="space-y-4">
-                <flux:heading size="lg">{{ __('Keputusan admin') }}</flux:heading>
+                <div>
+                    <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Keputusan admin') }}</h2>
+                    <p class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Pilih keputusan dan tambahkan catatan bila perlu.') }}</p>
+                </div>
 
                 <form
                     method="POST"
                     action="{{ route('admin.overtime-requests.decide', $overtimeRequest) }}"
-                    class="mt-4 flex flex-col gap-4"
+                    class="flex flex-col gap-4"
                 >
                     @csrf
 
@@ -185,8 +193,8 @@
                         rows="2"
                     >{{ old('decision_note') }}</x-ui.textarea>
 
-                    <div>
-                        <x-ui.button type="submit" variant="primary">
+                    <div class="pt-1">
+                        <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">
                             {{ __('Simpan keputusan') }}
                         </x-ui.button>
                     </div>
@@ -195,16 +203,18 @@
         @endif
 
         @if (in_array($overtimeRequest->state->value, ['scheduled', 'awaiting_photo'], true) && ! $overtimeRequest->start_record_id)
-            <x-ui.card padding="p-5 sm:p-6" class="bg-amber-50 dark:bg-amber-950/30">
-                <flux:heading size="lg">{{ __('Pengecualian foto mulai lembur') }}</flux:heading>
-                <flux:text class="mt-1">
-                    {{ __('Gunakan hanya setelah verifikasi manual jika pegawai benar-benar lupa mengambil foto. Alasan akan masuk ke audit.') }}
-                </flux:text>
+            <x-ui.card padding="p-5 sm:p-6" class="space-y-4 bg-sanmal-warning-surface">
+                <div>
+                    <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Pengecualian foto mulai lembur') }}</h2>
+                    <p class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">
+                        {{ __('Gunakan hanya setelah verifikasi manual jika pegawai benar-benar lupa mengambil foto. Alasan akan masuk ke audit.') }}
+                    </p>
+                </div>
 
                 <form
                     method="POST"
                     action="{{ route('admin.overtime-requests.photo-exception', $overtimeRequest) }}"
-                    class="mt-4 flex flex-col gap-3"
+                    class="flex flex-col gap-3"
                 >
                     @csrf
 
@@ -216,8 +226,8 @@
                         rows="3"
                     >{{ old('photo_exception_reason') }}</x-ui.textarea>
 
-                    <div>
-                        <x-ui.button type="submit" variant="danger">
+                    <div class="pt-1">
+                        <x-ui.button type="submit" variant="danger" class="w-full sm:w-auto">
                             {{ __('Catat pengecualian foto') }}
                         </x-ui.button>
                     </div>

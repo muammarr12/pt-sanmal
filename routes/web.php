@@ -10,6 +10,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmployeeController;
 use App\Http\Controllers\AdminLeaveRequestController;
 use App\Http\Controllers\AdminLocationController;
+use App\Http\Controllers\AdminLocationGeocodingController;
 use App\Http\Controllers\AdminOvertimeRequestController;
 use App\Http\Controllers\AdminPasswordResetRequestController;
 use App\Http\Controllers\AdminProjectController;
@@ -100,8 +101,15 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('kehadiran/{record}/koreksi-waktu', [AdminAttendanceCorrectionController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
 
             Route::resource('clients', AdminClientController::class)->except(['destroy']);
-            Route::resource('locations', AdminLocationController::class)->except(['destroy']);
-            Route::resource('projects', AdminProjectController::class)->except(['destroy']);
+            Route::get('locations/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
+                ->middleware('throttle:10,1')
+                ->name('locations.google-maps.resolve');
+            Route::get('locations/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
+                ->middleware('throttle:30,1')
+                ->name('locations.address-reverse');
+
+            Route::resource('locations', AdminLocationController::class)->except(['destroy', 'show']);
+            Route::resource('projects', AdminProjectController::class)->except(['destroy', 'show']);
 
             // Pembuatan akun pegawai baru: Superadmin saja. Admin tetap mengelola pegawai yang sudah ada.
             Route::resource('pegawai', AdminEmployeeController::class)
@@ -154,7 +162,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('lembur/{overtimeRequest}/finalisasi', [AdminOvertimeRequestController::class, 'finalize'])->name('overtime-requests.finalize');
             Route::post('lembur/{overtimeRequest}/pengecualian-foto', [AdminOvertimeRequestController::class, 'allowClockOutWithoutPhoto'])->name('overtime-requests.photo-exception');
 
-            Route::get('rekap-harian', [AdminDailyAttendanceController::class, 'daily'])->name('daily-attendance');
+            Route::livewire('rekap-harian', 'pages::admin.daily-attendance')->name('daily-attendance');
             Route::post('rekap-harian/koreksi', [AdminDailyAttendanceController::class, 'correctDailyStatus'])->name('daily-attendance.correct');
             Route::get('rekap-harian/export', [AdminDailyAttendanceController::class, 'exportMonth'])->name('daily-attendance.export');
         });

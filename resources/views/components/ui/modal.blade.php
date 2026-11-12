@@ -11,10 +11,10 @@
 <div
     x-show="{{ $model }}"
     x-cloak
-    x-transition:enter="transition ease-out duration-150 motion-reduce:duration-75"
+    x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none"
     x-transition:enter-start="opacity-0"
     x-transition:enter-end="opacity-100"
-    x-transition:leave="transition ease-in duration-100"
+    x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
     @if ($dismissibleBackdrop) x-on:click.self="{{ $model }} = false" @endif
@@ -24,7 +24,7 @@
 >
     <section
         id="{{ $id }}"
-        class="my-auto flex max-h-[calc(100dvh-2rem)] w-full {{ $maxWidth }} flex-col gap-5 rounded-xl border border-sanmal-border bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-xl dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark sm:p-6"
+        class="my-auto flex max-h-[calc(100dvh-2rem)] w-full {{ $maxWidth }} flex-col gap-5 rounded-2xl bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark sm:p-6"
         role="dialog"
         aria-modal="true"
         aria-labelledby="{{ $id }}-title"
@@ -32,10 +32,10 @@
         tabindex="-1"
         x-show="{{ $model }}"
         x-trap.noscroll="{{ $model }}"
-        x-transition:enter="transition ease-out duration-150 motion-reduce:duration-75"
+        x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none"
         x-transition:enter-start="opacity-0 translate-y-2 scale-95 motion-reduce:translate-y-0 motion-reduce:scale-100"
         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
     >

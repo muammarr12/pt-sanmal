@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Presentation\DomainStatusPresentation;
+
 enum DailyAttendanceStatus: string
 {
     case Present = 'present';
@@ -29,19 +31,19 @@ enum DailyAttendanceStatus: string
 
     public function badgeColor(): string
     {
-        return match ($this) {
-            self::Present => 'green',
-            self::Incomplete => 'amber',
-            self::Permission => 'sky',
-            self::Sick => 'amber',
-            self::Leave => 'purple',
-            self::Absent => 'red',
-            self::NeedsReview => 'red',
-            self::NoRecord => 'zinc',
-        };
+        return DomainStatusPresentation::attendance($this)['tone'];
     }
 
-    /** Status yang dapat dipilih untuk koreksi admin. */
+    public function presentationToken(): string
+    {
+        return DomainStatusPresentation::attendance($this)['token'];
+    }
+
+    /**
+     * Status yang dapat dipilih untuk koreksi admin.
+     *
+     * @return list<self>
+     */
     public static function correctionOptions(): array
     {
         return [

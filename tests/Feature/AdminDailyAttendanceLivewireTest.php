@@ -1,0 +1,274 @@
+<?php
+
+use App\Enums\DailyAttendanceStatus;
+use App\Enums\LeaveRequestStatus;
+use App\Enums\UserRole;
+use App\Models\DailyStatusCorrection;
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
+use App\Models\User;
+use Carbon\Carbon;
+use Livewire\Livewire;
+
+function dailyAttendancePageAdmin(): User
+{
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    return $user;
+}
+
+function dailyAttendancePageEmployee(string $name): Employee
+{
+    $user = User::factory()->create([
+        'name' => $name,
+        'created_at' => Carbon::parse('2026-11-01 00:00:00'),
+    ]);
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    return Employee::query()->create(['user_id' => $user->id]);
+}
+
+afterEach(function (): void {
+    Carbon::setTestNow();
+});
+
+it('defaults the Livewire daily recap date to the current WITA calendar date', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    Carbon::setTestNow(Carbon::parse('2026-11-10 16:30:00 UTC'));
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->assertSet('date', '2026-11-11');
+});
+
+it('restores the selected date and combined filters from URL query parameters', function () {
+    $admin = dailyAttendancePageAdmin();
+    $target = dailyAttendancePageEmployee('Pegawai URL Target');
+    dailyAttendancePageEmployee('Pegawai URL Lain');
+
+    DailyStatusCorrection::query()->create([
+        'employee_id' => $target->id,
+        'attendance_date' => '2026-11-10',
+        'status' => DailyAttendanceStatus::Present,
+        'reason' => 'Status hadir dikonfirmasi admin.',
+        'created_by' => $admin->id,
+    ]);
+
+    $leaveType = LeaveType::query()->create([
+        'code' => 'izin',
+        'name' => 'Izin',
+        'is_active' => true,
+    ]);
+
+    LeaveRequest::query()->create([
+        'employee_id' => $target->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-11-10',
+        'end_date' => '2026-11-10',
+        'reason' => 'Menunggu persetujuan admin.',
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+
+    $this->actingAs($admin);
+
+    Livewire::withQueryParams([
+        'date' => '2026-11-10',
+        'q' => 'Pegawai URL Target',
+        'status' => DailyAttendanceStatus::Present->value,
+        'activity' => 'needs_attention',
+    ])
+        ->test('pages::admin.daily-attendance')
+        ->assertSet('date', '2026-11-10')
+        ->assertSet('search', 'Pegawai URL Target')
+        ->assertSet('status', DailyAttendanceStatus::Present->value)
+        ->assertSet('activity', 'needs_attention')
+        ->assertSee('Pegawai URL Target')
+        ->assertDontSee('Pegawai URL Lain');
+});
+
+it('resets Livewire pagination when a URL-bound filter changes', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    foreach (range(1, 51) as $number) {
+        dailyAttendancePageEmployee(sprintf('Pegawai %03d', $number));
+    }
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->set('date', '2026-11-10')
+        ->call('setPage', 2)
+        ->assertSet('paginators.page', 2)
+        ->assertSee('Pegawai 051')
+        ->set('search', 'Pegawai 001')
+        ->assertSet('paginators.page', 1)
+        ->assertSee('Pegawai 001')
+        ->assertDontSee('Pegawai 051');
+});
+
+it('validates URL-bound date and filter values', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    $this->actingAs($admin);
+
+    Livewire::withQueryParams([
+        'date' => 'not-a-date',
+        'status' => 'unknown-status',
+        'activity' => 'unknown-activity',
+    ])
+        ->test('pages::admin.daily-attendance')
+        ->assertHasErrors(['date', 'status', 'activity']);
+});
+
+it('forbids employee access to the Livewire daily recap page', function () {
+    $employee = User::factory()->create();
+    $employee->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    Livewire::actingAs($employee)
+        ->test('pages::admin.daily-attendance')
+        ->assertForbidden();
+});
+
+it('renders a semantic seven-column desktop attendance table', function () {
+    $admin = dailyAttendancePageAdmin();
+    dailyAttendancePageEmployee('Pegawai Tabel');
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('aria-label="Daftar rekap absensi harian"', false)
+        ->assertSee('<table', false)
+        ->assertSee('<th', false)
+        ->assertSee('Pegawai')
+        ->assertSee('Status')
+        ->assertSee('Masuk')
+        ->assertSee('Pulang')
+        ->assertSee('Durasi')
+        ->assertSee('Aktivitas')
+        ->assertSee('Detail');
+});
+
+it('renders an equivalent responsive employee card list for mobile', function () {
+    $admin = dailyAttendancePageAdmin();
+    dailyAttendancePageEmployee('Pegawai Mobile');
+
+    Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('daily-attendance-mobile-list', false)
+        ->assertSee('Pegawai Mobile')
+        ->assertSee('Lihat aktivitas');
+});
+
+it('supports date navigation while preserving the other filters', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    Livewire::actingAs($admin)
+        ->withQueryParams([
+            'date' => '2026-11-10',
+            'q' => 'Andi',
+            'status' => DailyAttendanceStatus::Present->value,
+            'activity' => 'needs_attention',
+        ])
+        ->test('pages::admin.daily-attendance')
+        ->call('previousDay')
+        ->assertSet('date', '2026-11-09')
+        ->assertSet('search', 'Andi')
+        ->assertSet('status', DailyAttendanceStatus::Present->value)
+        ->assertSet('activity', 'needs_attention')
+        ->call('nextDay')
+        ->assertSet('date', '2026-11-10');
+});
+
+it('resets non-date filters without changing the selected report date', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    Livewire::actingAs($admin)
+        ->withQueryParams([
+            'date' => '2026-11-03',
+            'q' => 'Andi',
+            'status' => DailyAttendanceStatus::Present->value,
+            'activity' => 'needs_attention',
+        ])
+        ->test('pages::admin.daily-attendance')
+        ->call('resetFilters')
+        ->assertSet('date', '2026-11-03')
+        ->assertSet('search', '')
+        ->assertSet('status', '')
+        ->assertSet('activity', 'all');
+});
+
+it('renders the batched employee activity timeline in desktop and mobile disclosures', function () {
+    $admin = dailyAttendancePageAdmin();
+    $employee = dailyAttendancePageEmployee('Pegawai Dengan Timeline');
+    $leaveType = LeaveType::query()->create([
+        'code' => 'sakit-timeline',
+        'name' => 'Sakit',
+        'is_active' => true,
+    ]);
+    $leave = LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-11-10',
+        'end_date' => '2026-11-10',
+        'reason' => 'Sedang menjalani pemeriksaan.',
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+    $leave->forceFill([
+        'created_at' => Carbon::parse('2026-11-10 01:15:00', 'UTC'),
+        'updated_at' => Carbon::parse('2026-11-10 01:15:00', 'UTC'),
+    ])->saveQuietly();
+
+    $html = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('daily-attendance-detail-'.$employee->id, false)
+        ->assertSee('daily-attendance-mobile-detail-'.$employee->id, false)
+        ->assertSee('x-data="{ expanded: false }"', false)
+        ->assertSee('x-on:click="expanded = ! expanded"', false)
+        ->assertSee('x-bind:aria-expanded="expanded"', false)
+        ->assertSee('aria-controls="daily-attendance-detail-'.$employee->id.'"', false)
+        ->assertSee('aria-controls="daily-attendance-mobile-detail-'.$employee->id.'"', false)
+        ->assertSee('Aktivitas pada tanggal ini')
+        ->assertSee('Sakit')
+        ->assertSee('Menunggu')
+        ->assertSee('Sedang menjalani pemeriksaan.')
+        ->assertSee('09:15')
+        ->assertSee(route('admin.leave-requests.show', $leave), false)
+        ->html();
+
+    expect(substr_count($html, 'x-on:click="expanded = ! expanded"'))
+        ->toBe(2)
+        ->and($html)
+        ->toContain('x-show="expanded"')
+        ->not->toContain('wire:click="toggle');
+});
+
+it('renders a clear empty state inside each employee activity disclosure', function () {
+    $admin = dailyAttendancePageAdmin();
+    dailyAttendancePageEmployee('Pegawai Tanpa Aktivitas');
+
+    Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('Belum ada aktivitas tambahan pada tanggal ini.');
+});
+
+it('renders one responsive adaptive filter form without changing Livewire bindings', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    $html = Livewire::actingAs($admin)
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('x-bind:role=', false)
+        ->assertSee('x-bind:aria-modal=', false)
+        ->assertSee('x-trap.noscroll=', false)
+        ->assertSee('md:grid-cols-2 xl:grid-cols-3', false)
+        ->assertSee('wire:model.live.debounce.300ms="search"', false)
+        ->assertSee('wire:model.live="status"', false)
+        ->assertSee('wire:model.live="activity"', false)
+        ->html();
+
+    expect(substr_count($html, 'name="daily-attendance-search"'))->toBe(1)
+        ->and(substr_count($html, 'name="daily-attendance-status"'))->toBe(1)
+        ->and(substr_count($html, 'name="daily-attendance-activity"'))->toBe(1);
+});

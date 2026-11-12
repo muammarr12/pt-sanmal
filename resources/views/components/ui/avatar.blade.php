@@ -3,6 +3,7 @@
     'initials' => null,
     'src' => null,
     'size' => 'md',
+    'circle' => true,
 ])
 
 @php
@@ -17,6 +18,7 @@
 @endphp
 
 <flux:avatar
+    :circle="$circle"
     :name="$name"
     :initials="$initials"
     :src="$src"

@@ -12,6 +12,7 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
 function projectAdminUser(UserRole $role = UserRole::Admin): User
@@ -40,6 +41,10 @@ function projectSite(Client $client, string $name): Location
         'is_active' => true,
     ]);
 }
+
+it('does not register an unused project show route', function () {
+    expect(Route::has('admin.projects.show'))->toBeFalse();
+});
 
 it('allows admins and superadmins to manage project master data', function () {
     $client = projectClient('CL-PROJECT');
@@ -218,4 +223,66 @@ it('denies employees access to project management pages', function () {
     $this->actingAs($employee)
         ->get(route('admin.projects.index'))
         ->assertForbidden();
+});
+
+it('filters the project directory by a selected site', function () {
+    $client = projectClient('CL-SITE-FILTER');
+    $firstSite = projectSite($client, 'Site Filter A');
+    $secondSite = projectSite($client, 'Site Filter B');
+    $firstProject = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-SITE-FILTER-A',
+        'name' => 'Project Filter A',
+        'project_type' => ProjectType::Service,
+        'location_id' => $firstSite->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-SITE-FILTER-B',
+        'name' => 'Project Filter B',
+        'project_type' => ProjectType::Training,
+        'location_id' => $secondSite->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    $this->actingAs(projectAdminUser())
+        ->get(route('admin.projects.index', [
+            'client_id' => $client->id,
+            'location_id' => $firstSite->id,
+        ]))
+        ->assertOk()
+        ->assertSee($firstProject->name)
+        ->assertDontSee('Project Filter B')
+        ->assertSee('Site Filter A')
+        ->assertSee('Site Filter B');
+});
+
+it('renders project filters in one responsive Admin panel with the existing GET fields', function () {
+    $client = projectClient('CL-RESPONSIVE-FILTER');
+    $site = projectSite($client, 'Site Responsive Filter');
+
+    $html = $this->actingAs(projectAdminUser())
+        ->get(route('admin.projects.index', [
+            'q' => 'Proyek',
+            'client_id' => $client->id,
+            'location_id' => $site->id,
+            'project_type' => ProjectType::Service->value,
+            'status' => ProjectStatus::Active->value,
+        ]))
+        ->assertOk()
+        ->assertSee('x-bind:role=', false)
+        ->assertSee('x-bind:aria-modal=', false)
+        ->assertSee('x-trap.noscroll=', false)
+        ->assertSee('name="q"', false)
+        ->assertSee('name="client_id"', false)
+        ->assertSee('name="location_id"', false)
+        ->assertSee('name="project_type"', false)
+        ->assertSee('name="status"', false)
+        ->assertSee('md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5', false)
+        ->getContent();
+
+    foreach (['q', 'client_id', 'location_id', 'project_type', 'status'] as $field) {
+        expect(substr_count($html, 'name="'.$field.'"'))->toBe(1);
+    }
 });

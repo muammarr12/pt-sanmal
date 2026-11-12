@@ -27,7 +27,7 @@
                     rows="3"
                     :placeholder="__('Jika diperlukan, jelaskan pekerjaan yang perlu diselesaikan...')"
                 >{{ old('reason') }}</x-ui.textarea>
-                @error('form') <flux:text class="text-sm text-red-600 dark:text-red-400">{{ $message }}</flux:text> @enderror
+                @error('form') <flux:text class="text-sm text-sanmal-danger-text ">{{ $message }}</flux:text> @enderror
                 <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">{{ __('Kirim pengajuan') }}</x-ui.button>
             </form>
         </x-ui.card>
@@ -45,26 +45,26 @@
                                 @endif
                             </div>
                             <div class="flex flex-wrap gap-2">
-                                <x-ui.badge :color="$request->approval_status->badgeColor()">{{ $request->approval_status->label() }}</x-ui.badge>
-                                <x-ui.badge :color="$request->state->badgeColor()">{{ $request->state->label() }}</x-ui.badge>
+                                <x-ui.badge :color="$request->approval_status->badgeColor()" :data-status-token="$request->approval_status->presentationToken()">{{ $request->approval_status->label() }}</x-ui.badge>
+                                <x-ui.badge :color="$request->state->badgeColor()" :data-status-token="$request->state->presentationToken()">{{ $request->state->label() }}</x-ui.badge>
                             </div>
                         </div>
                         @if ($request->decision_note)
-                            <div class="mt-3 rounded-lg border border-sanmal-border/40 bg-sanmal-surface-inset/60 p-3 text-sm text-[var(--sanmal-text-secondary)] dark:border-sanmal-border-dark/30 dark:bg-sanmal-surface-inset-dark/70">
-                                <span class="font-medium text-[var(--sanmal-text-primary)]">{{ __('Catatan admin:') }}</span> {{ $request->decision_note }}
+                            <div class="mt-3 rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark/60">
+                                <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Catatan admin:') }}</span> {{ $request->decision_note }}
                             </div>
                         @endif
                         @if (in_array($request->state->value, ['scheduled', 'awaiting_photo'], true) && $request->start_record_id === null)
                             <form method="POST" action="{{ route('overtime-requests.cancel', $request) }}" class="mt-3" onsubmit="return confirm('Batalkan jadwal lembur ini? Setelah dibatalkan, Anda dapat clock-out jika sesi masih aktif.')">
                                 @csrf @method('PATCH')
-                                <x-ui.button type="submit" variant="ghost" size="sm" icon="x-circle" class="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/30">{{ __('Batalkan Lembur') }}</x-ui.button>
+                                <x-ui.button type="submit" variant="ghost" size="sm" icon="x-circle" class="text-sanmal-danger-text hover:bg-sanmal-danger-surface hover:text-sanmal-danger-text  ">{{ __('Batalkan Lembur') }}</x-ui.button>
                             </form>
                         @endif
                     </article>
                 </x-ui.card>
             @empty
                 <x-ui.card padding="p-8" class="text-center">
-                    <flux:icon name="clock" class="mx-auto size-8 text-sanmal-brand-blue dark:text-sanmal-brand-blue-light" />
+                    <flux:icon name="clock" class="mx-auto size-8 text-sanmal-brand-blue " />
                     <flux:heading size="md" class="mt-3">{{ __('Belum ada pengajuan lembur') }}</flux:heading>
                     <flux:text class="mt-1">{{ __('Pengajuan yang Anda buat akan muncul di sini.') }}</flux:text>
                 </x-ui.card>

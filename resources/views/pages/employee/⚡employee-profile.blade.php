@@ -91,7 +91,7 @@ new #[Title('Profil Pegawai')] class extends Component {
             : auth()->user()->profilePhotoUrl();
     @endphp
 
-    <x-ui.card padding="p-6">
+    <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
             @if ($profilePhotoSrc)
                 <x-ui.photo-preview
@@ -123,7 +123,7 @@ new #[Title('Profil Pegawai')] class extends Component {
             </div>
         </div>
 
-        <form wire:submit="saveProfilePhoto" class="mt-5 space-y-4">
+        <form wire:submit="saveProfilePhoto" class="space-y-4">
             <x-ui.field name="photo" id="photo" :label="__('Foto profil')">
                 <div x-data class="flex items-center gap-3">
                     <input
@@ -147,13 +147,13 @@ new #[Title('Profil Pegawai')] class extends Component {
                 </div>
             </x-ui.field>
 
-            <div class="flex flex-wrap gap-2">
-                <x-ui.button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="photo,saveProfilePhoto">
+            <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:flex-wrap">
+                <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto" wire:loading.attr="disabled" wire:target="photo,saveProfilePhoto">
                     Simpan foto
                 </x-ui.button>
 
                 @if (auth()->user()->profile_photo_path)
-                    <x-ui.button type="button" variant="ghost" wire:click="removeProfilePhoto" wire:confirm="Hapus foto profil Anda?">
+                    <x-ui.button type="button" variant="ghost" class="w-full sm:w-auto" wire:click="removeProfilePhoto" wire:confirm="Hapus foto profil Anda?">
                         Hapus foto
                     </x-ui.button>
                 @endif
@@ -163,9 +163,9 @@ new #[Title('Profil Pegawai')] class extends Component {
         </form>
     </x-ui.card>
 
-    <x-ui.card padding="p-6">
+    <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
         <flux:heading size="lg">Informasi pribadi</flux:heading>
-        <form wire:submit="saveContactDetails" class="mt-5 space-y-5">
+        <form wire:submit="saveContactDetails" class="space-y-5">
             <x-ui.input
                 name="phone"
                 :label="__('Nomor telepon')"
@@ -177,7 +177,7 @@ new #[Title('Profil Pegawai')] class extends Component {
             />
 
             @if (auth()->user()->employee)
-                <dl class="grid gap-4 sm:grid-cols-2">
+                <dl class="grid gap-4 rounded-2xl bg-sanmal-surface-secondary/50 p-4 dark:bg-sanmal-surface-secondary-dark/40 sm:grid-cols-2 sm:gap-5">
                     <x-ui.metadata-item label="Nomor pegawai">{{ auth()->user()->employee->employee_number ?: 'Belum diatur' }}</x-ui.metadata-item>
                     <x-ui.metadata-item label="Jabatan">{{ auth()->user()->employee->title?->name ?? 'Belum diatur' }}</x-ui.metadata-item>
                     <x-ui.metadata-item label="Status kepegawaian">{{ auth()->user()->employee->employment_status ?: 'Belum diatur' }}</x-ui.metadata-item>
@@ -189,8 +189,8 @@ new #[Title('Profil Pegawai')] class extends Component {
                 </flux:callout>
             @endif
 
-            <div class="flex justify-end">
-                <x-ui.button type="submit" variant="primary" :disabled="! auth()->user()->employee">
+            <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto" :disabled="! auth()->user()->employee">
                     Simpan perubahan
                 </x-ui.button>
             </div>

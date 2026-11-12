@@ -17,12 +17,17 @@
 
     $gapClass = match ((string) $gap) {
         '3' => 'gap-3',
-        '5' => 'gap-5',
-        '6' => 'gap-6',
-        default => 'gap-4',
+        '4' => 'gap-4 sm:gap-5',
+        '5' => 'gap-5 sm:gap-6',
+        '6' => 'gap-6 sm:gap-6',
+        default => 'gap-5 sm:gap-6',
     };
 @endphp
 
-<div {{ $attributes->class(["mx-auto flex w-full {$maxWidthClass} flex-col {$gapClass}"]) }}>
+<div
+    {{ $attributes->class([
+        "mx-auto flex w-full {$maxWidthClass} flex-col {$gapClass}",
+    ]) }}
+>
     {{ $slot }}
 </div>

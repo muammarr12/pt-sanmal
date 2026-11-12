@@ -10,17 +10,22 @@
 ])
 
 @php
+    // Keep SanMal's public secondary alias compatible with Flux's supported variants.
+    $fluxVariant = $variant === 'secondary' ? 'outline' : $variant;
+
     $buttonClasses = [
         'sanmal-button-primary' => $variant === 'primary',
         'sanmal-button-secondary' => in_array($variant, ['outline', 'secondary'], true) && $attributes->get('color') === null,
         'sanmal-button-danger' => $variant === 'danger' && $attributes->get('color') === null,
+        'sanmal-button-ghost' => $variant === 'ghost',
+        'min-h-11 min-w-11' => $square,
     ];
 @endphp
 
 @if ($href !== null)
     <flux:button
         :href="$href"
-        :variant="$variant"
+        :variant="$fluxVariant"
         :size="$size"
         :icon="$icon"
         :icon-trailing="$iconTrailing"
@@ -33,7 +38,7 @@
 @else
     <flux:button
         :type="$type"
-        :variant="$variant"
+        :variant="$fluxVariant"
         :size="$size"
         :icon="$icon"
         :icon-trailing="$iconTrailing"

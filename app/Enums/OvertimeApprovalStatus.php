@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Presentation\DomainStatusPresentation;
+
 enum OvertimeApprovalStatus: string
 {
     case Pending = 'pending';
@@ -10,11 +12,12 @@ enum OvertimeApprovalStatus: string
 
     public function badgeColor(): string
     {
-        return match ($this) {
-            self::Pending => 'amber',
-            self::Approved => 'green',
-            self::Rejected => 'red',
-        };
+        return DomainStatusPresentation::overtimeApproval($this)['tone'];
+    }
+
+    public function presentationToken(): string
+    {
+        return DomainStatusPresentation::overtimeApproval($this)['token'];
     }
 
     public function label(): string

@@ -44,7 +44,7 @@ it('uses the SanMal brand blue for primary actions by default', function () {
         ->assertSee('Simpan');
 });
 
-it('applies a dedicated secondary button class for dark theme contrast', function () {
+it('applies a dedicated secondary button class', function () {
     $this->blade('<x-ui.button variant="outline">Kembali</x-ui.button>')
         ->assertSee('sanmal-button-secondary', false)
         ->assertSee('Kembali');
@@ -74,4 +74,49 @@ it('applies a dedicated danger button class so destructive actions meet contrast
 
     $this->blade('<x-ui.button variant="primary">Simpan</x-ui.button>')
         ->assertDontSee('sanmal-button-danger', false);
+});
+
+it('applies a dedicated shared class to ghost buttons', function () {
+    $this->blade('<x-ui.button variant="ghost">Buka menu</x-ui.button>')
+        ->assertSee('sanmal-button-ghost', false)
+        ->assertSee('Buka menu');
+});
+
+it('gives square icon-only buttons a minimum touch target', function () {
+    $this->blade('<x-ui.button variant="ghost" square aria-label="Buka menu" />')
+        ->assertSee('aria-label="Buka menu"', false)
+        ->assertSee('min-h-11 min-w-11', false);
+});
+
+it('renders action buttons and navigation links with the correct native semantics', function () {
+    $action = (string) $this->blade('<x-ui.button>Jalankan aksi</x-ui.button>');
+    $link = (string) $this->blade('<x-ui.button href="/tujuan">Buka halaman</x-ui.button>');
+
+    expect($action)
+        ->toMatch('/<button\\b/')
+        ->not->toMatch('/<a\\b/');
+
+    expect($link)
+        ->toMatch('/<a\\b/')
+        ->not->toMatch('/<button\\b/')
+        ->not->toMatch('/\\btype=/');
+});
+
+it('treats secondary as a rendering alias for the supported outline variant', function () {
+    $outline = (string) $this->blade('<x-ui.button variant="outline">Kembali</x-ui.button>');
+    $secondary = (string) $this->blade('<x-ui.button variant="secondary">Kembali</x-ui.button>');
+
+    expect($secondary)->toBe($outline);
+});
+
+it('forwards interactive attributes exactly once to the rendered control', function () {
+    $rendered = (string) $this->blade(
+        '<x-ui.button wire:click="save" x-on:click="track()" aria-label="Simpan" data-test="save" class="w-full">Simpan</x-ui.button>'
+    );
+
+    expect(substr_count($rendered, 'wire:click="save"'))->toBe(1)
+        ->and(substr_count($rendered, 'x-on:click="track()"'))->toBe(1)
+        ->and(substr_count($rendered, 'aria-label="Simpan"'))->toBe(1)
+        ->and(substr_count($rendered, 'data-test="save"'))->toBe(1)
+        ->and(substr_count($rendered, 'w-full'))->toBe(1);
 });

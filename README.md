@@ -23,7 +23,7 @@ Versi dependency yang sebenarnya selalu mengacu pada composer.json dan package.j
 | [Status dan progress](docs/PROJECT-STATUS.md) | Kondisi repository, hasil CI yang diketahui, risiko, pekerjaan berikutnya |
 | [Arsitektur dan panduan development](docs/ARCHITECTURE-AND-DEVELOPMENT.md) | Struktur kode, pola Laravel/Livewire, domain, aturan kontribusi |
 | [Instruksi AI agent](AGENTS.md) | Aturan kerja wajib bagi coding agent |
-| [UI/UX Development Handoff](docs/ui/DEVELOPMENT-HANDOFF.md) | Panduan operasional AI agent/developer untuk UI/UX V1 |
+| [UI Redesign Master Plan](docs/superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md) | Satu-satunya roadmap implementasi UI/UX aktif untuk AI agent dan developer |
 
 ## Prinsip pengembangan
 

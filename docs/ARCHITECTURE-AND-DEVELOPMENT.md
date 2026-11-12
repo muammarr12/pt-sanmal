@@ -156,10 +156,9 @@ Aturan domain yang telah disepakati dan diterapkan pada perubahan PR #24:
 
 ## 6. UI primitives dan aturan presentasi
 
-Baca juga [SanMal Design Foundation](ui/DESIGN-FOUNDATION.md) sebelum mengubah tampilan atau komponen bersama. Dokumen tersebut menetapkan warna brand, prinsip seamless-first, prioritas responsive per role, dan urutan implementasi komponen. Pegang dua strategi: Employee mobile-first; Admin desktop/tablet information-first tetapi tetap mobile-friendly. Implementasi desain tahap ini dilakukan langsung di source code dan diverifikasi di browser; Figma bukan prasyarat.
+Sebelum mengubah tampilan atau komponen bersama, baca [DESIGN.md](../DESIGN.md), [UI/UX Contract](ui/UX-CONTRACT.md), dan [Component Ownership](ui/COMPONENT-OWNERSHIP.md). Admin menggunakan dialek Instrumen Presisi; Employee menggunakan Hangat Operasional. Keduanya berbagi kontrak interaksi, aksesibilitas, dan semantic tokens tanpa harus memiliki density atau komposisi yang identik.
 
-
-Prinsip desain: **Seamless-First Design System**. Konsistensi tidak berarti semua konten harus dibungkus card, border, atau shadow. Hindari card-in-card dan abstraksi berlebihan.
+Ikuti master plan UI aktif yang ditautkan melalui [UI documentation guide](ui/README.md). Implementasi harus diverifikasi dengan test dan browser/device QA yang relevan; jangan menganggap source audit sebagai bukti runtime.
 
 Primitive yang telah tersedia dan perlu diperiksa sebelum membuat yang baru:
 
@@ -194,17 +193,15 @@ Jangan mengubah test agar sekadar cocok dengan markup internal framework. Assert
 
 ## 8. Alur kerja kontribusi
 
-### Pekerjaan UI/UX SanMal V1
+### Pekerjaan UI/UX SanMal
 
-Ikuti `docs/ui/DEVELOPMENT-HANDOFF.md`. Aturan khusus program ini:
+Untuk program UI Redesign yang aktif, ikuti `AGENTS.md`, [UI documentation guide](ui/README.md), dan satu-satunya [master implementation plan](superpowers/plans/2026-11-11-sanmal-ui-redesign-master-plan.md).
 
-1. Gunakan hanya branch `docs/ui-v1-scope-and-pr-workflow` dan PR #27 ke `main`.
-2. Jangan membuat branch atau PR UI/UX lain untuk pekerjaan komponen/halaman/milestone.
-3. Jangan merge PR #27 sebelum seluruh scope V1 selesai dan terverifikasi.
-4. Audit source, route, kontrak Livewire/HTTP, komponen, dan test sebelum mengubah tampilan.
-5. Pertahankan business logic dan kontrak perilaku kecuali perubahan tersebut disetujui secara eksplisit.
-6. Jalankan test, Pint, dan build yang relevan; lakukan browser/device QA sesuai jenis perubahan.
-7. Catat progres dan bukti aktual di dokumentasi UI progress, lalu update PR #27.
+- Workspace branch: `feature/ui-foundation-standardization`; target integrasi: `feature/ui-redesign`; umbrella PR: #41.
+- Jangan membuat roadmap atau kontrak UI paralel.
+- Baca hanya kontrak pendukung yang relevan dengan task aktif.
+- Pertahankan business logic dan protected contracts kecuali perubahan disetujui secara eksplisit.
+- Pisahkan source adoption dari runtime/browser/device verification; laporkan hanya bukti yang benar-benar tersedia.
 
 ### Pekerjaan non-UI/UX
 

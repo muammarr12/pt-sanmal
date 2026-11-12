@@ -8,13 +8,13 @@ use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Services\AttendanceReportBuilder;
-use App\Services\DailyAttendanceStatusService;
+use App\Services\DailyAttendanceReportQueryService;
 use App\Support\ExportRangeOptions;
 use App\Support\ReportFileName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
@@ -24,26 +24,39 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminDailyAttendanceController extends Controller
 {
-    public function daily(Request $request, DailyAttendanceStatusService $statusService): View
+    public function daily(Request $request, DailyAttendanceReportQueryService $reportQuery): View
     {
-        $date = $request->query('date', now('Asia/Makassar')->toDateString());
-        validator(['date' => $date], ['date' => ['required', 'date_format:Y-m-d']])->validate();
+        $validated = validator([
+            'date' => $request->query('date', now('Asia/Makassar')->toDateString()),
+            'q' => $request->query('q'),
+            'status' => $request->query('status'),
+            'activity' => $request->query('activity'),
+        ], [
+            'date' => ['required', 'date_format:Y-m-d'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(DailyAttendanceStatus::class)],
+            'activity' => ['nullable', Rule::in(['all', 'needs_attention'])],
+        ])->validate();
 
-        $rows = Employee::query()
-            ->with('user')
-            ->orderBy('id')
-            ->paginate(50)
-            ->withQueryString();
+        $date = (string) $validated['date'];
+        $search = trim((string) ($validated['q'] ?? ''));
+        $search = $search !== '' ? $search : null;
+        $status = isset($validated['status']) ? (string) $validated['status'] : null;
+        $activity = (string) ($validated['activity'] ?? 'all');
 
-        /** @var Collection<int, Employee> $employeePage */
-        $employeePage = $rows->getCollection();
-        $statuses = $statusService->forEmployeesDateRange($employeePage, $date, $date, 'Asia/Makassar');
+        $report = $reportQuery->build($date, $search, $status, $activity);
 
-        $rows->setCollection(
-            $employeePage->map(fn (Employee $employee) => [
-                'employee' => $employee,
-                'daily' => $statuses[$employee->id][$date] ?? $statusService->forEmployeeDate($employee, $date),
-            ]),
+        $perPage = 50;
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $rows = new LengthAwarePaginator(
+            $report['rows']->forPage($page, $perPage)->values(),
+            $report['rows']->count(),
+            $perPage,
+            $page,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => array_merge($request->query(), ['date' => $date]),
+            ],
         );
 
         $selected = Carbon::parse($date, 'Asia/Makassar');
@@ -56,7 +69,14 @@ class AdminDailyAttendanceController extends Controller
             customDescription: 'Rekap harian seluruh pegawai untuk '.$selected->translatedFormat('F Y').'.',
         );
 
-        return view('pages::admin.daily-attendance', compact('date', 'rows', 'exportOptions'));
+        $metrics = $report['metrics'];
+        $filters = [
+            'q' => $search,
+            'status' => $status,
+            'activity' => $activity,
+        ];
+
+        return view('pages::admin.daily-attendance', compact('date', 'rows', 'exportOptions', 'metrics', 'filters'));
     }
 
     public function correctDailyStatus(Request $request): RedirectResponse

@@ -2,9 +2,9 @@
     'heading',
 ])
 
-<div {{ $attributes->class('flex flex-col') }}>
-    <div class="flex h-8 shrink-0 items-center px-3">
-        <span class="text-sm font-medium leading-none text-zinc-400 in-data-flux-sidebar-collapsed-desktop:hidden">
+<div {{ $attributes->class('flex flex-col gap-0.5') }}>
+    <div class="flex h-6 shrink-0 items-center px-3 pt-1.5 in-data-flux-sidebar-collapsed-desktop:h-auto in-data-flux-sidebar-collapsed-desktop:my-1.5 in-data-flux-sidebar-collapsed-desktop:p-0">
+        <span class="text-[11px] font-semibold tracking-wider uppercase text-sanmal-text-sidebar-muted in-data-flux-sidebar-collapsed-desktop:hidden">
             {{ $heading }}
         </span>
 

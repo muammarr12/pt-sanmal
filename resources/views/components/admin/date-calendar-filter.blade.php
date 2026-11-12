@@ -42,21 +42,16 @@
     <input type="hidden" name="date" x-bind:value="selected">
 
     <div class="sm:hidden">
-        <label for="admin-recap-date" class="mb-1.5 block text-sm font-medium text-[var(--sanmal-text-primary)]">
-            {{ __('Tanggal rekap') }}
-        </label>
         <div class="flex min-w-0 items-center gap-2">
-            <div class="relative min-w-0 flex-1">
-                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--sanmal-text-secondary)]">
-                    <flux:icon name="calendar-days" variant="outline" class="size-4" />
-                </span>
-                <input
-                    id="admin-recap-date"
-                    type="date"
-                    value="{{ $date }}"
-                    x-on:change="select($event.target.value)"
-                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-primary py-2 pl-10 pr-2 text-sm text-[var(--sanmal-text-primary)] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark"
-                >
+            <div class="min-w-0 flex-1" x-on:input="select($event.target.value)">
+                <x-ui.date-picker
+                    mode="single"
+                    name="mobile_recap_date"
+                    :label="__('Tanggal rekap')"
+                    :value="$date"
+                    :clearable="false"
+                    class="w-full"
+                />
             </div>
             @if ($exportOptions !== [])
                 <x-ui.export-button

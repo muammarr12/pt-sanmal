@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Koreksi Absensi')">
-    <x-ui.page class="!max-w-6xl !gap-5">
+    <x-ui.page gap="4">
         <x-admin.page-header
             :title="__('Pengelolaan Koreksi Absensi')"
             :description="__('Tinjau permohonan perubahan catatan clock-in atau clock-out.')"
@@ -7,7 +7,9 @@
 
         <x-admin.flash-message />
 
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status') }}">
+        <x-admin.filter-panel padding="p-4 md:p-5">
+            <h2 class="mb-3 text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ __('Filter cepat status') }}</h2>
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status') }}">
             @php
                 $statusPills = [
                     '' => __('Semua'),
@@ -25,45 +27,50 @@
                         unset($pillParams['status']);
                     }
                 @endphp
-                <a
+                <x-ui.button
                     href="{{ route('admin.attendance-corrections.index', $pillParams) }}"
-                    aria-current="{{ $isActive ? 'page' : 'false' }}"
-                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors {{ $isActive ? 'bg-sanmal-brand-blue text-white shadow-xs dark:bg-sanmal-brand-yellow-dark dark:text-zinc-900' : 'bg-sanmal-surface-card text-sanmal-text-secondary hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary dark:bg-sanmal-surface-card-dark dark:text-sanmal-text-muted dark:hover:bg-sanmal-surface-elevated-dark shadow-xs' }}"
+                    variant="ghost"
+                    size="sm"
+                    :aria-current="$isActive ? 'page' : null"
+                    :class="$isActive
+                        ? '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-brand-blue !text-sanmal-brand-blue-foreground'
+                        : '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!bg-sanmal-surface-secondary hover:!text-sanmal-text-primary'"
                 >
                     @if ($statusValue === 'pending')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-amber-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-warning' }}"></span>
                     @elseif ($statusValue === 'approved')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-emerald-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-success' }}"></span>
                     @elseif ($statusValue === 'rejected')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-white dark:bg-zinc-900' : 'bg-red-500' }}"></span>
+                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-danger' }}"></span>
                     @endif
                     <span>{{ $statusLabel }}</span>
-                </a>
+                </x-ui.button>
             @endforeach
         </div>
+        </x-admin.filter-panel>
 
         <x-ui.card padding="p-0" class="overflow-hidden">
-            <div class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+            <div class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
                 @forelse ($corrections as $correction)
-                    <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-sanmal-surface-secondary/50 dark:hover:bg-sanmal-surface-elevated-dark/30">
-                        <div>
-                            <p class="font-medium text-[var(--sanmal-text-primary)]">{{ $correction->employee->user->name }}</p>
-                            <p class="mt-0.5 text-sm text-[var(--sanmal-text-secondary)]">
+                    <a href="{{ route('admin.attendance-corrections.show', $correction) }}" class="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-sanmal-surface-secondary/40 sm:p-5">
+                        <div class="space-y-1">
+                            <p class="font-semibold text-[var(--sanmal-text-primary)]">{{ $correction->employee->user->name }}</p>
+                            <p class="text-sm text-[var(--sanmal-text-secondary)]">
                                 {{ $correction->attendance_date->format('d M Y') }} ·
-                                <span class="uppercase font-medium text-[var(--sanmal-text-primary)]">{{ str_replace('_', ' ', $correction->requested_type) }}</span> ·
-                                <span class="font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $correction->requested_recorded_at->format('H:i') }}</span>
+                                <span class="font-medium text-[var(--sanmal-text-primary)]">{{ str_replace('_', ' ', $correction->requested_type) }}</span> ·
+                                <span class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $correction->requested_recorded_at->format('H:i') }}</span>
                             </p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-md border border-sanmal-border px-2.5 py-1 text-xs font-medium text-[var(--sanmal-text-secondary)] dark:border-sanmal-border-dark">{{ __('Tinjau') }}</span>
-                            <x-ui.badge :color="match($correction->status) { 'pending' => 'amber', 'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'zinc', default => 'zinc' }">
+                        <div class="flex items-center gap-2.5">
+                            <span class="inline-flex items-center rounded-lg bg-sanmal-surface-secondary px-3 py-1 text-xs font-semibold text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary/80 dark:bg-sanmal-surface-secondary-dark">{{ __('Tinjau') }}</span>
+                            <x-ui.badge :color="match($correction->status) { 'pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'neutral', default => 'neutral' }">
                                 {{ match($correction->status) { 'pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', default => ucfirst($correction->status) } }}
                             </x-ui.badge>
                         </div>
                     </a>
                 @empty
                     <x-admin.empty-state
-                        class="!rounded-none !border-0 !bg-transparent !p-8"
+                        dashed
                         :message="__('Tidak ada permohonan koreksi.')"
                     />
                 @endforelse

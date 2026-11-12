@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Ubah Location')">
-    <x-ui.page class="!max-w-2xl gap-5">
+    <x-ui.page max-width="2xl">
         <x-ui.page-header
             :title="__('Ubah Location')"
             :description="__('Perbarui data lokasi. Perubahan timezone hanya berlaku untuk sesi yang dibuat setelah perubahan.')"
@@ -19,22 +19,45 @@
         <form
             method="POST"
             action="{{ route('admin.locations.update', $location) }}"
-            class="space-y-4"
+            class="space-y-6"
         >
             @csrf
             @method('PUT')
 
-            <x-ui.select name="client_id" :label="__('Pemilik lokasi')">
-                <flux:select.option value="">{{ __('Internal Sanmal') }}</flux:select.option>
-                @foreach ($clients as $client)
-                    <flux:select.option
-                        value="{{ $client->id }}"
-                        :selected="(string) old('client_id', $location->client_id) === (string) $client->id"
-                    >
-                        {{ $client->name }} ({{ $client->code }})
-                    </flux:select.option>
-                @endforeach
-            </x-ui.select>
+            <section aria-labelledby="location-identity-heading" class="space-y-5">
+                <div>
+                    <flux:heading id="location-identity-heading" level="2" size="lg">{{ __('Informasi lokasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Periksa identitas dan pemilik lokasi sebelum memperbarui data.') }}</flux:text>
+                </div>
+
+            @if ($hasHistory)
+                <input type="hidden" name="client_id" value="{{ $location->client_id ?? '' }}">
+                <input type="hidden" name="type" value="{{ $location->type }}">
+
+                <div class="space-y-2 rounded-xl bg-sanmal-surface-secondary/70 p-4 dark:bg-sanmal-surface-secondary-dark/60">
+                    <div>
+                        <p class="text-xs font-semibold text-sanmal-text-muted">{{ __('Pemilik lokasi') }}</p>
+                        <p class="text-sm font-medium text-sanmal-text-primary">{{ $location->client ? $location->client->name.' ('.$location->client->code.')' : __('Office Internal SanMal') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-sanmal-text-muted">{{ __('Jenis lokasi') }}</p>
+                        <p class="text-sm font-medium text-sanmal-text-primary">{{ $location->type === 'office' ? __('Office Internal') : __('Site / lapangan') }}</p>
+                    </div>
+                    <p class="text-xs leading-relaxed text-sanmal-text-secondary">{{ __('Pemilik dan jenis lokasi dikunci karena lokasi ini sudah memiliki riwayat Project atau absensi. Data historis harus tetap terhubung dengan lokasi yang sama.') }}</p>
+                </div>
+            @else
+                <x-ui.select name="client_id" :label="__('Pemilik lokasi')">
+                    <flux:select.option value="">{{ __('Internal Sanmal') }}</flux:select.option>
+                    @foreach ($clients as $client)
+                        <flux:select.option
+                            value="{{ $client->id }}"
+                            :selected="(string) old('client_id', $location->client_id) === (string) $client->id"
+                        >
+                            {{ $client->name }} ({{ $client->code }})
+                        </flux:select.option>
+                    @endforeach
+                </x-ui.select>
+            @endif
 
             <x-ui.input
                 name="name"
@@ -43,39 +66,31 @@
                 required
             />
 
-            <x-ui.select name="type" :label="__('Jenis lokasi')">
-                <flux:select.option value="office" :selected="old('type', $location->type) === 'office'">
-                    {{ __('Kantor') }}
-                </flux:select.option>
-                <flux:select.option value="site" :selected="old('type', $location->type) === 'site'">
-                    {{ __('Site / lapangan') }}
-                </flux:select.option>
-            </x-ui.select>
+            @unless ($hasHistory)
+                <x-ui.select name="type" :label="__('Jenis lokasi')">
+                    <flux:select.option value="office" :selected="old('type', $location->type) === 'office'">
+                        {{ __('Kantor') }}
+                    </flux:select.option>
+                    <flux:select.option value="site" :selected="old('type', $location->type) === 'site'">
+                        {{ __('Site / lapangan') }}
+                    </flux:select.option>
+                </x-ui.select>
+            @endunless
 
-            <x-ui.textarea
-                name="address"
-                :label="__('Alamat lengkap')"
-                :rows="3"
-            >{{ old('address', $location->address) }}</x-ui.textarea>
+            </section>
 
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-ui.input
-                    name="latitude"
-                    type="number"
-                    step="any"
-                    :label="__('Latitude')"
-                    :value="old('latitude', $location->latitude)"
-                />
+            <x-admin.location-address-picker
+                :address="$location->address"
+                :google-maps-url="$location->google_maps_url"
+                :latitude="$location->latitude"
+                :longitude="$location->longitude"
+            />
 
-                <x-ui.input
-                    name="longitude"
-                    type="number"
-                    step="any"
-                    :label="__('Longitude')"
-                    :value="old('longitude', $location->longitude)"
-                />
-            </div>
-
+            <section aria-labelledby="location-settings-heading" class="space-y-5">
+                <div>
+                    <flux:heading id="location-settings-heading" level="2" size="lg">{{ __('Pengaturan lokasi') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Atur zona waktu dan status operasional lokasi.') }}</flux:text>
+                </div>
             <x-ui.input
                 name="timezone"
                 :label="__('Timezone lokasi')"
@@ -100,7 +115,9 @@
                 </flux:select.option>
             </x-ui.select>
 
-            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            </section>
+
+            <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <x-ui.button
                     :href="$location->client_id ? route('admin.clients.show', $location->client_id) : route('admin.clients.index')"
                     variant="outline"
