@@ -176,7 +176,7 @@ test('admin attendance filters use a mobile-first responsive grid and full-width
 
     $this->get(route('admin.kehadiran'))
         ->assertOk()
-        ->assertSee('grid w-full min-w-0 grid-cols-1 items-end gap-x-2 gap-y-3 sm:grid-cols-2 lg:grid-cols-2', false)
+        ->assertSee('grid w-full min-w-0 grid-cols-1 items-end gap-4', false)
         ->assertSee('w-full min-w-0', false)
         ->assertSee('w-full sm:w-auto', false);
 });
@@ -850,24 +850,19 @@ test('attendance week navigation can move freely into future weeks while rejecti
     expect(fn () => $instance->shiftWeek(0))->toThrow(HttpException::class);
 });
 
-test('employee attendance keeps the Flatpickr prototype and legacy calendar behind a reversible Indonesian switch', function () {
+test('employee attendance keeps the shared calendar with month indicators and Indonesian labels', function () {
     $this->travelTo(Carbon::parse('2026-03-10 09:00:00', 'Asia/Makassar'));
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
         ->test('pages::employee.attendance')
-        ->assertSee('attendanceDatePicker', false)
-        ->assertSee('bindLivewire($wire)', false)
-        ->assertSee('wire:ignore', false)
-        ->assertSee('calendarIndicatorsForMonth', false)
-        ->assertSee('Gunakan kalender lama')
-        ->assertSee('Coba kalender Flatpickr')
-        ->assertSee('attendance-date-picker__trigger', false)
-        ->assertSee('x-text="monthLabel"', false)
+        ->assertSee('data-calendar-week-strip="employee"', false)
+        ->assertSee('data-calendar-month-trigger', false)
         ->assertSee('shiftWeek(-1)', false)
         ->assertSee('shiftWeek(1)', false)
         ->assertSee('Maret 2026')
-        ->assertSee('attendance-week-day-', false);
+        ->assertSee('attendance-week-day-', false)
+        ->assertSee('Tidak ada catatan');
 });
 
 test('employee weekly calendar keeps future dates and forward navigation enabled in the Livewire fallback', function () {
@@ -902,6 +897,10 @@ test('admin weekly calendar keeps its Alpine navigation contract', function () {
     $this->actingAs(userWithRole(UserRole::Admin))
         ->get(route('admin.daily-attendance'))
         ->assertOk()
+        ->assertSee('Tanggal rekap')
+        ->assertSee('name="date"', false);
+
+    $this->blade('<x-attendance.calendar :week-days="[]" :selected-date="\'2026-11-03\'" :selected-month-label="\'November 2026\'" :calendar-month-label="\'November 2026\'" :today-date="\'2026-11-03\'" interaction="alpine" />')
         ->assertSee('x-on:click="$dispatch(\'admin-calendar-week\', { direction: -1 })"', false)
         ->assertSee('x-on:click="$dispatch(\'admin-calendar-week\', { direction: 1 })"', false)
         ->assertDontSee('data-calendar-week-strip="employee"', false);

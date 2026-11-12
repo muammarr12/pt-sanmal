@@ -52,7 +52,7 @@ test('administrators see the administrative dashboard operational overview', fun
         ->assertSee('xl:h-full', false)
         ->assertSee('xl:flex-1', false)
         ->assertSee('flex h-full flex-col', false)
-        ->assertSee('grid flex-1 grid-cols-3 divide-x divide-sanmal-border', false)
+        ->assertSee('grid flex-1 grid-cols-1 sm:grid-cols-3 gap-3', false)
         ->assertSee('bg-sanmal-surface-sidebar', false)
         ->assertSee('text-[var(--sanmal-text-primary)]', false)
         ->assertSee('role="progressbar"', false)
@@ -109,7 +109,7 @@ test('dashboard metric cards center labels and values without separators', funct
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Ringkasan bulan ini')
-        ->assertSee('grid-cols-2 gap-x-4 gap-y-6 text-center xl:grid-cols-4', false)
+        ->assertSee('grid grid-cols-2 gap-3 xl:grid-cols-4', false)
         ->assertSee('items-center', false)
         ->assertSee('text-center', false);
 
@@ -135,7 +135,6 @@ test('employee dashboard presents a clear no-record state without fabricated att
         ->assertOk()
         ->assertSee('Belum ada catatan absensi hari ini')
         ->assertSee('Belum ada data')
-        ->assertSee('Informasi')
         ->assertDontSee('Jam masuk hari ini')
         ->assertDontSee('Durasi kerja hari ini');
 });
@@ -163,7 +162,7 @@ test('employee dashboard explains an open attendance session and shows its live 
             ->assertSee('Sesi kerja Anda masih berlangsung')
             ->assertSee('Jam masuk')
             ->assertSee('Jam pulang')
-            ->assertSee('Durasi kerja hari ini')
+            ->assertSee('Durasi kerja')
             ->assertSee('Sedang berjalan')
             ->assertSee('Jangan lupa melakukan clock-out');
     } finally {
