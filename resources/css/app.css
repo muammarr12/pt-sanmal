@@ -1377,3 +1377,20 @@ input[data-date-picker-input][readonly]:hover:not(:disabled) {
 }
 
 
+
+/* Flux dialogs follow the SanMal floating surface spec: modern radius, deep soft shadow,
+   blurred backdrop, no hard border, and the SanMal surface tokens in both themes.
+   Unlayered rules win over the Tailwind utilities shipped by the Flux package. */
+dialog[data-modal] {
+    border: 0;
+    border-radius: 1rem;
+    background-color: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+dialog[data-modal]::backdrop {
+    background-color: rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}

@@ -1023,7 +1023,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 <div class="pt-1">{{ $records->links() }}</div>
             </div>
             <div class="attendance-desktop-table">
-            <flux:table class="w-full" :paginate="$records" pagination:scroll-to="#attendance-records">
+            <flux:table class="w-full">
                     <flux:table.columns>
                         <flux:table.column sortable :sorted="$sortBy === 'recorded_at'" :direction="$sortDirection" wire:click="sort('recorded_at')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Waktu') }}</flux:table.column>
                         <flux:table.column sortable :sorted="$sortBy === 'employee'" :direction="$sortDirection" wire:click="sort('employee')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">{{ __('Pegawai') }}</flux:table.column>
@@ -1128,6 +1128,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                         @endforeach
                     </flux:table.rows>
                 </flux:table>
+                <div class="pt-1">{{ $records->links() }}</div>
             </div>
             @foreach ($records as $record)
                 <flux:modal :name="'attendance-detail-'.$record->id" class="max-w-lg">
