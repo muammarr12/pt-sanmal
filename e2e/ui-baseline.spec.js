@@ -77,6 +77,27 @@ async function capture(page, role, route) {
             fullPage: true,
         });
     }
+
+    // Dark theme pass: Flux appearance follows the system preference by default,
+    // so emulating prefers-color-scheme renders the SanMal dark palette.
+    await page.emulateMedia({ colorScheme: 'dark' });
+    for (const width of VIEWPORTS) {
+        await page.setViewportSize({ width, height: 800 });
+        const response = await page.goto(route, { waitUntil: 'domcontentloaded', timeout: 60000 });
+        await page.waitForTimeout(1000);
+        const status = response ? response.status() : 0;
+        if (status >= 500) {
+            throw new Error(`Route ${route} returned HTTP ${status} (dark theme)`);
+        }
+
+        const dir = `e2e/baseline-shots/${role}`;
+        mkdirSync(dir, { recursive: true });
+        await page.screenshot({
+            path: `${dir}/${slug(route)}@${width}-dark.png`,
+            fullPage: true,
+        });
+    }
+    await page.emulateMedia({ colorScheme: 'light' });
 }
 
 async function resolveAdminDetailRoutes(page) {
