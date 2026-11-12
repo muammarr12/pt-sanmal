@@ -2,6 +2,8 @@
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Blade;
 
 function adminResourceUser(): User
 {
@@ -26,3 +28,15 @@ test('admin can access master data and management resource pages', function (str
     'admin.overtime-requests.index',
     'admin.attendance-corrections.index',
 ]);
+
+test('resource page pagination renders touch friendly controls with soft shadow styling', function () {
+    $paginator = new LengthAwarePaginator(['a', 'b'], 15, 2);
+
+    $html = Blade::render('{{ $paginator->links() }}', ['paginator' => $paginator]);
+
+    expect($html)
+        ->toContain('aria-current="page"')
+        ->toContain('min-h-11')
+        ->toContain('rounded-full')
+        ->not->toContain('border-b border-gray-200');
+});

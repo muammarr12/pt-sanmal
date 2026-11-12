@@ -2,7 +2,9 @@
 
 use App\Enums\UserRole;
 use App\Models\Employee;
+use App\Models\EmployeeAccountCredential;
 use App\Models\User;
+use Illuminate\Support\Facades\Crypt;
 
 function employeePageAdmin(): User
 {
@@ -335,6 +337,13 @@ it('renders unique position control ids on the create page', function () {
 
 it('renders unique position control ids on the edit page and uses one password feedback live region', function () {
     $employee = employeePageRecord('Pegawai Aksesibel', 'EMP-AKSESIBEL');
+    // Password sementara (dan satu live region feedback-nya) hanya dirender
+    // untuk akun aktif yang wajib mengganti password dan punya kredensial.
+    $employee->user->forceFill(['must_change_password' => true])->save();
+    EmployeeAccountCredential::create([
+        'user_id' => $employee->user_id,
+        'temporary_password_encrypted' => Crypt::encryptString('temporary-password-value'),
+    ]);
     $superadmin = User::factory()->create();
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
