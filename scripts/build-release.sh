@@ -35,6 +35,10 @@ OUTPUT_PATH="$1"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+# Path output harus absolut sebelum proses berpindah ke direktori staging.
+mkdir -p "$(dirname "$OUTPUT_PATH")"
+OUTPUT_PATH="$(cd "$(dirname "$OUTPUT_PATH")" && pwd)/$(basename "$OUTPUT_PATH")"
+
 [ -f composer.json ] || fail "composer.json tidak ditemukan."
 [ -f composer.lock ] || fail "composer.lock tidak ditemukan."
 [ -f package.json ] || fail "package.json tidak ditemukan."
@@ -85,6 +89,7 @@ tar -cf - \
     --exclude='./docs' \
     --exclude='./.phpunit.result.cache' \
     --exclude='./test-results' \
+    --exclude='./.codegraph' \
     --exclude='./database/*.sqlite' \
     --exclude='./database/*.sqlite-journal' \
     . | tar -xf - -C "$APP_STAGE"
@@ -161,7 +166,6 @@ HTA
 # .htaccess aplikasi ikut tersalin di dalam public/ (milik Laravel) tanpa perubahan.
 log "Membangun arsip ZIP."
 
-mkdir -p "$(dirname "$OUTPUT_PATH")"
 rm -f "$OUTPUT_PATH"
 
 (
