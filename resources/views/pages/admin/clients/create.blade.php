@@ -23,7 +23,7 @@
         >
             @csrf
 
-            <section aria-labelledby="client-identity-heading" class="space-y-3">
+            <section aria-labelledby="client-identity-heading" class="space-y-5">
                 <div>
                     <flux:heading id="client-identity-heading" level="2" size="lg">{{ __('Identitas Client') }}</flux:heading>
                     <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Kode dan nama yang digunakan untuk mengenali Client.') }}</flux:text>
@@ -44,7 +44,7 @@
 
             </section>
 
-            <section aria-labelledby="client-contact-heading" class="space-y-3 border-t border-sanmal-border pt-5 dark:border-sanmal-border-dark">
+            <section aria-labelledby="client-contact-heading" class="space-y-5">
                 <div>
                     <flux:heading id="client-contact-heading" level="2" size="lg">{{ __('Informasi kontak') }}</flux:heading>
                     <flux:text class="mt-1 text-sm leading-relaxed">{{ __('Alamat dan nomor telepon untuk komunikasi dengan Client.') }}</flux:text>
@@ -64,7 +64,7 @@
 
             </section>
 
-            <div class="flex flex-col-reverse gap-2 border-t border-sanmal-border pt-5 sm:flex-row sm:justify-end dark:border-sanmal-border-dark">
+            <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <x-ui.button
                     :href="route('admin.clients.index')"
                     variant="outline"
