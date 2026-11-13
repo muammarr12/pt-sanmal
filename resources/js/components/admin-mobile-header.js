@@ -72,7 +72,7 @@ export default function adminMobileHeader() {
                     const revealFromY = currentY;
 
                     this.revealTimer = window.setTimeout(() => {
-                        if (window.scrollY < revealFromY && window.scrollY > TOP_RESET_THRESHOLD) {
+                        if (window.scrollY <= revealFromY && window.scrollY > TOP_RESET_THRESHOLD) {
                             this.hidden = false;
                         }
 
