@@ -353,14 +353,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                     </div>
                                 </th>
                                 <td class="px-4 py-3">
-                                    <div data-testid="daily-attendance-mobile-statuses" class="flex max-w-[52%] shrink-0 flex-wrap justify-end gap-1">
-                                <x-ui.badge size="sm" :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
-                                @if ($row['needs_attention'])
-                                    <x-ui.badge size="sm" color="amber" data-testid="daily-attendance-mobile-attention">
-                                        {{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}
-                                    </x-ui.badge>
-                                @endif
-                            </div>
+                                    <x-ui.badge :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-mono tabular-nums text-sanmal-text-primary">
                                     @if ($clockIn)
@@ -480,7 +473,14 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                     <p class="text-xs text-sanmal-text-muted">{{ __('ID Pegawai:') }} <span class="tabular-nums">{{ $employee->employee_number ?? $employee->id }}</span></p>
                                 </div>
                             </div>
-                            <x-ui.badge :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
+                            <div data-testid="daily-attendance-mobile-statuses" class="flex max-w-[52%] shrink-0 flex-wrap justify-end gap-1">
+                                <x-ui.badge size="sm" :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
+                                @if ($row['needs_attention'])
+                                    <x-ui.badge size="sm" color="amber" data-testid="daily-attendance-mobile-attention">
+                                        {{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}
+                                    </x-ui.badge>
+                                @endif
+                            </div>
                         </div>
 
                         <dl class="mt-4 grid grid-cols-2 gap-3">
