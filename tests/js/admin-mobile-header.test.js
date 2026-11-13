@@ -182,8 +182,9 @@ test('cleans up scroll, resize, focus, and pending timer resources', () => {
     const state = setup();
 
     try {
+        state.scrollTo(60);
+        state.scrollTo(50);
         state.scrollTo(40);
-        state.scrollTo(20);
 
         state.component.destroy();
 
@@ -205,7 +206,7 @@ test('a downward direction change cancels a pending reveal', () => {
 
         assert.equal(state.timers.size, 1);
 
-        state.scrollTo(40);
+        state.scrollTo(60);
 
         assert.equal(state.component.hidden, true);
         assert.equal(state.timers.size, 0);
