@@ -84,3 +84,18 @@ The GitHub-only execution environment cannot launch the application or browser. 
 - The page adoption matrix now marks visual refinement `in progress`, not `refined` or locally verified, until browser QA is supplied.
 - Batch 4 consistency audit is not started.
 - PR remains Draft and must not be merged automatically.
+
+
+## Follow-up — independent card expansion and filter actions (2026-11-13)
+
+After reviewing the rendered desktop/mobile screenshots, three composition defects were corrected:
+
+- **Grid row stretching:** removed `h-full` from the card surface and applied `self-start` to each grid item. Each project card now keeps its intrinsic height; expanding one native `details` disclosure must not stretch sibling cards in the same CSS Grid row.
+- **Disclosure row stability:** attendance count and the Detail proyek affordance now share the native `summary` row. The expanded metadata panel renders below that row at the full card width; Edit remains a separate action below it. Native `details` preserves independent open state per card without adding shared Alpine state.
+- **Filter action consistency:** the apply action now uses canonical `x-ui.button variant="primary" icon="funnel"`; Reset filter sits immediately before it. The action group uses `justify-end` and intrinsic button widths at mobile and desktop sizes.
+
+Regression coverage was updated to assert intrinsic card sizing, the disclosure structure, right-aligned action group, and rendered primary submit button semantics.
+
+**Latest CI:** [run #43385629775](https://github.com/leonsmith128/pt-sanmal/actions/runs/43385629775), branch head `3f4897fea8b853a1f244c6f05e81ab166215258a`. Dedicated `AdminProjectTest.php`: **11 passed, 78 assertions**. Setup/build, JS tests, Pint, and all focused PHPStan checks passed. The full MariaDB suite remains red on the pre-existing attendance-review regression step and the known ReleaseBootTest conflict-marker baseline; SQLite suite passed.
+
+Real-browser screenshot QA is still required to confirm that the new CSS grid sizing and disclosure geometry match the intended result at 360px, 768px, and 1280px, including Light/Dark and keyboard operation.
