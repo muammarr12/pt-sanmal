@@ -206,13 +206,15 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             :title="__('Rekap Harian')"
             :description="__('Pemantauan kehadiran dan aktivitas pegawai pada tanggal terpilih.')"
         >
-            <x-ui.export-button
-                :options="$this->exportOptions"
-                :confirm-title="__('Konfirmasi export rekap harian')"
-                :warning="__('Export memuat satu baris per pegawai per tanggal, termasuk tanggal tanpa event absensi. Periksa kembali rentang sebelum melanjutkan.')"
-                modal-id="admin-daily-attendance-export-dialog"
-                :label="__('Ekspor Excel')"
-            />
+            <div class="ml-auto w-fit">
+                <x-ui.export-button
+                    :options="$this->exportOptions"
+                    :confirm-title="__('Konfirmasi export rekap harian')"
+                    :warning="__('Export memuat satu baris per pegawai per tanggal, termasuk tanggal tanpa event absensi. Periksa kembali rentang sebelum melanjutkan.')"
+                    modal-id="admin-daily-attendance-export-dialog"
+                    :label="__('Export')"
+                />
+            </div>
         </x-admin.page-header>
 
         <x-admin.flash-message />
@@ -236,7 +238,11 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             $activeFilterSummary = $activeFilterCount.' aktif';
         @endphp
 
-        <x-admin.filter-panel :collapsible="true" :summary="$activeFilterSummary" class="w-full min-w-0">
+        <x-admin.filter-panel
+            :collapsible="true"
+            :summary="$activeFilterSummary"
+            class="daily-attendance-filter-panel w-full min-w-0 [&>div:first-child]:justify-end"
+        >
             <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <div class="col-span-full grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(14rem,1fr)_auto]">
                     <div class="min-w-0">
@@ -347,7 +353,14 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                     </div>
                                 </th>
                                 <td class="px-4 py-3">
-                                    <x-ui.badge :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
+                                    <div data-testid="daily-attendance-mobile-statuses" class="flex max-w-[52%] shrink-0 flex-wrap justify-end gap-1">
+                                <x-ui.badge size="sm" :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
+                                @if ($row['needs_attention'])
+                                    <x-ui.badge size="sm" color="amber" data-testid="daily-attendance-mobile-attention">
+                                        {{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}
+                                    </x-ui.badge>
+                                @endif
+                            </div>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-mono tabular-nums text-sanmal-text-primary">
                                     @if ($clockIn)
@@ -493,9 +506,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                         {{ $daily['duration_label'] ?? '—' }}
                                     </strong>
                                 </span>
-                                @if ($row['needs_attention'])
-                                    <x-ui.badge color="amber">{{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
-                                @endif
                             </div>
                             <x-ui.button
                                 type="button"
@@ -580,7 +590,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
         @endif
 
         @if ($this->rows->total() > 0)
-            <div class="flex flex-col gap-3 text-sm text-sanmal-text-secondary sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 pb-[calc(7rem+env(safe-area-inset-bottom))] text-sm text-sanmal-text-secondary sm:flex-row sm:items-center sm:justify-between sm:pb-0">
                 <p>
                     {{ __('Menampilkan :first–:last dari :total pegawai', [
                         'first' => number_format($this->rows->firstItem()),
