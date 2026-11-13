@@ -981,7 +981,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             as="article"
                             wire:key="attendance-mobile-{{ $record->id }}"
                             padding="p-3 sm:p-4"
-                            class="grid min-w-0 gap-3 rounded-2xl shadow-sanmal-card dark:shadow-none"
+                            class="grid content-start min-w-0 gap-3 rounded-2xl shadow-sanmal-card dark:shadow-none"
                         >
                             <div class="flex min-w-0 gap-3">
                                 <div class="w-16 shrink-0">
@@ -1007,7 +1007,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-start gap-x-2 gap-y-1">
                                         <p class="min-w-0 flex-1 break-words text-sm font-semibold leading-5 text-[var(--sanmal-text-primary)]">{{ $record->employee->user->name }}</p>
-                                        <x-ui.badge :color="$record->type === AttendanceType::ClockIn ? 'green' : 'blue'">
+                                        <x-ui.badge :color="$record->type === AttendanceType::ClockIn ? 'green' : 'blue'" size="sm">
                                             {{ $record->type->label() }}
                                         </x-ui.badge>
                                     </div>
@@ -1023,11 +1023,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2" data-test="attendance-row-actions">
+                            <div class="grid grid-cols-2 items-start gap-2" data-test="attendance-row-actions">
                                 @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
-                                    <div class="col-span-2">
+                                    <div class="col-span-2 w-full self-start">
                                         <flux:modal.trigger :name="'attendance-correction-'.$record->id">
-                                            <x-ui.button size="xs" variant="outline" class="min-h-10 w-full justify-center px-3">
+                                            <x-ui.button size="xs" variant="outline" class="min-h-10 w-full justify-center px-2.5 text-xs">
                                                 {{ __('Koreksi waktu') }}
                                             </x-ui.button>
                                         </flux:modal.trigger>
@@ -1039,15 +1039,15 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                         href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-sanmal-border bg-sanmal-surface-primary px-3 text-xs font-medium text-sanmal-link transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                                        class="inline-flex min-h-10 w-full self-start items-center justify-center rounded-md border border-sanmal-border bg-sanmal-surface-primary px-2.5 text-xs font-medium text-sanmal-link transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                                     >
                                         {{ __('Peta') }}
                                     </a>
                                 @endif
 
-                                <div class="{{ $record->latitude !== null && $record->longitude !== null ? '' : 'col-span-2' }}">
+                                <div class="w-full self-start {{ $record->latitude !== null && $record->longitude !== null ? '' : 'col-span-2' }}">
                                     <flux:modal.trigger :name="'attendance-detail-'.$record->id">
-                                        <x-ui.button size="xs" variant="outline" icon="eye" class="min-h-10 w-full justify-center px-3">
+                                        <x-ui.button size="xs" variant="outline" icon="eye" class="min-h-10 w-full justify-center px-2.5 text-xs">
                                             {{ __('Detail') }}
                                         </x-ui.button>
                                     </flux:modal.trigger>
@@ -1072,7 +1072,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             </div>
                             <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
                                 <p class="min-w-0 break-words text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $employee->user->name }}</p>
-                                <x-ui.badge color="amber">{{ __('Belum ada absensi') }}</x-ui.badge>
+                                <x-ui.badge color="amber" size="sm">{{ __('Belum ada absensi') }}</x-ui.badge>
                             </div>
                         </x-ui.card>
                     @endforeach
