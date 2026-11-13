@@ -287,7 +287,6 @@ it('renders project filters in one responsive Admin panel with the existing GET 
     }
 });
 
-
 it('shows a reset action only when project filters are active', function () {
     $user = projectAdminUser();
 
