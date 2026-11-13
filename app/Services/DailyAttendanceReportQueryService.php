@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
+use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
 use Carbon\Carbon;
@@ -137,12 +138,12 @@ class DailyAttendanceReportQueryService
             'metrics' => $metrics,
         ];
     }
- 
+
     /**
      * Sum only complete, unambiguous sessions. Incomplete, duplicated, or reversed
      * clock pairs must not manufacture a positive duration.
      *
-     * @param  Collection<int, \App\Models\AttendanceRecord>  $events
+     * @param  Collection<int, AttendanceRecord>  $events
      */
     private function validatedDurationMinutes(Collection $events): ?int
     {
@@ -150,15 +151,15 @@ class DailyAttendanceReportQueryService
         $hasValidSession = false;
 
         $sessions = $events->groupBy(
-            fn ($event): int => (int) ($event->session_anchor_id ?? $event->id),
+            fn (AttendanceRecord $event): int => (int) ($event->session_anchor_id ?? $event->id),
         );
 
         foreach ($sessions as $sessionEvents) {
             $clockIns = $sessionEvents->filter(
-                fn ($event): bool => $event->type === AttendanceType::ClockIn,
+                fn (AttendanceRecord $event): bool => $event->type === AttendanceType::ClockIn,
             );
             $clockOuts = $sessionEvents->filter(
-                fn ($event): bool => $event->type === AttendanceType::ClockOut,
+                fn (AttendanceRecord $event): bool => $event->type === AttendanceType::ClockOut,
             );
 
             if ($clockIns->count() !== 1 || $clockOuts->count() !== 1) {
@@ -196,5 +197,4 @@ class DailyAttendanceReportQueryService
             default => $remainingMinutes.'m',
         };
     }
-
 }
