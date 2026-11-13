@@ -73,6 +73,17 @@ The wrapper forwards its variant to Flux. Do not assume a new semantic color or 
 - Use x-ui.notification-dropdown for the notification preview's user-scoped list/read flow; do not replace it with a menu dropdown based only on visual similarity.
 - A custom overlay is allowed only for a genuinely different interaction with a documented owner and focus/dismissal contract. Never mix two state owners for one overlay.
 
+### Admin mobile header hide/reveal — owner-approved 2026-11-13
+
+- Admin routes retain the existing Flux sidebar as the single navigation source; the mobile hamburger opens that drawer. Do not add an Admin bottom-navigation duplicate.
+- Employee routes retain the existing Employee mobile dock. Dock visibility follows the resolved Employee route dialect, not Employee-profile existence alone; managers with an Employee profile must not receive the dock on Admin routes.
+- On mobile Admin routes, the compact top header is fixed above the page with a reserved layout spacer so hiding it does not shift content.
+- Hide the header after a meaningful downward scroll (8px direction delta). Reveal after upward movement accumulates at least 18px and remains stable for 220ms. Scrolling back to the top (24px threshold) reveals it immediately.
+- The scroll listener is passive and scoped to the header component. Alpine lifecycle cleanup removes global listeners and pending timers.
+- The header is revealed on desktop breakpoint and when focus enters its controls. When hidden, it is inert and aria-hidden so invisible controls cannot receive focus.
+- The drawer remains owned by Flux. Header hide/reveal does not toggle or dismiss the drawer; drawer behavior remains governed by Flux.
+- Header movement uses a 200ms transform transition and respects reduced-motion. These timing values are implementation defaults and may be tuned only with browser evidence; changes must update the relevant tests and this contract.
+
 ### Form and control variants
 
 - Use x-ui wrappers for standard text, select, textarea and checkbox fields.
