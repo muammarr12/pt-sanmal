@@ -1039,7 +1039,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                         href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-sanmal-border bg-sanmal-surface-primary px-3 text-xs font-medium text-sanmal-brand-blue transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                                        class="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-sanmal-border bg-sanmal-surface-primary px-3 text-xs font-medium text-sanmal-link transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                                     >
                                         {{ __('Peta') }}
                                     </a>
