@@ -31,6 +31,20 @@ test('employee shell uses employee dialect and touch targets', function () {
     expect($themeButtons)->toBe(2);
 });
 
+test('employee attendance route retains the employee mobile dock', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $response = $this->actingAs($user)->get(route('attendance'));
+
+    $response->assertOk()
+        ->assertSee('dialect-employee', false)
+        ->assertSee('data-test="employee-mobile-dock"', false)
+        ->assertDontSee('data-test="admin-mobile-header"', false)
+        ->assertSee('pb-28 lg:pb-0', false);
+});
+
 test('admin shell does not use employee dialect', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Admin])->save();
