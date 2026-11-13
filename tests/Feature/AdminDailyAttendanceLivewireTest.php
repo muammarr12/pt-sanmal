@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\UserRole;
+use App\Enums\WorkType;
+use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -129,6 +132,36 @@ it('forbids employee access to the Livewire daily recap page', function () {
     Livewire::actingAs($employee)
         ->test('pages::admin.daily-attendance')
         ->assertForbidden();
+});
+
+it('renders the validated total work duration in both desktop and mobile daily recap layouts', function () {
+    $admin = dailyAttendancePageAdmin();
+    $employee = dailyAttendancePageEmployee('Pegawai Dengan Durasi');
+
+    $clockIn = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 00:00:00',
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 08:30:00',
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('Pegawai Dengan Durasi')
+        ->assertSee('8j 30m');
 });
 
 it('renders a semantic seven-column desktop attendance table', function () {
