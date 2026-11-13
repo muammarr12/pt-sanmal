@@ -1,6 +1,6 @@
 {{-- Default pagination stays unchanged; compact is opt-in per page. --}}
 @php
-    $isCompact = $compact ?? false;
+    $isCompact = $compact ?? true;
     $paginationLabel = $label ?? __('Navigasi halaman');
 @endphp
 
@@ -34,14 +34,14 @@
                 @foreach ($element as $page => $url)
                     @if ($page == $paginator->currentPage())
                         <li aria-current="page">
-                            <span class="{{ $isCompact ? 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-sanmal-surface-secondary px-2 text-[var(--sanmal-text-primary)] ring-1 ring-sanmal-border dark:bg-sanmal-surface-secondary-dark' : 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-sanmal-brand-blue px-3 text-sm font-semibold text-sanmal-brand-blue-foreground shadow-[0_2px_8px_-2px_rgba(14,59,107,0.35)] dark:bg-sanmal-brand-blue dark:text-sanmal-brand-blue-foreground' }} {{ $isCompact ? 'text-sm font-semibold' : '' }}">
+                            <span class="{{ $isCompact ? 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-sanmal-surface-secondary px-2 text-[var(--sanmal-text-primary)] ring-1 ring-sanmal-border dark:bg-sanmal-surface-secondary-dark' : 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-sanmal-brand-blue px-3 text-sm font-semibold text-sanmal-brand-blue-foreground shadow-[0_2px_8px_-2px_rgba(14,59,107,0.35)] dark:bg-sanmal-brand-blue dark:text-sanmal-brand-blue-foreground' }} {{ $isCompact ? 'text-xs font-semibold' : '' }}">
                                 {{ $page }}
                             </span>
                         </li>
                     @else
                         <li>
                             <a href="{{ $url }}"
-                                class="{{ $isCompact ? 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-medium text-sanmal-text-secondary sanmal-numeric transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]' : 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-sanmal-surface-card px-2.5 text-sm font-medium text-sanmal-text-secondary sanmal-numeric shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(14,59,107,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary hover:shadow-[0_4px_12px_-2px_rgba(14,59,107,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark dark:text-sanmal-text-secondary-dark' }}"
+                                class="{{ $isCompact ? 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-xs font-medium text-sanmal-text-secondary sanmal-numeric transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]' : 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-sanmal-surface-card px-2.5 text-sm font-medium text-sanmal-text-secondary sanmal-numeric shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(14,59,107,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary hover:shadow-[0_4px_12px_-2px_rgba(14,59,107,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark dark:text-sanmal-text-secondary-dark' }}"
                                 aria-label="{{ __('Ke halaman :page', ['page' => $page]) }}">
                                 {{ $page }}
                             </a>
@@ -54,7 +54,7 @@
         @if ($paginator->hasMorePages())
             <li>
                 <a href="{{ $paginator->nextPageUrl() }}" rel="next"
-                    class="inline-flex min-h-11 min-w-11 items-center justify-center {{ $isCompact ? 'rounded-lg bg-transparent shadow-none hover:translate-y-0 hover:shadow-none' : 'rounded-full bg-sanmal-surface-card shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(14,59,107,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_-2px_rgba(14,59,107,0.16)]' }} text-sanmal-text-secondary transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark dark:text-sanmal-text-secondary-dark">
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center {{ $isCompact ? 'rounded-lg bg-transparent text-sanmal-text-secondary' : 'rounded-full bg-sanmal-surface-card text-sanmal-text-secondary shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(14,59,107,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_-2px_rgba(14,59,107,0.16)] dark:bg-sanmal-surface-card-dark dark:text-sanmal-text-secondary-dark' }} transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">
                     <flux:icon name="chevron-right" variant="outline" class="{{ $isCompact ? 'size-4' : 'size-5' }}" aria-hidden="true" />
                     <span class="sr-only">{{ __('Selanjutnya') }}</span>
                 </a>

@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
+use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
 use Carbon\Carbon;
@@ -101,6 +103,13 @@ class DailyAttendanceReportQueryService
                     'needs_attention' => false,
                 ];
 
+                $durationMinutes = $this->validatedDurationMinutes($daily['events']);
+
+                $daily['duration_minutes'] = $durationMinutes;
+                $daily['duration_label'] = $durationMinutes === null
+                    ? null
+                    : $this->formatDuration($durationMinutes);
+
                 return [
                     'employee' => $employee,
                     'daily' => $daily,
@@ -128,5 +137,64 @@ class DailyAttendanceReportQueryService
             'rows' => $rows,
             'metrics' => $metrics,
         ];
+    }
+
+    /**
+     * Sum only complete, unambiguous sessions. Incomplete, duplicated, or reversed
+     * clock pairs must not manufacture a positive duration.
+     *
+     * @param  Collection<int, AttendanceRecord>  $events
+     */
+    private function validatedDurationMinutes(Collection $events): ?int
+    {
+        $totalMinutes = 0;
+        $hasValidSession = false;
+
+        $sessions = $events->groupBy(
+            fn (AttendanceRecord $event): int => (int) ($event->session_anchor_id ?? $event->id),
+        );
+
+        foreach ($sessions as $sessionEvents) {
+            $clockIns = $sessionEvents->filter(
+                fn (AttendanceRecord $event): bool => $event->type === AttendanceType::ClockIn,
+            );
+            $clockOuts = $sessionEvents->filter(
+                fn (AttendanceRecord $event): bool => $event->type === AttendanceType::ClockOut,
+            );
+
+            if ($clockIns->count() !== 1 || $clockOuts->count() !== 1) {
+                continue;
+            }
+
+            $clockInAt = $clockIns->first()->effectiveRecordedAt();
+            $clockOutAt = $clockOuts->first()->effectiveRecordedAt();
+
+            if ($clockInAt === null || $clockOutAt === null) {
+                continue;
+            }
+
+            $minutes = $clockInAt->diffInMinutes($clockOutAt, false);
+
+            if ($minutes <= 0) {
+                continue;
+            }
+
+            $totalMinutes += (int) $minutes;
+            $hasValidSession = true;
+        }
+
+        return $hasValidSession ? $totalMinutes : null;
+    }
+
+    private function formatDuration(int $minutes): string
+    {
+        $hours = intdiv($minutes, 60);
+        $remainingMinutes = $minutes % 60;
+
+        return match (true) {
+            $hours > 0 && $remainingMinutes > 0 => $hours.'j '.$remainingMinutes.'m',
+            $hours > 0 => $hours.'j',
+            default => $remainingMinutes.'m',
+        };
     }
 }

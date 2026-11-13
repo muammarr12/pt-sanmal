@@ -206,38 +206,18 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             :title="__('Rekap Harian')"
             :description="__('Pemantauan kehadiran dan aktivitas pegawai pada tanggal terpilih.')"
         >
-            <x-ui.export-button
-                :options="$this->exportOptions"
-                :confirm-title="__('Konfirmasi export rekap harian')"
-                :warning="__('Export memuat satu baris per pegawai per tanggal, termasuk tanggal tanpa event absensi. Periksa kembali rentang sebelum melanjutkan.')"
-                modal-id="admin-daily-attendance-export-dialog"
-                :label="__('Ekspor Excel')"
-            />
+            <div class="ml-auto w-fit">
+                <x-ui.export-button
+                    :options="$this->exportOptions"
+                    :confirm-title="__('Konfirmasi export rekap harian')"
+                    :warning="__('Export memuat satu baris per pegawai per tanggal, termasuk tanggal tanpa event absensi. Periksa kembali rentang sebelum melanjutkan.')"
+                    modal-id="admin-daily-attendance-export-dialog"
+                    :label="__('Export')"
+                />
+            </div>
         </x-admin.page-header>
 
         <x-admin.flash-message />
-
-        <section aria-label="{{ __('Navigasi tanggal rekap') }}" class="flex min-w-0 flex-wrap items-center gap-2">
-            <x-ui.button type="button" variant="outline" square icon="chevron-left" :aria-label="__('Hari sebelumnya')" wire:click="previousDay" />
-            <div class="min-w-0 flex-1 sm:w-56 sm:flex-none">
-                <x-ui.date-picker
-                    mode="single"
-                    name="date"
-                    :label="__('Tanggal rekap')"
-                    start-model="date"
-                    :value="$date"
-                    :clearable="false"
-                    class="w-full"
-                />
-            </div>
-            <x-ui.button type="button" variant="outline" square icon="chevron-right" :aria-label="__('Hari berikutnya')" wire:click="nextDay" />
-            <x-ui.button type="button" variant="ghost" wire:click="goToToday">
-                {{ __('Hari ini') }}
-            </x-ui.button>
-            @error('date')
-                <span class="w-full text-xs text-sanmal-danger-text" role="alert">{{ $message }}</span>
-            @enderror
-        </section>
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-3 md:grid-cols-4">
             @foreach ([
@@ -258,8 +238,37 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             $activeFilterSummary = $activeFilterCount.' aktif';
         @endphp
 
-        <x-admin.filter-panel :collapsible="true" :summary="$activeFilterSummary" class="w-full min-w-0">
+        <x-admin.filter-panel
+            :collapsible="true"
+            :summary="$activeFilterSummary"
+            class="daily-attendance-filter-panel w-full min-w-0 [&>div:first-child]:justify-end"
+        >
             <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div class="col-span-full grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(14rem,1fr)_auto]">
+                    <div class="min-w-0">
+                        <x-ui.date-picker
+                            mode="single"
+                            name="date"
+                            :label="__('Tanggal rekap')"
+                            start-model="date"
+                            :value="$date"
+                            :clearable="false"
+                            class="w-full"
+                        />
+                        @error('date')
+                            <span class="mt-1 block text-xs text-sanmal-danger-text" role="alert">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="flex min-w-0 items-center gap-2">
+                        <x-ui.button type="button" variant="outline" square icon="chevron-left" :aria-label="__('Hari sebelumnya')" wire:click="previousDay" />
+                        <x-ui.button type="button" variant="outline" square icon="chevron-right" :aria-label="__('Hari berikutnya')" wire:click="nextDay" />
+                        <x-ui.button type="button" variant="ghost" wire:click="goToToday">
+                            {{ __('Hari ini') }}
+                        </x-ui.button>
+                    </div>
+                </div>
+
                 <div class="min-w-0">
                     <x-ui.input
                         name="daily-attendance-search"
@@ -360,7 +369,13 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                         <span class="text-sanmal-text-muted">&mdash;</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 font-mono tabular-nums text-sanmal-text-muted" title="{{ __('Durasi belum tersedia dari data yang tervalidasi.') }}">&mdash;</td>
+                                <td class="whitespace-nowrap px-4 py-3 font-mono text-sm font-medium tabular-nums text-sanmal-text-primary">
+                                    @if ($daily['duration_label'] !== null)
+                                        {{ $daily['duration_label'] }}
+                                    @else
+                                        <span class="text-sanmal-text-muted" title="{{ __('Belum ada pasangan Clock In dan Clock Out yang valid.') }}">&mdash;</span>
+                                    @endif
+                                </td>
                                 <td class="px-4 py-3">
                                     @if ($row['needs_attention'])
                                         <x-ui.badge color="amber">{{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
@@ -458,7 +473,14 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                     <p class="text-xs text-sanmal-text-muted">{{ __('ID Pegawai:') }} <span class="tabular-nums">{{ $employee->employee_number ?? $employee->id }}</span></p>
                                 </div>
                             </div>
-                            <x-ui.badge :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
+                            <div data-testid="daily-attendance-mobile-statuses" class="flex max-w-[52%] shrink-0 flex-wrap justify-end gap-1">
+                                <x-ui.badge size="sm" :color="$dailyStatus?->badgeColor() ?? 'zinc'">{{ $daily['label'] }}</x-ui.badge>
+                                @if ($row['needs_attention'])
+                                    <x-ui.badge size="sm" color="amber" data-testid="daily-attendance-mobile-attention">
+                                        {{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}
+                                    </x-ui.badge>
+                                @endif
+                            </div>
                         </div>
 
                         <dl class="mt-4 grid grid-cols-2 gap-3">
@@ -478,10 +500,12 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
                         <div class="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3">
                             <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs text-sanmal-text-secondary">
-                                <span>{{ __('Durasi:') }} &mdash;</span>
-                                @if ($row['needs_attention'])
-                                    <x-ui.badge color="amber">{{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
-                                @endif
+                                <span>
+                                    {{ __('Durasi:') }}
+                                    <strong class="font-semibold tabular-nums text-sanmal-text-primary">
+                                        {{ $daily['duration_label'] ?? '—' }}
+                                    </strong>
+                                </span>
                             </div>
                             <x-ui.button
                                 type="button"
@@ -566,7 +590,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
         @endif
 
         @if ($this->rows->total() > 0)
-            <div class="flex flex-col gap-3 text-sm text-sanmal-text-secondary sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 pb-[calc(7rem+env(safe-area-inset-bottom))] text-sm text-sanmal-text-secondary sm:flex-row sm:items-center sm:justify-between md:pb-0">
                 <p>
                     {{ __('Menampilkan :first–:last dari :total pegawai', [
                         'first' => number_format($this->rows->firstItem()),

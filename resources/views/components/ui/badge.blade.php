@@ -1,5 +1,6 @@
 @props([
     'color' => 'zinc',
+    'size' => null,
 ])
 
 @php
@@ -21,6 +22,6 @@
     ];
 @endphp
 
-<flux:badge :color="$fluxColor" {{ $attributes->class(['max-w-full', 'sanmal-badge-dialect', ...array_keys(array_filter($semanticBadgeClasses))]) }}>
+<flux:badge :color="$fluxColor" :size="$size" {{ $attributes->class(['max-w-full', 'sanmal-badge-dialect', ...array_keys(array_filter($semanticBadgeClasses))]) }}>
     {{ $slot }}
 </flux:badge>

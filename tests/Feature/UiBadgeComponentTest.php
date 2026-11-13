@@ -30,6 +30,19 @@ it('maps zinc and gray badges to the dedicated neutral badge class only', functi
         ->assertDontSee('sanmal-badge-neutral', false);
 });
 
+it('supports an opt-in compact Flux badge size without changing the default', function () {
+    $default = (string) $this->blade('<x-ui.badge>Aktif</x-ui.badge>');
+    $compact = (string) $this->blade('<x-ui.badge size="sm">Aktif</x-ui.badge>');
+
+    expect($default)
+        ->toContain('Aktif')
+        ->not->toContain('size="sm"');
+
+    expect($compact)
+        ->toContain('Aktif')
+        ->toContain('size="sm"');
+});
+
 it('supports status labels and colors supplied by existing enums', function () {
     $status = LeaveRequestStatus::Pending;
 

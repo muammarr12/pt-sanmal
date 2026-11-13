@@ -32,22 +32,30 @@
             'min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-2xl md:bg-sanmal-surface-card md:p-5 md:shadow-[0_2px_12px_-4px_rgba(14,59,107,0.06),0_1px_3px_rgba(0,0,0,0.04)] md:text-[var(--sanmal-text-primary)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none',
         ]) }}
     >
-        <div class="mb-3 flex min-w-0 items-center gap-2 md:hidden">
-            <x-ui.button
-                type="button"
-                variant="outline"
-                icon="funnel"
-                size="sm"
-                class="!h-9 !min-h-9 !px-3 !py-1.5 text-sm [&_svg]:size-3.5"
-                x-on:click="open = true"
-                x-bind:aria-expanded="open.toString()"
-                x-bind:aria-controls="$id('admin-filter-panel')"
-            >
-                {{ __('Filter') }}
-            </x-ui.button>
+        <div class="mb-3 flex min-w-0 items-center justify-between gap-2 md:hidden">
+            <div class="flex min-w-0 items-center gap-2">
+                <x-ui.button
+                    type="button"
+                    variant="outline"
+                    icon="funnel"
+                    size="sm"
+                    class="!h-9 !min-h-9 !px-3 !py-1.5 text-sm [&_svg]:size-3.5"
+                    x-on:click="open = true"
+                    x-bind:aria-expanded="open.toString()"
+                    x-bind:aria-controls="$id('admin-filter-panel')"
+                >
+                    {{ __('Filter') }}
+                </x-ui.button>
 
-            @if (filled($summary))
-                <span class="text-xs text-[var(--sanmal-text-muted)]">{{ $summary }}</span>
+                @if (filled($summary))
+                    <span class="shrink-0 text-xs text-[var(--sanmal-text-muted)]">{{ $summary }}</span>
+                @endif
+            </div>
+
+            @if (isset($mobileActions))
+                <div class="flex shrink-0 items-center gap-2">
+                    {{ $mobileActions }}
+                </div>
             @endif
         </div>
 

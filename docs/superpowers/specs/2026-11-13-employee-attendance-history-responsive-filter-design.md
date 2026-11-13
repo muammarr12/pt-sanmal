@@ -30,7 +30,7 @@ The page is used by employees to review daily attendance records and evidence. I
 - No changes to event details, photos, GPS/map links, authorization, or attendance business rules.
 - No changes to the underlying summary, date-group, event, or detail data model; their presentation and copy are explicitly in scope.
 - No removal of attendance evidence or audit facts merely to make the UI shorter. Internal implementation identifiers may be omitted from the employee-facing interface when they do not help the employee understand or verify their attendance.
-- No global visual change to pagination consumers outside this page.
+- No page-specific pagination behavior or page-size change. The owner has since approved a separate cross-route compact visual standard for Laravel and Livewire pagination; all consumers retain their existing paging mechanics.
 - No change to the existing default modal behavior used by Employee Leave Requests.
 
 ## Current implementation and affected consumers
@@ -40,7 +40,7 @@ The page is used by employees to review daily attendance records and evidence. I
 - `x-ui.filter-toggle` is a caller-state trigger and currently opens the model by setting it to true.
 - `x-admin.filter-panel` already demonstrates a single slot/form DOM with mobile dialog and desktop inline disclosure at the 768px breakpoint.
 - Active `x-ui.filter-panel` consumers are Employee Attendance History and Employee Leave Requests. Only Attendance History opts into the new responsive presentation in this slice; Leave Requests retains the modal default.
-- The global Laravel paginator view is `resources/views/vendor/pagination/tailwind.blade.php`; its current controls have prominent full pills and elevation. The compact style must be opt-in so other routes retain their current presentation.
+- The global Laravel paginator view is `resources/views/vendor/pagination/tailwind.blade.php`; its current controls have prominent full pills and elevation. The shared compact style is now the global default by owner decision; a page may explicitly opt out only when its workflow has a documented need.
 
 ## Approaches considered
 

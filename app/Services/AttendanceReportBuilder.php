@@ -231,8 +231,13 @@ class AttendanceReportBuilder
             }
 
             if ($in && $out) {
-                // Durasi dari timestamp aktual, bukan selisih tanggal kalender.
-                $totalMinutes = ($totalMinutes ?? 0) + (int) $in->effectiveRecordedAt()->diffInMinutes($out->effectiveRecordedAt(), true);
+                // Durasi hanya dihitung untuk pasangan waktu efektif yang berurutan dan valid.
+                $minutes = $in->effectiveRecordedAt()->diffInMinutes($out->effectiveRecordedAt(), false);
+
+                if ($minutes > 0) {
+                    $totalMinutes = ($totalMinutes ?? 0) + (int) $minutes;
+                }
+
                 $sessionDetails[] = $this->wita($in->effectiveRecordedAt())->format('Y-m-d H:i:s').' – '.$this->wita($out->effectiveRecordedAt())->format('Y-m-d H:i:s');
             } elseif ($in) {
                 $sessionDetails[] = $this->wita($in->effectiveRecordedAt())->format('Y-m-d H:i:s').' – belum Clock Out';

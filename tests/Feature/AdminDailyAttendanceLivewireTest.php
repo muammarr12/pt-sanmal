@@ -1,8 +1,12 @@
 <?php
 
+use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\UserRole;
+use App\Enums\WorkType;
+use App\Models\AttendanceCorrection;
+use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -131,6 +135,89 @@ it('forbids employee access to the Livewire daily recap page', function () {
         ->assertForbidden();
 });
 
+it('renders the validated total work duration in both desktop and mobile daily recap layouts', function () {
+    $admin = dailyAttendancePageAdmin();
+    $employee = dailyAttendancePageEmployee('Pegawai Dengan Durasi');
+
+    $clockIn = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 00:00:00',
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'legacy',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    $clockOut = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 08:00:00',
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'legacy',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    AttendanceCorrection::query()->create([
+        'employee_id' => $employee->id,
+        'attendance_record_id' => $clockOut->id,
+        'session_anchor_id' => $clockIn->id,
+        'requested_type' => AttendanceType::ClockOut->value,
+        'requested_recorded_at' => '2026-11-10 08:30:00',
+        'attendance_date' => '2026-11-10',
+        'reason' => 'Koreksi waktu pulang.',
+        'status' => 'approved',
+        'reviewed_by' => $admin->id,
+        'reviewed_at' => now(),
+    ]);
+
+    Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('Pegawai Dengan Durasi')
+        ->assertSee('8j 30m');
+});
+
+it('sums only complete positive sessions in the daily recap duration', function () {
+    $admin = dailyAttendancePageAdmin();
+    $employee = dailyAttendancePageEmployee('Pegawai Beberapa Sesi');
+
+    foreach ([
+        ['2026-11-10 00:00:00', '2026-11-10 01:00:00'],
+        ['2026-11-10 02:00:00', '2026-11-10 04:30:00'],
+        ['2026-11-10 05:00:00', '2026-11-10 04:00:00'],
+    ] as [$clockInAt, $clockOutAt]) {
+        $clockIn = AttendanceRecord::query()->create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => $clockInAt,
+            'timezone' => 'Asia/Makassar',
+            'timezone_source' => 'legacy',
+            'attendance_date' => '2026-11-10',
+        ]);
+
+        AttendanceRecord::query()->create([
+            'employee_id' => $employee->id,
+            'session_anchor_id' => $clockIn->id,
+            'type' => AttendanceType::ClockOut,
+            'work_type' => WorkType::Office,
+            'recorded_at' => $clockOutAt,
+            'timezone' => 'Asia/Makassar',
+            'timezone_source' => 'legacy',
+            'attendance_date' => '2026-11-10',
+        ]);
+    }
+
+    Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('Pegawai Beberapa Sesi')
+        ->assertSee('3j 30m');
+});
+
 it('renders a semantic seven-column desktop attendance table', function () {
     $admin = dailyAttendancePageAdmin();
     dailyAttendancePageEmployee('Pegawai Tabel');
@@ -158,6 +245,40 @@ it('renders an equivalent responsive employee card list for mobile', function ()
         ->assertSee('daily-attendance-mobile-list', false)
         ->assertSee('Pegawai Mobile')
         ->assertSee('Lihat aktivitas');
+});
+
+it('renders compact mobile status badges, end-aligned actions, and pagination clearance', function () {
+    $admin = dailyAttendancePageAdmin();
+    $employee = dailyAttendancePageEmployee('Pegawai Perlu Perhatian');
+
+    $leaveType = LeaveType::query()->create([
+        'code' => 'izin',
+        'name' => 'Izin',
+        'is_active' => true,
+    ]);
+
+    LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-11-10',
+        'end_date' => '2026-11-10',
+        'reason' => 'Menunggu persetujuan admin.',
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+
+    $html = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('Export')
+        ->assertDontSee('Ekspor Excel')
+        ->assertSee('daily-attendance-filter-panel', false)
+        ->assertSee('justify-end', false)
+        ->assertSee('data-testid="daily-attendance-mobile-statuses"', false)
+        ->assertSee('data-testid="daily-attendance-mobile-attention"', false)
+        ->assertSee('pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0', false)
+        ->html();
+
+    expect($html)->toContain('1 perlu perhatian');
 });
 
 it('supports date navigation while preserving the other filters', function () {
@@ -263,12 +384,21 @@ it('renders one responsive adaptive filter form without changing Livewire bindin
         ->assertSee('x-bind:aria-modal=', false)
         ->assertSee('x-trap.noscroll=', false)
         ->assertSee('md:grid-cols-2 xl:grid-cols-3', false)
+        ->assertSee('name="date"', false)
+        ->assertSee('wire:model.live="date"', false)
+        ->assertSee('Tanggal rekap')
+        ->assertSee('Hari sebelumnya')
+        ->assertSee('Hari berikutnya')
+        ->assertSee('Hari ini')
         ->assertSee('wire:model.live.debounce.300ms="search"', false)
         ->assertSee('wire:model.live="status"', false)
         ->assertSee('wire:model.live="activity"', false)
         ->html();
 
-    expect(substr_count($html, 'name="daily-attendance-search"'))->toBe(1)
+    expect(substr_count($html, 'name="date"'))->toBe(1)
+        ->and(substr_count($html, 'data-date-picker-root'))->toBe(1)
+        ->and(substr_count($html, 'name="daily-attendance-search"'))->toBe(1)
         ->and(substr_count($html, 'name="daily-attendance-status"'))->toBe(1)
-        ->and(substr_count($html, 'name="daily-attendance-activity"'))->toBe(1);
+        ->and(substr_count($html, 'name="daily-attendance-activity"'))->toBe(1)
+        ->and($html)->not->toContain('aria-label="Navigasi tanggal rekap"');
 });
