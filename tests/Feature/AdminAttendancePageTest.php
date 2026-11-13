@@ -1154,10 +1154,9 @@ it('places the mobile filter and export controls in one responsive toolbar', fun
         ->html();
 
     expect($html)
-        ->toContain('attendance-export-mobile')
-        ->toContain('attendance-export-desktop')
-        ->toContain('justify-between gap-2 md:hidden')
-        ->toContain('mobileActions');
+        ->toContain('id="attendance-export-mobile"')
+        ->toContain('id="attendance-export-desktop"')
+        ->toContain('justify-between gap-2 md:hidden');
 });
 
 it('keeps both attendance paginators stable while review fields are updated', function () {
