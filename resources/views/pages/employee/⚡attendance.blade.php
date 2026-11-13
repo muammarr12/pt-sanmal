@@ -454,7 +454,7 @@ new #[Title('Absensi')] class extends Component
     }
 }; ?>
 
-<section class="w-full" wire:poll.30s>
+<section class="w-full min-w-0" wire:poll.30s>
     <x-ui.page gap="4" class="md:max-w-5xl">
         @php
             $attendanceUser = $this->employee->user;
