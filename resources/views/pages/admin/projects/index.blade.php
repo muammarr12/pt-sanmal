@@ -72,27 +72,27 @@
                     @endforeach
                 </x-ui.select>
 
-                <div class="col-span-full flex flex-col gap-2 border-t border-sanmal-border/60 pt-3 dark:border-sanmal-border-dark/50 sm:flex-row sm:items-center">
-                    <x-ui.button type="submit" variant="outline" class="min-h-11 w-full sm:w-auto">
-                        {{ __('Terapkan filter') }}
-                    </x-ui.button>
+                <div class="col-span-full flex items-center justify-end gap-2 border-t border-sanmal-border/60 pt-3 dark:border-sanmal-border-dark/50">
                     @if ($activeFilterCount > 0)
                         <x-ui.button
                             href="{{ route('admin.projects.index') }}"
                             variant="ghost"
-                            class="min-h-11 w-full sm:w-auto"
+                            class="min-h-11"
                         >
-                            {{ __('Hapus filter') }}
+                            {{ __('Reset filter') }}
                         </x-ui.button>
                     @endif
+                    <x-ui.button type="submit" variant="primary" icon="funnel" class="min-h-11">
+                        {{ __('Terapkan filter') }}
+                    </x-ui.button>
                 </div>
             </form>
         </x-admin.filter-panel>
 
         <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             @forelse ($projects as $project)
-                <article class="min-w-0">
-                    <x-ui.card class="flex h-full flex-col gap-4">
+                <article class="min-w-0 self-start">
+                    <x-ui.card class="flex w-full flex-col gap-4">
                         <div class="flex min-w-0 items-start justify-between gap-3">
                             <div class="min-w-0 flex-1">
                                 <h2 class="break-words text-base font-semibold leading-snug text-[var(--sanmal-text-primary)]">
@@ -130,18 +130,18 @@
                             </x-ui.metadata-item>
                         </dl>
 
-                        <div class="mt-auto border-t border-sanmal-border/60 pt-3 dark:border-sanmal-border-dark/50">
-                            <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                        <details class="group mt-auto min-w-0 border-t border-sanmal-border/60 pt-3 dark:border-sanmal-border-dark/50">
+                            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm outline-none hover:bg-sanmal-surface-secondary/40 focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] [&::-webkit-details-marker]:hidden dark:hover:bg-sanmal-surface-elevated-dark motion-reduce:transition-none">
                                 <span class="sanmal-numeric text-xs text-[var(--sanmal-text-secondary)]">
                                     {{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}
                                 </span>
-                                <details class="group min-w-0">
-                                    <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-sanmal-brand-blue outline-none hover:bg-sanmal-surface-secondary/70 focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] [&::-webkit-details-marker]:hidden dark:hover:bg-sanmal-surface-elevated-dark motion-reduce:transition-none">
-                                        {{ __('Detail proyek') }}
-                                        <flux:icon name="chevron-down" variant="micro" class="transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
-                                    </summary>
+                                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 font-medium text-sanmal-brand-blue">
+                                    {{ __('Detail proyek') }}
+                                    <flux:icon name="chevron-down" variant="micro" class="transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
+                                </span>
+                            </summary>
 
-                                    <dl class="mt-2 grid min-w-0 grid-cols-1 gap-3 rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/60 sm:grid-cols-2">
+                            <dl class="mt-3 grid min-w-0 grid-cols-1 gap-3 rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/60 sm:grid-cols-2">
                                         <x-ui.metadata-item
                                             :label="__('Periode mulai')"
                                             label-class="text-xs text-[var(--sanmal-text-muted)]"
@@ -170,10 +170,8 @@
                                             value-class="mt-1 font-medium text-[var(--sanmal-text-primary)]"
                                             class="sm:col-span-2"
                                         >{{ $project->location->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.metadata-item>
-                                    </dl>
-                                </details>
-                            </div>
-                        </div>
+                            </dl>
+                        </details>
 
                         <div class="flex justify-end border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
                             <x-ui.button
