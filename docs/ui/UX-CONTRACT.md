@@ -73,6 +73,14 @@ The wrapper forwards its variant to Flux. Do not assume a new semantic color or 
 - Use x-ui.notification-dropdown for the notification preview's user-scoped list/read flow; do not replace it with a menu dropdown based only on visual similarity.
 - A custom overlay is allowed only for a genuinely different interaction with a documented owner and focus/dismissal contract. Never mix two state owners for one overlay.
 
+### Employee mobile shell and dock — clarified 2026-11-13
+
+- Actual Employee accounts keep the Employee mobile shell: the compact top utility header and the floating five-destination bottom dock. The dock is the primary quick-navigation surface; it must not be replaced by the Admin drawer pattern.
+- The shared body, mobile header wrapper/header, and authenticated `flux:main` must retain `w-full min-w-0` so Employee pages cannot collapse to intrinsic child width.
+- The dock spans the available viewport width with a centered `max-w-sm` surface and a five-column grid: Beranda, Riwayat, Absensi, Pengajuan, Profil. The central Absensi action stays centered and non-shrinking; other destinations receive equal columns without forcing a minimum width that overflows narrow devices.
+- Keep the bottom safe-area inset and body bottom-padding compensation so the dock does not cover the final page content. Preserve keyboard focus, readable labels, and touch targets.
+- Admin/Superadmin role rules remain as defined in the Admin mobile header section below.
+
 ### Admin mobile header hide/reveal — owner-approved 2026-11-13
 
 - Admin routes retain the existing Flux sidebar as the single navigation source; the mobile hamburger opens that drawer. Do not add an Admin bottom-navigation duplicate.
