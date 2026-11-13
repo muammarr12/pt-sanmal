@@ -264,7 +264,7 @@ it('renders one responsive adaptive filter form without changing Livewire bindin
         ->assertSee('x-trap.noscroll=', false)
         ->assertSee('md:grid-cols-2 xl:grid-cols-3', false)
         ->assertSee('name="date"', false)
-        ->assertSee('start-model="date"', false)
+        ->assertSee('wire:model.live="date"', false)
         ->assertSee('Tanggal rekap')
         ->assertSee('Hari sebelumnya')
         ->assertSee('Hari berikutnya')
