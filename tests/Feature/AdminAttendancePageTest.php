@@ -629,8 +629,10 @@ it('renders mobile attendance cards with a photo column, compact actions, and a 
         ->set('dateFrom', '2026-11-02')
         ->set('dateTo', '2026-11-02')
         ->assertSee('attendance-mobile-list', false)
-        ->assertSee('h-24 w-20 rounded-lg object-cover', false)
-        ->assertSee('justify-end gap-1.5', false)
+        ->assertSee('h-20 w-16 rounded-lg object-cover', false)
+        ->assertSee('grid grid-cols-2 gap-2', false)
+        ->assertSee('col-span-2', false)
+        ->assertSee('@media (max-width: 1279px)', false)
         ->assertSee('.attendance-desktop-table table {', false)
         ->assertSee('table-layout: auto;', false)
         ->assertSee(__('Detail'))
@@ -1124,6 +1126,38 @@ it('provides class-driven dark theme tokens and visible shared pagination states
     expect($head)->toContain('@fluxAppearance');
     expect($layout)->toContain('dark:bg-sanmal-surface-page-dark');
     expect($layout)->toContain('dark:bg-sanmal-surface-primary-dark');
+});
+
+it('uses compact pagination controls globally for Laravel and Livewire lists', function () {
+    $laravel = file_get_contents(resource_path('views/vendor/pagination/tailwind.blade.php'));
+    $livewire = file_get_contents(resource_path('views/vendor/livewire/tailwind.blade.php'));
+    $simpleLivewire = file_get_contents(resource_path('views/vendor/livewire/simple-tailwind.blade.php'));
+
+    expect($laravel)
+        ->toContain('$compact ?? true')
+        ->toContain('rounded-lg')
+        ->toContain('min-h-11 min-w-11');
+
+    foreach ([$livewire, $simpleLivewire] as $view) {
+        expect($view)
+            ->toContain('rounded-lg')
+            ->toContain('min-h-11 min-w-11')
+            ->toContain('mt-3 mb-1')
+            ->not->toContain('rounded-full')
+            ->not->toContain('shadow-[');
+    }
+});
+
+it('places the mobile filter and export controls in one responsive toolbar', function () {
+    $html = Livewire::actingAs(attendancePageAdmin())
+        ->test('pages::admin.kehadiran')
+        ->html();
+
+    expect($html)
+        ->toContain('attendance-export-mobile')
+        ->toContain('attendance-export-desktop')
+        ->toContain('justify-between gap-2 md:hidden')
+        ->toContain('mobileActions');
 });
 
 it('keeps both attendance paginators stable while review fields are updated', function () {
