@@ -40,3 +40,33 @@ test('admin shell does not use employee dialect', function () {
     $response->assertOk()
         ->assertDontSee('dialect-employee', false);
 });
+
+
+test('admin mobile shell keeps the admin drawer and hides the employee dock when an employee profile exists', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $response = $this->actingAs($user)->get(route('admin.projects.index'));
+
+    $response->assertOk()
+        ->assertSee('dialect-admin', false)
+        ->assertSee('data-test="admin-mobile-header"', false)
+        ->assertSee('aria-label="Toggle sidebar"', false)
+        ->assertSee(__('Proyek'))
+        ->assertDontSee('data-test="employee-mobile-dock"', false)
+        ->assertDontSee('pb-28 lg:pb-0', false);
+});
+
+test('admin personal employee routes retain the employee mobile navigation context', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $response = $this->actingAs($user)->get(route('attendance'));
+
+    $response->assertOk()
+        ->assertSee('dialect-employee', false)
+        ->assertSee('data-test="employee-mobile-dock"', false)
+        ->assertDontSee('data-test="admin-mobile-header"', false);
+});
