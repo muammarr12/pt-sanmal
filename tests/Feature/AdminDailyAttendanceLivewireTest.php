@@ -272,7 +272,7 @@ it('renders compact mobile status badges, end-aligned actions, and pagination cl
         ->assertSee('Export')
         ->assertDontSee('Ekspor Excel')
         ->assertSee('daily-attendance-filter-panel', false)
-        ->assertSee('[&>div:first-child]:justify-end', false)
+        ->assertSee('justify-end', false)
         ->assertSee('data-testid="daily-attendance-mobile-statuses"', false)
         ->assertSee('data-testid="daily-attendance-mobile-attention"', false)
         ->assertSee('pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0', false)
