@@ -78,7 +78,7 @@ The wrapper forwards its variant to Flux. Do not assume a new semantic color or 
 - Admin routes retain the existing Flux sidebar as the single navigation source; the mobile hamburger opens that drawer. Do not add an Admin bottom-navigation duplicate.
 - Employee routes retain the existing Employee mobile dock. Dock visibility follows the resolved Employee route dialect, not Employee-profile existence alone; managers with an Employee profile must not receive the dock on Admin routes.
 - On mobile Admin routes, the compact top header is fixed above the page with a reserved layout spacer so hiding it does not shift content.
-- Hide the header after a meaningful downward scroll (8px direction delta). Reveal after upward movement accumulates at least 18px and remains stable for 220ms. Scrolling back to the top (24px threshold) reveals it immediately.
+- Hide the header after downward movement accumulates at least 8px. Reveal after upward movement accumulates at least 18px and remains stable for 220ms. Scrolling back to the top (24px threshold) reveals it immediately.
 - The scroll listener is passive and scoped to the header component. Alpine lifecycle cleanup removes global listeners and pending timers.
 - The header is revealed on desktop breakpoint and when focus enters its controls. When hidden, it is inert and aria-hidden so invisible controls cannot receive focus.
 - The drawer remains owned by Flux. Header hide/reveal does not toggle or dismiss the drawer; drawer behavior remains governed by Flux.
