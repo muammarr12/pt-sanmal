@@ -87,3 +87,16 @@ Changes:
 - Updated `UX-CONTRACT.md` and the approved design specification with this clarified role-vs-dialect rule.
 
 CI for this follow-up is running on the latest branch head. Browser verification at 360px/435px/768px/1280px is still required; the GitHub-only environment cannot launch the app or capture a browser screenshot.
+
+
+## Follow-up — Employee mobile shell and dock (2026-11-13)
+
+A second responsive pass targets the actual Employee role, separately from the Admin shell correction:
+
+- The shared document body, Employee mobile-header wrapper/header, and authenticated main surface explicitly retain full available width with `w-full min-w-0`.
+- The Employee floating dock now uses a five-column grid within the existing centered `max-w-sm` surface. The central attendance action is centered and non-shrinking; the four destinations share equal columns and no longer impose 3.5rem minimum widths that can force narrow layouts to overflow.
+- Dock labels remain on one line and step down to 9px below 360px; existing touch targets, safe-area inset, active states, and bottom padding compensation remain in place.
+- Added server-rendered regression assertions for Employee dashboard and attendance routes, full-width shell, and the dock layout contract.
+- Admin shell selection and Admin hide/reveal behavior are unchanged.
+
+CI and browser QA are pending. The GitHub-only environment cannot measure actual device viewport geometry or test touch/scroll behavior.
