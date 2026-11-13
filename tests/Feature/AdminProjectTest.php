@@ -286,3 +286,48 @@ it('renders project filters in one responsive Admin panel with the existing GET 
         expect(substr_count($html, 'name="'.$field.'"'))->toBe(1);
     }
 });
+
+
+it('shows a reset action only when project filters are active', function () {
+    $user = projectAdminUser();
+
+    $this->actingAs($user)
+        ->get(route('admin.projects.index', ['q' => 'Kalibrasi']))
+        ->assertOk()
+        ->assertSee('1 aktif')
+        ->assertSee('Hapus filter')
+        ->assertSee('href="'.route('admin.projects.index').'"', false);
+
+    $this->actingAs($user)
+        ->get(route('admin.projects.index'))
+        ->assertOk()
+        ->assertDontSee('Hapus filter');
+});
+
+it('distinguishes an empty project directory from a filtered no-results state', function () {
+    $user = projectAdminUser();
+
+    $this->actingAs($user)
+        ->get(route('admin.projects.index'))
+        ->assertOk()
+        ->assertSee('Belum ada data proyek.');
+
+    $client = projectClient('CL-NO-RESULT');
+    $site = projectSite($client, 'Site No Result');
+
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-NO-RESULT',
+        'name' => 'Proyek Yang Tersedia',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Active,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('admin.projects.index', ['q' => 'tidak-ditemukan']))
+        ->assertOk()
+        ->assertSee('Tidak ada proyek yang sesuai dengan filter.')
+        ->assertSee('Hapus filter')
+        ->assertDontSee('Belum ada data proyek.');
+});
