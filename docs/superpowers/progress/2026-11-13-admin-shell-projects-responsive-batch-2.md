@@ -49,7 +49,7 @@
 
 ## Verification status
 
-<badge>Not verified locally</badge> This environment only has GitHub read/write access and cannot run local PHP, Node, Pint, Vite, Laravel, or browser commands.
+**Verification status: pending.** This environment only has GitHub read/write access and cannot run local PHP, Node, Pint, Vite, Laravel, or browser commands.
 
 - [x] Source changes and focused tests authored.
 - [x] Static review of the current branch diff performed by the author.
