@@ -149,7 +149,7 @@ it('renders the validated total work duration in both desktop and mobile daily r
         'attendance_date' => '2026-11-10',
     ]);
 
-    AttendanceRecord::query()->create([
+    $clockOut = AttendanceRecord::query()->create([
         'employee_id' => $employee->id,
         'session_anchor_id' => $clockIn->id,
         'type' => AttendanceType::ClockOut,
@@ -162,10 +162,7 @@ it('renders the validated total work duration in both desktop and mobile daily r
 
     AttendanceCorrection::query()->create([
         'employee_id' => $employee->id,
-        'attendance_record_id' => AttendanceRecord::query()
-            ->where('employee_id', $employee->id)
-            ->where('type', AttendanceType::ClockOut)
-            ->value('id'),
+        'attendance_record_id' => $clockOut->id,
         'session_anchor_id' => $clockIn->id,
         'requested_type' => AttendanceType::ClockOut->value,
         'requested_recorded_at' => '2026-11-10 08:30:00',
