@@ -142,34 +142,34 @@
                             </summary>
 
                             <dl class="mt-3 grid min-w-0 grid-cols-1 gap-3 rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/60 sm:grid-cols-2">
-                                        <x-ui.metadata-item
-                                            :label="__('Periode mulai')"
-                                            label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                            value-class="mt-1 font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
-                                        >
-                                            @if ($project->start_date)
-                                                <time datetime="{{ $project->start_date->toIso8601String() }}">{{ $project->start_date->format('d M Y') }}</time>
-                                            @else
-                                                —
-                                            @endif
+                                <x-ui.metadata-item
+                                    :label="__('Periode mulai')"
+                                    label-class="text-xs text-[var(--sanmal-text-muted)]"
+                                    value-class="mt-1 font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
+                                >
+                                    @if ($project->start_date)
+                                        <time datetime="{{ $project->start_date->toIso8601String() }}">{{ $project->start_date->format('d M Y') }}</time>
+                                    @else
+                                        —
+                                    @endif
                                         </x-ui.metadata-item>
-                                        <x-ui.metadata-item
-                                            :label="__('Periode selesai')"
-                                            label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                            value-class="mt-1 font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
-                                        >
-                                            @if ($project->end_date)
-                                                <time datetime="{{ $project->end_date->toIso8601String() }}">{{ $project->end_date->format('d M Y') }}</time>
-                                            @else
-                                                —
-                                            @endif
+                                <x-ui.metadata-item
+                                    :label="__('Periode selesai')"
+                                    label-class="text-xs text-[var(--sanmal-text-muted)]"
+                                    value-class="mt-1 font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
+                                >
+                                    @if ($project->end_date)
+                                        <time datetime="{{ $project->end_date->toIso8601String() }}">{{ $project->end_date->format('d M Y') }}</time>
+                                    @else
+                                        —
+                                    @endif
                                         </x-ui.metadata-item>
-                                        <x-ui.metadata-item
-                                            :label="__('Status Site')"
-                                            label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                            value-class="mt-1 font-medium text-[var(--sanmal-text-primary)]"
-                                            class="sm:col-span-2"
-                                        >{{ $project->location->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.metadata-item>
+                                <x-ui.metadata-item
+                                    :label="__('Status Site')"
+                                    label-class="text-xs text-[var(--sanmal-text-muted)]"
+                                    value-class="mt-1 font-medium text-[var(--sanmal-text-primary)]"
+                                    class="sm:col-span-2"
+                                >{{ $project->location->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.metadata-item>
                             </dl>
                         </details>
 
