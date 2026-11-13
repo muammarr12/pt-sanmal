@@ -690,9 +690,17 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         .attendance-desktop-table thead th:nth-child(7),
         .attendance-desktop-table tbody td:nth-child(7) { width: 9%; }
 
-        @media (max-width: 767px) {
+        @media (max-width: 1279px) {
             .attendance-responsive-table .attendance-desktop-table { display: none; }
             .attendance-mobile-list { display: grid; }
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .attendance-mobile-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (min-width: 1024px) and (max-width: 1279px) {
+            .attendance-mobile-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
     </style>
     <x-ui.page>
@@ -724,7 +732,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 : null;
         @endphp
 
-        <div class="grid grid-cols-1 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border sm:grid-cols-4">
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border lg:grid-cols-4">
             <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai') }}</p>
                 <p class="mt-1 text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($employeeCount) }}</p>
@@ -756,6 +764,16 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             :summary="$activeFilterSummary"
             class="w-full min-w-0"
         >
+            <x-slot:mobile-actions>
+                <x-ui.export-button
+                    :options="$this->exportOptions"
+                    :summary="$this->exportFilterSummary"
+                    :confirm-title="__('Konfirmasi export rekap absensi')"
+                    :warning="__('Export menggunakan satu baris per pegawai per tanggal. Tanggal tanpa event absensi tetap disertakan. Periksa kembali cakupan sebelum melanjutkan.')"
+                    modal-id="attendance-export-mobile"
+                    class="!w-auto shrink-0"
+                />
+            </x-slot:mobile-actions>
             <form wire:submit="applyFilters" class="grid min-w-0 gap-3">
                 <x-admin.attendance-filters
                     :draft-date-from="$this->filterDateFrom"
@@ -952,76 +970,115 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                     :summary="$this->exportFilterSummary"
                     :confirm-title="__('Konfirmasi export rekap absensi')"
                     :warning="__('Export menggunakan satu baris per pegawai per tanggal. Tanggal tanpa event absensi tetap disertakan. Periksa kembali cakupan sebelum melanjutkan.')"
+                    modal-id="attendance-export-desktop"
+                    class="hidden md:block"
                 />
             </div>
             <div id="attendance-records" data-record-count="{{ $records->total() }}" data-test="attendance-table-container" class="attendance-responsive-table p-3 sm:p-4 [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-20 [&_thead]:bg-sanmal-surface-secondary">
                 <div class="attendance-mobile-list gap-3">
-                @forelse ($records as $record)
-                    <x-ui.card as="article" wire:key="attendance-mobile-{{ $record->id }}" padding="p-4" class="flex gap-3">
-                        <div class="w-20 shrink-0">
-                            @if ($record->selfie_path)
-                                <x-ui.photo-preview
-                                    :src="route('admin.attendance.selfie', $record)"
-                                    :alt="__('Foto absensi :name', ['name' => $record->employee->user->name])"
-                                    :title="__('Foto absensi')"
-                                    :trigger-label="__('Buka foto absensi :name', ['name' => $record->employee->user->name])"
-                                    :download-url="route('admin.attendance.selfie.download', $record)"
-                                    :download-name="'absensi-'.$record->id.'.jpg'"
-                                    class="block w-full"
-                                >
-                                    <img src="{{ route('admin.attendance.selfie', $record) }}" alt="" class="h-24 w-20 rounded-lg object-cover" />
-                                </x-ui.photo-preview>
-                            @else
-                                <div class="flex h-24 w-20 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
-                                    <flux:icon name="user" class="size-7" />
+                    @forelse ($records as $record)
+                        <x-ui.card
+                            as="article"
+                            wire:key="attendance-mobile-{{ $record->id }}"
+                            padding="p-3 sm:p-4"
+                            class="grid min-w-0 gap-3 rounded-2xl shadow-sanmal-card dark:shadow-none"
+                        >
+                            <div class="flex min-w-0 gap-3">
+                                <div class="w-16 shrink-0">
+                                    @if ($record->selfie_path)
+                                        <x-ui.photo-preview
+                                            :src="route('admin.attendance.selfie', $record)"
+                                            :alt="__('Foto absensi :name', ['name' => $record->employee->user->name])"
+                                            :title="__('Foto absensi')"
+                                            :trigger-label="__('Buka foto absensi :name', ['name' => $record->employee->user->name])"
+                                            :download-url="route('admin.attendance.selfie.download', $record)"
+                                            :download-name="'absensi-'.$record->id.'.jpg'"
+                                            class="block w-full"
+                                        >
+                                            <img src="{{ route('admin.attendance.selfie', $record) }}" alt="" class="h-20 w-16 rounded-lg object-cover" />
+                                        </x-ui.photo-preview>
+                                    @else
+                                        <div class="flex h-20 w-16 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
+                                            <flux:icon name="user" class="size-6" />
+                                        </div>
+                                    @endif
                                 </div>
-                            @endif
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <p class="truncate text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $record->employee->user->name }}</p>
-                                    <p class="mt-1 text-xs sanmal-numeric text-[var(--sanmal-text-secondary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}</p>
+
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-start gap-x-2 gap-y-1">
+                                        <p class="min-w-0 flex-1 break-words text-sm font-semibold leading-5 text-[var(--sanmal-text-primary)]">{{ $record->employee->user->name }}</p>
+                                        <x-ui.badge :color="$record->type === AttendanceType::ClockIn ? 'green' : 'blue'">
+                                            {{ $record->type->label() }}
+                                        </x-ui.badge>
+                                    </div>
+                                    <p class="mt-1 text-xs sanmal-numeric text-[var(--sanmal-text-secondary)]">
+                                        {{ $record->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}
+                                    </p>
+                                    <p class="mt-2 text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ $record->work_type->label() }}</p>
+                                    @if ($record->project_name_snapshot)
+                                        <p class="mt-1 line-clamp-2 break-words text-xs leading-5 text-[var(--sanmal-text-muted)]">
+                                            {{ $record->project_code_snapshot ? $record->project_code_snapshot.' · ' : '' }}{{ $record->project_name_snapshot }}
+                                        </p>
+                                    @endif
                                 </div>
-                                <x-ui.badge :color="$record->type === AttendanceType::ClockIn ? 'green' : 'blue'">{{ $record->type->label() }}</x-ui.badge>
                             </div>
-                            <p class="mt-2 text-xs text-[var(--sanmal-text-secondary)]">{{ $record->work_type->label() }}</p>
-                            @if ($record->project_name_snapshot)
-                                <p class="mt-1 truncate text-xs text-[var(--sanmal-text-muted)]">{{ $record->project_code_snapshot ? $record->project_code_snapshot.' · ' : '' }}{{ $record->project_name_snapshot }}</p>
-                            @endif
-                            <div class="mt-3 flex flex-wrap items-center justify-end gap-1.5" data-test="attendance-row-actions">
+
+                            <div class="grid grid-cols-2 gap-2" data-test="attendance-row-actions">
                                 @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
-                                    <flux:modal.trigger :name="'attendance-correction-'.$record->id">
-                                        <x-ui.button size="xs" variant="outline" class="min-h-10 px-3">{{ __('Koreksi waktu') }}</x-ui.button>
-                                    </flux:modal.trigger>
+                                    <div class="col-span-2">
+                                        <flux:modal.trigger :name="'attendance-correction-'.$record->id">
+                                            <x-ui.button size="xs" variant="outline" class="min-h-10 w-full justify-center px-3">
+                                                {{ __('Koreksi waktu') }}
+                                            </x-ui.button>
+                                        </flux:modal.trigger>
+                                    </div>
                                 @endif
+
                                 @if ($record->latitude !== null && $record->longitude !== null)
-                                    <a href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 items-center justify-center rounded-md border border-sanmal-border px-3 text-xs font-medium text-sanmal-brand-blue">{{ __('Peta') }}</a>
+                                    <a
+                                        href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-sanmal-border bg-sanmal-surface-primary px-3 text-xs font-medium text-sanmal-brand-blue transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                                    >
+                                        {{ __('Peta') }}
+                                    </a>
                                 @endif
-                                <flux:modal.trigger :name="'attendance-detail-'.$record->id">
-                                    <x-ui.button size="xs" variant="outline" icon="eye" class="min-h-10 px-3">{{ __('Detail') }}</x-ui.button>
-                                </flux:modal.trigger>
+
+                                <div class="{{ $record->latitude !== null && $record->longitude !== null ? '' : 'col-span-2' }}">
+                                    <flux:modal.trigger :name="'attendance-detail-'.$record->id">
+                                        <x-ui.button size="xs" variant="outline" icon="eye" class="min-h-10 w-full justify-center px-3">
+                                            {{ __('Detail') }}
+                                        </x-ui.button>
+                                    </flux:modal.trigger>
+                                </div>
                             </div>
-                        </div>
-                    </x-ui.card>
-                @empty
-                    @if ($notYetPresent === null || $notYetPresent->isEmpty())
-                        <x-admin.empty-state :message="__('Tidak ada catatan pada filter ini.')" />
-                    @endif
-                @endforelse
-                @foreach (($notYetPresent ?? collect()) as $employee)
-                    <x-ui.card as="article" wire:key="attendance-mobile-not-present-{{ $employee->id }}" padding="p-4" class="flex gap-3">
-                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
-                            <flux:icon name="user" class="size-6" />
-                        </div>
-                        <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
-                            <p class="truncate text-sm font-semibold">{{ $employee->user->name }}</p>
-                            <x-ui.badge color="amber">{{ __('Belum ada absensi') }}</x-ui.badge>
-                        </div>
-                    </x-ui.card>
-                @endforeach
-                <div class="pt-1">{{ $records->links() }}</div>
-            </div>
+                        </x-ui.card>
+                    @empty
+                        @if ($notYetPresent === null || $notYetPresent->isEmpty())
+                            <x-admin.empty-state :message="__('Tidak ada catatan pada filter ini.')" />
+                        @endif
+                    @endforelse
+
+                    @foreach (($notYetPresent ?? collect()) as $employee)
+                        <x-ui.card
+                            as="article"
+                            wire:key="attendance-mobile-not-present-{{ $employee->id }}"
+                            padding="p-3 sm:p-4"
+                            class="flex min-w-0 items-center gap-3 rounded-2xl shadow-sanmal-card dark:shadow-none"
+                        >
+                            <div class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
+                                <flux:icon name="user" class="size-6" />
+                            </div>
+                            <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+                                <p class="min-w-0 break-words text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $employee->user->name }}</p>
+                                <x-ui.badge color="amber">{{ __('Belum ada absensi') }}</x-ui.badge>
+                            </div>
+                        </x-ui.card>
+                    @endforeach
+
+                    <div class="col-span-full pt-1">{{ $records->links() }}</div>
+                </div>
             <div class="attendance-desktop-table">
             <flux:table class="w-full">
                     <flux:table.columns>
