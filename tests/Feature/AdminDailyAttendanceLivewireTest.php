@@ -263,12 +263,21 @@ it('renders one responsive adaptive filter form without changing Livewire bindin
         ->assertSee('x-bind:aria-modal=', false)
         ->assertSee('x-trap.noscroll=', false)
         ->assertSee('md:grid-cols-2 xl:grid-cols-3', false)
+        ->assertSee('name="date"', false)
+        ->assertSee('start-model="date"', false)
+        ->assertSee('Tanggal rekap')
+        ->assertSee('Hari sebelumnya')
+        ->assertSee('Hari berikutnya')
+        ->assertSee('Hari ini')
         ->assertSee('wire:model.live.debounce.300ms="search"', false)
         ->assertSee('wire:model.live="status"', false)
         ->assertSee('wire:model.live="activity"', false)
         ->html();
 
-    expect(substr_count($html, 'name="daily-attendance-search"'))->toBe(1)
+    expect(substr_count($html, 'name="date"'))->toBe(1)
+        ->and(substr_count($html, 'data-date-picker-root'))->toBe(1)
+        ->and(substr_count($html, 'name="daily-attendance-search"'))->toBe(1)
         ->and(substr_count($html, 'name="daily-attendance-status"'))->toBe(1)
-        ->and(substr_count($html, 'name="daily-attendance-activity"'))->toBe(1);
+        ->and(substr_count($html, 'name="daily-attendance-activity"'))->toBe(1)
+        ->and($html)->not->toContain('aria-label="Navigasi tanggal rekap"');
 });
