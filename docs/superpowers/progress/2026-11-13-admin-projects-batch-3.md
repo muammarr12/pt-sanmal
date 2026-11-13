@@ -53,7 +53,7 @@ The search-clear assertion was added separately and failed because the clear bin
 
 ## Verification evidence
 
-Latest application-code CI run: [GitHub Actions run #43382832916](https://github.com/leonsmith128/pt-sanmal/actions/runs/43382832916), commit `68bb27e6a6ad734021e86be66e0a41a7bc34b61f`.
+Latest branch-head CI run: [GitHub Actions run #43383167302](https://github.com/leonsmith128/pt-sanmal/actions/runs/43383167302), documentation head `61fd69220a794343289fa873620ab8437bd656e8`; application code under test is `68bb27e6a6ad734021e86be66e0a41a7bc34b61f`.
 
 - JavaScript component tests: passed.
 - `composer setup` completed successfully; this repository script includes `npm install` and `npm run build`.
