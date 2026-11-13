@@ -8,7 +8,6 @@ function setup() {
     const timers = new Map();
     const elementListeners = new Map();
     let timerId = 0;
-    let now = 0;
     const originalWindow = globalThis.window;
     const originalDocument = globalThis.document;
 
@@ -83,6 +82,25 @@ test('admin mobile header hides after a meaningful downward scroll', () => {
 
     try {
         state.scrollTo(40);
+
+        assert.equal(state.component.hidden, true);
+    } finally {
+        state.restore();
+    }
+});
+
+
+test('accumulates small downward scroll deltas before hiding the header', () => {
+    const state = setup();
+
+    try {
+        state.scrollTo(4);
+        state.scrollTo(7);
+
+        assert.equal(state.component.hidden, false);
+
+        state.scrollTo(10);
+        state.scrollTo(13);
 
         assert.equal(state.component.hidden, true);
     } finally {
