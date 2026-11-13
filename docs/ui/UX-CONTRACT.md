@@ -76,7 +76,7 @@ The wrapper forwards its variant to Flux. Do not assume a new semantic color or 
 ### Admin mobile header hide/reveal — owner-approved 2026-11-13
 
 - Admin routes retain the existing Flux sidebar as the single navigation source; the mobile hamburger opens that drawer. Do not add an Admin bottom-navigation duplicate.
-- Employee routes retain the existing Employee mobile dock. Dock visibility follows the resolved Employee route dialect, not Employee-profile existence alone; managers with an Employee profile must not receive the dock on Admin routes.
+- Employee accounts retain the existing Employee mobile dock on Employee routes. Admin/Superadmin accounts always retain the Admin mobile shell (fixed hamburger header + Flux sidebar drawer), including authorized personal/Employee-dialect routes such as `/absensi` and `/dashboard-saya`; these pages may keep the Employee visual dialect for their domain styling, but must not render the Employee bottom dock or its bottom-padding compensation. Shell/navigation selection follows the authenticated role, while page visual dialect may remain route-aware.
 - On mobile Admin routes, the compact top header is fixed above the page with a reserved layout spacer so hiding it does not shift content.
 - Hide the header after downward movement accumulates at least 8px. Reveal after upward movement accumulates at least 18px and remains stable for 220ms. Scrolling back to the top (24px threshold) reveals it immediately.
 - The scroll listener is passive and scoped to the header component. Alpine lifecycle cleanup removes global listeners and pending timers.
@@ -267,3 +267,12 @@ For every applicable shared component and migrated workflow, inspect:
 ## Change control
 
 Any change to backend contracts, business policy, validation rules, permissions, route semantics, timezone/date calculations, or data mutation behavior must be called out separately and approved before implementation. When a behavior contract changes, update this document, its owning component, and regression evidence in the same coherent change.
+
+
+### Admin access to Employee personal pages — clarified 2026-11-13
+
+- Admin/Superadmin users with an associated Employee profile can use authorized personal workflows such as attendance. Their sidebar continues to expose the personal links alongside grouped administration navigation.
+- On mobile, authenticated Admin/Superadmin role takes precedence for shell navigation: keep the Admin hamburger header and Flux sidebar drawer; do not show the Employee floating bottom dock or reserve its bottom padding.
+- The route may still select the Employee visual dialect for domain styling. Do not conflate visual dialect with navigation shell selection.
+- Actual Employee accounts retain the existing Employee dock and Employee shell unchanged.
+- The authenticated main surface must explicitly remain `w-full min-w-0 flex-1` so page content can use the available mobile viewport rather than shrink to intrinsic content width.
