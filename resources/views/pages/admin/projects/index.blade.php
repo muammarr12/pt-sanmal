@@ -88,7 +88,7 @@
                             </div>
                             <x-ui.badge
                                 size="sm"
-                                :color="$project->status === \\App\\Enums\\ProjectStatus::Active ? 'green' : 'zinc'"
+                                :color="$project->status === \App\Enums\ProjectStatus::Active ? 'green' : 'zinc'"
                                 class="shrink-0"
                             >
                                 {{ $project->status->label() }}
@@ -171,22 +171,23 @@
                     </x-ui.card>
                 </article>
             @empty
-                <x-ui.empty-state class="col-span-full" :title="$activeFilterCount > 0 ? __('Tidak ada proyek yang sesuai dengan filter.') : __('Belum ada proyek')">
-                    @if ($activeFilterCount > 0)
-                        {{ __('Coba ubah kata kunci atau hapus filter untuk melihat proyek lainnya.') }}
-                        <x-slot:action>
+                <x-ui.empty-state
+                    class="col-span-full"
+                    :title="$activeFilterCount > 0 ? __('Tidak ada proyek yang sesuai dengan filter.') : __('Belum ada proyek')"
+                >
+                    {{ $activeFilterCount > 0 ? __('Coba ubah kata kunci atau hapus filter untuk melihat proyek lainnya.') : __('Belum ada data proyek.') }}
+
+                    <x-slot:action>
+                        @if ($activeFilterCount > 0)
                             <x-ui.button href="{{ route('admin.projects.index') }}" variant="outline" class="min-h-11">
                                 {{ __('Hapus filter') }}
                             </x-ui.button>
-                        </x-slot:action>
-                    @else
-                        {{ __('Belum ada data proyek.') }}
-                        <x-slot:action>
+                        @else
                             <x-ui.button href="{{ route('admin.projects.create') }}" variant="primary" icon="plus" class="min-h-11">
                                 {{ __('Tambah proyek') }}
                             </x-ui.button>
-                        </x-slot:action>
-                    @endif
+                        @endif
+                    </x-slot:action>
                 </x-ui.empty-state>
             @endforelse
         </div>
