@@ -116,7 +116,7 @@ Exact paths must be confirmed in Batch 1 before implementation; do not create pa
 - Modify: existing Projects feature tests; add focused tests only where necessary.
 
 - [ ] Record current filter names/semantics, pagination behavior, query-string behavior, CRUD entry points, authorization, and loading states.
-- [ ] Add or update tests for existing filter semantics, reset behavior, pagination reset/preservation, and CRUD actions before visual refactoring.
+- [x] Existing tests preserve filter semantics, site filtering, and CRUD; added reset/no-results coverage before visual refactoring.
 - [ ] Run targeted Projects tests and confirm baseline behavior.
 
 ### Task 6: Refine responsive page header and filters
@@ -125,13 +125,13 @@ Exact paths must be confirmed in Batch 1 before implementation; do not create pa
 - Modify: audited Projects Blade view and existing shared filter components only where appropriate.
 - Test: Projects feature tests and responsive/browser checks following repository conventions.
 
-- [ ] Keep the page title, description, and primary add-project action; refine responsive spacing and alignment.
-- [ ] Desktop: filters expanded by default in a collapsible panel.
-- [ ] Mobile: filters collapsed behind a Filter trigger; expanded controls stack in one column.
-- [ ] Show active-filter count and a reset action only when meaningful; preserve all existing filter semantics.
-- [ ] Verify labels, focus states, clear-search behavior if already supported, and no horizontal overflow.
-- [ ] Run targeted filter tests and responsive checks.
-- [ ] Commit: `feat: refine admin projects header and filters`.
+- [x] Keep the page title, description, and primary add-project action; refine responsive spacing and alignment.
+- [x] Desktop: filters expanded by default in a collapsible panel.
+- [x] Mobile: filters collapsed behind a Filter trigger; expanded controls stack in one column.
+- [x] Show active-filter count and a reset action only when meaningful; preserve all existing filter semantics.
+- [x] Preserve labels and add an accessible search clear control with focus return; explicit Apply semantics remain unchanged. Browser overflow/focus verification is pending.
+- [x] Targeted filter tests pass in CI; browser responsive checks remain pending.
+- [x] Commits: `feat: refine admin projects header and filters` (source changes are committed in the feature branch).
 
 ### Task 7: Refine project cards and page states
 
@@ -139,14 +139,14 @@ Exact paths must be confirmed in Batch 1 before implementation; do not create pa
 - Modify: audited Projects card markup/component and pagination/empty-state owner.
 - Test: existing Projects feature tests and any focused component tests.
 
-- [ ] Establish the hierarchy: project name; code/service type; status; Client; Site; attendance-record summary; Detail and Edit actions.
-- [ ] Use only domain statuses already supported by the application and existing semantic tokens.
-- [ ] Preserve distinct Detail and Edit controls; avoid nested interactive elements.
-- [ ] Keep desktop multi-column grid and mobile single-column cards; check long names and narrow widths.
-- [ ] Refine pagination, empty dataset, no filter matches, loading, and error states only to the extent supported by current component behavior.
-- [ ] Verify light/dark themes and keyboard focus.
-- [ ] Run targeted Projects tests and responsive checks.
-- [ ] Commit: `feat: refine admin project cards and responsive states`.
+- [x] Establish the hierarchy: project name; code/service type; status; Client; Site; attendance-record summary; Detail and Edit actions.
+- [x] Preserve the existing ProjectStatus enum labels and current semantic badge mapping.
+- [x] Preserve distinct Detail and Edit controls; disclosure and edit link are separate interactive elements.
+- [x] Keep a single-column mobile list, two-column tablet grid, and three-column wide-desktop grid; long names retain break-word behavior. Browser checks remain pending.
+- [x] Preserve the existing paginator; distinguish empty dataset from filtered no-results. Loading/error states are not applicable to this synchronous controller-rendered GET index; existing flash/error owners remain unchanged.
+- [ ] Verify light/dark themes and keyboard focus in a real browser (source retains semantic theme tokens and focus-visible states).
+- [x] Targeted AdminProjectTest passes in CI (11 tests, 73 assertions); browser responsive checks remain pending.
+- [x] Commit: `feat: refine admin project cards and responsive states` (source changes are committed in the feature branch).
 
 **Batch gate:** CRUD, authorization, validation, filter semantics, pagination, and Livewire contracts are unchanged; visual requirements pass.
 
