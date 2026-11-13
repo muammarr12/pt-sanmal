@@ -70,6 +70,7 @@ Extend canonical owners before introducing new component dialects. Use explicit,
 - Form fields share label, description, error, focus, disabled, and busy states.
 - Badges and status indicators use semantic tone and retain readable text/icon cues.
 - Cards, tables, navigation, feedback, dialogs, popovers, and date controls follow the maintained UX contract.
+- Global Laravel and Livewire pagination uses compact, low-emphasis square controls with a 44px minimum touch target, clear current-page state, visible keyboard focus, and no decorative elevation.
 - Loading, empty, no-results, error, and disabled states reserve stable geometry and do not cause content jumps.
 - A reusable component's sizing, spacing, alignment, and responsive behavior must be consistent across every active route consumer before that component is considered complete. Role-specific composition may differ only when its domain purpose justifies the difference.
 
