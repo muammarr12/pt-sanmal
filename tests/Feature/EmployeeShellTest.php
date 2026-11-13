@@ -57,7 +57,7 @@ test('admin mobile shell keeps the admin drawer and hides the employee dock when
         ->assertDontSee('pb-28 lg:pb-0', false);
 });
 
-test('admin personal employee routes retain the employee mobile navigation context', function () {
+test('admin personal employee routes keep the admin mobile drawer without the employee dock', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Admin])->save();
     Employee::create(['user_id' => $user->id]);
@@ -66,6 +66,19 @@ test('admin personal employee routes retain the employee mobile navigation conte
 
     $response->assertOk()
         ->assertSee('dialect-employee', false)
-        ->assertSee('data-test="employee-mobile-dock"', false)
-        ->assertDontSee('data-test="admin-mobile-header"', false);
+        ->assertSee('data-test="admin-mobile-header"', false)
+        ->assertSee('fixed inset-x-0 top-0 z-30 h-16', false)
+        ->assertSee('aria-label="Toggle sidebar"', false)
+        ->assertDontSee('data-test="employee-mobile-dock"', false)
+        ->assertDontSee('pb-28 lg:pb-0', false);
+
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+    $main = $xpath->query('//body/*[@data-flux-main]')->item(0);
+
+    expect($main?->getAttribute('class') ?? '')
+        ->toContain('w-full')
+        ->toContain('min-w-0')
+        ->toContain('flex-1');
 });
