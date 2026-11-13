@@ -5,7 +5,7 @@
 <nav
     aria-label="{{ __('Navigasi Cepat Mobile') }}"
     data-test="employee-mobile-dock"
-    class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center px-4 pb-[calc(12px+env(safe-area-inset-bottom,0px))] lg:hidden"
+    class="fixed inset-x-0 bottom-0 z-40 flex w-full min-w-0 justify-center px-4 pb-[calc(12px+env(safe-area-inset-bottom,0px))] pointer-events-none lg:hidden"
 >
     <div class="pointer-events-auto grid w-full min-w-0 max-w-sm grid-cols-5 items-center h-16 px-2 rounded-full bg-white/95 dark:bg-sanmal-surface-card-dark/95 backdrop-blur-md shadow-[var(--shadow-sanmal-dock)] border border-sanmal-border/40 dark:border-white/[0.08] sanmal-dock">
         {{-- 1. Beranda --}}
@@ -43,7 +43,7 @@
         <a
             href="{{ route('leave-requests.index') }}"
             wire:navigate
-            class="relative flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
+            class="relative flex w-full min-w-0 flex-col items-center justify-center py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
         >
             <flux:icon name="clipboard-document-list" class="size-5" />
             <span class="mt-0.5 whitespace-nowrap text-[9px] leading-tight min-[360px]:text-[10px]">{{ __('Pengajuan') }}</span>
