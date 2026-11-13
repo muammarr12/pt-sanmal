@@ -104,7 +104,7 @@ These are not automatic tasks to create new components. First decide whether Flu
 | Icon-only button | x-ui.button with square=true and icon; Flux button remains underlying owner. | No separate x-ui.icon-button found. |
 | Radio / switch | Direct Flux/native controls where used. | No x-ui.radio or x-ui.switch wrapper found. Preserve Flux unless a documented cross-page gap exists. |
 | Generic table | Native HTML tables and Flux table primitives. | No x-ui.table found. Keep table semantics/density domain-aware; do not introduce a universal table by default. |
-| Pagination | Laravel paginator links / Livewire WithPagination. | Framework/Livewire owns behavior; styling is a separate shared contract question. |
+| Pagination | Laravel paginator links / Livewire WithPagination, styled by the shared Laravel and Livewire pagination views. | Frameworks own page state and navigation; SanMal owns the compact global presentation (44px touch target, square low-emphasis controls, clear current page, keyboard focus). |
 | Alert / toast | Flux callout and Flux toast; x-ui.flash-message handles session/error feedback. | Keep transient and persistent feedback semantics distinct. |
 | Loading / skeleton / progress | Flux/Livewire loading states and page-local patterns. | No canonical x-ui skeleton/progress owner identified in the component tree. Audit real usages before adding. |
 | Tooltip / popover / drawer | Flux primitives and local Alpine interactions. | No generic x-ui wrapper found; retain native/Flux behavior unless a concrete gap is proven. |
