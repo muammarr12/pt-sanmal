@@ -176,3 +176,22 @@ test('cleans up scroll, resize, focus, and pending timer resources', () => {
         state.restore();
     }
 });
+
+test('a downward direction change cancels a pending reveal', () => {
+    const state = setup();
+
+    try {
+        state.scrollTo(40);
+        state.scrollTo(30);
+        state.scrollTo(20);
+
+        assert.equal(state.timers.size, 1);
+
+        state.scrollTo(40);
+
+        assert.equal(state.component.hidden, true);
+        assert.equal(state.timers.size, 0);
+    } finally {
+        state.restore();
+    }
+});
