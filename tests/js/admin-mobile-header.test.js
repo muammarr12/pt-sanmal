@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import adminMobileHeader from '../../resources/js/components/admin-mobile-header.js';
 
-function setup() {
+function setup(initialScrollY = 0) {
     const listeners = new Map();
     const timers = new Map();
     const elementListeners = new Map();
@@ -19,7 +19,7 @@ function setup() {
 
     globalThis.document = { activeElement: null };
     globalThis.window = {
-        scrollY: 0,
+        scrollY: initialScrollY,
         addEventListener(name, handler, options) {
             listeners.set(name, { handler, options });
         },
@@ -91,16 +91,16 @@ test('admin mobile header hides after a meaningful downward scroll', () => {
 
 
 test('accumulates small downward scroll deltas before hiding the header', () => {
-    const state = setup();
+    const state = setup(25);
 
     try {
-        state.scrollTo(4);
-        state.scrollTo(7);
+        state.scrollTo(29);
+        state.scrollTo(32);
 
         assert.equal(state.component.hidden, false);
 
-        state.scrollTo(10);
-        state.scrollTo(13);
+        state.scrollTo(35);
+        state.scrollTo(38);
 
         assert.equal(state.component.hidden, true);
     } finally {
