@@ -5,8 +5,10 @@
     </head>
     @php
     $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'attendance', 'attendance-history.*', 'leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*', 'profile.edit');
+    $adminMobileShell = $isManager ?? false;
+    $showEmployeeMobileDock = $employeeDialect && ! $adminMobileShell;
 @endphp
-    <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $employeeDialect ? 'pb-28 lg:pb-0' : '' }}">
+    <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $showEmployeeMobileDock ? 'pb-28 lg:pb-0' : '' }}">
         <flux:sidebar
             sticky
             collapsible
@@ -140,14 +142,14 @@
         </flux:sidebar>
 
         @if ($sidebarUser)
-            <div class="{{ $employeeDialect ? '' : 'relative z-30 lg:hidden' }}">
+            <div class="{{ $adminMobileShell ? 'relative z-30 lg:hidden' : '' }}">
                 <flux:header
-                    x-data="{{ $employeeDialect ? '{ hidden: false }' : 'adminMobileHeader' }}"
+                    x-data="{{ $adminMobileShell ? 'adminMobileHeader' : '{ hidden: false }' }}"
                     x-bind:class="{ '-translate-y-full': hidden, 'translate-y-0': !hidden }"
                     x-bind:inert="hidden"
                     x-bind:aria-hidden="hidden.toString()"
-                    data-test="{{ $employeeDialect ? '' : 'admin-mobile-header' }}"
-                    class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden {{ $employeeDialect ? '' : 'fixed inset-x-0 top-0 z-30 h-16 transform transition-transform duration-200 ease-out motion-reduce:transition-none' }}"
+                    data-test="{{ $adminMobileShell ? 'admin-mobile-header' : '' }}"
+                    class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden {{ $adminMobileShell ? 'fixed inset-x-0 top-0 z-30 h-16 transform transition-transform duration-200 ease-out motion-reduce:transition-none' : '' }}"
                 >
                 <flux:sidebar.toggle class="lg:hidden min-h-11" icon="bars-2" inset="left" />
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
@@ -201,7 +203,7 @@
                     />
                 </div>
                 </flux:header>
-                @if (!$employeeDialect)
+                @if ($adminMobileShell)
                     <div aria-hidden="true" class="h-16"></div>
                 @endif
             </div>
@@ -209,7 +211,7 @@
 
         {{ $slot }}
 
-        @if ($employeeDialect)
+        @if ($showEmployeeMobileDock)
             <x-ui.mobile-nav :unread-decisions="$unseenRequestDecisions ?? 0" />
         @endif
 
