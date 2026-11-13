@@ -41,7 +41,6 @@ test('admin shell does not use employee dialect', function () {
         ->assertDontSee('dialect-employee', false);
 });
 
-
 test('admin mobile shell keeps the admin drawer and hides the employee dock when an employee profile exists', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Admin])->save();
