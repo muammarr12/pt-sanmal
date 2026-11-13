@@ -140,16 +140,17 @@
         </flux:sidebar>
 
         @if ($sidebarUser)
-            <flux:header
-                @if (!$employeeDialect)
-                    x-data="adminMobileHeader"
-                    x-bind:class="{ '-translate-y-full': hidden, 'translate-y-0': !hidden }"
-                    x-bind:inert="hidden"
-                    x-bind:aria-hidden="hidden.toString()"
-                    data-test="admin-mobile-header"
-                @endif
-                class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden {{ $employeeDialect ? '' : 'sticky top-0 z-30 transform transition-transform duration-200 ease-out motion-reduce:transition-none' }}"
-            >
+            <div class="{{ $employeeDialect ? '' : 'relative z-30 lg:hidden' }}">
+                <flux:header
+                    @if (!$employeeDialect)
+                        x-data="adminMobileHeader"
+                        x-bind:class="{ '-translate-y-full': hidden, 'translate-y-0': !hidden }"
+                        x-bind:inert="hidden"
+                        x-bind:aria-hidden="hidden.toString()"
+                        data-test="admin-mobile-header"
+                    @endif
+                    class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden {{ $employeeDialect ? '' : 'fixed inset-x-0 top-0 z-30 h-16 transform transition-transform duration-200 ease-out motion-reduce:transition-none' }}"
+                >
                 <flux:sidebar.toggle class="lg:hidden min-h-11" icon="bars-2" inset="left" />
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
                 <flux:spacer />
@@ -201,7 +202,11 @@
                         :unread-count="$unreadSystemNotifications"
                     />
                 </div>
-            </flux:header>
+                </flux:header>
+                @if (!$employeeDialect)
+                    <div aria-hidden="true" class="h-16"></div>
+                @endif
+            </div>
         @endif
 
         {{ $slot }}
