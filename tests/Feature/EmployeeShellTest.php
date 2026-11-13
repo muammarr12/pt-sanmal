@@ -84,7 +84,8 @@ test('admin personal employee routes keep the admin mobile drawer without the em
         ->assertSee('fixed inset-x-0 top-0 z-30 h-16', false)
         ->assertSee('aria-label="Toggle sidebar"', false)
         ->assertDontSee('data-test="employee-mobile-dock"', false)
-        ->assertDontSee('pb-28 lg:pb-0', false);
+        ->assertDontSee('pb-28 lg:pb-0', false)
+        ->assertSee('<section class="w-full min-w-0" wire:poll.30s>', false);
 
     $document = new DOMDocument;
     @$document->loadHTML($response->getContent());
