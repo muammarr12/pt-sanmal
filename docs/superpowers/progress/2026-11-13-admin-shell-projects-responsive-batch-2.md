@@ -8,11 +8,11 @@
 ## Implemented source changes
 
 - `resources/views/layouts/app/sidebar.blade.php`
-  - Employee dock is now rendered only when the route-aware `$employeeDialect` is true.
-  - Admin routes no longer receive the Employee dock solely because the Admin user has an Employee relationship.
-  - Existing Flux sidebar and hamburger remain the Admin navigation owners.
-  - Admin mobile header is fixed with a reserved 4rem spacer to prevent layout movement while it translates out of view.
-  - Employee-dialect header markup is left without the Admin scroll behavior.
+  - Shell navigation is now selected independently from page visual dialect.
+  - Admin/Superadmin accounts always use the fixed Admin mobile header + existing Flux sidebar drawer, including authorized Employee personal routes such as `/absensi`.
+  - Actual Employee accounts retain the Employee mobile dock; Admin/Superadmin sessions never render that dock or its bottom padding.
+  - Employee visual dialect remains route-aware for the personal attendance page composition.
+  - Admin mobile header keeps its reserved 4rem spacer and existing hide/reveal behavior.
 
 - `resources/js/components/admin-mobile-header.js`
   - Added Alpine data component for Admin mobile header visibility.
@@ -30,7 +30,9 @@
 
 - `tests/Feature/EmployeeShellTest.php`
   - Added Admin-with-Employee-profile regression case for `/admin/projects`.
-  - Added Admin personal-route context regression case.
+  - Added Admin personal-route regression: employee dialect is preserved, Admin mobile header/drawer is present, and Employee dock/bottom padding are absent.
+  - Added Employee attendance-route regression to ensure the Employee dock remains intact.
+  - Added main-content width assertions to guard against intrinsic-width collapse.
 
 - `tests/js/admin-mobile-header.test.js`
   - Added unit coverage for downward hide threshold, accumulated small deltas, delayed upward reveal, jitter, top reset, desktop behavior, direction reversal, and listener/timer cleanup.
@@ -70,3 +72,18 @@ The GitHub-only interactive environment cannot run local PHP, Node, Pint, Vite, 
 - The GitHub-only environment cannot visually confirm the exact Flux z-index, drawer focus behavior, or scroll event behavior in a real browser. Browser QA remains a required gate before Batch 2 is accepted.
 - The Admin personal-route test is intended to preserve the existing route-based Employee dialect; verify the request is authorized and renders successfully in the project test environment.
 - No project business logic, authorization rules, controller behavior, or Employee dock component was changed.
+
+
+## Follow-up — Admin mobile navigation on Employee pages (2026-11-13)
+
+The supplied mobile screenshot showed an Admin session on the Employee attendance route with the Employee floating dock visible. The earlier shell selector intentionally followed route dialect for dock visibility; this was clarified: **authenticated Admin/Superadmin role owns navigation shell**, while the route may still own the page visual dialect.
+
+Changes:
+
+- Admin/Superadmin on `/absensi` now receives the fixed Admin hamburger header and existing Flux sidebar drawer; the Employee dock and `pb-28` compensation are removed.
+- Actual Employee accounts keep the Employee dock unchanged.
+- The shared authenticated `flux:main` now explicitly uses `w-full min-w-0 flex-1` so the page can occupy available viewport width.
+- Updated `EmployeeShellTest.php` for both role paths and main width contract.
+- Updated `UX-CONTRACT.md` and the approved design specification with this clarified role-vs-dialect rule.
+
+CI for this follow-up is running on the latest branch head. Browser verification at 360px/435px/768px/1280px is still required; the GitHub-only environment cannot launch the app or capture a browser screenshot.
