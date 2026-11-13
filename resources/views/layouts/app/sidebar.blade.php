@@ -8,7 +8,7 @@
     $adminMobileShell = $isManager ?? false;
     $showEmployeeMobileDock = $employeeDialect && ! $adminMobileShell;
 @endphp
-    <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $showEmployeeMobileDock ? 'pb-28 lg:pb-0' : '' }}">
+    <body class="min-h-dvh w-full min-w-0 bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $showEmployeeMobileDock ? 'pb-28 lg:pb-0' : '' }}">
         <flux:sidebar
             sticky
             collapsible
@@ -142,14 +142,14 @@
         </flux:sidebar>
 
         @if ($sidebarUser)
-            <div class="{{ $adminMobileShell ? 'relative z-30 lg:hidden' : '' }}">
+            <div class="w-full min-w-0 {{ $adminMobileShell ? 'relative z-30 lg:hidden' : '' }}">
                 <flux:header
                     x-data="{{ $adminMobileShell ? 'adminMobileHeader' : '{ hidden: false }' }}"
                     x-bind:class="{ '-translate-y-full': hidden, 'translate-y-0': !hidden }"
                     x-bind:inert="hidden"
                     x-bind:aria-hidden="hidden.toString()"
                     data-test="{{ $adminMobileShell ? 'admin-mobile-header' : '' }}"
-                    class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden {{ $adminMobileShell ? 'fixed inset-x-0 top-0 z-30 h-16 transform transition-transform duration-200 ease-out motion-reduce:transition-none' : '' }}"
+                    class="w-full min-w-0 border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden {{ $adminMobileShell ? 'fixed inset-x-0 top-0 z-30 h-16 transform transition-transform duration-200 ease-out motion-reduce:transition-none' : '' }}"
                 >
                 <flux:sidebar.toggle class="lg:hidden min-h-11" icon="bars-2" inset="left" />
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
