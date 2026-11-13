@@ -363,7 +363,13 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                         <span class="text-sanmal-text-muted">&mdash;</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 font-mono tabular-nums text-sanmal-text-muted" title="{{ __('Durasi belum tersedia dari data yang tervalidasi.') }}">&mdash;</td>
+                                <td class="whitespace-nowrap px-4 py-3 font-mono text-sm font-medium tabular-nums text-sanmal-text-primary">
+                                    @if ($daily['duration_label'] !== null)
+                                        {{ $daily['duration_label'] }}
+                                    @else
+                                        <span class="text-sanmal-text-muted" title="{{ __('Belum ada pasangan Clock In dan Clock Out yang valid.') }}">&mdash;</span>
+                                    @endif
+                                </td>
                                 <td class="px-4 py-3">
                                     @if ($row['needs_attention'])
                                         <x-ui.badge color="amber">{{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
@@ -481,7 +487,12 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
                         <div class="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3">
                             <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs text-sanmal-text-secondary">
-                                <span>{{ __('Durasi:') }} &mdash;</span>
+                                <span>
+                                    {{ __('Durasi:') }}
+                                    <strong class="font-semibold tabular-nums text-sanmal-text-primary">
+                                        {{ $daily['duration_label'] ?? '—' }}
+                                    </strong>
+                                </span>
                                 @if ($row['needs_attention'])
                                     <x-ui.badge color="amber">{{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
                                 @endif
