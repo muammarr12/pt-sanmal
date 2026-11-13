@@ -140,7 +140,16 @@
         </flux:sidebar>
 
         @if ($sidebarUser)
-            <flux:header class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden">
+            <flux:header
+                @if (!$employeeDialect)
+                    x-data="adminMobileHeader"
+                    x-bind:class="{ '-translate-y-full': hidden, 'translate-y-0': !hidden }"
+                    x-bind:inert="hidden"
+                    x-bind:aria-hidden="hidden.toString()"
+                    data-test="admin-mobile-header"
+                @endif
+                class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden {{ $employeeDialect ? '' : 'sticky top-0 z-30 transform transition-transform duration-200 ease-out motion-reduce:transition-none' }}"
+            >
                 <flux:sidebar.toggle class="lg:hidden min-h-11" icon="bars-2" inset="left" />
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
                 <flux:spacer />
@@ -197,7 +206,7 @@
 
         {{ $slot }}
 
-        @if ($sidebarEmployee || $employeeDialect)
+        @if ($employeeDialect)
             <x-ui.mobile-nav :unread-decisions="$unseenRequestDecisions ?? 0" />
         @endif
 
