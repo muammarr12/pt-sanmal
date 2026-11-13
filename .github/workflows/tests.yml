@@ -124,6 +124,10 @@ jobs:
         if: always() && !cancelled()
         run: php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php tests/Feature/RecordAttendanceFindingLifecycleTest.php
 
+      - name: Run Admin Projects regression tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/AdminProjectTest.php
+
       - name: Run tests on MariaDB
         if: always() && !cancelled()
         run: php artisan test
