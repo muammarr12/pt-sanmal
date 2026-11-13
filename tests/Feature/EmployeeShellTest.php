@@ -42,7 +42,9 @@ test('employee attendance route retains the employee mobile dock', function () {
         ->assertSee('dialect-employee', false)
         ->assertSee('data-test="employee-mobile-dock"', false)
         ->assertDontSee('data-test="admin-mobile-header"', false)
-        ->assertSee('pb-28 lg:pb-0', false);
+        ->assertSee('pb-28 lg:pb-0', false)
+        ->assertSee('w-full min-w-0 flex-1', false)
+        ->assertSee('data-test="employee-mobile-dock"', false);
 });
 
 test('admin shell does not use employee dialect', function () {
