@@ -49,16 +49,21 @@
 
 ## Verification status
 
-**Verification status: pending.** This environment only has GitHub read/write access and cannot run local PHP, Node, Pint, Vite, Laravel, or browser commands.
+**Verification status: partially verified by GitHub Actions; browser QA remains pending.**
 
-- [x] Source changes and focused tests authored.
-- [x] Static review of the current branch diff performed by the author.
-- [ ] `npm run test:js -- tests/js/admin-mobile-header.test.js` (repository script runs `node --test tests/js/*.test.js`; must be run in CI/local environment).
-- [ ] `./vendor/bin/pest tests/Feature/EmployeeShellTest.php`
-- [ ] `composer lint:check`
-- [ ] `npm run build`
+Latest-head workflow: [run #2738](https://github.com/leonsmith128/pt-sanmal/actions/runs/43379569038), commit `8ba7166934fe1c20aaad9d277a70e49e490738f3`.
+
+- [x] JavaScript component test suite passed.
+- [x] Changed PHP formatting check (Pint) passed after removing the extra blank line.
+- [x] Repository-wide static analysis step passed.
+- [x] All targeted PHPStan steps passed.
+- [x] Full SQLite test suite passed.
+- [ ] MariaDB CI is not fully green: the focused `AdminAttendancePageTest` run has two failures in existing attendance-page assertions (`size="sm"` at line 636 and `sm:grid-cols-4` at line 777). These files are not changed by this PR; treat them as unrelated baseline failures unless a later baseline comparison proves otherwise.
+- [ ] Run the focused `EmployeeShellTest.php` explicitly in a local/CI run and record its output independently.
+- [ ] `npm run build` is not a named step in this workflow; run it in a build-capable environment.
 - [ ] Browser QA at 360px / 768px / 1024px, including drawer-open scroll, focus, Escape/backdrop, reduced motion, and Employee regression.
-- [ ] Confirm CI workflow run result.
+
+The GitHub-only interactive environment cannot run local PHP, Node, Pint, Vite, Laravel, or browser commands; GitHub Actions supplies the executable test evidence above.
 
 ## Review notes / unresolved risk
 
