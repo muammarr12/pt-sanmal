@@ -150,3 +150,15 @@ Acceptance: no known visual or functional regression in affected Admin/Employee 
 3. The Admin mobile navigation affordance hides while scrolling down and reappears while scrolling up after a short stability delay.
 4. Projects remains card-based; the work is refinement, not a total redesign.
 5. One feature branch and one draft PR target `main`; four batches are separated by reviewable commits.
+
+
+## Follow-up decision — Admin on personal Employee routes (2026-11-13)
+
+Clarification from screenshot review: shell navigation is selected by authenticated role, while the visual dialect remains route-aware.
+
+- Admin/Superadmin accounts retain the Admin mobile hamburger + existing Flux sidebar drawer on authorized personal Employee routes (including `/absensi`). Their sidebar continues to include personal links and grouped administration sections.
+- Do not render the Employee bottom dock or its bottom-padding compensation for Admin/Superadmin accounts, even when the current route uses Employee page composition/styles.
+- Actual Employee accounts keep their existing bottom dock unchanged.
+- Ensure the shared authenticated main surface explicitly grows to available width (`w-full min-w-0 flex-1`) to prevent intrinsic-width collapse in narrow layouts.
+
+This supersedes the earlier ambiguous phrase “Employee routes retain the existing Employee mobile dock” for Admin/Superadmin sessions only; it does not change route authorization or personal attendance business rules.
