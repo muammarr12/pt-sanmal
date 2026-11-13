@@ -217,28 +217,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <x-admin.flash-message />
 
-        <section aria-label="{{ __('Navigasi tanggal rekap') }}" class="flex min-w-0 flex-wrap items-center gap-2">
-            <x-ui.button type="button" variant="outline" square icon="chevron-left" :aria-label="__('Hari sebelumnya')" wire:click="previousDay" />
-            <div class="min-w-0 flex-1 sm:w-56 sm:flex-none">
-                <x-ui.date-picker
-                    mode="single"
-                    name="date"
-                    :label="__('Tanggal rekap')"
-                    start-model="date"
-                    :value="$date"
-                    :clearable="false"
-                    class="w-full"
-                />
-            </div>
-            <x-ui.button type="button" variant="outline" square icon="chevron-right" :aria-label="__('Hari berikutnya')" wire:click="nextDay" />
-            <x-ui.button type="button" variant="ghost" wire:click="goToToday">
-                {{ __('Hari ini') }}
-            </x-ui.button>
-            @error('date')
-                <span class="w-full text-xs text-sanmal-danger-text" role="alert">{{ $message }}</span>
-            @enderror
-        </section>
-
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-3 md:grid-cols-4">
             @foreach ([
                 ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total']],
@@ -260,6 +238,31 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <x-admin.filter-panel :collapsible="true" :summary="$activeFilterSummary" class="w-full min-w-0">
             <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div class="col-span-full grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(14rem,1fr)_auto]">
+                    <div class="min-w-0">
+                        <x-ui.date-picker
+                            mode="single"
+                            name="date"
+                            :label="__('Tanggal rekap')"
+                            start-model="date"
+                            :value="$date"
+                            :clearable="false"
+                            class="w-full"
+                        />
+                        @error('date')
+                            <span class="mt-1 block text-xs text-sanmal-danger-text" role="alert">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="flex min-w-0 items-center gap-2">
+                        <x-ui.button type="button" variant="outline" square icon="chevron-left" :aria-label="__('Hari sebelumnya')" wire:click="previousDay" />
+                        <x-ui.button type="button" variant="outline" square icon="chevron-right" :aria-label="__('Hari berikutnya')" wire:click="nextDay" />
+                        <x-ui.button type="button" variant="ghost" wire:click="goToToday">
+                            {{ __('Hari ini') }}
+                        </x-ui.button>
+                    </div>
+                </div>
+
                 <div class="min-w-0">
                     <x-ui.input
                         name="daily-attendance-search"
