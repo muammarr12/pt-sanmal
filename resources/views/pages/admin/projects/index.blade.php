@@ -23,13 +23,30 @@
 
         <x-admin.filter-panel :collapsible="true" :summary="$activeFilterSummary">
             <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-                <x-ui.input
-                    class="w-full min-w-0"
-                    name="q"
-                    :value="request('q')"
-                    :label="__('Cari proyek')"
-                    placeholder="Kode atau nama proyek"
-                />
+                <div
+                    x-data="{ query: @js((string) request('q', '')) }"
+                    class="relative min-w-0"
+                >
+                    <x-ui.input
+                        class="w-full min-w-0 pr-12"
+                        name="q"
+                        :value="request('q')"
+                        :label="__('Cari proyek')"
+                        placeholder="Kode atau nama proyek"
+                        x-model="query"
+                        x-ref="projectSearchInput"
+                    />
+                    <button
+                        type="button"
+                        x-cloak
+                        x-show="query.length > 0"
+                        x-on:click="query = ''; $nextTick(() => $refs.projectSearchInput.focus())"
+                        aria-label="{{ __('Hapus pencarian') }}"
+                        class="absolute bottom-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[var(--sanmal-text-muted)] hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:hover:bg-sanmal-surface-elevated-dark"
+                    >
+                        <flux:icon name="x-mark" variant="micro" />
+                    </button>
+                </div>
                 <x-ui.select class="w-full min-w-0" name="client_id" :label="__('Client')" :value="request('client_id')">
                     <flux:select.option value="">{{ __('Semua Client') }}</flux:select.option>
                     @foreach ($clients as $client)
