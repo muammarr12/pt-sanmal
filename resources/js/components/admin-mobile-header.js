@@ -9,6 +9,7 @@ export default function adminMobileHeader() {
         hidden: false,
         lastScrollY: 0,
         upwardDistance: 0,
+        downwardDistance: 0,
         revealTimer: null,
         scrollHandler: null,
         focusHandler: null,
@@ -45,23 +46,26 @@ export default function adminMobileHeader() {
             if (this.mediaQuery?.matches || currentY <= TOP_RESET_THRESHOLD) {
                 this.cancelReveal();
                 this.upwardDistance = 0;
+                this.downwardDistance = 0;
                 this.hidden = false;
 
                 return;
             }
 
-            if (delta >= DOWNWARD_THRESHOLD) {
+            if (delta > 0) {
                 this.cancelReveal();
                 this.upwardDistance = 0;
+                this.downwardDistance += delta;
 
-                if (!this.$el.contains(document.activeElement)) {
+                if (this.downwardDistance >= DOWNWARD_THRESHOLD && !this.$el.contains(document.activeElement)) {
                     this.hidden = true;
                 }
 
                 return;
             }
 
-            if (delta <= -1) {
+            if (delta < 0) {
+                this.downwardDistance = 0;
                 this.upwardDistance += Math.abs(delta);
 
                 if (this.upwardDistance >= UPWARD_THRESHOLD && this.revealTimer === null) {
