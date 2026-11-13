@@ -4,18 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Enums\LeaveRequestStatus;
 use App\Exports\LeaveRequestReport;
-use App\Models\AttendanceCorrection;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use App\Models\OvertimeRequest;
+use App\Services\EmployeeLeaveRequestListingService;
 use App\Support\ExportRangeOptions;
 use App\Support\ReportFileName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -30,7 +27,7 @@ class LeaveRequestController extends Controller
 
     private const STATUSES = ['pending', 'approved', 'rejected', 'cancelled'];
 
-    public function index(Request $request): View
+    public function index(Request $request, EmployeeLeaveRequestListingService $listing): View
     {
         $employee = $request->user()->employee;
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
@@ -40,36 +37,12 @@ class LeaveRequestController extends Controller
         $employee->overtimeRequests()->whereIn('approval_status', ['approved', 'rejected'])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
         $employee->attendanceCorrections()->whereIn('status', ['approved', 'rejected'])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
 
-        $rows = $this->filteredRows($employee, $filters);
-        $sortColumns = [
-            'reference' => 'reference',
-            'type' => 'type_label',
-            'period' => 'period_start',
-            'status' => 'status_label',
-            'submitted' => 'submitted_at',
-        ];
-        $sortColumn = $sortColumns[$filters['sort']] ?? 'submitted_at';
-        $sortValue = fn (object $row) => $sortColumn === 'submitted_at'
-            ? ($row->submitted_at?->getTimestamp() ?? 0)
-            : (string) (data_get($row, $sortColumn) ?? '');
-
-        $rows = $filters['direction'] === 'asc'
-            ? $rows->sortBy($sortValue, SORT_NATURAL | SORT_FLAG_CASE)
-            : $rows->sortByDesc($sortValue, SORT_NATURAL | SORT_FLAG_CASE);
-        $rows = $rows->values();
-        $perPage = 30;
-        $page = max(1, LengthAwarePaginator::resolveCurrentPage());
-        $requests = new LengthAwarePaginator(
-            $rows->forPage($page, $perPage)->values(),
-            $rows->count(),
-            $perPage,
-            $page,
-            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()]
-        );
+        $rows = $listing->filteredRows($employee, $filters);
+        $statusCounts = $listing->statusCounts($rows);
 
         return view('pages::employee.leave-requests.index', [
-            'requests' => $requests,
             'filters' => $filters,
+            'statusCounts' => $statusCounts,
             'totalCount' => $rows->count(),
             'leaveTypes' => LeaveType::query()->where('is_active', true)->orderBy('name')->get(),
             'exportOptions' => ExportRangeOptions::make(
@@ -84,13 +57,13 @@ class LeaveRequestController extends Controller
         ]);
     }
 
-    public function export(Request $request): BinaryFileResponse
+    public function export(Request $request, EmployeeLeaveRequestListingService $listing): BinaryFileResponse
     {
         $employee = $request->user()->employee;
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
 
         $filters = $this->validatedFilters($request);
-        $rows = $this->filteredRows($employee, $filters);
+        $rows = $listing->filteredRows($employee, $filters);
 
         abort_if($rows->count() > 10000, 422, 'Ekspor melebihi 10.000 baris. Persempit filter lalu coba lagi.');
 
@@ -233,129 +206,6 @@ class LeaveRequestController extends Controller
      * Normalize the existing request models for one read-only employee list.
      * Approval status and operational overtime state remain separate.
      */
-    private function filteredRows(Employee $employee, array $filters): Collection
-    {
-        $rows = collect();
-
-        $employee->leaveRequests()
-            ->with(['leaveType', 'decidedBy'])
-            ->get()
-            ->each(function (LeaveRequest $item) use ($rows): void {
-                $code = $item->leaveType?->code ?? 'izin';
-                $rows->push((object) [
-                    'source' => 'leave',
-                    'source_id' => $item->id,
-                    'reference' => 'IZ-'.str_pad((string) $item->id, 5, '0', STR_PAD_LEFT),
-                    'type' => in_array($code, ['izin', 'sakit', 'cuti'], true) ? $code : 'izin',
-                    'type_label' => $item->leaveType?->name ?? 'Jenis tidak tersedia',
-                    'submitted_at' => $item->created_at,
-                    'period_start' => $item->start_date?->toDateString(),
-                    'period_end' => $item->end_date?->toDateString(),
-                    'summary' => $item->reason,
-                    'status' => $item->status->value,
-                    'status_label' => $item->status->label(),
-                    'operational_status' => null,
-                    'reviewer' => $item->decidedBy?->name,
-                    'decided_at' => $item->decided_at,
-                    'decision_note' => $item->decision_note,
-                    'cancelable' => $item->isPending(),
-                    'cancel_route' => route('leave-requests.cancel', $item),
-                ]);
-            });
-
-        $employee->overtimeRequests()
-            ->with(['decidedBy'])
-            ->get()
-            ->each(function (OvertimeRequest $item) use ($rows): void {
-                $start = $item->scheduledStartLocal();
-                $rows->push((object) [
-                    'source' => 'overtime',
-                    'source_id' => $item->id,
-                    'reference' => 'LM-'.str_pad((string) $item->id, 5, '0', STR_PAD_LEFT),
-                    'type' => 'lembur',
-                    'type_label' => 'Lembur',
-                    'submitted_at' => $item->created_at,
-                    'period_start' => $start->toDateString(),
-                    'period_end' => $start->toDateString(),
-                    'summary' => $item->reason,
-                    'status' => $item->approval_status->value,
-                    'status_label' => $item->approval_status->label(),
-                    'operational_status' => $item->state->label(),
-                    'reviewer' => $item->decidedBy?->name,
-                    'decided_at' => $item->decided_at,
-                    'decision_note' => $item->decision_note,
-                    'cancelable' => in_array($item->state->value, ['scheduled', 'awaiting_photo'], true)
-                        && $item->start_record_id === null,
-                    'cancel_route' => route('overtime-requests.cancel', $item),
-                ]);
-            });
-
-        $employee->attendanceCorrections()
-            ->with(['reviewedBy'])
-            ->get()
-            ->each(function (AttendanceCorrection $item) use ($rows): void {
-                $status = (string) $item->status;
-                $rows->push((object) [
-                    'source' => 'correction',
-                    'source_id' => $item->id,
-                    'reference' => 'KA-'.str_pad((string) $item->id, 5, '0', STR_PAD_LEFT),
-                    'type' => 'koreksi_absensi',
-                    'type_label' => 'Koreksi Absensi',
-                    'submitted_at' => $item->created_at,
-                    'period_start' => $item->attendance_date?->toDateString(),
-                    'period_end' => $item->attendance_date?->toDateString(),
-                    'summary' => strtoupper(str_replace('_', ' ', $item->requested_type)).' · '
-                        .$item->requested_recorded_at?->format('d/m/Y H:i').' — '.$item->reason,
-                    'status' => $status,
-                    'status_label' => match ($status) {
-                        'pending' => 'Menunggu',
-                        'approved' => 'Disetujui',
-                        'rejected' => 'Ditolak',
-                        'cancelled' => 'Dibatalkan',
-                        default => ucfirst(str_replace('_', ' ', $status)),
-                    },
-                    'operational_status' => null,
-                    'reviewer' => $item->reviewedBy?->name,
-                    'decided_at' => $item->reviewed_at,
-                    'decision_note' => $item->review_note,
-                    'cancelable' => $item->status === 'pending',
-                    'cancel_route' => route('attendance-corrections.cancel', $item),
-                ]);
-            });
-
-        return $rows
-            ->filter(function (object $row) use ($filters): bool {
-                if ($filters['type'] !== '' && $row->type !== $filters['type']) {
-                    return false;
-                }
-
-                if ($filters['status'] !== '' && $row->status !== $filters['status']) {
-                    return false;
-                }
-
-                if ($filters['from'] !== '' && ($row->period_end === null || $row->period_end < $filters['from'])) {
-                    return false;
-                }
-
-                if ($filters['to'] !== '' && ($row->period_start === null || $row->period_start > $filters['to'])) {
-                    return false;
-                }
-
-                if ($filters['q'] !== '') {
-                    $haystack = mb_strtolower(implode(' ', [
-                        $row->reference, $row->type_label, $row->summary, $row->status_label,
-                    ]));
-                    if (str_contains($haystack, mb_strtolower($filters['q'])) === false) {
-                        return false;
-                    }
-                }
-
-                return true;
-            })
-            ->sortByDesc(fn (object $row) => $row->submitted_at?->getTimestamp() ?? 0)
-            ->values();
-    }
-
     private function validatedFilters(Request $request): array
     {
         $validated = $request->validate([

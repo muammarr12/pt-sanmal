@@ -53,6 +53,108 @@ it('renders responsive admin leave-request cards and status quick filters', func
         ->assertSee('Menunggu');
 });
 
+
+it('shows accurate employee request status summaries for the complete filtered collection', function () {
+    $user = createUserWithRole(UserRole::Employee);
+    $employee = createEmployeeFor($user);
+    $type = LeaveType::create(['code' => 'izin-ringkasan', 'name' => 'Izin', 'is_active' => true]);
+
+    $statuses = [
+        LeaveRequestStatus::Pending,
+        LeaveRequestStatus::Approved,
+        LeaveRequestStatus::Rejected,
+        LeaveRequestStatus::Cancelled,
+    ];
+
+    for ($index = 0; $index < 32; $index++) {
+        $employee->leaveRequests()->create([
+            'leave_type_id' => $type->id,
+            'start_date' => '2026-11-24',
+            'end_date' => '2026-11-24',
+            'reason' => 'Permohonan untuk menguji ringkasan.',
+            'status' => $statuses[$index % count($statuses)],
+        ]);
+    }
+
+    $response = $this->actingAs($user)->get(route('leave-requests.index'));
+
+    $response->assertOk()
+        ->assertSee('data-status-count="total">32', false)
+        ->assertSee('data-status-count="pending">8', false)
+        ->assertSee('data-status-count="approved">8', false)
+        ->assertSee('data-status-count="rejected">8', false)
+        ->assertSee('md:block lg:hidden', false)
+        ->assertDontSee('Filter cepat status');
+
+    $filteredResponse = $this->actingAs($user)->get(route('leave-requests.index', ['status' => 'pending']));
+
+    $filteredResponse->assertOk()
+        ->assertSee('data-status-count="total">8', false)
+        ->assertSee('data-status-count="pending">8', false)
+        ->assertSee('data-status-count="approved">0', false)
+        ->assertSee('data-status-count="rejected">0', false);
+});
+
+it('sorts the employee request list through a Flux Livewire table and resets pagination', function () {
+    $user = createUserWithRole(UserRole::Employee);
+    $employee = createEmployeeFor($user);
+    $type = LeaveType::create(['code' => 'izin-livewire-sort', 'name' => 'Izin', 'is_active' => true]);
+
+    foreach (range(1, 31) as $number) {
+        $employee->leaveRequests()->create([
+            'leave_type_id' => $type->id,
+            'start_date' => '2026-11-24',
+            'end_date' => '2026-11-24',
+            'reason' => sprintf('Permohonan urutan %02d.', $number),
+            'status' => LeaveRequestStatus::Pending,
+        ]);
+    }
+
+    $filters = [
+        'type' => '',
+        'status' => '',
+        'from' => '',
+        'to' => '',
+        'q' => '',
+        'sort' => 'submitted',
+        'direction' => 'desc',
+    ];
+
+    Livewire::actingAs($user)
+        ->test(\App\Livewire\Employee\LeaveRequestsList::class, ['filters' => $filters])
+        ->assertSee('Permohonan')
+        ->assertSee('Tanggal pengajuan')
+        ->assertSee('overflow-x-auto', false)
+        ->assertSee('min-w-[76rem]', false)
+        ->assertSee('wire:click="sort(\'reference\')"', false)
+        ->call('setPage', 2)
+        ->assertSet('paginators.page', 2)
+        ->call('sort', 'reference')
+        ->assertSet('sortBy', 'reference')
+        ->assertSet('sortDirection', 'asc')
+        ->assertSet('paginators.page', 1)
+        ->assertSeeInOrder(['IZ-00001', 'IZ-00002']);
+});
+
+it('rejects invalid sort columns on the employee request Livewire table', function () {
+    $user = createUserWithRole(UserRole::Employee);
+    createEmployeeFor($user);
+
+    Livewire::actingAs($user)
+        ->test(\App\Livewire\Employee\LeaveRequestsList::class, ['filters' => [
+            'type' => '',
+            'status' => '',
+            'from' => '',
+            'to' => '',
+            'q' => '',
+            'sort' => 'submitted',
+            'direction' => 'desc',
+        ]])
+        ->call('sort', 'employee_id')
+        ->assertSet('sortBy', 'submitted')
+        ->assertSet('sortDirection', 'desc');
+});
+
 it('lets an employee submit a leave request for their own profile', function () {
     $user = createUserWithRole(UserRole::Employee);
     createEmployeeFor($user);

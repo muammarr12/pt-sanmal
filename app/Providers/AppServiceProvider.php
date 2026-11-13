@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\EmployeeLeaveRequestListingService;
 use App\View\Composers\AppSidebarComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -17,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(EmployeeLeaveRequestListingService::class);
     }
 
     /**
