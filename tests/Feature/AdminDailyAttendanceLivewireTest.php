@@ -247,6 +247,40 @@ it('renders an equivalent responsive employee card list for mobile', function ()
         ->assertSee('Lihat aktivitas');
 });
 
+it('renders compact mobile status badges, end-aligned actions, and pagination clearance', function () {
+    $admin = dailyAttendancePageAdmin();
+    $employee = dailyAttendancePageEmployee('Pegawai Perlu Perhatian');
+
+    $leaveType = LeaveType::query()->create([
+        'code' => 'izin',
+        'name' => 'Izin',
+        'is_active' => true,
+    ]);
+
+    LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-11-10',
+        'end_date' => '2026-11-10',
+        'reason' => 'Menunggu persetujuan admin.',
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+
+    $html = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.daily-attendance')
+        ->assertSee('Export')
+        ->assertDontSee('Ekspor Excel')
+        ->assertSee('daily-attendance-filter-panel', false)
+        ->assertSee('[&>div:first-child]:justify-end', false)
+        ->assertSee('data-testid="daily-attendance-mobile-statuses"', false)
+        ->assertSee('data-testid="daily-attendance-mobile-attention"', false)
+        ->assertSee('pb-[calc(7rem+env(safe-area-inset-bottom))]', false)
+        ->html();
+
+    expect($html)->toContain('1 perlu perhatian');
+});
+
 it('supports date navigation while preserving the other filters', function () {
     $admin = dailyAttendancePageAdmin();
 
