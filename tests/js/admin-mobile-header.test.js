@@ -112,11 +112,11 @@ test('admin mobile header reveals after upward movement remains stable for the d
     const state = setup();
 
     try {
-        state.scrollTo(40);
+        state.scrollTo(60);
         assert.equal(state.component.hidden, true);
 
-        state.scrollTo(30);
-        state.scrollTo(20);
+        state.scrollTo(50);
+        state.scrollTo(40);
 
         assert.equal(state.component.hidden, true);
         assert.equal(state.timers.size, 1);
@@ -148,8 +148,8 @@ test('returning to the top immediately reveals the header and cancels pending re
     const state = setup();
 
     try {
+        state.scrollTo(60);
         state.scrollTo(40);
-        state.scrollTo(20);
 
         assert.equal(state.timers.size, 1);
 
@@ -199,9 +199,9 @@ test('a downward direction change cancels a pending reveal', () => {
     const state = setup();
 
     try {
+        state.scrollTo(60);
+        state.scrollTo(50);
         state.scrollTo(40);
-        state.scrollTo(30);
-        state.scrollTo(20);
 
         assert.equal(state.timers.size, 1);
 
