@@ -279,6 +279,8 @@ it('renders project filters in one responsive Admin panel with the existing GET 
         ->assertSee('name="location_id"', false)
         ->assertSee('name="project_type"', false)
         ->assertSee('name="status"', false)
+        ->assertSee('x-model="query"', false)
+        ->assertSee('aria-label="Hapus pencarian"', false)
         ->assertSee('md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5', false)
         ->getContent();
 
