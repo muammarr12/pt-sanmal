@@ -590,7 +590,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
         @endif
 
         @if ($this->rows->total() > 0)
-            <div class="flex flex-col gap-3 pb-[calc(7rem+env(safe-area-inset-bottom))] text-sm text-sanmal-text-secondary sm:flex-row sm:items-center sm:justify-between sm:pb-0">
+            <div class="flex flex-col gap-3 pb-[calc(7rem+env(safe-area-inset-bottom))] text-sm text-sanmal-text-secondary sm:flex-row sm:items-center sm:justify-between md:pb-0">
                 <p>
                     {{ __('Menampilkan :first–:last dari :total pegawai', [
                         'first' => number_format($this->rows->firstItem()),
