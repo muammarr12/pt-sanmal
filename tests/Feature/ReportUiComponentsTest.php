@@ -80,8 +80,9 @@ it('renders one adaptive Admin filter form with a mobile dialog and desktop disc
         ->and($html)->toContain('x-bind:aria-modal=')
         ->and($html)->toContain('x-trap.noscroll')
         ->and($html)->toContain('min-width: 768px')
-        ->and($html)->toContain('mb-3 flex min-w-0 items-center gap-2 md:hidden')
+        ->and($html)->toContain('mb-3 flex min-w-0 items-center justify-end gap-2 md:hidden')
         ->and($html)->toContain('2 aktif')
+        ->and(strpos($html, '2 aktif'))->toBeLessThan(strpos($html, 'data-flux-button'))
         ->and($html)->toContain('rounded-none border-0 bg-transparent p-0 shadow-none md:rounded')
         ->and($html)->toContain('!h-9 !min-h-9')
         ->and($html)->toContain('!h-8 !min-h-8 !w-8 !min-w-8');

@@ -19,61 +19,70 @@
         <x-admin.filter-panel :collapsible="true" :summary="$activeFilterSummary">
             <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
                 <x-ui.input class="w-full min-w-0" name="q" :value="request('q')" :label="__('Cari proyek')" placeholder="Kode atau nama proyek" />
-                <x-ui.select class="w-full min-w-0" name="client_id" :label="__('Client')" :value="request('client_id')">
-                    <flux:select.option value="">{{ __('Semua Client') }}</flux:select.option>
+                <x-ui.select class="w-full min-w-0" name="client_id" :label="__('Client')">
+                    <flux:select.option value="" :selected="blank(request('client_id'))">{{ __('Semua Client') }}</flux:select.option>
                     @foreach ($clients as $client)
-                        <flux:select.option value="{{ $client->id }}">{{ $client->name }}</flux:select.option>
+                        <flux:select.option value="{{ $client->id }}" :selected="(string) request('client_id') === (string) $client->id">{{ $client->name }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select class="w-full min-w-0" name="location_id" :label="__('Site')" :value="request('location_id')">
-                    <flux:select.option value="">{{ __('Semua Site') }}</flux:select.option>
+                <x-ui.select class="w-full min-w-0" name="location_id" :label="__('Site')">
+                    <flux:select.option value="" :selected="blank(request('location_id'))">{{ __('Semua Site') }}</flux:select.option>
                     @foreach ($locations as $location)
-                        <flux:select.option value="{{ $location->id }}">{{ $location->client->name }} — {{ $location->name }}</flux:select.option>
+                        <flux:select.option value="{{ $location->id }}" :selected="(string) request('location_id') === (string) $location->id">{{ $location->client->name }} — {{ $location->name }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select class="w-full min-w-0" name="project_type" :label="__('Jenis layanan')" :value="request('project_type')">
-                    <flux:select.option value="">{{ __('Semua jenis') }}</flux:select.option>
+                <x-ui.select class="w-full min-w-0" name="project_type" :label="__('Jenis layanan')">
+                    <flux:select.option value="" :selected="blank(request('project_type'))">{{ __('Semua jenis') }}</flux:select.option>
                     @foreach ($projectTypes as $type)
-                        <flux:select.option value="{{ $type->value }}">{{ $type->label() }}</flux:select.option>
+                        <flux:select.option value="{{ $type->value }}" :selected="request('project_type') === $type->value">{{ $type->label() }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select class="w-full min-w-0" name="status" :label="__('Status')" :value="request('status')">
-                    <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>
+                <x-ui.select class="w-full min-w-0" name="status" :label="__('Status')">
+                    <flux:select.option value="" :selected="blank(request('status'))">{{ __('Semua status') }}</flux:select.option>
                     @foreach ($statuses as $status)
-                        <flux:select.option value="{{ $status->value }}">{{ $status->label() }}</flux:select.option>
+                        <flux:select.option value="{{ $status->value }}" :selected="request('status') === $status->value">{{ $status->label() }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.button type="submit" variant="outline" class="w-full md:w-auto">{{ __('Filter') }}</x-ui.button>
+                <div class="col-span-full flex justify-end gap-2">
+                    <x-ui.button href="{{ route('admin.projects.index') }}" variant="outline" size="sm">
+                        {{ __('Reset') }}
+                    </x-ui.button>
+                    <x-ui.button type="submit" variant="primary" size="sm">
+                        {{ __('Filter') }}
+                    </x-ui.button>
+                </div>
             </form>
         </x-admin.filter-panel>
 
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
             @forelse ($projects as $project)
                 <article class="min-w-0">
-                    <x-ui.card padding="p-4" class="h-full space-y-3">
+                    <x-ui.card padding="p-4" class="space-y-2.5">
                     <details class="group">
                         <summary class="list-none cursor-pointer rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] [&::-webkit-details-marker]:hidden">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <p class="break-words font-semibold text-[var(--sanmal-text-primary)]">{{ $project->name }}</p>
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div class="min-w-0 basis-32 flex-1">
+                                    <p class="break-words font-semibold leading-snug text-[var(--sanmal-text-primary)]">{{ $project->name }}</p>
                                     <div class="mt-1 flex flex-wrap items-center gap-1.5">
                                         <span class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $project->code }}</span>
                                         <x-ui.badge size="sm" color="blue">{{ $project->project_type->label() }}</x-ui.badge>
                                     </div>
                                 </div>
-                                <x-ui.badge size="sm" :color="$project->status === \App\Enums\ProjectStatus::Active ? 'green' : 'zinc'">{{ $project->status->label() }}</x-ui.badge>
+                                <x-ui.badge size="sm" class="shrink-0" :color="$project->status === \App\Enums\ProjectStatus::Active ? 'green' : 'zinc'">{{ $project->status->label() }}</x-ui.badge>
                             </div>
 
-                            <dl class="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                            <dl class="mt-2.5 space-y-2 text-sm">
                                 <x-ui.metadata-item
                                     :label="__('Client')"
-                                    label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                    value-class="mt-0.5 break-words font-medium"
+                                    class="flex items-start gap-3"
+                                    label-class="w-24 shrink-0 text-xs text-[var(--sanmal-text-muted)]"
+                                    value-class="mt-0 min-w-0 flex-1 break-words font-medium"
                                 >{{ $project->client->name }}</x-ui.metadata-item>
                                 <x-ui.metadata-item
                                     :label="__('Lokasi Site')"
-                                    label-class="text-xs text-[var(--sanmal-text-muted)]"
-                                    value-class="mt-0.5 break-words font-medium"
+                                    class="flex items-start gap-3"
+                                    label-class="w-24 shrink-0 text-xs text-[var(--sanmal-text-muted)]"
+                                    value-class="mt-0 min-w-0 flex-1 break-words font-medium"
                                 >
                                     {{ $project->location->name }}
                                     @if (! $project->location->is_active)
@@ -82,9 +91,9 @@
                                 </x-ui.metadata-item>
                             </dl>
 
-                            <div class="mt-3 flex items-center justify-between gap-3 border-t border-sanmal-border/60 pt-2.5 text-xs dark:border-sanmal-border-dark/40">
+                            <div class="mt-2.5 flex items-center justify-between gap-3 border-t border-sanmal-border/60 pt-2 text-xs dark:border-sanmal-border-dark/40">
                                 <span class="text-[var(--sanmal-text-secondary)] sanmal-numeric">{{ number_format($project->attendance_records_count) }} {{ __('record absensi') }}</span>
-                                <span class="inline-flex items-center gap-1 font-medium text-sanmal-brand-blue">
+                                <span class="inline-flex min-h-8 items-center gap-1 font-medium text-sanmal-brand-blue">
                                     {{ __('Detail proyek') }}
                                     <flux:icon name="chevron-down" variant="micro" class="transition-transform group-open:rotate-180" />
                                 </span>
@@ -123,8 +132,13 @@
                         </dl>
                     </details>
 
-                    <div class="mt-3 flex justify-end border-t border-sanmal-border pt-2">
-                        <x-ui.button size="sm" variant="outline" href="{{ route('admin.projects.edit', $project) }}">{{ __('Edit proyek') }}</x-ui.button>
+                    <div class="flex justify-end">
+                        <x-ui.button
+                            size="xs"
+                            variant="outline"
+                            class="!h-10 !min-h-10 !px-3 md:!h-6 md:!min-h-6"
+                            href="{{ route('admin.projects.edit', $project) }}"
+                        >{{ __('Edit proyek') }}</x-ui.button>
                     </div>
                     </x-ui.card>
                 </article>

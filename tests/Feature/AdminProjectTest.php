@@ -134,6 +134,20 @@ it('renders project monitoring cards with summary visible and period in expandab
         ->assertSee('0 record absensi')
         ->assertSee('Periode mulai')
         ->assertSee('Edit proyek')
+        ->assertSee('mb-3 flex min-w-0 items-center justify-end gap-2 md:hidden', false)
+        ->assertSee('ml-auto flex min-w-0 items-center justify-end gap-2', false)
+        ->assertSee('min-h-8 items-center gap-1', false)
+        ->assertSee('flex items-start gap-3', false)
+        ->assertSee('w-24 shrink-0', false)
+        ->assertSee('min-w-0 flex-1 break-words font-medium', false)
+        ->assertSee('flex flex-wrap items-start justify-between gap-2', false)
+        ->assertSee('basis-32', false)
+        ->assertSee('space-y-2.5', false)
+        ->assertSee('grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3', false)
+        ->assertDontSee('class="h-full space-y-2.5"', false)
+        ->assertDontSee('mt-3 flex justify-end border-t border-sanmal-border pt-2', false)
+        ->assertSee('!h-10 !min-h-10 !px-3 md:!h-6 md:!min-h-6', false)
+        ->assertDontSee('!min-h-11 !px-3 md:!min-h-6', false)
         ->assertSee(route('admin.projects.edit', $project), false);
 });
 
@@ -285,4 +299,37 @@ it('renders project filters in one responsive Admin panel with the existing GET 
     foreach (['q', 'client_id', 'location_id', 'project_type', 'status'] as $field) {
         expect(substr_count($html, 'name="'.$field.'"'))->toBe(1);
     }
+
+    preg_match_all('/<option\b[^>]*>/', $html, $optionMatches);
+
+    $selectedValues = collect($optionMatches[0])
+        ->filter(fn (string $option): bool => str_contains($option, 'selected'))
+        ->map(function (string $option): ?string {
+            preg_match('/value="([^"]*)"/', $option, $matches);
+
+            return $matches[1] ?? null;
+        })
+        ->filter()
+        ->values()
+        ->all();
+
+    expect($html)
+        ->toContain('value="Proyek"')
+        ->and($selectedValues)
+        ->toContain((string) $client->id)
+        ->toContain((string) $site->id)
+        ->toContain(ProjectType::Service->value)
+        ->toContain(ProjectStatus::Active->value);
+
+    preg_match('/<form\b[^>]*>.*?<\/form>/s', $html, $formMatches);
+
+    expect($formMatches)->not->toBeEmpty();
+
+    $form = $formMatches[0];
+
+    expect($form)
+        ->toContain('col-span-full flex justify-end gap-2')
+        ->toContain('href="'.route('admin.projects.index').'"')
+        ->toContain('type="submit"')
+        ->and(strpos($form, 'Reset'))->toBeLessThan(strpos($form, 'Filter'));
 });

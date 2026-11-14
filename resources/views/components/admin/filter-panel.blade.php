@@ -32,8 +32,12 @@
             'min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-2xl md:bg-sanmal-surface-card md:p-5 md:shadow-[0_2px_12px_-4px_rgba(14,59,107,0.06),0_1px_3px_rgba(0,0,0,0.04)] md:text-[var(--sanmal-text-primary)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none',
         ]) }}
     >
-        <div class="mb-3 flex min-w-0 items-center justify-between gap-2 md:hidden">
-            <div class="flex min-w-0 items-center gap-2">
+        <div class="mb-3 flex min-w-0 items-center justify-end gap-2 md:hidden">
+            <div class="ml-auto flex min-w-0 items-center justify-end gap-2">
+                @if (filled($summary))
+                    <span class="shrink-0 text-xs text-[var(--sanmal-text-muted)]">{{ $summary }}</span>
+                @endif
+
                 <x-ui.button
                     type="button"
                     variant="outline"
@@ -46,10 +50,6 @@
                 >
                     {{ __('Filter') }}
                 </x-ui.button>
-
-                @if (filled($summary))
-                    <span class="shrink-0 text-xs text-[var(--sanmal-text-muted)]">{{ $summary }}</span>
-                @endif
             </div>
 
             @if (isset($mobileActions))
