@@ -5,9 +5,9 @@ Dokumen ini adalah instruksi kerja repository yang ringkas, direktif, dan diopti
 ---
 
 ## 1. Lingkungan Kerja & Branch Workflow
-- **Working Branch:** `feature/ui-foundation-standardization` (Umbrella PR #41 menargetkan `feature/ui-redesign`).
-- **Aturan Git:**
-  - Dilarang membuat branch/worktree baru tanpa izin eksplisit.
+- **Branch Workflow:**
+  - Untuk setiap task baru, buat branch baru dari `main` dengan nama deskriptif sesuai ruang lingkup pekerjaan; jangan melanjutkan branch task lama yang sudah usang.
+  - Target Pull Request adalah `main`, kecuali owner secara eksplisit menentukan target lain.
   - Commit harus kecil, terfokus, dan deskriptif.
   - PR tetap terbuka untuk direview oleh owner (jangan di-merge sendiri).
 - **Stack Teknologi:**

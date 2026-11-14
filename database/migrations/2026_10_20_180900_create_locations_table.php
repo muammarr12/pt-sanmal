@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('type', 20)->default('site');
             $table->text('address')->nullable();
+            $table->string('google_maps_url', 2048)->nullable();
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
             $table->string('timezone', 50)->default('Asia/Makassar');

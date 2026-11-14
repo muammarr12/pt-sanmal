@@ -15,6 +15,10 @@ return new class extends Migration
             $table->string('profile_photo_path')->nullable();
             // Nilai valid: superadmin, admin, employee (divalidasi di aplikasi lewat PHP Enum).
             $table->string('role', 20)->default('employee')->index();
+            $table->string('superadmin_key')
+                ->nullable()
+                ->virtualAs("CASE WHEN role = 'superadmin' THEN 'primary' ELSE NULL END");
+            $table->unique('superadmin_key');
             $table->boolean('is_active')->default(true);
             $table->boolean('must_change_password')->default(false);
             $table->timestamp('email_verified_at')->nullable();
