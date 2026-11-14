@@ -47,7 +47,7 @@
         <div class="min-h-0 min-w-0 overflow-y-auto">{{ $slot }}</div>
 
         @isset($actions)
-            <footer class="flex shrink-0 flex-col-reverse justify-end gap-2 sm:flex-row">
+            <footer class="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
                 {{ $actions }}
             </footer>
         @endisset

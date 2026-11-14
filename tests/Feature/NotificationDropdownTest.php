@@ -17,7 +17,7 @@ test('notification dropdown renders unread state and the all notifications link'
     ]);
 
     $html = Blade::render(
-        '<x-ui.notification-dropdown :notifications="$notifications" :unread-count="1" />',
+        '<x-ui.notification-dropdown :notifications="$notifications" :unread-count="1" :total-count="1" />',
         ['notifications' => collect([$notification])],
     );
 
@@ -38,7 +38,8 @@ test('notification dropdown renders an empty state when there are no notificatio
     expect($html)
         ->toContain('Belum ada notifikasi')
         ->toContain('Lihat semua notifikasi')
-        ->toContain(route('notifications.index'));
+        ->toContain(route('notifications.index'))
+        ->not->toContain('Hapus semua notifikasi');
 });
 
 test('notification dropdown is a popover that closes on outside click and Escape', function () {
@@ -92,4 +93,35 @@ test('a user cannot open another users notification', function () {
         ->assertNotFound();
 
     expect($notification->fresh()->read_at)->toBeNull();
+});
+
+test('notification dropdown includes the shared confirmed inbox clear action when notifications exist', function () {
+    $user = User::factory()->create();
+    $notification = $user->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'App\\Notifications\\TestNotification',
+        'data' => [
+            'title' => 'Pengajuan dibatalkan',
+            'message' => 'Pengajuan ini telah dibatalkan.',
+        ],
+        'read_at' => null,
+    ]);
+
+    $html = Blade::render(
+        '<x-ui.notification-dropdown :notifications="$notifications" :unread-count="1" />',
+        ['notifications' => collect([$notification])],
+    );
+
+    expect($html)
+        ->toContain('Hapus semua notifikasi')
+        ->toContain('Hapus semua notifikasi?')
+        ->toContain('Anda akan menghapus 1 notifikasi dari inbox akun ini secara permanen.')
+        ->toContain(route('notifications.destroy-all'))
+        ->toContain('x-trap.noscroll="confirmOpen"')
+        ->toContain('x-ref="cancelClear"')
+        ->toContain('x-bind:disabled="submitting"')
+        ->toContain('aria-label="Tutup notifikasi"')
+        ->not->toContain('window.confirm')
+        ->toContain('max-h-[min(70dvh,28rem)]')
+        ->toContain('overflow-y-auto');
 });

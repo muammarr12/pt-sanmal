@@ -3,6 +3,7 @@
     'googleMapsUrl' => null,
     'latitude' => null,
     'longitude' => null,
+    'textClass' => null,
 ])
 
 @php
@@ -27,11 +28,11 @@
             title="{{ __('Buka di Google Maps') }}"
             {{ $attributes->class('group inline-flex max-w-full items-start gap-1.5 break-words text-inherit underline decoration-dotted underline-offset-4 transition-colors hover:text-sanmal-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]') }}
         >
-            <span class="min-w-0">{{ $address }}</span>
+            <span @class(['min-w-0', $textClass])>{{ $address }}</span>
             <flux:icon name="arrow-up-right" variant="micro" class="mt-0.5 shrink-0 opacity-70" />
         </a>
     @else
-        <span {{ $attributes }}>{{ $address }}</span>
+        <span {{ $attributes->class(['min-w-0', $textClass]) }}>{{ $address }}</span>
     @endif
 @else
     <span {{ $attributes }}>{{ __('Alamat belum diisi') }}</span>

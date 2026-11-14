@@ -60,6 +60,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
     Route::get('profil/{user}/foto', ProfilePhotoController::class)->name('profile-photo.show');
     Route::livewire('profil', 'pages::employee.employee-profile')->name('profile.edit');
     Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::delete('notifikasi', [NotificationController::class, 'destroyAll'])->name('notifications.destroy-all');
     Route::patch('notifikasi/{notification}/baca', [NotificationController::class, 'read'])->name('notifications.read');
     Route::patch('notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::redirect('profil-pegawai', '/profil')->name('employee-profile.edit');

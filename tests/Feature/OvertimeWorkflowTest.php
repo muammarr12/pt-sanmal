@@ -345,7 +345,7 @@ it('keeps system notification timestamps and resolves overtime prompts when canc
     $this->actingAs($employee->user)
         ->get(route('notifications.index'))
         ->assertOk()
-        ->assertSee('Notifikasi sistem')
+        ->assertSee('Notifikasi')
         ->assertSee('Pengajuan lembur dibatalkan');
 
     $cancellationNotification = $employee->user->notifications()

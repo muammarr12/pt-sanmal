@@ -692,3 +692,70 @@ it('renders the client search as one responsive Admin filter form', function () 
     expect(substr_count($html, 'name="q"'))->toBe(1)
         ->and($html)->toContain('sm:grid-cols-[minmax(0,1fr)_auto]');
 });
+
+it('renders the refined responsive office and client directory presentation', function () {
+    $admin = clientLocationAdminUser();
+    $longAddress = 'Jl. Poros Pattallassang - Pallantikang, Dusun Sangingang-Sangingang, No. 7, RT.02/RW.01, Pattallassang, Kecamatan Pattallassang, Kabupaten Gowa, Sulawesi Selatan 92172';
+    $office = Location::query()->create([
+        'client_id' => null,
+        'name' => 'Kantor Internal Refinement',
+        'type' => 'office',
+        'address' => $longAddress,
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    $client = Client::query()->create([
+        'code' => 'CL-REFINE',
+        'name' => 'Client Refinement',
+        'phone' => '087842136202',
+        'address' => 'Alamat Client Refinement',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.clients.index'))
+        ->assertOk()
+        ->assertSee('table-fixed', false)
+        ->assertSee('line-clamp-2', false)
+        ->assertSee('line-clamp-3', false)
+        ->assertSee($longAddress)
+        ->assertSee('Kantor Internal Refinement')
+        ->assertSee('Client Refinement')
+        ->assertSee('Site')
+        ->assertSee('Project')
+        ->assertSee(route('admin.locations.edit', $office), false)
+        ->assertSee(route('admin.clients.edit', $client), false)
+        ->assertSee(route('admin.clients.show', $client), false)
+        ->assertDontSee('aria-label="Navigasi halaman"')
+        ->assertSee('min-h-11 md:!h-9 md:!min-h-9', false);
+});
+
+
+it('renders office and client pagination only when each directory spans multiple pages', function () {
+    $admin = clientLocationAdminUser();
+
+    foreach (range(1, 16) as $index) {
+        Location::query()->create([
+            'client_id' => null,
+            'name' => "Office Pagination Visibility {$index}",
+            'type' => 'office',
+            'timezone' => 'Asia/Makassar',
+            'is_active' => true,
+        ]);
+
+        Client::query()->create([
+            'code' => "CL-PAGE-{$index}",
+            'name' => "Client Pagination Visibility {$index}",
+        ]);
+    }
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.clients.index'))
+        ->assertOk()
+        ->assertSee('Office Pagination Visibility 1')
+        ->assertSee('Client Pagination Visibility 1')
+        ->assertSee('aria-label="Navigasi halaman"');
+
+    expect($response->getContent())
+        ->toContain('office_page=')
+        ->toContain('page=');
+});

@@ -197,14 +197,14 @@
 ### Task 11: Notifikasi index
 
 **Files:**
-- Modify: `resources/views/pages/notifications/index.blade.php`
+- Modify: `resources/views/pages/notifications/index.blade.php`, `resources/views/components/ui/notification-dropdown.blade.php`, `resources/views/components/ui/notification-clear-button.blade.php`, `resources/views/layouts/app/sidebar.blade.php`, `app/View/Composers/AppSidebarComposer.php`, `app/Http/Controllers/NotificationController.php`, `routes/web.php`
 
 **Interfaces:**
-- Consumes: pola list refined; `x-ui.notification-dropdown` owner terpisah (slice D).
+- Consumes: pola list refined; `x-ui.notification-dropdown` owner terpisah (slice D). Clear inbox is an irreversible user-scoped deletion of database notification rows only; require `x-ui.modal` confirmation and preserve underlying domain records.
 - Produces: baris matrix `notifications.index` → `refined`.
 
-- [ ] **Step 1: Setrika visual** — header + daftar kartu elevated dengan badge tipe/telah-baca; aksi tandai-sudah-dibaca; empty state.
-- [ ] **Step 2: Test fokus** — `./vendor/bin/pest tests/Feature/NotificationsPageTest.php`. Expected: PASS.
+- [ ] **Step 1: Setrika visual** — header + daftar kartu elevated dengan badge tipe/telah-baca; aksi tandai-sudah-dibaca; shared icon action to clear inbox with explicit destructive confirmation and full inbox count; empty state. Refine `x-ui.notification-dropdown` into a compact, viewport-bounded mobile preview with internal scrolling, close action, and the same confirmed inbox clear control.
+- [ ] **Step 2: Test fokus** — `./vendor/bin/pest tests/Feature/NotificationsPageTest.php tests/Feature/NotificationDropdownTest.php tests/Feature/AdminSidebarNotificationTest.php`. Cover conditional pagination, clear-action visibility, current-user-only deletion, and popover behavior. Expected: PASS.
 - [ ] **Step 3: Lint + build** — `composer lint:check && npm run build`.
 - [ ] **Step 4: Bukti browser + matrix** — halaman 360/768/1280 × light/dark; update matrix + SHA.
 - [ ] **Step 5: Commit** — `feat(ui): refine notifications page`.

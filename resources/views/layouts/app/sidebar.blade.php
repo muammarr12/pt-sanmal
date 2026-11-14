@@ -190,6 +190,7 @@
                     <x-ui.notification-dropdown
                         :notifications="$latestSystemNotifications"
                         :unread-count="$unreadSystemNotifications"
+                        :total-count="$totalSystemNotifications"
                     />
                 </div>
             </flux:header>

@@ -34,6 +34,7 @@ final class AppSidebarComposer
             'isManager' => $user?->isManager() ?? false,
             'isEmployee' => $user?->isEmployee() ?? false,
             'unreadSystemNotifications' => $user?->unreadNotifications()->count() ?? 0,
+            'totalSystemNotifications' => $user?->notifications()->count() ?? 0,
             'latestSystemNotifications' => $user
                 ? $user->notifications()->latest()->limit(5)->get()
                 : new Collection,

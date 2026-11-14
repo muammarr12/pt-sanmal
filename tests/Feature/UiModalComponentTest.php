@@ -52,3 +52,21 @@ it('removes modal transitions when reduced motion is preferred', function () {
     expect(substr_count($html, 'motion-reduce:transition-none'))->toBe(4)
         ->and($html)->not->toContain('motion-reduce:duration-75');
 });
+
+
+it('keeps modal action buttons in a compact right-aligned non-shrinking row', function () {
+    $html = Blade::render(<<<'BLADE'
+        <div x-data="{ confirmOpen: false }">
+            <x-ui.modal id="confirm-dialog" title="Konfirmasi" model="confirmOpen">
+                <x-slot:actions>
+                    <button type="button" class="shrink-0">Batal</button>
+                    <button type="submit" class="shrink-0">Hapus</button>
+                </x-slot:actions>
+            </x-ui.modal>
+        </div>
+    BLADE);
+
+    expect($html)
+        ->toContain('flex shrink-0 flex-row flex-wrap items-center justify-end gap-2')
+        ->toContain('class="shrink-0"');
+});

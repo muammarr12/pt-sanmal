@@ -19,6 +19,18 @@ class NotificationController extends Controller
         return view('pages::notifications.index', compact('notifications'));
     }
 
+    public function destroyAll(Request $request): RedirectResponse
+    {
+        $deletedCount = $request->user()->notifications()->delete();
+
+        return to_route('notifications.index')->with(
+            'status',
+            $deletedCount > 0
+                ? __('Semua notifikasi telah dihapus dari inbox.')
+                : __('Inbox notifikasi sudah kosong.'),
+        );
+    }
+
     public function read(Request $request, DatabaseNotification $notification): RedirectResponse
     {
         abort_unless($notification->notifiable_id === $request->user()->getKey()

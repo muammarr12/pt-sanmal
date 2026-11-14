@@ -36,7 +36,7 @@ Flux is the underlying component implementation. The SanMal-facing API is the ex
 | Date-only input | x-ui.date-picker + resources/js/components/date-picker.js | Single/range; one visible field for ranges, two hidden Y-m-d endpoint values, paired Livewire models, Indonesian locale and date-only parsing. |
 | Generic status | x-ui.badge | Domain enums/adapters own domain label and tone mapping. Attendance and overtime token mappings are recorded in [Domain Status Tokens](DOMAIN-STATUS-TOKENS.md); approval and operational state remain separate. |
 | Surface | x-ui.card | Use anchor semantics when the card itself navigates; otherwise use a non-interactive surface. |
-| Page composition | x-ui.page, x-ui.page-header, x-ui.section | Page owns outer width/gutters/vertical rhythm; sections own their internal composition. |
+| Page composition | x-ui.page, x-ui.page-header, x-ui.section | Page owns outer width/gutters/vertical rhythm; sections own their internal composition. `x-ui.page-header` supports an opt-in `mobile-actions-inline` layout for compact actions that must remain beside the heading on narrow screens; default header stacking remains unchanged. |
 | Empty collection | x-ui.empty-state | Use table-row mode only inside a table body; Admin adapter remains compatibility-only. |
 | Persistent session/error feedback | x-ui.flash-message | Reads session status and validation errors; does not replace inline field errors or transient toast. |
 | Inline contextual feedback | flux:callout | Keep near the relevant content/action. |
@@ -48,7 +48,8 @@ Flux is the underlying component implementation. The SanMal-facing API is the ex
 | Adaptive Admin filter | x-admin.filter-panel | One Admin form/slot DOM adapts by viewport: mobile uses an accessible modal overlay; tablet/desktop use an inline collapsible card. Owns the responsive presentation, trigger, dialog semantics, focus containment/restoration, Escape/backdrop dismissal, and breakpoint transition. Page/domain owners retain fields, values, validation, and filter behavior. |
 | Admin status quick filters | Non-collapsible x-admin.filter-panel card or inline section | Compact URL-navigation pills stay visible at every viewport; never hide them behind the mobile modal or a collapsed disclosure. |
 | Domain filters | x-admin.attendance-filters and other domain-specific owners | Own domain field composition and preserve Livewire/URL contracts. |
-| Notification preview | x-ui.notification-dropdown | User-scoped data and read mutation remain server-owned; this is not the generic navigation dropdown. |
+| Notification preview | x-ui.notification-dropdown | User-scoped data and read mutation remain server-owned; this is not the generic navigation dropdown. The mobile preview is viewport-bounded, internally scrollable, and retains outside-click/Escape dismissal and trigger focus restoration. |
+| Notification inbox clear | x-ui.notification-clear-button + `DELETE /notifikasi` | A confirmed, user-scoped hard delete names the full inbox count, removes only the authenticated user's database notification rows, and never deletes underlying attendance, request, schedule, or operational records. Show the control only for a non-empty inbox. The page-level trigger is a compact 40px circular icon control with a translucent danger surface and restrained danger hover; modal actions remain in a right-aligned, non-shrinking row. |
 | Tables and record lists | Native semantic table, Flux table, or domain list/card | Choose from data semantics; there is no universal x-ui.table. Laravel/Livewire owns pagination mechanics. |
 | Navigation | App/Auth layouts, x-ui.sidebar-section, x-desktop-user-menu | Role-aware navigation and shell state remain in the shell; navigation uses anchors. |
 | Loading | Livewire wire:loading/wire:target; existing submitGuard for adopted traditional forms | Scope loading to the action and prevent duplicate mutations. Do not invent a global loader owner without repeated use and tests. |
@@ -176,7 +177,7 @@ Before adding or materially changing a reusable capability, reviewers must verif
 - Inline validation errors remain near the fields that need correction.
 - Session feedback and transient toasts keep distinct purposes.
 - Dialogs define accessible title/description, focus placement, keyboard dismissal, background interaction, and focus restoration.
-- Destructive or irreversible actions communicate object, scope, and consequence.
+- Destructive or irreversible actions communicate object, scope, and consequence. Clearing the notification inbox is an irreversible bulk action: use the app-owned x-ui.modal confirmation, name the inbox/account scope, state the exact inbox count and that only notification records are deleted, and keep the operation server-scoped to the authenticated user.
 - Loading, empty, no-results, error, and success states are explicit and do not cause avoidable layout shifts.
 
 ### Tables, filters, and navigation
