@@ -31,5 +31,17 @@
   "devDependencies": {
     "@playwright/test": "^1.65.0",
     "@types/node": "^26.6.6"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.1",
+      "onFail": "download"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": "11.21.2",
+      "onFail": "download"
+    }
   }
 }
