@@ -15,8 +15,7 @@ return new class extends Migration
             $table->foreignId('session_anchor_id')->nullable()
                 ->constrained('attendance_records')->restrictOnDelete();
             $table->string('source', 30)->default('attendance');
-            // The reverse FK is added by create_attendance_corrections_table after
-            // both sides of this optional relationship exist.
+            // The reverse FK is added below after both tables exist.
             $table->unsignedBigInteger('attendance_correction_id')->nullable();
 
             $table->string('type', 20);
@@ -65,7 +64,6 @@ return new class extends Migration
             $table->index(['employee_id', 'session_anchor_id', 'type'], 'attendance_session_events_idx');
             $table->index('attendance_correction_id', 'attendance_correction_event_idx');
         });
-    }
 
         // Kedua tabel dibuat dalam satu migration agar relasi opsional dua arah
         // dapat dipasang setelah seluruh tabel tersedia.
