@@ -184,6 +184,7 @@ class AttendanceReportBuilder
             ->filter(fn (OvertimeRequest $item): bool =>
                 $item->clockInRecord !== null
                 && $item->clockOutRecord !== null
+                && ($item->clockOutRecord->session_anchor_id ?? null) === ($item->clockInRecord->session_anchor_id ?? $item->clockInRecord->id)
                 && $item->final_start_at->gte($item->clockInRecord->effectiveRecordedAt())
                 && $item->final_end_at->lte($item->clockOutRecord->effectiveRecordedAt())
             )
