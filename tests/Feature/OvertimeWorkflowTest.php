@@ -9,6 +9,7 @@ use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
@@ -640,7 +641,7 @@ it('uses the effective clock-in date when linking a new overtime request to an o
     $employee = overtimeEmployee();
     $clockIn = overtimeClockIn($employee);
     $correctedTime = now('Asia/Makassar')->subDay()->setTime(23, 55)->utc();
-    \\App\\Models\\AttendanceCorrection::create([
+    AttendanceCorrection::create([
         'employee_id' => $employee->id,
         'attendance_record_id' => $clockIn->id,
         'session_anchor_id' => $clockIn->id,
