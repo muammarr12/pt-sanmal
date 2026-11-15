@@ -58,9 +58,9 @@ class CreateOvertimeRequest
                     ? $openSession
                     : null;
 
-            $sessionDateStart = Carbon::createFromFormat('!Y-m-d', $sessionDate, $timezone);
-            $dayStartUtc = $sessionDateStart->copy()->startOfDay()->utc();
-            $nextDayStartUtc = $sessionDateStart->copy()->addDay()->startOfDay()->utc();
+            $sessionDateStart = Carbon::parse($sessionDate, $timezone)->startOfDay();
+            $dayStartUtc = $sessionDateStart->copy()->utc();
+            $nextDayStartUtc = $sessionDateStart->copy()->addDay()->utc();
 
             // Jika jadwal berada dalam jendela sesi aktif, gunakan tanggal sesi Clock In.
             // Jadwal yang lebih jauh menjadi sesi terencana pada tanggal lokal jadwalnya.
