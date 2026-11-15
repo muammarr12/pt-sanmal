@@ -151,13 +151,28 @@ class AdminOvertimeRequestController extends Controller
 
         DB::transaction(function () use ($request, $overtimeRequest, $validated): void {
             $locked = OvertimeRequest::query()
-                ->with(['employee.user', 'startRecord', 'clockOutRecord'])
+                ->with(['employee.user', 'clockInRecord', 'startRecord', 'clockOutRecord'])
                 ->whereKey($overtimeRequest->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
             abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat memfinalisasi lembur milik sendiri.');
             abort_unless($locked->clock_out_record_id !== null, 422, 'Finalisasi hanya dapat dilakukan setelah sesi absensi ditutup.');
+
+            $clockIn = $locked->clockInRecord;
+            $clockOut = $locked->clockOutRecord;
+            abort_unless($clockIn && $clockOut, 422, 'Anchor Clock In dan Clock Out sesi tidak lengkap.');
+
+            $sessionAnchorId = $clockIn->session_anchor_id ?? $clockIn->id;
+            abort_unless(
+                ($clockOut->session_anchor_id ?? null) === $sessionAnchorId,
+                422,
+                'Clock Out tidak terhubung dengan sesi Clock In yang sama.'
+            );
+
+            $sessionStart = $clockIn->effectiveRecordedAt();
+            $sessionEnd = $clockOut->effectiveRecordedAt();
+            abort_unless($sessionEnd->gt($sessionStart), 422, 'Rentang sesi absensi tidak valid.');
 
             $timezone = $locked->timezone;
             $source = $validated['finalization_source'];
@@ -184,6 +199,11 @@ class AdminOvertimeRequestController extends Controller
             }
 
             abort_unless($finalEnd->gt($finalStart), 422, 'Rentang waktu final tidak valid.');
+            abort_unless(
+                $finalStart->gte($sessionStart) && $finalEnd->lte($sessionEnd),
+                422,
+                'Rentang final lembur harus berada di dalam sesi Clock In sampai Clock Out.'
+            );
 
             $old = [
                 'finalization_source' => $locked->finalization_source,
