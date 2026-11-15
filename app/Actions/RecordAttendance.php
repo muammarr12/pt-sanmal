@@ -223,7 +223,8 @@ class RecordAttendance
                     // Kaitkan jadwal yang mulai dalam jendela sesi teknis (maks. 24 jam),
                     // termasuk jadwal setelah tengah malam pada sesi yang sama.
                     $sessionDate = $record->effectiveAttendanceDate();
-                    $dayStartUtc = $now->copy()->setTimezone($timezone)->startOfDay()->utc();
+                    $effectiveSessionAt = $record->effectiveRecordedAt()->copy()->setTimezone($timezone);
+                    $dayStartUtc = $effectiveSessionAt->copy()->startOfDay()->utc();
                     $dayEndUtc = $dayStartUtc->copy()->addDay();
 
                     $scheduledOvertime = OvertimeRequest::query()
