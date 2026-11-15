@@ -179,7 +179,14 @@ class AttendanceReportBuilder
             ->whereNotNull('final_start_at')
             ->whereNotNull('final_end_at')
             ->whereColumn('final_end_at', '>', 'final_start_at')
-            ->get(['id', 'employee_id', 'session_date', 'final_start_at', 'final_end_at'])
+            ->with(['clockInRecord', 'clockOutRecord'])
+            ->get(['id', 'employee_id', 'session_date', 'final_start_at', 'final_end_at', 'clock_in_record_id', 'clock_out_record_id'])
+            ->filter(fn (OvertimeRequest $item): bool =>
+                $item->clockInRecord !== null
+                && $item->clockOutRecord !== null
+                && $item->final_start_at->gte($item->clockInRecord->effectiveRecordedAt())
+                && $item->final_end_at->lte($item->clockOutRecord->effectiveRecordedAt())
+            )
             ->groupBy(fn (OvertimeRequest $item): string => $item->employee_id.'_'.$item->session_date->toDateString())
             ->map(fn (Collection $items): int => (int) $items->sum(
                 fn (OvertimeRequest $item): int => (int) $item->final_start_at->diffInMinutes($item->final_end_at, true),
