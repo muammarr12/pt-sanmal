@@ -567,6 +567,7 @@ it('finalizes overtime from a manual range with a required reason', function () 
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
     $manualStart = now('Asia/Makassar')->subHour()->startOfMinute();
     $manualEnd = now('Asia/Makassar')->startOfMinute();
+    $clockIn->update(['recorded_at' => $manualStart->copy()->subHour()->utc()]);
 
     $response = $this->actingAs($admin)->post(route('admin.overtime-requests.finalize', $overtime), [
         'finalization_source' => 'manual',
@@ -580,6 +581,86 @@ it('finalizes overtime from a manual range with a required reason', function () 
     expect($finalized->finalization_source)->toBe('manual')
         ->and($finalized->final_start_at->toISOString())->toBe($manualStart->copy()->utc()->toISOString())
         ->and($finalized->final_end_at->toISOString())->toBe($manualEnd->copy()->utc()->toISOString());
+});
+
+it('rejects manual overtime finalization outside the linked attendance session', function () {
+    foreach (['before_clock_in', 'after_clock_out'] as $outsideRange) {
+        $employee = overtimeEmployee();
+        $clockIn = overtimeClockIn($employee);
+        $clockIn->update(['recorded_at' => now()->subHours(2)]);
+        $startRecord = AttendanceRecord::create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::OvertimeStart,
+            'work_type' => WorkType::Office,
+            'recorded_at' => now()->subHour(),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => $clockIn->attendance_date,
+            'session_anchor_id' => $clockIn->id,
+        ]);
+        $clockOut = AttendanceRecord::create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockOut,
+            'work_type' => WorkType::Office,
+            'recorded_at' => now(),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => $clockIn->attendance_date,
+            'session_anchor_id' => $clockIn->id,
+        ]);
+        $overtime = overtimeRequest($employee, $clockIn, now()->subHour()->toDateTimeString());
+        $overtime->update([
+            'state' => OvertimeState::Completed,
+            'start_record_id' => $startRecord->id,
+            'clock_out_record_id' => $clockOut->id,
+        ]);
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+        $manualStart = $outsideRange === 'before_clock_in'
+            ? now('Asia/Makassar')->subHours(3)->startOfMinute()
+            : now('Asia/Makassar')->subMinutes(30)->startOfMinute();
+        $manualEnd = $outsideRange === 'before_clock_in'
+            ? now('Asia/Makassar')->subHours(2)->subMinutes(30)->startOfMinute()
+            : now('Asia/Makassar')->addMinutes(30)->startOfMinute();
+
+        $response = $this->actingAs($admin)->post(route('admin.overtime-requests.finalize', $overtime), [
+            'finalization_source' => 'manual',
+            'final_start_local' => $manualStart->format('Y-m-d\\TH:i'),
+            'final_end_local' => $manualEnd->format('Y-m-d\\TH:i'),
+            'finalization_reason' => 'Rentang harus berada dalam sesi absensi.',
+        ]);
+
+        $response->assertUnprocessable();
+        expect($overtime->fresh()->finalized_at)->toBeNull();
+    }
+});
+
+it('uses the effective clock-in date when linking a new overtime request to an open session', function () {
+    $this->travelTo(now('Asia/Makassar')->setTime(10, 0));
+
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $correctedTime = now('Asia/Makassar')->subDay()->setTime(23, 55)->utc();
+    \\App\\Models\\AttendanceCorrection::create([
+        'employee_id' => $employee->id,
+        'attendance_record_id' => $clockIn->id,
+        'session_anchor_id' => $clockIn->id,
+        'requested_type' => AttendanceType::ClockIn->value,
+        'requested_recorded_at' => $correctedTime,
+        'attendance_date' => $correctedTime->copy()->setTimezone('Asia/Makassar')->toDateString(),
+        'reason' => 'Tanggal Clock In disesuaikan dengan bukti.',
+        'status' => 'approved',
+        'reviewed_at' => now(),
+    ]);
+
+    $request = app(CreateOvertimeRequest::class)->handle(
+        employee: $employee,
+        reason: 'Lembur setelah tanggal sesi dikoreksi.',
+        scheduledStartLocal: now('Asia/Makassar')->addHour()->format('Y-m-d\\TH:i'),
+    );
+
+    expect($request->session_date->toDateString())
+        ->toBe($correctedTime->copy()->setTimezone('Asia/Makassar')->toDateString())
+        ->and($request->clock_in_record_id)->toBe($clockIn->id);
 });
 
 it('prevents an administrator from finalizing their own overtime', function () {
