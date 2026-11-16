@@ -108,7 +108,7 @@ test('notification dropdown includes the shared confirmed inbox clear action whe
     ]);
 
     $html = Blade::render(
-        '<x-ui.notification-dropdown :notifications="$notifications" :unread-count="1" />',
+        '<x-ui.notification-dropdown :notifications="$notifications" :unread-count="1" :total-count="1" />',
         ['notifications' => collect([$notification])],
     );
 

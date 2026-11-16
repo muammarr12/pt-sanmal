@@ -12,9 +12,9 @@ it('keeps the generic filter panel modal by default', function () {
 });
 
 it('renders responsive filter presentation with one form slot and adaptive dialog semantics', function () {
-    $html = $this->blade(
+    $html = (string) $this->blade(
         '<x-ui.filter-panel id="responsive-filter-panel" title="Filter" presentation="responsive" desktop-model="desktopFilterOpen"><form><input name="date"><span>Unique responsive form content</span></form></x-ui.filter-panel>'
-    )->render();
+    );
 
     $sectionStart = strpos($html, '<section');
     $panelHeaderPosition = strpos($html, 'class="flex shrink-0 items-center justify-between gap-3"');
@@ -40,7 +40,7 @@ it('renders responsive filter presentation with one form slot and adaptive dialo
 });
 
 it('rejects unsupported filter panel presentations', function () {
-    expect(fn () => $this->blade(
+    expect(fn () => (string) $this->blade(
         '<x-ui.filter-panel id="invalid-filter-panel" title="Filter" presentation="drawer">Content</x-ui.filter-panel>'
-    )->render())->toThrow(InvalidArgumentException::class);
+    ))->toThrow(\Illuminate\View\ViewException::class);
 });

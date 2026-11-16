@@ -108,7 +108,7 @@ test('employee leave request filters retain the generic modal presentation', fun
         ->assertOk()
         ->assertSee('role="dialog"', false)
         ->assertSee('aria-modal="true"', false)
-        ->assertSee('x-trap.noscroll="filterOpen"', false)
+        ->assertSee('x-trap.noscroll="filterOpen && !isDesktop"', false)
         ->assertSee(__('Filter permohonan'));
 });
 
@@ -119,7 +119,7 @@ test('attendance history shows an initially open collapsible filter above export
 
     $panelPosition = strpos($html, 'id="attendance-history-filter-panel"');
     $exportPosition = strpos($html, __('Export'));
-    $mobileTriggerPosition = strpos($html, 'class="min-w-0 flex-1 whitespace-nowrap md:hidden"');
+    $mobileTriggerPosition = strpos($html, 'class="w-28 shrink-0 md:hidden"');
 
     expect($panelPosition)->not->toBeFalse()
         ->and($exportPosition)->not->toBeFalse()
@@ -127,9 +127,9 @@ test('attendance history shows an initially open collapsible filter above export
         ->and($panelPosition)->toBeLessThan($exportPosition)
         ->and($mobileTriggerPosition)->toBeLessThan($exportPosition)
         ->and($html)->toContain('filterDesktopOpen: true')
-        ->and($html)->toContain('class="min-w-0 flex-1 whitespace-nowrap md:hidden"')
+        ->and($html)->toContain('class="w-28 shrink-0 md:hidden"')
         ->and($html)->toContain('x-on:click="filterDesktopOpen = !filterDesktopOpen"')
-        ->and($html)->toContain('class="flex w-full flex-row justify-end gap-2"');
+        ->and($html)->toContain('class="flex w-full min-w-0 flex-row justify-end gap-2"');
 });
 
 test('attendance history presents saved selfie availability in plain language', function () {
@@ -260,7 +260,7 @@ test('attendance history treats zero latitude and longitude as valid coordinates
     $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
 
     expect($payload['hasLocationCoordinates'])->toBeTrue()
-        ->and($payload['mapUrl'])->toContain('query=0%2C0');
+        ->and($payload['mapUrl'])->toContain('query=0.0000000%2C0.0000000');
 });
 
 test('employee attendance history details use human labels without technical diagnostics', function () {

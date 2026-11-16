@@ -37,6 +37,6 @@ test('resource page pagination renders touch friendly controls with soft shadow 
     expect($html)
         ->toContain('aria-current="page"')
         ->toContain('min-h-11')
-        ->toContain('rounded-full')
+        ->toContain('rounded-lg')
         ->not->toContain('border-b border-gray-200');
 });

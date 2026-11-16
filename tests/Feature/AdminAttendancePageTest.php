@@ -511,7 +511,7 @@ it('renders the admin attendance page with a full-width responsive container and
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
         ->assertSee('mx-auto flex w-full max-w-7xl flex-col gap-4', false)
-        ->assertSee('flex flex-col gap-3.5 sm:gap-4 md:flex-row md:items-center md:justify-between', false);
+        ->assertSee('flex min-w-0 pb-1 flex-col gap-3.5 sm:gap-4 md:flex-row md:items-center md:justify-between', false);
 });
 
 it('renders page header actions in a responsive wrapper when provided', function () {
@@ -520,7 +520,7 @@ it('renders page header actions in a responsive wrapper when provided', function
     $this->actingAs($admin)
         ->get(route('admin.leave-requests.index'))
         ->assertOk()
-        ->assertSee('md:w-auto md:shrink-0 md:justify-end', false)
+        ->assertSee('md:shrink-0 md:justify-end w-full md:w-auto', false)
         ->assertSee(__('Rekap harian'));
 });
 
@@ -633,7 +633,7 @@ it('renders mobile attendance cards with a photo column, compact actions, and a 
         ->assertSee('grid grid-cols-2 items-start gap-2', false)
         ->assertSee('grid content-start', false)
         ->assertSee('min-h-10 w-full justify-center px-2.5 text-xs', false)
-        ->assertSee('size="sm"', false)
+        ->assertSee('h-6 text-xs', false)
         ->assertSee('self-start', false)
         ->assertSee('col-span-2', false)
         ->assertSee('@media (max-width: 1279px)', false)
@@ -774,7 +774,7 @@ it('renders four monitoring metrics and counts distinct employees with attendanc
         ->toContain('Perlu Ditinjau')
         ->toContain('Belum Ada')
         ->toContain('grid-cols-1')
-        ->toContain('sm:grid-cols-4')
+        ->toContain('lg:grid-cols-4')
         ->toContain('>2</p>');
 });
 
@@ -1160,7 +1160,7 @@ it('places the mobile filter and export controls in one responsive toolbar', fun
     expect($html)
         ->toContain('id="attendance-export-mobile"')
         ->toContain('id="attendance-export-desktop"')
-        ->toContain('justify-between gap-2 md:hidden');
+        ->toContain('justify-end gap-2 md:hidden');
 });
 
 it('keeps both attendance paginators stable while review fields are updated', function () {

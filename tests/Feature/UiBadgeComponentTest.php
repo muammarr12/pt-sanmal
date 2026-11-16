@@ -36,11 +36,11 @@ it('supports an opt-in compact Flux badge size without changing the default', fu
 
     expect($default)
         ->toContain('Aktif')
-        ->not->toContain('size="sm"');
+        ->not->toContain('text-xs');
 
     expect($compact)
         ->toContain('Aktif')
-        ->toContain('size="sm"');
+        ->toContain('text-xs');
 });
 
 it('supports status labels and colors supplied by existing enums', function () {

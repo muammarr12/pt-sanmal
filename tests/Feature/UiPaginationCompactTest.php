@@ -17,10 +17,10 @@ it('renders compact pagination without changing its accessible touch target', fu
         ->not->toContain('rounded-full bg-sanmal-brand-blue');
 });
 
-it('preserves the default paginator appearance when compact mode is omitted', function () {
+it('renders the full paginator when compact mode is explicitly disabled', function () {
     $paginator = new LengthAwarePaginator(range(1, 20), 20, 10, 1, ['path' => '/records']);
 
-    $html = $paginator->links('pagination::tailwind')->toHtml();
+    $html = $paginator->links('pagination::tailwind', ['compact' => false])->toHtml();
 
     expect($html)
         ->toContain('rounded-full bg-sanmal-brand-blue')

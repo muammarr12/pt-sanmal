@@ -47,7 +47,7 @@ test('notifications page offers a confirmed inbox clear action only when notific
         ->assertSee('Hapus semua notifikasi')
         ->assertSee('!rounded-full', false)
         ->assertSee('!bg-sanmal-danger/10', false)
-        ->assertSee('hover:!bg-sanmal-danger/15', false)
+        ->assertSee('[&.sanmal-button-ghost:hover]:!bg-sanmal-danger/15', false)
         ->assertSee('Hapus semua notifikasi?', false)
         ->assertSee('Anda akan menghapus 1 notifikasi dari inbox akun ini secara permanen.', false)
         ->assertSee('Tindakan ini tidak dapat dibatalkan.', false)
@@ -114,5 +114,5 @@ test('notification pagination appears when the inbox spans multiple pages', func
     $this->actingAs($user)
         ->get(route('notifications.index'))
         ->assertOk()
-        ->assertSee('aria-label="Pagination Navigation"', false);
+        ->assertSee('aria-label="Navigasi halaman"', false);
 });

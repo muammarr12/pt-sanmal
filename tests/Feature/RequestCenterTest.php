@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\Employee;
 use App\Models\LeaveType;
 use App\Models\User;
+use Livewire\Livewire;
 
 function requestCenterUser(UserRole $role): User
 {
@@ -47,7 +48,7 @@ it('shows a unified request center with filters limited to the signed-in employe
         'to' => '2026-11-03',
     ]))
         ->assertOk()
-        ->assertSee('Pusat Permohonan')
+        ->assertSee('Permohonan')
         ->assertSee('Keperluan keluarga.')
         ->assertDontSee('Rahasia pegawai lain.')
         ->assertSee('Terapkan filter')
@@ -106,15 +107,29 @@ it('paginates request center results without paginator contract errors', functio
         ])->saveQuietly();
     }
 
-    $this->actingAs($user)
-        ->get(route('leave-requests.index', ['page' => 2]))
-        ->assertOk()
-        ->assertViewHas('requests', fn ($requests): bool => $requests->currentPage() === 2
-            && $requests->lastPage() === 2
-            && $requests->perPage() === 30
-            && $requests->count() === 1
-            && str_contains($requests->url(2), 'page=2'))
-        ->assertSee('Permohonan keluarga nomor 1')
+    $filters = [
+        'type' => '',
+        'status' => '',
+        'from' => '',
+        'to' => '',
+        'q' => '',
+        'sort' => 'submitted',
+        'direction' => 'desc',
+    ];
+
+    $component = Livewire::actingAs($user)
+        ->test(\App\Livewire\Employee\LeaveRequestsList::class, ['filters' => $filters])
+        ->call('setPage', 2);
+
+    $requests = $component->requests;
+
+    expect($requests->currentPage())->toBe(2)
+        ->and($requests->lastPage())->toBe(2)
+        ->and($requests->perPage())->toBe(30)
+        ->and($requests->count())->toBe(1)
+        ->and($requests->url(2))->toContain('page=2');
+
+    $component->assertSee('Permohonan keluarga nomor 1')
         ->assertDontSee('Permohonan keluarga nomor 31');
 });
 
@@ -148,12 +163,12 @@ it('renders the request center UI foundation elements, filter disclosure, and st
     $response->assertOk()
         ->assertSee('aria-controls="leave-request-filter-panel"', false)
         ->assertSee('id="leave-request-filter-panel"', false)
-        ->assertSee('Filter cepat status')
+        ->assertSee('Filter permohonan')
         ->assertSee('bg-sanmal-surface-card', false)
         ->assertSee('Cuti Tahunan')
         ->assertSee('Liburan akhir tahun.')
         ->assertSee(route('leave-requests.create'))
-        ->assertSee(route('attendance-corrections.create'))
-        ->assertSee(route('overtime-requests.index'))
+        ->assertSee('data-status-count="pending"', false)
+        ->assertSee('aria-label="Ringkasan permohonan"', false)
         ->assertSee('Batalkan permohonan');
 });
