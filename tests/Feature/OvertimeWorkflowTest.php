@@ -646,7 +646,8 @@ it('shows a locked concise overtime confirmation action instead of clock out bef
         ->test('pages::employee.attendance')
         ->assertSee('Konfirmasi Lembur')
         ->assertSee('Menunggu jadwal lembur')
-        ->assertSee('Tombol Clock Out tidak tersedia selama pengajuan ini masih aktif.');
+        ->assertSee('Konfirmasi Lembur tersedia setelah jadwal mulai:')
+        ->assertSee('Jika tidak jadi lembur, batalkan pengajuan terlebih dahulu.');
 });
 
 it('shows the overtime confirmation action when a scheduled start is due', function () {

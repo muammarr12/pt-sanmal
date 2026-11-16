@@ -725,7 +725,7 @@ it('renders the refined responsive office and client directory presentation', fu
         ->assertSee(route('admin.locations.edit', $office), false)
         ->assertSee(route('admin.clients.edit', $client), false)
         ->assertSee(route('admin.clients.show', $client), false)
-        ->assertDontSee('aria-label="Navigasi halaman"')
+        ->assertDontSee('aria-label="Navigasi halaman"', false)
         ->assertSee('min-h-11 md:!h-9 md:!min-h-9', false);
 });
 
@@ -753,7 +753,7 @@ it('renders office and client pagination only when each directory spans multiple
         ->assertOk()
         ->assertSee('Office Pagination Visibility 1')
         ->assertSee('Client Pagination Visibility 1')
-        ->assertSee('aria-label="Navigasi halaman"');
+        ->assertSee('aria-label="Navigasi halaman"', false);
 
     expect($response->getContent())
         ->toContain('office_page=')

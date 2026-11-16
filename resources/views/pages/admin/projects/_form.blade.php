@@ -45,7 +45,7 @@
 
                 <x-ui.select name="project_type" :label="__('Jenis layanan')" required>
                     @foreach ($projectTypes as $type)
-                        <flux:select.option value="{{ $type->value }}" :selected="old('project_type', $project?->project_type?->value ?? 'calibration') === $type->value">{{ $type->label() }}</flux:select.option>
+                        <flux:select.option value="{{ $type->value }}" :selected="old('project_type', $project?->project_type?->value ?? \App\Enums\ProjectType::Service->value) === $type->value">{{ $type->label() }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
             </div>
@@ -90,7 +90,7 @@
 
             <x-ui.select name="status" :label="__('Status')" required>
                 @foreach ($statuses as $status)
-                    <flux:select.option value="{{ $status->value }}" :selected="old('status', $project?->status?->value ?? 'pending') === $status->value">{{ $status->label() }}</flux:select.option>
+                    <flux:select.option value="{{ $status->value }}" :selected="old('status', $project?->status?->value ?? \App\Enums\ProjectStatus::Pending->value) === $status->value">{{ $status->label() }}</flux:select.option>
                 @endforeach
             </x-ui.select>
 

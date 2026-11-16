@@ -5,6 +5,7 @@
     'description' => null,
     'placeholder' => null,
     'showError' => true,
+    'value' => null,
 ])
 
 @php
@@ -35,6 +36,9 @@
         :id="$controlId"
         :placeholder="$placeholder"
         :aria-describedby="$describedBy !== '' ? $describedBy : null"
+        @if (filled($value))
+            x-init="$nextTick(() => { const target = @js((string) $value); if (target !== '' && $el.value !== target) { $el.value = target; } })"
+        @endif
         {{ $attributes->except('aria-describedby')->class(['w-full']) }}
     >
         {{ $slot }}

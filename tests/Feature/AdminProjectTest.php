@@ -321,15 +321,20 @@ it('renders project filters in one responsive Admin panel with the existing GET 
         ->toContain(ProjectType::Service->value)
         ->toContain(ProjectStatus::Active->value);
 
-    preg_match('/<form\b[^>]*>.*?<\/form>/s', $html, $formMatches);
+    preg_match_all('/<form\b[^>]*>.*?<\/form>/s', $html, $formMatches);
 
-    expect($formMatches)->not->toBeEmpty();
+    $form = collect($formMatches[0] ?? [])
+        ->first(fn (string $form): bool => str_contains($form, 'name="q"'));
 
-    $form = $formMatches[0];
+    expect($form)->not->toBeNull();
+
+    $normalizedForm = preg_replace('/\s+/', ' ', $form);
 
     expect($form)
         ->toContain('col-span-full flex justify-end gap-2')
         ->toContain('href="'.route('admin.projects.index').'"')
-        ->toContain('type="submit"')
-        ->and(strpos($form, 'Reset'))->toBeLessThan(strpos($form, 'Filter'));
+        ->toContain('type="submit"');
+
+    expect(strpos($normalizedForm, '> Reset <'))
+        ->toBeLessThan(strpos($normalizedForm, '> Filter <'));
 });
