@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\View\ViewException;
+
 it('keeps the generic filter panel modal by default', function () {
     $this->blade(
         '<x-ui.filter-panel id="default-filter-panel" title="Filter"><span>Unique filter form content</span></x-ui.filter-panel>'
@@ -42,5 +44,5 @@ it('renders responsive filter presentation with one form slot and adaptive dialo
 it('rejects unsupported filter panel presentations', function () {
     expect(fn () => (string) $this->blade(
         '<x-ui.filter-panel id="invalid-filter-panel" title="Filter" presentation="drawer">Content</x-ui.filter-panel>'
-    ))->toThrow(\Illuminate\View\ViewException::class);
+    ))->toThrow(ViewException::class);
 });

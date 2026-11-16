@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Models\Employee;
 use App\Models\User;
+use Illuminate\Support\Str;
 
 test('notifications page renders employee dialect', function () {
     $user = User::factory()->create();
@@ -32,7 +33,7 @@ test('notifications page offers a confirmed inbox clear action only when notific
         ->assertDontSee('Hapus semua notifikasi');
 
     $user->notifications()->create([
-        'id' => (string) \Illuminate\Support\Str::uuid(),
+        'id' => (string) Str::uuid(),
         'type' => 'App\\Notifications\\TestNotification',
         'data' => [
             'title' => 'Notifikasi uji',
@@ -57,7 +58,7 @@ test('notifications page offers a confirmed inbox clear action only when notific
 test('notification pagination is hidden when the inbox fits on one page', function () {
     $user = User::factory()->create();
     $user->notifications()->create([
-        'id' => (string) \Illuminate\Support\Str::uuid(),
+        'id' => (string) Str::uuid(),
         'type' => 'App\\Notifications\\TestNotification',
         'data' => ['title' => 'Satu notifikasi'],
         'read_at' => null,
@@ -75,7 +76,7 @@ test('clearing the inbox permanently deletes only the authenticated users notifi
 
     foreach (range(1, 2) as $index) {
         $user->notifications()->create([
-            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'id' => (string) Str::uuid(),
             'type' => 'App\\Notifications\\TestNotification',
             'data' => ['title' => "Notifikasi {$index}"],
             'read_at' => null,
@@ -83,7 +84,7 @@ test('clearing the inbox permanently deletes only the authenticated users notifi
     }
 
     $otherUser->notifications()->create([
-        'id' => (string) \Illuminate\Support\Str::uuid(),
+        'id' => (string) Str::uuid(),
         'type' => 'App\\Notifications\\TestNotification',
         'data' => ['title' => 'Notifikasi milik pengguna lain'],
         'read_at' => null,
@@ -98,13 +99,12 @@ test('clearing the inbox permanently deletes only the authenticated users notifi
         ->and($otherUser->notifications()->count())->toBe(1);
 });
 
-
 test('notification pagination appears when the inbox spans multiple pages', function () {
     $user = User::factory()->create();
 
     foreach (range(1, 21) as $index) {
         $user->notifications()->create([
-            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'id' => (string) Str::uuid(),
             'type' => 'App\\Notifications\\TestNotification',
             'data' => ['title' => "Notifikasi {$index}"],
             'read_at' => null,

@@ -729,7 +729,6 @@ it('renders the refined responsive office and client directory presentation', fu
         ->assertSee('min-h-11 md:!h-9 md:!min-h-9', false);
 });
 
-
 it('renders office and client pagination only when each directory spans multiple pages', function () {
     $admin = clientLocationAdminUser();
 

@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Support\Str;
 
 test('admin sidebar contains notification entry with unread count', function () {
     $user = User::factory()->create();
@@ -30,7 +31,7 @@ test('notification preview clear confirmation receives the full inbox count', fu
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Admin])->save();
     $user->notifications()->create([
-        'id' => (string) \Illuminate\Support\Str::uuid(),
+        'id' => (string) Str::uuid(),
         'type' => 'App\\Notifications\\TestNotification',
         'data' => ['title' => 'Notifikasi uji'],
         'read_at' => null,

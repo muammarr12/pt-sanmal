@@ -53,7 +53,6 @@ it('removes modal transitions when reduced motion is preferred', function () {
         ->and($html)->not->toContain('motion-reduce:duration-75');
 });
 
-
 it('keeps modal action buttons in a compact right-aligned non-shrinking row', function () {
     $html = Blade::render(<<<'BLADE'
         <div x-data="{ confirmOpen: false }">

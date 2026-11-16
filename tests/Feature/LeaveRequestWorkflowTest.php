@@ -3,6 +3,7 @@
 use App\Actions\RecordAttendance;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\UserRole;
+use App\Livewire\Employee\LeaveRequestsList;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -52,7 +53,6 @@ it('renders responsive admin leave-request cards and status quick filters', func
         ->assertSee('Buka detail')
         ->assertSee('Menunggu');
 });
-
 
 it('shows accurate employee request status summaries for the complete filtered collection', function () {
     $user = createUserWithRole(UserRole::Employee);
@@ -121,7 +121,7 @@ it('sorts the employee request list through a Flux Livewire table and resets pag
     ];
 
     Livewire::actingAs($user)
-        ->test(\App\Livewire\Employee\LeaveRequestsList::class, ['filters' => $filters])
+        ->test(LeaveRequestsList::class, ['filters' => $filters])
         ->assertSee('Permohonan')
         ->assertSee('Tanggal pengajuan')
         ->assertSee('overflow-x-auto', false)
@@ -141,7 +141,7 @@ it('rejects invalid sort columns on the employee request Livewire table', functi
     createEmployeeFor($user);
 
     Livewire::actingAs($user)
-        ->test(\App\Livewire\Employee\LeaveRequestsList::class, ['filters' => [
+        ->test(LeaveRequestsList::class, ['filters' => [
             'type' => '',
             'status' => '',
             'from' => '',

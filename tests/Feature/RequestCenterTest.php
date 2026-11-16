@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Livewire\Employee\LeaveRequestsList;
 use App\Models\Employee;
 use App\Models\LeaveType;
 use App\Models\User;
@@ -118,7 +119,7 @@ it('paginates request center results without paginator contract errors', functio
     ];
 
     $component = Livewire::actingAs($user)
-        ->test(\App\Livewire\Employee\LeaveRequestsList::class, ['filters' => $filters])
+        ->test(LeaveRequestsList::class, ['filters' => $filters])
         ->call('setPage', 2);
 
     $requests = $component->requests;
