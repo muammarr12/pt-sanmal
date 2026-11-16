@@ -10,7 +10,10 @@ use Illuminate\Support\Carbon;
  */
 final class ExportRangeOptions
 {
-    private const TIMEZONE = 'Asia/Makassar';
+    private static function timezone(): string
+    {
+        return (string) config('sanmal.reporting_timezone');
+    }
 
     /**
      * @param  array<string, mixed>  $params  Filter tetap yang ikut di setiap opsi (nilai kosong dibuang).
@@ -33,7 +36,7 @@ final class ExportRangeOptions
         ?string $customDescription = null,
         ?Carbon $today = null,
     ): array {
-        $today = ($today ?? Carbon::now(self::TIMEZONE))->copy()->startOfDay();
+        $today = ($today ?? Carbon::now(self::timezone()))->copy()->startOfDay();
         $params = array_filter($params, fn (mixed $value): bool => $value !== '' && $value !== null);
 
         $ranges = [

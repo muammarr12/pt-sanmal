@@ -48,17 +48,17 @@ class AdminDashboardController extends Controller
             ]);
         }
 
-        $today = now('Asia/Makassar')->toDateString();
+        $today = now(config('sanmal.reporting_timezone'))->toDateString();
         $employees = Employee::query()
             ->whereHas('user', fn ($query) => $query->where('is_active', true))
             ->with('user:id,name')
             ->get();
 
-        $daily = $statusService->forEmployeesDateRange($employees, $today, $today, 'Asia/Makassar');
+        $daily = $statusService->forEmployeesDateRange($employees, $today, $today, config('sanmal.reporting_timezone'));
         $counts = collect($daily)->map(fn ($days) => $days[$today]['status'] ?? 'no_record')->countBy();
 
         $recentAttendanceQuery = AttendanceRecord::query()->with('employee.user');
-        AttendanceDateFilter::applyInTimezone($recentAttendanceQuery, $today, $today, 'Asia/Makassar');
+        AttendanceDateFilter::applyInTimezone($recentAttendanceQuery, $today, $today, config('sanmal.reporting_timezone'));
         $recentAttendance = $recentAttendanceQuery
             ->latest('recorded_at')
             ->limit(8)

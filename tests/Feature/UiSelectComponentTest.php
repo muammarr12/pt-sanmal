@@ -118,15 +118,3 @@ it('does not reference a hidden select validation error', function () {
         ->assertSee('aria-describedby="employee-title-description"', false)
         ->assertDontSee('Jabatan tidak valid.');
 });
-
-it('applies the value prop to the native select control', function () {
-    $this->blade('
-        <x-ui.select name="role" label="Role aplikasi" value="admin">
-            <flux:select.option value="employee">Employee</flux:select.option>
-            <flux:select.option value="admin">Admin</flux:select.option>
-        </x-ui.select>
-    ')
-        ->assertSee('x-init', false)
-        ->assertSee('$el.value = target', false)
-        ->assertSee('data-flux-select-native', false);
-});

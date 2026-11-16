@@ -272,7 +272,7 @@ class EmployeeDashboardAggregationService
             ->latest('recorded_at')
             ->value('timezone');
 
-        return $timezone ?: config('app.timezone', 'UTC');
+        return $timezone ?: config('sanmal.reporting_timezone', 'Asia/Makassar');
     }
 
     /**

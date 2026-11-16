@@ -30,7 +30,7 @@ class AdminAttendanceExportController extends Controller
             'work_type' => ['nullable', Rule::enum(WorkType::class)],
         ]);
 
-        $today = Carbon::now('Asia/Makassar')->startOfDay();
+        $today = Carbon::now(config('sanmal.reporting_timezone'))->startOfDay();
         $filterData = AttendanceFilterData::fromArray($filters);
 
         // Tanpa filter tanggal: bulan berjalan (bukan seluruh histori).
@@ -40,11 +40,11 @@ class AdminAttendanceExportController extends Controller
 
         $from = $filterData->from ?? $today->toDateString();
         $to = $filterData->to ?? $from;
-        $start = Carbon::parse($from, 'Asia/Makassar')->startOfDay();
-        $end = Carbon::parse($to, 'Asia/Makassar')->startOfDay();
+        $start = Carbon::parse($from, config('sanmal.reporting_timezone'))->startOfDay();
+        $end = Carbon::parse($to, config('sanmal.reporting_timezone'))->startOfDay();
 
         $response = Excel::download(
-            $builder->build(Employee::query(), $start, $end, 'Asia/Makassar', $filterData),
+            $builder->build(Employee::query(), $start, $end, config('sanmal.reporting_timezone'), $filterData),
             ReportFileName::admin('kehadiran', ReportFileName::period($start, $end)),
         );
         $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');

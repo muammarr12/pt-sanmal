@@ -128,14 +128,13 @@
                     <x-ui.select
                         name="finalization_source"
                         :label="__('Sumber waktu final')"
-                        :value="old('finalization_source', $overtimeRequest->finalization_source)"
                         required
                     >
                         @if ($overtimeRequest->scheduled_end_at)
-                            <flux:select.option value="scheduled">{{ __('Gunakan rentang jadwal lama') }}</flux:select.option>
+                            <flux:select.option value="scheduled" :selected="old('finalization_source', $overtimeRequest->finalization_source) === 'scheduled'">{{ __('Gunakan rentang jadwal lama') }}</flux:select.option>
                         @endif
-                        <flux:select.option value="actual">{{ __('Gunakan aktual') }}</flux:select.option>
-                        <flux:select.option value="manual">{{ __('Koreksi manual') }}</flux:select.option>
+                        <flux:select.option value="actual" :selected="old('finalization_source', $overtimeRequest->finalization_source) === 'actual'">{{ __('Gunakan aktual') }}</flux:select.option>
+                        <flux:select.option value="manual" :selected="old('finalization_source', $overtimeRequest->finalization_source) === 'manual'">{{ __('Koreksi manual') }}</flux:select.option>
                     </x-ui.select>
 
                     <div class="grid gap-4 sm:grid-cols-2 sm:gap-5">
@@ -181,10 +180,10 @@
                 >
                     @csrf
 
-                    <x-ui.select name="decision" :label="__('Keputusan')" :value="old('decision')" required>
-                        <flux:select.option value="">{{ __('Pilih keputusan') }}</flux:select.option>
-                        <flux:select.option value="approved">{{ __('Setujui') }}</flux:select.option>
-                        <flux:select.option value="rejected">{{ __('Tolak') }}</flux:select.option>
+                    <x-ui.select name="decision" :label="__('Keputusan')" required>
+                        <flux:select.option value="" :selected="blank(old('decision'))">{{ __('Pilih keputusan') }}</flux:select.option>
+                        <flux:select.option value="approved" :selected="old('decision') === 'approved'">{{ __('Setujui') }}</flux:select.option>
+                        <flux:select.option value="rejected" :selected="old('decision') === 'rejected'">{{ __('Tolak') }}</flux:select.option>
                     </x-ui.select>
 
                     <x-ui.textarea

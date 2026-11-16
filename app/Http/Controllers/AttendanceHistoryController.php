@@ -119,14 +119,14 @@ class AttendanceHistoryController extends Controller
 
         // Rentang yang sama persis dengan halaman (default bulan berjalan + completeHistoryRange).
         $filters = $this->completeHistoryRange($this->validatedFilters($request, useCurrentMonthDefault: true), $employee);
-        $start = Carbon::parse($filters['from'], 'Asia/Makassar')->startOfDay();
-        $end = Carbon::parse($filters['to'], 'Asia/Makassar')->startOfDay();
+        $start = Carbon::parse($filters['from'], config('sanmal.reporting_timezone'))->startOfDay();
+        $end = Carbon::parse($filters['to'], config('sanmal.reporting_timezone'))->startOfDay();
 
         $workbook = $builder->build(
             Employee::query()->whereKey($employee->id),
             $start,
             $end,
-            'Asia/Makassar',
+            config('sanmal.reporting_timezone'),
             new AttendanceFilterData,
             includeOvertime: true,
             skipNoRecord: true,
@@ -153,12 +153,12 @@ class AttendanceHistoryController extends Controller
         $correction = DailyStatusCorrection::query()->where('employee_id', $employee->id)->min('attendance_date');
 
         return collect([$attendance, $leave, $correction, $employee->joined_at?->toDateString()])
-            ->filter()->sort()->first() ?? Carbon::now('Asia/Makassar')->toDateString();
+            ->filter()->sort()->first() ?? Carbon::now(config('sanmal.reporting_timezone'))->toDateString();
     }
 
     private function completeHistoryRange(array $filters, Employee $employee): array
     {
-        $today = Carbon::now('Asia/Makassar')->toDateString();
+        $today = Carbon::now(config('sanmal.reporting_timezone'))->toDateString();
 
         if ($filters['from'] === '') {
             $filters['from'] = $this->earliestAvailableDate($employee);
@@ -191,7 +191,7 @@ class AttendanceHistoryController extends Controller
         $to = $validated['to'] ?? '';
 
         if ($useCurrentMonthDefault && $from === '' && $to === '') {
-            $today = Carbon::now('Asia/Makassar');
+            $today = Carbon::now(config('sanmal.reporting_timezone'));
             $from = $today->copy()->startOfMonth()->toDateString();
             $to = $today->toDateString();
         }

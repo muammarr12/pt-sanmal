@@ -35,11 +35,11 @@
                     placeholder="Nama, email, nomor pegawai"
                 />
 
-                <x-ui.select name="status" :label="__('Status akun')" :value="request('status')">
-                    <flux:select.option value="">{{ __('Semua') }}</flux:select.option>
-                    <flux:select.option value="active">{{ __('Aktif') }}</flux:select.option>
-                    <flux:select.option value="pending">{{ __('Menunggu aktivasi') }}</flux:select.option>
-                    <flux:select.option value="inactive">{{ __('Nonaktif') }}</flux:select.option>
+                <x-ui.select name="status" :label="__('Status akun')">
+                    <flux:select.option value="" :selected="blank(request('status'))">{{ __('Semua') }}</flux:select.option>
+                    <flux:select.option value="active" :selected="request('status') === 'active'">{{ __('Aktif') }}</flux:select.option>
+                    <flux:select.option value="pending" :selected="request('status') === 'pending'">{{ __('Menunggu aktivasi') }}</flux:select.option>
+                    <flux:select.option value="inactive" :selected="request('status') === 'inactive'">{{ __('Nonaktif') }}</flux:select.option>
                 </x-ui.select>
 
                 <div class="flex flex-wrap gap-2 md:col-span-2 md:justify-end xl:col-span-1">

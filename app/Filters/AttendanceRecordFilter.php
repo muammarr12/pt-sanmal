@@ -21,8 +21,10 @@ final readonly class AttendanceRecordFilter
      * @param  Builder<AttendanceRecord>  $query
      * @return Builder<AttendanceRecord>
      */
-    public function apply(Builder $query, string $reportingTimezone = 'Asia/Makassar'): Builder
+    public function apply(Builder $query, ?string $reportingTimezone = null): Builder
     {
+        $reportingTimezone ??= (string) config('sanmal.reporting_timezone');
+
         AttendanceDateFilter::applyInTimezone(
             $query,
             $this->filters->from,

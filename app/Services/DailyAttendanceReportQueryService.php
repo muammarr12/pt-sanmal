@@ -44,8 +44,8 @@ class DailyAttendanceReportQueryService
         }
 
         $reportDate = $date instanceof Carbon
-            ? $date->copy()->setTimezone('Asia/Makassar')->toDateString()
-            : Carbon::parse($date, 'Asia/Makassar')->toDateString();
+            ? $date->copy()->setTimezone(config('sanmal.reporting_timezone'))->toDateString()
+            : Carbon::parse($date, config('sanmal.reporting_timezone'))->toDateString();
 
         $term = trim((string) $search);
 
@@ -81,7 +81,7 @@ class DailyAttendanceReportQueryService
             $employees,
             $reportDate,
             $reportDate,
-            'Asia/Makassar',
+            config('sanmal.reporting_timezone'),
         );
 
         $activitiesByEmployee = $this->dailyAttendanceActivityReadModel->forEmployeesDate(

@@ -125,9 +125,9 @@
 
                 <form method="POST" action="{{ route('admin.attendance-corrections.decide', $correction) }}" class="space-y-4">
                     @csrf
-                    <x-ui.select name="decision" :label="__('Keputusan')" :value="old('decision')" required>
-                        <flux:select.option value="approved">{{ __('Setujui') }}</flux:select.option>
-                        <flux:select.option value="rejected">{{ __('Tolak') }}</flux:select.option>
+                    <x-ui.select name="decision" :label="__('Keputusan')" required>
+                        <flux:select.option value="approved" :selected="old('decision') === 'approved'">{{ __('Setujui') }}</flux:select.option>
+                        <flux:select.option value="rejected" :selected="old('decision') === 'rejected'">{{ __('Tolak') }}</flux:select.option>
                     </x-ui.select>
 
                     <x-ui.textarea

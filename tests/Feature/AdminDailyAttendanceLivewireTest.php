@@ -275,7 +275,8 @@ it('renders compact mobile status badges, end-aligned actions, and pagination cl
         ->assertSee('justify-end', false)
         ->assertSee('data-testid="daily-attendance-mobile-statuses"', false)
         ->assertSee('data-testid="daily-attendance-mobile-attention"', false)
-        ->assertSee('pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0', false)
+        ->assertSee('pb-[calc(7rem+env(safe-area-inset-bottom))]', false)
+        ->assertSee('md:pb-0', false)
         ->html();
 
     expect($html)->toContain('1 perlu perhatian');

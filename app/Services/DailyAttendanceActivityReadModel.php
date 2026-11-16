@@ -21,7 +21,10 @@ use Illuminate\Support\Collection;
 
 class DailyAttendanceActivityReadModel
 {
-    private const TIMEZONE = 'Asia/Makassar';
+    private static function timezone(): string
+    {
+        return (string) config('sanmal.reporting_timezone');
+    }
 
     /**
      * Compose the daily activity timeline for a complete employee collection.
@@ -66,8 +69,8 @@ class DailyAttendanceActivityReadModel
         }
 
         $reportDate = $date instanceof Carbon
-            ? $date->copy()->setTimezone(self::TIMEZONE)->toDateString()
-            : Carbon::parse($date, self::TIMEZONE)->toDateString();
+            ? $date->copy()->setTimezone(self::timezone())->toDateString()
+            : Carbon::parse($date, self::timezone())->toDateString();
 
         /** @var array<int, list<array{
          *     kind: string,
@@ -331,7 +334,7 @@ class DailyAttendanceActivityReadModel
         return [
             'kind' => $kind,
             'label' => $label,
-            'occurred_at' => $occurredAt->copy()->setTimezone(self::TIMEZONE),
+            'occurred_at' => $occurredAt->copy()->setTimezone(self::timezone()),
             'status' => $status,
             'description' => $description,
             'source_type' => $sourceType,

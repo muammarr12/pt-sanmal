@@ -32,7 +32,10 @@ class AttendanceReportBuilder
 
     public const MAX_EMBEDDED_PHOTOS = 200;
 
-    private const TIMEZONE = 'Asia/Makassar';
+    private static function timezone(): string
+    {
+        return (string) config('sanmal.reporting_timezone');
+    }
 
     private const SUMMARY_HEADINGS = [
         'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan (WITA)', 'Status Akhir',
@@ -73,11 +76,13 @@ class AttendanceReportBuilder
         Builder $employeesQuery,
         Carbon $start,
         Carbon $end,
-        ?string $reportingTimezone = self::TIMEZONE,
+        ?string $reportingTimezone = null,
         AttendanceFilterData $filters = new AttendanceFilterData,
         bool $includeOvertime = true,
         bool $skipNoRecord = false,
     ): ReportWorkbook {
+        $reportingTimezone ??= self::timezone();
+
         $this->summaryRows = [];
         $this->detailRows = [];
         $this->drawings = [];
@@ -455,7 +460,7 @@ class AttendanceReportBuilder
 
     private function wita(mixed $time): Carbon
     {
-        return Carbon::parse($time)->setTimezone(self::TIMEZONE);
+        return Carbon::parse($time)->setTimezone(self::timezone());
     }
 
     /** @return list<string> */

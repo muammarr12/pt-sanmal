@@ -50,7 +50,7 @@ final class AttendanceFindingDetector
                         }
 
                         $effectiveClockIn = $anchor->effectiveRecordedAt();
-                        $timezone = $anchor->timezone ?: config('app.timezone', 'Asia/Makassar');
+                        $timezone = $anchor->timezone ?: config('sanmal.reporting_timezone', 'Asia/Makassar');
                         $effectiveLocal = $effectiveClockIn->copy()->setTimezone($timezone);
                         $nowLocal = $now->copy()->setTimezone($timezone);
                         $durationSeconds = $nowLocal->getTimestamp() - $effectiveLocal->getTimestamp();

@@ -53,21 +53,19 @@
                 <x-ui.select
                     name="type"
                     :label="__('Jenis Location')"
-                    :value="old('type', 'site')"
                 >
-                    <flux:select.option value="site">{{ __('Site / lapangan') }}</flux:select.option>
-                    <flux:select.option value="office">{{ __('Office Internal') }}</flux:select.option>
+                    <flux:select.option value="site" :selected="old('type', 'site') === 'site'">{{ __('Site / lapangan') }}</flux:select.option>
+                    <flux:select.option value="office" :selected="old('type', 'site') === 'office'">{{ __('Office Internal') }}</flux:select.option>
                 </x-ui.select>
 
                 <x-ui.select
                     name="client_id"
                     :label="__('Client pemilik Site')"
-                    :value="old('client_id', '')"
                     :description="__('Site wajib memiliki Client. Office internal tidak boleh memiliki Client.')"
                 >
-                    <flux:select.option value="">{{ __('— Tidak ada Client (Office) —') }}</flux:select.option>
+                    <flux:select.option value="" :selected="blank(old('client_id'))">{{ __('— Tidak ada Client (Office) —') }}</flux:select.option>
                     @foreach ($clients as $client)
-                        <flux:select.option value="{{ $client->id }}">
+                        <flux:select.option value="{{ $client->id }}" :selected="(string) old('client_id') === (string) $client->id">
                             {{ $client->name }} ({{ $client->code }})
                         </flux:select.option>
                     @endforeach

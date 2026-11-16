@@ -34,7 +34,7 @@ class ReportFileName
 
     private static function today(): string
     {
-        return Carbon::now('Asia/Makassar')->format('Ymd');
+        return Carbon::now(config('sanmal.reporting_timezone'))->format('Ymd');
     }
 
     /** @param list<string> $parts */

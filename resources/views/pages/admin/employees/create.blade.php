@@ -37,11 +37,10 @@
                     <x-ui.select
                         name="role"
                         :label="__('Jenis akun')"
-                        :value="old('role', 'employee')"
                         x-on:change="accountRole = $event.target.value; position = accountRole === 'admin' ? 'staff_administration' : 'technician'"
                     >
-                        <flux:select.option value="employee">{{ __('Employee') }}</flux:select.option>
-                        <flux:select.option value="admin">{{ __('Admin') }}</flux:select.option>
+                        <flux:select.option value="employee" :selected="old('role', 'employee') === 'employee'">{{ __('Employee') }}</flux:select.option>
+                        <flux:select.option value="admin" :selected="old('role', 'employee') === 'admin'">{{ __('Admin') }}</flux:select.option>
                     </x-ui.select>
                 </fieldset>
 

@@ -26,8 +26,10 @@ class EmployeeActivePeriodService
     public function activeEmployeeIdsForDate(
         Collection $employees,
         Carbon|string $date,
-        string $timezone = 'Asia/Makassar',
+        ?string $timezone = null,
     ): array {
+        $timezone ??= (string) config('sanmal.reporting_timezone');
+
         if ($employees->isEmpty()) {
             return [];
         }

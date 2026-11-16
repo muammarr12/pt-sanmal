@@ -10,7 +10,10 @@ use Illuminate\Support\Collection;
  */
 class LeaveRequestReport
 {
-    private const TIMEZONE = 'Asia/Makassar';
+    private static function timezone(): string
+    {
+        return (string) config('sanmal.reporting_timezone');
+    }
 
     private const SUMMARY_HEADINGS = [
         'Nomor Permohonan', 'Jenis', 'Tanggal Pengajuan (WITA)', 'Tanggal Mulai', 'Tanggal Selesai',
@@ -58,6 +61,6 @@ class LeaveRequestReport
     {
         return $value === null
             ? ReportCell::BLANK
-            : $value->copy()->setTimezone(self::TIMEZONE)->format('Y-m-d H:i:s');
+            : $value->copy()->setTimezone(self::timezone())->format('Y-m-d H:i:s');
     }
 }

@@ -27,7 +27,7 @@ class AdminDailyAttendanceController extends Controller
     public function daily(Request $request, DailyAttendanceReportQueryService $reportQuery): View
     {
         $validated = validator([
-            'date' => $request->query('date', now('Asia/Makassar')->toDateString()),
+            'date' => $request->query('date', now(config('sanmal.reporting_timezone'))->toDateString()),
             'q' => $request->query('q'),
             'status' => $request->query('status'),
             'activity' => $request->query('activity'),
@@ -59,7 +59,7 @@ class AdminDailyAttendanceController extends Controller
             ],
         );
 
-        $selected = Carbon::parse($date, 'Asia/Makassar');
+        $selected = Carbon::parse($date, config('sanmal.reporting_timezone'));
         $exportOptions = ExportRangeOptions::make(
             'admin.daily-attendance.export',
             subject: 'rekap absensi harian seluruh pegawai',
@@ -146,11 +146,11 @@ class AdminDailyAttendanceController extends Controller
 
         if (filled($validated['from'] ?? null)) {
             // Rentang eksplisit (Hari ini, Minggu ini, Bulan ini, atau bulan dari tanggal terpilih).
-            $start = Carbon::parse($validated['from'], 'Asia/Makassar')->startOfDay();
-            $end = Carbon::parse($validated['to'] ?? $validated['from'], 'Asia/Makassar')->startOfDay();
+            $start = Carbon::parse($validated['from'], config('sanmal.reporting_timezone'))->startOfDay();
+            $end = Carbon::parse($validated['to'] ?? $validated['from'], config('sanmal.reporting_timezone'))->startOfDay();
         } else {
-            $month = $validated['month'] ?? now('Asia/Makassar')->format('Y-m');
-            $start = Carbon::parse($month.'-01', 'Asia/Makassar')->startOfMonth();
+            $month = $validated['month'] ?? now(config('sanmal.reporting_timezone'))->format('Y-m');
+            $start = Carbon::parse($month.'-01', config('sanmal.reporting_timezone'))->startOfMonth();
             $end = $start->copy()->endOfMonth();
         }
 

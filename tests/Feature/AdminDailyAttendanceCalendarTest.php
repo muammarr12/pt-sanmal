@@ -17,7 +17,7 @@ it('renders the admin daily recap with the selected date in the calendar filter'
         ->assertSee('Tanggal rekap')
         ->assertSee('name="date"', false)
         ->assertSee('2026-11-03')
-        ->assertSee('Ekspor Excel');
+        ->assertSee('Export');
 });
 
 it('rejects an invalid date on the admin daily recap route', function () {
