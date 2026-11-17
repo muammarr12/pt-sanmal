@@ -41,7 +41,7 @@
             <div class="flex flex-wrap items-end justify-between gap-2">
                 <div>
                     <flux:heading id="client-sites-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Site milik Client') }}</flux:heading>
-                    <flux:text class="mt-1 max-w-2xl text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Setiap Project ditampilkan di bawah Site tempat Project tersebut terdaftar.') }}</flux:text>
+                    <flux:text class="mt-1 max-w-2xl text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Setiap project ditampilkan di bawah site tempat project tersebut terdaftar.') }}</flux:text>
                 </div>
                 <x-ui.button size="sm" variant="outline" href="{{ route('admin.locations.create', ['client_id' => $client->id]) }}" icon="plus" class="shrink-0">{{ __('Tambah Site') }}</x-ui.button>
             </div>

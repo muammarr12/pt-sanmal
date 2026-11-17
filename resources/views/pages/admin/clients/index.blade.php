@@ -69,7 +69,7 @@
                         <flux:heading id="office-internal-heading" size="lg">{{ __('Office Internal SanMal') }}</flux:heading>
                         <x-ui.badge color="neutral">{{ number_format($offices->total()) }} Office</x-ui.badge>
                     </div>
-                    <flux:text class="mt-0.5 max-w-2xl text-sm">{{ __('Lokasi kantor internal berdiri sendiri dan tidak terikat pada Client.') }}</flux:text>
+                    <flux:text class="mt-0.5 max-w-2xl text-sm">{{ __('Kantor internal berdiri sendiri, tidak terikat pada client tertentu.') }}</flux:text>
                 </div>
                 <x-ui.button
                     href="{{ route('admin.locations.create', ['type' => 'office']) }}"
@@ -99,7 +99,7 @@
                                     <th scope="col" class="px-4 py-3 font-medium">{{ __('Nama Office') }}</th>
                                     <th scope="col" class="px-4 py-3 font-medium">{{ __('Alamat') }}</th>
                                     <th scope="col" class="px-4 py-3 font-medium">{{ __('Zona waktu') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-right font-medium">{{ __('Absensi') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-right font-medium">{{ __('Rekam Absensi') }}</th>
                                     <th scope="col" class="px-4 py-3 font-medium">{{ __('Status') }}</th>
                                     <th scope="col" class="px-4 py-3 text-right font-medium">{{ __('Aksi') }}</th>
                                 </tr>
@@ -178,7 +178,7 @@
                                 <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sanmal-text-muted">
                                     <span class="sanmal-numeric">{{ $office->timezone }}</span>
                                     <span aria-hidden="true">·</span>
-                                    <span><span class="sanmal-numeric tabular-nums">{{ number_format($office->attendance_records_count) }}</span> {{ __('catatan absensi') }}</span>
+                                    <span><span class="sanmal-numeric tabular-nums">{{ number_format($office->attendance_records_count) }}</span> {{ __('rekaman absensi') }}</span>
                                 </div>
                             </div>
                         </x-ui.card>
@@ -202,7 +202,7 @@
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div class="min-w-0">
                     <flux:heading id="client-directory-heading" size="lg">{{ __('Daftar Client') }}</flux:heading>
-                    <flux:text class="mt-0.5 max-w-2xl text-sm">{{ __('Site dan Project dikelola dari halaman detail Client.') }}</flux:text>
+                    <flux:text class="mt-0.5 max-w-2xl text-sm">{{ __('Kelola site dan project dari halaman detail masing-masing client.') }}</flux:text>
                 </div>
                 <x-ui.badge color="neutral">{{ number_format($clients->total()) }} Client</x-ui.badge>
             </div>

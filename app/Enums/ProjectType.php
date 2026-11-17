@@ -10,7 +10,7 @@ enum ProjectType: string
     public function label(): string
     {
         return match ($this) {
-            self::Service => 'Jasa',
+            self::Service => 'Kalibrasi',
             self::Training => 'Pelatihan',
         };
     }

@@ -128,7 +128,7 @@ it('renders project monitoring cards with summary visible and period in expandab
         ->assertSee('bg-sanmal-surface-card', false)
         ->assertSee('Proyek Pemantauan Card')
         ->assertSee('PRJ-CARD-001')
-        ->assertSee('Jasa')
+        ->assertSee('Kalibrasi')
         ->assertSee('Client CL-CARD')
         ->assertSee('Site Card Test')
         ->assertSee('0 record absensi')
