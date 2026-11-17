@@ -1,9 +1,9 @@
 <?php
 
-test('login page renders navy brand backdrop on desktop', function () {
+test('login page renders brand panel on desktop', function () {
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('bg-sanmal-brand-blue', false);
+        ->assertSee('bg-sanmal-brand-blue-deep', false);
 });
 
 test('login page supports the shared dark appearance control', function () {

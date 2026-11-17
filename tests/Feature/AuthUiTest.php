@@ -42,11 +42,12 @@ test('approved reset password page is fully localized to indonesian', function (
         ->assertDontSee('Reset your password');
 });
 
-test('auth layout wraps forms in an elevated dock shadow card shell', function () {
+test('auth layout is a non-scrolling split shell with brand panel', function () {
     $layout = file_get_contents(resource_path('views/layouts/auth/simple.blade.php'));
 
     expect($layout)
-        ->toContain('rounded-3xl')
-        ->toContain('shadow-[var(--shadow-sanmal-dock)]')
-        ->toContain('h-12 w-auto object-contain');
+        ->toContain('h-dvh overflow-hidden')
+        ->toContain('lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]')
+        ->toContain('bg-sanmal-brand-blue-deep')
+        ->toContain('h-10 w-auto object-contain');
 });

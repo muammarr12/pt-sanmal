@@ -1,5 +1,5 @@
 <x-layouts::auth :title="__('Masuk')">
-    <div class="flex flex-col gap-8">
+    <div class="flex flex-col gap-6">
         <x-auth-header :title="__('Masuk ke akun Anda')" :description="__('Masukkan alamat email dan kata sandi Anda untuk melanjutkan')" />
 
         <!-- Session Status -->

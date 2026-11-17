@@ -5,17 +5,17 @@ use App\Models\Employee;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
 
-test('forgot password page renders on navy backdrop with email input', function () {
+test('forgot password page renders on brand panel with email input', function () {
     $response = $this->get(route('password-reset.request.create'));
 
     $response->assertOk()
         ->assertSee('Ajukan reset password', false)
         ->assertSee('name="email"', false)
         ->assertSee('Kirim permintaan', false)
-        ->assertSee('sm:bg-sanmal-brand-blue', false);
+        ->assertSee('bg-sanmal-brand-blue-deep', false);
 });
 
-test('reset approved password page renders on navy backdrop', function () {
+test('reset approved password page renders on brand panel', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true, 'must_change_password' => false])->save();
     Employee::create(['user_id' => $user->id]);
@@ -34,5 +34,5 @@ test('reset approved password page renders on navy backdrop', function () {
         ->assertSee('name="password"', false)
         ->assertSee('name="password_confirmation"', false)
         ->assertSee('Simpan password', false)
-        ->assertSee('sm:bg-sanmal-brand-blue', false);
+        ->assertSee('bg-sanmal-brand-blue-deep', false);
 });

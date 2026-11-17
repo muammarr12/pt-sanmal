@@ -12,8 +12,8 @@ test('login page renders auth form on navy backdrop', function () {
         ->assertSee('Masuk', false);
 });
 
-test('login page has navy backdrop class on body', function () {
+test('login page has brand panel class on the auth shell', function () {
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('sm:bg-sanmal-brand-blue', false);
+        ->assertSee('bg-sanmal-brand-blue-deep', false);
 });

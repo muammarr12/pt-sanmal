@@ -3,12 +3,63 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-dvh bg-sanmal-surface-page antialiased sm:bg-sanmal-brand-blue dark:bg-sanmal-surface-page-dark sm:dark:bg-sanmal-surface-page-dark sm:dialect-admin">
-        <div class="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10 sm:px-6">
+    <body class="h-dvh overflow-hidden bg-sanmal-surface-page antialiased dark:bg-sanmal-surface-page-dark dialect-admin">
+        <div class="grid h-full min-h-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
 
-            <div aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-sanmal-brand-yellow-dark"></div>
+            <aside class="relative hidden min-h-0 flex-col justify-between overflow-hidden bg-sanmal-brand-blue-deep p-10 text-white lg:flex xl:p-12">
+                <div aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-sanmal-brand-yellow"></div>
 
-            <div class="absolute right-4 top-4">
+                <a href="{{ route('home') }}" wire:navigate class="flex w-fit items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sanmal-focus)]">
+                    <img src="{{ asset('images/logo-sanmal.png') }}" alt="SanMal" class="h-10 w-auto object-contain" />
+                </a>
+
+                <div class="max-w-md">
+                    <h1 class="text-3xl font-semibold leading-[1.15] tracking-tight xl:text-4xl">
+                        {{ __('Operasional lapangan yang terbaca dalam satu layar.') }}
+                    </h1>
+                    <p class="mt-4 text-sm leading-relaxed text-sanmal-brand-blue-light">
+                        {{ __('Absensi, kehadiran, dan persetujuan dalam satu konsol yang tenang.') }}
+                    </p>
+
+                    <ul class="mt-8 space-y-3 text-sm text-sanmal-brand-blue-light">
+                        <li class="flex items-start gap-3">
+                            <flux:icon name="check-circle" variant="solid" class="mt-0.5 size-4 shrink-0 text-sanmal-brand-yellow" />
+                            <span>{{ __('Presensi berbasis lokasi dan foto') }}</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <flux:icon name="check-circle" variant="solid" class="mt-0.5 size-4 shrink-0 text-sanmal-brand-yellow" />
+                            <span>{{ __('Rekap harian siap export kapan saja') }}</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <flux:icon name="check-circle" variant="solid" class="mt-0.5 size-4 shrink-0 text-sanmal-brand-yellow" />
+                            <span>{{ __('Persetujuan cuti dan lembur terpantau') }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <p class="text-xs text-sanmal-brand-blue-light">{{ __('SanMal · Sistem Informasi Kehadiran') }}</p>
+            </aside>
+
+            <div class="relative flex min-h-0 flex-col px-5 py-4 sm:px-8 lg:px-12">
+                <div class="lg:hidden">
+                    <div class="flex items-center justify-between">
+                        <a href="{{ route('home') }}" wire:navigate class="flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sanmal-focus)]">
+                            <img src="{{ asset('images/logo-sanmal.png') }}" alt="SanMal" class="h-9 w-auto object-contain" />
+                        </a>
+                    </div>
+                    <p class="mt-3 max-w-xs text-sm font-medium leading-snug text-sanmal-text-secondary">{{ __('Operasional lapangan yang terbaca dalam satu layar.') }}</p>
+                </div>
+
+                <div class="flex min-h-0 flex-1 items-center justify-center py-4">
+                    <main class="w-full max-w-[26rem]">
+                        {{ $slot }}
+                    </main>
+                </div>
+
+                <p class="text-center text-xs text-sanmal-text-muted lg:text-left">{{ __('Portal pegawai SanMal') }}</p>
+            </div>
+
+            <div class="absolute right-4 top-4 z-10">
                 <x-ui.button
                     variant="ghost"
                     size="sm"
@@ -22,18 +73,6 @@
                     <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
                 </x-ui.button>
             </div>
-
-            <main class="relative w-full max-w-md">
-                <a href="{{ route('home') }}" class="mb-6 flex justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sanmal-focus)]" wire:navigate>
-                    <img src="{{ asset('images/logo-sanmal.png') }}" alt="SanMal" class="h-12 w-auto object-contain" />
-                </a>
-
-                <div class="rounded-3xl bg-sanmal-surface-card p-6 shadow-[var(--shadow-sanmal-dock)] backdrop-blur-sm dark:bg-sanmal-surface-card-dark dark:border dark:border-sanmal-border-dark/60 sm:p-8">
-                    {{ $slot }}
-                </div>
-
-                <p class="mt-5 text-center text-xs text-sanmal-text-muted">{{ __('Portal pegawai') }}</p>
-            </main>
         </div>
 
         @persist('toast')
