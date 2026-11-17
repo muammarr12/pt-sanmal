@@ -129,7 +129,7 @@ test('attendance history shows an initially open collapsible filter above export
         ->and($html)->toContain('filterDesktopOpen: true')
         ->and($html)->toContain('class="w-28 shrink-0 md:hidden"')
         ->and($html)->toContain('x-on:click="filterDesktopOpen = !filterDesktopOpen"')
-        ->and($html)->toContain('class="flex w-full min-w-0 flex-row justify-end gap-2"');
+        ->and($html)->toContain('class="flex w-full min-w-0 flex-row justify-end gap-2 sm:w-auto"');
 });
 
 test('attendance history presents saved selfie availability in plain language', function () {

@@ -4,7 +4,7 @@
     'statusColor' => 'zinc',
 ])
 
-<section {{ $attributes->class(['flex h-full min-h-36 flex-col rounded-lg bg-sanmal-surface-card p-4 sm:p-5 shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)]']) }}>
+<section {{ $attributes->class(['flex h-full min-h-36 flex-col rounded-lg border border-sanmal-border bg-sanmal-surface-card p-4 sm:p-5 shadow-[var(--shadow-sanmal-card)] dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark dark:shadow-none']) }}>
     <div class="flex w-full min-w-0 items-center justify-between gap-2">
         @if (isset($header))
             {{ $header }}

@@ -624,6 +624,26 @@ select:focus[data-flux-control] {
     color: var(--color-sanmal-brand-blue-light);
 }
 
+/* Kartu metrik: garis sisi brand sebagai penanda pemindaian cepat (light & dark).
+   Unlayered supaya menang atas utilitas `border` pada kartu. */
+.sanmal-metric {
+    border-left: 3px solid var(--sanmal-metric-accent, var(--color-sanmal-brand-blue));
+}
+
+.sanmal-metric.is-warning {
+    --sanmal-metric-accent: var(--color-sanmal-warning);
+}
+
+.sanmal-metric .sanmal-metric-label {
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.sanmal-metric.is-warning .sanmal-metric-value {
+    color: var(--sanmal-warning-text);
+}
+
 /* Semantic badge colors: soft surfaces with readable foregrounds */
 .sanmal-badge-success { background-color: var(--sanmal-success-surface) !important; color: var(--sanmal-success-text) !important; }
 .sanmal-badge-warning { background-color: var(--sanmal-warning-surface) !important; color: var(--sanmal-warning-text) !important; }

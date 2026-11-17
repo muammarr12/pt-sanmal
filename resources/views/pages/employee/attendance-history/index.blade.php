@@ -29,28 +29,28 @@
 
         <div class="flex flex-col gap-3 sm:gap-5">
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-3 gap-2 sm:gap-3">
-            <x-ui.card padding="p-3 sm:p-4">
-                <div class="flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
+            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric">
+                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
                     <flux:icon name="calendar" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Hari hadir') }}
                 </div>
-                <p class="mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['present_days']) }}</p>
+                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['present_days']) }}</p>
                 <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Termasuk penyesuaian dari admin.') }}</p>
             </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4">
-                <div class="flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
+            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric">
+                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
                     <flux:icon name="check-circle" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Absensi lengkap') }}
                 </div>
-                <p class="mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['complete_days']) }}</p>
+                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['complete_days']) }}</p>
                 <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Masuk dan pulang tercatat.') }}</p>
             </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4">
-                <div class="flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
+            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric is-warning">
+                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
                     <flux:icon name="exclamation-triangle" class="hidden size-4 shrink-0 sm:block" />
                     {{ __('Perlu ditinjau') }}
                 </div>
-                <p class="mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['needs_review_days']) }}</p>
+                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['needs_review_days']) }}</p>
                 <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Perlu pemeriksaan.') }}</p>
             </x-ui.card>
         </section>
@@ -88,29 +88,29 @@
             </form>
         </x-ui.filter-panel>
 
-        <div class="flex w-full min-w-0 flex-row justify-end gap-2">
-            <div class="w-28 shrink-0 md:hidden">
-                <x-ui.filter-toggle
-                    controls="attendance-history-filter-panel"
-                    :count="$activeFilterCount"
-                    class="w-full whitespace-nowrap"
-                />
-            </div>
-            <div class="w-28 shrink-0 sm:w-auto">
-                <x-ui.export-button
-                    :options="$exportOptions"
-                    :confirm-title="__('Konfirmasi export riwayat absensi')"
-                    :warning="__('Export memuat satu baris per tanggal yang memiliki catatan absensi. Periksa kembali rentang sebelum melanjutkan.')"
-                    class="w-full whitespace-nowrap sm:w-auto"
-                />
-            </div>
-        </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
                 <flux:heading size="lg">{{ __('Riwayat per tanggal') }}</flux:heading>
                 <flux:text class="mt-1 text-sm">{{ number_format($dateGroups->total()) }} {{ __('tanggal') }}</flux:text>
+            </div>
+            <div class="flex w-full min-w-0 flex-row justify-end gap-2 sm:w-auto">
+                <div class="w-28 shrink-0 md:hidden">
+                    <x-ui.filter-toggle
+                        controls="attendance-history-filter-panel"
+                        :count="$activeFilterCount"
+                        class="w-full whitespace-nowrap"
+                    />
+                </div>
+                <div class="w-28 shrink-0 sm:w-auto">
+                    <x-ui.export-button
+                        :options="$exportOptions"
+                        :confirm-title="__('Konfirmasi export riwayat absensi')"
+                        :warning="__('Export memuat satu baris per tanggal yang memiliki catatan absensi. Periksa kembali rentang sebelum melanjutkan.')"
+                        class="w-full whitespace-nowrap sm:w-auto"
+                    />
+                </div>
             </div>
         </div>
 

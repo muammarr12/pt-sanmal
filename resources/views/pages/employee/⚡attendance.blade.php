@@ -547,7 +547,7 @@ new #[Title('Absensi')] class extends Component
         />
 
         <div class="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
-            <x-attendance.info-card class="min-w-0 flex-1 basis-64"
+            <x-attendance.info-card class="sanmal-metric min-w-0 flex-1 basis-64"
                 :title="__('Status kehadiran')"
                 :status="$attendanceStatus"
                 :status-color="$attendanceStatusColor"
@@ -579,7 +579,7 @@ new #[Title('Absensi')] class extends Component
                 @endif
             </x-attendance.info-card>
 
-            <x-attendance.info-card class="min-w-0 flex-1 basis-64"
+            <x-attendance.info-card class="sanmal-metric min-w-0 flex-1 basis-64"
                 :title="__('Lembur')"
                 :status="$overtimeStatus"
                 :status-color="$overtimeStatusColor"
@@ -730,7 +730,7 @@ new #[Title('Absensi')] class extends Component
         </div>
 
         {{-- Form absensi --}}
-        <form id="attendance-form" wire:submit="confirm('{{ $mode }}')" class="flex flex-col gap-5 rounded-lg bg-sanmal-surface-card p-5 sm:p-6 shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)] {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
+        <form id="attendance-form" wire:submit="confirm('{{ $mode }}')" class="flex flex-col gap-5 rounded-lg border border-sanmal-border bg-sanmal-surface-card p-5 sm:p-6 shadow-[var(--shadow-sanmal-card)] dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark dark:shadow-none {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
             <div class="space-y-1">
                 <flux:heading size="sm">
                     {{ match ($mode) {
