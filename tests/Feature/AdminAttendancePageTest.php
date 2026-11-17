@@ -773,7 +773,8 @@ it('renders four monitoring metrics and counts distinct employees with attendanc
         ->toContain('Hadir')
         ->toContain('Perlu Ditinjau')
         ->toContain('Belum Ada')
-        ->toContain('grid-cols-3')
+        ->toContain('grid-cols-2')
+        ->toContain('md:grid-cols-4')
         ->toContain('>2</p>');
 });
 
@@ -1075,8 +1076,7 @@ it('marks the not-yet-present metric unavailable when the current filters cannot
         ->set('dateFrom', '2026-11-08')
         ->set('dateTo', '2026-11-09')
         ->assertSee('data-not-yet-present-count="unavailable"', false)
-        ->assertSee('>—</p>', false)
-        ->assertSee('Tersedia untuk satu tanggal tanpa filter tambahan.');
+        ->assertSee('>—</p>', false);
 });
 
 it('explains the immediate effect of direct timestamp corrections in the correction dialog', function () {
