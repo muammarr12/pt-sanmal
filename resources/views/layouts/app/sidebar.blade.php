@@ -38,7 +38,9 @@
                 @if ($isManager)
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('notifications.*') ? 'sanmal-sidebar-active' : '' }}" icon="bell" :href="route('notifications.index')" :current="request()->routeIs('notifications.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
                         {{ __('Notifikasi') }}
-                        <span aria-hidden="true" class="ms-auto rounded-full bg-sanmal-brand-yellow px-1.5 text-xs text-sanmal-text-primary">{{ $unreadSystemNotifications }}</span>
+                        @if ($unreadSystemNotifications > 0)
+                            <span aria-hidden="true" class="ms-auto rounded-full bg-sanmal-brand-yellow px-1.5 text-xs font-medium text-sanmal-brand-blue-deep">{{ $unreadSystemNotifications }}</span>
+                        @endif
                     </flux:sidebar.item>
                 @endif
                 <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('dashboard') ? 'sanmal-sidebar-active' : '' }}" icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>

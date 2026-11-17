@@ -144,8 +144,8 @@
     --sanmal-button-danger-background: #b91c1c;
     --sanmal-button-danger-hover: #991b1b;
     --sanmal-button-danger-active: #7f1d1d;
-    --attendance-calendar-selected: var(--color-accent);
-    --attendance-calendar-selected-text: var(--color-accent-foreground);
+    --attendance-calendar-selected: var(--color-sanmal-brand-blue);
+    --attendance-calendar-selected-text: var(--sanmal-brand-blue-foreground);
     --attendance-calendar-hover: var(--sanmal-surface-secondary);
 }
 
@@ -189,8 +189,8 @@
     --color-accent: #8ab4e8;
     --color-accent-content: #8ab4e8;
     --color-accent-foreground: #0c1520;
-    --attendance-calendar-selected: var(--color-accent);
-    --attendance-calendar-selected-text: var(--color-accent-foreground);
+    --attendance-calendar-selected: var(--color-sanmal-brand-blue-light);
+    --attendance-calendar-selected-text: var(--color-sanmal-brand-blue-deep);
     --attendance-calendar-hover: var(--color-sanmal-surface-elevated-dark);
 }
 
@@ -903,8 +903,8 @@ nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
     color: inherit !important;
 }
 
-/* Shared attendance calendar states. Keep Week Strip and monthly picker on the same
-   semantic theme tokens; dark mode uses the SanMal dark primary (yellow), not light blue. */
+/* Shared attendance calendar states. Week strip, monthly picker, and Flatpickr share the
+   same brand tokens; never chain through --color-accent (Flux redefines it in dark mode). */
 .attendance-calendar__week-day,
 .attendance-calendar__month-day {
     color: var(--sanmal-text-secondary);

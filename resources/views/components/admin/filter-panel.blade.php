@@ -8,6 +8,10 @@
 
 @php
     $desktopOpen = $open === null ? 'true' : ($open ? 'true' : 'false');
+    $summaryCount = filled($summary) ? (int) preg_replace('/\D+/', '', $summary) : 0;
+    $summaryClasses = $summaryCount > 0
+        ? 'rounded-full bg-sanmal-info-surface px-2 py-0.5 text-xs font-medium text-[var(--sanmal-info-text)]'
+        : 'rounded-full bg-sanmal-surface-secondary px-2 py-0.5 text-xs font-medium text-[var(--sanmal-text-secondary)]';
 @endphp
 
 @if ($collapsible)
@@ -35,7 +39,7 @@
         <div class="mb-3 flex min-w-0 items-center justify-end gap-2 md:hidden">
             <div class="ml-auto flex min-w-0 items-center justify-end gap-2">
                 @if (filled($summary))
-                    <span class="shrink-0 text-xs text-[var(--sanmal-text-muted)]">{{ $summary }}</span>
+                    <span class="shrink-0 {{ $summaryClasses }}">{{ $summary }}</span>
                 @endif
 
                 <x-ui.button
@@ -63,7 +67,7 @@
             <div class="flex min-w-0 items-center gap-2">
                 <h3 class="truncate text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $title }}</h3>
                 @if (filled($summary))
-                    <span class="shrink-0 rounded-full bg-sanmal-surface-secondary px-2 py-0.5 text-xs text-[var(--sanmal-text-secondary)]">{{ $summary }}</span>
+                    <span class="shrink-0 {{ $summaryClasses }}">{{ $summary }}</span>
                 @endif
             </div>
 
