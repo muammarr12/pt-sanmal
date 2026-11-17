@@ -235,16 +235,23 @@
     color: var(--sanmal-danger-text) !important;
 }
 
+/* Default action buttons meet a 38px target without overriding call-site min-h-* utilities. */
+@layer components {
+    .sanmal-button-default {
+        min-height: 2.375rem;
+    }
+}
+
 /* Control edges need 3:1 against the surface they sit on (WCAG 1.4.11); panel borders stay lighter. */
 [data-flux-control] {
     background-color: var(--color-sanmal-surface-primary);
-    border-color: var(--sanmal-control-border);
+    border-color: var(--sanmal-control-border) !important;
     color: var(--sanmal-text-primary);
 }
 
 .dark [data-flux-control] {
     background-color: var(--color-sanmal-surface-inset-dark);
-    border-color: var(--sanmal-control-border);
+    border-color: var(--sanmal-control-border) !important;
     color: var(--sanmal-text-primary);
 }
 
@@ -534,10 +541,10 @@ select:focus[data-flux-control] {
 .dialect-admin .bg-white,
 .dialect-employee .bg-white { background-color: var(--color-sanmal-surface-card) !important; }
 
-.dialect-admin .border-zinc-100,
-.dialect-employee .border-zinc-100,
-.dialect-admin .border-zinc-200,
-.dialect-employee .border-zinc-200,
+.dialect-admin .border-zinc-100:not([data-flux-control]),
+.dialect-employee .border-zinc-100:not([data-flux-control]),
+.dialect-admin .border-zinc-200:not([data-flux-control]),
+.dialect-employee .border-zinc-200:not([data-flux-control]),
 .dialect-admin .divide-zinc-100,
 .dialect-employee .divide-zinc-100 { border-color: var(--color-sanmal-border) !important; }
 

@@ -80,7 +80,8 @@ test('date and time controls use readable SanMal text tokens', function () {
     expect($css)->toContain('color: var(--sanmal-text-secondary) !important;');
     expect($css)->toContain('.dialect-employee .text-zinc-500');
     expect($css)->toContain('.dialect-admin .bg-zinc-50');
-    expect($css)->toContain('.dialect-employee .border-zinc-200');
+    expect($css)->toContain('.dialect-employee .border-zinc-200:not([data-flux-control])');
+    expect($css)->toContain('.dialect-admin .border-zinc-200:not([data-flux-control])');
 });
 
 test('employee attendance history uses shared text and surface tokens', function () {
