@@ -84,7 +84,7 @@
             @if ($offices->count() > 0)
                 <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
                     <div class="overflow-x-auto">
-                        <table class="w-full min-w-[840px] table-fixed text-left text-sm">
+                        <table class="sanmal-table w-full min-w-[840px] table-fixed text-left text-sm">
                             <caption class="sr-only">{{ __('Daftar Office internal SanMal') }}</caption>
                             <colgroup>
                                 <col class="w-[19%]">
@@ -210,7 +210,7 @@
             @if ($clients->count() > 0)
                 <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
                     <div class="overflow-x-auto">
-                        <table class="w-full min-w-[840px] table-fixed text-left text-sm">
+                        <table class="sanmal-table w-full min-w-[840px] table-fixed text-left text-sm">
                             <caption class="sr-only">{{ __('Daftar Client terdaftar') }}</caption>
                             <colgroup>
                                 <col class="w-[34%]">

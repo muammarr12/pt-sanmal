@@ -34,7 +34,7 @@
                 @foreach ($element as $page => $url)
                     @if ($page == $paginator->currentPage())
                         <li aria-current="page">
-                            <span class="{{ $isCompact ? 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-sanmal-surface-secondary px-2 text-[var(--sanmal-text-primary)] ring-1 ring-sanmal-border dark:bg-sanmal-surface-secondary-dark' : 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-sanmal-brand-blue px-3 text-sm font-semibold text-sanmal-brand-blue-foreground shadow-[0_2px_8px_-2px_rgba(14,59,107,0.35)] dark:bg-sanmal-brand-blue dark:text-sanmal-brand-blue-foreground' }} {{ $isCompact ? 'text-xs font-semibold' : '' }}">
+                            <span class="{{ $isCompact ? 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-sanmal-brand-blue px-2 text-sanmal-brand-blue-foreground dark:bg-sanmal-brand-blue-light dark:text-sanmal-brand-blue-deep' : 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-sanmal-brand-blue px-3 text-sm font-semibold text-sanmal-brand-blue-foreground shadow-[0_2px_8px_-2px_rgba(14,59,107,0.35)] dark:bg-sanmal-brand-blue dark:text-sanmal-brand-blue-foreground' }} {{ $isCompact ? 'text-xs font-semibold' : '' }}">
                                 {{ $page }}
                             </span>
                         </li>

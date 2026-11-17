@@ -159,7 +159,7 @@
                             ? 'chevron-up-down'
                             : ($currentDirection === 'asc' ? 'chevron-up' : 'chevron-down');
                     @endphp
-                    <table class="min-w-[60rem] w-full text-sm">
+                    <table class="sanmal-table min-w-[60rem] w-full text-sm">
                         <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
                                 <th scope="col" aria-sort="{{ $currentSort === 'account' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">

@@ -86,7 +86,7 @@
 
         <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
             <div class="overflow-x-auto" role="region" aria-label="{{ __('Daftar permohonan; geser horizontal untuk melihat seluruh kolom') }}" tabindex="0">
-                <table class="w-full text-left text-sm">
+                <table class="sanmal-table w-full text-left text-sm">
                     <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-[var(--sanmal-text-secondary)]">
                         <tr>
                             <th class="px-3 py-2">{{ __('Pegawai') }}</th>

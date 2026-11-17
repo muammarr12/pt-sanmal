@@ -47,7 +47,7 @@
                 tabindex="0"
                 class="overflow-x-auto"
             >
-            <table class="w-full min-w-[48rem] text-sm">
+            <table class="sanmal-table w-full min-w-[48rem] text-sm">
                 <thead class="bg-sanmal-surface-secondary text-left text-xs font-semibold text-[var(--sanmal-text-muted)]">
                     <tr>
                         <th scope="col" class="px-4 py-3">{{ __('Waktu') }}</th>

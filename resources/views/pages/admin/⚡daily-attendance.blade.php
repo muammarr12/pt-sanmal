@@ -324,7 +324,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         @if ($this->rows->count() > 0)
             <x-ui.card wire:loading.remove padding="p-0" class="hidden overflow-hidden lg:block">
-                <table aria-label="{{ __('Daftar rekap absensi harian') }}" class="w-full min-w-0 border-collapse text-left text-sm">
+                <table aria-label="{{ __('Daftar rekap absensi harian') }}" class="sanmal-table w-full min-w-0 border-collapse text-left text-sm">
                     <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-sanmal-text-secondary">
                         <tr>
                             @foreach (['Pegawai', 'Status', 'Masuk', 'Pulang', 'Durasi', 'Aktivitas', 'Detail'] as $heading)
