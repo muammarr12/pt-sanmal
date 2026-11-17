@@ -18,19 +18,19 @@
         <section aria-labelledby="client-summary-heading" class="space-y-2">
             <flux:heading id="client-summary-heading" level="2" size="lg">{{ __('Ringkasan Client') }}</flux:heading>
             <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-            <div class="rounded-xl bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
+            <div class="rounded-lg bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Total Site') }}</dt>
                 <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->count() }}</dd>
             </div>
-            <div class="rounded-xl bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
+            <div class="rounded-lg bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Site aktif') }}</dt>
                 <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->where('is_active', true)->count() }}</dd>
             </div>
-            <div class="rounded-xl bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
+            <div class="rounded-lg bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Site nonaktif') }}</dt>
                 <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ $client->locations->where('is_active', false)->count() }}</dd>
             </div>
-            <div class="rounded-xl bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
+            <div class="rounded-lg bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                 <dt class="text-sm text-sanmal-text-muted">{{ __('Total Project') }}</dt>
                 <dd class="mt-1 text-2xl font-semibold sanmal-numeric">{{ number_format($client->projects_count) }}</dd>
             </div>
@@ -43,7 +43,7 @@
                     <flux:heading id="client-sites-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Site milik Client') }}</flux:heading>
                     <flux:text class="mt-1 max-w-2xl text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Setiap Project ditampilkan di bawah Site tempat Project tersebut terdaftar.') }}</flux:text>
                 </div>
-                <x-ui.button size="base" variant="outline" href="{{ route('admin.locations.create', ['client_id' => $client->id]) }}" icon="plus" class="min-h-11 shrink-0">{{ __('Tambah Site') }}</x-ui.button>
+                <x-ui.button size="sm" variant="outline" href="{{ route('admin.locations.create', ['client_id' => $client->id]) }}" icon="plus" class="shrink-0">{{ __('Tambah Site') }}</x-ui.button>
             </div>
 
             @forelse ($client->locations as $location)
@@ -62,7 +62,7 @@
                                 <p class="mt-2 text-sm text-sanmal-success-text">{{ __('Koordinat GPS siap') }}</p>
                             @endif
                         </div>
-                        <x-ui.button size="base" variant="ghost" href="{{ route('admin.locations.edit', $location) }}" class="min-h-11 self-start sm:shrink-0">{{ __('Edit Site') }}</x-ui.button>
+                        <x-ui.button size="sm" variant="ghost" href="{{ route('admin.locations.edit', $location) }}" class="self-start sm:shrink-0">{{ __('Edit Site') }}</x-ui.button>
                     </div>
 
                     <div class="mt-4 pt-1">
@@ -73,7 +73,7 @@
                         @if ($location->projects->isNotEmpty())
                             <ul class="space-y-1">
                                 @foreach ($location->projects->take(3) as $project)
-                                    <li class="flex flex-col gap-2.5 rounded-xl px-2 py-2.5 hover:bg-sanmal-surface-secondary/50 dark:hover:bg-sanmal-surface-elevated-dark/70 sm:flex-row sm:items-center sm:justify-between">
+                                    <li class="flex flex-col gap-2.5 rounded-lg px-2 py-2.5 hover:bg-sanmal-surface-secondary/50 dark:hover:bg-sanmal-surface-elevated-dark/70 sm:flex-row sm:items-center sm:justify-between">
                                         <div class="min-w-0">
                                             <p class="break-words text-sm font-semibold leading-snug text-sanmal-text-primary">{{ $project->name }}</p>
                                             <p class="mt-0.5 sanmal-numeric text-xs text-sanmal-text-muted">{{ $project->code }} · {{ $project->project_type->label() }}</p>
