@@ -2,7 +2,8 @@
 
 it('renders card with the canonical radius and shadow token', function () {
     $this->blade('<x-ui.card><p>Konten</p></x-ui.card>')
-        ->assertSee('rounded-2xl', false)
+        ->assertSee('rounded-lg', false)
+        ->assertSee('border-sanmal-border', false)
         ->assertSee('shadow-[var(--shadow-sanmal-card)]', false);
 });
 

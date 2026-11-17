@@ -9,7 +9,7 @@
     <div class="min-w-0 flex-1">
         <flux:heading :size="$headingSize" level="1" class="text-sanmal-text-primary tracking-tight font-semibold">{{ $title }}</flux:heading>
         @if ($description)
-            <flux:text class="mt-1.5 max-w-3xl text-sm leading-relaxed text-sanmal-text-secondary">{{ $description }}</flux:text>
+            <flux:text class="mt-1 max-w-2xl text-sm leading-relaxed text-sanmal-text-secondary">{{ $description }}</flux:text>
         @endif
     </div>
 
