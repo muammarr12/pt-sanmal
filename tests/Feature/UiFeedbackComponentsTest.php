@@ -4,8 +4,8 @@ it('renders a reusable empty state with a message and forwarded classes', functi
     $this->blade('<x-ui.empty-state message="Belum ada data." class="mt-4" />')
         ->assertSee('Belum ada data.')
         ->assertSee('mt-4', false)
-        ->assertSee('rounded-xl bg-sanmal-surface-card p-6', false)
-        ->assertSee('shadow-[0_2px_12px_-4px_rgba(14,59,107,0.06),0_1px_3px_rgba(0,0,0,0.04)]', false);
+        ->assertSee('rounded-lg bg-sanmal-surface-card p-6', false)
+        ->assertSee('shadow-[var(--shadow-sanmal-card)]', false);
 });
 
 it('renders a dashed empty state with the dialect radius token when it is requested', function () {

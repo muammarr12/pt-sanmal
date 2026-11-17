@@ -24,7 +24,7 @@
 >
     <section
         id="{{ $id }}"
-        class="my-auto flex max-h-[calc(100dvh-2rem)] w-full {{ $maxWidth }} flex-col gap-5 rounded-2xl bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark sm:p-6"
+        class="my-auto flex max-h-[calc(100dvh-2rem)] w-full {{ $maxWidth }} flex-col gap-5 rounded-xl bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark sm:p-6"
         role="dialog"
         aria-modal="true"
         aria-labelledby="{{ $id }}-title"

@@ -29,7 +29,7 @@
             return () => media.removeEventListener('change', syncPresentation);
         "
         {{ $attributes->class([
-            'min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-2xl md:bg-sanmal-surface-card md:p-5 md:shadow-[0_2px_12px_-4px_rgba(14,59,107,0.06),0_1px_3px_rgba(0,0,0,0.04)] md:text-[var(--sanmal-text-primary)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none',
+            'min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-lg md:bg-sanmal-surface-card md:p-5 md:shadow-[var(--shadow-sanmal-card)] md:text-[var(--sanmal-text-primary)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none',
         ]) }}
     >
         <div class="mb-3 flex min-w-0 items-center justify-end gap-2 md:hidden">
@@ -98,7 +98,7 @@
             x-on:keydown.escape.window="if (!isDesktop) open = false"
             class="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/60 p-4 md:static md:mt-4 md:block md:overflow-visible md:bg-transparent md:p-0"
         >
-            <div class="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-2xl bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark md:max-h-none md:max-w-none md:gap-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:p-0 md:text-inherit md:shadow-none">
+            <div class="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-xl bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark md:max-h-none md:max-w-none md:gap-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:p-0 md:text-inherit md:shadow-none">
                 <div class="flex shrink-0 items-center justify-between gap-3 md:hidden">
                     <h2
                         x-bind:id="$id('admin-filter-dialog-title')"

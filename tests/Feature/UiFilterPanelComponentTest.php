@@ -34,7 +34,7 @@ it('renders responsive filter presentation with one form slot and adaptive dialo
         ->and($html)->toContain('x-on:click="desktopFilterOpen = !desktopFilterOpen"')
         ->and($html)->toContain('aria-controls="responsive-filter-panel-content"')
         ->and($html)->toContain('id="responsive-filter-panel-content"')
-        ->and($html)->toContain('md:rounded-2xl')
+        ->and($html)->toContain('md:rounded-lg')
         ->and($html)->toContain('Sembunyikan filter')
         ->and($html)->toContain('Tampilkan filter')
         ->and($sectionStart)->toBeLessThan($panelHeaderPosition)
