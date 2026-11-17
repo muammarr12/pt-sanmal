@@ -7,7 +7,7 @@
 
         <section aria-labelledby="project-identity-heading" class="space-y-5">
             <div>
-                <flux:heading id="project-identity-heading" level="2" size="lg">{{ __('Identitas proyek') }}</flux:heading>
+                <flux:heading id="project-identity-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Identitas proyek') }}</flux:heading>
                 <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Kode dan nama proyek menjadi rujukan tim saat mencatat absensi.') }}</flux:text>
             </div>
 
@@ -53,7 +53,7 @@
 
         <section aria-labelledby="project-site-heading" class="space-y-5">
             <div>
-                <flux:heading id="project-site-heading" level="2" size="lg">{{ __('Lokasi Site') }}</flux:heading>
+                <flux:heading id="project-site-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Lokasi Site') }}</flux:heading>
                 <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Lokasi wajib merupakan Site milik Client proyek. Lokasi dapat diperbarui; riwayat absensi tetap menyimpan lokasi saat absensi dilakukan. Lokasi nonaktif hanya ditampilkan untuk mempertahankan data proyek lama.') }}</flux:text>
             </div>
 
@@ -69,7 +69,7 @@
 
         <section aria-labelledby="project-schedule-heading" class="space-y-5">
             <div>
-                <flux:heading id="project-schedule-heading" level="2" size="lg">{{ __('Jadwal dan status') }}</flux:heading>
+                <flux:heading id="project-schedule-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Jadwal dan status') }}</flux:heading>
                 <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Tentukan periode pekerjaan dan status yang berlaku saat ini.') }}</flux:text>
             </div>
 
@@ -102,8 +102,8 @@
         </section>
 
         <div class="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row">
-            <x-ui.button href="{{ route('admin.projects.index') }}" variant="ghost" class="w-full sm:w-auto">{{ __('Batal') }}</x-ui.button>
-            <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">{{ $method === 'PUT' ? __('Simpan perubahan') : __('Simpan proyek') }}</x-ui.button>
+            <x-ui.button href="{{ route('admin.projects.index') }}" variant="outline" size="sm" class="w-full sm:w-auto">{{ __('Batal') }}</x-ui.button>
+            <x-ui.button type="submit" size="sm" variant="primary" class="w-full sm:w-auto">{{ $method === 'PUT' ? __('Simpan perubahan') : __('Simpan proyek') }}</x-ui.button>
         </div>
     </x-ui.card>
 </form>

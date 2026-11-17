@@ -150,6 +150,8 @@
             @endforelse
         </div>
 
-        {{ $projects->links() }}
+        @if ($projects->hasPages())
+            {{ $projects->links() }}
+        @endif
     </x-ui.page>
 </x-layouts::app>

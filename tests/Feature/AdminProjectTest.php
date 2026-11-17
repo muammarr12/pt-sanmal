@@ -42,8 +42,20 @@ function projectSite(Client $client, string $name): Location
     ]);
 }
 
-it('does not register an unused project show route', function () {
-    expect(Route::has('admin.projects.show'))->toBeFalse();
+function projectProject(Client $client, Location $site, string $code, string $name): Project
+{
+    return Project::query()->create([
+        'client_id' => $client->id,
+        'code' => $code,
+        'name' => $name,
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Active,
+    ]);
+}
+
+it('registers a project show route for CRUD lengkap', function () {
+    expect(Route::has('admin.projects.show'))->toBeTrue();
 });
 
 it('allows admins and superadmins to manage project master data', function () {
@@ -337,4 +349,51 @@ it('renders project filters in one responsive Admin panel with the existing GET 
 
     expect(strpos($normalizedForm, '> Reset <'))
         ->toBeLessThan(strpos($normalizedForm, '> Filter <'));
+});
+
+it('renders project show page with client, site, and attendance summary', function () {
+    $client = projectClient('CL-PROJECT-SHOW');
+    $site = projectSite($client, 'Site Show Test');
+    $project = projectProject($client, $site, 'PRJ-SHOW-001', 'Proyek Show Test');
+
+    $superadmin = projectAdminUser(UserRole::Superadmin);
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.projects.show', $project))
+        ->assertOk()
+        ->assertSee('Proyek Show Test')
+        ->assertSee('PRJ-SHOW-001')
+        ->assertSee('Kalibrasi')
+        ->assertSee('Client CL-PROJECT-SHOW')
+        ->assertSee('Site Show Test')
+        ->assertSee('Kembali ke Daftar Proyek')
+        ->assertSee('Edit Proyek')
+        ->assertSee(route('admin.projects.edit', $project), false);
+});
+
+it('allows admin to view project show page', function () {
+    $client = projectClient('CL-PROJECT-ADMIN');
+    $site = projectSite($client, 'Site Admin View');
+    $project = projectProject($client, $site, 'PRJ-ADMIN-VIEW', 'Proyek Admin View');
+
+    $admin = projectAdminUser(UserRole::Admin);
+
+    $this->actingAs($admin)
+        ->get(route('admin.projects.show', $project))
+        ->assertOk()
+        ->assertSee('Proyek Admin View')
+        ->assertSee('PRJ-ADMIN-VIEW');
+});
+
+it('denies non-admin access to project show page', function () {
+    $client = projectClient('CL-PROJECT-DENIED');
+    $site = projectSite($client, 'Site Denied');
+    $project = projectProject($client, $site, 'PRJ-DENIED', 'Proyek Ditolak');
+
+    $pegawai = User::factory()->create();
+    $pegawai->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    $this->actingAs($pegawai)
+        ->get(route('admin.projects.show', $project))
+        ->assertStatus(403);
 });

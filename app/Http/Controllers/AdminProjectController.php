@@ -67,6 +67,15 @@ class AdminProjectController extends Controller
         ]);
     }
 
+    public function show(Project $project): View
+    {
+        $project->load(['client', 'location', 'attendanceRecords' => fn ($query) => $query->latest('recorded_at')->limit(10)]);
+
+        return view('pages::admin.projects.show', [
+            'project' => $project,
+        ]);
+    }
+
     public function update(Request $request, Project $project): RedirectResponse
     {
         $project->update($this->validatedData($request, $project));
