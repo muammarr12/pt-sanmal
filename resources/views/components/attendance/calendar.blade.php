@@ -9,7 +9,7 @@
     'interaction' => 'livewire',
 ])
 
-<div class="mx-auto w-full {{ $interaction === 'livewire' ? 'max-w-none' : 'max-w-4xl' }} min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-2xl bg-sanmal-surface-card p-3.5 text-[var(--sanmal-text-primary)] shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)] sm:px-6 md:px-8' }}">
+<div class="mx-auto w-full {{ $interaction === 'livewire' ? 'max-w-none' : 'max-w-4xl' }} min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-lg bg-sanmal-surface-card p-3.5 text-[var(--sanmal-text-primary)] shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)] sm:px-6 md:px-8' }}">
     <div class="mb-2 flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center">
             @if ($interaction === 'livewire')
@@ -100,7 +100,7 @@
         wire:click.self="closeMonthlyCalendar"
         x-on:keydown.escape.window="$wire.closeMonthlyCalendar()"
     >
-        <section id="attendance-month-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="attendance-month-calendar-title" class="w-full max-w-md rounded-2xl bg-sanmal-surface-card p-4 text-[var(--sanmal-text-primary)] shadow-2xl sm:p-5">
+        <section id="attendance-month-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="attendance-month-calendar-title"            class="w-full max-w-md rounded-xl bg-sanmal-surface-card p-4 text-[var(--sanmal-text-primary)] shadow-2xl sm:p-5">
             <div class="mb-4 flex items-center justify-between gap-3">
                 <flux:heading id="attendance-month-calendar-title" size="lg">{{ $calendarMonthLabel }}</flux:heading>
                 <div class="flex items-center gap-1">

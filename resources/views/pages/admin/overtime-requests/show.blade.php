@@ -53,21 +53,21 @@
             </dl>
 
             @if (filled($overtimeRequest->reason))
-                <div class="space-y-1.5 rounded-2xl bg-sanmal-surface-secondary/60 p-4 dark:bg-sanmal-surface-secondary-dark/50">
+                <div class="space-y-1.5 rounded-lg bg-sanmal-surface-secondary/60 p-4 dark:bg-sanmal-surface-secondary-dark/50">
                     <p class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Alasan') }}</p>
                     <p class="whitespace-pre-line text-sm leading-relaxed text-[var(--sanmal-text-primary)]">{{ $overtimeRequest->reason }}</p>
                 </div>
             @endif
 
             @if ($overtimeRequest->decision_note)
-                <div class="space-y-1.5 rounded-2xl bg-sanmal-surface-secondary/60 p-4 dark:bg-sanmal-surface-secondary-dark/50">
+                <div class="space-y-1.5 rounded-lg bg-sanmal-surface-secondary/60 p-4 dark:bg-sanmal-surface-secondary-dark/50">
                     <p class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Catatan keputusan') }}</p>
                     <p class="whitespace-pre-line text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ $overtimeRequest->decision_note }}</p>
                 </div>
             @endif
 
             @if ($overtimeRequest->photo_exception_reason)
-                <div class="space-y-1.5 rounded-2xl bg-sanmal-warning-surface/50 p-4 dark:bg-sanmal-warning-surface/20">
+                <div class="space-y-1.5 rounded-lg bg-sanmal-warning-surface/50 p-4 dark:bg-sanmal-warning-surface/20">
                     <p class="text-xs font-semibold uppercase tracking-wider text-sanmal-warning-text">{{ __('Pengecualian foto tercatat') }}</p>
                     <p class="whitespace-pre-line text-sm leading-relaxed text-sanmal-warning-text">{{ $overtimeRequest->photo_exception_reason }}</p>
                 </div>

@@ -981,7 +981,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             as="article"
                             wire:key="attendance-mobile-{{ $record->id }}"
                             padding="p-3 sm:p-4"
-                            class="grid content-start min-w-0 gap-3 rounded-2xl shadow-sanmal-card dark:shadow-none"
+                            class="grid content-start min-w-0 gap-3 rounded-lg shadow-sanmal-card dark:shadow-none"
                         >
                             <div class="flex min-w-0 gap-3">
                                 <div class="w-16 shrink-0">
@@ -1065,7 +1065,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             as="article"
                             wire:key="attendance-mobile-not-present-{{ $employee->id }}"
                             padding="p-3 sm:p-4"
-                            class="flex min-w-0 items-center gap-3 rounded-2xl shadow-sanmal-card dark:shadow-none"
+                            class="flex min-w-0 items-center gap-3 rounded-lg shadow-sanmal-card dark:shadow-none"
                         >
                             <div class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
                                 <flux:icon name="user" class="size-6" />

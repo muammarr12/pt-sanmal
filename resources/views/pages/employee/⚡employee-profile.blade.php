@@ -177,7 +177,7 @@ new #[Title('Profil Pegawai')] class extends Component {
             />
 
             @if (auth()->user()->employee)
-                <dl class="grid gap-4 rounded-2xl bg-sanmal-surface-secondary/50 p-4 dark:bg-sanmal-surface-secondary-dark/40 sm:grid-cols-2 sm:gap-5">
+                <dl class="grid gap-4 rounded-lg bg-sanmal-surface-secondary/50 p-4 dark:bg-sanmal-surface-secondary-dark/40 sm:grid-cols-2 sm:gap-5">
                     <x-ui.metadata-item label="Nomor pegawai">{{ auth()->user()->employee->employee_number ?: 'Belum diatur' }}</x-ui.metadata-item>
                     <x-ui.metadata-item label="Jabatan">{{ auth()->user()->employee->title?->name ?? 'Belum diatur' }}</x-ui.metadata-item>
                     <x-ui.metadata-item label="Status kepegawaian">{{ auth()->user()->employee->employment_status ?: 'Belum diatur' }}</x-ui.metadata-item>

@@ -13,7 +13,7 @@
 
             <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.85fr)]">
                 <section aria-labelledby="attendance-overview-heading" data-test="admin-operational-hero" class="xl:h-full">
-                    <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden rounded-3xl shadow-[var(--shadow-sanmal-card)]">
+                    <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden rounded-lg shadow-[var(--shadow-sanmal-card)]">
                         <div class="bg-sanmal-surface-sidebar px-5 py-5 text-[var(--sanmal-text-primary)] dark:bg-sanmal-surface-sidebar-dark sm:px-6">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="min-w-0 flex-1">
@@ -45,15 +45,15 @@
                         </div>
 
                         <div class="grid flex-1 grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-sanmal-surface-card">
-                            <div class="min-w-0 p-4 rounded-2xl bg-sanmal-warning-surface/30 dark:bg-sanmal-warning-surface/10 border border-sanmal-warning/15">
+                            <div class="min-w-0 p-4 rounded-lg bg-sanmal-warning-surface/30 dark:bg-sanmal-warning-surface/10 border border-sanmal-warning/15">
                                 <p class="text-xs font-medium leading-4 text-sanmal-warning-text sm:text-sm">{{ __('Belum lengkap') }}</p>
                                 <p class="mt-1 text-2xl font-bold sanmal-numeric text-sanmal-warning">{{ number_format($incompleteToday) }}</p>
                             </div>
-                            <div class="min-w-0 p-4 rounded-2xl bg-sanmal-danger-surface/30 dark:bg-sanmal-danger-surface/10 border border-sanmal-danger/15">
+                            <div class="min-w-0 p-4 rounded-lg bg-sanmal-danger-surface/30 dark:bg-sanmal-danger-surface/10 border border-sanmal-danger/15">
                                 <p class="text-xs font-medium leading-4 text-sanmal-danger-text sm:text-sm">{{ __('Perlu ditinjau') }}</p>
                                 <p class="mt-1 text-2xl font-bold sanmal-numeric text-sanmal-danger">{{ number_format($needsReviewToday) }}</p>
                             </div>
-                            <div class="min-w-0 p-4 rounded-2xl bg-sanmal-surface-secondary/60 dark:bg-sanmal-surface-secondary-dark/60 border border-sanmal-border/30">
+                            <div class="min-w-0 p-4 rounded-lg bg-sanmal-surface-secondary/60 dark:bg-sanmal-surface-secondary-dark/60 border border-sanmal-border/30">
                                 <p class="text-xs font-medium leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum ada catatan') }}</p>
                                 <p class="mt-1 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ number_format($noRecordToday) }}</p>
                             </div>
@@ -67,7 +67,7 @@
                         <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Butuh keputusan') }}</p>
                     </div>
 
-                    <x-ui.card padding="p-0" class="xl:flex-1 rounded-3xl shadow-[var(--shadow-sanmal-card)] overflow-hidden">
+                    <x-ui.card padding="p-0" class="xl:flex-1 rounded-lg shadow-[var(--shadow-sanmal-card)] overflow-hidden">
                         <nav aria-label="{{ __('Antrean tindakan') }}" class="divide-y divide-sanmal-border/40">
                             <a href="{{ route('admin.leave-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue shadow-sm">
@@ -207,7 +207,7 @@
                 </x-employee.identity-header>
 
                 <section aria-labelledby="today-attendance-heading" data-test="employee-attendance-hero">
-                    <x-ui.card padding="p-0" class="overflow-hidden rounded-3xl shadow-[var(--shadow-sanmal-card)]">
+                    <x-ui.card padding="p-0" class="overflow-hidden rounded-lg shadow-[var(--shadow-sanmal-card)]">
                         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6 border-b border-sanmal-border/40 dark:border-sanmal-border-dark/60 bg-sanmal-surface-card/60">
                             <div class="flex items-center gap-2.5">
                                 @if ($employeeDashboard['todayIsRunning'])
@@ -224,7 +224,7 @@
                         </div>
 
                         <div class="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
-                            <div class="rounded-2xl bg-sanmal-surface-secondary/70 p-4 sm:p-5">
+                            <div class="rounded-lg bg-sanmal-surface-secondary/70 p-4 sm:p-5">
                                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                     <div class="min-w-0 flex-1">
                                         <h3 class="text-lg font-semibold leading-snug tracking-tight text-[var(--sanmal-text-primary)] sm:text-xl">
@@ -267,7 +267,7 @@
                 <section aria-labelledby="monthly-summary-heading">
                     <x-ui.card>
                         <div class="flex items-center gap-3">
-                            <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
+                            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                 <flux:icon.chart-no-axes-column-increasing class="size-5" aria-hidden="true" />
                             </span>
                             <div class="min-w-0">
@@ -276,22 +276,22 @@
                         </div>
 
                         <div class="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-                            <div class="flex min-w-0 flex-col items-center justify-center rounded-2xl bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
                                 <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Hari hadir') }}</p>
                                 <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $monthly['presentDays'] }}</p>
                             </div>
-                            <div class="flex min-w-0 flex-col items-center justify-center rounded-2xl bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
                                 <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Jam kerja') }}</p>
                                 <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['workMinutes']) }}</p>
                                 @if ($monthly['workIsProvisional'])
                                     <p class="mt-1 text-[11px] font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
                                 @endif
                             </div>
-                            <div class="flex min-w-0 flex-col items-center justify-center rounded-2xl bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
                                 <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Belum lengkap') }}</p>
                                 <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
                             </div>
-                            <div class="flex min-w-0 flex-col items-center justify-center rounded-2xl bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
                                 <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
                                 <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['overtimeMinutes']) }}</p>
                                 @if ($monthly['overtimeIsProvisional'])
@@ -310,7 +310,7 @@
                         <x-ui.card>
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                         <flux:icon.clipboard-check class="size-5" aria-hidden="true" />
                                     </span>
                                     <div class="min-w-0">
@@ -357,7 +357,7 @@
 
                         <x-ui.card>
                             <div class="flex items-center gap-3">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                     <flux:icon.layout-grid class="size-5" aria-hidden="true" />
                                 </span>
                                 <h2 class="font-semibold">{{ __('Akses cepat') }}</h2>
@@ -375,7 +375,7 @@
                         <x-ui.card class="h-full">
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                         <flux:icon.clock class="size-5" aria-hidden="true" />
                                     </span>
                                     <div>

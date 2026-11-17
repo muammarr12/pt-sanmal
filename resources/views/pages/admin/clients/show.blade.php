@@ -47,7 +47,7 @@
             </div>
 
             @forelse ($client->locations as $location)
-                <article class="min-w-0 rounded-2xl bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-sanmal-hover)] sm:p-5 dark:border dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-card-dark">
+                <article class="min-w-0 rounded-lg bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-sanmal-hover)] sm:p-5 dark:border dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-card-dark">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">

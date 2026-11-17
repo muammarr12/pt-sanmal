@@ -45,7 +45,7 @@
 
             @php($snapshotRecord = $correction->sessionAnchor ?? $correction->attendanceRecord)
             @if ($snapshotRecord)
-                <section aria-labelledby="correction-snapshot-heading" class="space-y-3 rounded-2xl bg-sanmal-surface-secondary/70 p-4 dark:bg-sanmal-surface-secondary-dark/60 sm:p-5">
+                <section aria-labelledby="correction-snapshot-heading" class="space-y-3 rounded-lg bg-sanmal-surface-secondary/70 p-4 dark:bg-sanmal-surface-secondary-dark/60 sm:p-5">
                     <h3 id="correction-snapshot-heading" class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Identitas pekerjaan saat Clock In') }}</h3>
                     <dl class="grid gap-3 text-sm sm:grid-cols-2 sm:gap-4">
                         @if ($snapshotRecord->client_name_snapshot)

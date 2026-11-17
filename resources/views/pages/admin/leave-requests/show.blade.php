@@ -43,7 +43,7 @@
                     {{ $leaveRequest->created_at->format('d/m/Y H:i') }}
                 </x-ui.metadata-item>
 
-                <div class="space-y-1.5 rounded-2xl bg-sanmal-surface-secondary/60 p-4 dark:bg-sanmal-surface-secondary-dark/50 sm:col-span-2">
+                <div class="space-y-1.5 rounded-lg bg-sanmal-surface-secondary/60 p-4 dark:bg-sanmal-surface-secondary-dark/50 sm:col-span-2">
                     <p class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Alasan') }}</p>
                     <p class="whitespace-pre-line text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ $leaveRequest->reason }}</p>
                 </div>

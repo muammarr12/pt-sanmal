@@ -300,7 +300,7 @@
                 </header>
 
                 <div class="min-h-0 space-y-5 overflow-y-auto p-4 sm:p-5">
-                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                    <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Waktu') }}</h3>
                         <dl class="grid grid-cols-1 gap-3 rounded-xl bg-sanmal-surface-card p-3 text-sm sm:grid-cols-2 dark:bg-sanmal-surface-card-dark">
                             <div>
@@ -316,7 +316,7 @@
                         <p class="mt-2 text-xs text-sanmal-text-muted" x-show="selectedEvent?.hasCorrection">{{ __('Waktu ini sudah disesuaikan oleh admin. Waktu awal tetap tersimpan sebagai bukti.') }}</p>
                     </section>
 
-                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                    <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Lokasi kerja') }}</h3>
                         <p class="font-medium text-sanmal-text-primary" x-text="selectedEvent?.location || '—'"></p>
                         <p class="mt-2 break-words text-sm text-sanmal-text-secondary" x-text="selectedEvent?.address"></p>
@@ -332,7 +332,7 @@
                         </a>
                     </section>
 
-                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                    <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Bukti lokasi') }}</h3>
                         <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                             <div x-show="selectedEvent?.accuracy !== null && selectedEvent?.accuracy !== undefined">
@@ -347,7 +347,7 @@
                         <p x-show="!selectedEvent?.hasLocationCoordinates" class="mt-2 text-xs text-sanmal-text-muted">{{ __('Titik lokasi belum tersedia.') }}</p>
                     </section>
 
-                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                    <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Pekerjaan') }}</h3>
                         <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                             <div x-show="selectedEvent?.client">
@@ -361,12 +361,12 @@
                         </dl>
                     </section>
 
-                    <section x-show="selectedEvent?.notes" class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                    <section x-show="selectedEvent?.notes" class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Catatan') }}</h3>
                         <p class="whitespace-pre-line break-words text-sm text-sanmal-text-secondary" x-text="selectedEvent?.notes"></p>
                     </section>
 
-                    <section class="rounded-2xl bg-sanmal-surface-secondary p-3 sm:p-4">
+                    <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
                         <div class="mb-2 flex items-center justify-between gap-3">
                             <h3 class="text-sm font-semibold">{{ __('Foto absensi') }}</h3>
                             <span class="text-xs text-sanmal-text-muted" x-show="selectedEvent?.photoInDrive">{{ __('Foto tersimpan di Drive') }}</span>

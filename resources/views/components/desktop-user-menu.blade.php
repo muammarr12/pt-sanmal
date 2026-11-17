@@ -12,7 +12,7 @@
             <button
                 type="button"
                 data-test="sidebar-menu-button"
-                class="group flex w-full items-center gap-3 rounded-2xl bg-sanmal-surface-card/80 p-2.5 text-start shadow-[var(--shadow-sanmal-card)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-sanmal-surface-card hover:shadow-[var(--shadow-sanmal-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:border dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-card-dark/80 in-data-flux-sidebar-collapsed-desktop:size-10 in-data-flux-sidebar-collapsed-desktop:mx-auto in-data-flux-sidebar-collapsed-desktop:my-1 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:rounded-full in-data-flux-sidebar-collapsed-desktop:border-none in-data-flux-sidebar-collapsed-desktop:bg-transparent in-data-flux-sidebar-collapsed-desktop:p-0 in-data-flux-sidebar-collapsed-desktop:shadow-none in-data-flux-sidebar-collapsed-desktop:hover:translate-y-0 in-data-flux-sidebar-collapsed-desktop:hover:bg-white/50 in-data-flux-sidebar-collapsed-desktop:hover:shadow-none in-data-flux-sidebar-collapsed-desktop:dark:hover:bg-white/10"
+                class="group flex w-full items-center gap-3 rounded-lg bg-sanmal-surface-card/80 p-2.5 text-start shadow-[var(--shadow-sanmal-card)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-sanmal-surface-card hover:shadow-[var(--shadow-sanmal-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:border dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-card-dark/80 in-data-flux-sidebar-collapsed-desktop:size-10 in-data-flux-sidebar-collapsed-desktop:mx-auto in-data-flux-sidebar-collapsed-desktop:my-1 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:rounded-full in-data-flux-sidebar-collapsed-desktop:border-none in-data-flux-sidebar-collapsed-desktop:bg-transparent in-data-flux-sidebar-collapsed-desktop:p-0 in-data-flux-sidebar-collapsed-desktop:shadow-none in-data-flux-sidebar-collapsed-desktop:hover:translate-y-0 in-data-flux-sidebar-collapsed-desktop:hover:bg-white/50 in-data-flux-sidebar-collapsed-desktop:hover:shadow-none in-data-flux-sidebar-collapsed-desktop:dark:hover:bg-white/10"
                 aria-label="{{ __('Menu pengguna: :name', ['name' => $user->name]) }}"
             >
                 <div class="relative shrink-0 flex items-center justify-center">
@@ -40,7 +40,7 @@
                 </div>
             </button>
 
-            <flux:menu class="w-64 rounded-2xl shadow-2xl backdrop-blur-sm">
+            <flux:menu class="w-64 rounded-xl shadow-2xl backdrop-blur-sm">
                 <div class="flex items-center gap-3 p-3">
                     <x-ui.avatar
                         :name="$user->name"

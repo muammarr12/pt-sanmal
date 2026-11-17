@@ -49,7 +49,7 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="-translate-y-1 opacity-0"
         style="display: none;"
-        class="fixed inset-x-3 top-16 z-[100] mx-auto flex max-h-[min(70dvh,28rem)] w-auto max-w-[26rem] origin-top flex-col overflow-hidden rounded-2xl bg-sanmal-surface-card shadow-2xl sm:inset-x-auto sm:right-4 sm:mx-0 sm:w-[min(24rem,calc(100vw-2rem))] sm:origin-top-right lg:absolute lg:right-0 lg:top-full lg:mt-2 lg:max-h-[min(32rem,calc(100dvh-6rem))] dark:bg-sanmal-surface-card-dark"
+        class="fixed inset-x-3 top-16 z-[100] mx-auto            flex max-h-[min(70dvh,28rem)] w-auto max-w-[26rem] origin-top flex-col overflow-hidden rounded-xl bg-sanmal-surface-card shadow-2xl sm:inset-x-auto sm:right-4 sm:mx-0 sm:w-[min(24rem,calc(100vw-2rem))] sm:origin-top-right lg:absolute lg:right-0 lg:top-full lg:mt-2 lg:max-h-[min(32rem,calc(100dvh-6rem))] dark:bg-sanmal-surface-card-dark"
     >
         <header class="flex shrink-0 items-center justify-between gap-2 border-b border-sanmal-border px-4 py-2.5 dark:border-sanmal-border-dark">
             <div class="min-w-0">

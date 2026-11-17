@@ -41,7 +41,7 @@
 
                             <p class="break-all font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $resetRequest->user->email }}</p>
 
-                            <dl class="grid gap-3 rounded-2xl bg-sanmal-surface-secondary/50 p-3.5 text-xs dark:bg-sanmal-surface-secondary-dark/40 sm:grid-cols-2 sm:gap-4">
+                            <dl class="grid gap-3 rounded-lg bg-sanmal-surface-secondary/50 p-3.5 text-xs dark:bg-sanmal-surface-secondary-dark/40 sm:grid-cols-2 sm:gap-4">
                                 <div>
                                     <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Diajukan') }}</dt>
                                     <dd class="mt-0.5 font-mono font-medium tabular-nums text-[var(--sanmal-text-primary)]">{{ $resetRequest->created_at->format('d M Y H:i') }}</dd>
@@ -66,7 +66,7 @@
                             </dl>
 
                             @if ($resetRequest->review_note)
-                                <div class="rounded-2xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                                <div class="rounded-lg bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
                                     <p class="text-xs font-semibold text-[var(--sanmal-text-muted)]">{{ __('Catatan admin') }}</p>
                                     <p class="mt-1 whitespace-pre-line leading-relaxed text-[var(--sanmal-text-secondary)]">{{ $resetRequest->review_note }}</p>
                                 </div>
