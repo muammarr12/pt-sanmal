@@ -732,27 +732,42 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 : null;
         @endphp
 
-        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-border lg:grid-cols-4">
-            <div class="min-w-0 sanmal-metric border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-surface-card p-3 sm:p-4">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai') }}</p>
-                <p class="mt-1 text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($employeeCount) }}</p>
-            </div>
-            <div class="min-w-0 sanmal-metric border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-surface-card p-3 sm:p-4" data-present-employee-count="{{ $presentEmployeeCount }}">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Hadir') }}</p>
-                <p class="mt-1 text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($presentEmployeeCount) }}</p>
-            </div>
-            <div class="min-w-0 sanmal-metric is-warning border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-surface-card p-3 sm:p-4" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Perlu Ditinjau') }}</p>
-                <p class="mt-1 text-xl font-semibold sanmal-numeric text-sanmal-warning sm:text-2xl">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</p>
-            </div>
-            <div class="min-w-0 sanmal-metric border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-surface-card p-3 sm:p-4 {{ $notYetPresent === null || $notYetPresent->isEmpty() ? '' : 'is-warning' }}" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum Ada') }}</p>
-                <p class="mt-1 text-xl font-semibold sanmal-numeric {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }} sm:text-2xl">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
+        <section class="grid grid-cols-3 gap-2 sm:gap-3">
+            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric">
+                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
+                    <flux:icon name="users" class="hidden size-4 shrink-0 sm:block" />
+                    {{ __('Pegawai') }}
+                </div>
+                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($employeeCount) }}</p>
+                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Total pegawai tercatat.') }}</p>
+            </x-ui.card>
+            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric" data-present-employee-count="{{ $presentEmployeeCount }}">
+                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
+                    <flux:icon name="check-circle" class="hidden size-4 shrink-0 sm:block" />
+                    {{ __('Hadir') }}
+                </div>
+                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($presentEmployeeCount) }}</p>
+                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Pegawai hadir hari ini.') }}</p>
+            </x-ui.card>
+            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric is-warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
+                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
+                    <flux:icon name="exclamation-triangle" class="hidden size-4 shrink-0 sm:block" />
+                    {{ __('Perlu Ditinjau') }}
+                </div>
+                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</p>
+                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Temuan kehadiran yang perlu diproses.') }}</p>
+            </x-ui.card>
+            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric {{ $notYetPresent === null || $notYetPresent->isEmpty() ? '' : 'is-warning' }}" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
+                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
+                    <flux:icon name="calendar" class="hidden size-4 shrink-0 sm:block" />
+                    {{ __('Belum Ada') }}
+                </div>
+                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }} sm:text-2xl">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
                 @if ($notYetPresent === null)
-                    <p class="mt-1 text-xs leading-4 text-[var(--sanmal-text-muted)]">{{ __('Tersedia untuk satu tanggal tanpa filter tambahan.') }}</p>
+                    <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Tersedia untuk satu tanggal tanpa filter tambahan.') }}</p>
                 @endif
-            </div>
-        </div>
+            </x-ui.card>
+        </section>
 
         @php
             $activeFilterCount = collect($this->filterValues)->filter(fn ($value) => filled($value))->count();
