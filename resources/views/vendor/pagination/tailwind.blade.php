@@ -54,7 +54,7 @@
                     @foreach ($element as $page => $url)
                         @if ($page == $paginator->currentPage())
                             <li aria-current="page">
-                                <span class="inline-flex items-center justify-center font-semibold text-sanmal-brand-blue-foreground {{ $sizeClass }} bg-sanmal-brand-blue dark:bg-sanmal-brand-blue-light dark:text-sanmal-brand-blue-deep">
+                                <span class="inline-flex items-center justify-center font-semibold text-sanmal-brand-blue-foreground {{ $sizeClass }} bg-sanmal-brand-blue">
                                     {{ $page }}
                                 </span>
                             </li>

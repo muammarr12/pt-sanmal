@@ -52,7 +52,7 @@
                         <p class="truncate text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $user->name }}</p>
                         <p class="truncate font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $user->email }}</p>
                         <div class="mt-1">
-                            <span class="inline-flex items-center rounded-md bg-sanmal-brand-blue/10 px-1.5 py-0.5 text-[10px] font-semibold text-sanmal-brand-blue dark:bg-sanmal-brand-blue/25 dark:text-blue-300">
+                            <span class="inline-flex items-center rounded-md bg-sanmal-brand-blue/10 px-1.5 py-0.5 text-[10px] font-semibold text-sanmal-brand-blue dark:bg-sanmal-brand-blue/25 dark:text-sanmal-brand-blue-light">
                                 {{ $user->role === \App\Enums\UserRole::Admin ? __('Administrator') : __('Pegawai SanMal') }}
                             </span>
                         </div>

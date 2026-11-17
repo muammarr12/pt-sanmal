@@ -8,7 +8,6 @@ it('uses semantic theme tokens for shared button colors', function () {
 
     expect($stylesheet)
         ->toContain('--sanmal-button-primary-foreground: #ffffff;')
-        ->toContain('--sanmal-button-primary-foreground: #172033;')
         ->toContain('--sanmal-button-danger-foreground: #ffffff;')
         ->toContain('--sanmal-button-danger-background: #b91c1c;')
         ->toContain('--sanmal-button-danger-background: #dc2626;')

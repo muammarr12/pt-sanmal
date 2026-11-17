@@ -164,8 +164,8 @@
     --sanmal-link-hover: #d5e6f7;
     --sanmal-icon-neutral: #b3c1d1;
     --sanmal-icon-surface: #1a293b;
-    --sanmal-sidebar-active-bg: #223449;
-    --sanmal-sidebar-active-fg: #b4c8dc;
+    --sanmal-sidebar-active-bg: var(--color-sanmal-brand-blue);
+    --sanmal-sidebar-active-fg: var(--sanmal-brand-blue-foreground);
     --sanmal-text-primary: #e6edf5;
     --sanmal-text-secondary: #b3c1d1;
     --sanmal-text-muted: #8b9db1;
@@ -182,15 +182,15 @@
     --sanmal-info-surface: #142c44;
     --sanmal-neutral-surface: #1f2d3d;
     --sanmal-neutral-text: var(--sanmal-text-secondary);
-    --sanmal-button-primary-foreground: #172033;
+    --sanmal-button-primary-foreground: #ffffff;
     --sanmal-button-danger-background: #dc2626;
     --sanmal-button-danger-hover: #b91c1c;
     --sanmal-button-danger-active: #991b1b;
     --color-accent: #8ab4e8;
     --color-accent-content: #8ab4e8;
     --color-accent-foreground: #0c1520;
-    --attendance-calendar-selected: var(--color-sanmal-brand-blue-light);
-    --attendance-calendar-selected-text: var(--color-sanmal-brand-blue-deep);
+    --attendance-calendar-selected: var(--color-sanmal-brand-blue);
+    --attendance-calendar-selected-text: var(--sanmal-brand-blue-foreground);
     --attendance-calendar-hover: var(--color-sanmal-surface-elevated-dark);
 }
 
@@ -394,14 +394,14 @@ select:focus[data-flux-control] {
     }
 
     .dark .sanmal-button-primary {
-        background-color: var(--color-sanmal-brand-yellow-dark) !important;
-        border-color: var(--color-sanmal-brand-yellow-dark) !important;
+        background-color: var(--color-sanmal-brand-blue) !important;
+        border-color: var(--color-sanmal-brand-blue) !important;
         color: var(--sanmal-button-primary-foreground) !important;
     }
 
     .dark .sanmal-button-primary:hover:not(:disabled, [disabled]) {
-        background-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
-        border-color: var(--color-sanmal-brand-yellow-dark-hover) !important;
+        background-color: var(--color-sanmal-brand-blue-dark) !important;
+        border-color: var(--color-sanmal-brand-blue-dark) !important;
     }
 
     .sanmal-button-primary:focus-visible,
@@ -615,6 +615,14 @@ select:focus[data-flux-control] {
 
 .dark .dialect-admin .focus-visible\:outline-blue-600:focus-visible,
 .dark .dialect-employee .focus-visible\:outline-blue-600:focus-visible { outline-color: var(--sanmal-focus) !important; }
+
+/* Dark mode: deep brand blue is a fill (tombol utama, chip aktif), bukan warna teks —
+   di atas permukaan gelap ia hanya 1.58:1. Teks/tautan memakai varian biru muda. */
+.dark .text-sanmal-brand-blue,
+.dark .hover\:text-sanmal-brand-blue:hover,
+.dark .group:hover .group-hover\:text-sanmal-brand-blue {
+    color: var(--color-sanmal-brand-blue-light);
+}
 
 /* Semantic badge colors: soft surfaces with readable foregrounds */
 .sanmal-badge-success { background-color: var(--sanmal-success-surface) !important; color: var(--sanmal-success-text) !important; }

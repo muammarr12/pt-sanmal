@@ -22,7 +22,7 @@
 
     $idleClass = 'inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-medium text-sanmal-text-secondary sanmal-numeric transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:hover:bg-sanmal-surface-secondary-dark';
     $mutedClass = 'inline-flex min-h-8 min-w-8 cursor-not-allowed items-center justify-center rounded-lg text-sanmal-text-muted opacity-40 dark:text-sanmal-text-muted-dark';
-    $currentClass = 'inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg bg-sanmal-brand-blue px-2 text-xs font-semibold text-sanmal-brand-blue-foreground dark:bg-sanmal-brand-blue-light dark:text-sanmal-brand-blue-deep';
+    $currentClass = 'inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg bg-sanmal-brand-blue px-2 text-xs font-semibold text-sanmal-brand-blue-foreground';
 @endphp
 
 <nav role="navigation" aria-label="{{ __('Navigasi halaman') }}" class="mt-3 mb-1">
