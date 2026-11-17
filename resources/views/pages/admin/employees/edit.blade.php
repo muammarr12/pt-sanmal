@@ -206,10 +206,10 @@
                     </section>
 
                     <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-                        <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
+                        <x-ui.button size="sm" href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
                             {{ __('Batal') }}
                         </x-ui.button>
-                        <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">
+                        <x-ui.button type="submit" size="sm" variant="primary" class="w-full sm:w-auto">
                             {{ __('Simpan perubahan') }}
                         </x-ui.button>
                     </div>
@@ -234,6 +234,7 @@
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <x-ui.button
                                 type="button"
+                                size="sm"
                                 variant="primary"
                                 icon="key"
                                 class="w-full sm:w-auto"
@@ -279,6 +280,7 @@
 
                                 <x-ui.button
                                     type="button"
+                                    size="sm"
                                     variant="outline"
                                     class="w-full sm:w-auto"
                                     icon="clipboard-document"
@@ -315,7 +317,7 @@
                                 class="w-full sm:w-auto"
                             >
                                 @csrf
-                                <x-ui.button type="submit" variant="outline" class="w-full sm:w-auto">
+                                <x-ui.button type="submit" size="sm" variant="outline" class="w-full sm:w-auto">
                                     {{ __('Kirim ulang tautan aktivasi') }}
                                 </x-ui.button>
                             </form>
@@ -323,6 +325,7 @@
                             @if ($employee->user->accountCredential)
                                 <x-ui.button
                                     type="button"
+                                    size="sm"
                                     variant="outline"
                                     class="w-full sm:w-auto"
                                     x-on:click="rotateConfirmOpen = true"
@@ -349,10 +352,10 @@
                 </p>
 
                 <x-slot:actions>
-                    <x-ui.button type="button" variant="outline" class="w-full sm:w-auto" x-on:click="saveConfirmOpen = false">
+                    <x-ui.button type="button" size="sm" variant="outline" class="w-full sm:w-auto" x-on:click="saveConfirmOpen = false">
                         {{ __('Periksa kembali') }}
                     </x-ui.button>
-                    <x-ui.button type="button" variant="primary" class="w-full sm:w-auto" x-on:click="$refs.employeeUpdateForm.submit()">
+                    <x-ui.button type="button" size="sm" variant="primary" class="w-full sm:w-auto" x-on:click="$refs.employeeUpdateForm.submit()">
                         {{ __('Simpan perubahan') }}
                     </x-ui.button>
                 </x-slot:actions>
@@ -376,12 +379,12 @@
                     </div>
 
                     <x-slot:actions>
-                        <x-ui.button type="button" variant="outline" class="w-full sm:w-auto" x-on:click="rotateConfirmOpen = false">
+                        <x-ui.button type="button" size="sm" variant="outline" class="w-full sm:w-auto" x-on:click="rotateConfirmOpen = false">
                             {{ __('Batal') }}
                         </x-ui.button>
                         <form method="POST" action="{{ route('admin.employees.rotate-temporary-password', $employee) }}">
                             @csrf
-                            <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">
+                            <x-ui.button type="submit" size="sm" variant="primary" class="w-full sm:w-auto">
                                 {{ __('Rotasi password') }}
                             </x-ui.button>
                         </form>

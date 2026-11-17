@@ -100,7 +100,7 @@
                             </div>
                         </summary>
 
-                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/60 sm:grid-cols-2">
+                        <dl class="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-sanmal-surface-secondary/70 p-3 text-sm dark:bg-sanmal-surface-secondary-dark/60 sm:grid-cols-2">
                             <x-ui.metadata-item
                                 :label="__('Periode mulai')"
                                 label-class="text-xs text-[var(--sanmal-text-muted)]"
@@ -136,7 +136,7 @@
                         <x-ui.button
                             size="xs"
                             variant="outline"
-                            class="!h-10 !min-h-10 !px-3 md:!h-6 md:!min-h-6"
+                            class="!px-3"
                             href="{{ route('admin.projects.edit', $project) }}"
                         >{{ __('Edit proyek') }}</x-ui.button>
                     </div>

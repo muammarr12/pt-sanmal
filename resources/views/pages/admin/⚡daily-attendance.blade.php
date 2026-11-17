@@ -221,14 +221,14 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-3 md:grid-cols-4">
             @foreach ([
-                ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total']],
-                ['label' => 'Hadir', 'value' => $this->report['metrics']['present']],
-                ['label' => 'Perlu Perhatian', 'value' => $this->report['metrics']['needs_attention']],
-                ['label' => 'Belum Hadir', 'value' => $this->report['metrics']['no_record']],
+                ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total'], 'accent' => 'brand'],
+                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'accent' => 'brand'],
+                ['label' => 'Perlu Perhatian', 'value' => $this->report['metrics']['needs_attention'], 'accent' => 'warning'],
+                ['label' => 'Belum Hadir', 'value' => $this->report['metrics']['no_record'], 'accent' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand'],
             ] as $metric)
-                <x-ui.card padding="p-3 sm:p-4">
+                <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric {{ $metric['accent'] === 'warning' ? 'is-warning' : '' }} border border-sanmal-border dark:border-sanmal-border-dark">
                     <p class="text-xs leading-4 text-sanmal-text-secondary sm:text-sm">{{ __($metric['label']) }}</p>
-                    <p class="mt-1 font-mono text-xl font-semibold tabular-nums text-sanmal-text-primary sm:text-2xl">{{ number_format($metric['value']) }}</p>
+                    <p class="mt-1 font-mono text-xl font-semibold tabular-nums text-sanmal-text-primary {{ $metric['accent'] === 'warning' ? 'text-sanmal-warning' : '' }} sm:text-2xl">{{ number_format($metric['value']) }}</p>
                 </x-ui.card>
             @endforeach
         </section>

@@ -9,7 +9,7 @@
                     href="#office-internal"
                     variant="ghost"
                     icon="building-office-2"
-                    class="min-h-11 md:!h-9 md:!min-h-9 shrink-0"
+                    class="min-w-0 shrink-0"
                 >
                     {{ __('Office') }} <span class="sanmal-numeric">({{ number_format($offices->total()) }})</span>
                 </x-ui.button>
@@ -17,7 +17,7 @@
                     href="{{ route('admin.clients.create') }}"
                     variant="primary"
                     icon="plus"
-                    class="min-h-11 md:!h-9 md:!min-h-9 flex-1 justify-center md:flex-none"
+                    class="flex-1 justify-center"
                 >
                     {{ __('Tambah Client') }}
                 </x-ui.button>
@@ -45,7 +45,7 @@
                     />
                 </div>
                 <div class="flex flex-wrap items-center gap-2 pb-px sm:justify-end">
-                    <x-ui.button type="submit" size="base" icon="magnifying-glass" aria-label="{{ __('Cari') }}" class="min-h-11 min-w-11 md:!h-9 md:!min-h-9 md:min-w-9">
+                    <x-ui.button type="submit" size="base" icon="magnifying-glass" aria-label="{{ __('Cari') }}" class="min-w-11 md:min-w-9">
                         <span class="hidden sm:inline">{{ __('Cari') }}</span>
                     </x-ui.button>
                     @if ($term !== '')
@@ -53,7 +53,7 @@
                             href="{{ route('admin.clients.index') }}"
                             variant="outline"
                             size="base"
-                            class="min-h-11 md:!h-9 md:!min-h-9"
+                            class="md:!h-9 md:!min-h-9"
                         >
                             {{ __('Reset') }}
                         </x-ui.button>
@@ -75,7 +75,7 @@
                     href="{{ route('admin.locations.create', ['type' => 'office']) }}"
                     variant="primary"
                     icon="plus"
-                    class="min-h-11 md:!h-9 md:!min-h-9"
+                    class="shrink-0"
                 >
                     {{ __('Tambah Office') }}
                 </x-ui.button>
@@ -153,7 +153,7 @@
                                     size="sm"
                                     variant="ghost"
                                     href="{{ route('admin.locations.edit', $office) }}"
-                                    class="min-h-11 min-w-11 shrink-0"
+                                    class="min-w-11 shrink-0"
                                     :aria-label="__('Edit :name', ['name' => $office->name])"
                                 >
                                     {{ __('Edit') }}
@@ -284,7 +284,7 @@
                                     size="sm"
                                     variant="ghost"
                                     href="{{ route('admin.clients.edit', $client) }}"
-                                    class="min-h-11 min-w-11 shrink-0"
+                                    class="min-w-11 shrink-0"
                                     :aria-label="__('Edit :name', ['name' => $client->name])"
                                 >
                                     {{ __('Edit') }}
@@ -319,7 +319,7 @@
                                     size="base"
                                     variant="outline"
                                     href="{{ route('admin.clients.show', $client) }}"
-                                    class="min-h-11 w-full justify-center"
+                                    class="w-full justify-center"
                                 >
                                     {{ __('Detail Client') }}
                                 </x-ui.button>

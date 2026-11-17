@@ -29,6 +29,7 @@ test('employee dashboard uses concise copy and a compact responsive attendance s
     $user->forceFill(['role' => UserRole::Employee])->save();
     $employee = Employee::create(['user_id' => $user->id]);
     $recordedAt = now('Asia/Makassar')->subHour();
+    $todayWita = now('Asia/Makassar')->toDateString();
 
     AttendanceRecord::create([
         'employee_id' => $employee->id,
@@ -36,7 +37,7 @@ test('employee dashboard uses concise copy and a compact responsive attendance s
         'work_type' => WorkType::Onsite,
         'recorded_at' => $recordedAt->copy()->utc(),
         'timezone' => 'Asia/Makassar',
-        'attendance_date' => $recordedAt->toDateString(),
+        'attendance_date' => $todayWita,
     ]);
 
     $this->actingAs($user)

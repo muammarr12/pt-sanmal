@@ -732,22 +732,22 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 : null;
         @endphp
 
-        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border lg:grid-cols-4">
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-border lg:grid-cols-4">
+            <div class="min-w-0 sanmal-metric border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-surface-card p-3 sm:p-4">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai') }}</p>
                 <p class="mt-1 text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($employeeCount) }}</p>
             </div>
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-present-employee-count="{{ $presentEmployeeCount }}">
+            <div class="min-w-0 sanmal-metric border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-surface-card p-3 sm:p-4" data-present-employee-count="{{ $presentEmployeeCount }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Hadir') }}</p>
                 <p class="mt-1 text-xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($presentEmployeeCount) }}</p>
             </div>
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
+            <div class="min-w-0 sanmal-metric is-warning border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-surface-card p-3 sm:p-4" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Perlu Ditinjau') }}</p>
                 <p class="mt-1 text-xl font-semibold sanmal-numeric text-sanmal-warning sm:text-2xl">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</p>
             </div>
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
+            <div class="min-w-0 sanmal-metric border border-sanmal-border dark:border-sanmal-border-dark bg-sanmal-surface-card p-3 sm:p-4 {{ $notYetPresent === null || $notYetPresent->isEmpty() ? '' : 'is-warning' }}" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
                 <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum Ada') }}</p>
-                <p class="mt-1 text-xl font-semibold sanmal-numeric sm:text-2xl {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }}">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
+                <p class="mt-1 text-xl font-semibold sanmal-numeric {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }} sm:text-2xl">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
                 @if ($notYetPresent === null)
                     <p class="mt-1 text-xs leading-4 text-[var(--sanmal-text-muted)]">{{ __('Tersedia untuk satu tanggal tanpa filter tambahan.') }}</p>
                 @endif

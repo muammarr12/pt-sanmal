@@ -146,7 +146,7 @@ it('renders project monitoring cards with summary visible and period in expandab
         ->assertSee('grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3', false)
         ->assertDontSee('class="h-full space-y-2.5"', false)
         ->assertDontSee('mt-3 flex justify-end border-t border-sanmal-border pt-2', false)
-        ->assertSee('!h-10 !min-h-10 !px-3 md:!h-6 md:!min-h-6', false)
+        ->assertSee('!px-3', false)
         ->assertDontSee('!min-h-11 !px-3 md:!min-h-6', false)
         ->assertSee(route('admin.projects.edit', $project), false);
 });

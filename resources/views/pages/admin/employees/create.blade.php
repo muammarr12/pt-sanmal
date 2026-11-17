@@ -109,10 +109,10 @@
                 </fieldset>
 
                 <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-                    <x-ui.button href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
+                    <x-ui.button size="sm" href="{{ route('admin.employees.index') }}" variant="outline" class="w-full sm:w-auto">
                         {{ __('Batal') }}
                     </x-ui.button>
-                    <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">
+                    <x-ui.button type="submit" size="sm" variant="primary" class="w-full sm:w-auto">
                         {{ __('Simpan akun') }}
                     </x-ui.button>
                 </div>
