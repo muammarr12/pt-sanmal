@@ -113,15 +113,15 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::resource('projects', AdminProjectController::class)->except(['destroy', 'show']);
 
             // Pembuatan akun pegawai baru: Superadmin saja. Admin tetap mengelola pegawai yang sudah ada.
-            Route::resource('pegawai', AdminEmployeeController::class)
-                ->parameters(['pegawai' => 'employee'])
-                ->names('employees')
-                ->only(['index', 'edit', 'update']);
-
             Route::middleware(EnsureUserHasRole::using(UserRole::Superadmin))->group(function () {
                 Route::get('pegawai/create', [AdminEmployeeController::class, 'create'])->name('employees.create');
                 Route::post('pegawai', [AdminEmployeeController::class, 'store'])->name('employees.store');
             });
+
+            Route::resource('pegawai', AdminEmployeeController::class)
+                ->parameters(['pegawai' => 'employee'])
+                ->names('employees')
+                ->only(['index', 'show', 'edit', 'update']);
 
             Route::post('pegawai/{employee}/password-sementara', [AdminEmployeeController::class, 'revealTemporaryPassword'])
                 ->middleware('throttle:10,1')

@@ -166,26 +166,26 @@
                         <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
                                 <th scope="col" aria-sort="{{ $currentSort === 'account' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
-                                    <a href="{{ $sortUrl('account') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan akun') }}">
+                                    <a href="{{ $sortUrl('account') }}" class="inline-flex items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan akun') }}">
                                         {{ __('Akun') }}
                                         <flux:icon :name="$sortIcon('account')" variant="micro" class="size-4 shrink-0 {{ $sortIconClass('account') }}" aria-hidden="true" />
                                     </a>
                                 </th>
                                 <th scope="col" aria-sort="{{ $currentSort === 'number' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
-                                    <a href="{{ $sortUrl('number') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan nomor pegawai') }}">
+                                    <a href="{{ $sortUrl('number') }}" class="inline-flex items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan nomor pegawai') }}">
                                         {{ __('Nomor') }}
                                         <flux:icon :name="$sortIcon('number')" variant="micro" class="size-4 shrink-0 {{ $sortIconClass('number') }}" aria-hidden="true" />
                                     </a>
                                 </th>
                                 <th scope="col" class="px-3 py-2">{{ __('Telepon') }}</th>
                                 <th scope="col" aria-sort="{{ $currentSort === 'role' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
-                                    <a href="{{ $sortUrl('role') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan role') }}">
+                                    <a href="{{ $sortUrl('role') }}" class="inline-flex items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan role') }}">
                                         {{ __('Role') }}
                                         <flux:icon :name="$sortIcon('role')" variant="micro" class="size-4 shrink-0 {{ $sortIconClass('role') }}" aria-hidden="true" />
                                     </a>
                                 </th>
                                 <th scope="col" aria-sort="{{ $currentSort === 'position' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
-                                    <a href="{{ $sortUrl('position') }}" class="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan jabatan') }}">
+                                    <a href="{{ $sortUrl('position') }}" class="inline-flex items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan jabatan') }}">
                                         {{ __('Jabatan') }}
                                         <flux:icon :name="$sortIcon('position')" variant="micro" class="size-4 shrink-0 {{ $sortIconClass('position') }}" aria-hidden="true" />
                                     </a>

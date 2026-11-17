@@ -478,3 +478,65 @@ it('renders employee GET filters through the adaptive Admin panel', function () 
     expect(substr_count($html, 'name="q"'))->toBe(1)
         ->and(substr_count($html, 'name="status"'))->toBe(1);
 });
+
+it('renders employee show page with account and kepegawaian details', function () {
+    $user = User::factory()->create(['name' => 'Pegawai Ditampilkan', 'email' => 'ditampilkan@sanmal.test']);
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $employee = Employee::query()->create([
+        'user_id' => $user->id,
+        'employee_number' => 'EMP-SHOW',
+        'phone' => '081234567890',
+        'position' => 'technician',
+        'joined_at' => '2026-01-15',
+    ]);
+
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.employees.show', $employee))
+        ->assertOk()
+        ->assertSee('Pegawai Ditampilkan')
+        ->assertSee('ditampilkan@sanmal.test')
+        ->assertSee('EMP-SHOW')
+        ->assertSee('081234567890')
+        ->assertSee('Teknisi')
+        ->assertSee('15 Jan 2026')
+        ->assertSee('Kembali ke Daftar Akun')
+        ->assertSee('Edit Akun')
+        ->assertSee(route('admin.employees.edit', $employee), false);
+});
+
+it('allows admin to view show page for employee account', function () {
+    $user = User::factory()->create(['name' => 'Pegawai Admin Lihat', 'email' => 'adminlihat@sanmal.test']);
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $employee = Employee::query()->create([
+        'user_id' => $user->id,
+        'employee_number' => 'EMP-ADMIN-VIEW',
+    ]);
+
+    $admin = User::factory()->create(['name' => 'Admin Pengawas']);
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->get(route('admin.employees.show', $employee))
+        ->assertOk()
+        ->assertSee('Pegawai Admin Lihat')
+        ->assertSee('EMP-ADMIN-VIEW');
+});
+
+it('denies non-admin access to employee show page', function () {
+    $user = User::factory()->create(['name' => 'Pegawai Ditolak', 'email' => 'ditolak@sanmal.test']);
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $employee = Employee::query()->create([
+        'user_id' => $user->id,
+        'employee_number' => 'EMP-DITOLAK',
+    ]);
+
+    $pegawai = User::factory()->create();
+    $pegawai->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    $this->actingAs($pegawai)
+        ->get(route('admin.employees.show', $employee))
+        ->assertStatus(403);
+});

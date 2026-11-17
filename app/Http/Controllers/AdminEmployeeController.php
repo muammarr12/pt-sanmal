@@ -112,6 +112,16 @@ class AdminEmployeeController extends Controller
         ]);
     }
 
+    public function show(Employee $employee): View
+    {
+        $this->authorizeAccountManagement($employee);
+        $employee->load(['user.accountCredential', 'user.accountActivation']);
+
+        return view('pages::admin.employees.show', [
+            'employee' => $employee,
+        ]);
+    }
+
     public function update(
         Request $request,
         Employee $employee,
