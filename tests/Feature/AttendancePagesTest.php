@@ -72,8 +72,6 @@ test('employees can visit their own attendance history', function () {
         ->assertSee(__('Hari hadir'))
         ->assertSee(__('Absensi lengkap'))
         ->assertSee(__('Perlu ditinjau'))
-        ->assertSee(__('Masuk dan pulang tercatat.'))
-        ->assertSee(__('Perlu pemeriksaan.'))
         ->assertDontSee(__('Memiliki Clock In dan Clock Out yang valid.'))
         ->assertDontSee(__('Termasuk koreksi hadir dari admin.'))
         ->assertSee('grid grid-cols-3 gap-2 sm:gap-3', false)

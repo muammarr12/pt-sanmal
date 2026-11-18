@@ -732,23 +732,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 : null;
         @endphp
 
-        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric border border-sanmal-border dark:border-sanmal-border-dark">
-                <p class="text-xs leading-4 text-sanmal-text-secondary sm:text-sm">{{ __('Pegawai') }}</p>
-                <p class="mt-1 font-mono text-xl font-semibold tabular-nums text-sanmal-text-primary sm:text-2xl">{{ number_format($employeeCount) }}</p>
-            </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric border border-sanmal-border dark:border-sanmal-border-dark" data-present-employee-count="{{ $presentEmployeeCount }}">
-                <p class="text-xs leading-4 text-sanmal-text-secondary sm:text-sm">{{ __('Hadir') }}</p>
-                <p class="mt-1 font-mono text-xl font-semibold tabular-nums text-sanmal-text-primary sm:text-2xl">{{ number_format($presentEmployeeCount) }}</p>
-            </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric is-warning border border-sanmal-border dark:border-sanmal-border-dark" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}">
-                <p class="text-xs leading-4 text-sanmal-text-secondary sm:text-sm">{{ __('Perlu Ditinjau') }}</p>
-                <p class="mt-1 font-mono text-xl font-semibold tabular-nums text-sanmal-text-primary text-sanmal-warning sm:text-2xl">{{ $findingWorkspace['failed'] ? '—' : number_format($activeFindingCount) }}</p>
-            </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric {{ $notYetPresent === null || $notYetPresent->isEmpty() ? '' : 'is-warning' }} border border-sanmal-border dark:border-sanmal-border-dark" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}">
-                <p class="text-xs leading-4 text-sanmal-text-secondary sm:text-sm">{{ __('Belum Ada') }}</p>
-                <p class="mt-1 font-mono text-xl font-semibold tabular-nums text-sanmal-text-primary {{ $notYetPresent === null ? 'text-[var(--sanmal-text-muted)]' : 'text-sanmal-warning' }} sm:text-2xl">{{ $notYetPresent === null ? '—' : number_format($notYetPresent->count()) }}</p>
-            </x-ui.card>
+        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+            <x-ui.metric :label="__('Pegawai')" :value="number_format($employeeCount)" icon="users" tone="brand" />
+            <x-ui.metric :label="__('Hadir')" :value="number_format($presentEmployeeCount)" icon="check-circle" tone="brand" data-present-employee-count="{{ $presentEmployeeCount }}" />
+            <x-ui.metric :label="__('Perlu Ditinjau')" :value="$findingWorkspace['failed'] ? '—' : number_format($activeFindingCount)" icon="exclamation-triangle" tone="warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}" />
+            <x-ui.metric :label="__('Belum Ada')" :value="$notYetPresent === null ? '—' : number_format($notYetPresent->count())" icon="clock" :tone="$notYetPresent === null || $notYetPresent->isEmpty() ? 'brand' : 'warning'" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}" />
         </section>
 
         @php

@@ -624,14 +624,45 @@ select:focus[data-flux-control] {
     color: var(--color-sanmal-brand-blue-light);
 }
 
-/* Kartu metrik: garis sisi brand sebagai penanda pemindaian cepat (light & dark).
+/* Kartu metrik: garis sisi bernada (tone) sebagai penanda pemindaian cepat (light & dark).
    Unlayered supaya menang atas utilitas `border` pada kartu. */
 .sanmal-metric {
     border-left: 3px solid var(--sanmal-metric-accent, var(--color-sanmal-brand-blue));
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.sanmal-metric.is-warning {
+.sanmal-metric:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sanmal-hover);
+    border-color: var(--sanmal-metric-accent);
+}
+
+body.dark .sanmal-metric {
+    border-left-width: 4px;
+}
+
+.sanmal-metric--brand {
+    --sanmal-metric-accent: var(--color-sanmal-brand-blue);
+}
+
+.sanmal-metric--neutral {
+    --sanmal-metric-accent: var(--color-sanmal-text-muted);
+}
+
+.sanmal-metric--success {
+    --sanmal-metric-accent: var(--color-sanmal-success);
+}
+
+.sanmal-metric--warning {
     --sanmal-metric-accent: var(--color-sanmal-warning);
+}
+
+.sanmal-metric--danger {
+    --sanmal-metric-accent: var(--color-sanmal-danger);
+}
+
+.sanmal-metric--info {
+    --sanmal-metric-accent: var(--color-sanmal-info);
 }
 
 .sanmal-metric .sanmal-metric-label {
@@ -640,8 +671,24 @@ select:focus[data-flux-control] {
     text-transform: uppercase;
 }
 
-.sanmal-metric.is-warning .sanmal-metric-value {
+.sanmal-metric .sanmal-metric-value {
+    color: var(--sanmal-text-primary);
+}
+
+.sanmal-metric--success .sanmal-metric-value {
+    color: var(--sanmal-success-text);
+}
+
+.sanmal-metric--warning .sanmal-metric-value {
     color: var(--sanmal-warning-text);
+}
+
+.sanmal-metric--danger .sanmal-metric-value {
+    color: var(--sanmal-danger-text);
+}
+
+.sanmal-metric--info .sanmal-metric-value {
+    color: var(--sanmal-info-text);
 }
 
 /* Semantic badge colors: soft surfaces with readable foregrounds */

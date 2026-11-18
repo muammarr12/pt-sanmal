@@ -219,17 +219,14 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <x-admin.flash-message />
 
-        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
             @foreach ([
-                ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total'], 'accent' => 'brand'],
-                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'accent' => 'brand'],
-                ['label' => 'Perlu Perhatian', 'value' => $this->report['metrics']['needs_attention'], 'accent' => 'warning'],
-                ['label' => 'Belum Hadir', 'value' => $this->report['metrics']['no_record'], 'accent' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand'],
+                ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users'],
+                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle'],
+                ['label' => 'Perlu Perhatian', 'value' => $this->report['metrics']['needs_attention'], 'tone' => 'warning', 'icon' => 'exclamation-triangle'],
+                ['label' => 'Belum Hadir', 'value' => $this->report['metrics']['no_record'], 'tone' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand', 'icon' => 'clock'],
             ] as $metric)
-                <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric {{ $metric['accent'] === 'warning' ? 'is-warning' : '' }} border border-sanmal-border dark:border-sanmal-border-dark">
-                    <p class="text-xs leading-4 text-sanmal-text-secondary sm:text-sm">{{ __($metric['label']) }}</p>
-                    <p class="mt-1 font-mono text-xl font-semibold tabular-nums text-sanmal-text-primary {{ $metric['accent'] === 'warning' ? 'text-sanmal-warning' : '' }} sm:text-2xl">{{ number_format($metric['value']) }}</p>
-                </x-ui.card>
+                <x-ui.metric :label="__($metric['label'])" :value="number_format($metric['value'])" :icon="$metric['icon']" :tone="$metric['tone']" />
             @endforeach
         </section>
 

@@ -384,7 +384,7 @@ it('renders one responsive adaptive filter form without changing Livewire bindin
         ->assertSee('x-bind:role=', false)
         ->assertSee('x-bind:aria-modal=', false)
         ->assertSee('x-trap.noscroll=', false)
-        ->assertSee('md:grid-cols-2 xl:grid-cols-3', false)
+        ->assertSee('md:grid-cols-4', false)
         ->assertSee('name="date"', false)
         ->assertSee('wire:model.live="date"', false)
         ->assertSee('Tanggal rekap')

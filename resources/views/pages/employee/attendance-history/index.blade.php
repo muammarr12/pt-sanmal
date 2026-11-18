@@ -29,30 +29,9 @@
 
         <div class="flex flex-col gap-3 sm:gap-5">
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-3 gap-2 sm:gap-3">
-            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric">
-                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
-                    <flux:icon name="calendar" class="hidden size-4 shrink-0 sm:block" />
-                    {{ __('Hari hadir') }}
-                </div>
-                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['present_days']) }}</p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Termasuk penyesuaian dari admin.') }}</p>
-            </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric">
-                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
-                    <flux:icon name="check-circle" class="hidden size-4 shrink-0 sm:block" />
-                    {{ __('Absensi lengkap') }}
-                </div>
-                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['complete_days']) }}</p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Masuk dan pulang tercatat.') }}</p>
-            </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4" class="sanmal-metric is-warning">
-                <div class="sanmal-metric-label flex min-h-8 min-w-0 items-center gap-1 text-xs leading-4 text-sanmal-text-muted sm:min-h-0 sm:gap-2 sm:whitespace-nowrap sm:text-sm sm:leading-tight">
-                    <flux:icon name="exclamation-triangle" class="hidden size-4 shrink-0 sm:block" />
-                    {{ __('Perlu ditinjau') }}
-                </div>
-                <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric text-sanmal-text-primary sm:mt-2 sm:text-2xl">{{ number_format($summary['needs_review_days']) }}</p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Perlu pemeriksaan.') }}</p>
-            </x-ui.card>
+            <x-ui.metric :label="__('Hari hadir')" :value="number_format($summary['present_days'])" icon="calendar" tone="brand" />
+            <x-ui.metric :label="__('Absensi lengkap')" :value="number_format($summary['complete_days'])" icon="check-circle" tone="success" />
+            <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($summary['needs_review_days'])" icon="exclamation-triangle" tone="warning" />
         </section>
 
         <x-ui.filter-panel
