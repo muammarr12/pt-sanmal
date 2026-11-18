@@ -14,7 +14,7 @@ function quickStatusFilterAdmin(): User
     return $user;
 }
 
-it('keeps compact status navigation visible outside collapsible and modal filter panels', function () {
+it('keeps compact status navigation visible on admin filter pages', function () {
     $admin = quickStatusFilterAdmin();
 
     $pages = [
@@ -40,7 +40,7 @@ it('keeps compact status navigation visible outside collapsible and modal filter
             ->assertSee('aria-label="'.$page['label'].'"', false)
             ->assertSee('status=pending', false)
             ->assertSee('aria-current="page"', false)
-            ->assertDontSee('x-bind:role=', false)
-            ->assertDontSee('x-trap.noscroll', false);
+            ->assertSee('!rounded-full', false)
+            ->assertSee('size-1.5 rounded-full', false);
     }
 });

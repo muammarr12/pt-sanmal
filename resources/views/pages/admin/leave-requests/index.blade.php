@@ -46,7 +46,7 @@
                 </div>
             </form>
 
-            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status permohonan') }}">
+            <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('Filter cepat status permohonan') }}">
                 @foreach ($statusPills as $statusValue => $statusLabel)
                 @php
                     $isActive = (string) request('status', '') === (string) $statusValue;
@@ -54,6 +54,12 @@
                     if ($statusValue === '') {
                         unset($pillParams['status']);
                     }
+                    $pillToneClass = match ((string) $statusValue) {
+                        'pending' => '!bg-sanmal-brand-yellow/15 !border-sanmal-brand-yellow !text-sanmal-text-primary dark:!bg-sanmal-brand-yellow/25 dark:!border-[var(--sanmal-warning-text)] dark:!text-white',
+                        'approved' => '!bg-sanmal-success/15 !border-sanmal-success !text-sanmal-text-primary dark:!bg-sanmal-success/25 dark:!border-[var(--sanmal-success-text)] dark:!text-white',
+                        'rejected' => '!bg-sanmal-danger/15 !border-sanmal-danger !text-sanmal-text-primary dark:!bg-sanmal-danger/25 dark:!border-[var(--sanmal-danger-text)] dark:!text-white',
+                        default => '!bg-sanmal-brand-blue/10 !border-sanmal-brand-blue !text-sanmal-text-primary dark:!bg-sanmal-brand-blue/25 dark:!border-[var(--sanmal-brand-blue-light)] dark:!text-white',
+                    };
                 @endphp
                 <x-ui.button
                     href="{{ route('admin.leave-requests.index', $pillParams) }}"
@@ -61,8 +67,8 @@
                     size="sm"
                     :aria-current="$isActive ? 'page' : null"
                     :class="$isActive
-                        ? '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-[var(--sanmal-surface-secondary)] !border-sanmal-brand-blue !text-sanmal-text-primary dark:!bg-sanmal-brand-blue dark:!border-sanmal-brand-blue dark:!text-white'
-                        : '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!bg-sanmal-surface-secondary hover:!text-sanmal-text-primary'"
+                        ? '!h-10 !rounded-full !px-3.5 !py-2 !text-[13px] !font-semibold !shadow-xs '.$pillToneClass
+                        : '!h-10 !rounded-full !px-3.5 !py-2 !text-[13px] !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!border-sanmal-brand-blue hover:!text-sanmal-text-primary'"
                 >
                     @if ($statusValue === 'pending')
                         <span class="size-1.5 rounded-full bg-[var(--sanmal-brand-yellow-deep)] dark:bg-[var(--sanmal-warning-text)]"></span>
