@@ -54,21 +54,14 @@
                     if ($statusValue === '') {
                         unset($pillParams['status']);
                     }
-                    $pillToneClass = match ((string) $statusValue) {
-                        'pending' => '!bg-sanmal-brand-yellow/25 !border-sanmal-brand-yellow !text-sanmal-text-primary dark:!bg-sanmal-brand-yellow/35 dark:!border-[var(--sanmal-warning-text)] dark:!text-white',
-                        'approved' => '!bg-sanmal-success/25 !border-sanmal-success !text-sanmal-text-primary dark:!bg-sanmal-success/35 dark:!border-[var(--sanmal-success-text)] dark:!text-white',
-                        'rejected' => '!bg-sanmal-danger/25 !border-sanmal-danger !text-sanmal-text-primary dark:!bg-sanmal-danger/35 dark:!border-[var(--sanmal-danger-text)] dark:!text-white',
-                        default => '!bg-sanmal-brand-blue/15 !border-sanmal-brand-blue !text-sanmal-text-primary dark:!bg-sanmal-brand-blue/35 dark:!border-[var(--sanmal-brand-blue-light)] dark:!text-white',
-                    };
+                    $pillModifierClass = $statusValue !== '' ? 'sanmal-status-pill--'.$statusValue : '';
                 @endphp
-                <x-ui.button
+                <a
                     href="{{ route('admin.leave-requests.index', $pillParams) }}"
-                    variant="ghost"
-                    size="sm"
-                    :aria-current="$isActive ? 'page' : null"
-                    :class="$isActive
-                        ? '!h-10 !rounded-full !px-3.5 !py-2 !text-[13px] !font-semibold !shadow-xs '.$pillToneClass
-                        : '!h-10 !rounded-full !px-3.5 !py-2 !text-[13px] !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!border-sanmal-brand-blue hover:!text-sanmal-text-primary'"
+                    @if ($isActive) aria-current="page" @endif
+                    class="{{ $isActive
+                        ? 'sanmal-status-pill '.$pillModifierClass.' !h-10 !rounded-full !px-3.5 !py-2 !text-[13px] !font-semibold !shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors'
+                        : '!h-10 !rounded-full !px-3.5 !py-2 !text-[13px] !font-medium !shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap border border-sanmal-border !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!border-sanmal-brand-blue hover:!text-sanmal-text-primary' }}"
                 >
                     @if ($statusValue === 'pending')
                         <span class="size-1.5 rounded-full bg-[var(--sanmal-brand-yellow-deep)] dark:bg-[var(--sanmal-warning-text)]"></span>
@@ -78,7 +71,7 @@
                         <span class="size-1.5 rounded-full bg-sanmal-danger dark:bg-[var(--sanmal-danger-text)]"></span>
                     @endif
                     <span>{{ $statusLabel }}</span>
-                </x-ui.button>
+                </a>
             @endforeach
         </div>
         </x-admin.filter-panel>

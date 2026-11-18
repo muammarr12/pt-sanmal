@@ -410,7 +410,8 @@ select:focus[data-flux-control] {
     .sanmal-button-primary:focus-visible,
     .sanmal-button-secondary:focus-visible,
     .sanmal-button-danger:focus-visible,
-    .sanmal-button-ghost:focus-visible {
+    .sanmal-button-ghost:focus-visible,
+    .sanmal-status-pill:focus-visible {
         outline: 2px solid var(--sanmal-focus) !important;
         outline-offset: 2px;
     }
@@ -548,6 +549,40 @@ select:focus[data-flux-control] {
         }
     }
 }
+
+/* Filter pill status (admin): accent mengikuti status.
+   Dipakai pada elemen <a> polos, bukan x-ui.button variant ghost: aturan
+   .sanmal-button-ghost memakai background/border !important dan memenangkan
+   kaskade atas utilitas Tailwind, sehingga tint tak pernah terpakai. */
+.sanmal-status-pill {
+    --sanmal-pill-accent: var(--color-sanmal-brand-blue);
+    --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 15%, transparent);
+    background-color: var(--sanmal-pill-surface) !important;
+    border: 1px solid var(--sanmal-pill-accent) !important;
+    color: var(--sanmal-text-primary) !important;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.sanmal-status-pill:hover:not(:disabled, [disabled]) {
+    --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 25%, transparent);
+}
+
+.sanmal-status-pill--pending { --sanmal-pill-accent: var(--color-sanmal-brand-yellow); }
+.sanmal-status-pill--approved { --sanmal-pill-accent: var(--color-sanmal-success); }
+.sanmal-status-pill--rejected { --sanmal-pill-accent: var(--color-sanmal-danger); }
+
+.dark .sanmal-status-pill {
+    --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 35%, transparent);
+    color: #ffffff !important;
+}
+
+.dark .sanmal-status-pill:hover:not(:disabled, [disabled]) {
+    --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 45%, transparent);
+}
+
+.dark .sanmal-status-pill--pending { --sanmal-pill-accent: var(--color-sanmal-warning-text); }
+.dark .sanmal-status-pill--approved { --sanmal-pill-accent: var(--color-sanmal-success-text); }
+.dark .sanmal-status-pill--rejected { --sanmal-pill-accent: var(--color-sanmal-danger-text); }
 
 /* Compatibility shim: views still use text-sanmal-{success,warning,danger,info} for small text
    (for example admin dashboard metrics). The raw fills fail 4.5:1 as text (dark danger 2.31:1,
