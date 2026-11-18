@@ -110,7 +110,7 @@ test('employee leave request filters retain the generic modal presentation', fun
         ->assertSee(__('Filter permohonan'));
 });
 
-test('attendance history shows an initially open collapsible filter above export on desktop', function () {
+test('attendance history shows an initially collapsed collapsible filter above export on desktop', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
     $html = $this->get(route('attendance-history.index'))->assertOk()->getContent();
@@ -124,7 +124,7 @@ test('attendance history shows an initially open collapsible filter above export
         ->and($mobileTriggerPosition)->not->toBeFalse()
         ->and($panelPosition)->toBeLessThan($exportPosition)
         ->and($mobileTriggerPosition)->toBeLessThan($exportPosition)
-        ->and($html)->toContain('filterDesktopOpen: true')
+        ->and($html)->toContain('filterDesktopOpen: false')
         ->and($html)->toContain('class="w-28 shrink-0 md:hidden"')
         ->and($html)->toContain('x-on:click="filterDesktopOpen = !filterDesktopOpen"')
         ->and($html)->toContain('class="flex w-full min-w-0 flex-row justify-end gap-2 sm:w-auto"');

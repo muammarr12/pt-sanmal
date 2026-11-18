@@ -5,7 +5,7 @@
         x-data="{
             detailOpen: false,
             filterOpen: false,
-            filterDesktopOpen: true,
+            filterDesktopOpen: false,
             selectedEvent: null,
             lastTrigger: null,
             openEvent(event, trigger) {

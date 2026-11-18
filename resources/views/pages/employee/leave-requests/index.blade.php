@@ -15,7 +15,7 @@
         gap="5"
         x-data="{
             filterOpen: false,
-            filterDesktopOpen: true
+            filterDesktopOpen: false
         }"
     >
         <x-ui.page-header
@@ -38,7 +38,7 @@
             <x-ui.metric :label="__('Total permohonan')" icon="users" tone="brand" hint="{{ __('Sesuai filter aktif') }}">
                 <span data-status-count="total">{{ number_format($statusCounts['total']) }}</span>
             </x-ui.metric>
-            <x-ui.metric :label="__('Menunggu')" icon="pause-circle" tone="warning" hint="{{ __('Menanti keputusan') }}">
+            <x-ui.metric :label="__('Menunggu')" icon="pause-circle" tone="pending" hint="{{ __('Menanti keputusan') }}">
                 <span data-status-count="pending">{{ number_format($statusCounts['pending']) }}</span>
             </x-ui.metric>
             <x-ui.metric :label="__('Disetujui')" icon="check-circle" tone="success" hint="{{ __('Telah disetujui') }}">
