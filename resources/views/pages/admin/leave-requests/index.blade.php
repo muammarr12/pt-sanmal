@@ -55,10 +55,10 @@
                         unset($pillParams['status']);
                     }
                     $pillToneClass = match ((string) $statusValue) {
-                        'pending' => '!bg-sanmal-brand-yellow/15 !border-sanmal-brand-yellow !text-sanmal-text-primary dark:!bg-sanmal-brand-yellow/25 dark:!border-[var(--sanmal-warning-text)] dark:!text-white',
-                        'approved' => '!bg-sanmal-success/15 !border-sanmal-success !text-sanmal-text-primary dark:!bg-sanmal-success/25 dark:!border-[var(--sanmal-success-text)] dark:!text-white',
-                        'rejected' => '!bg-sanmal-danger/15 !border-sanmal-danger !text-sanmal-text-primary dark:!bg-sanmal-danger/25 dark:!border-[var(--sanmal-danger-text)] dark:!text-white',
-                        default => '!bg-sanmal-brand-blue/10 !border-sanmal-brand-blue !text-sanmal-text-primary dark:!bg-sanmal-brand-blue/25 dark:!border-[var(--sanmal-brand-blue-light)] dark:!text-white',
+                        'pending' => '!bg-sanmal-brand-yellow/25 !border-sanmal-brand-yellow !text-sanmal-text-primary dark:!bg-sanmal-brand-yellow/35 dark:!border-[var(--sanmal-warning-text)] dark:!text-white',
+                        'approved' => '!bg-sanmal-success/25 !border-sanmal-success !text-sanmal-text-primary dark:!bg-sanmal-success/35 dark:!border-[var(--sanmal-success-text)] dark:!text-white',
+                        'rejected' => '!bg-sanmal-danger/25 !border-sanmal-danger !text-sanmal-text-primary dark:!bg-sanmal-danger/35 dark:!border-[var(--sanmal-danger-text)] dark:!text-white',
+                        default => '!bg-sanmal-brand-blue/15 !border-sanmal-brand-blue !text-sanmal-text-primary dark:!bg-sanmal-brand-blue/35 dark:!border-[var(--sanmal-brand-blue-light)] dark:!text-white',
                     };
                 @endphp
                 <x-ui.button
