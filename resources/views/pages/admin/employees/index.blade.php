@@ -21,7 +21,7 @@
         <section aria-label="{{ __('Ringkasan akun') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
             <x-ui.metric :label="__('Total Akun')" :value="number_format($metrics['total'])" icon="users" tone="brand" />
             <x-ui.metric :label="__('Aktif')" :value="number_format($metrics['active'])" icon="check-circle" tone="success" />
-            <x-ui.metric :label="__('Menunggu Aktivasi')" :value="number_format($metrics['pending'])" icon="clock" tone="warning" />
+            <x-ui.metric :label="__('Menunggu Aktivasi')" :value="number_format($metrics['pending'])" icon="clock" tone="pending" />
             <x-ui.metric :label="__('Nonaktif')" :value="number_format($metrics['inactive'])" icon="x-circle" tone="danger" />
         </section>
 

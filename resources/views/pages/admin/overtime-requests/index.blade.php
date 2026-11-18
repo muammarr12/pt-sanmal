@@ -9,13 +9,33 @@
 
         <section aria-label="{{ __('Ringkasan lembur') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
             <x-ui.metric :label="__('Total Lembur')" :value="number_format($metrics['total'])" icon="clock" tone="brand" />
-            <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'])" icon="pause-circle" tone="warning" hint="{{ __('Seluruh antrian, tanpa filter') }}" />
+            <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'])" icon="pause-circle" tone="pending" hint="{{ __('Seluruh antrian, tanpa filter') }}" />
             <x-ui.metric :label="__('Disetujui')" :value="number_format($metrics['approved'])" icon="check-circle" tone="success" />
             <x-ui.metric :label="__('Ditolak')" :value="number_format($metrics['rejected'])" icon="x-circle" tone="danger" />
         </section>
 
-        <x-admin.filter-panel padding="p-4 md:p-5">
+        <x-admin.filter-panel :collapsible="true" padding="p-4 md:p-5">
             <h2 class="mb-3 text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ __('Filter cepat status persetujuan') }}</h2>
+
+            <form
+                method="GET"
+                action="{{ route('admin.overtime-requests.index', ($filters['status'] ?? '') !== '' ? ['status' => $filters['status']] : []) }}"
+                class="mt-4 flex flex-wrap items-end gap-3 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark"
+            >
+                <x-ui.date-picker
+                    mode="range"
+                    name="from"
+                    end-name="to"
+                    :label="__('Rentang tanggal sesi')"
+                    :value="$filters['from'] ?? ''"
+                    :end-value="$filters['to'] ?? ''"
+                />
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.button type="submit" variant="outline" size="sm">{{ __('Terapkan') }}</x-ui.button>
+                    <x-ui.button href="{{ route('admin.overtime-requests.index') }}" variant="ghost" size="sm">{{ __('Reset') }}</x-ui.button>
+                </div>
+            </form>
+
             <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status persetujuan') }}">
                 @php
                 $statusPills = [
@@ -24,8 +44,8 @@
                     'approved' => __('Disetujui'),
                     'rejected' => __('Ditolak'),
                 ];
-            @endphp
-            @foreach ($statusPills as $statusValue => $statusLabel)
+                @endphp
+                @foreach ($statusPills as $statusValue => $statusLabel)
                 @php
                     $isActive = request('status', '') === $statusValue;
                     $pillParams = array_merge(request()->except('page'), ['status' => $statusValue]);
@@ -39,39 +59,20 @@
                     size="sm"
                     :aria-current="$isActive ? 'page' : null"
                     :class="$isActive
-                        ? '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-brand-blue !text-sanmal-brand-blue-foreground'
+                        ? '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-[var(--sanmal-surface-secondary)] !border-sanmal-brand-blue !text-sanmal-text-primary dark:!bg-sanmal-brand-blue dark:!border-sanmal-brand-blue dark:!text-white'
                         : '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!bg-sanmal-surface-secondary hover:!text-sanmal-text-primary'"
                 >
                     @if ($statusValue === 'pending')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-warning' }}"></span>
+                        <span class="size-1.5 rounded-full bg-[var(--sanmal-brand-yellow-deep)] dark:bg-[var(--sanmal-warning-text)]"></span>
                     @elseif ($statusValue === 'approved')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-success' }}"></span>
+                        <span class="size-1.5 rounded-full bg-sanmal-success dark:bg-[var(--sanmal-success-text)]"></span>
                     @elseif ($statusValue === 'rejected')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-danger' }}"></span>
+                        <span class="size-1.5 rounded-full bg-sanmal-danger dark:bg-[var(--sanmal-danger-text)]"></span>
                     @endif
                     <span>{{ $statusLabel }}</span>
                 </x-ui.button>
-            @endforeach
-        </div>
-
-        <form
-            method="GET"
-            action="{{ route('admin.overtime-requests.index', ($filters['status'] ?? '') !== '' ? ['status' => $filters['status']] : []) }}"
-            class="mt-4 flex flex-wrap items-end gap-3 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark"
-        >
-            <x-ui.date-picker
-                mode="range"
-                name="from"
-                end-name="to"
-                :label="__('Rentang tanggal sesi')"
-                :value="$filters['from'] ?? ''"
-                :end-value="$filters['to'] ?? ''"
-            />
-            <div class="flex flex-wrap gap-2">
-                <x-ui.button type="submit" variant="outline" size="sm">{{ __('Terapkan') }}</x-ui.button>
-                <x-ui.button href="{{ route('admin.overtime-requests.index') }}" variant="ghost" size="sm">{{ __('Reset') }}</x-ui.button>
+                @endforeach
             </div>
-        </form>
         </x-admin.filter-panel>
 
         <div class="space-y-3 md:hidden">

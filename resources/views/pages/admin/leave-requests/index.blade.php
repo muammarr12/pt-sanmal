@@ -13,7 +13,7 @@
 
         <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
             <x-ui.metric :label="__('Total Permohonan')" :value="number_format($metrics['total'])" icon="users" tone="brand" />
-            <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'])" icon="clock" tone="warning" hint="{{ __('Seluruh antrian, tanpa filter') }}" />
+            <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'])" icon="clock" tone="pending" hint="{{ __('Seluruh antrian, tanpa filter') }}" />
             <x-ui.metric :label="__('Disetujui')" :value="number_format($metrics['approved'])" icon="check-circle" tone="success" />
             <x-ui.metric :label="__('Ditolak')" :value="number_format($metrics['rejected'])" icon="x-circle" tone="danger" />
         </section>
@@ -24,37 +24,8 @@
                 ->all();
         @endphp
 
-        <x-admin.filter-panel padding="p-4 md:p-5">
+        <x-admin.filter-panel :collapsible="true" padding="p-4 md:p-5">
             <h2 class="mb-3 text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ __('Filter cepat status permohonan') }}</h2>
-            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status permohonan') }}">
-                @foreach ($statusPills as $statusValue => $statusLabel)
-                @php
-                    $isActive = (string) request('status', '') === (string) $statusValue;
-                    $pillParams = array_merge(request()->except('page'), ['status' => $statusValue]);
-                    if ($statusValue === '') {
-                        unset($pillParams['status']);
-                    }
-                @endphp
-                <x-ui.button
-                    href="{{ route('admin.leave-requests.index', $pillParams) }}"
-                    variant="ghost"
-                    size="sm"
-                    :aria-current="$isActive ? 'page' : null"
-                    :class="$isActive
-                        ? '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-brand-blue !text-sanmal-brand-blue-foreground'
-                        : '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!bg-sanmal-surface-secondary hover:!text-sanmal-text-primary'"
-                >
-                    @if ($statusValue === 'pending')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-warning' }}"></span>
-                    @elseif ($statusValue === 'approved')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-success' }}"></span>
-                    @elseif ($statusValue === 'rejected')
-                        <span class="size-1.5 rounded-full {{ $isActive ? 'bg-sanmal-brand-blue-foreground ' : 'bg-sanmal-danger' }}"></span>
-                    @endif
-                    <span>{{ $statusLabel }}</span>
-                </x-ui.button>
-            @endforeach
-        </div>
 
             <form
                 method="GET"
@@ -74,6 +45,36 @@
                     <x-ui.button href="{{ route('admin.leave-requests.index') }}" variant="ghost" size="sm">{{ __('Reset') }}</x-ui.button>
                 </div>
             </form>
+
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status permohonan') }}">
+                @foreach ($statusPills as $statusValue => $statusLabel)
+                @php
+                    $isActive = (string) request('status', '') === (string) $statusValue;
+                    $pillParams = array_merge(request()->except('page'), ['status' => $statusValue]);
+                    if ($statusValue === '') {
+                        unset($pillParams['status']);
+                    }
+                @endphp
+                <x-ui.button
+                    href="{{ route('admin.leave-requests.index', $pillParams) }}"
+                    variant="ghost"
+                    size="sm"
+                    :aria-current="$isActive ? 'page' : null"
+                    :class="$isActive
+                        ? '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-[var(--sanmal-surface-secondary)] !border-sanmal-brand-blue !text-sanmal-text-primary dark:!bg-sanmal-brand-blue dark:!border-sanmal-brand-blue dark:!text-white'
+                        : '!h-auto !min-h-11 !rounded-full !px-3 !py-1.5 !text-xs !font-medium !shadow-xs !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!bg-sanmal-surface-secondary hover:!text-sanmal-text-primary'"
+                >
+                    @if ($statusValue === 'pending')
+                        <span class="size-1.5 rounded-full bg-[var(--sanmal-brand-yellow-deep)] dark:bg-[var(--sanmal-warning-text)]"></span>
+                    @elseif ($statusValue === 'approved')
+                        <span class="size-1.5 rounded-full bg-sanmal-success dark:bg-[var(--sanmal-success-text)]"></span>
+                    @elseif ($statusValue === 'rejected')
+                        <span class="size-1.5 rounded-full bg-sanmal-danger dark:bg-[var(--sanmal-danger-text)]"></span>
+                    @endif
+                    <span>{{ $statusLabel }}</span>
+                </x-ui.button>
+            @endforeach
+        </div>
         </x-admin.filter-panel>
 
 
