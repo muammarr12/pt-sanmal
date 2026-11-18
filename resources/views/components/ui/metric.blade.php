@@ -7,7 +7,7 @@
 ])
 
 @php
-    $supportedTones = ['brand', 'success', 'warning', 'danger', 'info', 'neutral'];
+    $supportedTones = ['brand', 'success', 'warning', 'danger', 'info', 'neutral', 'pending'];
     $tone = in_array($tone, $supportedTones, true) ? $tone : 'brand';
 @endphp
 

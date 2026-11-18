@@ -36,6 +36,8 @@
     --color-sanmal-brand-yellow: #e7a007;
     --color-sanmal-brand-yellow-dark: #d9a72e;
     --color-sanmal-brand-yellow-dark-hover: #c49320;
+    /* Teks nilai status "Menunggu": hue kuning brand tapi kontras AA (>=4.5:1 di putih). */
+    --sanmal-brand-yellow-deep: #9a6a05;
 
     /* SanMal semantic feedback palette (fills and icons; do not use as small text color, use the *-text tokens) */
     --color-sanmal-success: #258640;
@@ -174,6 +176,7 @@
     --sanmal-control-border: #5a7391;
     --sanmal-success-text: #7fd6a0;
     --sanmal-warning-text: #f0c065;
+    --sanmal-brand-yellow-deep: #f0c065; /* nilai "Menunggu" di gelap */
     --sanmal-danger-text: #f59a9a;
     --sanmal-info-text: #8ec5f0;
     --sanmal-success-surface: #12301f;
@@ -657,6 +660,10 @@ body.dark .sanmal-metric {
     --sanmal-metric-accent: var(--color-sanmal-warning);
 }
 
+.sanmal-metric--pending {
+    --sanmal-metric-accent: var(--color-sanmal-brand-yellow);
+}
+
 .sanmal-metric--danger {
     --sanmal-metric-accent: var(--color-sanmal-danger);
 }
@@ -689,6 +696,45 @@ body.dark .sanmal-metric {
 
 .sanmal-metric--info .sanmal-metric-value {
     color: var(--sanmal-info-text);
+}
+
+.sanmal-metric--pending .sanmal-metric-value {
+    color: var(--sanmal-brand-yellow-deep);
+}
+
+/* Warna ikon label mengikuti nada status kartu. Brand & pending dipetakan ke
+   varian yang lolos 3:1 sebagai graphical object di light maupun dark. */
+.sanmal-metric .sanmal-metric-label > svg {
+    color: var(--sanmal-metric-accent, var(--color-sanmal-brand-blue));
+}
+
+.sanmal-metric--pending .sanmal-metric-label > svg {
+    color: var(--sanmal-brand-yellow-deep);
+}
+
+body.dark .sanmal-metric--brand .sanmal-metric-label > svg {
+    color: var(--color-sanmal-brand-blue-light);
+}
+
+body.dark .sanmal-metric--success .sanmal-metric-label > svg {
+    color: var(--sanmal-success-text);
+}
+
+body.dark .sanmal-metric--warning .sanmal-metric-label > svg,
+body.dark .sanmal-metric--pending .sanmal-metric-label > svg {
+    color: var(--sanmal-warning-text);
+}
+
+body.dark .sanmal-metric--danger .sanmal-metric-label > svg {
+    color: var(--sanmal-danger-text);
+}
+
+body.dark .sanmal-metric--info .sanmal-metric-label > svg {
+    color: var(--sanmal-info-text);
+}
+
+body.dark .sanmal-metric--neutral .sanmal-metric-label > svg {
+    color: var(--sanmal-text-muted);
 }
 
 /* Semantic badge colors: soft surfaces with readable foregrounds */
