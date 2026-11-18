@@ -35,26 +35,18 @@
         <x-ui.flash-message />
 
         <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.card padding="p-3 sm:p-4" class="min-w-0">
-                <p class="text-xs font-medium text-sanmal-text-muted sm:text-sm">{{ __('Total permohonan') }}</p>
-                <p class="mt-1.5 text-2xl font-semibold sanmal-numeric text-sanmal-text-primary sm:text-3xl"><span data-status-count="total">{{ number_format($statusCounts['total']) }}</span></p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Sesuai filter aktif') }}</p>
-            </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4" class="min-w-0">
-                <p class="text-xs font-medium text-sanmal-text-muted sm:text-sm">{{ __('Menunggu') }}</p>
-                <p class="mt-1.5 text-2xl font-semibold sanmal-numeric text-sanmal-warning-text sm:text-3xl"><span data-status-count="pending">{{ number_format($statusCounts['pending']) }}</span></p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Menanti keputusan') }}</p>
-            </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4" class="min-w-0">
-                <p class="text-xs font-medium text-sanmal-text-muted sm:text-sm">{{ __('Disetujui') }}</p>
-                <p class="mt-1.5 text-2xl font-semibold sanmal-numeric text-sanmal-success-text sm:text-3xl"><span data-status-count="approved">{{ number_format($statusCounts['approved']) }}</span></p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Telah disetujui') }}</p>
-            </x-ui.card>
-            <x-ui.card padding="p-3 sm:p-4" class="min-w-0">
-                <p class="text-xs font-medium text-sanmal-text-muted sm:text-sm">{{ __('Ditolak') }}</p>
-                <p class="mt-1.5 text-2xl font-semibold sanmal-numeric text-sanmal-danger-text sm:text-3xl"><span data-status-count="rejected">{{ number_format($statusCounts['rejected']) }}</span></p>
-                <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ __('Tidak disetujui') }}</p>
-            </x-ui.card>
+            <x-ui.metric :label="__('Total permohonan')" icon="users" tone="brand" hint="{{ __('Sesuai filter aktif') }}">
+                <span data-status-count="total">{{ number_format($statusCounts['total']) }}</span>
+            </x-ui.metric>
+            <x-ui.metric :label="__('Menunggu')" icon="pause-circle" tone="warning" hint="{{ __('Menanti keputusan') }}">
+                <span data-status-count="pending">{{ number_format($statusCounts['pending']) }}</span>
+            </x-ui.metric>
+            <x-ui.metric :label="__('Disetujui')" icon="check-circle" tone="success" hint="{{ __('Telah disetujui') }}">
+                <span data-status-count="approved">{{ number_format($statusCounts['approved']) }}</span>
+            </x-ui.metric>
+            <x-ui.metric :label="__('Ditolak')" icon="x-circle" tone="danger" hint="{{ __('Tidak disetujui') }}">
+                <span data-status-count="rejected">{{ number_format($statusCounts['rejected']) }}</span>
+            </x-ui.metric>
         </section>
 
         <x-ui.filter-panel

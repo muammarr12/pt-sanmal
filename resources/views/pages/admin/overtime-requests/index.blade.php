@@ -7,6 +7,13 @@
 
         <x-admin.flash-message />
 
+        <section aria-label="{{ __('Ringkasan lembur') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+            <x-ui.metric :label="__('Total Lembur')" :value="number_format($metrics['total'])" icon="clock" tone="brand" />
+            <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'])" icon="pause-circle" tone="warning" hint="{{ __('Seluruh antrian, tanpa filter') }}" />
+            <x-ui.metric :label="__('Disetujui')" :value="number_format($metrics['approved'])" icon="check-circle" tone="success" />
+            <x-ui.metric :label="__('Ditolak')" :value="number_format($metrics['rejected'])" icon="x-circle" tone="danger" />
+        </section>
+
         <x-admin.filter-panel padding="p-4 md:p-5">
             <h2 class="mb-3 text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ __('Filter cepat status persetujuan') }}</h2>
             <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status persetujuan') }}">
@@ -46,6 +53,25 @@
                 </x-ui.button>
             @endforeach
         </div>
+
+        <form
+            method="GET"
+            action="{{ route('admin.overtime-requests.index', ($filters['status'] ?? '') !== '' ? ['status' => $filters['status']] : []) }}"
+            class="mt-4 flex flex-wrap items-end gap-3 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark"
+        >
+            <x-ui.date-picker
+                mode="range"
+                name="from"
+                end-name="to"
+                :label="__('Rentang tanggal sesi')"
+                :value="$filters['from'] ?? ''"
+                :end-value="$filters['to'] ?? ''"
+            />
+            <div class="flex flex-wrap gap-2">
+                <x-ui.button type="submit" variant="outline" size="sm">{{ __('Terapkan') }}</x-ui.button>
+                <x-ui.button href="{{ route('admin.overtime-requests.index') }}" variant="ghost" size="sm">{{ __('Reset') }}</x-ui.button>
+            </div>
+        </form>
         </x-admin.filter-panel>
 
         <div class="space-y-3 md:hidden">

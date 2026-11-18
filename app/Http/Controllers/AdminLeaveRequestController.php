@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -17,15 +18,63 @@ class AdminLeaveRequestController extends Controller
 {
     public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'status' => ['nullable', 'string', Rule::in(array_column(LeaveRequestStatus::cases(), 'value'))],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ], [
+            'to.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.',
+        ]);
+
+        $status = isset($validated['status']) ? (string) $validated['status'] : null;
+
+        // Default ringkasan: bulan berjalan (WITA) selama kedua ujung kosong.
+        $today = Carbon::now(config('sanmal.reporting_timezone'));
+        $from = isset($validated['from']) ? (string) $validated['from'] : '';
+        $to = isset($validated['to']) ? (string) $validated['to'] : '';
+
+        if ($from === '' && $to === '') {
+            $from = $today->copy()->startOfMonth()->toDateString();
+            $to = $today->toDateString();
+        }
+
         $query = LeaveRequest::query()->with(['employee.user', 'leaveType', 'decidedBy']);
 
-        if ($request->filled('status') && LeaveRequestStatus::tryFrom($request->string('status')->toString())) {
-            $query->where('status', $request->string('status')->toString());
+        if ($status !== null) {
+            $query->where('status', $status);
         }
+
+        if ($from !== '') {
+            $query->whereDate('end_date', '>=', $from);
+        }
+
+        if ($to !== '') {
+            $query->whereDate('start_date', '<=', $to);
+        }
+
+        $baseQuery = (clone $query)->reorder();
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('status, count(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+        $filteredTotal = (clone $baseQuery)->count();
+        $pendingGlobal = LeaveRequest::query()->where('status', LeaveRequestStatus::Pending->value)->count();
+
+        $metrics = [
+            'total' => $filteredTotal,
+            'pending_global' => $pendingGlobal,
+            'pending' => (int) ($statusCounts[LeaveRequestStatus::Pending->value] ?? 0),
+            'approved' => (int) ($statusCounts[LeaveRequestStatus::Approved->value] ?? 0),
+            'rejected' => (int) ($statusCounts[LeaveRequestStatus::Rejected->value] ?? 0),
+        ];
 
         $requests = $query->latest()->paginate(20)->withQueryString();
 
-        return view('pages::admin.leave-requests.index', compact('requests'));
+        return view('pages::admin.leave-requests.index', [
+            'requests' => $requests,
+            'metrics' => $metrics,
+            'filters' => ['status' => $status, 'from' => $from, 'to' => $to],
+        ]);
     }
 
     public function show(LeaveRequest $leaveRequest): View

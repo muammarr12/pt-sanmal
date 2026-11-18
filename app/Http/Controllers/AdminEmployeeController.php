@@ -38,7 +38,7 @@ class AdminEmployeeController extends Controller
         $direction = $request->string('direction')->toString();
         $direction = in_array($direction, ['asc', 'desc'], true) ? $direction : 'asc';
 
-        $employees = Employee::query()
+        $query = Employee::query()
             ->select('employees.*')
             ->join('users', 'users.id', '=', 'employees.user_id')
             ->with('user')
@@ -52,12 +52,23 @@ class AdminEmployeeController extends Controller
             })
             ->when($request->status === 'active', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', false))
             ->when($request->status === 'pending', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', true))
-            ->when($request->status === 'inactive', fn ($query) => $query->where('users.is_active', false))
+            ->when($request->status === 'inactive', fn ($query) => $query->where('users.is_active', false));
+
+        $baseQuery = (clone $query)->reorder();
+
+        $metrics = [
+            'total' => (clone $baseQuery)->count(),
+            'active' => (clone $baseQuery)->where('users.is_active', true)->where('users.must_change_password', false)->count(),
+            'pending' => (clone $baseQuery)->where('users.is_active', true)->where('users.must_change_password', true)->count(),
+            'inactive' => (clone $baseQuery)->where('users.is_active', false)->count(),
+        ];
+
+        $employees = $query
             ->orderBy($sortColumns[$sort], $direction)
             ->orderBy('employees.employee_number')
             ->paginate(20)->withQueryString();
 
-        return view('pages::admin.employees.index', compact('employees', 'sort', 'direction'));
+        return view('pages::admin.employees.index', compact('employees', 'sort', 'direction', 'metrics'));
     }
 
     public function create(EmployeeNumberGenerator $employeeNumberGenerator): View

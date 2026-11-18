@@ -11,6 +11,13 @@
 
         <x-admin.flash-message />
 
+        <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+            <x-ui.metric :label="__('Total Permohonan')" :value="number_format($metrics['total'])" icon="users" tone="brand" />
+            <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'])" icon="clock" tone="warning" hint="{{ __('Seluruh antrian, tanpa filter') }}" />
+            <x-ui.metric :label="__('Disetujui')" :value="number_format($metrics['approved'])" icon="check-circle" tone="success" />
+            <x-ui.metric :label="__('Ditolak')" :value="number_format($metrics['rejected'])" icon="x-circle" tone="danger" />
+        </section>
+
         @php
             $statusPills = ['' => __('Semua')] + collect(\App\Enums\LeaveRequestStatus::cases())
                 ->mapWithKeys(fn ($status) => [$status->value => $status->label()])
@@ -48,6 +55,25 @@
                 </x-ui.button>
             @endforeach
         </div>
+
+            <form
+                method="GET"
+                action="{{ route('admin.leave-requests.index', ($filters['status'] ?? '') !== '' ? ['status' => $filters['status']] : []) }}"
+                class="mt-4 flex flex-wrap items-end gap-3 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark"
+            >
+                <x-ui.date-picker
+                    mode="range"
+                    name="from"
+                    end-name="to"
+                    :label="__('Rentang tanggal periode')"
+                    :value="$filters['from'] ?? ''"
+                    :end-value="$filters['to'] ?? ''"
+                />
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.button type="submit" variant="outline" size="sm">{{ __('Terapkan') }}</x-ui.button>
+                    <x-ui.button href="{{ route('admin.leave-requests.index') }}" variant="ghost" size="sm">{{ __('Reset') }}</x-ui.button>
+                </div>
+            </form>
         </x-admin.filter-panel>
 
 

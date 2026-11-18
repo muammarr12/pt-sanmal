@@ -18,7 +18,7 @@ class AdminProjectController extends Controller
 {
     public function index(Request $request): View
     {
-        $projects = Project::query()
+        $query = Project::query()
             ->with(['client', 'location'])
             ->withCount('attendanceRecords')
             ->when($request->filled('q'), fn ($query) => $query->where(function ($nested) use ($request): void {
@@ -29,13 +29,30 @@ class AdminProjectController extends Controller
             ->when($request->filled('client_id'), fn ($query) => $query->where('client_id', $request->integer('client_id')))
             ->when($request->filled('location_id'), fn ($query) => $query->where('location_id', $request->integer('location_id')))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
-            ->when($request->filled('project_type'), fn ($query) => $query->where('project_type', $request->string('project_type')->toString()))
+            ->when($request->filled('project_type'), fn ($query) => $query->where('project_type', $request->string('project_type')->toString()));
+
+        $baseQuery = (clone $query)->reorder();
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('status, count(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $metrics = [
+            'total' => (clone $baseQuery)->count(),
+            'pending' => (int) ($statusCounts[ProjectStatus::Pending->value] ?? 0),
+            'active' => (int) ($statusCounts[ProjectStatus::Active->value] ?? 0),
+            'completed' => (int) ($statusCounts[ProjectStatus::Completed->value] ?? 0),
+            'cancelled' => (int) ($statusCounts[ProjectStatus::Cancelled->value] ?? 0),
+        ];
+
+        $projects = $query
             ->orderByDesc('created_at')
             ->paginate(20)
             ->withQueryString();
 
         return view('pages::admin.projects.index', [
             'projects' => $projects,
+            'metrics' => $metrics,
             'clients' => Client::query()->orderBy('name')->get(),
             'locations' => Location::query()
                 ->with('client')

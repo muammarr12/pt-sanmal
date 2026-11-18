@@ -76,7 +76,10 @@ it('shows accurate employee request status summaries for the complete filtered c
         ]);
     }
 
-    $response = $this->actingAs($user)->get(route('leave-requests.index'));
+    $response = $this->actingAs($user)->get(route('leave-requests.index', [
+        'from' => '2026-11-01',
+        'to' => '2026-11-30',
+    ]));
 
     $response->assertOk()
         ->assertSee('data-status-count="total">32', false)
@@ -86,7 +89,11 @@ it('shows accurate employee request status summaries for the complete filtered c
         ->assertSee('md:block lg:hidden', false)
         ->assertDontSee('Filter cepat status');
 
-    $filteredResponse = $this->actingAs($user)->get(route('leave-requests.index', ['status' => 'pending']));
+    $filteredResponse = $this->actingAs($user)->get(route('leave-requests.index', [
+        'status' => 'pending',
+        'from' => '2026-11-01',
+        'to' => '2026-11-30',
+    ]));
 
     $filteredResponse->assertOk()
         ->assertSee('data-status-count="total">8', false)

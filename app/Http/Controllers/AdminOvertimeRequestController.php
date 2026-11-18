@@ -10,22 +10,73 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminOvertimeRequestController extends Controller
 {
     public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'status' => ['nullable', 'string', Rule::in(array_column(OvertimeApprovalStatus::cases(), 'value'))],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ], [
+            'to.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.',
+        ]);
+
+        $status = isset($validated['status']) ? (string) $validated['status'] : null;
+
+        // Default ringkasan: bulan berjalan (WITA) selama kedua ujung kosong.
+        $today = Carbon::now(config('sanmal.reporting_timezone'));
+        $from = isset($validated['from']) ? (string) $validated['from'] : '';
+        $to = isset($validated['to']) ? (string) $validated['to'] : '';
+
+        if ($from === '' && $to === '') {
+            $from = $today->copy()->startOfMonth()->toDateString();
+            $to = $today->toDateString();
+        }
+
         $query = OvertimeRequest::query()
             ->with(['employee.user', 'clockInRecord', 'startRecord', 'clockOutRecord', 'decidedBy']);
 
-        if ($request->filled('status') && OvertimeApprovalStatus::tryFrom($request->string('status')->toString())) {
-            $query->where('approval_status', $request->string('status')->toString());
+        if ($status !== null) {
+            $query->where('approval_status', $status);
         }
+
+        if ($from !== '') {
+            $query->whereDate('session_date', '>=', $from);
+        }
+
+        if ($to !== '') {
+            $query->whereDate('session_date', '<=', $to);
+        }
+
+        $baseQuery = (clone $query)->reorder();
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('approval_status, count(*) as aggregate')
+            ->groupBy('approval_status')
+            ->pluck('aggregate', 'approval_status');
+        $filteredTotal = (clone $baseQuery)->count();
+        $pendingGlobal = OvertimeRequest::query()
+            ->where('approval_status', OvertimeApprovalStatus::Pending->value)
+            ->count();
+
+        $metrics = [
+            'total' => $filteredTotal,
+            'pending_global' => $pendingGlobal,
+            'pending' => (int) ($statusCounts[OvertimeApprovalStatus::Pending->value] ?? 0),
+            'approved' => (int) ($statusCounts[OvertimeApprovalStatus::Approved->value] ?? 0),
+            'rejected' => (int) ($statusCounts[OvertimeApprovalStatus::Rejected->value] ?? 0),
+        ];
 
         $requests = $query->latest('scheduled_start_at')->paginate(20)->withQueryString();
 
-        return view('pages::admin.overtime-requests.index', compact('requests'));
+        return view('pages::admin.overtime-requests.index', [
+            'requests' => $requests,
+            'metrics' => $metrics,
+            'filters' => ['status' => $status, 'from' => $from, 'to' => $to],
+        ]);
     }
 
     public function show(OvertimeRequest $overtimeRequest): View

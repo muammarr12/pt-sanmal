@@ -26,6 +26,12 @@
 
         <x-admin.flash-message />
 
+        <section aria-label="{{ __('Ringkasan client') }}" class="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+            <x-ui.metric :label="__('Total Client')" :value="number_format($metrics['clients'])" icon="building-office" tone="brand" />
+            <x-ui.metric :label="__('Site')" :value="number_format($metrics['sites'])" icon="map-pin" tone="info" />
+            <x-ui.metric :label="__('Office Internal')" :value="number_format($metrics['offices'])" icon="building-office-2" tone="neutral" />
+        </section>
+
         @php
             $activeFilterSummary = $term !== '' ? '1 aktif' : '0 aktif';
         @endphp

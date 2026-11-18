@@ -9,6 +9,14 @@
 
         <x-admin.flash-message />
 
+        <section aria-label="{{ __('Ringkasan proyek') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+            <x-ui.metric :label="__('Total Proyek')" :value="number_format($metrics['total'])" icon="briefcase" tone="brand" />
+            <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending'])" icon="clock" tone="warning" />
+            <x-ui.metric :label="__('Sedang Dikerjakan')" :value="number_format($metrics['active'])" icon="arrow-path" tone="info" />
+            <x-ui.metric :label="__('Selesai')" :value="number_format($metrics['completed'])" icon="check-circle" tone="success" />
+            <x-ui.metric :label="__('Dibatalkan')" :value="number_format($metrics['cancelled'])" icon="x-circle" tone="danger" />
+        </section>
+
         @php
             $activeFilterCount = collect(request()->only(['q', 'client_id', 'location_id', 'project_type', 'status']))
                 ->filter(fn ($value) => filled($value))

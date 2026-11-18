@@ -46,7 +46,24 @@ class AdminClientController extends Controller
             ->paginate(10, ['*'], 'office_page')
             ->withQueryString();
 
-        return view('pages::admin.clients.index', compact('clients', 'offices', 'term'));
+        $siteCount = Location::query()
+            ->where('type', 'site')
+            ->when($term !== '', fn ($query) => $query->where(function ($nested) use ($term): void {
+                $nested->where('name', 'like', "%{$term}%")
+                    ->orWhere('address', 'like', "%{$term}%");
+            }))
+            ->count();
+
+        return view('pages::admin.clients.index', [
+            'clients' => $clients,
+            'offices' => $offices,
+            'metrics' => [
+                'clients' => $clients->total(),
+                'sites' => $siteCount,
+                'offices' => $offices->total(),
+            ],
+            'term' => $term,
+        ]);
     }
 
     public function show(Client $client): View

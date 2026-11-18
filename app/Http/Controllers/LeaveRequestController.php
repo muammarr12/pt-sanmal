@@ -32,7 +32,7 @@ class LeaveRequestController extends Controller
         $employee = $request->user()->employee;
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
 
-        $filters = $this->validatedFilters($request);
+        $filters = $this->validatedFilters($request, useCurrentMonthDefault: true);
         $employee->leaveRequests()->whereIn('status', ['approved', 'rejected'])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
         $employee->overtimeRequests()->whereIn('approval_status', ['approved', 'rejected'])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
         $employee->attendanceCorrections()->whereIn('status', ['approved', 'rejected'])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
@@ -206,7 +206,7 @@ class LeaveRequestController extends Controller
      * Normalize the existing request models for one read-only employee list.
      * Approval status and operational overtime state remain separate.
      */
-    private function validatedFilters(Request $request): array
+    private function validatedFilters(Request $request, bool $useCurrentMonthDefault = false): array
     {
         $validated = $request->validate([
             'type' => ['nullable', 'string', Rule::in(self::TYPES)],
@@ -220,11 +220,20 @@ class LeaveRequestController extends Controller
             'to.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.',
         ]);
 
+        $from = isset($validated['from']) ? date('Y-m-d', strtotime($validated['from'])) : '';
+        $to = isset($validated['to']) ? date('Y-m-d', strtotime($validated['to'])) : '';
+
+        if ($useCurrentMonthDefault && $from === '' && $to === '') {
+            $today = now(config('sanmal.reporting_timezone'));
+            $from = $today->copy()->startOfMonth()->toDateString();
+            $to = $today->toDateString();
+        }
+
         return [
             'type' => $validated['type'] ?? '',
             'status' => $validated['status'] ?? '',
-            'from' => isset($validated['from']) ? date('Y-m-d', strtotime($validated['from'])) : '',
-            'to' => isset($validated['to']) ? date('Y-m-d', strtotime($validated['to'])) : '',
+            'from' => $from,
+            'to' => $to,
             'q' => trim($validated['q'] ?? ''),
             'sort' => $validated['sort'] ?? 'submitted',
             'direction' => $validated['direction'] ?? 'desc',

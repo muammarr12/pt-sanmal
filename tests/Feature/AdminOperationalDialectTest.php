@@ -83,6 +83,7 @@ test('admin overtime requests index emits dialect badge marker', function () {
 
     OvertimeRequest::query()->create([
         'employee_id' => $employee->id,
+        'session_date' => now('Asia/Makassar')->toDateString(),
         'scheduled_start_at' => now('Asia/Makassar'),
         'state' => OvertimeState::Scheduled,
         'approval_status' => OvertimeApprovalStatus::Pending,
