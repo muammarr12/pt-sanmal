@@ -33,7 +33,11 @@ class AdminProjectController extends Controller
 
         $baseQuery = (clone $query)->reorder();
         $statusCounts = (clone $baseQuery)
-            ->selectRaw('status, count(*) as aggregate')
+            // select() eksplisit dipanggil lebih dulu agar kolom bawaan model
+            // (projects.*) dan subquery withCount tidak ikut ter-select saat
+            // GROUP BY — MariaDB ONLY_FULL_GROUP_BY menolaknya.
+            ->select('status')
+            ->selectRaw('count(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
