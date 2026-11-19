@@ -547,7 +547,7 @@ new #[Title('Absensi')] class extends Component
         />
 
         <div class="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
-            <x-attendance.info-card class="sanmal-metric min-w-0 flex-1 basis-64"
+            <x-attendance.info-card class="min-w-0 flex-1 basis-64"
                 :title="__('Status kehadiran')"
                 :status="$attendanceStatus"
                 :status-color="$attendanceStatusColor"
@@ -579,7 +579,7 @@ new #[Title('Absensi')] class extends Component
                 @endif
             </x-attendance.info-card>
 
-            <x-attendance.info-card class="sanmal-metric min-w-0 flex-1 basis-64"
+            <x-attendance.info-card class="min-w-0 flex-1 basis-64"
                 :title="__('Lembur')"
                 :status="$overtimeStatus"
                 :status-color="$overtimeStatusColor"
