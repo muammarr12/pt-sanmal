@@ -25,8 +25,6 @@
         @endphp
 
         <x-admin.filter-panel :collapsible="true" padding="p-4 md:p-5">
-            <h2 class="mb-3 text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ __('Filter cepat status permohonan') }}</h2>
-
             <form
                 method="GET"
                 action="{{ route('admin.leave-requests.index', ($filters['status'] ?? '') !== '' ? ['status' => $filters['status']] : []) }}"
