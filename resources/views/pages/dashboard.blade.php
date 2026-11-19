@@ -275,11 +275,32 @@
                             </div>
                         </div>
 
-                        <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-                            <x-ui.metric :label="__('Hari hadir')" :value="number_format($monthly['presentDays'])" icon="calendar" tone="brand" hint="{{ __('Bulan berjalan') }}" />
-                            <x-ui.metric :label="__('Jam kerja')" :value="$formatDuration($monthly['workMinutes'])" icon="clock" tone="neutral" :hint="$monthly['workIsProvisional'] ? __('Perkiraan sementara') : __('Akumulasi jam absensi')" />
-                            <x-ui.metric :label="__('Belum lengkap')" :value="number_format($monthly['incompleteDays'])" icon="exclamation-triangle" tone="warning" hint="{{ __('Belum ada jam keluar') }}" />
-                            <x-ui.metric :label="__('Lembur')" :value="$formatDuration($monthly['overtimeMinutes'])" icon="clock" tone="brand" :hint="$monthly['overtimeNeedsReview'] ? __('Lembur perlu ditinjau') : ($monthly['overtimeIsProvisional'] ? __('Perkiraan sementara') : __('Akumulasi lembur'))" />
+                        <div class="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
+                                <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Hari hadir') }}</p>
+                                <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $monthly['presentDays'] }}</p>
+                            </div>
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
+                                <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Jam kerja') }}</p>
+                                <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['workMinutes']) }}</p>
+                                @if ($monthly['workIsProvisional'])
+                                    <p class="mt-1 text-[11px] font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
+                                @endif
+                            </div>
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
+                                <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Belum lengkap') }}</p>
+                                <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
+                            </div>
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
+                                <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
+                                <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['overtimeMinutes']) }}</p>
+                                @if ($monthly['overtimeIsProvisional'])
+                                    <p class="mt-1 text-[11px] font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
+                                @endif
+                                @if ($monthly['overtimeNeedsReview'])
+                                    <p class="mt-1 text-[11px] font-medium text-sanmal-danger-text">{{ __('Lembur perlu ditinjau') }}</p>
+                                @endif
+                            </div>
                         </div>
                     </x-ui.card>
                 </section>
@@ -299,10 +320,19 @@
                                 <x-ui.badge :color="$pending['total'] > 0 ? 'amber' : 'zinc'" class="shrink-0 px-3 py-1 text-xs font-semibold">{{ $pending['total'] }}</x-ui.badge>
                             </div>
 
-                            <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-                                <x-ui.metric :label="__('Koreksi')" :value="$pending['corrections']" icon="document-check" tone="neutral" hint="{{ __('Menunggu persetujuan') }}" />
-                                <x-ui.metric :label="__('Lembur')" :value="$pending['overtime']" icon="clock" tone="neutral" hint="{{ __('Menunggu persetujuan') }}" />
-                                <x-ui.metric :label="__('Izin/cuti')" :value="$pending['leave']" icon="calendar" tone="neutral" hint="{{ __('Menunggu persetujuan') }}" />
+                            <div class="mt-5 grid grid-cols-3 gap-2">
+                                <div class="min-w-0 rounded-xl bg-sanmal-surface-secondary/40 dark:bg-sanmal-surface-secondary-dark/30 p-3 text-center border border-sanmal-border/20 dark:border-white/[0.04]">
+                                    <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Koreksi') }}</p>
+                                    <p class="mt-1 text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $pending['corrections'] }}</p>
+                                </div>
+                                <div class="min-w-0 rounded-xl bg-sanmal-surface-secondary/40 dark:bg-sanmal-surface-secondary-dark/30 p-3 text-center border border-sanmal-border/20 dark:border-white/[0.04]">
+                                    <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
+                                    <p class="mt-1 text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $pending['overtime'] }}</p>
+                                </div>
+                                <div class="min-w-0 rounded-xl bg-sanmal-surface-secondary/40 dark:bg-sanmal-surface-secondary-dark/30 p-3 text-center border border-sanmal-border/20 dark:border-white/[0.04]">
+                                    <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Izin/cuti') }}</p>
+                                    <p class="mt-1 text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $pending['leave'] }}</p>
+                                </div>
                             </div>
 
                             @if ($pending['leaveBreakdown']->isNotEmpty())

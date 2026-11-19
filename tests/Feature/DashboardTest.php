@@ -100,7 +100,7 @@ test('employee dashboard does not expose administrative summary when no employee
         ->assertDontSee('Permohonan menunggu');
 });
 
-test('dashboard metric cards follow the standard metric pattern', function () {
+test('dashboard metric cards center labels and values without separators', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Employee])->save();
     Employee::create(['user_id' => $user->id]);
@@ -109,8 +109,9 @@ test('dashboard metric cards follow the standard metric pattern', function () {
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Ringkasan bulan ini')
-        ->assertSee('grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3', false)
-        ->assertSee('sanmal-metric', false);
+        ->assertSee('grid grid-cols-2 gap-3 xl:grid-cols-4', false)
+        ->assertSee('items-center', false)
+        ->assertSee('text-center', false);
 
     $document = new DOMDocument;
     @$document->loadHTML($response->getContent());
@@ -122,14 +123,6 @@ test('dashboard metric cards follow the standard metric pattern', function () {
     }
 
     expect($document->saveHTML($monthlySummary))->not->toContain('divide-sanmal-border');
-
-    $metricCards = $xpath->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' sanmal-metric ')]");
-    expect($metricCards->length)->toBeGreaterThanOrEqual(4);
-
-    foreach ($metricCards as $card) {
-        $classes = $card instanceof DOMElement ? $card->getAttribute('class') : '';
-        expect(str_contains($classes, 'text-center'))->toBeFalse();
-    }
 });
 
 test('employee dashboard presents a clear no-record state without fabricated attendance metrics', function () {
