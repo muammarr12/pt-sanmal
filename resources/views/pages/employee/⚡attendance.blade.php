@@ -961,11 +961,11 @@ new #[Title('Absensi')] class extends Component
                     <flux:heading size="lg">{{ __('Ajukan lembur') }}</flux:heading>
                     <flux:subheading>{{ __('Pengajuan dapat dibuat sebelum clock-in. Tentukan waktu mulai; alasan bersifat opsional. Waktu selesai dicatat dari clock-out aktual. Jika jadwal tiba sebelum admin menyetujui, Anda tetap harus mengambil foto konfirmasi lembur.') }}</flux:subheading>
                 </div>
-                <x-ui.input
+                <x-ui.date-picker
                     name="overtimeStartAt"
-                    wire:model="overtimeStartAt"
+                    start-model="overtimeStartAt"
+                    with-time
                     :label="__('Waktu mulai lembur')"
-                    type="datetime-local"
                     required
                 />
                 <x-ui.textarea

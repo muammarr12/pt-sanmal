@@ -41,3 +41,23 @@ test('admin project form uses shared flatpickr datepicker instead of raw date in
     $response->assertDontSee('type="date"');
     $response->assertSee('data-date-picker-root', false);
 });
+
+test('employee overtime pages use shared flatpickr datepicker instead of raw datetime inputs', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $this->actingAs($user);
+
+    // Modal "Ajukan lembur" pada halaman absensi
+    $responseAttendance = $this->get(route('attendance'));
+    $responseAttendance->assertOk();
+    $responseAttendance->assertDontSee('type="datetime-local"', false);
+    $responseAttendance->assertSee('data-date-picker-root', false);
+
+    // Halaman pengajuan lembur
+    $responseOvertime = $this->get(route('overtime-requests.index'));
+    $responseOvertime->assertOk();
+    $responseOvertime->assertDontSee('type="datetime-local"', false);
+    $responseOvertime->assertSee('data-date-picker-root', false);
+});

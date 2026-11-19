@@ -4,6 +4,8 @@ import test from 'node:test';
 import {
     createDatePicker,
     formatDateOnly,
+    parseDateInput,
+    formatDateValue,
     parseDateOnly,
 } from '../../resources/js/components/date-picker.js';
 
@@ -163,6 +165,52 @@ test('parses and serializes date-only values without UTC conversion', () => {
     assert.equal(formatDateOnly(date), '2026-11-10');
     assert.throws(() => parseDateOnly('2026-02-30'), /valid calendar date/);
     assert.throws(() => parseDateOnly('2026-2-03'), /YYYY-MM-DD/);
+});
+
+test('parses and serializes datetime values without UTC conversion', () => {
+    const date = parseDateInput('2026-11-19T18:30', true);
+
+    assert.equal(formatDateValue(date, true), '2026-11-19T18:30');
+    assert.equal(formatDateValue(date, false), '2026-11-19');
+    assert.equal(formatDateValue(parseDateInput('2026-11-19', true), true), '2026-11-19T00:00');
+    assert.equal(parseDateInput('2026-02-30T10:00', true), null);
+});
+
+test('time-aware picker keeps the backend datetime format', () => {
+    const harness = createHarness({
+        mode: 'single',
+        withTime: true,
+        startValue: '2026-11-19T18:30',
+    });
+
+    harness.component.init();
+
+    assert.equal(harness.options.enableTime, true);
+    assert.equal(harness.options.time_24hr, true);
+    assert.equal(harness.options.dateFormat, 'Y-m-d\\TH:i');
+    assert.equal(formatDateValue(harness.options.defaultDate, true), '2026-11-19T18:30');
+
+    harness.options.onChange([new Date(2026, 10, 19, 7, 5)], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-11-19T07:05');
+    assert.deepEqual(harness.start.events, [{ type: 'input', bubbles: true }]);
+});
+
+test('date-only pickers keep the plain date format', () => {
+    const harness = createHarness({
+        mode: 'single',
+        withTime: false,
+        startValue: '2026-11-19',
+    });
+
+    harness.component.init();
+
+    assert.equal(harness.options.enableTime, false);
+    assert.equal(harness.options.dateFormat, 'j F Y');
+
+    harness.options.onChange([new Date(2026, 10, 19)], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-11-19');
 });
 
 test('single-date selection returns focus when Flatpickr closes', () => {

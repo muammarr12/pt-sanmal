@@ -14,10 +14,10 @@
             <flux:text class="mt-1 text-sm">{{ __('Pengajuan dapat dibuat sebelum clock-in, termasuk beberapa hari sebelumnya. Jadwal hanya memerlukan waktu mulai; selesai lembur dicatat saat clock-out.') }}</flux:text>
             <form method="POST" action="{{ route('overtime-requests.store') }}" class="mt-5 flex flex-col gap-4">
                 @csrf
-                <x-ui.input
+                <x-ui.date-picker
                     name="scheduled_start_at"
+                    with-time
                     :label="__('Jadwal mulai')"
-                    type="datetime-local"
                     :value="old('scheduled_start_at')"
                     required
                 />
