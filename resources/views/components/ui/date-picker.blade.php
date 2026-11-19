@@ -3,7 +3,6 @@
     'endName' => null,
     'id' => null,
     'mode' => 'single',
-    'withTime' => false,
     'label' => null,
     'description' => null,
     'value' => null,
@@ -54,12 +53,9 @@
     $endValue = $mode === 'range' ? old($endName, $endValue ?? '') : '';
     $errorBag = $errors ?? null;
     $hasError = $showError && (($errorBag?->has($name) ?? false) || ($mode === 'range' && filled($endName) && ($errorBag?->has($endName) ?? false)));
-    $resolvedPlaceholder = $placeholder ?? ($withTime
-        ? __('Pilih tanggal & waktu')
-        : ($mode === 'range' ? __('Pilih rentang tanggal') : __('Pilih tanggal')));
+    $resolvedPlaceholder = $placeholder ?? ($mode === 'range' ? __('Pilih rentang tanggal') : __('Pilih tanggal'));
     $pickerConfig = [
         'mode' => $mode,
-        'withTime' => (bool) $withTime,
         'startValue' => (string) $startValue,
         'endValue' => (string) $endValue,
         'minDate' => $minDate,

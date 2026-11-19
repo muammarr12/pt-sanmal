@@ -3,46 +3,6 @@ import { Indonesian } from 'flatpickr/dist/l10n/id.js';
 
 const DISPLAY_FORMAT = 'j F Y';
 const RANGE_SEPARATOR = ' sampai ';
-const DATE_TIME_FORMAT = 'Y-m-d\\TH:i';
-const DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
-
-export function parseDateInput(value, withTime = false) {
-    if (typeof value === 'string' && withTime && DATE_TIME_PATTERN.test(value)) {
-        const [year, month, day, hour, minute] = value.split(/[-T:]/).map(Number);
-        const date = new Date(0);
-
-        date.setFullYear(year, month - 1, day);
-        date.setHours(hour, minute, 0, 0);
-
-        if (
-            date.getFullYear() !== year
-            || date.getMonth() !== month - 1
-            || date.getDate() !== day
-            || date.getHours() !== hour
-            || date.getMinutes() !== minute
-        ) {
-            return null;
-        }
-
-        return date;
-    }
-
-    return parseOptionalDate(value);
-}
-
-export function formatDateValue(date, withTime = false) {
-    const dateOnly = formatDateOnly(date);
-
-    if (!withTime) {
-        return dateOnly;
-    }
-
-    return dateOnly
-        + 'T'
-        + String(date.getHours()).padStart(2, '0')
-        + ':'
-        + String(date.getMinutes()).padStart(2, '0');
-}
 
 export function parseDateOnly(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -101,28 +61,15 @@ function parseConstraintDate(value, name) {
     }
 }
 
-function isOutsideConstraints(date, minDate, maxDate, withTime = false) {
-    if (!minDate && !maxDate) {
-        return false;
-    }
-
-    if (withTime) {
-        const dateKey = formatDateOnly(date);
-
-        return Boolean(
-            (minDate && dateKey < formatDateOnly(minDate))
-            || (maxDate && dateKey > formatDateOnly(maxDate))
-        );
-    }
-
+function isOutsideConstraints(date, minDate, maxDate) {
     return Boolean(
         (minDate && date < minDate)
         || (maxDate && date > maxDate)
     );
 }
 
-function valuesFromDates(dates, mode, withTime = false) {
-    const selected = (dates ?? []).map((date) => formatDateValue(date, withTime));
+function valuesFromDates(dates, mode) {
+    const selected = (dates ?? []).map(formatDateOnly);
 
     return {
         start: selected[0] ?? '',
@@ -134,7 +81,6 @@ export function createDatePicker(config = {}, dependencies = {}) {
     const flatpickrFactory = dependencies.flatpickrFactory ?? flatpickr;
     const locale = dependencies.locale ?? Indonesian;
     const mode = config.mode ?? 'single';
-    const withTime = Boolean(config.withTime);
 
     if (!['single', 'range'].includes(mode)) {
         throw new TypeError('Date picker mode must be single or range.');
@@ -159,8 +105,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
         },
 
         get initialDates() {
-            const start = parseDateInput(this.startValue, withTime);
-            const end = parseDateInput(this.endValue, withTime);
+            const start = parseOptionalDate(this.startValue);
+            const end = parseOptionalDate(this.endValue);
             const hasInvalidStart = Boolean(this.startValue) && !start;
             const hasInvalidEnd = Boolean(this.endValue) && !end;
             const minDate = parseConstraintDate(config.minDate, 'minDate');
@@ -168,14 +114,14 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
             if (mode === 'single') {
                 this.hasInvalidInitialValue = hasInvalidStart
-                    || Boolean(start && isOutsideConstraints(start, minDate, maxDate, withTime));
+                    || Boolean(start && isOutsideConstraints(start, minDate, maxDate));
 
                 return start && !this.hasInvalidInitialValue ? start : null;
             }
 
             const hasOutOfBoundsEndpoint = [start, end]
                 .filter(Boolean)
-                .some((date) => isOutsideConstraints(date, minDate, maxDate, withTime));
+                .some((date) => isOutsideConstraints(date, minDate, maxDate));
 
             if (hasInvalidStart || hasInvalidEnd || hasOutOfBoundsEndpoint || (start && end && end < start)) {
                 this.hasInvalidInitialValue = true;
@@ -226,9 +172,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
             this.instance = flatpickrFactory(this.$refs.input, {
                 mode,
-                dateFormat: withTime ? DATE_TIME_FORMAT : DISPLAY_FORMAT,
-                enableTime: withTime,
-                time_24hr: withTime,
+                dateFormat: DISPLAY_FORMAT,
                 rangeSeparator: RANGE_SEPARATOR,
                 defaultDate: initialDates,
                 minDate: minDate ?? undefined,
@@ -276,7 +220,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 },
                 onChange: (selectedDates, _dateString, instance) => {
                     if (mode === 'range' && this.hasEndOnlyInitialValue && selectedDates.length === 1) {
-                        const existingEnd = parseDateInput(this.endValue, withTime);
+                        const existingEnd = parseOptionalDate(this.endValue);
                         const selectedStart = selectedDates[0];
 
                         this.hasEndOnlyInitialValue = false;
@@ -318,24 +262,19 @@ export function createDatePicker(config = {}, dependencies = {}) {
         },
 
         initialDisplayValue() {
-            const formatDisplayDateTime = (date) => new Intl.DateTimeFormat('id-ID', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-                ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
-            }).format(date);
-
             if (mode === 'single') {
-                const parsed = parseDateInput(this.startValue, withTime);
-
-                return parsed ? formatDisplayDateTime(parsed) : this.startValue;
+                return this.startValue;
             }
 
             const formatDisplayDate = (value) => {
-                const date = parseDateInput(value, withTime);
+                const date = parseOptionalDate(value);
 
                 return date
-                    ? formatDisplayDateTime(date)
+                    ? new Intl.DateTimeFormat('id-ID', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                    }).format(date)
                     : value;
             };
 
@@ -358,7 +297,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
             }
 
             const hadInvalidInitialValue = this.hasInvalidInitialValue;
-            const values = valuesFromDates(selectedDates, mode, withTime);
+            const values = valuesFromDates(selectedDates, mode);
             this.startValue = values.start;
             this.endValue = values.end;
             this.hasInvalidInitialValue = false;
