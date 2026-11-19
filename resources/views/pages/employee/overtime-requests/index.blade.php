@@ -37,18 +37,26 @@
             @forelse ($requests as $request)
                 <x-ui.card padding="p-4">
                     <article x-data="{ cancelOvertimeOpen: false }">
-                        <div class="flex flex-wrap items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <p class="font-medium text-[var(--sanmal-text-primary)]">{{ __('Mulai terjadwal:') }} {{ $request->scheduledStartLocal()->format('D, d M Y · H:i') }}</p>
-                                @if ($request->reason)
-                                    <p class="mt-1 whitespace-pre-line text-sm text-[var(--sanmal-text-secondary)]">{{ $request->reason }}</p>
-                                @endif
+                        <header class="flex min-w-0 items-start justify-between gap-3">
+                            <div class="flex min-w-0 flex-1 items-start gap-3">
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sanmal-surface-secondary text-sanmal-brand-blue dark:bg-sanmal-surface-secondary-dark/70 dark:text-sanmal-brand-yellow">
+                                    <flux:icon name="clock" class="size-4" />
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="break-words font-medium text-[var(--sanmal-text-primary)]">{{ __('Mulai terjadwal:') }} {{ $request->scheduledStartLocal()->format('D, d M Y · H:i') }}</p>
+                                    <p class="mt-1.5 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-md bg-sanmal-surface-secondary px-2 py-1 text-xs text-sanmal-text-secondary dark:bg-sanmal-surface-secondary-dark/70">
+                                        <span class="font-medium text-[var(--sanmal-text-primary)]">{{ __('Proses lembur') }}:</span>
+                                        <x-ui.badge size="sm" :color="$request->state->badgeColor()" :data-status-token="$request->state->presentationToken()">{{ $request->state->label() }}</x-ui.badge>
+                                    </p>
+                                    @if ($request->reason)
+                                        <p class="mt-2 whitespace-pre-line break-words text-sm text-[var(--sanmal-text-secondary)]">{{ $request->reason }}</p>
+                                    @endif
+                                </div>
                             </div>
-                            <div class="flex flex-wrap gap-2">
-                                <x-ui.badge :color="$request->approval_status->badgeColor()" :data-status-token="$request->approval_status->presentationToken()">{{ $request->approval_status->label() }}</x-ui.badge>
-                                <x-ui.badge :color="$request->state->badgeColor()" :data-status-token="$request->state->presentationToken()">{{ $request->state->label() }}</x-ui.badge>
+                            <div class="shrink-0">
+                                <x-ui.badge size="sm" :color="$request->approval_status->badgeColor()" :data-status-token="$request->approval_status->presentationToken()">{{ $request->approval_status->label() }}</x-ui.badge>
                             </div>
-                        </div>
+                        </header>
                         @if ($request->decision_note)
                             <div class="mt-3 rounded-xl bg-sanmal-surface-secondary/70 p-3 text-sm text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark/60">
                                 <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Catatan admin:') }}</span> {{ $request->decision_note }}
