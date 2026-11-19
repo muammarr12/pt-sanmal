@@ -12,10 +12,10 @@
         <x-admin.flash-message />
 
         <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Total Permohonan')" :value="number_format($metrics['total'])" icon="users" tone="brand" />
+            <x-ui.metric :label="__('Total Permohonan')" :value="number_format($metrics['total'])" icon="users" tone="brand" hint="{{ __('Sesuai filter aktif') }}" />
             <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'])" icon="clock" tone="pending" hint="{{ __('Seluruh antrian, tanpa filter') }}" />
-            <x-ui.metric :label="__('Disetujui')" :value="number_format($metrics['approved'])" icon="check-circle" tone="success" />
-            <x-ui.metric :label="__('Ditolak')" :value="number_format($metrics['rejected'])" icon="x-circle" tone="danger" />
+            <x-ui.metric :label="__('Disetujui')" :value="number_format($metrics['approved'])" icon="check-circle" tone="success" hint="{{ __('Telah disetujui') }}" />
+            <x-ui.metric :label="__('Ditolak')" :value="number_format($metrics['rejected'])" icon="x-circle" tone="danger" hint="{{ __('Tidak disetujui') }}" />
         </section>
 
         @php

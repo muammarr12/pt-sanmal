@@ -276,10 +276,10 @@
                         </div>
 
                         <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-                            <x-ui.metric :label="__('Hari hadir')" :value="number_format($monthly['presentDays'])" icon="calendar" tone="brand" />
-                            <x-ui.metric :label="__('Jam kerja')" :value="$formatDuration($monthly['workMinutes'])" icon="clock" tone="neutral" :hint="$monthly['workIsProvisional'] ? __('Perkiraan sementara') : null" />
-                            <x-ui.metric :label="__('Belum lengkap')" :value="number_format($monthly['incompleteDays'])" icon="exclamation-triangle" tone="warning" />
-                            <x-ui.metric :label="__('Lembur')" :value="$formatDuration($monthly['overtimeMinutes'])" icon="clock" tone="brand" :hint="$monthly['overtimeNeedsReview'] ? __('Lembur perlu ditinjau') : ($monthly['overtimeIsProvisional'] ? __('Perkiraan sementara') : null)" />
+                            <x-ui.metric :label="__('Hari hadir')" :value="number_format($monthly['presentDays'])" icon="calendar" tone="brand" hint="{{ __('Bulan berjalan') }}" />
+                            <x-ui.metric :label="__('Jam kerja')" :value="$formatDuration($monthly['workMinutes'])" icon="clock" tone="neutral" :hint="$monthly['workIsProvisional'] ? __('Perkiraan sementara') : __('Akumulasi jam absensi')" />
+                            <x-ui.metric :label="__('Belum lengkap')" :value="number_format($monthly['incompleteDays'])" icon="exclamation-triangle" tone="warning" hint="{{ __('Belum ada jam keluar') }}" />
+                            <x-ui.metric :label="__('Lembur')" :value="$formatDuration($monthly['overtimeMinutes'])" icon="clock" tone="brand" :hint="$monthly['overtimeNeedsReview'] ? __('Lembur perlu ditinjau') : ($monthly['overtimeIsProvisional'] ? __('Perkiraan sementara') : __('Akumulasi lembur'))" />
                         </div>
                     </x-ui.card>
                 </section>
@@ -300,9 +300,9 @@
                             </div>
 
                             <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-                                <x-ui.metric :label="__('Koreksi')" :value="$pending['corrections']" icon="document-check" tone="neutral" />
-                                <x-ui.metric :label="__('Lembur')" :value="$pending['overtime']" icon="clock" tone="neutral" />
-                                <x-ui.metric :label="__('Izin/cuti')" :value="$pending['leave']" icon="calendar" tone="neutral" />
+                                <x-ui.metric :label="__('Koreksi')" :value="$pending['corrections']" icon="document-check" tone="neutral" hint="{{ __('Menunggu persetujuan') }}" />
+                                <x-ui.metric :label="__('Lembur')" :value="$pending['overtime']" icon="clock" tone="neutral" hint="{{ __('Menunggu persetujuan') }}" />
+                                <x-ui.metric :label="__('Izin/cuti')" :value="$pending['leave']" icon="calendar" tone="neutral" hint="{{ __('Menunggu persetujuan') }}" />
                             </div>
 
                             @if ($pending['leaveBreakdown']->isNotEmpty())

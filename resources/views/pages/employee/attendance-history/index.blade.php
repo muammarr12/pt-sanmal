@@ -29,9 +29,9 @@
 
         <div class="flex flex-col gap-3 sm:gap-5">
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-3 gap-2 sm:gap-3">
-            <x-ui.metric :label="__('Hari hadir')" :value="number_format($summary['present_days'])" icon="calendar" tone="brand" />
-            <x-ui.metric :label="__('Absensi lengkap')" :value="number_format($summary['complete_days'])" icon="check-circle" tone="success" />
-            <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($summary['needs_review_days'])" icon="exclamation-triangle" tone="warning" />
+            <x-ui.metric :label="__('Hari hadir')" :value="number_format($summary['present_days'])" icon="calendar" tone="brand" hint="{{ __('Pada rentang ini') }}" />
+            <x-ui.metric :label="__('Absensi lengkap')" :value="number_format($summary['complete_days'])" icon="check-circle" tone="success" hint="{{ __('Masuk & pulang tercatat') }}" />
+            <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($summary['needs_review_days'])" icon="exclamation-triangle" tone="warning" hint="{{ __('Ada temuan') }}" />
         </section>
 
         <x-ui.filter-panel

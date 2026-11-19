@@ -709,8 +709,7 @@ body.dark .sanmal-metric {
 
 .sanmal-metric .sanmal-metric-label {
     font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
 }
 
 .sanmal-metric .sanmal-metric-value {

@@ -221,12 +221,12 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             @foreach ([
-                ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users'],
-                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle'],
-                ['label' => 'Perlu Perhatian', 'value' => $this->report['metrics']['needs_attention'], 'tone' => 'warning', 'icon' => 'exclamation-triangle'],
-                ['label' => 'Belum Hadir', 'value' => $this->report['metrics']['no_record'], 'tone' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand', 'icon' => 'clock'],
+                ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users', 'hint' => 'Terdaftar'],
+                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle', 'hint' => 'Tercatat hadir'],
+                ['label' => 'Perlu Perhatian', 'value' => $this->report['metrics']['needs_attention'], 'tone' => 'warning', 'icon' => 'exclamation-triangle', 'hint' => 'Temuan & anomali'],
+                ['label' => 'Belum Hadir', 'value' => $this->report['metrics']['no_record'], 'tone' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand', 'icon' => 'clock', 'hint' => 'Tanpa catatan'],
             ] as $metric)
-                <x-ui.metric :label="__($metric['label'])" :value="number_format($metric['value'])" :icon="$metric['icon']" :tone="$metric['tone']" />
+                <x-ui.metric :label="__($metric['label'])" :value="number_format($metric['value'])" :icon="$metric['icon']" :tone="$metric['tone']" :hint="$metric['hint']" />
             @endforeach
         </section>
 
