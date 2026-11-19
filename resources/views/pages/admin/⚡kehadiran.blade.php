@@ -1062,7 +1062,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                         </x-ui.card>
                     @endforeach
 
-                    <div class="col-span-full pt-1">{{ $records->links() }}</div>
                 </div>
             <div class="attendance-desktop-table">
             <flux:table class="w-full">
@@ -1170,8 +1169,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                         @endforeach
                     </flux:table.rows>
                 </flux:table>
-                <div class="pt-1">{{ $records->links() }}</div>
             </div>
+            {{ $records->links() }}
             @foreach ($records as $record)
                 <flux:modal :name="'attendance-detail-'.$record->id" class="max-w-lg">
                     <div class="space-y-4">

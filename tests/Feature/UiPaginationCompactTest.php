@@ -2,7 +2,7 @@
 
 use Illuminate\Pagination\LengthAwarePaginator;
 
-it('renders compact pagination with a range summary and a 32px target', function () {
+it('renders compact pagination with a range summary and a 40px target', function () {
     $paginator = new LengthAwarePaginator(range(1, 20), 20, 10, 1, ['path' => '/riwayat-absensi']);
 
     $html = $paginator->links('pagination::tailwind', [
@@ -12,7 +12,7 @@ it('renders compact pagination with a range summary and a 32px target', function
 
     expect($html)
         ->toContain('rounded-lg')
-        ->toContain('min-h-8 min-w-8')
+        ->toContain('min-h-10 min-w-10')
         ->toContain('Menampilkan')
         ->toContain('aria-label="Riwayat absensi"')
         ->not->toContain('rounded-full bg-sanmal-brand-blue');
@@ -24,8 +24,8 @@ it('renders the full paginator when compact mode is explicitly disabled', functi
     $html = $paginator->links('pagination::tailwind', ['compact' => false])->toHtml();
 
     expect($html)
-        ->toContain('rounded-full')
+        ->toContain('rounded-lg')
         ->toContain('bg-sanmal-brand-blue')
-        ->toContain('min-h-10 min-w-10')
+        ->toContain('min-h-11 min-w-11')
         ->toContain('aria-label="Navigasi halaman"');
 });

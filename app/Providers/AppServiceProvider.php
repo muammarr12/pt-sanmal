@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\EmployeeLeaveRequestListingService;
 use App\View\Composers\AppSidebarComposer;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -48,5 +49,10 @@ class AppServiceProvider extends ServiceProvider
             ->letters()
             ->numbers(),
         );
+
+        // Seragamkan semua pagination di seluruh aplikasi menggunakan custom tailwind view
+        // yang compact secara default, dengan range summary dan styling SanMal design system.
+        Paginator::defaultView('pagination::tailwind');
+        Paginator::defaultSimpleView('pagination::tailwind');
     }
 }

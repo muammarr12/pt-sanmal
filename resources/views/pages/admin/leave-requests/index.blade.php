@@ -151,8 +151,6 @@
             </div>
         </x-ui.card>
 
-        <div class="mt-4">
-            {{ $requests->links() }}
-        </div>
+        {{ $requests->links() }}
     </x-ui.page>
 </x-layouts::app>

@@ -12,9 +12,12 @@
         ])
         : null;
     $sizeClass = $isCompact
-        ? 'min-h-8 min-w-8 rounded-lg px-2 text-xs'
-        : 'min-h-10 min-w-10 rounded-full px-2.5 text-sm';
+        ? 'min-h-10 min-w-10 rounded-lg px-2 text-xs'
+        : 'min-h-11 min-w-11 rounded-lg px-2.5 text-sm';
     $iconSize = $isCompact ? 'size-4' : 'size-5';
+    $idleClass = 'inline-flex items-center justify-center text-sanmal-text-secondary transition-[transform,background-color,color] duration-150 hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] active:scale-[0.97] '.$sizeClass;
+    $mutedClass = 'inline-flex cursor-not-allowed items-center justify-center text-sanmal-text-muted opacity-40 '.$sizeClass;
+    $currentClass = 'inline-flex items-center justify-center bg-sanmal-brand-blue font-semibold text-sanmal-brand-blue-foreground '.$sizeClass;
 @endphp
 
 <nav role="navigation" aria-label="{{ $paginationLabel }}" class="{{ $isCompact ? 'mt-3 mb-1' : 'mt-6 mb-2' }}">
@@ -25,18 +28,17 @@
             <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Tidak ada data') }}</p>
         @endif
 
-        <ul class="flex flex-wrap items-center {{ $isCompact ? 'gap-1' : 'gap-1.5' }} {{ $rangeSummary ? '' : 'flex-1 justify-center' }}">
+        <ul class="flex flex-wrap items-center gap-1 {{ $rangeSummary ? 'w-full justify-center sm:w-auto' : 'flex-1 justify-center' }}">
             @if ($paginator->onFirstPage())
                 <li>
-                    <span class="inline-flex cursor-not-allowed items-center justify-center text-[var(--sanmal-text-muted)] opacity-40 {{ $sizeClass }}">
+                    <span aria-disabled="true" class="{{ $mutedClass }}">
                         <flux:icon name="chevron-left" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
                         <span class="sr-only">{{ __('Sebelumnya') }}</span>
                     </span>
                 </li>
             @else
                 <li>
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev"
-                        class="inline-flex items-center justify-center text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] {{ $sizeClass }}">
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="{{ $idleClass }}">
                         <flux:icon name="chevron-left" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
                         <span class="sr-only">{{ __('Sebelumnya') }}</span>
                     </a>
@@ -54,15 +56,11 @@
                     @foreach ($element as $page => $url)
                         @if ($page == $paginator->currentPage())
                             <li aria-current="page">
-                                <span class="inline-flex items-center justify-center font-semibold text-sanmal-brand-blue-foreground {{ $sizeClass }} bg-sanmal-brand-blue">
-                                    {{ $page }}
-                                </span>
+                                <span class="{{ $currentClass }}">{{ $page }}</span>
                             </li>
                         @else
                             <li>
-                                <a href="{{ $url }}"
-                                    class="inline-flex items-center justify-center text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] {{ $sizeClass }}"
-                                    aria-label="{{ __('Ke halaman :page', ['page' => $page]) }}">
+                                <a href="{{ $url }}" class="{{ $idleClass }}" aria-label="{{ __('Ke halaman :page', ['page' => $page]) }}">
                                     {{ $page }}
                                 </a>
                             </li>
@@ -73,15 +71,14 @@
 
             @if ($paginator->hasMorePages())
                 <li>
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next"
-                        class="inline-flex items-center justify-center text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-secondary hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] {{ $sizeClass }}">
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="{{ $idleClass }}">
                         <flux:icon name="chevron-right" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
                         <span class="sr-only">{{ __('Selanjutnya') }}</span>
                     </a>
                 </li>
             @else
                 <li>
-                    <span class="inline-flex cursor-not-allowed items-center justify-center text-[var(--sanmal-text-muted)] opacity-40 {{ $sizeClass }}">
+                    <span aria-disabled="true" class="{{ $mutedClass }}">
                         <flux:icon name="chevron-right" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
                         <span class="sr-only">{{ __('Selanjutnya') }}</span>
                     </span>

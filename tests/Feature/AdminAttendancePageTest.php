@@ -1139,12 +1139,12 @@ it('uses compact pagination controls globally for Laravel and Livewire lists', f
     expect($laravel)
         ->toContain('$compact ?? true')
         ->toContain('rounded-lg')
-        ->toContain('min-h-8 min-w-8');
+        ->toContain('min-h-10 min-w-10');
 
     foreach ([$livewire, $simpleLivewire] as $view) {
         expect($view)
             ->toContain('rounded-lg')
-            ->toContain('min-h-8 min-w-8')
+            ->toContain('min-h-10 min-w-10')
             ->toContain('mt-3 mb-1')
             ->toContain('shadow-[var(--shadow-sanmal-card)]')
             ->not->toContain('rounded-full');

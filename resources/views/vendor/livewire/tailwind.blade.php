@@ -1,5 +1,5 @@
 {{-- Pagination Livewire mengikuti gaya compact global SanMal.
-     Kompak 32px, permukaan kartu, ringkasan rentang; mekanika wire:click dipertahankan. --}}
+     Kompak 40px, permukaan kartu, ringkasan rentang; mekanike wire:click dipertahankan. --}}
 @php
     if (! isset($scrollTo)) {
         $scrollTo = 'body';
@@ -20,9 +20,9 @@
         ])
         : null;
 
-    $idleClass = 'inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-medium text-sanmal-text-secondary sanmal-numeric transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:hover:bg-sanmal-surface-secondary-dark';
-    $mutedClass = 'inline-flex min-h-8 min-w-8 cursor-not-allowed items-center justify-center rounded-lg text-sanmal-text-muted opacity-40 dark:text-sanmal-text-muted-dark';
-    $currentClass = 'inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg bg-sanmal-brand-blue px-2 text-xs font-semibold text-sanmal-brand-blue-foreground';
+    $idleClass = 'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg px-2 text-xs font-medium text-sanmal-text-secondary transition-[transform,background-color,color] duration-150 hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] active:scale-[0.97] dark:hover:bg-sanmal-surface-secondary-dark';
+    $mutedClass = 'inline-flex min-h-10 min-w-10 cursor-not-allowed items-center justify-center rounded-lg text-sanmal-text-muted opacity-40 dark:text-sanmal-text-muted-dark';
+    $currentClass = 'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg bg-sanmal-brand-blue px-2 text-xs font-semibold text-sanmal-brand-blue-foreground';
 @endphp
 
 <nav role="navigation" aria-label="{{ __('Navigasi halaman') }}" class="mt-3 mb-1">
@@ -33,18 +33,17 @@
             <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Tidak ada data') }}</p>
         @endif
 
-        <ul class="flex flex-wrap items-center gap-1 {{ $rangeSummary ? '' : 'flex-1 justify-center' }}">
+        <ul class="flex flex-wrap items-center gap-1 {{ $rangeSummary ? 'w-full justify-center sm:w-auto' : 'flex-1 justify-center' }}">
             @if ($paginator->onFirstPage())
                 <li>
-                    <span class="{{ $mutedClass }}">
+                    <span aria-disabled="true" class="{{ $mutedClass }}">
                         <flux:icon name="chevron-left" variant="outline" class="size-4" aria-hidden="true" />
                         <span class="sr-only">{{ __('Sebelumnya') }}</span>
                     </span>
                 </li>
             @else
                 <li>
-                    <button type="button" wire:click="previousPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}"
-                        class="{{ $idleClass }}" aria-label="{{ __('Sebelumnya') }}">
+                    <button type="button" wire:click="previousPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" class="{{ $idleClass }}" aria-label="{{ __('Sebelumnya') }}">
                         <flux:icon name="chevron-left" variant="outline" class="size-4" aria-hidden="true" />
                         <span class="sr-only">{{ __('Sebelumnya') }}</span>
                     </button>
@@ -66,8 +65,7 @@
                                     {{ $page }}
                                 </span>
                             @else
-                                <button type="button" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}"
-                                    class="{{ $idleClass }}" aria-label="{{ __('Ke halaman :page', ['page' => $page]) }}">
+                                <button type="button" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" class="{{ $idleClass }}" aria-label="{{ __('Ke halaman :page', ['page' => $page]) }}">
                                     {{ $page }}
                                 </button>
                             @endif
@@ -78,15 +76,14 @@
 
             @if ($paginator->hasMorePages())
                 <li>
-                    <button type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}"
-                        class="{{ $idleClass }}" aria-label="{{ __('Selanjutnya') }}">
+                    <button type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" class="{{ $idleClass }}" aria-label="{{ __('Selanjutnya') }}">
                         <flux:icon name="chevron-right" variant="outline" class="size-4" aria-hidden="true" />
                         <span class="sr-only">{{ __('Selanjutnya') }}</span>
                     </button>
                 </li>
             @else
                 <li>
-                    <span class="{{ $mutedClass }}">
+                    <span aria-disabled="true" class="{{ $mutedClass }}">
                         <flux:icon name="chevron-right" variant="outline" class="size-4" aria-hidden="true" />
                         <span class="sr-only">{{ __('Selanjutnya') }}</span>
                     </span>
