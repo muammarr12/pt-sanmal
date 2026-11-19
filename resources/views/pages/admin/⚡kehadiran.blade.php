@@ -732,7 +732,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 : null;
         @endphp
 
-        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             <x-ui.metric :label="__('Pegawai')" :value="number_format($employeeCount)" icon="users" tone="brand" />
             <x-ui.metric :label="__('Hadir')" :value="number_format($presentEmployeeCount)" icon="check-circle" tone="brand" data-present-employee-count="{{ $presentEmployeeCount }}" />
             <x-ui.metric :label="__('Perlu Ditinjau')" :value="$findingWorkspace['failed'] ? '—' : number_format($activeFindingCount)" icon="exclamation-triangle" tone="warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}" />

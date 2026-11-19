@@ -219,7 +219,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <x-admin.flash-message />
 
-        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             @foreach ([
                 ['label' => 'Total Pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users'],
                 ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle'],

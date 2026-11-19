@@ -11,7 +11,7 @@
 
         <x-admin.flash-message />
 
-        <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+        <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             <x-ui.metric :label="__('Total Permohonan')" :value="number_format($metrics['total'])" icon="users" tone="brand" />
             <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'])" icon="clock" tone="pending" hint="{{ __('Seluruh antrian, tanpa filter') }}" />
             <x-ui.metric :label="__('Disetujui')" :value="number_format($metrics['approved'])" icon="check-circle" tone="success" />

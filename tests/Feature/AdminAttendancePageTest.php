@@ -581,7 +581,7 @@ it('renders a compact mobile disclosure for the admin attendance filters', funct
         ->assertSee('0 aktif')
         ->assertSee('x-bind:aria-controls="$id(\'admin-filter-panel\')"', false)
         ->assertSee('x-show="open"', false)
-        ->assertSee('md:grid-cols-4', false)
+        ->assertSee('sm:grid-cols-4', false)
         ->assertSee('x-bind:role=', false)
         ->assertSee('x-bind:aria-modal=', false)
         ->assertSee('x-trap.noscroll=', false)
@@ -774,7 +774,7 @@ it('renders four monitoring metrics and counts distinct employees with attendanc
         ->toContain('Perlu Ditinjau')
         ->toContain('Belum Ada')
         ->toContain('grid-cols-2')
-        ->toContain('md:grid-cols-4')
+        ->toContain('sm:grid-cols-4')
         ->toContain('>2</p>');
 });
 
@@ -1001,7 +1001,7 @@ it('keeps the filter disclosure singular and places reset beside its controls', 
 
     expect($html)
         ->toContain('x-show="open"', false)
-        ->toContain('md:grid-cols-4')
+        ->toContain('sm:grid-cols-4')
         ->toContain('Filter absensi')
         ->and($panelStart)->not->toBeFalse()
         ->and($resetAction)->toBeGreaterThan($panelStart);

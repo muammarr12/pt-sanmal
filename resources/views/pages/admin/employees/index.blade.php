@@ -18,7 +18,7 @@
 
         <x-admin.flash-message />
 
-        <section aria-label="{{ __('Ringkasan akun') }}" class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+        <section aria-label="{{ __('Ringkasan akun') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             <x-ui.metric :label="__('Total Akun')" :value="number_format($metrics['total'])" icon="users" tone="brand" />
             <x-ui.metric :label="__('Aktif')" :value="number_format($metrics['active'])" icon="check-circle" tone="success" />
             <x-ui.metric :label="__('Menunggu Aktivasi')" :value="number_format($metrics['pending'])" icon="clock" tone="pending" />

@@ -15,16 +15,10 @@
 
         <x-admin.flash-message />
 
-        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-border">
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Pegawai') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ number_format($rows->total()) }}</p>
-            </div>
-            <div class="min-w-0 bg-sanmal-surface-card p-3 sm:p-4">
-                <p class="text-xs leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Tanggal') }}</p>
-                <p class="mt-1 text-xl font-semibold tabular-nums font-mono text-[var(--sanmal-text-primary)] sm:text-2xl">{{ \Illuminate\Support\Carbon::parse($date)->format('d M Y') }}</p>
-            </div>
-        </div>
+        <section aria-label="{{ __('Ringkasan rekap harian') }}" class="grid grid-cols-2 gap-2 sm:gap-3">
+            <x-ui.metric :label="__('Pegawai')" :value="number_format($rows->total())" icon="users" tone="brand" />
+            <x-ui.metric :label="__('Tanggal')" :value="\Illuminate\Support\Carbon::parse($date)->format('d M Y')" icon="calendar" tone="neutral" />
+        </section>
 
         <x-admin.filter-panel collapsible class="w-full min-w-0">
             <x-admin.date-calendar-filter
