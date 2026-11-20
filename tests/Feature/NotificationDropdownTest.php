@@ -25,8 +25,8 @@ test('notification dropdown renders unread state and the all notifications link'
         ->toContain('Pengajuan disetujui')
         ->toContain('Pengajuan koreksi absensi telah disetujui.')
         ->toContain('Belum dibaca')
-        ->toContain(route('notifications.index'))
-        ->toContain(route('notifications.read', $notification));
+        ->toContain(route('notifikasi.index'))
+        ->toContain(route('notifikasi.read', $notification));
 });
 
 test('notification dropdown renders an empty state when there are no notifications', function () {
@@ -38,7 +38,7 @@ test('notification dropdown renders an empty state when there are no notificatio
     expect($html)
         ->toContain('Belum ada notifikasi')
         ->toContain('Lihat semua notifikasi')
-        ->toContain(route('notifications.index'))
+        ->toContain(route('notifikasi.index'))
         ->not->toContain('Hapus semua notifikasi');
 });
 
@@ -72,7 +72,7 @@ test('opening a notification marks only the authenticated user notification as r
     ]);
 
     $this->actingAs($user)
-        ->patch(route('notifications.read', $notification))
+        ->patch(route('notifikasi.read', $notification))
         ->assertRedirect(route('dashboard'));
 
     expect($notification->fresh()->read_at)->not->toBeNull();
@@ -89,7 +89,7 @@ test('a user cannot open another users notification', function () {
     ]);
 
     $this->actingAs($otherUser)
-        ->patch(route('notifications.read', $notification))
+        ->patch(route('notifikasi.read', $notification))
         ->assertNotFound();
 
     expect($notification->fresh()->read_at)->toBeNull();
@@ -116,7 +116,7 @@ test('notification dropdown includes the shared confirmed inbox clear action whe
         ->toContain('Hapus semua notifikasi')
         ->toContain('Hapus semua notifikasi?')
         ->toContain('Anda akan menghapus 1 notifikasi dari inbox akun ini secara permanen.')
-        ->toContain(route('notifications.destroy-all'))
+        ->toContain(route('notifikasi.destroy-all'))
         ->toContain('x-trap.noscroll="confirmOpen"')
         ->toContain('x-ref="cancelClear"')
         ->toContain('x-bind:disabled="submitting"')

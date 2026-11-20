@@ -44,7 +44,7 @@ it('renders responsive admin leave-request cards and status quick filters', func
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.leave-requests.index'))
+        ->get(route('admin.permohonan.index'))
         ->assertOk()
         ->assertSee('Filter cepat status')
         ->assertSee('md:hidden', false)
@@ -76,7 +76,7 @@ it('shows accurate employee request status summaries for the complete filtered c
         ]);
     }
 
-    $response = $this->actingAs($user)->get(route('leave-requests.index', [
+    $response = $this->actingAs($user)->get(route('permohonan.index', [
         'from' => '2026-11-01',
         'to' => '2026-11-30',
     ]));
@@ -89,7 +89,7 @@ it('shows accurate employee request status summaries for the complete filtered c
         ->assertSee('md:block lg:hidden', false)
         ->assertDontSee('Filter cepat status');
 
-    $filteredResponse = $this->actingAs($user)->get(route('leave-requests.index', [
+    $filteredResponse = $this->actingAs($user)->get(route('permohonan.index', [
         'status' => 'pending',
         'from' => '2026-11-01',
         'to' => '2026-11-30',
@@ -167,18 +167,18 @@ it('lets an employee submit a leave request for their own profile', function () 
     createEmployeeFor($user);
     $type = LeaveType::create(['code' => 'izin', 'name' => 'Izin', 'is_active' => true]);
 
-    $response = $this->actingAs($user)->post(route('leave-requests.store'), [
+    $response = $this->actingAs($user)->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,
         'start_date' => '2026-11-02',
         'end_date' => '2026-11-03',
         'reason' => 'Keperluan keluarga.',
     ]);
 
-    $response->assertRedirect(route('leave-requests.index'));
+    $response->assertRedirect(route('permohonan.index'));
     $this->assertDatabaseHas('leave_requests', [
         'employee_id' => $user->employee->id,
         'leave_type_id' => $type->id,
-        'status' => LeaveRequest::STATUS_PENDING,
+        'status' => LeaveRequestStatus::Pending,
     ]);
 });
 
@@ -193,13 +193,13 @@ it('turns an approved request into a daily status without creating clock events'
         'start_date' => '2026-11-04',
         'end_date' => '2026-11-05',
         'reason' => 'Sedang sakit.',
-        'status' => LeaveRequest::STATUS_PENDING,
+        'status' => LeaveRequestStatus::Pending,
     ]);
 
-    $this->actingAs($admin)->post(route('admin.leave-requests.decide', $leaveRequest), [
+    $this->actingAs($admin)->post(route('admin.permohonan.decide', $leaveRequest), [
         'decision' => 'approved',
         'decision_note' => 'Disetujui.',
-    ])->assertRedirect(route('admin.leave-requests.show', $leaveRequest));
+    ])->assertRedirect(route('admin.permohonan.show', $leaveRequest));
 
     $daily = app(DailyAttendanceStatusService::class)->forEmployeeDate($employee, '2026-11-04');
 
@@ -220,12 +220,12 @@ it('allows an administrator to correct a daily status when no attendance record 
     $employee = createEmployeeFor($employeeUser);
     $admin = createUserWithRole(UserRole::Superadmin);
 
-    $this->actingAs($admin)->post(route('admin.daily-attendance.correct'), [
+    $this->actingAs($admin)->post(route('admin.rekap-harian.correct'), [
         'employee_id' => $employee->id,
         'attendance_date' => '2026-11-06',
         'status' => 'absent',
         'reason' => 'Admin mengonfirmasi pegawai tidak hadir.',
-    ])->assertRedirect(route('admin.daily-attendance', ['date' => '2026-11-06']));
+    ])->assertRedirect(route('admin.rekap-harian', ['date' => '2026-11-06']));
 
     $daily = app(DailyAttendanceStatusService::class)->forEmployeeDate($employee, '2026-11-06');
 
@@ -255,10 +255,10 @@ it('rejects a second decision for a request that is no longer pending', function
         'start_date' => '2026-11-07',
         'end_date' => '2026-11-07',
         'reason' => 'Keperluan pribadi.',
-        'status' => LeaveRequest::STATUS_APPROVED,
+        'status' => LeaveRequestStatus::Approved,
     ]);
 
-    $this->actingAs($admin)->post(route('admin.leave-requests.decide', $leaveRequest), [
+    $this->actingAs($admin)->post(route('admin.permohonan.decide', $leaveRequest), [
         'decision' => 'rejected',
     ])->assertStatus(422);
 });
@@ -275,7 +275,7 @@ it('flags different approved leave types that overlap on the same day', function
             'start_date' => '2026-11-10',
             'end_date' => '2026-11-10',
             'reason' => 'Permohonan yang disetujui.',
-            'status' => LeaveRequest::STATUS_APPROVED,
+            'status' => LeaveRequestStatus::Approved,
         ]);
     }
 
@@ -343,7 +343,7 @@ it('rejects overlapping leave requests while a previous request is pending or ap
         'status' => LeaveRequestStatus::Pending,
     ]);
 
-    $this->actingAs($user)->post(route('leave-requests.store'), [
+    $this->actingAs($user)->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,
         'start_date' => '2026-11-14',
         'end_date' => '2026-11-15',
@@ -359,7 +359,7 @@ it('rejects overlapping leave requests while a previous request is pending or ap
         'status' => LeaveRequestStatus::Approved,
     ]);
 
-    $this->actingAs($user)->post(route('leave-requests.store'), [
+    $this->actingAs($user)->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,
         'start_date' => '2026-11-13',
         'end_date' => '2026-11-15',
@@ -378,13 +378,13 @@ it('accepts an optional leave attachment up to 1 MB and stores it on the local d
     Storage::fake('s3');
     config(['filesystems.default' => 's3']);
 
-    $this->actingAs($user)->post(route('leave-requests.store'), [
+    $this->actingAs($user)->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,
         'start_date' => '2026-11-20',
         'end_date' => '2026-11-20',
         'reason' => 'Keperluan keluarga dengan bukti pendukung.',
         'attachment' => UploadedFile::fake()->create('bukti.pdf', 1024, 'application/pdf'),
-    ])->assertRedirect(route('leave-requests.index'));
+    ])->assertRedirect(route('permohonan.index'));
 
     $leaveRequest = LeaveRequest::query()->firstOrFail();
 
@@ -400,13 +400,13 @@ it('rejects leave attachments larger than 1 MB', function () {
 
     Storage::fake('local');
 
-    $this->actingAs($user)->from(route('leave-requests.create'))->post(route('leave-requests.store'), [
+    $this->actingAs($user)->from(route('permohonan.create'))->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,
         'start_date' => '2026-11-21',
         'end_date' => '2026-11-21',
         'reason' => 'Keperluan keluarga dengan bukti pendukung.',
         'attachment' => UploadedFile::fake()->create('bukti.pdf', 1025, 'application/pdf'),
-    ])->assertRedirect(route('leave-requests.create'))
+    ])->assertRedirect(route('permohonan.create'))
         ->assertSessionHasErrors('attachment');
 
     expect(LeaveRequest::query()->count())->toBe(0);

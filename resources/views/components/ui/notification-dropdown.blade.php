@@ -85,7 +85,7 @@
                     $isUnread = ! $notification->read_at;
                 @endphp
 
-                <form method="POST" action="{{ route('notifications.read', $notification) }}">
+                <form method="POST" action="{{ route('notifikasi.read', $notification) }}">
                     @csrf
                     @method('PATCH')
                     <button
@@ -130,7 +130,7 @@
         </div>
 
         <a
-            href="{{ route('notifications.index') }}"
+            href="{{ route('notifikasi.index') }}"
             class="flex min-h-11 shrink-0 items-center justify-center gap-2 border-t border-sanmal-border px-4 py-2.5 text-sm font-medium text-accent transition-colors hover:bg-sanmal-surface-secondary hover:underline focus-visible:bg-sanmal-surface-secondary focus-visible:outline-none dark:border-sanmal-border-dark"
         >
             {{ __('Lihat semua notifikasi') }}

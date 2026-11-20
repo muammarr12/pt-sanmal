@@ -11,7 +11,7 @@ test('admin sidebar contains notification entry with unread count', function () 
     $response = $this->actingAs($user)->get(route('dashboard'));
 
     $response->assertOk()
-        ->assertSee(route('notifications.index'), false)
+        ->assertSee(route('notifikasi.index'), false)
         ->assertSee('Lihat notifikasi (0 belum dibaca)', false)
         ->assertSee('aria-hidden', false);
 });

@@ -2,10 +2,16 @@
 
 namespace App\Models;
 
+use App\Enums\AttendanceCorrectionStatus;
+use App\Enums\AttendanceType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property AttendanceType $requested_type
+ * @property AttendanceCorrectionStatus $status
+ */
 class AttendanceCorrection extends Model
 {
     protected $fillable = [
@@ -27,6 +33,8 @@ class AttendanceCorrection extends Model
     protected function casts(): array
     {
         return [
+            'requested_type' => AttendanceType::class,
+            'status' => AttendanceCorrectionStatus::class,
             'requested_recorded_at' => 'datetime',
             'attendance_date' => 'date',
             'reviewed_at' => 'datetime',

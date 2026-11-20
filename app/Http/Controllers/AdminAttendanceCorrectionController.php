@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ApproveAttendanceCorrection;
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
@@ -23,18 +24,18 @@ class AdminAttendanceCorrectionController extends Controller
     {
         $corrections = AttendanceCorrection::query()
             ->with(['employee.user', 'reviewedBy'])
-            ->when($request->filled('status') && in_array($request->status, ['pending', 'approved', 'rejected', 'cancelled'], true), fn ($q) => $q->where('status', $request->status))
+            ->when($request->filled('status') && AttendanceCorrectionStatus::tryFrom((string) $request->status) !== null, fn ($q) => $q->where('status', $request->status))
             ->latest()
             ->paginate(20)->withQueryString();
 
-        return view('pages::admin.attendance-corrections.index', compact('corrections'));
+        return view('pages::admin.koreksi-absensi.index', compact('corrections'));
     }
 
     public function show(AttendanceCorrection $attendanceCorrection): View
     {
         $attendanceCorrection->load(['employee.user', 'attendanceRecord.approvedCorrection', 'sessionAnchor', 'generatedAttendanceRecord', 'reviewedBy']);
 
-        return view('pages::admin.attendance-corrections.show', ['correction' => $attendanceCorrection]);
+        return view('pages::admin.koreksi-absensi.show', ['correction' => $attendanceCorrection]);
     }
 
     public function correctTimestamp(Request $request, AttendanceRecord $record): RedirectResponse
@@ -98,25 +99,25 @@ class AdminAttendanceCorrectionController extends Controller
 
             $pendingQuery = AttendanceCorrection::query()
                 ->where('employee_id', $locked->employee_id)
-                ->where('status', 'pending')
+                ->where('status', AttendanceCorrectionStatus::Pending)
                 ->where(function ($query) use ($locked, $anchor): void {
                     $query->where('attendance_record_id', $locked->id);
 
                     if ($locked->type === AttendanceType::ClockOut) {
                         $query->orWhere(function ($forgottenClockOut) use ($anchor): void {
                             $forgottenClockOut->where('session_anchor_id', $anchor->id)
-                                ->where('requested_type', AttendanceType::ClockOut->value);
+                                ->where('requested_type', AttendanceType::ClockOut);
                         });
                     }
                 })
                 ->lockForUpdate();
 
             foreach ($pendingQuery->get() as $pendingCorrection) {
-                $oldStatus = $pendingCorrection->status;
+                $oldStatus = $pendingCorrection->status?->value ?? $pendingCorrection->status;
                 $reviewNote = 'Dibatalkan otomatis karena administrator melakukan koreksi langsung pada sesi ini.';
 
                 $pendingCorrection->update([
-                    'status' => 'cancelled',
+                    'status' => AttendanceCorrectionStatus::Cancelled,
                     'reviewed_by' => $request->user()->id,
                     'reviewed_at' => now(),
                     'review_note' => $reviewNote,
@@ -128,7 +129,7 @@ class AdminAttendanceCorrectionController extends Controller
                     action: 'attendance_correction.cancelled_by_admin_direct_correction',
                     oldValues: ['status' => $oldStatus],
                     newValues: [
-                        'status' => $pendingCorrection->status,
+                        'status' => $pendingCorrection->status?->value ?? $pendingCorrection->status,
                         'review_note' => $reviewNote,
                         'directly_corrected_record_id' => $locked->id,
                     ],
@@ -141,11 +142,11 @@ class AdminAttendanceCorrectionController extends Controller
                 'employee_id' => $locked->employee_id,
                 'attendance_record_id' => $locked->id,
                 'session_anchor_id' => $anchor->id,
-                'requested_type' => $locked->type->value,
+                'requested_type' => $locked->type,
                 'requested_recorded_at' => $correctedAtUtc,
                 'attendance_date' => $correctedAt->toDateString(),
                 'reason' => $validated['reason'],
-                'status' => 'approved',
+                'status' => AttendanceCorrectionStatus::Approved,
                 'reviewed_by' => $request->user()->id,
                 'reviewed_at' => now(),
                 'review_note' => 'Koreksi timestamp langsung oleh administrator.',
@@ -195,7 +196,7 @@ class AdminAttendanceCorrectionController extends Controller
             reviewNote: $data['review_note'] ?? null,
         );
 
-        return redirect()->route('admin.attendance-corrections.show', $attendanceCorrection)
+        return redirect()->route('admin.koreksi-absensi.show', $attendanceCorrection)
             ->with('status', 'Keputusan koreksi absensi berhasil disimpan.');
     }
 }

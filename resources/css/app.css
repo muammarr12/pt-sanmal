@@ -573,7 +573,7 @@ select:focus[data-flux-control] {
 
 .dark .sanmal-status-pill {
     --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 35%, transparent);
-    color: #ffffff !important;
+    color: var(--sanmal-button-primary-foreground) !important;
 }
 
 .dark .sanmal-status-pill:hover:not(:disabled, [disabled]) {

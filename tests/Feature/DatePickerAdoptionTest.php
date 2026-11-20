@@ -12,19 +12,19 @@ test('employee leave and history views use shared flatpickr datepicker instead o
     $this->actingAs($user);
 
     // Form permohonan cuti/izin
-    $responseCreate = $this->get(route('leave-requests.create'));
+    $responseCreate = $this->get(route('permohonan.create'));
     $responseCreate->assertOk();
     $responseCreate->assertDontSee('type="date"');
     $responseCreate->assertSee('data-date-picker-root', false);
 
     // Riwayat absensi
-    $responseHistory = $this->get(route('attendance-history.index'));
+    $responseHistory = $this->get(route('riwayat-absensi.index'));
     $responseHistory->assertOk();
     $responseHistory->assertDontSee('type="date"');
     $responseHistory->assertSee('data-date-picker-root', false);
 
     // Daftar permohonan cuti/izin
-    $responseIndex = $this->get(route('leave-requests.index'));
+    $responseIndex = $this->get(route('permohonan.index'));
     $responseIndex->assertOk();
     $responseIndex->assertDontSee('type="date"');
     $responseIndex->assertSee('data-date-picker-root', false);
@@ -36,7 +36,7 @@ test('admin project form uses shared flatpickr datepicker instead of raw date in
 
     $this->actingAs($admin);
 
-    $response = $this->get(route('admin.projects.create'));
+    $response = $this->get(route('admin.proyek.create'));
     $response->assertOk();
     $response->assertDontSee('type="date"');
     $response->assertSee('data-date-picker-root', false);

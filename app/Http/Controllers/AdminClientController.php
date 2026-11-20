@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LocationType;
 use App\Models\Client;
 use App\Models\Location;
 use Illuminate\Http\RedirectResponse;
@@ -36,7 +37,7 @@ class AdminClientController extends Controller
             ->withQueryString();
 
         $offices = Location::query()
-            ->where('type', 'office')
+            ->where('type', LocationType::Office)
             ->withCount(['projects', 'attendanceRecords'])
             ->when($term !== '', fn ($query) => $query->where(function ($nested) use ($term): void {
                 $nested->where('name', 'like', "%{$term}%")
@@ -47,14 +48,14 @@ class AdminClientController extends Controller
             ->withQueryString();
 
         $siteCount = Location::query()
-            ->where('type', 'site')
+            ->where('type', LocationType::Site)
             ->when($term !== '', fn ($query) => $query->where(function ($nested) use ($term): void {
                 $nested->where('name', 'like', "%{$term}%")
                     ->orWhere('address', 'like', "%{$term}%");
             }))
             ->count();
 
-        return view('pages::admin.clients.index', [
+        return view('pages::admin.klien.index', [
             'clients' => $clients,
             'offices' => $offices,
             'metrics' => [
@@ -73,12 +74,12 @@ class AdminClientController extends Controller
             ->with(['projects' => fn ($projects) => $projects->orderBy('name')->limit(3)])
             ->orderBy('name')])->loadCount('projects');
 
-        return view('pages::admin.clients.show', compact('client'));
+        return view('pages::admin.klien.show', compact('client'));
     }
 
     public function create(): View
     {
-        return view('pages::admin.clients.create');
+        return view('pages::admin.klien.create');
     }
 
     public function store(Request $request): RedirectResponse
@@ -92,12 +93,12 @@ class AdminClientController extends Controller
 
         $client = Client::create($data);
 
-        return redirect()->route('admin.clients.show', $client)->with('status', 'Client berhasil ditambahkan.');
+        return redirect()->route('admin.klien.show', $client)->with('status', 'Client berhasil ditambahkan.');
     }
 
     public function edit(Client $client): View
     {
-        return view('pages::admin.clients.edit', compact('client'));
+        return view('pages::admin.klien.edit', compact('client'));
     }
 
     public function update(Request $request, Client $client): RedirectResponse
@@ -111,6 +112,6 @@ class AdminClientController extends Controller
 
         $client->update($data);
 
-        return redirect()->route('admin.clients.show', $client)->with('status', 'Data client berhasil diperbarui.');
+        return redirect()->route('admin.klien.show', $client)->with('status', 'Data client berhasil diperbarui.');
     }
 }

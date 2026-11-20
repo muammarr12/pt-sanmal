@@ -34,6 +34,6 @@ class AdminAuditLogController extends Controller
             ->paginate(30)
             ->withQueryString();
 
-        return view('pages::admin.audit-logs.index', compact('logs'));
+        return view('pages::admin.audit-log.index', compact('logs'));
     }
 }

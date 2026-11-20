@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\LeaveRequestStatus;
+use App\Enums\OvertimeApprovalStatus;
 use App\Exports\LeaveRequestReport;
 use App\Models\AuditLog;
 use App\Models\Employee;
@@ -25,28 +27,26 @@ class LeaveRequestController extends Controller
 {
     private const TYPES = ['izin', 'sakit', 'cuti', 'lembur', 'koreksi_absensi'];
 
-    private const STATUSES = ['pending', 'approved', 'rejected', 'cancelled'];
-
     public function index(Request $request, EmployeeLeaveRequestListingService $listing): View
     {
         $employee = $request->user()->employee;
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
 
         $filters = $this->validatedFilters($request, useCurrentMonthDefault: true);
-        $employee->leaveRequests()->whereIn('status', ['approved', 'rejected'])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
-        $employee->overtimeRequests()->whereIn('approval_status', ['approved', 'rejected'])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
-        $employee->attendanceCorrections()->whereIn('status', ['approved', 'rejected'])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
+        $employee->leaveRequests()->whereIn('status', [LeaveRequestStatus::Approved, LeaveRequestStatus::Rejected])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
+        $employee->overtimeRequests()->whereIn('approval_status', [OvertimeApprovalStatus::Approved, OvertimeApprovalStatus::Rejected])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
+        $employee->attendanceCorrections()->whereIn('status', [AttendanceCorrectionStatus::Approved, AttendanceCorrectionStatus::Rejected])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
 
         $rows = $listing->filteredRows($employee, $filters);
         $statusCounts = $listing->statusCounts($rows);
 
-        return view('pages::employee.leave-requests.index', [
+        return view('pages::employee.permohonan.index', [
             'filters' => $filters,
             'statusCounts' => $statusCounts,
             'totalCount' => $rows->count(),
             'leaveTypes' => LeaveType::query()->where('is_active', true)->orderBy('name')->get(),
             'exportOptions' => ExportRangeOptions::make(
-                'leave-requests.export',
+                'permohonan.export',
                 ['type' => $filters['type'], 'status' => $filters['status'], 'q' => $filters['q']],
                 subject: 'permohonan Anda',
                 relation: 'yang periodenya beririsan dengan',
@@ -90,7 +90,7 @@ class LeaveRequestController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('pages::employee.leave-requests.create', compact('leaveTypes'));
+        return view('pages::employee.permohonan.create', compact('leaveTypes'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -170,7 +170,7 @@ class LeaveRequestController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('leave-requests.index')
+        return redirect()->route('permohonan.index')
             ->with('status', 'Permohonan berhasil dikirim dan menunggu persetujuan admin.');
     }
 
@@ -198,7 +198,7 @@ class LeaveRequestController extends Controller
             );
         });
 
-        return redirect()->route('leave-requests.index')
+        return redirect()->route('permohonan.index')
             ->with('status', 'Permohonan berhasil dibatalkan.');
     }
 
@@ -210,7 +210,7 @@ class LeaveRequestController extends Controller
     {
         $validated = $request->validate([
             'type' => ['nullable', 'string', Rule::in(self::TYPES)],
-            'status' => ['nullable', 'string', Rule::in(self::STATUSES)],
+            'status' => ['nullable', 'string', Rule::enum(LeaveRequestStatus::class)],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
             'q' => ['nullable', 'string', 'max:100'],

@@ -26,6 +26,6 @@
     <p class="sanmal-metric-value mt-1.5 text-[1.375rem] leading-7 font-semibold sanmal-numeric sm:mt-2 sm:text-2xl">{!! trim((string) $slot) !== '' ? $slot : e($value) !!}</p>
 
     @if ($hint !== null)
-        <p class="mt-1 hidden text-xs text-sanmal-text-muted sm:block">{{ $hint }}</p>
+        <p class="mt-1 text-[11px] leading-4 text-sanmal-text-muted sm:text-xs">{{ $hint }}</p>
     @endif
 </x-ui.card>

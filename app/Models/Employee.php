@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AdminPosition;
 use App\Enums\EmployeePosition;
+use App\Enums\EmploymentStatus;
 use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -18,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $title_id
  * @property string|null $employee_number
  * @property string|null $phone
- * @property string|null $employment_status
+ * @property EmploymentStatus|null $employment_status
  * @property Carbon|null $joined_at
  * @property-read User $user
  * @property-read Title|null $title
@@ -28,7 +29,10 @@ class Employee extends Model
 {
     protected function casts(): array
     {
-        return ['joined_at' => 'date'];
+        return [
+            'joined_at' => 'date',
+            'employment_status' => EmploymentStatus::class,
+        ];
     }
 
     public function user(): BelongsTo

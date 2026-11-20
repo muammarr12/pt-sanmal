@@ -2,8 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\AttendanceCorrectionStatus;
+use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
+use App\Enums\DriveBackupStatus;
+use App\Enums\GeoLocationStatus;
 use App\Enums\SelfieSource;
+use App\Enums\SnapshotSource;
+use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -15,25 +21,26 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $id
  * @property int $employee_id
  * @property int|null $session_anchor_id
- * @property string $source
+ * @property AttendanceRecordSource $source
  * @property int|null $attendance_correction_id
  * @property AttendanceType $type
  * @property WorkType $work_type
  * @property int|null $location_id
  * @property int|null $project_id
  * @property string $timezone
- * @property string $timezone_source
+ * @property TimezoneSource $timezone_source
  * @property string|null $latitude
  * @property string|null $longitude
  * @property string|null $accuracy_m
- * @property string $location_status
+ * @property GeoLocationStatus $location_status
  * @property string|null $address_snapshot
  * @property string|null $client_code_snapshot
  * @property string|null $client_name_snapshot
  * @property string|null $project_code_snapshot
  * @property string|null $project_name_snapshot
  * @property string|null $location_name_snapshot
- * @property string|null $snapshot_source
+ * @property SnapshotSource|null $snapshot_source
+ * @property DriveBackupStatus $drive_backup_status
  * @property string|null $selfie_path
  * @property SelfieSource|null $selfie_source
  * @property string|null $notes
@@ -86,8 +93,13 @@ class AttendanceRecord extends Model
     protected function casts(): array
     {
         return [
+            'source' => AttendanceRecordSource::class,
             'type' => AttendanceType::class,
             'work_type' => WorkType::class,
+            'timezone_source' => TimezoneSource::class,
+            'location_status' => GeoLocationStatus::class,
+            'snapshot_source' => SnapshotSource::class,
+            'drive_backup_status' => DriveBackupStatus::class,
             'recorded_at' => 'datetime',
             'captured_at' => 'datetime',
             'drive_backed_up_at' => 'datetime',
@@ -145,7 +157,7 @@ class AttendanceRecord extends Model
     public function approvedCorrection(): HasOne
     {
         return $this->hasOne(AttendanceCorrection::class)
-            ->where('status', 'approved')
+            ->where('status', AttendanceCorrectionStatus::Approved)
             ->latestOfMany('reviewed_at');
     }
 

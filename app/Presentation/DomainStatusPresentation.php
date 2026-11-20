@@ -2,9 +2,11 @@
 
 namespace App\Presentation;
 
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
+use App\Enums\PasswordResetRequestStatus;
 
 /**
  * Maps domain-owned statuses to stable presentation tokens and generic tones.
@@ -49,6 +51,29 @@ final class DomainStatusPresentation
             OvertimeApprovalStatus::Pending => ['token' => 'overtime-approval-pending', 'tone' => 'warning'],
             OvertimeApprovalStatus::Approved => ['token' => 'overtime-approval-approved', 'tone' => 'success'],
             OvertimeApprovalStatus::Rejected => ['token' => 'overtime-approval-rejected', 'tone' => 'danger'],
+        };
+    }
+
+    /** @return array{token: string, tone: string} */
+    public static function passwordResetRequest(PasswordResetRequestStatus $status): array
+    {
+        return match ($status) {
+            PasswordResetRequestStatus::Pending => ['token' => 'password-reset-pending', 'tone' => 'warning'],
+            PasswordResetRequestStatus::Approved => ['token' => 'password-reset-approved', 'tone' => 'success'],
+            PasswordResetRequestStatus::Rejected => ['token' => 'password-reset-rejected', 'tone' => 'danger'],
+            PasswordResetRequestStatus::Used => ['token' => 'password-reset-used', 'tone' => 'neutral'],
+            PasswordResetRequestStatus::Expired => ['token' => 'password-reset-expired', 'tone' => 'neutral'],
+        };
+    }
+
+    /** @return array{token: string, tone: string} */
+    public static function attendanceCorrection(AttendanceCorrectionStatus $status): array
+    {
+        return match ($status) {
+            AttendanceCorrectionStatus::Pending => ['token' => 'correction-pending', 'tone' => 'warning'],
+            AttendanceCorrectionStatus::Approved => ['token' => 'correction-approved', 'tone' => 'success'],
+            AttendanceCorrectionStatus::Rejected => ['token' => 'correction-rejected', 'tone' => 'danger'],
+            AttendanceCorrectionStatus::Cancelled => ['token' => 'correction-cancelled', 'tone' => 'neutral'],
         };
     }
 }

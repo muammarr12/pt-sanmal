@@ -3,7 +3,7 @@
         @if ($isManager)
             <x-ui.page-header :title="__('Dashboard Administrasi')" :description="$today">
                 <x-ui.button
-                    :href="route('admin.daily-attendance', ['date' => $todayDate])"
+                    :href="route('admin.rekap-harian', ['date' => $todayDate])"
                     variant="outline"
                     icon="calendar"
                 >
@@ -69,7 +69,7 @@
 
                     <x-ui.card padding="p-0" class="xl:flex-1 rounded-lg shadow-[var(--shadow-sanmal-card)] overflow-hidden">
                         <nav aria-label="{{ __('Antrean tindakan') }}" class="divide-y divide-sanmal-border/40">
-                            <a href="{{ route('admin.leave-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
+                            <a href="{{ route('admin.permohonan.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue shadow-sm">
                                     <flux:icon name="document-text" class="size-5" />
                                 </span>
@@ -77,7 +77,7 @@
                                 <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingLeave > 0 ? 'text-sanmal-warning' : '' }}">{{ number_format($pendingLeave) }}</span>
                                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
                             </a>
-                            <a href="{{ route('admin.overtime-requests.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
+                            <a href="{{ route('admin.lembur.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue shadow-sm">
                                     <flux:icon name="clock" class="size-5" />
                                 </span>
@@ -85,7 +85,7 @@
                                 <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingOvertime > 0 ? 'text-sanmal-warning' : '' }}">{{ number_format($pendingOvertime) }}</span>
                                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
                             </a>
-                            <a href="{{ route('admin.daily-attendance', ['date' => $todayDate]) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
+                            <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-warning-surface text-sanmal-warning-text shadow-sm">
                                     <flux:icon name="exclamation-triangle" class="size-5" />
                                 </span>
@@ -105,7 +105,7 @@
                             <h2 id="recent-attendance-heading" class="text-lg font-semibold text-[var(--sanmal-text-primary)]">{{ __('Aktivitas absensi terbaru') }}</h2>
                             <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ __('Catatan masuk dan pulang yang tercatat hari ini') }}</p>
                         </div>
-                        <x-ui.button :href="route('admin.daily-attendance', ['date' => $todayDate])" variant="ghost" icon-trailing="chevron-right">
+                        <x-ui.button :href="route('admin.rekap-harian', ['date' => $todayDate])" variant="ghost" icon-trailing="chevron-right">
                             {{ __('Buka daftar') }}
                         </x-ui.button>
                     </div>
@@ -349,7 +349,7 @@
                             @endif
 
                             <div class="mt-5">
-                                <x-ui.button :href="route('leave-requests.index')" variant="outline" icon-trailing="external-link" aria-label="{{ __('Lihat semua pengajuan') }}" class="min-h-11 w-full justify-center">
+                                <x-ui.button :href="route('permohonan.index')" variant="outline" icon-trailing="external-link" aria-label="{{ __('Lihat semua pengajuan') }}" class="min-h-11 w-full justify-center">
                                     {{ __('Lihat semua') }}
                                 </x-ui.button>
                             </div>
@@ -363,9 +363,9 @@
                                 <h2 class="font-semibold">{{ __('Akses cepat') }}</h2>
                             </div>
                             <nav aria-label="{{ __('Akses cepat') }}" class="mt-4 grid grid-cols-2 gap-2">
-                                <x-ui.button :href="route('attendance-history.index')" variant="outline" icon="calendar-days" aria-label="{{ __('Buka riwayat absensi') }}" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Riwayat') }}</x-ui.button>
-                                <x-ui.button :href="route('leave-requests.index')" variant="outline" icon="file-text" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Pengajuan') }}</x-ui.button>
-                                <x-ui.button :href="route('overtime-requests.index')" variant="outline" icon="clock" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Lembur') }}</x-ui.button>
+                                <x-ui.button :href="route('riwayat-absensi.index')" variant="outline" icon="calendar-days" aria-label="{{ __('Buka riwayat absensi') }}" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Riwayat') }}</x-ui.button>
+                                <x-ui.button :href="route('permohonan.index')" variant="outline" icon="file-text" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Pengajuan') }}</x-ui.button>
+                                <x-ui.button :href="route('lembur.index')" variant="outline" icon="clock" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Lembur') }}</x-ui.button>
                                 <x-ui.button :href="route('profile.edit')" variant="outline" icon="user" aria-label="{{ __('Buka profil pegawai') }}" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Profil') }}</x-ui.button>
                             </nav>
                         </x-ui.card>
@@ -382,7 +382,7 @@
                                         <h2 class="font-semibold">{{ __('Aktivitas terbaru') }}</h2>
                                     </div>
                                 </div>
-                                <a href="{{ route('attendance-history.index') }}" aria-label="{{ __('Buka riwayat absensi') }}" class="sanmal-link shrink-0 text-sm font-semibold">
+                                <a href="{{ route('riwayat-absensi.index') }}" aria-label="{{ __('Buka riwayat absensi') }}" class="sanmal-link shrink-0 text-sm font-semibold">
                                     {{ __('Riwayat') }}
                                 </a>
                             </div>

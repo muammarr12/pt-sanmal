@@ -85,7 +85,7 @@ test('date and time controls use readable SanMal text tokens', function () {
 });
 
 test('employee attendance history uses shared text and surface tokens', function () {
-    $view = file_get_contents(resource_path('views/pages/employee/attendance-history/index.blade.php'));
+    $view = file_get_contents(resource_path('views/pages/employee/riwayat-absensi/index.blade.php'));
 
     expect($view)->toContain('text-sanmal-text-primary');
     expect($view)->toContain('text-sanmal-text-secondary');
@@ -160,7 +160,7 @@ test('informational dashboard icons use neutral tokens while status and action i
 });
 
 test('attendance action buttons keep readable contrast in both themes', function () {
-    $attendance = file_get_contents(resource_path('views/pages/employee/⚡attendance.blade.php'));
+    $attendance = file_get_contents(resource_path('views/livewire/employee/attendance-page.blade.php'));
 
     // Tombol aksi absensi tidak boleh memakai alpha hover yang menurunkan kontras teks.
     expect($attendance)->not->toContain('hover:bg-sanmal-success/90');

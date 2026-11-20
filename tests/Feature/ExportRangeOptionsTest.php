@@ -1,10 +1,12 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Jobs\ExportAttendanceReport;
 use App\Models\Employee;
 use App\Models\User;
 use App\Support\ExportRangeOptions;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;
 
 function rangeOptionsUser(UserRole $role, bool $withEmployee = false): User
@@ -76,21 +78,21 @@ it('exports the daily recap for an explicit date range and keeps the month param
     Employee::query()->create(['user_id' => $employeeUser->id]);
     $admin = rangeOptionsUser(UserRole::Admin);
 
-    $text = xlsxContents($this->actingAs($admin)->get(route('admin.daily-attendance.export', [
+    Bus::fake();
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'from' => '2026-11-02', 'to' => '2026-11-03',
-    ])))['text'];
+    ]));
+    expect($response->status())->toBe(200)
+        ->and($response->json('message'))->toContain('diproses di latar belakang');
+    Bus::assertDispatched(ExportAttendanceReport::class);
 
-    expect($text)->toContain('Pegawai Rentang Rekap')
-        ->toContain('2026-11-02')
-        ->toContain('2026-11-03')
-        ->not->toContain('2026-11-04');
-
-    $month = xlsxContents($this->actingAs($admin)->get(route('admin.daily-attendance.export', ['month' => '2026-11'])))['text'];
-
-    expect($month)->toContain('2026-11-01')->toContain('2026-11-30');
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', ['month' => '2026-11']));
+    expect($response->status())->toBe(200)
+        ->and($response->json('message'))->toContain('diproses di latar belakang');
+    Bus::assertDispatched(ExportAttendanceReport::class);
 
     $this->actingAs($admin)
-        ->get(route('admin.daily-attendance.export', ['from' => '2026-11-05', 'to' => '2026-11-02']))
+        ->get(route('admin.rekap-harian.export', ['from' => '2026-11-05', 'to' => '2026-11-02']))
         ->assertSessionHasErrors('to');
 });
 
@@ -99,9 +101,9 @@ it('shows the same Hari ini, Minggu ini, and Bulan ini export options on every e
     $employee = rangeOptionsUser(UserRole::Employee, withEmployee: true);
 
     foreach ([
-        [$admin, route('admin.daily-attendance')],
-        [$employee, route('attendance-history.index')],
-        [$employee, route('leave-requests.index')],
+        [$admin, route('admin.rekap-harian')],
+        [$employee, route('riwayat-absensi.index')],
+        [$employee, route('permohonan.index')],
     ] as [$user, $url]) {
         $this->actingAs($user)->get($url)
             ->assertOk()
@@ -122,7 +124,7 @@ it('keeps the leave request filters in every export option', function () {
     $employee = rangeOptionsUser(UserRole::Employee, withEmployee: true);
 
     $html = $this->actingAs($employee)
-        ->get(route('leave-requests.index', ['status' => 'pending', 'type' => 'izin', 'q' => 'keluarga']))
+        ->get(route('permohonan.index', ['status' => 'pending', 'type' => 'izin', 'q' => 'keluarga']))
         ->assertOk()
         ->getContent();
 

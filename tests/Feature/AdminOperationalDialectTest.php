@@ -51,7 +51,7 @@ test('admin leave requests index emits dialect badge marker', function () {
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.leave-requests.index'))
+        ->get(route('admin.permohonan.index'))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');
@@ -71,7 +71,7 @@ test('admin attendance corrections index emits dialect badge marker', function (
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.attendance-corrections.index'))
+        ->get(route('admin.koreksi-absensi.index'))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');
@@ -92,7 +92,7 @@ test('admin overtime requests index emits dialect badge marker', function () {
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.overtime-requests.index'))
+        ->get(route('admin.lembur.index'))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');
@@ -108,7 +108,7 @@ test('admin password reset requests index emits dialect badge marker', function 
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.password-reset-requests.index'))
+        ->get(route('admin.permintaan-reset-password.index'))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');
@@ -119,7 +119,7 @@ test('admin daily attendance (rekap harian) emits dialect badge marker', functio
     opCreateEmployeeFor($admin);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.daily-attendance', ['date' => now('Asia/Makassar')->toDateString()]))
+        ->get(route('admin.rekap-harian', ['date' => now('Asia/Makassar')->toDateString()]))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');

@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
     @php
-    $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'absensi', 'attendance-history.*', 'leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*', 'profile.edit');
+    $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'absensi', 'riwayat-absensi.*', 'permohonan.*', 'lembur.*', 'koreksi-absensi.*', 'profile.edit');
 @endphp
     <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $employeeDialect ? 'pb-28 lg:pb-0' : '' }}">
         <flux:sidebar
@@ -36,7 +36,7 @@
 
             <flux:sidebar.nav aria-label="{{ __('Navigasi utama') }}" class="gap-1 in-data-flux-sidebar-collapsed-desktop:gap-0.5">
                 @if ($isManager)
-                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('notifications.*') ? 'sanmal-sidebar-active' : '' }}" icon="bell" :href="route('notifications.index')" :current="request()->routeIs('notifications.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
+                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('notifikasi.*') ? 'sanmal-sidebar-active' : '' }}" icon="bell" :href="route('notifikasi.index')" :current="request()->routeIs('notifikasi.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
                         {{ __('Notifikasi') }}
                         @if ($unreadSystemNotifications > 0)
                             <span aria-hidden="true" class="ms-auto rounded-full bg-sanmal-brand-yellow px-1.5 text-xs font-medium text-sanmal-brand-blue-deep">{{ $unreadSystemNotifications }}</span>
@@ -55,19 +55,19 @@
                             <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('absensi') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('absensi')" :current="request()->routeIs('absensi')" wire:navigate>
                                 {{ __('Absensi') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('attendance-history.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('attendance-history.index')" :current="request()->routeIs('attendance-history.*')" wire:navigate>
+                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('riwayat-absensi.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('riwayat-absensi.index')" :current="request()->routeIs('riwayat-absensi.*')" wire:navigate>
                                 {{ __('Riwayat') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('leave-requests.*') ? 'sanmal-sidebar-active' : '' }}"
+                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('permohonan.*') ? 'sanmal-sidebar-active' : '' }}"
                                 icon="clipboard-document-list"
-                                :href="route('leave-requests.index')"
-                                :current="request()->routeIs('leave-requests.*')"
+                                :href="route('permohonan.index')"
+                                :current="request()->routeIs('permohonan.*')"
                                 :badge="$unseenRequestDecisions > 0 ? $unseenRequestDecisions : null"
                                 wire:navigate
                             >
                                 {{ __('Permohonan Saya') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('overtime-requests.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('overtime-requests.index') . '#riwayat-lembur'" :current="request()->routeIs('overtime-requests.*')" wire:navigate>
+                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('lembur.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('lembur.index') . '#riwayat-lembur'" :current="request()->routeIs('lembur.*')" wire:navigate>
                                 {{ __('Lembur Saya') }}
                             </flux:sidebar.item>
                         </x-ui.sidebar-section>
@@ -77,40 +77,40 @@
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.kehadiran') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
                             {{ __('Kehadiran') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.daily-attendance*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar-days" :href="route('admin.daily-attendance')" :current="request()->routeIs('admin.daily-attendance*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.rekap-harian*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar-days" :href="route('admin.rekap-harian')" :current="request()->routeIs('admin.rekap-harian*')" wire:navigate>
                             {{ __('Rekap Harian') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.projects.*') ? 'sanmal-sidebar-active' : '' }}" icon="briefcase" :href="route('admin.projects.index')" :current="request()->routeIs('admin.projects.*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.proyek.*') ? 'sanmal-sidebar-active' : '' }}" icon="briefcase" :href="route('admin.proyek.index')" :current="request()->routeIs('admin.proyek.*')" wire:navigate>
                             {{ __('Proyek') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
                     <x-ui.sidebar-section :heading="__('Persetujuan')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.leave-requests.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('admin.leave-requests.index')" :current="request()->routeIs('admin.leave-requests.*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.permohonan.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('admin.permohonan.index')" :current="request()->routeIs('admin.permohonan.*')" wire:navigate>
                             {{ __('Izin & Cuti') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.overtime-requests.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('admin.overtime-requests.index')" :current="request()->routeIs('admin.overtime-requests.*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.lembur.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('admin.lembur.index')" :current="request()->routeIs('admin.lembur.*')" wire:navigate>
                             {{ __('Lembur') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.attendance-corrections.*') ? 'sanmal-sidebar-active' : '' }}" icon="document-check" :href="route('admin.attendance-corrections.index')" :current="request()->routeIs('admin.attendance-corrections.*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.koreksi-absensi.*') ? 'sanmal-sidebar-active' : '' }}" icon="document-check" :href="route('admin.koreksi-absensi.index')" :current="request()->routeIs('admin.koreksi-absensi.*')" wire:navigate>
                             {{ __('Koreksi') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.password-reset-requests.*') ? 'sanmal-sidebar-active' : '' }}" icon="key" :href="route('admin.password-reset-requests.index')" :current="request()->routeIs('admin.password-reset-requests.*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.permintaan-reset-password.*') ? 'sanmal-sidebar-active' : '' }}" icon="key" :href="route('admin.permintaan-reset-password.index')" :current="request()->routeIs('admin.permintaan-reset-password.*')" wire:navigate>
                             {{ __('Reset Password') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
                     <x-ui.sidebar-section :heading="__('Data Master')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.clients.*', 'admin.locations.*') ? 'sanmal-sidebar-active' : '' }}" icon="building-office-2" :href="route('admin.clients.index')" :current="request()->routeIs('admin.clients.*', 'admin.locations.*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.klien.*', 'admin.lokasi.*') ? 'sanmal-sidebar-active' : '' }}" icon="building-office-2" :href="route('admin.klien.index')" :current="request()->routeIs('admin.klien.*', 'admin.lokasi.*')" wire:navigate>
                             {{ __('Klien') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.employees.*') ? 'sanmal-sidebar-active' : '' }}" icon="users" :href="route('admin.employees.index')" :current="request()->routeIs('admin.employees.*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pegawai.*') ? 'sanmal-sidebar-active' : '' }}" icon="users" :href="route('admin.pegawai.index')" :current="request()->routeIs('admin.pegawai.*')" wire:navigate>
                             {{ __('Pegawai') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
                     <x-ui.sidebar-section :heading="__('Sistem')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.audit-logs.*') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.audit-logs.index')" :current="request()->routeIs('admin.audit-logs.*')" wire:navigate>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.audit-log.*') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.audit-log.index')" :current="request()->routeIs('admin.audit-log.*')" wire:navigate>
                             {{ __('Audit Log') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
@@ -118,19 +118,19 @@
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('absensi') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('absensi')" :current="request()->routeIs('absensi')" wire:navigate>
                         {{ __('Absensi') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('attendance-history.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('attendance-history.index')" :current="request()->routeIs('attendance-history.*')" wire:navigate>
+                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('riwayat-absensi.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('riwayat-absensi.index')" :current="request()->routeIs('riwayat-absensi.*')" wire:navigate>
                         {{ __('Riwayat') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('leave-requests.*') ? 'sanmal-sidebar-active' : '' }}"
+                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('permohonan.*') ? 'sanmal-sidebar-active' : '' }}"
                         icon="clipboard-document-list"
-                        :href="route('leave-requests.index')"
-                        :current="request()->routeIs('leave-requests.*')"
+                        :href="route('permohonan.index')"
+                        :current="request()->routeIs('permohonan.*')"
                         :badge="$unseenRequestDecisions > 0 ? $unseenRequestDecisions : null"
                         wire:navigate
                     >
                         {{ __('Permohonan') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('overtime-requests.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('overtime-requests.index') . '#riwayat-lembur'" :current="request()->routeIs('overtime-requests.*')" wire:navigate>
+                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('lembur.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('lembur.index') . '#riwayat-lembur'" :current="request()->routeIs('lembur.*')" wire:navigate>
                         {{ __('Lembur') }}
                     </flux:sidebar.item>
                 @endif

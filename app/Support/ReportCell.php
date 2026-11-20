@@ -25,7 +25,7 @@ class ReportCell
     public static function joined(iterable $values, string $separator = '; '): string
     {
         $items = collect($values)
-            ->map(fn (mixed $value): string => trim((string) $value))
+            ->map(fn (mixed $value): string => trim($value instanceof \BackedEnum ? (string) $value->value : (string) $value))
             ->filter(fn (string $value): bool => $value !== '')
             ->unique()
             ->values();

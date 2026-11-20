@@ -5,6 +5,7 @@ use App\Enums\AttendanceType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Enums\SelfieSource;
+use App\Enums\SnapshotSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\Client;
@@ -62,7 +63,7 @@ it('captures master identity at clock in and reuses it after master names change
         ->and($clockIn->fresh()->project_code_snapshot)->toBe('PRJ-SNAPSHOT')
         ->and($clockIn->fresh()->project_name_snapshot)->toBe('Project Sebelum')
         ->and($clockIn->fresh()->location_name_snapshot)->toBe('Site Sebelum')
-        ->and($clockIn->fresh()->snapshot_source)->toBe('clock_in');
+        ->and($clockIn->fresh()->snapshot_source)->toBe(SnapshotSource::ClockIn);
 
     $client->update(['name' => 'Client Sesudah']);
     $project->update(['name' => 'Project Sesudah']);
@@ -84,13 +85,13 @@ it('captures master identity at clock in and reuses it after master names change
     expect($clockOut->fresh()->client_name_snapshot)->toBe('Client Sebelum')
         ->and($clockOut->fresh()->project_name_snapshot)->toBe('Project Sebelum')
         ->and($clockOut->fresh()->location_name_snapshot)->toBe('Site Sebelum')
-        ->and($clockOut->fresh()->snapshot_source)->toBe('clock_in')
+        ->and($clockOut->fresh()->snapshot_source)->toBe(SnapshotSource::ClockIn)
         ->and($client->fresh()->name)->toBe('Client Sesudah')
         ->and($project->fresh()->name)->toBe('Project Sesudah')
         ->and($location->fresh()->name)->toBe('Site Sesudah');
 
     $historyResponse = $this->actingAs($user)
-        ->get(route('attendance-history.index'))
+        ->get(route('riwayat-absensi.index'))
         ->assertOk();
 
     preg_match('/data-event="([^"]+)"/', $historyResponse->getContent(), $matches);

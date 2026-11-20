@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Admin\Employees\ApprovePasswordReset;
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\PasswordResetRequest;
@@ -23,7 +24,7 @@ class AdminPasswordResetRequestController extends Controller
             ->latest()
             ->paginate(20);
 
-        return view('pages::admin.password-reset-requests.index', compact('requests'));
+        return view('pages::admin.permintaan-reset-password.index', compact('requests'));
     }
 
     public function approve(Request $request, PasswordResetRequest $passwordResetRequest, ApprovePasswordReset $approvePasswordReset): RedirectResponse
@@ -58,10 +59,10 @@ class AdminPasswordResetRequestController extends Controller
 
         DB::transaction(function () use ($passwordResetRequest, $request, $data): void {
             $lockedRequest = PasswordResetRequest::query()->lockForUpdate()->findOrFail($passwordResetRequest->id);
-            abort_unless($lockedRequest->status === 'pending', 409, 'Permintaan reset sudah diproses.');
+            abort_unless($lockedRequest->status === PasswordResetRequestStatus::Pending, 409, 'Permintaan reset sudah diproses.');
 
             $lockedRequest->forceFill([
-                'status' => 'rejected',
+                'status' => PasswordResetRequestStatus::Rejected,
                 'reviewed_by' => $request->user()->id,
                 'reviewed_at' => now(),
                 'review_note' => $data['review_note'],

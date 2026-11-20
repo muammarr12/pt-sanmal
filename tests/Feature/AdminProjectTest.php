@@ -55,7 +55,7 @@ function projectProject(Client $client, Location $site, string $code, string $na
 }
 
 it('registers a project show route for CRUD lengkap', function () {
-    expect(Route::has('admin.projects.show'))->toBeTrue();
+    expect(Route::has('admin.proyek.show'))->toBeTrue();
 });
 
 it('allows admins and superadmins to manage project master data', function () {
@@ -66,11 +66,11 @@ it('allows admins and superadmins to manage project master data', function () {
         $user = projectAdminUser($role);
 
         $this->actingAs($user)
-            ->get(route('admin.projects.index'))
+            ->get(route('admin.proyek.index'))
             ->assertOk();
 
         $this->actingAs($user)
-            ->post(route('admin.projects.store'), [
+            ->post(route('admin.proyek.store'), [
                 'client_id' => $client->id,
                 'code' => 'PRJ-'.$role->value,
                 'name' => 'Kalibrasi Timbangan',
@@ -81,7 +81,7 @@ it('allows admins and superadmins to manage project master data', function () {
                 'end_date' => '2026-11-30',
                 'status' => ProjectStatus::Active->value,
             ])
-            ->assertRedirect(route('admin.projects.index'));
+            ->assertRedirect(route('admin.proyek.index'));
 
         $this->assertDatabaseHas('projects', [
             'code' => 'PRJ-'.$role->value,
@@ -93,11 +93,11 @@ it('allows admins and superadmins to manage project master data', function () {
         $project = Project::query()->where('code', 'PRJ-'.$role->value)->firstOrFail();
 
         $this->actingAs($user)
-            ->get(route('admin.projects.edit', $project))
+            ->get(route('admin.proyek.edit', $project))
             ->assertOk();
 
         $this->actingAs($user)
-            ->put(route('admin.projects.update', $project), [
+            ->put(route('admin.proyek.update', $project), [
                 'client_id' => $client->id,
                 'code' => $project->code,
                 'name' => 'Layanan Pelatihan Kalibrasi',
@@ -108,7 +108,7 @@ it('allows admins and superadmins to manage project master data', function () {
                 'end_date' => '2026-12-01',
                 'status' => ProjectStatus::Active->value,
             ])
-            ->assertRedirect(route('admin.projects.index'));
+            ->assertRedirect(route('admin.proyek.index'));
 
         $this->assertDatabaseHas('projects', [
             'id' => $project->id,
@@ -133,7 +133,7 @@ it('renders project monitoring cards with summary visible and period in expandab
     ]);
 
     $this->actingAs(projectAdminUser())
-        ->get(route('admin.projects.index'))
+        ->get(route('admin.proyek.index'))
         ->assertOk()
         ->assertSee('<details class="group">', false)
         ->assertSee('lg:grid-cols-3', false)
@@ -160,7 +160,7 @@ it('renders project monitoring cards with summary visible and period in expandab
         ->assertDontSee('mt-3 flex justify-end border-t border-sanmal-border pt-2', false)
         ->assertSee('!px-3', false)
         ->assertDontSee('!min-h-11 !px-3 md:!min-h-6', false)
-        ->assertSee(route('admin.projects.edit', $project), false);
+        ->assertSee(route('admin.proyek.edit', $project), false);
 });
 
 it('requires a project site to belong to its selected client', function () {
@@ -247,7 +247,7 @@ it('denies employees access to project management pages', function () {
     $employee = projectAdminUser(UserRole::Employee);
 
     $this->actingAs($employee)
-        ->get(route('admin.projects.index'))
+        ->get(route('admin.proyek.index'))
         ->assertForbidden();
 });
 
@@ -273,7 +273,7 @@ it('filters the project directory by a selected site', function () {
     ]);
 
     $this->actingAs(projectAdminUser())
-        ->get(route('admin.projects.index', [
+        ->get(route('admin.proyek.index', [
             'client_id' => $client->id,
             'location_id' => $firstSite->id,
         ]))
@@ -289,7 +289,7 @@ it('renders project filters in one responsive Admin panel with the existing GET 
     $site = projectSite($client, 'Site Responsive Filter');
 
     $html = $this->actingAs(projectAdminUser())
-        ->get(route('admin.projects.index', [
+        ->get(route('admin.proyek.index', [
             'q' => 'Proyek',
             'client_id' => $client->id,
             'location_id' => $site->id,
@@ -344,7 +344,7 @@ it('renders project filters in one responsive Admin panel with the existing GET 
 
     expect($form)
         ->toContain('col-span-full flex justify-end gap-2')
-        ->toContain('href="'.route('admin.projects.index').'"')
+        ->toContain('href="'.route('admin.proyek.index').'"')
         ->toContain('type="submit"');
 
     expect(strpos($normalizedForm, '> Reset <'))
@@ -359,7 +359,7 @@ it('renders project show page with client, site, and attendance summary', functi
     $superadmin = projectAdminUser(UserRole::Superadmin);
 
     $this->actingAs($superadmin)
-        ->get(route('admin.projects.show', $project))
+        ->get(route('admin.proyek.show', $project))
         ->assertOk()
         ->assertSee('Proyek Show Test')
         ->assertSee('PRJ-SHOW-001')
@@ -368,7 +368,7 @@ it('renders project show page with client, site, and attendance summary', functi
         ->assertSee('Site Show Test')
         ->assertSee('Kembali ke Daftar Proyek')
         ->assertSee('Edit Proyek')
-        ->assertSee(route('admin.projects.edit', $project), false);
+        ->assertSee(route('admin.proyek.edit', $project), false);
 });
 
 it('allows admin to view project show page', function () {
@@ -379,7 +379,7 @@ it('allows admin to view project show page', function () {
     $admin = projectAdminUser(UserRole::Admin);
 
     $this->actingAs($admin)
-        ->get(route('admin.projects.show', $project))
+        ->get(route('admin.proyek.show', $project))
         ->assertOk()
         ->assertSee('Proyek Admin View')
         ->assertSee('PRJ-ADMIN-VIEW');
@@ -394,6 +394,6 @@ it('denies non-admin access to project show page', function () {
     $pegawai->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
     $this->actingAs($pegawai)
-        ->get(route('admin.projects.show', $project))
+        ->get(route('admin.proyek.show', $project))
         ->assertStatus(403);
 });

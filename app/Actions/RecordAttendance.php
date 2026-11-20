@@ -3,9 +3,13 @@
 namespace App\Actions;
 
 use App\Enums\AttendanceType;
+use App\Enums\GeoLocationStatus;
+use App\Enums\LocationType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
+use App\Enums\SnapshotSource;
+use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
@@ -72,7 +76,7 @@ class RecordAttendance
             ->active()
             ->whereHas('client')
             ->whereHas('location', fn (Builder $location) => $location
-                ->where('type', 'site')
+                ->where('type', LocationType::Site)
                 ->where('is_active', true))
             ->with(['client', 'location'])
             ->orderBy('name');
@@ -81,7 +85,7 @@ class RecordAttendance
     /** @return Builder<Location> */
     public static function officeLocations(): Builder
     {
-        return Location::query()->where('type', 'office')->where('is_active', true)->orderBy('name');
+        return Location::query()->where('type', LocationType::Office)->where('is_active', true)->orderBy('name');
     }
 
     public function handle(
@@ -152,7 +156,7 @@ class RecordAttendance
                     $location = $open->location;
                     $project = $open->project;
                     $timezone = $open->timezone;
-                    $timezoneSource = 'session_anchor';
+                    $timezoneSource = TimezoneSource::SessionAnchor;
                     $attendanceDate = $open->effectiveAttendanceDate();
 
                     $overtime = OvertimeRequest::query()
@@ -184,7 +188,7 @@ class RecordAttendance
                         'project_code_snapshot' => $project?->code,
                         'project_name_snapshot' => $project?->name,
                         'location_name_snapshot' => $location?->name,
-                        'snapshot_source' => 'clock_in',
+                        'snapshot_source' => SnapshotSource::ClockIn,
                     ]
                     : $open->only([
                         'client_code_snapshot', 'client_name_snapshot',
@@ -210,7 +214,7 @@ class RecordAttendance
                     'latitude' => $latitude,
                     'longitude' => $longitude,
                     'accuracy_m' => $accuracy,
-                    'location_status' => $latitude !== null && $longitude !== null && $accuracy !== null ? 'captured' : 'unavailable',
+                    'location_status' => $latitude !== null && $longitude !== null && $accuracy !== null ? GeoLocationStatus::Captured : GeoLocationStatus::Unavailable,
                     'address_snapshot' => $addressSnapshot,
                     'selfie_path' => $storedPath,
                     'selfie_source' => $selfieSource,

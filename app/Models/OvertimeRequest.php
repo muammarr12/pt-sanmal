@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property OvertimeState $state
  * @property OvertimeApprovalStatus $approval_status
+ * @property OvertimeFinalizationSource|null $finalization_source
  */
 #[Fillable([
     'employee_id',
@@ -64,6 +66,7 @@ class OvertimeRequest extends Model
             'decision_seen_at' => 'datetime',
             'state' => OvertimeState::class,
             'approval_status' => OvertimeApprovalStatus::class,
+            'finalization_source' => OvertimeFinalizationSource::class,
         ];
     }
 

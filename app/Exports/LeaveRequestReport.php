@@ -54,6 +54,8 @@ class LeaveRequestReport
         return new ReportWorkbook(
             new ReportSheet('Ringkasan', self::SUMMARY_HEADINGS, $summary),
             new ReportSheet('Detail', self::DETAIL_HEADINGS, $detail),
+            new ReportSheet('Lembur', [], []),
+            new ReportSheet('IzinCuti', [], []),
         );
     }
 

@@ -24,7 +24,7 @@ it('extracts named place coordinates and map center from a long Google Maps URL'
     ]);
 
     $this->actingAs(locationAddressAdmin())
-        ->getJson(route('admin.locations.google-maps.resolve', ['url' => $longUrl]))
+        ->getJson(route('admin.lokasi.google-maps.resolve', ['url' => $longUrl]))
         ->assertOk()
         ->assertJsonPath('candidates.0.label', 'Penjahit Sinar Wahyu')
         ->assertJsonPath('candidates.0.latitude', -5.2124759)
@@ -48,7 +48,7 @@ it('expands a Google Maps short URL before extracting coordinates', function () 
     ]);
 
     $this->actingAs(locationAddressAdmin())
-        ->getJson(route('admin.locations.google-maps.resolve', [
+        ->getJson(route('admin.lokasi.google-maps.resolve', [
             'url' => 'https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA',
         ]))
         ->assertOk()
@@ -62,7 +62,7 @@ it('rejects non-Google URLs before making an outbound request', function () {
     Http::fake();
 
     $this->actingAs(locationAddressAdmin())
-        ->getJson(route('admin.locations.google-maps.resolve', ['url' => 'https://example.com/location']))
+        ->getJson(route('admin.lokasi.google-maps.resolve', ['url' => 'https://example.com/location']))
         ->assertUnprocessable()
         ->assertJsonPath('message', 'Gunakan URL Google Maps yang valid dan aman.');
 
@@ -82,7 +82,7 @@ it('reverse geocodes coordinates through the server-side Geoapify key', function
     ]);
 
     $this->actingAs(locationAddressAdmin())
-        ->getJson(route('admin.locations.address-reverse', [
+        ->getJson(route('admin.lokasi.address-reverse', [
             'latitude' => '-5.147665',
             'longitude' => '119.432732',
         ]))
@@ -103,7 +103,7 @@ it('does not call Geoapify when the server API key is missing', function () {
     config()->set('services.geoapify.key', null);
 
     $this->actingAs(locationAddressAdmin())
-        ->getJson(route('admin.locations.address-reverse', [
+        ->getJson(route('admin.lokasi.address-reverse', [
             'latitude' => '-5.147665',
             'longitude' => '119.432732',
         ]))
@@ -116,7 +116,7 @@ it('validates reverse-geocoding coordinate bounds before calling Geoapify', func
     config()->set('services.geoapify.key', 'server-only-test-key');
 
     $this->actingAs(locationAddressAdmin())
-        ->getJson(route('admin.locations.address-reverse', [
+        ->getJson(route('admin.lokasi.address-reverse', [
             'latitude' => 120,
             'longitude' => 200,
         ]))
@@ -134,7 +134,7 @@ it('persists the exact Google Maps URL while allowing coordinates to remain opti
     ]);
 
     $this->actingAs($admin)
-        ->post(route('admin.locations.store'), [
+        ->post(route('admin.lokasi.store'), [
             'client_id' => $client->id,
             'name' => 'Site Maps URL',
             'type' => 'site',
@@ -145,7 +145,7 @@ it('persists the exact Google Maps URL while allowing coordinates to remain opti
             'timezone' => 'Asia/Makassar',
             'is_active' => '1',
         ])
-        ->assertRedirect(route('admin.clients.show', $client));
+        ->assertRedirect(route('admin.klien.show', $client));
 
     $this->assertDatabaseHas('locations', [
         'client_id' => $client->id,
@@ -164,8 +164,8 @@ it('rejects an external URL when saving Location navigation data', function () {
     ]);
 
     $this->actingAs($admin)
-        ->from(route('admin.locations.create', ['client_id' => $client->id]))
-        ->post(route('admin.locations.store'), [
+        ->from(route('admin.lokasi.create', ['client_id' => $client->id]))
+        ->post(route('admin.lokasi.store'), [
             'client_id' => $client->id,
             'name' => 'Site Invalid Maps URL',
             'type' => 'site',
@@ -176,7 +176,7 @@ it('rejects an external URL when saving Location navigation data', function () {
             'timezone' => 'Asia/Makassar',
             'is_active' => '1',
         ])
-        ->assertRedirect(route('admin.locations.create', ['client_id' => $client->id]))
+        ->assertRedirect(route('admin.lokasi.create', ['client_id' => $client->id]))
         ->assertSessionHasErrors('google_maps_url');
 
     $this->assertDatabaseMissing('locations', ['name' => 'Site Invalid Maps URL']);
@@ -201,7 +201,7 @@ it('renders the text-based Location address and coordinate fields without a map'
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.locations.create', ['client_id' => $client->id]))
+        ->get(route('admin.lokasi.create', ['client_id' => $client->id]))
         ->assertOk()
         ->assertSee('name="address"', false)
         ->assertSee('name="google_maps_url"', false)
@@ -212,7 +212,7 @@ it('renders the text-based Location address and coordinate fields without a map'
         ->assertDontSee('location-address-picker__map');
 
     $this->actingAs($admin)
-        ->get(route('admin.locations.edit', $location))
+        ->get(route('admin.lokasi.edit', $location))
         ->assertOk()
         ->assertSee('Jl. Contoh, Makassar')
         ->assertSee('maps.app.goo.gl/5hBQQPrUEbqBeLgRA')

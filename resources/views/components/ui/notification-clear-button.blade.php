@@ -54,7 +54,7 @@
             <form
                 class="shrink-0"
                 method="POST"
-                action="{{ route('notifications.destroy-all') }}"
+                action="{{ route('notifikasi.destroy-all') }}"
                 x-on:submit="submitting = true"
             >
                 @csrf

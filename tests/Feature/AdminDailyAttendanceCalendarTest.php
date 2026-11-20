@@ -12,7 +12,7 @@ it('renders the admin daily recap with the selected date in the calendar filter'
     Employee::query()->create(['user_id' => $employeeUser->id]);
 
     $this->actingAs($admin)
-        ->get(route('admin.daily-attendance', ['date' => '2026-11-03']))
+        ->get(route('admin.rekap-harian', ['date' => '2026-11-03']))
         ->assertOk()
         ->assertSee('Tanggal rekap')
         ->assertSee('name="date"', false)
@@ -27,6 +27,6 @@ it('rejects an invalid date on the admin daily recap route', function () {
     $this->actingAs($admin);
 
     Livewire::withQueryParams(['date' => 'not-a-date'])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertHasErrors('date');
 });

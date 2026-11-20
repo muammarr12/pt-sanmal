@@ -69,7 +69,7 @@ test('admin dashboard daily attendance action uses the WITA reporting date', fun
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee(route('admin.daily-attendance', ['date' => '2026-11-04']), false);
+            ->assertSee(route('admin.rekap-harian', ['date' => '2026-11-04']), false);
     } finally {
         Carbon::setTestNow();
     }

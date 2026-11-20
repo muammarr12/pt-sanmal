@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\PasswordResetRequest;
@@ -47,7 +48,7 @@ class RequestEmployeePasswordReset
 
             $pending = PasswordResetRequest::query()
                 ->where('user_id', $lockedUser->id)
-                ->where('status', 'pending')
+                ->where('status', PasswordResetRequestStatus::Pending)
                 ->lockForUpdate()
                 ->exists();
 
@@ -57,7 +58,7 @@ class RequestEmployeePasswordReset
 
             $request = PasswordResetRequest::create([
                 'user_id' => $lockedUser->id,
-                'status' => 'pending',
+                'status' => PasswordResetRequestStatus::Pending,
             ]);
 
             AuditLog::record($lockedUser, 'password_reset.requested', null, [

@@ -28,7 +28,7 @@ test('admin clients page emits dialect badge marker', function () {
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.index'))
+        ->get(route('admin.klien.index'))
         ->assertOk()
         ->assertSee('sanmal-badge-dialect', false);
 });

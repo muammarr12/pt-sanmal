@@ -14,8 +14,8 @@ test('employee workflow pages render with polished card surfaces', function () {
 
     $this->actingAs($user);
 
-    $this->get(route('attendance-history.index'))->assertOk();
-    $this->get(route('leave-requests.index'))->assertOk();
-    $this->get(route('overtime-requests.index'))->assertOk();
-    $this->get(route('attendance-corrections.create'))->assertOk();
+    $this->get(route('riwayat-absensi.index'))->assertOk();
+    $this->get(route('permohonan.index'))->assertOk();
+    $this->get(route('lembur.index'))->assertOk();
+    $this->get(route('koreksi-absensi.create'))->assertOk();
 });

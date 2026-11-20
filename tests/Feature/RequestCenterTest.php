@@ -41,7 +41,7 @@ it('shows a unified request center with filters limited to the signed-in employe
         'status' => 'pending',
     ]);
 
-    $this->actingAs($user)->get(route('leave-requests.index', [
+    $this->actingAs($user)->get(route('permohonan.index', [
         'q' => 'Keperluan keluarga',
         'type' => 'izin',
         'status' => 'pending',
@@ -76,12 +76,12 @@ it('exports filtered rows as a two-sheet XLSX without formulas', function () {
         'status' => 'pending',
     ]);
 
-    $response = $this->actingAs($user)->get(route('leave-requests.export', ['status' => 'pending']));
+    $response = $this->actingAs($user)->get(route('permohonan.export', ['status' => 'pending']));
 
     $xlsx = xlsxContents($response);
 
     expect($response->headers->get('content-disposition'))->toContain('.xlsx')
-        ->and($xlsx['sheets'])->toBe(['Ringkasan', 'Detail'])
+        ->and($xlsx['sheets'])->toBe(['Ringkasan', 'Detail', 'Lembur', 'IzinCuti'])
         ->and($xlsx['xml'])->not->toMatch('/<f[ >]/')
         ->and($xlsx['text'])->toContain("'=HYPERLINK");
 });
@@ -138,7 +138,7 @@ it('validates an inverted date range on the request center', function () {
     $user = requestCenterUser(UserRole::Employee);
     requestCenterEmployee($user);
 
-    $this->actingAs($user)->get(route('leave-requests.index', [
+    $this->actingAs($user)->get(route('permohonan.index', [
         'from' => '2026-11-10',
         'to' => '2026-11-01',
     ]))->assertSessionHasErrors('to');
@@ -157,7 +157,7 @@ it('renders the request center UI foundation elements, filter disclosure, and st
         'status' => 'pending',
     ]);
 
-    $response = $this->actingAs($user)->get(route('leave-requests.index', [
+    $response = $this->actingAs($user)->get(route('permohonan.index', [
         'status' => 'pending',
     ]));
 
@@ -168,7 +168,7 @@ it('renders the request center UI foundation elements, filter disclosure, and st
         ->assertSee('bg-sanmal-surface-card', false)
         ->assertSee('Cuti Tahunan')
         ->assertSee('Liburan akhir tahun.')
-        ->assertSee(route('leave-requests.create'))
+        ->assertSee(route('permohonan.create'))
         ->assertSee('data-status-count="pending"', false)
         ->assertSee('aria-label="Ringkasan permohonan"', false)
         ->assertSee('Batalkan permohonan');

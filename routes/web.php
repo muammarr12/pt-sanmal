@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\UserRole;
-use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AdminAttendanceCorrectionController;
 use App\Http\Controllers\AdminAttendanceExportController;
 use App\Http\Controllers\AdminAuditLogController;
@@ -31,7 +30,9 @@ use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Livewire\Employee\AttendancePage;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::redirect('/', '/login')->name('home');
 
@@ -60,34 +61,34 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
     Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
     Route::get('dashboard-saya', [AdminDashboardController::class, 'myDashboard'])->name('my-dashboard');
     Route::get('profil/{user}/foto', ProfilePhotoController::class)->name('profile-photo.show');
-    Route::livewire('profil', 'pages::employee.employee-profile')->name('profile.edit');
-    Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::delete('notifikasi', [NotificationController::class, 'destroyAll'])->name('notifications.destroy-all');
-    Route::patch('notifikasi/{notification}/baca', [NotificationController::class, 'read'])->name('notifications.read');
-    Route::patch('notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::livewire('profil', 'pages::employee.profil')->name('profile.edit');
+    Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifikasi.index');
+    Route::delete('notifikasi', [NotificationController::class, 'destroyAll'])->name('notifikasi.destroy-all');
+    Route::patch('notifikasi/{notification}/baca', [NotificationController::class, 'read'])->name('notifikasi.read');
+    Route::patch('notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.read-all');
     Route::redirect('profil-pegawai', '/profil')->name('employee-profile.edit');
     Route::livewire('absensi', AttendancePage::class)->name('absensi');
     Route::get('absensi/reverse-geocode', AttendanceReverseGeocodeController::class)
         ->middleware('throttle:30,1')
         ->name('absensi.reverse-geocode');
-    Route::get('riwayat-absensi', [AttendanceHistoryController::class, 'index'])->name('attendance-history.index');
-    Route::get('riwayat-absensi/ekspor', [AttendanceHistoryController::class, 'export'])->name('attendance-history.export');
-    Route::get('riwayat-absensi/{record}/foto', [AttendanceSelfieController::class, 'showForEmployee'])->name('attendance-history.selfie');
-    Route::get('riwayat-absensi/{record}/foto/download', [AttendanceSelfieController::class, 'downloadForEmployee'])->name('attendance-history.selfie.download');
+    Route::get('riwayat-absensi', [AttendanceHistoryController::class, 'index'])->name('riwayat-absensi.index');
+    Route::get('riwayat-absensi/ekspor', [AttendanceHistoryController::class, 'export'])->name('riwayat-absensi.export');
+    Route::get('riwayat-absensi/{record}/foto', [AttendanceSelfieController::class, 'showForEmployee'])->name('riwayat-absensi.selfie');
+    Route::get('riwayat-absensi/{record}/foto/download', [AttendanceSelfieController::class, 'downloadForEmployee'])->name('riwayat-absensi.selfie.download');
 
-    Route::get('koreksi-absensi/buat', [AttendanceCorrectionController::class, 'create'])->name('attendance-corrections.create');
-    Route::post('koreksi-absensi', [AttendanceCorrectionController::class, 'store'])->name('attendance-corrections.store');
-    Route::patch('koreksi-absensi/{attendanceCorrection}/batalkan', [AttendanceCorrectionController::class, 'cancel'])->name('attendance-corrections.cancel');
+    Route::get('koreksi-absensi/buat', [AttendanceCorrectionController::class, 'create'])->name('koreksi-absensi.create');
+    Route::post('koreksi-absensi', [AttendanceCorrectionController::class, 'store'])->name('koreksi-absensi.store');
+    Route::patch('koreksi-absensi/{attendanceCorrection}/batalkan', [AttendanceCorrectionController::class, 'cancel'])->name('koreksi-absensi.cancel');
 
-    Route::get('permohonan', [LeaveRequestController::class, 'index'])->name('leave-requests.index');
-    Route::get('permohonan/ekspor', [LeaveRequestController::class, 'export'])->name('leave-requests.export');
-    Route::get('permohonan/buat', [LeaveRequestController::class, 'create'])->name('leave-requests.create');
-    Route::post('permohonan', [LeaveRequestController::class, 'store'])->name('leave-requests.store');
-    Route::patch('permohonan/{leaveRequest}/batalkan', [LeaveRequestController::class, 'cancel'])->name('leave-requests.cancel');
+    Route::get('permohonan', [LeaveRequestController::class, 'index'])->name('permohonan.index');
+    Route::get('permohonan/ekspor', [LeaveRequestController::class, 'export'])->name('permohonan.export');
+    Route::get('permohonan/buat', [LeaveRequestController::class, 'create'])->name('permohonan.create');
+    Route::post('permohonan', [LeaveRequestController::class, 'store'])->name('permohonan.store');
+    Route::patch('permohonan/{leaveRequest}/batalkan', [LeaveRequestController::class, 'cancel'])->name('permohonan.cancel');
 
-    Route::get('lembur', [OvertimeRequestController::class, 'index'])->name('overtime-requests.index');
-    Route::post('lembur', [OvertimeRequestController::class, 'store'])->name('overtime-requests.store');
-    Route::patch('lembur/{overtimeRequest}/batalkan', [OvertimeRequestController::class, 'cancel'])->name('overtime-requests.cancel');
+    Route::get('lembur', [OvertimeRequestController::class, 'index'])->name('lembur.index');
+    Route::post('lembur', [OvertimeRequestController::class, 'store'])->name('lembur.store');
+    Route::patch('lembur/{overtimeRequest}/batalkan', [OvertimeRequestController::class, 'cancel'])->name('lembur.cancel');
 
     // Halaman pengelolaan: admin dan superadmin saja.
     Route::middleware(EnsureUserHasRole::using(UserRole::Admin, UserRole::Superadmin))
@@ -103,82 +104,107 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::delete('kehadiran/{record}/selfie/local', [AttendanceSelfieDriveController::class, 'destroyLocal'])->name('attendance.selfie.delete-local');
             Route::post('kehadiran/{record}/koreksi-waktu', [AdminAttendanceCorrectionController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
 
-            Route::resource('clients', AdminClientController::class)->except(['destroy']);
-            Route::get('locations/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
+            Route::resource('klien', AdminClientController::class)->parameters(['klien' => 'client'])->except(['destroy']);
+            Route::get('lokasi/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
                 ->middleware('throttle:10,1')
-                ->name('locations.google-maps.resolve');
-            Route::get('locations/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
+                ->name('lokasi.google-maps.resolve');
+            Route::get('lokasi/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
                 ->middleware('throttle:30,1')
-                ->name('locations.address-reverse');
+                ->name('lokasi.address-reverse');
 
-            Route::resource('locations', AdminLocationController::class)->except(['destroy', 'show']);
-            Route::resource('projects', AdminProjectController::class)->except(['destroy']);
+            Route::resource('lokasi', AdminLocationController::class)->parameters(['lokasi' => 'location'])->except(['destroy', 'show']);
+            Route::resource('proyek', AdminProjectController::class)->parameters(['proyek' => 'project'])->except(['destroy']);
 
             // Pembuatan akun pegawai baru: Superadmin saja. Admin tetap mengelola pegawai yang sudah ada.
             Route::middleware(EnsureUserHasRole::using(UserRole::Superadmin))->group(function () {
-                Route::get('pegawai/create', [AdminEmployeeController::class, 'create'])->name('employees.create');
-                Route::post('pegawai', [AdminEmployeeController::class, 'store'])->name('employees.store');
+                Route::get('pegawai/create', [AdminEmployeeController::class, 'create'])->name('pegawai.create');
+                Route::post('pegawai', [AdminEmployeeController::class, 'store'])->name('pegawai.store');
             });
 
             Route::resource('pegawai', AdminEmployeeController::class)
                 ->parameters(['pegawai' => 'employee'])
-                ->names('employees')
+                ->names('pegawai')
                 ->only(['index', 'show', 'edit', 'update']);
 
             Route::post('pegawai/{employee}/password-sementara', [AdminEmployeeController::class, 'revealTemporaryPassword'])
                 ->middleware('throttle:10,1')
-                ->name('employees.temporary-password');
+                ->name('pegawai.temporary-password');
             Route::post('pegawai/{employee}/kirim-aktivasi', [AdminEmployeeController::class, 'resendActivation'])
                 ->middleware('throttle:5,1')
-                ->name('employees.resend-activation');
+                ->name('pegawai.resend-activation');
             Route::post('pegawai/{employee}/rotasi-password-sementara', [AdminEmployeeController::class, 'rotateTemporaryPassword'])
                 ->middleware('throttle:5,1')
-                ->name('employees.rotate-temporary-password');
+                ->name('pegawai.rotate-temporary-password');
 
             Route::get('koreksi-absensi', [AdminAttendanceCorrectionController::class, 'index'])
-                ->name('attendance-corrections.index');
+                ->name('koreksi-absensi.index');
             Route::get('koreksi-absensi/{attendanceCorrection}', [AdminAttendanceCorrectionController::class, 'show'])
-                ->name('attendance-corrections.show');
+                ->name('koreksi-absensi.show');
             Route::get('koreksi-absensi/{attendanceCorrection}/lampiran', [AdminAttendanceCorrectionController::class, 'attachment'])
-                ->name('attendance-corrections.attachment');
+                ->name('koreksi-absensi.attachment');
             Route::post('koreksi-absensi/{attendanceCorrection}/keputusan', [AdminAttendanceCorrectionController::class, 'decide'])
-                ->name('attendance-corrections.decide');
+                ->name('koreksi-absensi.decide');
 
             Route::get('permintaan-reset-password', [AdminPasswordResetRequestController::class, 'index'])
-                ->name('password-reset-requests.index');
+                ->name('permintaan-reset-password.index');
             Route::post('permintaan-reset-password/{passwordResetRequest}/setujui', [AdminPasswordResetRequestController::class, 'approve'])
                 ->middleware('throttle:10,1')
-                ->name('password-reset-requests.approve');
+                ->name('permintaan-reset-password.approve');
             Route::post('permintaan-reset-password/{passwordResetRequest}/tolak', [AdminPasswordResetRequestController::class, 'reject'])
-                ->name('password-reset-requests.reject');
+                ->name('permintaan-reset-password.reject');
 
-            Route::get('audit-log', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
+            Route::get('audit-log', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
 
-            Route::get('permohonan', [AdminLeaveRequestController::class, 'index'])->name('leave-requests.index');
-            Route::get('permohonan/{leaveRequest}', [AdminLeaveRequestController::class, 'show'])->name('leave-requests.show');
-            Route::get('permohonan/{leaveRequest}/lampiran', [AdminLeaveRequestController::class, 'downloadAttachment'])->name('leave-requests.attachment');
-            Route::post('permohonan/{leaveRequest}/keputusan', [AdminLeaveRequestController::class, 'decide'])->name('leave-requests.decide');
+            Route::get('permohonan', [AdminLeaveRequestController::class, 'index'])->name('permohonan.index');
+            Route::get('permohonan/{leaveRequest}', [AdminLeaveRequestController::class, 'show'])->name('permohonan.show');
+            Route::get('permohonan/{leaveRequest}/lampiran', [AdminLeaveRequestController::class, 'downloadAttachment'])->name('permohonan.attachment');
+            Route::post('permohonan/{leaveRequest}/keputusan', [AdminLeaveRequestController::class, 'decide'])->name('permohonan.decide');
 
-            Route::get('lembur', [AdminOvertimeRequestController::class, 'index'])->name('overtime-requests.index');
-            Route::get('lembur/{overtimeRequest}', [AdminOvertimeRequestController::class, 'show'])->name('overtime-requests.show');
-            Route::post('lembur/{overtimeRequest}/keputusan', [AdminOvertimeRequestController::class, 'decide'])->name('overtime-requests.decide');
-            Route::post('lembur/{overtimeRequest}/finalisasi', [AdminOvertimeRequestController::class, 'finalize'])->name('overtime-requests.finalize');
-            Route::post('lembur/{overtimeRequest}/pengecualian-foto', [AdminOvertimeRequestController::class, 'allowClockOutWithoutPhoto'])->name('overtime-requests.photo-exception');
+            Route::get('lembur', [AdminOvertimeRequestController::class, 'index'])->name('lembur.index');
+            Route::get('lembur/{overtimeRequest}', [AdminOvertimeRequestController::class, 'show'])->name('lembur.show');
+            Route::post('lembur/{overtimeRequest}/keputusan', [AdminOvertimeRequestController::class, 'decide'])->name('lembur.decide');
+            Route::post('lembur/{overtimeRequest}/finalisasi', [AdminOvertimeRequestController::class, 'finalize'])->name('lembur.finalize');
+            Route::post('lembur/{overtimeRequest}/pengecualian-foto', [AdminOvertimeRequestController::class, 'allowClockOutWithoutPhoto'])->name('lembur.photo-exception');
 
-            Route::livewire('rekap-harian', 'pages::admin.daily-attendance')->name('daily-attendance');
-            Route::post('rekap-harian/koreksi', [AdminDailyAttendanceController::class, 'correctDailyStatus'])->name('daily-attendance.correct');
-            Route::get('rekap-harian/export', [AdminDailyAttendanceController::class, 'exportMonth'])->name('daily-attendance.export');
+            Route::livewire('rekap-harian', 'pages::admin.rekap-harian')->name('rekap-harian');
+            Route::post('rekap-harian/koreksi', [AdminDailyAttendanceController::class, 'correctDailyStatus'])->name('rekap-harian.correct');
+            Route::get('rekap-harian/export', [AdminDailyAttendanceController::class, 'exportMonth'])->name('rekap-harian.export');
         });
 });
 
+foreach (['clients' => 'klien', 'locations' => 'lokasi', 'projects' => 'proyek'] as $oldPath => $newPath) {
+    Route::get('admin/'.$oldPath.'/{path?}', function (Request $request, ?string $path = null) use ($newPath) {
+        $destination = '/admin/'.$newPath.($path ? '/'.$path : '');
+        $query = $request->getQueryString();
+
+        return redirect()->to($destination.($query ? '?'.$query : ''), 301);
+    })->where('path', '.*');
+}
+
 Route::get('exports/download/{file}', function (string $file) {
+    if (basename($file) !== $file || ! preg_match('/^[A-Za-z0-9_\-\.]+$/', $file)) {
+        abort(404);
+    }
+
     $path = 'exports/'.$file;
     if (! Storage::disk('local')->exists($path)) {
         abort(404);
     }
 
+    $user = auth()->user();
+    if (! $user->isManager()) {
+        $employee = $user->employee;
+        $employeeNumber = $employee?->employee_number ?? '';
+        $userName = strtolower(str_replace(' ', '-', $user->name));
+
+        $isOwner = ($employeeNumber !== '' && str_contains($file, $employeeNumber))
+            || ($userName !== '' && str_contains(strtolower($file), $userName));
+
+        abort_unless($isOwner, 403, 'Anda tidak berhak mengunduh berkas laporan ini.');
+    }
+
     return Storage::disk('local')->download($path);
-})->name('exports.download')->middleware('auth');
+})->name('exports.download')->middleware(['auth', EnsureUserIsActive::class]);
 
 Route::fallback(function () {
     return auth()->check() ? abort(404) : redirect()->route('login');

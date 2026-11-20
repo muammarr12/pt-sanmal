@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -45,22 +46,22 @@ it('lets an employee submit a correction for their own clock-in and audits the s
     $record = correctionClockIn($employee);
     $requestedLocal = $record->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(15)->startOfMinute();
 
-    $response = $this->actingAs($user)->post(route('attendance-corrections.store'), [
+    $response = $this->actingAs($user)->post(route('koreksi-absensi.store'), [
         'requested_type' => 'clock_in',
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
         'reason' => 'Waktu masuk sesuai bukti yang saya lampirkan.',
     ]);
 
-    $response->assertRedirect(route('leave-requests.index'));
+    $response->assertRedirect(route('permohonan.index'));
 
     $correction = AttendanceCorrection::query()->firstOrFail();
 
     expect($correction->employee_id)->toBe($employee->id)
         ->and($correction->attendance_record_id)->toBe($record->id)
         ->and($correction->session_anchor_id)->toBe($record->id)
-        ->and($correction->requested_type)->toBe('clock_in')
-        ->and($correction->status)->toBe('pending')
+        ->and($correction->requested_type)->toBe(AttendanceType::ClockIn)
+        ->and($correction->status)->toBe(AttendanceCorrectionStatus::Pending)
         ->and($correction->attachment_path)->toBeNull()
         ->and($correction->requested_recorded_at->equalTo($requestedLocal->copy()->utc()))->toBeTrue();
 
@@ -78,7 +79,7 @@ it('does not allow an employee to submit a correction for another employee atten
     $record = correctionClockIn($otherEmployee);
     $requestedLocal = $record->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(10);
 
-    $this->actingAs($user)->post(route('attendance-corrections.store'), [
+    $this->actingAs($user)->post(route('koreksi-absensi.store'), [
         'requested_type' => 'clock_in',
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
@@ -104,7 +105,7 @@ it('rejects a second pending correction for the same attendance event', function
         'status' => 'pending',
     ]);
 
-    $this->actingAs($user)->post(route('attendance-corrections.store'), [
+    $this->actingAs($user)->post(route('koreksi-absensi.store'), [
         'requested_type' => 'clock_in',
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->copy()->subMinutes(5)->format('Y-m-d\\TH:i'),
@@ -119,20 +120,20 @@ it('allows an employee to submit a forgotten clock-out correction for their open
     $clockIn = correctionClockIn($employee);
     $requestedLocal = now('Asia/Makassar')->subMinutes(20);
 
-    $this->actingAs($user)->post(route('attendance-corrections.store'), [
+    $this->actingAs($user)->post(route('koreksi-absensi.store'), [
         'requested_type' => 'clock_out',
         'attendance_record_id' => '',
         'session_anchor_id' => $clockIn->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
         'reason' => 'Saya lupa melakukan Clock Out setelah pekerjaan selesai.',
-    ])->assertRedirect(route('leave-requests.index'));
+    ])->assertRedirect(route('permohonan.index'));
 
     $correction = AttendanceCorrection::query()->firstOrFail();
 
     expect($correction->attendance_record_id)->toBeNull()
         ->and($correction->session_anchor_id)->toBe($clockIn->id)
-        ->and($correction->requested_type)->toBe('clock_out')
-        ->and($correction->status)->toBe('pending');
+        ->and($correction->requested_type)->toBe(AttendanceType::ClockOut)
+        ->and($correction->status)->toBe(AttendanceCorrectionStatus::Pending);
 
     $this->assertDatabaseMissing('attendance_records', [
         'employee_id' => $employee->id,
@@ -149,13 +150,13 @@ it('stores correction attachments on the private local disk even when another di
     Storage::fake('s3');
     config(['filesystems.default' => 's3']);
 
-    $this->actingAs($user)->post(route('attendance-corrections.store'), [
+    $this->actingAs($user)->post(route('koreksi-absensi.store'), [
         'requested_type' => 'clock_in',
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
         'reason' => 'Waktu masuk sesuai dokumen pendukung.',
         'attachment' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
-    ])->assertRedirect(route('leave-requests.index'));
+    ])->assertRedirect(route('permohonan.index'));
 
     $correction = AttendanceCorrection::query()->firstOrFail();
 
@@ -179,10 +180,10 @@ it('allows an employee to cancel only their own pending correction and records t
         'status' => 'pending',
     ]);
 
-    $this->actingAs($user)->patch(route('attendance-corrections.cancel', $correction))
-        ->assertRedirect(route('leave-requests.index'));
+    $this->actingAs($user)->patch(route('koreksi-absensi.cancel', $correction))
+        ->assertRedirect(route('permohonan.index'));
 
-    expect($correction->fresh()->status)->toBe('cancelled')
+    expect($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Cancelled)
         ->and($record->fresh()->recorded_at->equalTo($record->recorded_at))->toBeTrue();
 
     $this->assertDatabaseHas('audit_logs', [
@@ -208,10 +209,10 @@ it('does not allow an employee to cancel another employee correction', function 
         'status' => 'pending',
     ]);
 
-    $this->actingAs($user)->patch(route('attendance-corrections.cancel', $correction))
+    $this->actingAs($user)->patch(route('koreksi-absensi.cancel', $correction))
         ->assertNotFound();
 
-    expect($correction->fresh()->status)->toBe('pending');
+    expect($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Pending);
 });
 
 it('does not allow an employee to cancel a correction that has already been processed', function () {
@@ -230,10 +231,10 @@ it('does not allow an employee to cancel a correction that has already been proc
         'reviewed_at' => now(),
     ]);
 
-    $this->actingAs($user)->patch(route('attendance-corrections.cancel', $correction))
+    $this->actingAs($user)->patch(route('koreksi-absensi.cancel', $correction))
         ->assertUnprocessable();
 
-    expect($correction->fresh()->status)->toBe('approved');
+    expect($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Approved);
 });
 
 it('allows a new correction request after the previous pending request was cancelled', function () {
@@ -254,15 +255,15 @@ it('allows a new correction request after the previous pending request was cance
 
     $newRequestedLocal = $record->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(10);
 
-    $this->actingAs($user)->post(route('attendance-corrections.store'), [
+    $this->actingAs($user)->post(route('koreksi-absensi.store'), [
         'requested_type' => 'clock_in',
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $newRequestedLocal->format('Y-m-d\\TH:i'),
         'reason' => 'Saya mengirim ulang koreksi dengan waktu yang benar.',
-    ])->assertRedirect(route('leave-requests.index'));
+    ])->assertRedirect(route('permohonan.index'));
 
     expect(AttendanceCorrection::query()->count())->toBe(2)
-        ->and(AttendanceCorrection::query()->latest('id')->first()->status)->toBe('pending');
+        ->and(AttendanceCorrection::query()->latest('id')->first()->status)->toBe(AttendanceCorrectionStatus::Pending);
 });
 
 it('does not allow an administrator to approve a correction after the employee cancelled it', function () {
@@ -282,12 +283,12 @@ it('does not allow an administrator to approve a correction after the employee c
 
     $admin = correctionAdminUser();
 
-    $this->actingAs($admin)->post(route('admin.attendance-corrections.decide', $correction), [
+    $this->actingAs($admin)->post(route('admin.koreksi-absensi.decide', $correction), [
         'decision' => 'approved',
         'review_note' => 'Tidak boleh diproses setelah pembatalan.',
     ])->assertUnprocessable();
 
-    expect($correction->fresh()->status)->toBe('cancelled')
+    expect($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Cancelled)
         ->and($record->fresh()->approvedCorrection)->toBeNull();
 });
 
@@ -308,7 +309,7 @@ it('shows cancelled corrections with a localized status in the administrator que
     ]);
 
     $this->actingAs(correctionAdminUser())
-        ->get(route('admin.attendance-corrections.index', ['status' => 'cancelled']))
+        ->get(route('admin.koreksi-absensi.index', ['status' => 'cancelled']))
         ->assertOk()
         ->assertSee('Dibatalkan')
         ->assertDontSee('Cancelled');
@@ -321,13 +322,13 @@ it('accepts a correction attachment up to 1 MB', function () {
 
     Storage::fake('local');
 
-    $this->actingAs($user)->post(route('attendance-corrections.store'), [
+    $this->actingAs($user)->post(route('koreksi-absensi.store'), [
         'requested_type' => 'clock_in',
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
         'reason' => 'Waktu masuk sesuai dokumen pendukung.',
         'attachment' => UploadedFile::fake()->create('bukti.pdf', 1024, 'application/pdf'),
-    ])->assertRedirect(route('leave-requests.index'));
+    ])->assertRedirect(route('permohonan.index'));
 
     $correction = AttendanceCorrection::query()->firstOrFail();
 
@@ -342,13 +343,13 @@ it('rejects correction attachments larger than 1 MB', function () {
 
     Storage::fake('local');
 
-    $this->actingAs($user)->from(route('attendance-corrections.create'))->post(route('attendance-corrections.store'), [
+    $this->actingAs($user)->from(route('koreksi-absensi.create'))->post(route('koreksi-absensi.store'), [
         'requested_type' => 'clock_in',
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
         'reason' => 'Waktu masuk sesuai dokumen pendukung.',
         'attachment' => UploadedFile::fake()->create('bukti.pdf', 1025, 'application/pdf'),
-    ])->assertRedirect(route('attendance-corrections.create'))
+    ])->assertRedirect(route('koreksi-absensi.create'))
         ->assertSessionHasErrors('attachment');
 
     expect(AttendanceCorrection::query()->count())->toBe(0);

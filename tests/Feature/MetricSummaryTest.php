@@ -10,7 +10,6 @@ use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Testing\TestResponse;
 
 function metricSummaryUser(UserRole $role): User
 {
@@ -84,20 +83,25 @@ it('defaults the admin leave summary to the current month while keeping the pend
         'status' => LeaveRequestStatus::Pending,
     ]);
 
-    $response = $this->actingAs($admin)->get(route('admin.leave-requests.index'));
+    $response = $this->actingAs($admin)->get(route('admin.permohonan.index'));
 
     $response->assertOk();
 
     $values = metricSummaryValues($response->getContent(), 'Ringkasan permohonan');
 
-    expect($values['Total Permohonan'])->toBe('1')
+    expect($values['Total permohonan'])->toBe('1')
         ->and($values['Menunggu'])->toBe('2');
 
-    $filtered = $this->actingAs($admin)->get(route('admin.leave-requests.index', ['status' => 'approved']));
+    $response->assertSee('Mengikuti filter dan periode yang dipilih')
+        ->assertSee('Semua antrean, di luar filter dan periode')
+        ->assertSee('Jumlah sesuai filter dan periode')
+        ->assertSee('text-[11px] leading-4 text-sanmal-text-muted sm:text-xs', false);
+
+    $filtered = $this->actingAs($admin)->get(route('admin.permohonan.index', ['status' => 'approved']));
 
     $filteredValues = metricSummaryValues($filtered->getContent(), 'Ringkasan permohonan');
 
-    expect($filteredValues['Total Permohonan'])->toBe('0')
+    expect($filteredValues['Total permohonan'])->toBe('0')
         ->and($filteredValues['Menunggu'])->toBe('2');
 });
 
@@ -119,23 +123,28 @@ it('applies the session date range to the admin overtime summary and pending car
         ]);
     }
 
-    $response = $this->actingAs($admin)->get(route('admin.overtime-requests.index'));
+    $response = $this->actingAs($admin)->get(route('admin.lembur.index'));
 
     $response->assertOk();
 
     $values = metricSummaryValues($response->getContent(), 'Ringkasan lembur');
 
-    expect($values['Total Lembur'])->toBe('1')
+    expect($values['Total lembur'])->toBe('1')
         ->and($values['Menunggu'])->toBe('2');
 
-    $explicitRange = $this->actingAs($admin)->get(route('admin.overtime-requests.index', [
+    $response->assertSee('Mengikuti filter dan periode yang dipilih')
+        ->assertSee('Semua antrean, di luar filter dan periode')
+        ->assertSee('Jumlah sesuai filter dan periode')
+        ->assertSee('text-[11px] leading-4 text-sanmal-text-muted sm:text-xs', false);
+
+    $explicitRange = $this->actingAs($admin)->get(route('admin.lembur.index', [
         'from' => Carbon::now('Asia/Makassar')->startOfMonth()->subMonth()->toDateString(),
         'to' => Carbon::now('Asia/Makassar')->endOfMonth()->subMonth()->toDateString(),
     ]));
 
     $rangeValues = metricSummaryValues($explicitRange->getContent(), 'Ringkasan lembur');
 
-    expect($rangeValues['Total Lembur'])->toBe('1')
+    expect($rangeValues['Total lembur'])->toBe('1')
         ->and($rangeValues['Menunggu'])->toBe('2');
 });
 
@@ -157,7 +166,7 @@ it('limits the employee request summary to the current month by default', functi
     }
 
     $this->actingAs($user)
-        ->get(route('leave-requests.index'))
+        ->get(route('permohonan.index'))
         ->assertOk()
         ->assertSee('data-status-count="total">1', false)
         ->assertSee('data-status-count="pending">1', false);

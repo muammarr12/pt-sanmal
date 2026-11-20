@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AttendanceType;
+use App\Enums\LeaveRequestStatus;
 use App\Jobs\ExportAttendanceReport;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
@@ -90,7 +91,7 @@ class AttendanceHistoryController extends Controller
             'needs_review_days' => $statusCollection->where('status', 'needs_review')->count(),
         ];
 
-        return view('pages::employee.attendance-history.index', [
+        return view('pages::employee.riwayat-absensi.index', [
             'records' => $legacyRecordsPaginator,
             'dateGroups' => $groupsPaginator,
             'summary' => $summary,
@@ -98,7 +99,7 @@ class AttendanceHistoryController extends Controller
             'activeFilterCount' => ($request->query->has('from') || $request->query->has('to') ? 1 : 0)
                 + ($filters['direction'] !== 'desc' ? 1 : 0),
             'exportOptions' => ExportRangeOptions::make(
-                'attendance-history.export',
+                'riwayat-absensi.export',
                 subject: 'riwayat absensi Anda',
                 customFrom: $filters['from'],
                 customTo: $filters['to'],
@@ -151,7 +152,7 @@ class AttendanceHistoryController extends Controller
             ->selectRaw("MIN(COALESCE((SELECT ac.attendance_date FROM attendance_corrections ac WHERE ac.attendance_record_id = attendance_records.id AND ac.status = 'approved' ORDER BY ac.reviewed_at DESC LIMIT 1), attendance_records.attendance_date)) AS earliest_date")
             ->value('earliest_date');
 
-        $leave = LeaveRequest::query()->where('employee_id', $employee->id)->where('status', 'approved')->min('start_date');
+        $leave = LeaveRequest::query()->where('employee_id', $employee->id)->where('status', LeaveRequestStatus::Approved)->min('start_date');
         $correction = DailyStatusCorrection::query()->where('employee_id', $employee->id)->min('attendance_date');
 
         return collect([$attendance, $leave, $correction, $employee->joined_at?->toDateString()])

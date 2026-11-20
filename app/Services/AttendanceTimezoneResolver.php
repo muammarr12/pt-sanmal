@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Aldesrahim\TimezoneIndonesia\TimezoneIndonesia;
+use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
 use App\Support\AttendanceLocation;
 use DateTimeZone;
@@ -20,7 +21,7 @@ final class AttendanceTimezoneResolver
     /**
      * Resolve the timezone for a new attendance session.
      *
-     * @return array{timezone: string, source: 'office_fixed'|'gps_resolved'|'fallback'}
+     * @return array{timezone: string, source: TimezoneSource}
      */
     public function resolveClockIn(
         WorkType $workType,
@@ -31,7 +32,7 @@ final class AttendanceTimezoneResolver
         if ($workType === WorkType::Office) {
             return [
                 'timezone' => self::COMPANY_TIMEZONE,
-                'source' => 'office_fixed',
+                'source' => TimezoneSource::OfficeFixed,
             ];
         }
 
@@ -56,7 +57,7 @@ final class AttendanceTimezoneResolver
 
             return [
                 'timezone' => $timezone,
-                'source' => 'gps_resolved',
+                'source' => TimezoneSource::GpsResolved,
             ];
         } catch (Throwable $exception) {
             // Do not log coordinates. A resolver failure must not block a valid
@@ -70,13 +71,13 @@ final class AttendanceTimezoneResolver
     }
 
     /**
-     * @return array{timezone: string, source: 'fallback'}
+     * @return array{timezone: string, source: TimezoneSource}
      */
     private function fallback(): array
     {
         return [
             'timezone' => self::COMPANY_TIMEZONE,
-            'source' => 'fallback',
+            'source' => TimezoneSource::Fallback,
         ];
     }
 }

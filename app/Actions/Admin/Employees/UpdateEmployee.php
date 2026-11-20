@@ -2,6 +2,7 @@
 
 namespace App\Actions\Admin\Employees;
 
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Employee;
@@ -51,10 +52,10 @@ class UpdateEmployee
 
                 PasswordResetRequest::query()
                     ->where('user_id', $user->id)
-                    ->whereIn('status', ['pending', 'approved'])
+                    ->whereIn('status', [PasswordResetRequestStatus::Pending, PasswordResetRequestStatus::Approved])
                     ->whereNull('used_at')
                     ->update([
-                        'status' => 'expired',
+                        'status' => PasswordResetRequestStatus::Expired,
                         'token_hash' => null,
                         'expires_at' => null,
                     ]);

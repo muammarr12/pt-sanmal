@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\AttendanceCorrectionStatus;
+use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -38,16 +40,16 @@ it('applies an approved timestamp correction without mutating the original atten
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
 
     $response = $this->actingAs($admin)->post(
-        route('admin.attendance-corrections.decide', $correction),
+        route('admin.koreksi-absensi.decide', $correction),
         ['decision' => 'approved', 'review_note' => 'Bukti telah diperiksa.'],
     );
 
-    $response->assertRedirect(route('admin.attendance-corrections.show', $correction));
+    $response->assertRedirect(route('admin.koreksi-absensi.show', $correction));
 
     $freshRecord = $record->fresh();
     expect($freshRecord->recorded_at->format('Y-m-d H:i:s'))->toBe($originalTime->format('Y-m-d H:i:s'))
         ->and($freshRecord->effectiveRecordedAt()->format('Y-m-d H:i:s'))->toBe($correctedTime->format('Y-m-d H:i:s'))
-        ->and($correction->fresh()->status)->toBe('approved');
+        ->and($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Approved);
 });
 
 it('lets another administrator correct a clock event without changing the original timestamp', function () {
@@ -165,18 +167,18 @@ it('creates a new clock-out event linked to the original session when a forgotte
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
 
-    $this->actingAs($admin)->post(route('admin.attendance-corrections.decide', $correction), [
+    $this->actingAs($admin)->post(route('admin.koreksi-absensi.decide', $correction), [
         'decision' => 'approved',
         'review_note' => 'Waktu diperiksa dan disetujui.',
-    ])->assertRedirect(route('admin.attendance-corrections.show', $correction));
+    ])->assertRedirect(route('admin.koreksi-absensi.show', $correction));
 
     $generated = AttendanceRecord::query()->where('attendance_correction_id', $correction->id)->firstOrFail();
 
     expect($generated->type)->toBe(AttendanceType::ClockOut)
-        ->and($generated->source)->toBe('correction')
+        ->and($generated->source)->toBe(AttendanceRecordSource::Correction)
         ->and($generated->session_anchor_id)->toBe($clockIn->id)
         ->and($generated->recorded_at->format('Y-m-d H:i:s'))->toBe($requestedAt->format('Y-m-d H:i:s'))
-        ->and($correction->fresh()->status)->toBe('approved');
+        ->and($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Approved);
 });
 
 it('rejects an approved clock-out correction that overlaps the next session', function () {
@@ -225,12 +227,12 @@ it('rejects an approved clock-out correction that overlaps the next session', fu
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
 
-    $this->actingAs($admin)->post(route('admin.attendance-corrections.decide', $correction), [
+    $this->actingAs($admin)->post(route('admin.koreksi-absensi.decide', $correction), [
         'decision' => 'approved',
         'review_note' => 'Diperiksa.',
     ])->assertStatus(422);
 
-    expect($correction->fresh()->status)->toBe('pending')
+    expect($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Pending)
         ->and($firstClockOut->fresh()->approvedCorrection)->toBeNull();
 });
 
@@ -353,7 +355,7 @@ it('cancels and audits a pending employee request when an administrator directly
     ])->assertRedirect();
 
     $freshPending = $pending->fresh();
-    expect($freshPending->status)->toBe('cancelled')
+    expect($freshPending->status)->toBe(AttendanceCorrectionStatus::Cancelled)
         ->and($freshPending->reviewed_by)->toBe($admin->id)
         ->and($freshPending->reviewed_at)->not->toBeNull()
         ->and($freshPending->review_note)->toContain('koreksi langsung');
@@ -406,7 +408,7 @@ it('cancels a forgotten clock-out request when an administrator directly correct
         'reason' => 'Waktu pulang dikoreksi langsung oleh administrator.',
     ])->assertRedirect();
 
-    expect($pending->fresh()->status)->toBe('cancelled')
+    expect($pending->fresh()->status)->toBe(AttendanceCorrectionStatus::Cancelled)
         ->and($pending->fresh()->reviewed_by)->toBe($admin->id);
 });
 
@@ -499,7 +501,7 @@ it('shows the current effective timestamp when an older approved correction deta
     $effectiveLocal = $secondRequestedAt->copy()->setTimezone('Asia/Makassar');
 
     $this->actingAs($admin)
-        ->get(route('admin.attendance-corrections.show', $firstCorrection))
+        ->get(route('admin.koreksi-absensi.show', $firstCorrection))
         ->assertOk()
         ->assertSee(__('Waktu yang diminta'))
         ->assertSee($requestedLocal->format('d M Y H:i T'))

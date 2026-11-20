@@ -70,7 +70,7 @@ it('defaults the report date in WITA and restores filters from the query string'
         'status' => DailyAttendanceStatus::Present->value,
         'activity' => 'needs_attention',
     ])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSet('date', '2026-11-11')
         ->assertSet('search', 'Pegawai URL Filter')
         ->assertSet('status', DailyAttendanceStatus::Present->value)

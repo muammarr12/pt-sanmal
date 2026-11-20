@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
@@ -179,7 +180,7 @@ class DailyAttendanceActivityReadModel
                 description: $request->reason,
                 sourceType: LeaveRequest::class,
                 sourceId: (int) $request->id,
-                actionUrl: route('admin.leave-requests.show', $request),
+                actionUrl: route('admin.permohonan.show', $request),
                 isActionable: $status === LeaveRequestStatus::Pending,
             );
         }
@@ -209,7 +210,7 @@ class DailyAttendanceActivityReadModel
                 description: $request->reason,
                 sourceType: OvertimeRequest::class,
                 sourceId: (int) $request->id,
-                actionUrl: route('admin.overtime-requests.show', $request),
+                actionUrl: route('admin.lembur.show', $request),
                 isActionable: $isActionable,
             );
         }
@@ -226,17 +227,21 @@ class DailyAttendanceActivityReadModel
                 continue;
             }
 
-            $status = (string) $correction->status;
+            $status = $correction->status instanceof AttendanceCorrectionStatus
+                ? $correction->status->value
+                : (string) $correction->status;
             $itemsByEmployee[(int) $correction->employee_id][] = $this->item(
                 kind: 'attendance_correction',
                 label: 'Permintaan koreksi absensi',
                 occurredAt: $correction->created_at,
-                status: $this->correctionStatusLabel($status),
+                status: $correction->status instanceof AttendanceCorrectionStatus
+                    ? $correction->status->label()
+                    : $this->correctionStatusLabel($status),
                 description: $correction->reason,
                 sourceType: AttendanceCorrection::class,
                 sourceId: (int) $correction->id,
-                actionUrl: route('admin.attendance-corrections.show', $correction),
-                isActionable: $status === 'pending',
+                actionUrl: route('admin.koreksi-absensi.show', $correction),
+                isActionable: $status === AttendanceCorrectionStatus::Pending->value,
             );
         }
 

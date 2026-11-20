@@ -42,9 +42,7 @@
             </div>
         </div>
 
-        <x-ui.badge :color="$badgeColor" :data-status-token="$status?->presentationToken()" class="shrink-0">
-            {{ $daily['label'] }}
-        </x-ui.badge>
+        <x-ui.status-badge :status="$status" :fallback-label="$daily['label']" class="shrink-0" />
     </div>
 
     <div class="mt-4 flex-1 space-y-2">
@@ -103,7 +101,7 @@
     </div>
 
     <flux:modal :name="$modalName" class="max-w-md">
-        <form method="POST" action="{{ route('admin.daily-attendance.correct') }}" class="grid gap-4">
+        <form method="POST" action="{{ route('admin.rekap-harian.correct') }}" class="grid gap-4">
             @csrf
 
             <input type="hidden" name="employee_id" value="{{ $employee->id }}">
@@ -118,7 +116,7 @@
 
             <div class="flex flex-wrap items-center gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2.5 text-sm">
                 <span class="text-xs text-sanmal-text-muted">{{ __('Status saat ini') }}</span>
-                <x-ui.badge :color="$badgeColor">{{ $daily['label'] }}</x-ui.badge>
+                <x-ui.status-badge :status="$status" :fallback-label="$daily['label']" />
             </div>
 
             <flux:field>

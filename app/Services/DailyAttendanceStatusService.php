@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Enums\DailyAttendanceStatus;
+use App\Enums\GeoLocationStatus;
 use App\Enums\LeaveRequestStatus;
+use App\Enums\TimezoneSource;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
@@ -125,7 +127,7 @@ class DailyAttendanceStatusService
                     fn (LeaveRequest $l) => $l->start_date->toDateString() <= $dayStr && $l->end_date->toDateString() >= $dayStr
                 )->values();
 
-                $result[$employee->id][$dayStr] = $this->resolveStatus($events, $relevantLeaves, $correction);
+                $result[$employee->id][$dayStr] = $this->resolveStatus($events, $relevantLeaves, $correction, $dayStr);
             }
         }
 
@@ -139,7 +141,7 @@ class DailyAttendanceStatusService
      * @param  Collection<int, LeaveRequest>  $leaveRequests
      * @return array{status:string,label:string,events:Collection,leaveRequests:Collection,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}
      */
-    public function resolveStatus(Collection $events, Collection $leaveRequests, ?DailyStatusCorrection $correction): array
+    public function resolveStatus(Collection $events, Collection $leaveRequests, ?DailyStatusCorrection $correction, ?string $date = null, \DateTimeInterface|string|null $asOf = null): array
     {
         // Koreksi dibuat secara eksplisit oleh admin dan berisi alasan; ini adalah
         // keputusan final untuk hari tersebut, bukan event absensi buatan.
@@ -160,11 +162,12 @@ class DailyAttendanceStatusService
         }
 
         $usesTimezoneFallback = $events->contains(
-            fn (AttendanceRecord $event): bool => $event->timezone_source === 'fallback',
+            fn (AttendanceRecord $event): bool => $event->timezone_source === TimezoneSource::Fallback,
         );
         $hasUnverifiedGps = $events->contains(
-            fn (AttendanceRecord $event): bool => $event->timezone_source !== 'legacy'
-                && $event->location_status !== 'captured',
+            fn (AttendanceRecord $event): bool => $event->timezone_source !== null
+                && $event->timezone_source !== TimezoneSource::Legacy
+                && $event->location_status !== GeoLocationStatus::Captured,
         );
 
         if ($usesTimezoneFallback || $hasUnverifiedGps) {
@@ -249,12 +252,33 @@ class DailyAttendanceStatusService
         $hasOut = $clockOutCount === 1;
 
         if ($hasIn && ! $hasOut) {
-            return $this->reviewResult(
-                $events,
-                $leaveRequests,
-                null,
-                'Pegawai melakukan Clock In tetapi belum Clock Out. Riwayat perlu ditinjau admin.',
-            );
+            $clockInRecord = $events->first(fn (AttendanceRecord $event) => $event->type->value === 'clock_in');
+            $eventDate = null;
+            if ($clockInRecord) {
+                if ($clockInRecord->relationLoaded('approvedCorrection') && $clockInRecord->approvedCorrection?->attendance_date) {
+                    $eventDate = $clockInRecord->approvedCorrection->attendance_date->toDateString();
+                } elseif ($clockInRecord->attendance_date) {
+                    $eventDate = $clockInRecord->attendance_date instanceof \DateTimeInterface
+                        ? $clockInRecord->attendance_date->format('Y-m-d')
+                        : (string) $clockInRecord->attendance_date;
+                } elseif ($clockInRecord->recorded_at) {
+                    $eventDate = $clockInRecord->recorded_at instanceof \DateTimeInterface
+                        ? $clockInRecord->recorded_at->format('Y-m-d')
+                        : (string) $clockInRecord->recorded_at;
+                }
+            }
+            $reportingTimezone = config('sanmal.reporting_timezone', 'Asia/Makassar');
+            $currentDay = ($asOf ? Carbon::parse($asOf)->setTimezone($reportingTimezone) : now($reportingTimezone))->toDateString();
+            $isToday = $date !== null ? $date === $currentDay : ($eventDate !== null && $eventDate === $currentDay);
+
+            if (! $isToday) {
+                return $this->reviewResult(
+                    $events,
+                    $leaveRequests,
+                    null,
+                    'Pegawai melakukan Clock In tetapi belum Clock Out. Riwayat perlu ditinjau admin.',
+                );
+            }
         }
 
         if ($hasIn && $hasOut) {

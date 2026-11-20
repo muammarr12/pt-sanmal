@@ -3,8 +3,9 @@
 namespace App\Enums;
 
 use App\Presentation\DomainStatusPresentation;
+use App\Presentation\StatusBadgePresentation;
 
-enum OvertimeState: string
+enum OvertimeState: string implements StatusBadgePresentation
 {
     case Scheduled = 'scheduled';
     case AwaitingPhoto = 'awaiting_photo';
@@ -32,6 +33,25 @@ enum OvertimeState: string
             self::Completed => 'Selesai',
             self::Cancelled => 'Dibatalkan',
             self::NeedsReview => 'Perlu ditinjau admin',
+        };
+    }
+
+    public function tone(): StatusTone
+    {
+        return StatusTone::from($this->badgeColor());
+    }
+
+    public function token(): ?string
+    {
+        return $this->presentationToken();
+    }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Scheduled => 'calendar', self::AwaitingPhoto => 'camera',
+            self::InProgress => 'play', self::Completed => 'check-circle',
+            self::Cancelled => 'minus-circle', self::NeedsReview => 'magnifying-glass',
         };
     }
 }

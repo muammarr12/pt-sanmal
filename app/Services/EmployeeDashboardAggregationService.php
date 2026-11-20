@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
+use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
@@ -63,12 +66,12 @@ class EmployeeDashboardAggregationService
 
         // A date's events are retained only when their Clock In anchor belongs
         // to the current month in that session's own timezone.
-        $daily = collect($dailyRange)->map(function (array $day) use ($now, $timezone): array {
+        $daily = collect($dailyRange)->map(function (array $day, string $dateKey) use ($now, $timezone): array {
             $events = $day['events']
                 ->filter(fn (AttendanceRecord $event) => $this->isInCurrentMonthForSession($event, $now, $timezone))
                 ->values();
 
-            return $this->dailyStatusService->resolveStatus($events, $day['leaveRequests'], $day['correction']);
+            return $this->dailyStatusService->resolveStatus($events, $day['leaveRequests'], $day['correction'], $dateKey, $now);
         })->all();
 
         $statusCounts = collect($daily)->countBy(
@@ -176,7 +179,7 @@ class EmployeeDashboardAggregationService
 
         $pendingCorrections = AttendanceCorrection::query()
             ->where('employee_id', $employee->id)
-            ->where('status', 'pending')
+            ->where('status', AttendanceCorrectionStatus::Pending)
             ->count();
 
         $pendingOvertime = OvertimeRequest::query()
@@ -187,7 +190,7 @@ class EmployeeDashboardAggregationService
         $pendingLeave = LeaveRequest::query()
             ->with('leaveType')
             ->where('employee_id', $employee->id)
-            ->where('status', 'pending')
+            ->where('status', LeaveRequestStatus::Pending)
             ->get();
 
         $recentAttendance = AttendanceRecord::query()
@@ -287,13 +290,13 @@ class EmployeeDashboardAggregationService
         $source = $request->finalization_source;
         $provisional = false;
 
-        if (in_array($source, ['scheduled', 'manual'], true)) {
+        if (in_array($source, [OvertimeFinalizationSource::Scheduled, OvertimeFinalizationSource::Manual], true)) {
             $start = $request->final_start_at;
             $end = $request->final_end_at;
         } else {
             $start = $request->startRecord?->effectiveRecordedAt();
 
-            if ($source === 'actual') {
+            if ($source === OvertimeFinalizationSource::Actual) {
                 $end = $request->clockOutRecord?->effectiveRecordedAt();
             } else {
                 $end = $request->clockOutRecord?->effectiveRecordedAt() ?? $now;

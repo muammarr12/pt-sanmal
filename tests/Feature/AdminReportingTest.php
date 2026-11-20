@@ -2,11 +2,13 @@
 
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\UserRole;
+use App\Jobs\ExportAttendanceReport;
 use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Bus;
 
 afterEach(function (): void {
     Carbon::setTestNow();
@@ -27,15 +29,15 @@ it('prevents employees from accessing administrative reports', function () {
     $employee = reportingUser(UserRole::Employee);
 
     $this->actingAs($employee)
-        ->get(route('admin.audit-logs.index'))
+        ->get(route('admin.audit-log.index'))
         ->assertForbidden();
 
     $this->actingAs($employee)
-        ->get(route('admin.daily-attendance.export', ['month' => '2026-11']))
+        ->get(route('admin.rekap-harian.export', ['month' => '2026-11']))
         ->assertForbidden();
 
     $this->actingAs($employee)
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertForbidden();
 });
 
@@ -43,11 +45,11 @@ it('validates audit log date filters before querying', function () {
     $admin = reportingUser(UserRole::Admin);
 
     $this->actingAs($admin)
-        ->get(route('admin.audit-logs.index', ['from' => 'not-a-date']))
+        ->get(route('admin.audit-log.index', ['from' => 'not-a-date']))
         ->assertSessionHasErrors('from');
 
     $this->actingAs($admin)
-        ->get(route('admin.audit-logs.index', [
+        ->get(route('admin.audit-log.index', [
             'from' => '2026-11-20',
             'to' => '2026-11-01',
         ]))
@@ -58,7 +60,7 @@ it('renders the audit log with accessible table navigation and shared filters', 
     $admin = reportingUser(UserRole::Admin);
 
     $this->actingAs($admin)
-        ->get(route('admin.audit-logs.index'))
+        ->get(route('admin.audit-log.index'))
         ->assertOk()
         ->assertSee('Audit Log')
         ->assertSee('name="action"', false)
@@ -75,7 +77,7 @@ it('restores both audit date range endpoints from the query string', function ()
     $admin = reportingUser(UserRole::Admin);
 
     $this->actingAs($admin)
-        ->get(route('admin.audit-logs.index', [
+        ->get(route('admin.audit-log.index', [
             'from' => '2026-11-10',
             'to' => '2026-11-15',
         ]))
@@ -89,7 +91,7 @@ it('accepts and restores an end-only audit date filter', function () {
     $admin = reportingUser(UserRole::Admin);
 
     $this->actingAs($admin)
-        ->get(route('admin.audit-logs.index', ['to' => '2026-11-15']))
+        ->get(route('admin.audit-log.index', ['to' => '2026-11-15']))
         ->assertOk()
         ->assertSee('value="2026-11-15"', false)
         ->assertDontSee('aria-invalid="true"', false);
@@ -113,16 +115,14 @@ it('exports daily attendance XLSX without executable formulas', function () {
         'created_by' => $admin->id,
     ]);
 
+    Bus::fake();
     $response = $this->actingAs($admin)
-        ->get(route('admin.daily-attendance.export', ['month' => '2026-11']));
+        ->get(route('admin.rekap-harian.export', ['month' => '2026-11']));
+    expect($response->status())->toBe(200)
+        ->and($response->json('message'))->toContain('diproses di latar belakang');
+    Bus::assertDispatched(ExportAttendanceReport::class);
 
-    $xlsx = xlsxContents($response);
-
-    expect($response->headers->get('content-disposition'))->toContain('.xlsx')
-        ->and($xlsx['sheets'])->toBe(['Ringkasan', 'Detail'])
-        ->and($xlsx['xml'])->not->toMatch('/<f[ >]/')
-        ->and($xlsx['text'])->toContain("'@SUM(1+1)")
-        ->toContain("'=HYPERLINK");
+    expect($response->headers->get('cache-control'))->toContain('no-store');
 });
 
 it('renders the daily attendance report with responsive employee presentation', function () {
@@ -133,7 +133,7 @@ it('renders the daily attendance report with responsive employee presentation', 
     Employee::query()->create(['user_id' => $employeeUser->id]);
 
     $this->actingAs($admin)
-        ->get(route('admin.daily-attendance', ['date' => '2026-11-02']))
+        ->get(route('admin.rekap-harian', ['date' => '2026-11-02']))
         ->assertOk()
         ->assertSee('Rekap Harian')
         ->assertSee('Pegawai Uji')
@@ -157,7 +157,7 @@ it('logs out inactive administrators before they can access admin pages', functi
     $inactiveAdmin->forceFill(['is_active' => false])->save();
 
     $this->actingAs($inactiveAdmin)
-        ->get(route('admin.audit-logs.index'))
+        ->get(route('admin.audit-log.index'))
         ->assertRedirect(route('login'));
 
     $this->assertGuest();
@@ -177,7 +177,7 @@ it('paginates daily attendance employees before calculating their status', funct
     }
 
     $this->actingAs($admin)
-        ->get(route('admin.daily-attendance', [
+        ->get(route('admin.rekap-harian', [
             'date' => '2026-11-02',
             'page' => 2,
         ]))
@@ -190,7 +190,7 @@ it('renders the audit log table only on desktop and cards on mobile', function (
     $admin = reportingUser(UserRole::Admin);
 
     $this->actingAs($admin)
-        ->get(route('admin.audit-logs.index'))
+        ->get(route('admin.audit-log.index'))
         ->assertOk()
         ->assertSee('hidden md:block', false)
         ->assertSee('md:hidden space-y-3', false)
@@ -210,7 +210,7 @@ it('renders compact filter controls and readable audit details on mobile cards',
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.audit-logs.index'))
+        ->get(route('admin.audit-log.index'))
         ->assertOk()
         ->assertSee('py-2.5', false)
         ->assertSee('Tampilkan filter', false)

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
@@ -58,7 +59,7 @@ class DailyAttendanceAttentionService
                 ->all(),
             AttendanceCorrection::query()
                 ->whereIn('employee_id', $employeeIds)
-                ->where('status', 'pending')
+                ->where('status', AttendanceCorrectionStatus::Pending)
                 ->whereDate('attendance_date', $reportDate)
                 ->pluck('employee_id')
                 ->all(),

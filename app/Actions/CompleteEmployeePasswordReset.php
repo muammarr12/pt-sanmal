@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\PasswordResetRequest;
@@ -27,7 +28,7 @@ class CompleteEmployeePasswordReset
 
             abort_unless(
                 $resetRequest
-                    && $resetRequest->status === 'approved'
+                    && $resetRequest->status === PasswordResetRequestStatus::Approved
                     && $resetRequest->used_at === null
                     && $resetRequest->expires_at?->isFuture(),
                 422,
@@ -48,15 +49,15 @@ class CompleteEmployeePasswordReset
             PasswordResetRequest::query()
                 ->where('user_id', $user->id)
                 ->where('id', '!=', $resetRequest->id)
-                ->whereIn('status', ['pending', 'approved'])
+                ->whereIn('status', [PasswordResetRequestStatus::Pending, PasswordResetRequestStatus::Approved])
                 ->whereNull('used_at')
                 ->update([
-                    'status' => 'expired',
+                    'status' => PasswordResetRequestStatus::Expired,
                     'token_hash' => null,
                     'expires_at' => null,
                 ]);
 
-            $resetRequest->forceFill(['status' => 'used', 'used_at' => now()])->save();
+            $resetRequest->forceFill(['status' => PasswordResetRequestStatus::Used, 'used_at' => now()])->save();
 
             AuditLog::record($user, 'password_reset.completed', null, ['request_id' => $resetRequest->id]);
 

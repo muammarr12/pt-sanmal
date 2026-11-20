@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum LeaveRequestStatus: string
+use App\Presentation\StatusBadgePresentation;
+
+enum LeaveRequestStatus: string implements StatusBadgePresentation
 {
     case Pending = 'pending';
     case Approved = 'approved';
@@ -27,5 +29,28 @@ enum LeaveRequestStatus: string
             self::Rejected => 'red',
             self::Cancelled => 'zinc',
         };
+    }
+
+    public function tone(): StatusTone
+    {
+        return match ($this) {
+            self::Pending => StatusTone::Warning,
+            self::Approved => StatusTone::Success,
+            self::Rejected => StatusTone::Danger,
+            self::Cancelled => StatusTone::Neutral,
+        };
+    }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Pending => 'clock', self::Approved => 'check-circle',
+            self::Rejected => 'x-circle', self::Cancelled => 'minus-circle',
+        };
+    }
+
+    public function token(): ?string
+    {
+        return 'leave-'.$this->value;
     }
 }

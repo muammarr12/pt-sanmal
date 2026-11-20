@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Notifications\Notification;
 
 class ExportAttendanceReportReady extends Notification
@@ -10,8 +11,8 @@ class ExportAttendanceReportReady extends Notification
         public readonly string $filePath,
         public readonly string $fileName,
         public readonly string $reportType,
-        public readonly \Carbon\CarbonImmutable $periodStart,
-        public readonly \Carbon\CarbonImmutable $periodEnd,
+        public readonly CarbonImmutable $periodStart,
+        public readonly CarbonImmutable $periodEnd,
     ) {}
 
     public function via(object $notifiable): array

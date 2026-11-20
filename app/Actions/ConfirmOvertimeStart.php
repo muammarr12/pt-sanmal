@@ -3,9 +3,11 @@
 namespace App\Actions;
 
 use App\Enums\AttendanceType;
+use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
+use App\Enums\TimezoneSource;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
@@ -95,12 +97,12 @@ class ConfirmOvertimeStart
                     'recorded_at' => $now,
                     'captured_at' => $capturedAt,
                     'timezone' => $clockIn->timezone,
-                    'timezone_source' => 'session_anchor',
+                    'timezone_source' => TimezoneSource::SessionAnchor,
                     'attendance_date' => $clockIn->effectiveAttendanceDate(),
                     'latitude' => $latitude,
                     'longitude' => $longitude,
                     'accuracy_m' => $accuracy,
-                    'location_status' => $latitude !== null && $longitude !== null && $accuracy !== null ? 'captured' : 'unavailable',
+                    'location_status' => $latitude !== null && $longitude !== null && $accuracy !== null ? GeoLocationStatus::Captured : GeoLocationStatus::Unavailable,
                     'address_snapshot' => $addressSnapshot,
                     'selfie_path' => $storedPath,
                     'selfie_source' => $selfieSource,

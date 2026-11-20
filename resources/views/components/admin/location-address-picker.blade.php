@@ -11,8 +11,8 @@
         initialGoogleMapsUrl: @js(old('google_maps_url', $googleMapsUrl)),
         initialLatitude: @js(old('latitude', $latitude)),
         initialLongitude: @js(old('longitude', $longitude)),
-        resolveUrl: @js(route('admin.locations.google-maps.resolve')),
-        reverseUrl: @js(route('admin.locations.address-reverse')),
+        resolveUrl: @js(route('admin.lokasi.google-maps.resolve')),
+        reverseUrl: @js(route('admin.lokasi.address-reverse')),
     })"
     class="space-y-4"
 >

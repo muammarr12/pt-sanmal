@@ -168,7 +168,7 @@ use Illuminate\Support\Carbon;
                                 >{{ __('Batalkan Lembur') }}</x-ui.button>
                             @endif
                             <a
-                                href="{{ route('overtime-requests.index') }}"
+                                href="{{ route('lembur.index') }}"
                                 class="sanmal-link ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-[var(--sanmal-dialect-radius)] px-2 text-sm font-medium hover:bg-sanmal-surface-secondary"
                             >
                                 {{ __('Lihat detail') }}
@@ -191,7 +191,7 @@ use Illuminate\Support\Carbon;
                                         variant="outline"
                                         x-on:click="cancelOvertimeOpen = false"
                                     >{{ __('Kembali') }}</x-ui.button>
-                                    <form method="POST" action="{{ route('overtime-requests.cancel', $overtimeItem) }}">
+                                    <form method="POST" action="{{ route('lembur.cancel', $overtimeItem) }}">
                                         @csrf
                                         @method('PATCH')
                                         <x-ui.button type="submit" variant="primary" color="red">

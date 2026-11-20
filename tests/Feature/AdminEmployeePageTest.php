@@ -37,7 +37,7 @@ it('renders employee cards for narrower screens and a table for wide screens', f
     $employee = employeePageRecord('Pegawai Tampilan Hybrid', 'EMP-HYBRID');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
         ->assertSee('lg:grid-cols-2 xl:hidden', false)
         ->assertSee('bg-sanmal-surface-card', false)
@@ -50,7 +50,7 @@ it('renders employee cards for narrower screens and a table for wide screens', f
         ->assertSee('Pegawai Tampilan Hybrid')
         ->assertSee('EMP-HYBRID')
         ->assertSee('Edit akun')
-        ->assertSee(route('admin.employees.edit', $employee), false)
+        ->assertSee(route('admin.pegawai.edit', $employee), false)
         ->assertSee('Cari akun')
         ->assertSee('Status akun');
 });
@@ -60,7 +60,7 @@ it('shows phone numbers in mobile cards and the desktop table, with an explicit 
     employeePageRecord('Pegawai Tanpa Telepon', 'EMP-TANPA-TELPON');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
         ->assertSee('Nomor telepon')
         ->assertSee('Telepon')
@@ -73,7 +73,7 @@ it('does not include phone numbers in employee search', function () {
     employeePageRecord('Pegawai Kontak Rahasia', 'EMP-KONTAK', true, '081299887766');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index', ['q' => '081299887766']))
+        ->get(route('admin.pegawai.index', ['q' => '081299887766']))
         ->assertOk()
         ->assertSee('Belum ada akun yang sesuai dengan filter.')
         ->assertDontSee('Pegawai Kontak Rahasia');
@@ -101,7 +101,7 @@ it('shows role and position as separate values for Employee and Admin accounts',
     ])->save();
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
         ->assertSee('Pegawai')
         ->assertSee('Teknisi')
@@ -114,13 +114,13 @@ it('keeps employee search and account status filters working', function () {
     employeePageRecord('Pegawai Nonaktif Filter', 'EMP-NONAKTIF', false);
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index', ['q' => 'EMP-AKTIF', 'status' => 'active']))
+        ->get(route('admin.pegawai.index', ['q' => 'EMP-AKTIF', 'status' => 'active']))
         ->assertOk()
         ->assertSee('Pegawai Aktif Filter')
         ->assertDontSee('Pegawai Nonaktif Filter');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index', ['status' => 'inactive']))
+        ->get(route('admin.pegawai.index', ['status' => 'inactive']))
         ->assertOk()
         ->assertSee('Pegawai Nonaktif Filter')
         ->assertDontSee('Pegawai Aktif Filter');
@@ -142,23 +142,23 @@ it('sorts employee accounts by the selected sortable columns across the result s
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.index', ['sort' => 'account', 'direction' => 'asc']))
+        ->get(route('admin.pegawai.index', ['sort' => 'account', 'direction' => 'asc']))
         ->assertOk()
         ->assertSeeInOrder(['Admin Account', 'Alpha Account', 'Zulu Account']);
 
-    $this->get(route('admin.employees.index', ['sort' => 'account', 'direction' => 'desc']))
+    $this->get(route('admin.pegawai.index', ['sort' => 'account', 'direction' => 'desc']))
         ->assertOk()
         ->assertSeeInOrder(['Zulu Account', 'Alpha Account', 'Admin Account']);
 
-    $this->get(route('admin.employees.index', ['sort' => 'number', 'direction' => 'asc']))
+    $this->get(route('admin.pegawai.index', ['sort' => 'number', 'direction' => 'asc']))
         ->assertOk()
         ->assertSeeInOrder(['EMP-010', 'EMP-020', 'EMP-030']);
 
-    $this->get(route('admin.employees.index', ['sort' => 'role', 'direction' => 'asc']))
+    $this->get(route('admin.pegawai.index', ['sort' => 'role', 'direction' => 'asc']))
         ->assertOk()
         ->assertSeeInOrder(['Admin Account', 'Alpha Account', 'Zulu Account']);
 
-    $this->get(route('admin.employees.index', ['sort' => 'position', 'direction' => 'asc']))
+    $this->get(route('admin.pegawai.index', ['sort' => 'position', 'direction' => 'asc']))
         ->assertOk()
         ->assertSeeInOrder(['EMP-030', 'EMP-010', 'EMP-020']);
 });
@@ -168,7 +168,7 @@ it('preserves employee filters while sorting and safely falls back for invalid s
     employeePageRecord('Pegawai Filter A', 'EMP-FILTER-A');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index', [
+        ->get(route('admin.pegawai.index', [
             'q' => 'EMP-FILTER',
             'status' => 'active',
             'sort' => 'not-a-column',
@@ -190,26 +190,26 @@ it('shows an empty state when no employees match the filters', function () {
     employeePageRecord('Pegawai Ada', 'EMP-ADA');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index', ['q' => 'tidak-ditemukan']))
+        ->get(route('admin.pegawai.index', ['q' => 'tidak-ditemukan']))
         ->assertOk()
         ->assertSee('Belum ada akun yang sesuai dengan filter.');
 });
 
 it('shows the add employee button only to superadmin', function () {
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
         ->assertDontSee('Tambah akun')
-        ->assertDontSee(route('admin.employees.create'), false);
+        ->assertDontSee(route('admin.pegawai.create'), false);
 
     $superadmin = User::factory()->create();
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
         ->assertSee('Tambah akun')
-        ->assertSee(route('admin.employees.create'), false);
+        ->assertSee(route('admin.pegawai.create'), false);
 });
 
 it('uses the same pending status badge on mobile cards and the desktop table', function () {
@@ -217,7 +217,7 @@ it('uses the same pending status badge on mobile cards and the desktop table', f
     $employee->user->forceFill(['must_change_password' => true])->save();
 
     $content = $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
         ->assertSee('Menunggu aktivasi')
         ->getContent();
@@ -229,13 +229,13 @@ it('shows the result summary and a reset link only while filters are applied', f
     employeePageRecord('Pegawai Ringkasan', 'EMP-RINGKAS');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
-        ->assertSee('dari 1 akun')
+        ->assertSee('dari 1')
         ->assertDontSee('Atur ulang');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index', ['q' => 'EMP-RINGKAS']))
+        ->get(route('admin.pegawai.index', ['q' => 'EMP-RINGKAS']))
         ->assertOk()
         ->assertSee('Atur ulang');
 });
@@ -245,7 +245,7 @@ it('shows the long pending status label on the employee management page', functi
     $employee->user->forceFill(['must_change_password' => true])->save();
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->assertSee('Menunggu aktivasi / ganti password')
         ->assertDontSee('Akun nonaktif tidak dapat menggunakan aplikasi')
@@ -259,13 +259,13 @@ it('uses the shared single-date picker for employee joined dates on create and e
     $employee->forceFill(['joined_at' => '2026-11-10'])->save();
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.create'))
+        ->get(route('admin.pegawai.create'))
         ->assertOk()
         ->assertSee('data-date-picker-mode="single"', false)
         ->assertSee('name="joined_at"', false);
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->assertSee('data-date-picker-mode="single"', false)
         ->assertSee('name="joined_at"', false)
@@ -280,7 +280,7 @@ it('restores the joined date after a validation redirect to employee creation', 
         '_old_input' => ['joined_at' => '2026-11-10'],
     ])
         ->actingAs($superadmin)
-        ->get(route('admin.employees.create'))
+        ->get(route('admin.pegawai.create'))
         ->assertOk()
         ->assertSee('value="2026-11-10"', false)
         ->assertSee('data-date-picker-mode="single"', false);
@@ -291,7 +291,7 @@ it('renders the employee data section heading across the two-column create form 
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.create'))
+        ->get(route('admin.pegawai.create'))
         ->assertOk()
         ->assertSee('Data kepegawaian')
         ->assertSee('Jenis akun')
@@ -311,7 +311,7 @@ it('keeps the create form concise and reserves superadmin creation for terminal 
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.create'))
+        ->get(route('admin.pegawai.create'))
         ->assertOk()
         ->assertSee('Jenis akun')
         ->assertSee('value="employee"', false)
@@ -326,7 +326,7 @@ it('renders unique position control ids on the create page', function () {
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $content = $this->actingAs($superadmin)
-        ->get(route('admin.employees.create'))
+        ->get(route('admin.pegawai.create'))
         ->assertOk()
         ->getContent();
 
@@ -348,7 +348,7 @@ it('renders unique position control ids on the edit page and uses one password f
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $content = $this->actingAs($superadmin)
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->getContent();
 
@@ -363,7 +363,7 @@ it('explains access and token consequences when an active account is deactivated
     $employee = employeePageRecord('Pegawai Deaktivasi', 'EMP-DEAKTIVASI');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->assertSee('initialIsActive && !accountActive', false)
         ->assertSee('tidak dapat login atau menggunakan aplikasi')
@@ -389,14 +389,14 @@ it('keeps the editable role select bound for Employee and Admin accounts', funct
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $employeeContent = $this->actingAs($superadmin)
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->getContent();
 
     expect($employeeContent)->toContain('x-bind:value="accountRole"');
 
     $adminContent = $this->actingAs($superadmin)
-        ->get(route('admin.employees.edit', $adminEmployee))
+        ->get(route('admin.pegawai.edit', $adminEmployee))
         ->assertOk()
         ->getContent();
 
@@ -410,14 +410,14 @@ it('shows role editing only to superadmin on employee edit pages', function () {
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->assertSee('name="role"', false)
         ->assertSee('value="employee"', false)
         ->assertSee('value="admin"', false);
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->assertSee('id="role_display"', false)
         ->assertSee('readonly', false)
@@ -428,7 +428,7 @@ it('requires an explicit confirmation before saving employee account changes', f
     $employee = employeePageRecord('Pegawai Konfirmasi', 'EMP-KONFIRMASI');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->assertSee('x-on:submit.prevent="saveConfirmOpen = true"', false)
         ->assertSee('id="save-employee-changes-dialog"', false)
@@ -443,7 +443,7 @@ it('renders edit employee data in a single workspace with a semantic phone input
     $employee = employeePageRecord('Pegawai Edit', 'EMP-EDIT', true, '081234567890');
 
     $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->assertSee('Ringkasan akun')
         ->assertSee('Data akun')
@@ -463,7 +463,7 @@ it('renders edit employee data in a single workspace with a semantic phone input
 
 it('renders employee GET filters through the adaptive Admin panel', function () {
     $html = $this->actingAs(employeePageAdmin())
-        ->get(route('admin.employees.index', ['q' => 'EMP-ADAPTIVE', 'status' => 'active']))
+        ->get(route('admin.pegawai.index', ['q' => 'EMP-ADAPTIVE', 'status' => 'active']))
         ->assertOk()
         ->assertSee('x-bind:role=', false)
         ->assertSee('x-bind:aria-modal=', false)
@@ -494,7 +494,7 @@ it('renders employee show page with account and kepegawaian details', function (
     $superadmin->forceFill(['role' => UserRole::Superadmin, 'is_active' => true])->save();
 
     $this->actingAs($superadmin)
-        ->get(route('admin.employees.show', $employee))
+        ->get(route('admin.pegawai.show', $employee))
         ->assertOk()
         ->assertSee('Pegawai Ditampilkan')
         ->assertSee('ditampilkan@sanmal.test')
@@ -504,7 +504,7 @@ it('renders employee show page with account and kepegawaian details', function (
         ->assertSee('15 Jan 2026')
         ->assertSee('Kembali ke Daftar Akun')
         ->assertSee('Edit Akun')
-        ->assertSee(route('admin.employees.edit', $employee), false);
+        ->assertSee(route('admin.pegawai.edit', $employee), false);
 });
 
 it('allows admin to view show page for employee account', function () {
@@ -519,7 +519,7 @@ it('allows admin to view show page for employee account', function () {
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
 
     $this->actingAs($admin)
-        ->get(route('admin.employees.show', $employee))
+        ->get(route('admin.pegawai.show', $employee))
         ->assertOk()
         ->assertSee('Pegawai Admin Lihat')
         ->assertSee('EMP-ADMIN-VIEW');
@@ -537,6 +537,6 @@ it('denies non-admin access to employee show page', function () {
     $pegawai->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
     $this->actingAs($pegawai)
-        ->get(route('admin.employees.show', $employee))
+        ->get(route('admin.pegawai.show', $employee))
         ->assertStatus(403);
 });

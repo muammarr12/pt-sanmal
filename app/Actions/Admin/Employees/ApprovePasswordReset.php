@@ -2,6 +2,7 @@
 
 namespace App\Actions\Admin\Employees;
 
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\PasswordResetRequest;
@@ -30,7 +31,7 @@ class ApprovePasswordReset
                     || ($reviewer->isAdmin() && $user->role === UserRole::Employee),
                 403,
             );
-            abort_unless($request->user_id === $user->id && $request->status === 'pending', 409, 'Permintaan reset sudah diproses.');
+            abort_unless($request->user_id === $user->id && $request->status === PasswordResetRequestStatus::Pending, 409, 'Permintaan reset sudah diproses.');
             abort_unless(
                 $user->is_active
                     && ! $user->must_change_password
@@ -40,13 +41,13 @@ class ApprovePasswordReset
 
             PasswordResetRequest::query()
                 ->where('user_id', $user->id)
-                ->where('status', 'approved')
+                ->where('status', PasswordResetRequestStatus::Approved)
                 ->whereNull('used_at')
                 ->where('id', '!=', $request->id)
-                ->update(['status' => 'expired', 'token_hash' => null, 'expires_at' => null]);
+                ->update(['status' => PasswordResetRequestStatus::Expired, 'token_hash' => null, 'expires_at' => null]);
 
             $request->forceFill([
-                'status' => 'approved',
+                'status' => PasswordResetRequestStatus::Approved,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now(),
                 'review_note' => $note,
@@ -79,10 +80,10 @@ class ApprovePasswordReset
 
             DB::transaction(function () use ($requestId, $user, $reviewer): void {
                 PasswordResetRequest::query()->whereKey($requestId)
-                    ->where('status', 'approved')
+                    ->where('status', PasswordResetRequestStatus::Approved)
                     ->whereNull('used_at')
                     ->update([
-                        'status' => 'pending',
+                        'status' => PasswordResetRequestStatus::Pending,
                         'reviewed_by' => null,
                         'reviewed_at' => null,
                         'review_note' => null,

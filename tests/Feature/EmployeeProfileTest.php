@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EmploymentStatus;
 use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -17,12 +18,12 @@ test('employees can update their phone number without changing official data', f
         'user_id' => $user->id,
         'employee_number' => 'SM-001',
         'phone' => '08111111111',
-        'employment_status' => 'active',
+        'employment_status' => EmploymentStatus::Permanent,
     ]);
 
     $this->actingAs($user);
 
-    Livewire::test('pages::employee.employee-profile')
+    Livewire::test('pages::employee.profil')
         ->set('phone', '08222222222')
         ->call('saveContactDetails')
         ->assertHasNoErrors();
@@ -40,7 +41,7 @@ test('employees can upload and replace their profile photo', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('pages::employee.employee-profile')
+    Livewire::test('pages::employee.profil')
         ->set('photo', UploadedFile::fake()->image('profile.jpg', 200, 200))
         ->call('saveProfilePhoto')
         ->assertHasNoErrors();
@@ -51,7 +52,7 @@ test('employees can upload and replace their profile photo', function () {
 
     $oldPath = $user->profile_photo_path;
 
-    Livewire::test('pages::employee.employee-profile')
+    Livewire::test('pages::employee.profil')
         ->set('photo', UploadedFile::fake()->image('new-profile.png', 200, 200))
         ->call('saveProfilePhoto')
         ->assertHasNoErrors();
@@ -68,7 +69,7 @@ test('profile photo upload rejects non-image files', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
 
-    Livewire::test('pages::employee.employee-profile')
+    Livewire::test('pages::employee.profil')
         ->set('photo', UploadedFile::fake()->create('script.php', 20, 'application/x-php'))
         ->call('saveProfilePhoto')
         ->assertHasErrors(['photo']);
@@ -83,7 +84,7 @@ test('employee profile can remove its current profile photo', function () {
 
     $this->actingAs($user);
 
-    Livewire::test('pages::employee.employee-profile')
+    Livewire::test('pages::employee.profil')
         ->call('removeProfilePhoto')
         ->assertHasNoErrors();
 
@@ -97,7 +98,7 @@ test('profile photo upload rejects images over two megabytes', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
 
-    Livewire::test('pages::employee.employee-profile')
+    Livewire::test('pages::employee.profil')
         ->set('photo', UploadedFile::fake()->image('large-profile.jpg')->size(3000))
         ->call('saveProfilePhoto')
         ->assertHasErrors(['photo']);

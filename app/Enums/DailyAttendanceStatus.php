@@ -3,8 +3,9 @@
 namespace App\Enums;
 
 use App\Presentation\DomainStatusPresentation;
+use App\Presentation\StatusBadgePresentation;
 
-enum DailyAttendanceStatus: string
+enum DailyAttendanceStatus: string implements StatusBadgePresentation
 {
     case Present = 'present';
     case Incomplete = 'incomplete';
@@ -37,6 +38,26 @@ enum DailyAttendanceStatus: string
     public function presentationToken(): string
     {
         return DomainStatusPresentation::attendance($this)['token'];
+    }
+
+    public function tone(): StatusTone
+    {
+        return StatusTone::from($this->badgeColor());
+    }
+
+    public function token(): ?string
+    {
+        return $this->presentationToken();
+    }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Present => 'check-circle', self::Incomplete => 'clock',
+            self::Permission => 'document-check', self::Sick => 'heart',
+            self::Leave => 'calendar', self::Absent => 'x-circle',
+            self::NeedsReview => 'magnifying-glass', self::NoRecord => 'minus-circle',
+        };
     }
 
     /**

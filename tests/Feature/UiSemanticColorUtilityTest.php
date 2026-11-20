@@ -9,14 +9,14 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         'resources/views/pages/auth/forgot-password.blade.php',
         'resources/views/layouts/app/sidebar.blade.php',
         'resources/views/layouts/app.blade.php',
-        'resources/views/pages/admin/attendance-corrections/index.blade.php',
-        'resources/views/pages/admin/leave-requests/index.blade.php',
-        'resources/views/pages/admin/overtime-requests/index.blade.php',
-        'resources/views/pages/admin/overtime-requests/show.blade.php',
-        'resources/views/pages/employee/attendance-history/index.blade.php',
-        'resources/views/pages/employee/leave-requests/index.blade.php',
-        'resources/views/pages/employee/overtime-requests/index.blade.php',
-        'resources/views/pages/employee/⚡attendance.blade.php',
+        'resources/views/pages/admin/koreksi-absensi/index.blade.php',
+        'resources/views/pages/admin/permohonan/index.blade.php',
+        'resources/views/pages/admin/lembur/index.blade.php',
+        'resources/views/pages/admin/lembur/show.blade.php',
+        'resources/views/pages/employee/riwayat-absensi/index.blade.php',
+        'resources/views/pages/employee/permohonan/index.blade.php',
+        'resources/views/pages/employee/lembur/index.blade.php',
+        'resources/views/livewire/employee/attendance-page.blade.php',
         'resources/views/pages/settings/⚡security.blade.php',
     ];
 
@@ -28,10 +28,10 @@ it('uses semantic color utilities for audited shared and workflow views', functi
     }
 
     $activeFilterPaths = [
-        'resources/views/pages/admin/attendance-corrections/index.blade.php',
-        'resources/views/pages/admin/leave-requests/index.blade.php',
-        'resources/views/pages/admin/overtime-requests/index.blade.php',
-        'resources/views/pages/employee/leave-requests/index.blade.php',
+        'resources/views/pages/admin/koreksi-absensi/index.blade.php',
+        'resources/views/pages/admin/permohonan/index.blade.php',
+        'resources/views/pages/admin/lembur/index.blade.php',
+        'resources/views/pages/employee/permohonan/index.blade.php',
     ];
 
     foreach ($activeFilterPaths as $path) {

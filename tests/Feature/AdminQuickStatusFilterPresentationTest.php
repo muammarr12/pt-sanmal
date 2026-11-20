@@ -19,15 +19,15 @@ it('keeps compact status navigation visible on admin filter pages', function () 
 
     $pages = [
         [
-            'route' => 'admin.attendance-corrections.index',
+            'route' => 'admin.koreksi-absensi.index',
             'label' => 'Filter cepat status',
         ],
         [
-            'route' => 'admin.leave-requests.index',
+            'route' => 'admin.permohonan.index',
             'label' => 'Filter cepat status permohonan',
         ],
         [
-            'route' => 'admin.overtime-requests.index',
+            'route' => 'admin.lembur.index',
             'label' => 'Filter cepat status persetujuan',
         ],
     ];

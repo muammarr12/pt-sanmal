@@ -2,7 +2,10 @@
 
 namespace App\Actions;
 
+use App\Enums\AttendanceCorrectionStatus;
+use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
+use App\Enums\GeoLocationStatus;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
@@ -21,8 +24,8 @@ class ApproveAttendanceCorrection
             $locked = AttendanceCorrection::query()->whereKey($correction->id)->lockForUpdate()->firstOrFail();
 
             abort_if($employee->user_id === $reviewer->id, 403, 'Anda tidak dapat memproses koreksi absensi milik sendiri.');
-            abort_unless($locked->status === 'pending', 422, 'Permohonan koreksi sudah diproses.');
-            abort_unless(in_array($decision, ['approved', 'rejected'], true), 422, 'Keputusan koreksi tidak valid.');
+            abort_unless($locked->status === AttendanceCorrectionStatus::Pending, 422, 'Permohonan koreksi sudah diproses.');
+            abort_unless(in_array($decision, [AttendanceCorrectionStatus::Approved->value, AttendanceCorrectionStatus::Rejected->value], true), 422, 'Keputusan koreksi tidak valid.');
 
             $old = [
                 'status' => $locked->status,
@@ -32,7 +35,7 @@ class ApproveAttendanceCorrection
 
             $anchorId = $locked->session_anchor_id;
 
-            if ($decision === 'approved') {
+            if ($decision === AttendanceCorrectionStatus::Approved->value) {
                 if ($anchorId === null && $locked->attendance_record_id !== null) {
                     $targetRecord = AttendanceRecord::query()
                         ->whereKey($locked->attendance_record_id)
@@ -58,7 +61,7 @@ class ApproveAttendanceCorrection
                 $requestedLocal = $requestedAt->copy()->setTimezone($anchor->timezone);
                 abort_if($requestedAt->isFuture(), 422, 'Waktu koreksi tidak boleh berada di masa depan.');
 
-                if ($locked->requested_type === AttendanceType::ClockIn->value) {
+                if ($locked->requested_type === AttendanceType::ClockIn) {
                     abort_unless($locked->attendance_record_id === $anchor->id, 422, 'Koreksi Clock In harus merujuk pada anchor sesi.');
                     $conflict = AttendanceRecord::query()
                         ->where('employee_id', $locked->employee_id)
@@ -70,7 +73,7 @@ class ApproveAttendanceCorrection
                     abort_if($conflict, 422, 'Koreksi ditolak karena tanggal lokal tersebut sudah memiliki sesi absensi lain.');
 
                     $timeline->assertClockIn($anchor, $requestedAt);
-                } elseif ($locked->requested_type === AttendanceType::ClockOut->value) {
+                } elseif ($locked->requested_type === AttendanceType::ClockOut) {
                     $timeline->assertClockOut($anchor, $requestedAt);
 
                     if ($locked->attendance_record_id !== null) {
@@ -94,7 +97,7 @@ class ApproveAttendanceCorrection
                             'employee_id' => $locked->employee_id,
                             'session_anchor_id' => $anchor->id,
                             'attendance_correction_id' => $locked->id,
-                            'source' => 'correction',
+                            'source' => AttendanceRecordSource::Correction,
                             'type' => AttendanceType::ClockOut,
                             'work_type' => $anchor->work_type,
                             'location_id' => $anchor->location_id,
@@ -107,7 +110,7 @@ class ApproveAttendanceCorrection
                             'recorded_at' => $requestedAt,
                             'timezone' => $anchor->timezone,
                             'attendance_date' => $anchor->effectiveAttendanceDate(),
-                            'location_status' => 'unavailable',
+                            'location_status' => GeoLocationStatus::Unavailable,
                             'notes' => 'Clock Out dibuat melalui persetujuan koreksi absensi #'.$locked->id,
                         ]);
                     }
@@ -118,7 +121,7 @@ class ApproveAttendanceCorrection
 
             $locked->update([
                 'session_anchor_id' => $anchorId,
-                'status' => $decision,
+                'status' => AttendanceCorrectionStatus::from($decision),
                 'review_note' => $reviewNote,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now(),
@@ -136,8 +139,8 @@ class ApproveAttendanceCorrection
                     'review_note' => $locked->review_note,
                     'reviewed_by' => $locked->reviewed_by,
                     'session_anchor_id' => $locked->session_anchor_id,
-                    'generated_clock_out' => $decision === 'approved'
-                        && $locked->requested_type === AttendanceType::ClockOut->value
+                    'generated_clock_out' => $decision === AttendanceCorrectionStatus::Approved->value
+                        && $locked->requested_type === AttendanceType::ClockOut
                         && $locked->attendance_record_id === null,
                 ],
                 userId: $reviewer->id,

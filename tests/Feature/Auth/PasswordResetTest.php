@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\RequestEmployeePasswordReset;
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\Employee;
 use App\Models\PasswordResetRequest;
@@ -76,15 +77,15 @@ test('admin accounts can request password reset but only superadmin can approve 
     $resetRequest = PasswordResetRequest::query()->where('user_id', $adminAccount->id)->firstOrFail();
 
     $this->actingAs(passwordResetAdmin())
-        ->post(route('admin.password-reset-requests.approve', $resetRequest))
+        ->post(route('admin.permintaan-reset-password.approve', $resetRequest))
         ->assertForbidden();
 
     $this->actingAs(passwordResetSuperadmin())
-        ->post(route('admin.password-reset-requests.approve', $resetRequest))
+        ->post(route('admin.permintaan-reset-password.approve', $resetRequest))
         ->assertRedirect()
         ->assertSessionHas('status');
 
-    expect($resetRequest->fresh()->status)->toBe('approved');
+    expect($resetRequest->fresh()->status)->toBe(PasswordResetRequestStatus::Approved);
     Notification::assertSentTo($adminAccount, PasswordResetApprovedNotification::class);
 
     $notification = Notification::sent($adminAccount, PasswordResetApprovedNotification::class)->first();
@@ -96,7 +97,7 @@ test('admin accounts can request password reset but only superadmin can approve 
     ])->assertRedirect(route('login'));
 
     expect(Hash::check('adminresetpassword1', $adminAccount->fresh()->password))->toBeTrue()
-        ->and($resetRequest->fresh()->status)->toBe('used');
+        ->and($resetRequest->fresh()->status)->toBe(PasswordResetRequestStatus::Used);
 });
 
 test('only an administrator can approve a pending reset request and issue a link', function () {
@@ -108,11 +109,11 @@ test('only an administrator can approve a pending reset request and issue a link
     $resetRequest = PasswordResetRequest::query()->where('user_id', $user->id)->firstOrFail();
 
     $this->actingAs(passwordResetAdmin())
-        ->post(route('admin.password-reset-requests.approve', $resetRequest))
+        ->post(route('admin.permintaan-reset-password.approve', $resetRequest))
         ->assertRedirect()
         ->assertSessionHas('status');
 
-    expect($resetRequest->fresh()->status)->toBe('approved');
+    expect($resetRequest->fresh()->status)->toBe(PasswordResetRequestStatus::Approved);
     Notification::assertSentTo($user, PasswordResetApprovedNotification::class);
 });
 
@@ -124,7 +125,7 @@ test('approved reset token can be used once, audits completion, notifies the own
     $resetRequest = PasswordResetRequest::query()->where('user_id', $user->id)->firstOrFail();
 
     $this->actingAs(passwordResetAdmin())
-        ->post(route('admin.password-reset-requests.approve', $resetRequest));
+        ->post(route('admin.permintaan-reset-password.approve', $resetRequest));
 
     $notification = Notification::sent($user, PasswordResetApprovedNotification::class)->first();
     $token = basename(parse_url($notification->resetUrl, PHP_URL_PATH));
@@ -145,8 +146,8 @@ test('approved reset token can be used once, audits completion, notifies the own
 
     expect(Hash::check('newsecurepassword1', $user->fresh()->password))->toBeTrue()
         ->and($user->fresh()->remember_token)->not->toBe($oldRememberToken)
-        ->and($resetRequest->fresh()->status)->toBe('used')
-        ->and($otherPendingRequest->fresh()->status)->toBe('expired');
+        ->and($resetRequest->fresh()->status)->toBe(PasswordResetRequestStatus::Used)
+        ->and($otherPendingRequest->fresh()->status)->toBe(PasswordResetRequestStatus::Expired);
 
     $this->assertDatabaseHas('audit_logs', [
         'auditable_type' => $user->getMorphClass(),
@@ -178,7 +179,7 @@ test('approved reset requires at least eight characters and a number without req
     $resetRequest = PasswordResetRequest::query()->where('user_id', $user->id)->firstOrFail();
 
     $this->actingAs(passwordResetAdmin())
-        ->post(route('admin.password-reset-requests.approve', $resetRequest));
+        ->post(route('admin.permintaan-reset-password.approve', $resetRequest));
 
     $notification = Notification::sent($user, PasswordResetApprovedNotification::class)->first();
     $token = basename(parse_url($notification->resetUrl, PHP_URL_PATH));
@@ -197,7 +198,7 @@ test('approved reset requires at least eight characters and a number without req
         ])
         ->assertSessionHasErrors('password');
 
-    expect($resetRequest->fresh()->status)->toBe('approved');
+    expect($resetRequest->fresh()->status)->toBe(PasswordResetRequestStatus::Approved);
 });
 
 test('employee cannot request reset while account is inactive or awaiting first password change', function () {
@@ -226,7 +227,7 @@ test('employee request page and approved reset form are available in the account
     $resetRequest = PasswordResetRequest::query()->where('user_id', $user->id)->firstOrFail();
 
     $this->actingAs(passwordResetAdmin())
-        ->post(route('admin.password-reset-requests.approve', $resetRequest))
+        ->post(route('admin.permintaan-reset-password.approve', $resetRequest))
         ->assertRedirect();
 
     $notification = Notification::sent($user, PasswordResetApprovedNotification::class)->first();
@@ -245,7 +246,7 @@ test('admin reset queue displays pending requests and decision controls', functi
     ]);
 
     $this->actingAs(passwordResetAdmin())
-        ->get(route('admin.password-reset-requests.index'))
+        ->get(route('admin.permintaan-reset-password.index'))
         ->assertOk()
         ->assertSee($user->email)
         ->assertSee('Setujui & kirim tautan')

@@ -1,6 +1,6 @@
 # Rencana Implementasi: Sistem Filter & Export Absensi Admin
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Eksekusi mengikuti Matt Pocock flow:** gunakan `/grill-with-docs` bila perlu mempertajam, lalu `/to-spec` dan `/to-tickets` jika multi-session, kemudian `/implement` per ticket dengan `/tdd`, dan tutup dengan `/code-review`. Checklist di bawah hanya tracker.
 
 **Goal:** Membangun sistem filter dan export absensi yang fleksibel untuk admin PT SanMal: jam kerja fleksibel tanpa keterlambatan, deteksi anomali lupa clock-out, koreksi absensi admin dengan notifikasi ke pegawai, dan export 4 sheet terpisah via background job.
 
@@ -30,7 +30,7 @@
 
 ---
 
-### Task 1: Deteksi anomali lupa clock-out → needs_review
+### Task 1: Deteksi anomali lupa clock-out → needs_review (SUDAH IMPLEMENTED)
 
 **Files:**
 - Modify: `app/Services/DailyAttendanceStatusService.php` (method `resolveStatus`, sekitar baris 251-266)
@@ -48,7 +48,7 @@
 
 ---
 
-### Task 2: Notifikasi ke pegawai saat admin melakukan koreksi absensi
+### Task 2: Notifikasi ke pegawai saat admin melakukan koreksi absensi (SUDAH IMPLEMENTED)
 
 **Files:**
 - Create: `app/Notifications/AttendanceCorrectedNotification.php`
@@ -69,7 +69,7 @@
 
 ---
 
-### Task 3: Export 4 sheet terpisah (Ringkasan, Detail, Lembur, Izin/Cuti)
+### Task 3: Export 4 sheet terpisah (Ringkasan, Detail, Lembur, IzinCuti)
 
 **Files:**
 - Modify: `app/Services/AttendanceReportBuilder.php` — tambah method untuk sheet Lembur dan Izin/Cuti, ubah `build` untuk menghasilkan 4 sheet
@@ -142,3 +142,43 @@ Plan ini tersimpan di `docs/superpowers/plans/2026-11-20-absensi-filter-export.m
 Pilih salah satu, atau saya bisa langsung mulai dengan Task 1 jika setuju.
 
 Saya juga perlu membuat dokumen rencana secara fisik di `docs/superpowers/plans/`. Mari saya buat direktori dan file tersebut.
+
+
+---
+
+## Revisi 20 Nov 2026
+
+- Task 1 dan Task 2 ternyata sudah terimplementasi di kode saat ini; jangan ulang dari nol.
+- Nama sheet Excel tidak boleh mengandung `/`; gunakan `IzinCuti`, bukan `Izin/Cuti`. Sesuaikan `LeaveRequestReport`, controller, dan asersi test.
+- Jangan melemahkan test konten menjadi `expect(true)->toBeTrue()`. Controller test cukup memverifikasi dispatch + response; konten workbook diuji di level Job/Service.
+- Stale test yang masih mereferensikan `resources/views/pages/employee/⚡attendance.blade.php` harus diarahkan ke `resources/views/livewire/employee/attendance-page.blade.php`.
+- Release/deployment test membutuhkan working tree bersih; commit atau stash perubahan sebelum menjalankannya.
+
+
+---
+
+### Task 6: Perbaikan UI/UX filter & export dengan browser debugging
+
+**Files:**
+- Modify: `resources/views/pages/admin/⚡kehadiran.blade.php` (atau komponen admin filter yang relevan)
+- Modify: `resources/views/pages/admin/daily-attendance.blade.php`
+- Create/modify: `e2e/attendance-filter-export.spec.js` (jika diperlukan)
+- Run: browser smoke test terhadap filter, export, notifikasi, dan responsive layout
+
+**Checklist:**
+- [ ] Buka halaman admin kehadiran dengan browser, verifikasi filter tanggal/pegawai/proyek berfungsi.
+- [ ] Trigger export, pastikan response segera kembali dengan pesan background process.
+- [ ] Cek console browser untuk error JS, network request gagal, atau layout rusak.
+- [ ] Uji responsive desktop/tablet/mobile, terutama tabel/filter yang overflow.
+- [ ] Verifikasi notifikasi selesai export muncul dan link download dapat diakses.
+- [ ] Catat temuan UI/UX di plan atau issue sebelum implementasi perbaikan.
+
+
+---
+
+## Revisi 2 (20 Nov 2026)
+
+- Mekanisme filter dicek: `AttendanceFilterData` dan controller sudah menangani rentang tanggal, pembalikan from/to, default bulan berjalan, dan filter pegawai/proyek/lokasi/jenis kerja/tipe absensi.
+- Sheet Excel yang mengandung `/` diperbaiki menjadi `IzinCuti` di `AttendanceReportBuilder` dan `LeaveRequestReport`.
+- Test terkait (`AttendanceXlsxExportTest`, `RequestCenterTest`, `AttendanceDateFilterTest`) lulus setelah perubahan.
+- Langkah berikutnya: perbaikan UI/UX filter/export dengan browser debugging (Task 6), lalu stabilkan test stale yang masih mereferensikan SFC attendance lama.

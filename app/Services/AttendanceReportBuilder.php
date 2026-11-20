@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Data\Attendance\AttendanceFilterData;
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
+use App\Enums\GeoLocationStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Exports\ReportSheet;
 use App\Exports\ReportWorkbook;
@@ -11,7 +13,6 @@ use App\Filters\AttendanceRecordFilter;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
-use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Support\AttendanceSelfie;
 use App\Support\ReportCell;
@@ -184,7 +185,7 @@ class AttendanceReportBuilder
                 ['Foto Clock In', 'Foto Clock Out'],
             ),
             new ReportSheet('Lembur', $this->lemburHeadings(), $this->lemburRows),
-            new ReportSheet('Izin/Cuti', $this->izinCutiHeadings(), $this->izinCutiRows),
+            new ReportSheet('IzinCuti', $this->izinCutiHeadings(), $this->izinCutiRows),
         );
     }
 
@@ -390,13 +391,9 @@ class AttendanceReportBuilder
             }
 
             foreach ($event->corrections->merge($event->sessionCorrections)->unique('id') as $correction) {
-                $correctionStatuses[] = match ($correction->status) {
-                    'pending' => 'Menunggu',
-                    'approved' => 'Disetujui',
-                    'rejected' => 'Ditolak',
-                    'cancelled' => 'Dibatalkan',
-                    default => (string) $correction->status,
-                };
+                $correctionStatuses[] = $correction->status instanceof AttendanceCorrectionStatus
+                    ? $correction->status->label()
+                    : ucfirst(str_replace('_', ' ', (string) $correction->status));
                 $correctionNotes[] = $event->type->label().': '.$correction->reason;
 
                 if ($correction->review_note) {
@@ -512,7 +509,7 @@ class AttendanceReportBuilder
         $gpsStatus = match (true) {
             $event === null => 'Tidak ada event',
             $mapUrl === null => 'Tidak tersedia',
-            $event->location_status === 'captured' => 'Tersedia',
+            $event->location_status === GeoLocationStatus::Captured => 'Tersedia',
             default => 'Tidak terverifikasi',
         };
 

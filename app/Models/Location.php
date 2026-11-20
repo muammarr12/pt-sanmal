@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LocationType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,7 +13,7 @@ use Illuminate\Validation\ValidationException;
  * @property int $id
  * @property int|null $client_id
  * @property string $name
- * @property string $type
+ * @property LocationType $type
  * @property string|null $address
  * @property string|null $google_maps_url
  * @property string|null $latitude
@@ -28,8 +29,8 @@ class Location extends Model
     {
         static::saving(function (self $location): void {
             $validOwnership = match ($location->type) {
-                'office' => $location->client_id === null,
-                'site' => $location->client_id !== null,
+                LocationType::Office => $location->client_id === null,
+                LocationType::Site => $location->client_id !== null,
                 default => false,
             };
 
@@ -54,6 +55,7 @@ class Location extends Model
     protected function casts(): array
     {
         return [
+            'type' => LocationType::class,
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'is_active' => 'boolean',

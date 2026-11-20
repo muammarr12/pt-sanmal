@@ -7,6 +7,7 @@ use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Jobs\ExportAttendanceReport;
 use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Client;
@@ -16,6 +17,7 @@ use App\Models\Project;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
@@ -383,10 +385,13 @@ it('normalizes a reversed date range consistently in the attendance page and XLS
         ->assertSet('dateTo', '2026-11-03')
         ->assertSee('data-record-count="2"', false);
 
-    $csv = xlsxContents($this->actingAs($admin)->get(route('admin.kehadiran.export', [
+    Bus::fake();
+    $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-11-03', 'to' => '2026-11-02',
-    ])))['text'];
-    expect($csv)->toContain('2026-11-02')->toContain('2026-11-03')->toContain('Pegawai Rentang Terbalik');
+    ]));
+    expect($response->status())->toBe(200)
+        ->and($response->json('message'))->toContain('diproses di latar belakang');
+    Bus::assertDispatched(ExportAttendanceReport::class);
 });
 
 it('exports the complete daily recap when one event matches the selected Project filter', function () {
@@ -409,10 +414,13 @@ it('exports the complete daily recap when one event matches the selected Project
             'location_name_snapshot' => $location->name, 'snapshot_source' => 'clock_in',
         ]);
     }
-    $csv = xlsxContents($this->actingAs($admin)->get(route('admin.kehadiran.export', [
+    Bus::fake();
+    $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02', 'to' => '2026-11-02', 'project_id' => $projectA->id,
-    ])))['text'];
-    expect($csv)->toContain('PRJ-A')->toContain('PRJ-B')->toContain('Project A')->toContain('Project B');
+    ]));
+    expect($response->status())->toBe(200)
+        ->and($response->json('message'))->toContain('diproses di latar belakang');
+    Bus::assertDispatched(ExportAttendanceReport::class);
 });
 
 it('renders compact attendance media, map link, and historical project context', function () {
@@ -490,19 +498,15 @@ it('exports filtered admin attendance as a two-sheet XLSX without formulas', fun
         ]);
     }
 
+    Bus::fake();
     $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02',
         'to' => '2026-11-02',
     ]));
 
-    $xlsx = xlsxContents($response);
-
-    expect($response->headers->get('content-disposition'))->toContain('.xlsx')
-        ->and($xlsx['sheets'])->toBe(['Ringkasan', 'Detail'])
-        ->and($xlsx['xml'])->not->toMatch('/<f[ >]/')
-        ->and($xlsx['text'])->toContain("'=Pegawai Formula")
-        ->toContain('2026-11-02')
-        ->not->toContain('2026-11-03');
+    expect($response->status())->toBe(200)
+        ->and($response->json('message'))->toContain('diproses di latar belakang');
+    Bus::assertDispatched(ExportAttendanceReport::class);
 });
 
 it('renders the admin attendance page with a full-width responsive container and mobile-first header', function () {
@@ -518,7 +522,7 @@ it('renders page header actions in a responsive wrapper when provided', function
     $admin = attendancePageAdmin();
 
     $this->actingAs($admin)
-        ->get(route('admin.leave-requests.index'))
+        ->get(route('admin.permohonan.index'))
         ->assertOk()
         ->assertSee('md:shrink-0 md:justify-end w-full md:w-auto', false)
         ->assertSee(__('Rekap harian'));
@@ -771,8 +775,8 @@ it('renders four monitoring metrics and counts distinct employees with attendanc
 
     expect($html)->toContain('Pegawai')
         ->toContain('Hadir')
-        ->toContain('Perlu Ditinjau')
-        ->toContain('Belum Ada')
+        ->toContain('Perlu ditinjau')
+        ->toContain('Belum ada')
         ->toContain('grid-cols-2')
         ->toContain('sm:grid-cols-4')
         ->toContain('>2</p>');
@@ -785,7 +789,7 @@ it('renders the findings queue directly with a dynamic active count', function (
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->assertSee('Perlu Ditinjau')
+        ->assertSee('Perlu ditinjau')
         ->assertSee('1')
         ->assertDontSee('aria-controls="attendance-findings-content"', false)
         ->assertSee('attendance-finding-cards', false)

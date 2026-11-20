@@ -15,21 +15,21 @@ it('compiles every blade view changed by ui foundation standardization into vali
         'components/ui/notification-dropdown.blade.php',
         'components/ui/page.blade.php',
         'components/ui/photo-preview.blade.php',
-        'pages/admin/attendance-corrections/index.blade.php',
-        'pages/admin/audit-logs/index.blade.php',
-        'pages/admin/clients/index.blade.php',
-        'pages/admin/clients/show.blade.php',
-        'pages/admin/employees/create.blade.php',
-        'pages/admin/employees/edit.blade.php',
-        'pages/admin/employees/index.blade.php',
-        'pages/admin/leave-requests/index.blade.php',
-        'pages/admin/leave-requests/show.blade.php',
-        'pages/admin/overtime-requests/index.blade.php',
-        'pages/admin/projects/index.blade.php',
+        'pages/admin/koreksi-absensi/index.blade.php',
+        'pages/admin/audit-log/index.blade.php',
+        'pages/admin/klien/index.blade.php',
+        'pages/admin/klien/show.blade.php',
+        'pages/admin/pegawai/create.blade.php',
+        'pages/admin/pegawai/edit.blade.php',
+        'pages/admin/pegawai/index.blade.php',
+        'pages/admin/permohonan/index.blade.php',
+        'pages/admin/permohonan/show.blade.php',
+        'pages/admin/lembur/index.blade.php',
+        'pages/admin/proyek/index.blade.php',
         'pages/admin/⚡kehadiran.blade.php',
         'pages/dashboard.blade.php',
-        'pages/employee/attendance-history/index.blade.php',
-        'pages/employee/leave-requests/index.blade.php',
+        'pages/employee/riwayat-absensi/index.blade.php',
+        'pages/employee/permohonan/index.blade.php',
     ];
 
     foreach ($paths as $path) {
@@ -66,7 +66,7 @@ BLADE;
 });
 
 it('keeps daily attendance disclosure labels outside Alpine expression interpolation', function () {
-    $dailyAttendance = file_get_contents(resource_path('views/pages/admin/⚡daily-attendance.blade.php'));
+    $dailyAttendance = file_get_contents(resource_path('views/pages/admin/⚡rekap-harian.blade.php'));
 
     expect($dailyAttendance)
         ->toContain("__('Lihat aktivitas :name'")

@@ -2,6 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\AttendanceCorrectionStatus;
+use App\Enums\AttendanceType;
+use App\Enums\LeaveRequestStatus;
+use App\Enums\OvertimeState;
 use App\Models\AttendanceCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -50,7 +54,7 @@ class EmployeeLeaveRequestListingService
                     'decided_at' => $item->decided_at,
                     'decision_note' => $item->decision_note,
                     'cancelable' => $item->isPending(),
-                    'cancel_route' => route('leave-requests.cancel', $item),
+                    'cancel_route' => route('permohonan.cancel', $item),
                 ]);
             });
 
@@ -75,9 +79,9 @@ class EmployeeLeaveRequestListingService
                     'reviewer' => $item->decidedBy?->name,
                     'decided_at' => $item->decided_at,
                     'decision_note' => $item->decision_note,
-                    'cancelable' => in_array($item->state->value, ['scheduled', 'awaiting_photo'], true)
+                    'cancelable' => in_array($item->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
                         && $item->start_record_id === null,
-                    'cancel_route' => route('overtime-requests.cancel', $item),
+                    'cancel_route' => route('lembur.cancel', $item),
                 ]);
             });
 
@@ -85,7 +89,12 @@ class EmployeeLeaveRequestListingService
             ->with(['reviewedBy'])
             ->get()
             ->each(function (AttendanceCorrection $item) use ($rows): void {
-                $status = (string) $item->status;
+                $status = $item->status instanceof AttendanceCorrectionStatus ? $item->status->value : (string) $item->status;
+                $statusLabel = $item->status instanceof AttendanceCorrectionStatus ? $item->status->label() : ucfirst(str_replace('_', ' ', $status));
+                $typeLabel = $item->requested_type instanceof AttendanceType
+                    ? $item->requested_type->label()
+                    : strtoupper(str_replace('_', ' ', (string) $item->requested_type));
+
                 $rows->push((object) [
                     'source' => 'correction',
                     'source_id' => $item->id,
@@ -95,22 +104,16 @@ class EmployeeLeaveRequestListingService
                     'submitted_at' => $item->created_at,
                     'period_start' => $item->attendance_date?->toDateString(),
                     'period_end' => $item->attendance_date?->toDateString(),
-                    'summary' => strtoupper(str_replace('_', ' ', $item->requested_type)).' · '
+                    'summary' => $typeLabel.' · '
                         .$item->requested_recorded_at?->format('d/m/Y H:i').' — '.$item->reason,
                     'status' => $status,
-                    'status_label' => match ($status) {
-                        'pending' => 'Menunggu',
-                        'approved' => 'Disetujui',
-                        'rejected' => 'Ditolak',
-                        'cancelled' => 'Dibatalkan',
-                        default => ucfirst(str_replace('_', ' ', $status)),
-                    },
+                    'status_label' => $statusLabel,
                     'operational_status' => null,
                     'reviewer' => $item->reviewedBy?->name,
                     'decided_at' => $item->reviewed_at,
                     'decision_note' => $item->review_note,
-                    'cancelable' => $item->status === 'pending',
-                    'cancel_route' => route('attendance-corrections.cancel', $item),
+                    'cancelable' => $item->status === AttendanceCorrectionStatus::Pending,
+                    'cancel_route' => route('koreksi-absensi.cancel', $item),
                 ]);
             });
 
@@ -179,9 +182,9 @@ class EmployeeLeaveRequestListingService
     {
         return [
             'total' => $rows->count(),
-            'pending' => $rows->where('status', 'pending')->count(),
-            'approved' => $rows->where('status', 'approved')->count(),
-            'rejected' => $rows->where('status', 'rejected')->count(),
+            'pending' => $rows->where('status', LeaveRequestStatus::Pending)->count(),
+            'approved' => $rows->where('status', LeaveRequestStatus::Approved)->count(),
+            'rejected' => $rows->where('status', LeaveRequestStatus::Rejected)->count(),
         ];
     }
 }

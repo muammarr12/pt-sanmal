@@ -20,13 +20,13 @@ test('admin can access master data and management resource pages', function (str
 
     $response->assertOk();
 })->with([
-    'admin.clients.index',
-    'admin.projects.index',
-    'admin.employees.index',
-    'admin.audit-logs.index',
-    'admin.leave-requests.index',
-    'admin.overtime-requests.index',
-    'admin.attendance-corrections.index',
+    'admin.klien.index',
+    'admin.proyek.index',
+    'admin.pegawai.index',
+    'admin.audit-log.index',
+    'admin.permohonan.index',
+    'admin.lembur.index',
+    'admin.koreksi-absensi.index',
 ]);
 
 test('resource page pagination renders touch friendly controls with soft shadow styling', function () {

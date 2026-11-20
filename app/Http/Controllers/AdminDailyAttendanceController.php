@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -58,7 +57,7 @@ class AdminDailyAttendanceController extends Controller
 
         $selected = Carbon::parse($date, config('sanmal.reporting_timezone'));
         $exportOptions = ExportRangeOptions::make(
-            'admin.daily-attendance.export',
+            'admin.rekap-harian.export',
             subject: 'rekap absensi harian seluruh pegawai',
             customFrom: $selected->copy()->startOfMonth()->toDateString(),
             customTo: $selected->copy()->endOfMonth()->toDateString(),
@@ -73,7 +72,7 @@ class AdminDailyAttendanceController extends Controller
             'activity' => $activity,
         ];
 
-        return view('pages::admin.daily-attendance', compact('date', 'rows', 'exportOptions', 'metrics', 'filters'));
+        return view('pages::admin.rekap-harian', compact('date', 'rows', 'exportOptions', 'metrics', 'filters'));
     }
 
     public function correctDailyStatus(Request $request): RedirectResponse
@@ -131,7 +130,7 @@ class AdminDailyAttendanceController extends Controller
             $employee->user?->notify(new AttendanceCorrectedNotification($correction));
         });
 
-        return redirect()->route('admin.daily-attendance', ['date' => $validated['attendance_date']])
+        return redirect()->route('admin.rekap-harian', ['date' => $validated['attendance_date']])
             ->with('status', 'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.');
     }
 

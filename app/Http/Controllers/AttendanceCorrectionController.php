@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\RecordAttendance;
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -31,7 +33,7 @@ class AttendanceCorrectionController extends Controller
 
         $openSession = RecordAttendance::openSession($employee);
 
-        return view('pages::employee.attendance-corrections.create', compact('records', 'openSession'));
+        return view('pages::employee.koreksi-absensi.create', compact('records', 'openSession'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -40,7 +42,7 @@ class AttendanceCorrectionController extends Controller
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
 
         $data = $request->validate([
-            'requested_type' => ['required', 'in:clock_in,clock_out'],
+            'requested_type' => ['required', Rule::in([AttendanceType::ClockIn->value, AttendanceType::ClockOut->value])],
             'attendance_record_id' => ['nullable', 'integer', 'exists:attendance_records,id'],
             'session_anchor_id' => ['nullable', 'integer', 'exists:attendance_records,id'],
             'requested_recorded_at_local' => ['required', 'date_format:Y-m-d\\TH:i'],
@@ -48,7 +50,7 @@ class AttendanceCorrectionController extends Controller
             'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:1024'],
         ]);
 
-        if (empty($data['attendance_record_id']) && ($data['requested_type'] !== 'clock_out' || empty($data['session_anchor_id']))) {
+        if (empty($data['attendance_record_id']) && ($data['requested_type'] !== AttendanceType::ClockOut->value || empty($data['session_anchor_id']))) {
             throw ValidationException::withMessages([
                 'attendance_record_id' => 'Pilih event absensi yang ingin dikoreksi atau sesi Clock In yang lupa Clock Out.',
             ]);
@@ -90,13 +92,13 @@ class AttendanceCorrectionController extends Controller
 
                 $requestedAt = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['requested_recorded_at_local'], $anchor->timezone);
                 abort_if($requestedAt->isFuture(), 422, 'Waktu koreksi tidak boleh berada di masa depan.');
-                if ($data['requested_type'] === 'clock_out') {
+                if ($data['requested_type'] === AttendanceType::ClockOut->value) {
                     abort_if($requestedAt->lte($anchor->effectiveRecordedAt()), 422, 'Waktu Clock Out harus setelah Clock In.');
                 }
 
                 $pendingQuery = AttendanceCorrection::query()
                     ->where('employee_id', $employee->id)
-                    ->where('status', 'pending');
+                    ->where('status', AttendanceCorrectionStatus::Pending);
                 if ($record) {
                     $pendingQuery->where('attendance_record_id', $record->id);
                 } else {
@@ -108,12 +110,12 @@ class AttendanceCorrectionController extends Controller
                     'employee_id' => $employee->id,
                     'attendance_record_id' => $record?->id,
                     'session_anchor_id' => $anchor->id,
-                    'requested_type' => $data['requested_type'],
+                    'requested_type' => AttendanceType::from($data['requested_type']),
                     'requested_recorded_at' => $requestedAt->copy()->utc(),
                     'attendance_date' => $requestedAt->toDateString(),
                     'reason' => $data['reason'],
                     'attachment_path' => $attachmentPath,
-                    'status' => 'pending',
+                    'status' => AttendanceCorrectionStatus::Pending,
                 ]);
 
                 AuditLog::record(
@@ -137,7 +139,7 @@ class AttendanceCorrectionController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('leave-requests.index')
+        return redirect()->route('permohonan.index')
             ->with('status', 'Permohonan koreksi absensi berhasil dikirim dan menunggu admin.');
     }
 
@@ -148,10 +150,10 @@ class AttendanceCorrectionController extends Controller
 
         DB::transaction(function () use ($request, $attendanceCorrection): void {
             $locked = AttendanceCorrection::query()->whereKey($attendanceCorrection->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->status === 'pending', 422, 'Hanya koreksi yang masih menunggu yang dapat dibatalkan.');
+            abort_unless($locked->status === AttendanceCorrectionStatus::Pending, 422, 'Hanya koreksi yang masih menunggu yang dapat dibatalkan.');
 
             $old = ['status' => $locked->status];
-            $locked->update(['status' => 'cancelled']);
+            $locked->update(['status' => AttendanceCorrectionStatus::Cancelled]);
 
             AuditLog::record(
                 auditable: $locked,
@@ -162,6 +164,6 @@ class AttendanceCorrectionController extends Controller
             );
         });
 
-        return redirect()->route('leave-requests.index')->with('status', 'Permohonan koreksi absensi dibatalkan.');
+        return redirect()->route('permohonan.index')->with('status', 'Permohonan koreksi absensi dibatalkan.');
     }
 }

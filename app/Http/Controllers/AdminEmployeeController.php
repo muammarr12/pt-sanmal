@@ -68,14 +68,14 @@ class AdminEmployeeController extends Controller
             ->orderBy('employees.employee_number')
             ->paginate(20)->withQueryString();
 
-        return view('pages::admin.employees.index', compact('employees', 'sort', 'direction', 'metrics'));
+        return view('pages::admin.pegawai.index', compact('employees', 'sort', 'direction', 'metrics'));
     }
 
     public function create(EmployeeNumberGenerator $employeeNumberGenerator): View
     {
         abort_unless(auth()->user()?->isSuperadmin(), 403);
 
-        return view('pages::admin.employees.create', [
+        return view('pages::admin.pegawai.create', [
             'employeePositions' => EmployeePosition::cases(),
             'adminPositions' => AdminPosition::cases(),
             'employeeNumberPreview' => $employeeNumberGenerator->preview(),
@@ -100,11 +100,11 @@ class AdminEmployeeController extends Controller
         $sent = $issueActivation->handle($employee->user);
 
         if (! $sent) {
-            return redirect()->route('admin.employees.edit', $employee)
+            return redirect()->route('admin.pegawai.edit', $employee)
                 ->withErrors(['email' => 'Akun dibuat, tetapi email aktivasi gagal dikirim. Salin password sementara dan sampaikan melalui saluran aman.']);
         }
 
-        return redirect()->route('admin.employees.edit', $employee)
+        return redirect()->route('admin.pegawai.edit', $employee)
             ->with('status', 'Akun dibuat dan tautan aktivasi telah dikirim. Password sementara tersedia melalui tindakan khusus admin.');
     }
 
@@ -115,7 +115,7 @@ class AdminEmployeeController extends Controller
 
         $canManageRole = $this->canManageRole($employee);
 
-        return view('pages::admin.employees.edit', [
+        return view('pages::admin.pegawai.edit', [
             'employee' => $employee,
             'canManageRole' => $canManageRole,
             'employeePositions' => EmployeePosition::cases(),
@@ -128,7 +128,7 @@ class AdminEmployeeController extends Controller
         $this->authorizeAccountManagement($employee);
         $employee->load(['user.accountCredential', 'user.accountActivation']);
 
-        return view('pages::admin.employees.show', [
+        return view('pages::admin.pegawai.show', [
             'employee' => $employee,
         ]);
     }
@@ -188,11 +188,11 @@ class AdminEmployeeController extends Controller
             $sent = $issueActivation->handle($employee->user);
 
             if (! $sent) {
-                return redirect()->route('admin.employees.edit', $employee)
+                return redirect()->route('admin.pegawai.edit', $employee)
                     ->withErrors(['email' => 'Akun diperbarui, tetapi email aktivasi gagal dikirim. Salin password sementara untuk onboarding manual.']);
             }
 
-            return redirect()->route('admin.employees.edit', $employee)
+            return redirect()->route('admin.pegawai.edit', $employee)
                 ->with('status', 'Akun diperbarui dan tautan aktivasi baru dikirim ke email terbaru.');
         }
 
@@ -204,7 +204,7 @@ class AdminEmployeeController extends Controller
             }
         }
 
-        return redirect()->route('admin.employees.edit', $employee)->with('status', 'Data akun diperbarui.');
+        return redirect()->route('admin.pegawai.edit', $employee)->with('status', 'Data akun diperbarui.');
     }
 
     private function canManageRole(Employee $employee): bool

@@ -141,7 +141,7 @@ it('builds a chronological daily activity timeline from batched attendance and r
         ->and($readModel[$employee->id]['items'][0]['occurred_at']->toDateTimeString())
         ->toBe('2026-11-10 01:30:00')
         ->and($readModel[$employee->id]['items'][0]['action_url'])
-        ->toBe(route('admin.leave-requests.show', $leave))
+        ->toBe(route('admin.permohonan.show', $leave))
         ->and($readModel[$employee->id]['items'][2]['status'])
         ->toBe('Hadir')
         ->and($readModel[$employee->id]['items'][3]['status'])
@@ -149,9 +149,9 @@ it('builds a chronological daily activity timeline from batched attendance and r
         ->and($readModel[$employee->id]['items'][3]['description'])->toBe('open_session_threshold')
         ->and($readModel[$employee->id]['items'][3]['action_url'])->toBeNull()
         ->and($readModel[$employee->id]['items'][4]['action_url'])
-        ->toBe(route('admin.attendance-corrections.show', $correction))
+        ->toBe(route('admin.koreksi-absensi.show', $correction))
         ->and($readModel[$employee->id]['items'][5]['action_url'])
-        ->toBe(route('admin.overtime-requests.show', $overtime))
+        ->toBe(route('admin.lembur.show', $overtime))
         ->and($dailyStatuses[$employee->id][$date]['status'])->toBe(DailyAttendanceStatus::Present->value);
 });
 

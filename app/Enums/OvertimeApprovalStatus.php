@@ -3,8 +3,9 @@
 namespace App\Enums;
 
 use App\Presentation\DomainStatusPresentation;
+use App\Presentation\StatusBadgePresentation;
 
-enum OvertimeApprovalStatus: string
+enum OvertimeApprovalStatus: string implements StatusBadgePresentation
 {
     case Pending = 'pending';
     case Approved = 'approved';
@@ -26,6 +27,23 @@ enum OvertimeApprovalStatus: string
             self::Pending => 'Menunggu persetujuan',
             self::Approved => 'Disetujui',
             self::Rejected => 'Ditolak',
+        };
+    }
+
+    public function tone(): StatusTone
+    {
+        return StatusTone::from($this->badgeColor());
+    }
+
+    public function token(): ?string
+    {
+        return $this->presentationToken();
+    }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Pending => 'clock', self::Approved => 'check-circle', self::Rejected => 'x-circle',
         };
     }
 }

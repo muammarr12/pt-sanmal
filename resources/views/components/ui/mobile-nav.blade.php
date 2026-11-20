@@ -20,9 +20,9 @@
 
         {{-- 2. Riwayat --}}
         <a
-            href="{{ route('attendance-history.index') }}"
+            href="{{ route('riwayat-absensi.index') }}"
             wire:navigate
-            class="flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('attendance-history.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
+            class="flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('riwayat-absensi.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
         >
             <flux:icon name="calendar" class="size-5" />
             <span class="text-[10px] mt-0.5 leading-tight">{{ __('Riwayat') }}</span>
@@ -41,9 +41,9 @@
 
         {{-- 4. Pengajuan --}}
         <a
-            href="{{ route('leave-requests.index') }}"
+            href="{{ route('permohonan.index') }}"
             wire:navigate
-            class="relative flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
+            class="relative flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('permohonan.*', 'lembur.*', 'koreksi-absensi.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
         >
             <flux:icon name="clipboard-document-list" class="size-5" />
             <span class="text-[10px] mt-0.5 leading-tight">{{ __('Pengajuan') }}</span>

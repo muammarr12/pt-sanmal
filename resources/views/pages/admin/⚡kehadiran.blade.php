@@ -733,10 +733,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         @endphp
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Pegawai')" :value="number_format($employeeCount)" icon="users" tone="brand" hint="{{ __('Pada rentang tanggal') }}" />
-            <x-ui.metric :label="__('Hadir')" :value="number_format($presentEmployeeCount)" icon="check-circle" tone="brand" data-present-employee-count="{{ $presentEmployeeCount }}" hint="{{ __('Tercatat hadir') }}" />
-            <x-ui.metric :label="__('Perlu Ditinjau')" :value="$findingWorkspace['failed'] ? '—' : number_format($activeFindingCount)" icon="exclamation-triangle" tone="warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}" hint="{{ __('Temuan aktif') }}" />
-            <x-ui.metric :label="__('Belum Ada')" :value="$notYetPresent === null ? '—' : number_format($notYetPresent->count())" icon="clock" :tone="$notYetPresent === null || $notYetPresent->isEmpty() ? 'brand' : 'warning'" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}" hint="{{ __('Tanpa catatan absensi') }}" />
+            <x-ui.metric :label="__('Pegawai')" :value="number_format($employeeCount)" icon="users" tone="brand" hint="{{ __('Pegawai dalam cakupan filter') }}" />
+            <x-ui.metric :label="__('Hadir')" :value="number_format($presentEmployeeCount)" icon="check-circle" tone="brand" data-present-employee-count="{{ $presentEmployeeCount }}" hint="{{ __('Hadir pada tanggal terpilih') }}" />
+            <x-ui.metric :label="__('Perlu ditinjau')" :value="$findingWorkspace['failed'] ? '—' : number_format($activeFindingCount)" icon="exclamation-triangle" tone="warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}" hint="{{ __('Temuan aktif yang perlu diperiksa') }}" />
+            <x-ui.metric :label="__('Belum ada')" :value="$notYetPresent === null ? '—' : number_format($notYetPresent->count())" icon="clock" :tone="$notYetPresent === null || $notYetPresent->isEmpty() ? 'brand' : 'warning'" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}" hint="{{ __('Belum ada catatan pada tanggal terpilih') }}" />
         </section>
 
         @php
@@ -810,8 +810,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <flux:heading size="lg">{{ __('Perlu Ditinjau') }}</flux:heading>
-                            <x-ui.badge color="amber" aria-live="polite" aria-atomic="true">{{ number_format($activeFindingCount) }}</x-ui.badge>
+                            <flux:heading size="lg">{{ __('Perlu ditinjau') }}</flux:heading>
+                            <x-ui.badge color="warning" icon="exclamation-triangle" aria-live="polite" aria-atomic="true">{{ number_format($activeFindingCount) }}</x-ui.badge>
                         </div>
                         <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
                             {{ __('Temuan aktif yang perlu diperiksa. Status ini bukan penilaian kebijakan kerja.') }}
@@ -834,12 +834,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             $overtimeApproval = data_get($finding->snapshot, 'overtime.approval_status');
                             $overtimeStateLabel = $overtimeState ? (\App\Enums\OvertimeState::tryFrom($overtimeState)?->label() ?? $overtimeState) : null;
                             $overtimeApprovalLabel = $overtimeApproval ? (\App\Enums\OvertimeApprovalStatus::tryFrom($overtimeApproval)?->label() ?? $overtimeApproval) : null;
-                            $statusColor = match ($finding->status) {
-                                \App\Enums\AttendanceFindingStatus::Open => 'amber',
-                                \App\Enums\AttendanceFindingStatus::InReview => 'blue',
-                                \App\Enums\AttendanceFindingStatus::Resolved => 'green',
-                                \App\Enums\AttendanceFindingStatus::Dismissed => 'zinc',
-                            };
                             $ruleLabel = $finding->rule_key === 'open_session_threshold'
                                 ? __('Sesi terbuka lebih dari :hours jam', ['hours' => data_get($finding->snapshot, 'threshold_hours', config('attendance.open_session_threshold_hours', 12))])
                                 : $finding->rule_key;
@@ -852,8 +846,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                     <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ $finding->context_date->format('d M Y') }}</p>
                                 </div>
                                 <div class="flex shrink-0 flex-col items-end gap-1">
-                                    <x-ui.badge color="amber">{{ $finding->priority->label() }}</x-ui.badge>
-                                    <x-ui.badge :color="$statusColor">{{ $finding->status->label() }}</x-ui.badge>
+                                    <x-ui.badge color="warning" icon="exclamation-triangle">{{ $finding->priority->label() }}</x-ui.badge>
+                                    <x-ui.status-badge :status="$finding->status" />
                                 </div>
                             </div>
 
@@ -990,7 +984,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-start gap-x-2 gap-y-1">
                                         <p class="min-w-0 flex-1 break-words text-sm font-semibold leading-5 text-[var(--sanmal-text-primary)]">{{ $record->employee->user->name }}</p>
-                                        <x-ui.badge :color="$record->type === AttendanceType::ClockIn ? 'green' : 'blue'" size="sm">
+                                        <x-ui.badge color="neutral" :icon="$record->type === AttendanceType::ClockIn ? 'arrow-right' : 'arrow-left'" size="sm">
                                             {{ $record->type->label() }}
                                         </x-ui.badge>
                                     </div>
@@ -1055,7 +1049,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             </div>
                             <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
                                 <p class="min-w-0 break-words text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $employee->user->name }}</p>
-                                <x-ui.badge color="amber" size="sm">{{ __('Belum ada absensi') }}</x-ui.badge>
+                                <x-ui.badge color="neutral" icon="calendar">{{ __('Belum ada absensi') }}</x-ui.badge>
                             </div>
                         </x-ui.card>
                     @endforeach
@@ -1089,7 +1083,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                     <span class="block truncate font-medium text-[var(--sanmal-text-primary)]">{{ $record->employee->user->name }}</span>
                                 </flux:table.cell>
                                 <flux:table.cell data-label="Jenis" class="px-3 py-3 sm:py-2">
-                                    <x-ui.badge :color="$record->type === AttendanceType::ClockIn ? 'green' : 'blue'">
+                                    <x-ui.badge color="neutral" :icon="$record->type === AttendanceType::ClockIn ? 'arrow-right' : 'arrow-left'">
                                         {{ $record->type->label() }}
                                     </x-ui.badge>
                                 </flux:table.cell>
@@ -1160,7 +1154,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 <flux:table.cell data-label="Waktu" class="whitespace-nowrap px-3 py-3 sm:py-2">—</flux:table.cell>
                                 <flux:table.cell data-label="Pegawai" class="px-3 py-3 sm:py-2">{{ $employee->user->name }}</flux:table.cell>
                                 <flux:table.cell data-label="Jenis" class="px-3 py-3 sm:py-2">
-                                    <x-ui.badge color="amber">{{ __('Belum ada absensi') }}</x-ui.badge>
+                                    <x-ui.badge color="neutral" icon="calendar">{{ __('Belum ada absensi') }}</x-ui.badge>
                                 </flux:table.cell>
                                 <flux:table.cell class="px-3 py-3 sm:py-2">—</flux:table.cell>
                                 <flux:table.cell class="px-3 py-3 sm:py-2">—</flux:table.cell>

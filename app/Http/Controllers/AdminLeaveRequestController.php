@@ -70,7 +70,7 @@ class AdminLeaveRequestController extends Controller
 
         $requests = $query->latest()->paginate(20)->withQueryString();
 
-        return view('pages::admin.leave-requests.index', [
+        return view('pages::admin.permohonan.index', [
             'requests' => $requests,
             'metrics' => $metrics,
             'filters' => ['status' => $status, 'from' => $from, 'to' => $to],
@@ -81,7 +81,7 @@ class AdminLeaveRequestController extends Controller
     {
         $leaveRequest->load(['employee.user', 'leaveType', 'decidedBy']);
 
-        return view('pages::admin.leave-requests.show', compact('leaveRequest'));
+        return view('pages::admin.permohonan.show', compact('leaveRequest'));
     }
 
     public function downloadAttachment(LeaveRequest $leaveRequest): StreamedResponse
@@ -143,7 +143,7 @@ class AdminLeaveRequestController extends Controller
             );
         });
 
-        return redirect()->route('admin.leave-requests.show', $leaveRequest)
+        return redirect()->route('admin.permohonan.show', $leaveRequest)
             ->with('status', 'Keputusan permohonan berhasil disimpan.');
     }
 

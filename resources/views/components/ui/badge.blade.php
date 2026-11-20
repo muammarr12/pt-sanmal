@@ -1,6 +1,7 @@
 @props([
     'color' => 'zinc',
     'size' => null,
+    'icon' => null,
 ])
 
 @php
@@ -23,5 +24,8 @@
 @endphp
 
 <flux:badge :color="$fluxColor" :size="$size" {{ $attributes->class(['max-w-full', 'sanmal-badge-dialect', ...array_keys(array_filter($semanticBadgeClasses))]) }}>
+    @if ($icon)
+        <flux:icon :name="$icon" class="mr-1.5 inline size-3.5 shrink-0 align-[-0.125em]" aria-hidden="true" />
+    @endif
     {{ $slot }}
 </flux:badge>

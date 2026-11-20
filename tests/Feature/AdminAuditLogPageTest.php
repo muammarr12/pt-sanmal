@@ -16,7 +16,7 @@ function auditLogPageAdmin(): User
 
 it('renders the audit log filters in the adaptive Admin panel and preserves GET query keys', function () {
     $this->actingAs(auditLogPageAdmin())
-        ->get(route('admin.audit-logs.index', [
+        ->get(route('admin.audit-log.index', [
             'action' => 'leave.approved',
             'from' => '2026-11-01',
             'to' => '2026-11-12',
@@ -37,11 +37,11 @@ it('renders the audit log filters in the adaptive Admin panel and preserves GET 
 
 it('retains the existing audit log date range validation', function () {
     $this->actingAs(auditLogPageAdmin())
-        ->from(route('admin.audit-logs.index'))
-        ->get(route('admin.audit-logs.index', [
+        ->from(route('admin.audit-log.index'))
+        ->get(route('admin.audit-log.index', [
             'from' => '2026-11-12',
             'to' => '2026-11-01',
         ]))
-        ->assertRedirect(route('admin.audit-logs.index'))
+        ->assertRedirect(route('admin.audit-log.index'))
         ->assertSessionHasErrors('to');
 });

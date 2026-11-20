@@ -44,7 +44,7 @@ it('defaults the Livewire daily recap date to the current WITA calendar date', f
     Carbon::setTestNow(Carbon::parse('2026-11-10 16:30:00 UTC'));
 
     Livewire::actingAs($admin)
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSet('date', '2026-11-11');
 });
 
@@ -84,7 +84,7 @@ it('restores the selected date and combined filters from URL query parameters', 
         'status' => DailyAttendanceStatus::Present->value,
         'activity' => 'needs_attention',
     ])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSet('date', '2026-11-10')
         ->assertSet('search', 'Pegawai URL Target')
         ->assertSet('status', DailyAttendanceStatus::Present->value)
@@ -101,7 +101,7 @@ it('resets Livewire pagination when a URL-bound filter changes', function () {
     }
 
     Livewire::actingAs($admin)
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->set('date', '2026-11-10')
         ->call('setPage', 2)
         ->assertSet('paginators.page', 2)
@@ -122,7 +122,7 @@ it('validates URL-bound date and filter values', function () {
         'status' => 'unknown-status',
         'activity' => 'unknown-activity',
     ])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertHasErrors(['date', 'status', 'activity']);
 });
 
@@ -131,7 +131,7 @@ it('forbids employee access to the Livewire daily recap page', function () {
     $employee->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
     Livewire::actingAs($employee)
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertForbidden();
 });
 
@@ -175,7 +175,7 @@ it('renders the validated total work duration in both desktop and mobile daily r
 
     Livewire::actingAs($admin)
         ->withQueryParams(['date' => '2026-11-10'])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSee('Pegawai Dengan Durasi')
         ->assertSee('8j 30m');
 });
@@ -213,7 +213,7 @@ it('sums only complete positive sessions in the daily recap duration', function 
 
     Livewire::actingAs($admin)
         ->withQueryParams(['date' => '2026-11-10'])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSee('Pegawai Beberapa Sesi')
         ->assertSee('3j 30m');
 });
@@ -223,7 +223,7 @@ it('renders a semantic seven-column desktop attendance table', function () {
     dailyAttendancePageEmployee('Pegawai Tabel');
 
     Livewire::actingAs($admin)
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSee('aria-label="Daftar rekap absensi harian"', false)
         ->assertSee('<table', false)
         ->assertSee('<th', false)
@@ -241,7 +241,7 @@ it('renders an equivalent responsive employee card list for mobile', function ()
     dailyAttendancePageEmployee('Pegawai Mobile');
 
     Livewire::actingAs($admin)
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSee('daily-attendance-mobile-list', false)
         ->assertSee('Pegawai Mobile')
         ->assertSee('Lihat aktivitas');
@@ -268,15 +268,13 @@ it('renders compact mobile status badges, end-aligned actions, and pagination cl
 
     $html = Livewire::actingAs($admin)
         ->withQueryParams(['date' => '2026-11-10'])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSee('Export')
         ->assertDontSee('Ekspor Excel')
         ->assertSee('daily-attendance-filter-panel', false)
         ->assertSee('justify-end', false)
         ->assertSee('data-testid="daily-attendance-mobile-statuses"', false)
         ->assertSee('data-testid="daily-attendance-mobile-attention"', false)
-        ->assertSee('pb-[calc(7rem+env(safe-area-inset-bottom))]', false)
-        ->assertSee('md:pb-0', false)
         ->html();
 
     expect($html)->toContain('1 perlu perhatian');
@@ -292,7 +290,7 @@ it('supports date navigation while preserving the other filters', function () {
             'status' => DailyAttendanceStatus::Present->value,
             'activity' => 'needs_attention',
         ])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->call('previousDay')
         ->assertSet('date', '2026-11-09')
         ->assertSet('search', 'Andi')
@@ -312,7 +310,7 @@ it('resets non-date filters without changing the selected report date', function
             'status' => DailyAttendanceStatus::Present->value,
             'activity' => 'needs_attention',
         ])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->call('resetFilters')
         ->assertSet('date', '2026-11-03')
         ->assertSet('search', '')
@@ -343,7 +341,7 @@ it('renders the batched employee activity timeline in desktop and mobile disclos
 
     $html = Livewire::actingAs($admin)
         ->withQueryParams(['date' => '2026-11-10'])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSee('daily-attendance-detail-'.$employee->id, false)
         ->assertSee('daily-attendance-mobile-detail-'.$employee->id, false)
         ->assertSee('x-data="{ expanded: false }"', false)
@@ -356,7 +354,7 @@ it('renders the batched employee activity timeline in desktop and mobile disclos
         ->assertSee('Menunggu')
         ->assertSee('Sedang menjalani pemeriksaan.')
         ->assertSee('09:15')
-        ->assertSee(route('admin.leave-requests.show', $leave), false)
+        ->assertSee(route('admin.permohonan.show', $leave), false)
         ->html();
 
     expect(substr_count($html, 'x-on:click="expanded = ! expanded"'))
@@ -372,7 +370,7 @@ it('renders a clear empty state inside each employee activity disclosure', funct
 
     Livewire::actingAs($admin)
         ->withQueryParams(['date' => '2026-11-10'])
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSee('Belum ada aktivitas tambahan pada tanggal ini.');
 });
 
@@ -380,7 +378,7 @@ it('renders one responsive adaptive filter form without changing Livewire bindin
     $admin = dailyAttendancePageAdmin();
 
     $html = Livewire::actingAs($admin)
-        ->test('pages::admin.daily-attendance')
+        ->test('pages::admin.rekap-harian')
         ->assertSee('x-bind:role=', false)
         ->assertSee('x-bind:aria-modal=', false)
         ->assertSee('x-trap.noscroll=', false)

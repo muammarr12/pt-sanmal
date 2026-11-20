@@ -2,16 +2,19 @@
 
 namespace App\Jobs;
 
-use App\Exports\ReportSheet;
-use App\Exports\ReportWorkbook;
+use App\Data\Attendance\AttendanceFilterData;
+use App\Models\Employee;
 use App\Models\User;
-use Illuminate\Bus\Queueable;
+use App\Notifications\ExportAttendanceReportReady;
+use App\Services\AttendanceReportBuilder;
+use App\Support\ReportFileName;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Excel;
 
 class ExportAttendanceReport implements ShouldQueue
 {
@@ -22,7 +25,7 @@ class ExportAttendanceReport implements ShouldQueue
         public readonly array $employeeIds,
         public readonly string $startDate,
         public readonly string $endDate,
-        public readonly string $reportingTimezone,
+        public readonly ?string $reportingTimezone,
         public readonly string $reportType,
         public readonly int $adminUserId,
     ) {}
@@ -34,14 +37,14 @@ class ExportAttendanceReport implements ShouldQueue
             return;
         }
 
-        $filters = \App\Data\Attendance\AttendanceFilterData::fromArray($this->filterData);
+        $filters = AttendanceFilterData::fromArray($this->filterData);
         $start = Carbon::parse($this->startDate, $this->reportingTimezone)->startOfDay();
         $end = Carbon::parse($this->endDate, $this->reportingTimezone)->startOfDay();
 
-        $builder = app(\App\Services\AttendanceReportBuilder::class);
+        $builder = app(AttendanceReportBuilder::class);
 
         // Query employees matching the filter.
-        $employeeQuery = \App\Models\Employee::query()
+        $employeeQuery = Employee::query()
             ->whereIn('id', $this->employeeIds)
             ->with('user');
 
@@ -56,21 +59,21 @@ class ExportAttendanceReport implements ShouldQueue
         // Simpan file ke storage/app/exports.
         $disk = Storage::disk('local');
         $exportsDir = 'exports';
-        $disk->ensureDirectoryExists($exportsDir);
+        $disk->makeDirectory($exportsDir, true);
 
-        $fileName = \App\Support\ReportFileName::admin($this->reportType, \App\Support\ReportFileName::period($start, $end));
+        $fileName = ReportFileName::admin($this->reportType, ReportFileName::period($start, $end));
         $filePath = $exportsDir.'/'.$fileName;
 
-        $xlsx = \Maatwebsite\Excel\Facades\Excel::raw($workbook);
+        $xlsx = \Maatwebsite\Excel\Facades\Excel::raw($workbook, Excel::XLSX);
         $disk->put($filePath, $xlsx);
 
         // Kirim notifikasi selesai ke admin.
-        $admin->notify(new \App\Notifications\ExportAttendanceReportReady(
+        $admin->notify(new ExportAttendanceReportReady(
             filePath: $filePath,
             fileName: $fileName,
             reportType: $this->reportType,
-            periodStart: $start->copy(),
-            periodEnd: $end->copy(),
+            periodStart: $start->copy()->toImmutable(),
+            periodEnd: $end->copy()->toImmutable(),
         ));
     }
 }

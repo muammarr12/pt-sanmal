@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\CompleteEmployeePasswordReset;
 use App\Actions\RequestEmployeePasswordReset;
+use App\Enums\PasswordResetRequestStatus;
 use App\Models\PasswordResetRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class EmployeePasswordResetController extends Controller
 
         abort_unless(
             $resetRequest
-                && $resetRequest->status === 'approved'
+                && $resetRequest->status === PasswordResetRequestStatus::Approved
                 && $resetRequest->used_at === null
                 && $resetRequest->expires_at?->isFuture()
                 && $resetRequest->user()->where('is_active', true)->where('must_change_password', false)->exists(),

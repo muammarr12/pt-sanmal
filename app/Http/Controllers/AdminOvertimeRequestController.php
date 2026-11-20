@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
 use App\Models\AuditLog;
 use App\Models\OvertimeRequest;
@@ -72,7 +73,7 @@ class AdminOvertimeRequestController extends Controller
 
         $requests = $query->latest('scheduled_start_at')->paginate(20)->withQueryString();
 
-        return view('pages::admin.overtime-requests.index', [
+        return view('pages::admin.lembur.index', [
             'requests' => $requests,
             'metrics' => $metrics,
             'filters' => ['status' => $status, 'from' => $from, 'to' => $to],
@@ -83,7 +84,7 @@ class AdminOvertimeRequestController extends Controller
     {
         $overtimeRequest->load(['employee.user', 'clockInRecord', 'startRecord', 'clockOutRecord', 'decidedBy']);
 
-        return view('pages::admin.overtime-requests.show', compact('overtimeRequest'));
+        return view('pages::admin.lembur.show', compact('overtimeRequest'));
     }
 
     public function decide(Request $request, OvertimeRequest $overtimeRequest): RedirectResponse
@@ -141,7 +142,7 @@ class AdminOvertimeRequestController extends Controller
             );
         });
 
-        return redirect()->route('admin.overtime-requests.show', $overtimeRequest)
+        return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Keputusan pengajuan lembur berhasil disimpan.');
     }
 
@@ -186,7 +187,7 @@ class AdminOvertimeRequestController extends Controller
             );
         });
 
-        return redirect()->route('admin.overtime-requests.show', $overtimeRequest)
+        return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Pengecualian foto lembur dicatat. Pegawai dapat melanjutkan absensi pulang.');
     }
 
@@ -194,7 +195,7 @@ class AdminOvertimeRequestController extends Controller
     public function finalize(Request $request, OvertimeRequest $overtimeRequest): RedirectResponse
     {
         $validated = $request->validate([
-            'finalization_source' => ['required', 'in:scheduled,actual,manual'],
+            'finalization_source' => ['required', Rule::enum(OvertimeFinalizationSource::class)],
             'final_start_local' => ['nullable', 'date_format:Y-m-d\\TH:i'],
             'final_end_local' => ['nullable', 'date_format:Y-m-d\\TH:i'],
             'finalization_reason' => ['required', 'string', 'min:5', 'max:2000'],
@@ -211,13 +212,13 @@ class AdminOvertimeRequestController extends Controller
             abort_unless($locked->clock_out_record_id !== null, 422, 'Finalisasi hanya dapat dilakukan setelah sesi absensi ditutup.');
 
             $timezone = $locked->timezone;
-            $source = $validated['finalization_source'];
+            $source = OvertimeFinalizationSource::from($validated['finalization_source']);
 
-            if ($source === 'scheduled') {
+            if ($source === OvertimeFinalizationSource::Scheduled) {
                 abort_unless($locked->scheduled_start_at && $locked->scheduled_end_at, 422, 'Rentang jadwal lembur belum lengkap.');
                 $finalStart = $locked->scheduled_start_at->copy();
                 $finalEnd = $locked->scheduled_end_at->copy();
-            } elseif ($source === 'actual') {
+            } elseif ($source === OvertimeFinalizationSource::Actual) {
                 abort_unless($locked->startRecord && $locked->clockOutRecord, 422, 'Rentang aktual belum lengkap sehingga tidak dapat dipilih.');
                 $finalStart = $locked->startRecord->effectiveRecordedAt()->copy();
                 $finalEnd = $locked->clockOutRecord->effectiveRecordedAt()->copy();
@@ -237,7 +238,7 @@ class AdminOvertimeRequestController extends Controller
             abort_unless($finalEnd->gt($finalStart), 422, 'Rentang waktu final tidak valid.');
 
             $old = [
-                'finalization_source' => $locked->finalization_source,
+                'finalization_source' => $locked->finalization_source?->value,
                 'final_start_at' => $locked->final_start_at?->toISOString(),
                 'final_end_at' => $locked->final_end_at?->toISOString(),
                 'finalization_reason' => $locked->finalization_reason,
@@ -270,7 +271,7 @@ class AdminOvertimeRequestController extends Controller
             );
         });
 
-        return redirect()->route('admin.overtime-requests.show', $overtimeRequest)
+        return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Rentang final lembur berhasil disimpan dan dicatat dalam audit log.');
     }
 }

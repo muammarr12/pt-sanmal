@@ -24,7 +24,7 @@ class OvertimeRequestController extends Controller
             ->latest('scheduled_start_at')
             ->paginate(15);
 
-        return view('pages::employee.overtime-requests.index', compact('requests'));
+        return view('pages::employee.lembur.index', compact('requests'));
     }
 
     public function store(Request $request, CreateOvertimeRequest $createOvertimeRequest): RedirectResponse
@@ -45,7 +45,7 @@ class OvertimeRequestController extends Controller
             scheduledStartLocal: $validated['scheduled_start_at'],
         );
 
-        return redirect()->route('overtime-requests.index')
+        return redirect()->route('lembur.index')
             ->with('status', 'Pengajuan lembur tersimpan. Status persetujuan menunggu admin.');
     }
 
@@ -81,7 +81,7 @@ class OvertimeRequestController extends Controller
                         $data['message'] = 'Pengajuan lembur ini telah dibatalkan. Instruksi konfirmasi foto sudah tidak berlaku.';
                         $data['event_status'] = 'cancelled';
                         $data['resolved_at'] = now()->toISOString();
-                        $data['url'] = route('overtime-requests.index');
+                        $data['url'] = route('lembur.index');
 
                         $notification->forceFill([
                             'data' => $data,
@@ -100,7 +100,7 @@ class OvertimeRequestController extends Controller
             );
         });
 
-        return redirect()->route('overtime-requests.index')
+        return redirect()->route('lembur.index')
             ->with('status', 'Pengajuan lembur dibatalkan. Anda sekarang dapat melanjutkan clock-out jika sesi masih aktif.');
     }
 }

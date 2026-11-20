@@ -7,12 +7,6 @@
         $filters['to'] ?? null,
     ])->filter(fn ($value) => filled($value))->count();
 
-    $statusColor = fn (string $status) => match ($status) {
-        'approved' => 'success',
-        'rejected' => 'danger',
-        'cancelled' => 'neutral',
-        default => 'warning',
-    };
 @endphp
 
 <div class="min-w-0" wire:loading.class="opacity-70" wire:target="sort,gotoPage,nextPage,previousPage">
@@ -31,9 +25,9 @@
                 </flux:text>
                 <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
                     @if ($activeFilterCount > 0)
-                        <x-ui.button href="{{ route('leave-requests.index') }}" variant="ghost" icon="x-mark">{{ __('Hapus semua filter') }}</x-ui.button>
+                        <x-ui.button href="{{ route('permohonan.index') }}" variant="ghost" icon="x-mark">{{ __('Hapus semua filter') }}</x-ui.button>
                     @else
-                        <x-ui.button href="{{ route('leave-requests.create') }}" variant="primary" icon="plus">{{ __('Ajukan permohonan') }}</x-ui.button>
+                        <x-ui.button href="{{ route('permohonan.create') }}" variant="primary" icon="plus">{{ __('Ajukan permohonan') }}</x-ui.button>
                     @endif
                 </div>
             </x-ui.card>
@@ -63,7 +57,7 @@
                                     </div>
                                     <p class="mt-1 text-xs text-sanmal-text-muted">{{ __('Diajukan') }} · {{ $item->submitted_at?->format('d/m/Y H:i') ?? '—' }}</p>
                                 </div>
-                                <x-ui.badge size="sm" :color="$statusColor($item->status)">{{ $item->status_label }}</x-ui.badge>
+                                <x-ui.status-badge size="sm" :status="\App\Enums\LeaveRequestStatus::tryFrom($item->status)" :fallback-label="$item->status_label" />
                             </header>
 
                             <div class="flex min-w-0 items-start gap-2 text-xs text-sanmal-text-secondary">
@@ -132,7 +126,7 @@
                                     </div>
                                     <p class="mt-1 text-xs text-sanmal-text-muted">{{ __('Diajukan') }} · {{ $item->submitted_at?->format('d/m/Y H:i') ?? '—' }}</p>
                                 </div>
-                                <x-ui.badge size="sm" :color="$statusColor($item->status)">{{ $item->status_label }}</x-ui.badge>
+                                <x-ui.status-badge size="sm" :status="\App\Enums\LeaveRequestStatus::tryFrom($item->status)" :fallback-label="$item->status_label" />
                             </div>
                             <div class="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 text-xs">
                                 <div class="min-w-0">
@@ -227,7 +221,7 @@
                                         @endif
                                     </flux:table.cell>
                                     <flux:table.cell class="px-4 py-4">
-                                        <x-ui.badge size="sm" :color="$statusColor($item->status)">{{ $item->status_label }}</x-ui.badge>
+                                        <x-ui.status-badge size="sm" :status="\App\Enums\LeaveRequestStatus::tryFrom($item->status)" :fallback-label="$item->status_label" />
                                     </flux:table.cell>
                                     <flux:table.cell class="min-w-0 whitespace-normal px-4 py-4 text-xs">
                                         @if ($item->reviewer)

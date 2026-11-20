@@ -20,7 +20,7 @@
 
 <form
     method="GET"
-    action="{{ route('admin.daily-attendance') }}"
+    action="{{ route('admin.rekap-harian') }}"
     x-data="{
         selected: @js($date),
         select(value) {

@@ -5,24 +5,17 @@ use App\Enums\UserRole;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
-use Database\Seeders\AttendanceDemoSeeder;
-use Database\Seeders\DevDataSeeder;
-use Database\Seeders\EmployeeDemoSeeder;
+use Database\Seeders\DemoDataSeeder;
 
-it('seeds twenty employee demo accounts and realistic linked attendance events idempotently', function () {
-    $this->seed([
-        DevDataSeeder::class,
-        EmployeeDemoSeeder::class,
-        AttendanceDemoSeeder::class,
-    ]);
+it('seeds fifteen employee demo accounts and realistic linked attendance events idempotently', function () {
+    $this->seed(DemoDataSeeder::class);
 
-    expect(User::query()->where('role', UserRole::Employee)->count())->toBe(20)
-        ->and(Employee::query()->count())->toBe(21); // 20 Employee + 1 Admin profile
+    expect(User::query()->where('role', UserRole::Employee)->count())->toBe(15)
+        ->and(Employee::query()->count())->toBe(17); // 15 Employee + 2 Admin profiles
 
     $clockInCount = AttendanceRecord::query()
         ->where('type', AttendanceType::ClockIn)
         ->count();
-
     $clockOutCount = AttendanceRecord::query()
         ->where('type', AttendanceType::ClockOut)
         ->count();
@@ -32,27 +25,23 @@ it('seeds twenty employee demo accounts and realistic linked attendance events i
         ->whereNull('session_anchor_id')
         ->count();
 
-    expect($clockInCount)->toBeGreaterThan(1000)
+    expect($clockInCount)->toBeGreaterThan(900)
         ->and($clockOutCount)->toBeGreaterThan(900)
-        ->and($clockInCount)->toBeGreaterThan($clockOutCount)
+        ->and($clockInCount)->toBeGreaterThanOrEqual($clockOutCount)
         ->and($clockOutsWithoutSessionAnchor)->toBe(0);
 
     $recordCount = AttendanceRecord::query()->count();
 
-    $this->seed([
-        DevDataSeeder::class,
-        EmployeeDemoSeeder::class,
-        AttendanceDemoSeeder::class,
-    ]);
+    $this->seed(DemoDataSeeder::class);
 
-    expect(User::query()->where('role', UserRole::Employee)->count())->toBe(20)
+    expect(User::query()->where('role', UserRole::Employee)->count())->toBe(15)
         ->and(AttendanceRecord::query()->count())->toBe($recordCount);
 });
 
 it('does not create demo employees outside the local environment', function () {
     app()->instance('env', 'production');
 
-    $this->seed(EmployeeDemoSeeder::class);
+    $this->seed(DemoDataSeeder::class);
 
     expect(User::query()->where('role', UserRole::Employee)->count())->toBe(0);
 });

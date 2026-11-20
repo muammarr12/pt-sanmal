@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\PasswordResetRequestStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property PasswordResetRequestStatus $status
+ */
 #[Fillable([
     'user_id',
     'status',
@@ -23,6 +27,7 @@ class PasswordResetRequest extends Model
     protected function casts(): array
     {
         return [
+            'status' => PasswordResetRequestStatus::class,
             'reviewed_at' => 'datetime',
             'expires_at' => 'datetime',
             'used_at' => 'datetime',

@@ -2,9 +2,11 @@
 
 use App\Actions\RecordAttendance;
 use App\Enums\AttendanceType;
+use App\Enums\GeoLocationStatus;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Enums\SelfieSource;
+use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\Client;
@@ -80,7 +82,7 @@ it('resolves valid onsite GPS coordinates to the Indonesian IANA timezone', func
 
     expect($result)->toBe([
         'timezone' => $expectedTimezone,
-        'source' => 'gps_resolved',
+        'source' => TimezoneSource::GpsResolved,
     ]);
 })->with([
     'WIB Jakarta' => [-6.2088, 106.8456, 'Asia/Jakarta'],
@@ -99,7 +101,7 @@ it('always uses the fixed company timezone for office attendance', function () {
 
     expect($result)->toBe([
         'timezone' => 'Asia/Makassar',
-        'source' => 'office_fixed',
+        'source' => TimezoneSource::OfficeFixed,
     ]);
 });
 
@@ -108,13 +110,13 @@ it('uses an explicitly unverified WITA fallback when onsite GPS cannot resolve a
 
     expect($resolver->resolveClockIn(WorkType::Onsite, null, null, null))->toBe([
         'timezone' => 'Asia/Makassar',
-        'source' => 'fallback',
+        'source' => TimezoneSource::Fallback,
     ])->and($resolver->resolveClockIn(WorkType::Onsite, 1.3521, 103.8198, 15))->toBe([
         'timezone' => 'Asia/Makassar',
-        'source' => 'fallback',
+        'source' => TimezoneSource::Fallback,
     ])->and($resolver->resolveClockIn(WorkType::Onsite, 106.8456, -6.2088, 15))->toBe([
         'timezone' => 'Asia/Makassar',
-        'source' => 'fallback',
+        'source' => TimezoneSource::Fallback,
     ]);
 });
 
@@ -140,7 +142,7 @@ it('stores the GPS-resolved session timezone and makes clock out inherit its anc
     );
 
     expect($clockIn->timezone)->toBe('Asia/Jakarta')
-        ->and($clockIn->timezone_source)->toBe('gps_resolved')
+        ->and($clockIn->timezone_source)->toBe(TimezoneSource::GpsResolved)
         ->and($clockIn->attendance_date->toDateString())->toBe('2026-11-03');
 
     Carbon::setTestNow('2026-11-03 16:31:00 UTC');
@@ -159,7 +161,7 @@ it('stores the GPS-resolved session timezone and makes clock out inherit its anc
     );
 
     expect($clockOut->timezone)->toBe('Asia/Jakarta')
-        ->and($clockOut->timezone_source)->toBe('session_anchor')
+        ->and($clockOut->timezone_source)->toBe(TimezoneSource::SessionAnchor)
         ->and($clockOut->attendance_date->toDateString())->toBe('2026-11-03')
         ->and($clockOut->latitude)->toBe('-2.5916000');
 });
@@ -190,7 +192,7 @@ it('ignores an office location timezone and derives its attendance date in WITA'
     );
 
     expect($record->timezone)->toBe('Asia/Makassar')
-        ->and($record->timezone_source)->toBe('office_fixed')
+        ->and($record->timezone_source)->toBe(TimezoneSource::OfficeFixed)
         ->and($record->attendance_date->toDateString())->toBe('2026-11-04');
 });
 
@@ -219,7 +221,7 @@ it('flags an onsite session for admin review when it uses the WITA fallback', fu
     );
 
     expect($record->timezone)->toBe('Asia/Makassar')
-        ->and($record->timezone_source)->toBe('fallback')
+        ->and($record->timezone_source)->toBe(TimezoneSource::Fallback)
         ->and($status['status'])->toBe('needs_review')
         ->and($status['reason'])->toContain('fallback Asia/Makassar');
 });
@@ -254,8 +256,8 @@ it('flags office attendance for review when GPS evidence is unavailable even tho
     );
 
     expect($record->timezone)->toBe('Asia/Makassar')
-        ->and($record->timezone_source)->toBe('office_fixed')
-        ->and($record->location_status)->toBe('unavailable')
+        ->and($record->timezone_source)->toBe(TimezoneSource::OfficeFixed)
+        ->and($record->location_status)->toBe(GeoLocationStatus::Unavailable)
         ->and($status['status'])->toBe('needs_review')
         ->and($status['reason'])->toContain('Bukti GPS');
 });

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\AdminPosition;
 use App\Enums\AttendanceType;
 use App\Enums\EmployeePosition;
+use App\Enums\EmploymentStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
@@ -29,7 +30,9 @@ use Illuminate\Support\Facades\DB;
 class DemoDataSeeder extends Seeder
 {
     private const TIMEZONE = 'Asia/Makassar';
+
     private const PERIOD_START = '2026-09-01';
+
     private const PERIOD_END = '2026-11-19';
 
     public function run(): void
@@ -147,7 +150,7 @@ class DemoDataSeeder extends Seeder
     }
 
     /**
-     * Membuat 2 admin dan 20 pegawai. Semua password: "password".
+     * Membuat 2 admin dan 15 pegawai. Semua password: "password".
      * Superadmin sengaja tidak dibuat di sini.
      *
      * @return array<string, User>
@@ -174,11 +177,6 @@ class DemoDataSeeder extends Seeder
             ['Hendra Gunawan', 'pegawai13@sanmal.test', UserRole::Employee, EmployeePosition::Technician->value, 'EMP-013'],
             ['Rangga Permana', 'pegawai14@sanmal.test', UserRole::Employee, EmployeePosition::Technician->value, 'EMP-014'],
             ['Aldi Firmansyah', 'pegawai15@sanmal.test', UserRole::Employee, EmployeePosition::Technician->value, 'EMP-015'],
-            ['Doni Kurnia', 'pegawai16@sanmal.test', UserRole::Employee, EmployeePosition::Technician->value, 'EMP-016'],
-            ['Rafi Akbar', 'pegawai17@sanmal.test', UserRole::Employee, EmployeePosition::ProjectCoordinator->value, 'EMP-017'],
-            ['Bagas Maulana', 'pegawai18@sanmal.test', UserRole::Employee, EmployeePosition::Technician->value, 'EMP-018'],
-            ['Maya Sari', 'pegawai19@sanmal.test', UserRole::Employee, EmployeePosition::Technician->value, 'EMP-019'],
-            ['Dewi Lestari', 'pegawai20@sanmal.test', UserRole::Employee, EmployeePosition::Technician->value, 'EMP-020'],
         ];
 
         $users = [];
@@ -233,11 +231,6 @@ class DemoDataSeeder extends Seeder
             'pegawai13@sanmal.test' => ['EMP-013', EmployeePosition::Technician->value, $titles[0], '2026-03-09', '081234560013'],
             'pegawai14@sanmal.test' => ['EMP-014', EmployeePosition::Technician->value, $titles[0], '2026-04-06', '081234560014'],
             'pegawai15@sanmal.test' => ['EMP-015', EmployeePosition::Technician->value, $titles[0], '2026-06-15', '081234560015'],
-            'pegawai16@sanmal.test' => ['EMP-016', EmployeePosition::Technician->value, $titles[0], '2026-07-06', '081234560016'],
-            'pegawai17@sanmal.test' => ['EMP-017', EmployeePosition::ProjectCoordinator->value, $titles[1], '2026-08-03', '081234560017'],
-            'pegawai18@sanmal.test' => ['EMP-018', EmployeePosition::Technician->value, $titles[0], '2026-09-14', '081234560018'],
-            'pegawai19@sanmal.test' => ['EMP-019', EmployeePosition::Technician->value, $titles[0], '2026-09-01', '081234560019'],
-            'pegawai20@sanmal.test' => ['EMP-020', EmployeePosition::Technician->value, $titles[0], '2026-09-01', '081234560020'],
         ];
 
         $employees = [];
@@ -252,7 +245,7 @@ class DemoDataSeeder extends Seeder
                     'title_id' => $title->id,
                     'employee_number' => $number,
                     'phone' => $phone,
-                    'employment_status' => 'active',
+                    'employment_status' => EmploymentStatus::Permanent,
                     'joined_at' => $joinedAt,
                 ],
             );
@@ -297,16 +290,16 @@ class DemoDataSeeder extends Seeder
                 $isSaturday = $dayOfWeek === CarbonImmutable::SATURDAY;
 
                 // Sabtu hanya untuk koordinator lapangan, dan tidak tiap sabtu.
-                if ($isSaturday && (! $isFieldRole || crc32($employee->id . '|' . $date) % 100 >= 30)) {
+                if ($isSaturday && (! $isFieldRole || crc32($employee->id.'|'.$date) % 100 >= 30)) {
                     continue;
                 }
 
                 // ~6% hari tanpa absen (sakit, izin, atau absen tanpa keterangan).
-                if (crc32($employee->id . '|' . $date->toDateString()) % 100 < 6) {
+                if (crc32($employee->id.'|'.$date->toDateString()) % 100 < 6) {
                     continue;
                 }
 
-                $dailySeed = crc32($employee->id . '|' . $date->toDateString());
+                $dailySeed = crc32($employee->id.'|'.$date->toDateString());
 
                 // Lokasi & tipe kerja: koordinator lebih sering onsite.
                 $onsite = $isFieldRole && $dailySeed % 100 < 35;
@@ -386,7 +379,7 @@ class DemoDataSeeder extends Seeder
             'snapshot_source' => 'attendance',
             'latitude' => $location->latitude,
             'longitude' => $location->longitude,
-            'accuracy_m' => 8 + (crc32($employee->id . '|' . $localTime->toDateTimeString()) % 2800) / 100,
+            'accuracy_m' => 8 + (crc32($employee->id.'|'.$localTime->toDateTimeString()) % 2800) / 100,
             'location_status' => 'captured',
             'address_snapshot' => $location->address,
             'notes' => 'Data simulasi development; bukan bukti absensi aktual.',
@@ -412,8 +405,6 @@ class DemoDataSeeder extends Seeder
             ['pegawai5@sanmal.test', 'izin', '2026-10-10', '2026-10-10', 'Acara keluarga penting di luar kota.', LeaveRequestStatus::Pending->value, null],
             ['pegawai8@sanmal.test', 'cuti', '2026-10-15', '2026-10-16', 'Cuti pribadi dua hari.', LeaveRequestStatus::Rejected->value, 'admin2@sanmal.test'],
             ['pegawai12@sanmal.test', 'izin', '2026-11-03', '2026-11-03', 'Izin mengurus administrasi pribadi.', LeaveRequestStatus::Approved->value, 'admin2@sanmal.test'],
-            ['pegawai15@sanmal.test', 'sakit', '2026-11-12', '2026-11-13', 'Sakit migrain, perlu istirahat.', LeaveRequestStatus::Pending->value, null],
-            ['pegawai18@sanmal.test', 'cuti', '2026-11-16', '2026-11-18', 'Cuti akhir tahun.', LeaveRequestStatus::Pending->value, null],
         ];
 
         foreach ($requests as [$email, $typeCode, $start, $end, $reason, $status, $decidedByEmail]) {
@@ -479,9 +470,6 @@ class DemoDataSeeder extends Seeder
             ['pegawai5@sanmal.test', '2026-09-18', '17:00', null, 'Menunggu sampel dari klien.', OvertimeState::Scheduled->value, OvertimeApprovalStatus::Pending->value],
             ['pegawai7@sanmal.test', '2026-10-02', '18:00', '21:00', 'Kalibrasi mendesak di site Gowa.', OvertimeState::InProgress->value, OvertimeApprovalStatus::Approved->value],
             ['pegawai10@sanmal.test', '2026-10-09', '17:30', null, 'Menunggu konfirmasi foto.', OvertimeState::AwaitingPhoto->value, OvertimeApprovalStatus::Pending->value],
-            ['pegawai12@sanmal.test', '2026-10-16', '18:00', '20:00', 'Supervisi onsite proyek.', OvertimeState::Completed->value, OvertimeApprovalStatus::Approved->value],
-            ['pegawai15@sanmal.test', '2026-11-06', '17:00', null, 'Lembur rutin akhir bulan.', OvertimeState::Scheduled->value, OvertimeApprovalStatus::Pending->value],
-            ['pegawai18@sanmal.test', '2026-11-13', '18:00', '19:00', 'Selesai dokumentasi.', OvertimeState::Cancelled->value, OvertimeApprovalStatus::Rejected->value],
         ];
 
         foreach ($requests as [$email, $sessionDate, $scheduledStart, $scheduledEnd, $reason, $state, $approvalStatus]) {
@@ -490,12 +478,12 @@ class DemoDataSeeder extends Seeder
                 continue;
             }
 
-            $startLocal = CarbonImmutable::parse($sessionDate . ' ' . $scheduledStart, self::TIMEZONE);
+            $startLocal = CarbonImmutable::parse($sessionDate.' '.$scheduledStart, self::TIMEZONE);
             $startUtc = $startLocal->utc();
 
             $endUtc = null;
             if ($scheduledEnd !== null) {
-                $endUtc = CarbonImmutable::parse($sessionDate . ' ' . $scheduledEnd, self::TIMEZONE)->utc();
+                $endUtc = CarbonImmutable::parse($sessionDate.' '.$scheduledEnd, self::TIMEZONE)->utc();
             }
 
             // Cari clock_out record terdekat setelah scheduled_start untuk di-link.
@@ -510,13 +498,21 @@ class DemoDataSeeder extends Seeder
             $isInProgress = $state === OvertimeState::InProgress->value;
             $isCancelled = $state === OvertimeState::Cancelled->value;
 
-            OvertimeRequest::query()->firstOrCreate(
+            $existingOvertime = OvertimeRequest::query()
+                ->where('employee_id', $employee->id)
+                ->whereDate('session_date', $sessionDate)
+                ->where('scheduled_start_at', $startUtc->toDateTimeString())
+                ->first();
+
+            if ($existingOvertime !== null) {
+                continue;
+            }
+
+            OvertimeRequest::query()->create(
                 [
                     'employee_id' => $employee->id,
                     'session_date' => $sessionDate,
                     'scheduled_start_at' => $startUtc,
-                ],
-                [
                     'clock_out_record_id' => $clockOutRecord?->id,
                     'reason' => $reason,
                     'scheduled_end_at' => $endUtc,

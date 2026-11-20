@@ -7,7 +7,6 @@ use App\Enums\AttendanceType;
 use App\Enums\WorkType;
 use App\Jobs\ExportAttendanceReport;
 use App\Models\Employee;
-use App\Support\ReportFileName;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -40,7 +39,7 @@ class AdminAttendanceExportController extends Controller
         $start = Carbon::parse($from, config('sanmal.reporting_timezone'))->startOfDay();
         $end = Carbon::parse($to, config('sanmal.reporting_timezone'))->startOfDay();
 
-        $employeeIds = $filters['employee_id'] !== null
+        $employeeIds = $filters['employee_id'] ?? null
             ? [(int) $filters['employee_id']]
             : Employee::query()->pluck('id')->all();
 

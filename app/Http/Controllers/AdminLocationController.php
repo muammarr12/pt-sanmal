@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LocationType;
 use App\Models\Client;
 use App\Models\Location;
 use App\Services\GoogleMapsUrlResolver;
@@ -16,7 +17,7 @@ class AdminLocationController extends Controller
 {
     public function index(Request $request): RedirectResponse
     {
-        return redirect()->route('admin.clients.index', $request->query());
+        return redirect()->route('admin.klien.index', $request->query());
     }
 
     public function create(Request $request): View
@@ -24,11 +25,11 @@ class AdminLocationController extends Controller
         $selectedClient = $request->filled('client_id')
             ? Client::query()->findOrFail($request->integer('client_id'))
             : null;
-        $officeMode = $request->input('type') === 'office';
+        $officeMode = $request->input('type') === LocationType::Office->value;
 
         abort_if($selectedClient !== null && $officeMode, 422, 'Site milik Client tidak dapat dibuat sebagai Office.');
 
-        return view('pages::admin.locations.create', [
+        return view('pages::admin.lokasi.create', [
             'clients' => Client::query()->orderBy('name')->get(),
             'selectedClient' => $selectedClient,
             'officeMode' => $officeMode,
@@ -41,8 +42,8 @@ class AdminLocationController extends Controller
         $location = Location::create($data);
 
         $destination = $location->client_id !== null
-            ? route('admin.clients.show', $location->client_id)
-            : route('admin.clients.index');
+            ? route('admin.klien.show', $location->client_id)
+            : route('admin.klien.index');
 
         return redirect($destination)->with('status', 'Location berhasil ditambahkan.');
     }
@@ -52,7 +53,7 @@ class AdminLocationController extends Controller
         $location->loadMissing('client');
         $hasHistory = $location->projects()->exists() || $location->attendanceRecords()->exists();
 
-        return view('pages::admin.locations.edit', [
+        return view('pages::admin.lokasi.edit', [
             'location' => $location,
             'clients' => Client::query()->orderBy('name')->get(),
             'hasHistory' => $hasHistory,
@@ -65,8 +66,8 @@ class AdminLocationController extends Controller
         $location->update($data);
 
         $destination = $location->client_id !== null
-            ? route('admin.clients.show', $location->client_id)
-            : route('admin.clients.index');
+            ? route('admin.klien.show', $location->client_id)
+            : route('admin.klien.index');
 
         return redirect($destination)->with('status', 'Data Location berhasil diperbarui.');
     }
@@ -79,7 +80,7 @@ class AdminLocationController extends Controller
         $validator = validator($request->all(), [
             'client_id' => ['nullable', 'integer', 'exists:clients,id'],
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::in(['office', 'site'])],
+            'type' => ['required', Rule::enum(LocationType::class)],
             'address' => ['nullable', 'string', 'max:2000'],
             'google_maps_url' => ['nullable', 'string', 'max:2048', 'url'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
@@ -102,11 +103,11 @@ class AdminLocationController extends Controller
             $type = $request->input('type');
             $clientId = $request->input('client_id');
 
-            if ($type === 'office' && filled($clientId)) {
+            if ($type === LocationType::Office->value && filled($clientId)) {
                 $validator->errors()->add('client_id', 'Lokasi Office internal tidak boleh memiliki Client.');
             }
 
-            if ($type === 'site' && blank($clientId)) {
+            if ($type === LocationType::Site->value && blank($clientId)) {
                 $validator->errors()->add('client_id', 'Lokasi Site wajib dimiliki oleh Client.');
             }
         });

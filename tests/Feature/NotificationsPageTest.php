@@ -10,7 +10,7 @@ test('notifications page renders employee dialect', function () {
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
     Employee::create(['user_id' => $user->id]);
 
-    $response = $this->actingAs($user)->get(route('notifications.index'));
+    $response = $this->actingAs($user)->get(route('notifikasi.index'));
 
     $response->assertOk()
         ->assertSee('Notifikasi', false)
@@ -28,7 +28,7 @@ test('notifications page offers a confirmed inbox clear action only when notific
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get(route('notifications.index'))
+        ->get(route('notifikasi.index'))
         ->assertOk()
         ->assertDontSee('Hapus semua notifikasi');
 
@@ -43,7 +43,7 @@ test('notifications page offers a confirmed inbox clear action only when notific
     ]);
 
     $this->actingAs($user)
-        ->get(route('notifications.index'))
+        ->get(route('notifikasi.index'))
         ->assertOk()
         ->assertSee('Hapus semua notifikasi')
         ->assertSee('!rounded-full', false)
@@ -65,7 +65,7 @@ test('notification pagination is hidden when the inbox fits on one page', functi
     ]);
 
     $this->actingAs($user)
-        ->get(route('notifications.index'))
+        ->get(route('notifikasi.index'))
         ->assertOk()
         ->assertDontSee('aria-label="Pagination Navigation"', false);
 });
@@ -91,8 +91,8 @@ test('clearing the inbox permanently deletes only the authenticated users notifi
     ]);
 
     $this->actingAs($user)
-        ->delete(route('notifications.destroy-all'))
-        ->assertRedirect(route('notifications.index'))
+        ->delete(route('notifikasi.destroy-all'))
+        ->assertRedirect(route('notifikasi.index'))
         ->assertSessionHas('status', 'Semua notifikasi telah dihapus dari inbox.');
 
     expect($user->notifications()->count())->toBe(0)
@@ -112,7 +112,7 @@ test('notification pagination appears when the inbox spans multiple pages', func
     }
 
     $this->actingAs($user)
-        ->get(route('notifications.index'))
+        ->get(route('notifikasi.index'))
         ->assertOk()
         ->assertSee('aria-label="Navigasi halaman"', false);
 });

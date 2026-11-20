@@ -4,9 +4,12 @@ use App\Actions\ConfirmOvertimeStart;
 use App\Actions\CreateOvertimeRequest;
 use App\Actions\RecordAttendance;
 use App\Enums\AttendanceType;
+use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
+use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Livewire\Employee\AttendancePage;
@@ -67,22 +70,22 @@ it('renders the admin overtime queue as mobile cards and a desktop table', funct
     $request = overtimeRequest($employee, $clockIn, now()->addHour()->toDateTimeString());
 
     $this->actingAs($admin)
-        ->get(route('admin.overtime-requests.index'))
+        ->get(route('admin.lembur.index'))
         ->assertOk()
         ->assertSee('md:hidden', false)
         ->assertSee('hidden overflow-hidden md:block', false)
         ->assertSee('Daftar pengajuan lembur; geser horizontal untuk melihat seluruh kolom', false)
         ->assertSee('Filter cepat status persetujuan', false)
-        ->assertSee(route('admin.overtime-requests.index', ['status' => 'pending']), false)
-        ->assertSee(route('admin.overtime-requests.index', ['status' => 'approved']), false)
-        ->assertSee(route('admin.overtime-requests.index', ['status' => 'rejected']), false)
+        ->assertSee(route('admin.lembur.index', ['status' => 'pending']), false)
+        ->assertSee(route('admin.lembur.index', ['status' => 'approved']), false)
+        ->assertSee(route('admin.lembur.index', ['status' => 'rejected']), false)
         ->assertDontSee('name="status"', false)
         ->assertSee('Status operasional')
         ->assertSee($employee->user->name)
         ->assertSee($request->reason)
         ->assertSee($request->approval_status->label())
         ->assertSee($request->state->label())
-        ->assertSee(route('admin.overtime-requests.show', $request), false);
+        ->assertSee(route('admin.lembur.show', $request), false);
 });
 
 it('records clock out when GPS is unavailable and flags location for review', function () {
@@ -110,7 +113,7 @@ it('records clock out when GPS is unavailable and flags location for review', fu
         ->and($record->latitude)->toBeNull()
         ->and($record->longitude)->toBeNull()
         ->and($record->accuracy_m)->toBeNull()
-        ->and($record->location_status)->toBe('unavailable');
+        ->and($record->location_status)->toBe(GeoLocationStatus::Unavailable);
 });
 
 it('requires overtime start photo before clock out after the scheduled start', function () {
@@ -176,7 +179,7 @@ it('records overtime photo when GPS is unavailable and flags location for review
         ->and($record->longitude)->toBeNull()
         ->and($record->accuracy_m)->toBeNull()
         ->and($record->address_snapshot)->toBeNull()
-        ->and($record->location_status)->toBe('unavailable');
+        ->and($record->location_status)->toBe(GeoLocationStatus::Unavailable);
 });
 
 it('completes a confirmed overtime session when the employee clocks out', function () {
@@ -245,8 +248,8 @@ it('allows clock out after cancelling a future scheduled overtime request', func
     $overtime->update(['state' => OvertimeState::Scheduled]);
 
     $this->actingAs($employee->user)
-        ->patch(route('overtime-requests.cancel', $overtime))
-        ->assertRedirect(route('overtime-requests.index'));
+        ->patch(route('lembur.cancel', $overtime))
+        ->assertRedirect(route('lembur.index'));
 
     expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)
         ->and($overtime->fresh()->cancelled_at)->not->toBeNull();
@@ -323,9 +326,9 @@ it('keeps system notification timestamps and resolves overtime prompts when canc
         $notification->id => $notification->created_at->toISOString(),
     ]);
 
-    $response = $this->actingAs($employee->user)->patch(route('overtime-requests.cancel', $overtime));
+    $response = $this->actingAs($employee->user)->patch(route('lembur.cancel', $overtime));
 
-    $response->assertRedirect(route('overtime-requests.index'));
+    $response->assertRedirect(route('lembur.index'));
 
     $resolved = $employee->user->notifications()
         ->whereIn('id', $originalNotifications->pluck('id'))
@@ -336,7 +339,7 @@ it('keeps system notification timestamps and resolves overtime prompts when canc
     foreach ($resolved as $notification) {
         expect($notification->read_at)->not->toBeNull()
             ->and($notification->data['event_status'])->toBe('cancelled')
-            ->and($notification->data['url'])->toBe(route('overtime-requests.index'))
+            ->and($notification->data['url'])->toBe(route('lembur.index'))
             ->and($notification->created_at->toISOString())->toBe($originalCreatedAt[$notification->id]);
     }
 
@@ -344,7 +347,7 @@ it('keeps system notification timestamps and resolves overtime prompts when canc
         ->and($employee->user->notifications()->where('data->event', 'cancelled')->exists())->toBeTrue();
 
     $this->actingAs($employee->user)
-        ->get(route('notifications.index'))
+        ->get(route('notifikasi.index'))
         ->assertOk()
         ->assertSee('Notifikasi')
         ->assertSee('Pengajuan lembur dibatalkan');
@@ -353,8 +356,8 @@ it('keeps system notification timestamps and resolves overtime prompts when canc
         ->where('data->event', 'cancelled')
         ->firstOrFail();
 
-    $this->patch(route('notifications.read', $cancellationNotification))
-        ->assertRedirect(route('overtime-requests.index'));
+    $this->patch(route('notifikasi.read', $cancellationNotification))
+        ->assertRedirect(route('lembur.index'));
 
     expect($cancellationNotification->fresh()->read_at)->not->toBeNull();
 });
@@ -377,9 +380,9 @@ it('allows cancellation after the scheduled start while actual start is not conf
     $overtime = overtimeRequest($employee, $clockIn, now()->subMinute()->toDateTimeString());
     $overtime->update(['state' => OvertimeState::AwaitingPhoto]);
 
-    $response = $this->actingAs($employee->user)->patch(route('overtime-requests.cancel', $overtime));
+    $response = $this->actingAs($employee->user)->patch(route('lembur.cancel', $overtime));
 
-    $response->assertRedirect(route('overtime-requests.index'));
+    $response->assertRedirect(route('lembur.index'));
     expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)
         ->and($overtime->fresh()->cancelled_at)->not->toBeNull();
 });
@@ -458,11 +461,11 @@ it('allows an overtime request without a reason through the employee form', func
     $employee = overtimeEmployee();
     $scheduledStart = now('Asia/Makassar')->addDay()->setTime(17, 0);
 
-    $response = $this->actingAs($employee->user)->post(route('overtime-requests.store'), [
+    $response = $this->actingAs($employee->user)->post(route('lembur.store'), [
         'scheduled_start_at' => $scheduledStart->format('Y-m-d\\TH:i'),
     ]);
 
-    $response->assertRedirect(route('overtime-requests.index'));
+    $response->assertRedirect(route('lembur.index'));
     expect(OvertimeRequest::query()->where('employee_id', $employee->id)->first()?->reason)->toBeNull();
 });
 
@@ -472,7 +475,7 @@ it('prevents an administrator from approving their own overtime request', functi
     $clockIn = overtimeClockIn($employee);
     $overtime = overtimeRequest($employee, $clockIn, now()->addHour()->toDateTimeString());
 
-    $response = $this->actingAs($employee->user)->post(route('admin.overtime-requests.decide', $overtime), [
+    $response = $this->actingAs($employee->user)->post(route('admin.lembur.decide', $overtime), [
         'decision' => 'approved',
     ]);
 
@@ -527,16 +530,16 @@ it('finalizes overtime from actual timestamps', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
 
-    $response = $this->actingAs($admin)->post(route('admin.overtime-requests.finalize', $overtime), [
+    $response = $this->actingAs($admin)->post(route('admin.lembur.finalize', $overtime), [
         'finalization_source' => 'actual',
         'finalization_reason' => 'Menggunakan bukti waktu aktual yang tercatat.',
     ]);
 
-    $response->assertRedirect(route('admin.overtime-requests.show', $overtime));
+    $response->assertRedirect(route('admin.lembur.show', $overtime));
     $finalized = $overtime->fresh();
     expect($finalized->final_start_at->toISOString())->toBe($start->copy()->startOfSecond()->toISOString())
         ->and($finalized->final_end_at->toISOString())->toBe($end->copy()->startOfSecond()->toISOString())
-        ->and($finalized->finalization_source)->toBe('actual');
+        ->and($finalized->finalization_source)->toBe(OvertimeFinalizationSource::Actual);
 });
 
 it('finalizes overtime from a manual range with a required reason', function () {
@@ -569,16 +572,16 @@ it('finalizes overtime from a manual range with a required reason', function () 
     $manualStart = now('Asia/Makassar')->subHour()->startOfMinute();
     $manualEnd = now('Asia/Makassar')->startOfMinute();
 
-    $response = $this->actingAs($admin)->post(route('admin.overtime-requests.finalize', $overtime), [
+    $response = $this->actingAs($admin)->post(route('admin.lembur.finalize', $overtime), [
         'finalization_source' => 'manual',
         'final_start_local' => $manualStart->format('Y-m-d\TH:i'),
         'final_end_local' => $manualEnd->format('Y-m-d\TH:i'),
         'finalization_reason' => 'Koreksi manual berdasarkan dokumen pekerjaan.',
     ]);
 
-    $response->assertRedirect(route('admin.overtime-requests.show', $overtime));
+    $response->assertRedirect(route('admin.lembur.show', $overtime));
     $finalized = $overtime->fresh();
-    expect($finalized->finalization_source)->toBe('manual')
+    expect($finalized->finalization_source)->toBe(OvertimeFinalizationSource::Manual)
         ->and($finalized->final_start_at->toISOString())->toBe($manualStart->copy()->utc()->toISOString())
         ->and($finalized->final_end_at->toISOString())->toBe($manualEnd->copy()->utc()->toISOString());
 });
@@ -610,7 +613,7 @@ it('prevents an administrator from finalizing their own overtime', function () {
         'clock_out_record_id' => $clockOut->id,
     ]);
 
-    $response = $this->actingAs($employee->user)->post(route('admin.overtime-requests.finalize', $overtime), [
+    $response = $this->actingAs($employee->user)->post(route('admin.lembur.finalize', $overtime), [
         'finalization_source' => 'actual',
         'finalization_reason' => 'Tidak boleh memproses lembur sendiri.',
     ]);
@@ -880,6 +883,6 @@ it('inherits the session anchor timezone for overtime confirmation despite later
     );
 
     expect($record->timezone)->toBe('Asia/Jakarta')
-        ->and($record->timezone_source)->toBe('session_anchor')
+        ->and($record->timezone_source)->toBe(TimezoneSource::SessionAnchor)
         ->and($record->attendance_date->toDateString())->toBe($clockIn->attendance_date->toDateString());
 });

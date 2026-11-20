@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Employee;
@@ -47,7 +48,7 @@ test('superadmin creates employee account and profile atomically with encrypted 
     Notification::fake();
 
     $this->actingAs(accountManagementSuperadmin())
-        ->post(route('admin.employees.store'), [
+        ->post(route('admin.pegawai.store'), [
             'name' => 'Pegawai Baru',
             'email' => 'pegawai.baru@example.com',
             'role' => 'employee',
@@ -79,7 +80,7 @@ test('superadmin can create an admin account with an admin-only position', funct
     Notification::fake();
 
     $this->actingAs(accountManagementSuperadmin())
-        ->post(route('admin.employees.store'), [
+        ->post(route('admin.pegawai.store'), [
             'name' => 'Staf Administrasi Baru',
             'email' => 'admin.baru@example.test',
             'role' => 'admin',
@@ -102,8 +103,8 @@ test('superadmin can create an admin account with an admin-only position', funct
 
 test('superadmin cannot assign an employee position to an admin account', function () {
     $this->actingAs(accountManagementSuperadmin())
-        ->from(route('admin.employees.create'))
-        ->post(route('admin.employees.store'), [
+        ->from(route('admin.pegawai.create'))
+        ->post(route('admin.pegawai.store'), [
             'name' => 'Admin Tidak Valid',
             'email' => 'invalid.admin@example.test',
             'role' => 'admin',
@@ -125,13 +126,13 @@ test('admin can copy the same temporary password repeatedly while employee canno
     $admin = accountManagementAdmin();
 
     $first = $this->actingAs($admin)
-        ->postJson(route('admin.employees.temporary-password', $employee))
+        ->postJson(route('admin.pegawai.temporary-password', $employee))
         ->assertOk()
         ->assertHeader('Cache-Control', 'no-store, private')
         ->assertJsonPath('password', $temporaryPassword);
 
     $second = $this->actingAs($admin)
-        ->postJson(route('admin.employees.temporary-password', $employee))
+        ->postJson(route('admin.pegawai.temporary-password', $employee))
         ->assertOk()
         ->assertJsonPath('password', $temporaryPassword);
 
@@ -236,7 +237,7 @@ test('email change clears previous email verification and notifies the old addre
     ])->save();
 
     $this->actingAs(accountManagementAdmin())
-        ->put(route('admin.employees.update', $employee), [
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => 'updated.employee@example.com',
             'employee_number' => $employee->employee_number,
@@ -262,7 +263,7 @@ test('superadmin can change an employee account role and role-specific position'
     $employee = pendingAccountEmployee();
 
     $this->actingAs(accountManagementSuperadmin())
-        ->put(route('admin.employees.update', $employee), [
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'admin',
@@ -292,7 +293,7 @@ test('superadmin can change an admin account back to employee with an employee p
     $employee->update(['position' => 'supervisor']);
 
     $this->actingAs(accountManagementSuperadmin())
-        ->put(route('admin.employees.update', $employee), [
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'employee',
@@ -311,8 +312,8 @@ test('superadmin cannot save a position that belongs to a different role', funct
     $employee = pendingAccountEmployee();
 
     $this->actingAs(accountManagementSuperadmin())
-        ->from(route('admin.employees.edit', $employee))
-        ->put(route('admin.employees.update', $employee), [
+        ->from(route('admin.pegawai.edit', $employee))
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'admin',
@@ -331,8 +332,8 @@ test('admin cannot change account role even when role is submitted directly', fu
     $employee = pendingAccountEmployee();
 
     $this->actingAs(accountManagementAdmin())
-        ->from(route('admin.employees.edit', $employee))
-        ->put(route('admin.employees.update', $employee), [
+        ->from(route('admin.pegawai.edit', $employee))
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'admin',
@@ -355,8 +356,8 @@ test('superadmin cannot change their own role through employee management', func
     ]);
 
     $this->actingAs($superadmin)
-        ->from(route('admin.employees.edit', $employee))
-        ->put(route('admin.employees.update', $employee), [
+        ->from(route('admin.pegawai.edit', $employee))
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $superadmin->name,
             'email' => $superadmin->email,
             'role' => 'employee',
@@ -374,8 +375,8 @@ test('superadmin cannot promote an account to the reserved superadmin role throu
     $employee = pendingAccountEmployee();
 
     $this->actingAs(accountManagementSuperadmin())
-        ->from(route('admin.employees.edit', $employee))
-        ->put(route('admin.employees.update', $employee), [
+        ->from(route('admin.pegawai.edit', $employee))
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'superadmin',
@@ -407,7 +408,7 @@ test('admin can rotate a temporary password and invalidate the previous activati
     ]);
 
     $this->actingAs(accountManagementAdmin())
-        ->post(route('admin.employees.rotate-temporary-password', $employee))
+        ->post(route('admin.pegawai.rotate-temporary-password', $employee))
         ->assertRedirect();
 
     $user = $employee->user->fresh();
@@ -436,7 +437,7 @@ test('deactivation revokes activation and password reset tokens without deleting
     ]);
 
     $this->actingAs(accountManagementAdmin())
-        ->put(route('admin.employees.update', $employee), [
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'employee_number' => $employee->employee_number,
@@ -450,7 +451,7 @@ test('deactivation revokes activation and password reset tokens without deleting
     expect($employee->fresh())->not->toBeNull()
         ->and($employee->user->fresh()->is_active)->toBeFalse()
         ->and($activation->fresh()->consumed_at)->not->toBeNull()
-        ->and($resetRequest->fresh()->status)->toBe('expired')
+        ->and($resetRequest->fresh()->status)->toBe(PasswordResetRequestStatus::Expired)
         ->and($resetRequest->fresh()->token_hash)->toBeNull();
 });
 
@@ -471,7 +472,7 @@ test('changing the email of a pending employee issues a new activation link to t
     ]);
 
     $this->actingAs(accountManagementAdmin())
-        ->put(route('admin.employees.update', $employee), [
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => 'new.address@example.com',
             'employee_number' => $employee->employee_number,
@@ -514,7 +515,7 @@ test('admin employee detail exposes account status and a protected temporary-pas
     ]);
 
     $this->actingAs(accountManagementAdmin())
-        ->get(route('admin.employees.edit', $employee))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
         ->assertSee('Status akun')
         ->assertSee('Belum terverifikasi')
@@ -529,7 +530,7 @@ test('admin employee index labels pending accounts consistently on desktop and m
     pendingAccountEmployee();
 
     $this->actingAs(accountManagementAdmin())
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
         ->assertSee('Menunggu aktivasi');
 });
@@ -570,7 +571,7 @@ test('employee number generation continues from EMP-99 to EMP-100', function () 
     $superadmin = accountManagementSuperadmin();
 
     $this->actingAs($superadmin)
-        ->post(route('admin.employees.store'), [
+        ->post(route('admin.pegawai.store'), [
             'name' => 'Pegawai Sembilan Puluh Sembilan',
             'email' => 'employee.99@example.test',
             'role' => 'employee',
@@ -585,7 +586,7 @@ test('employee number generation continues from EMP-99 to EMP-100', function () 
     expect($employee99->employee_number)->toBe('EMP-99');
 
     $this->actingAs($superadmin)
-        ->post(route('admin.employees.store'), [
+        ->post(route('admin.pegawai.store'), [
             'name' => 'Pegawai Seratus',
             'email' => 'employee.100@example.test',
             'role' => 'employee',
@@ -617,7 +618,7 @@ test('employee number cannot be changed through the employee update request', fu
     $employee->update(['employee_number' => 'EMP-07']);
 
     $this->actingAs(accountManagementAdmin())
-        ->put(route('admin.employees.update', $employee), [
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'employee_number' => 'EMP-88',

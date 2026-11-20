@@ -16,14 +16,14 @@ class NotificationController extends Controller
             ->latest()
             ->paginate(20);
 
-        return view('pages::notifications.index', compact('notifications'));
+        return view('pages::notifikasi.index', compact('notifications'));
     }
 
     public function destroyAll(Request $request): RedirectResponse
     {
         $deletedCount = $request->user()->notifications()->delete();
 
-        return to_route('notifications.index')->with(
+        return to_route('notifikasi.index')->with(
             'status',
             $deletedCount > 0
                 ? __('Semua notifikasi telah dihapus dari inbox.')
@@ -51,6 +51,6 @@ class NotificationController extends Controller
     {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
-        return to_route('notifications.index')->with('status', 'Semua notifikasi ditandai telah dibaca.');
+        return to_route('notifikasi.index')->with('status', 'Semua notifikasi ditandai telah dibaca.');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DriveBackupStatus;
 use App\Models\AttendanceRecord;
 use App\Services\AttendanceSelfieDriveBackup;
 use App\Support\AttendanceSelfie;
@@ -82,7 +83,7 @@ class AttendanceSelfieController extends Controller
             return $disk->response($record->selfie_path, null, $this->privateImageHeaders());
         }
 
-        abort_unless($record->local_deleted_at && $record->drive_backup_status === 'verified', 404);
+        abort_unless($record->local_deleted_at && $record->drive_backup_status === DriveBackupStatus::Verified, 404);
 
         $content = $driveBackup->downloadVerifiedContent($record);
 
@@ -106,7 +107,7 @@ class AttendanceSelfieController extends Controller
             return $disk->download($record->selfie_path, $fileName, $this->privateImageHeaders());
         }
 
-        abort_unless($record->local_deleted_at && $record->drive_backup_status === 'verified', 404);
+        abort_unless($record->local_deleted_at && $record->drive_backup_status === DriveBackupStatus::Verified, 404);
 
         $content = $driveBackup->downloadVerifiedContent($record);
 

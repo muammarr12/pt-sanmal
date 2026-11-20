@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DriveBackupStatus;
 use App\Models\AttendanceRecord;
 use App\Support\AttendanceSelfie;
 use Illuminate\Support\Facades\Cache;
@@ -73,7 +74,7 @@ class AttendanceSelfieDriveBackup
 
             return $this->markVerified($record, $fileId, $checksum, $size);
         } catch (Throwable $exception) {
-            $record->forceFill(['drive_backup_status' => 'failed'])->save();
+            $record->forceFill(['drive_backup_status' => DriveBackupStatus::Failed])->save();
 
             throw $exception;
         }
@@ -81,7 +82,7 @@ class AttendanceSelfieDriveBackup
 
     public function deleteLocalAfterVerification(AttendanceRecord $record): AttendanceRecord
     {
-        if ($record->drive_backup_status !== 'verified' || ! $record->drive_file_id
+        if ($record->drive_backup_status !== DriveBackupStatus::Verified || ! $record->drive_file_id
             || ! $record->drive_md5_checksum || $record->drive_size_bytes === null
             || ! $record->selfie_path) {
             throw new RuntimeException('Foto belum memiliki backup Drive yang terverifikasi.');
@@ -123,7 +124,7 @@ class AttendanceSelfieDriveBackup
 
     public function downloadVerifiedContent(AttendanceRecord $record): string
     {
-        if ($record->drive_backup_status !== 'verified' || ! $record->drive_file_id
+        if ($record->drive_backup_status !== DriveBackupStatus::Verified || ! $record->drive_file_id
             || ! $record->drive_md5_checksum || $record->drive_size_bytes === null) {
             throw new RuntimeException('Backup Drive foto tidak tersedia atau belum terverifikasi.');
         }
@@ -159,7 +160,7 @@ class AttendanceSelfieDriveBackup
         int $size,
     ): AttendanceRecord {
         $record->forceFill([
-            'drive_backup_status' => 'verified',
+            'drive_backup_status' => DriveBackupStatus::Verified,
             'drive_file_id' => $fileId,
             'drive_md5_checksum' => $checksum,
             'drive_size_bytes' => $size,

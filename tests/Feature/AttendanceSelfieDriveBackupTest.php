@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AttendanceType;
+use App\Enums\DriveBackupStatus;
 use App\Enums\SelfieSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -86,7 +87,7 @@ it('uploads and verifies attendance photos before marking the Drive backup compl
 
     $updated = app(AttendanceSelfieDriveBackup::class)->backup($record);
 
-    expect($updated->drive_backup_status)->toBe('verified')
+    expect($updated->drive_backup_status)->toBe(DriveBackupStatus::Verified)
         ->and($updated->drive_file_id)->toBe('drive-file-123')
         ->and($updated->drive_md5_checksum)->toBe(md5($content))
         ->and($updated->drive_size_bytes)->toBe(strlen($content))
@@ -104,7 +105,7 @@ it('deletes local photos only after matching the verified Drive checksum and siz
 
     expect(Storage::disk(AttendanceSelfie::DISK)->exists($record->selfie_path))->toBeFalse()
         ->and($deleted->local_deleted_at)->not->toBeNull()
-        ->and($deleted->drive_backup_status)->toBe('verified')
+        ->and($deleted->drive_backup_status)->toBe(DriveBackupStatus::Verified)
         ->and($backup->downloadVerifiedContent($deleted))->toBe($content);
 });
 
@@ -120,7 +121,7 @@ it('lets admins trigger a verified Drive backup and then delete the local copy',
         ->assertRedirect();
 
     $record->refresh();
-    expect($record->drive_backup_status)->toBe('verified');
+    expect($record->drive_backup_status)->toBe(DriveBackupStatus::Verified);
 
     $this->delete(route('admin.attendance.selfie.delete-local', $record))
         ->assertRedirect();
@@ -143,12 +144,12 @@ it('serves a locally deleted photo from its verified private Drive backup', func
     fakeGoogleDrive($content);
 
     $this->actingAs($record->employee->user)
-        ->get(route('attendance-history.selfie', $record))
+        ->get(route('riwayat-absensi.selfie', $record))
         ->assertOk()
         ->assertStreamedContent($content);
 
     $this->actingAs($record->employee->user)
-        ->get(route('attendance-history.selfie.download', $record))
+        ->get(route('riwayat-absensi.selfie.download', $record))
         ->assertOk()
         ->assertHeader('content-disposition')
         ->assertStreamedContent($content);

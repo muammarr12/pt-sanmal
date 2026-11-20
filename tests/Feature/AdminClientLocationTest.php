@@ -2,6 +2,7 @@
 
 use App\Actions\RecordAttendance;
 use App\Enums\AttendanceType;
+use App\Enums\LocationType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Enums\UserRole;
@@ -33,17 +34,17 @@ it('allows administrators to manage client master data', function () {
     $admin = clientLocationAdminUser();
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.index'))
+        ->get(route('admin.klien.index'))
         ->assertOk();
 
     $this->actingAs($admin)
-        ->post(route('admin.clients.store'), [
+        ->post(route('admin.klien.store'), [
             'code' => 'CL-001',
             'name' => 'PT Contoh Client',
             'address' => 'Makassar',
             'phone' => '0411000000',
         ])
-        ->assertRedirect(route('admin.clients.show', Client::query()->where('code', 'CL-001')->firstOrFail()));
+        ->assertRedirect(route('admin.klien.show', Client::query()->where('code', 'CL-001')->firstOrFail()));
 
     $client = Client::query()->where('code', 'CL-001')->firstOrFail();
 
@@ -53,13 +54,13 @@ it('allows administrators to manage client master data', function () {
     ]);
 
     $this->actingAs($admin)
-        ->put(route('admin.clients.update', $client), [
+        ->put(route('admin.klien.update', $client), [
             'code' => 'CL-001',
             'name' => 'PT Contoh Client Updated',
             'address' => 'Gowa',
             'phone' => '0411222222',
         ])
-        ->assertRedirect(route('admin.clients.show', $client));
+        ->assertRedirect(route('admin.klien.show', $client));
 
     $this->assertDatabaseHas('clients', [
         'id' => $client->id,
@@ -75,7 +76,7 @@ it('allows administrators to manage client and internal locations with valid tim
     ]);
 
     $this->actingAs($admin)
-        ->post(route('admin.locations.store'), [
+        ->post(route('admin.lokasi.store'), [
             'client_id' => $client->id,
             'name' => 'Site Makassar',
             'type' => 'site',
@@ -85,7 +86,7 @@ it('allows administrators to manage client and internal locations with valid tim
             'timezone' => 'Asia/Makassar',
             'is_active' => '1',
         ])
-        ->assertRedirect(route('admin.clients.show', $client));
+        ->assertRedirect(route('admin.klien.show', $client));
 
     $this->assertDatabaseHas('locations', [
         'client_id' => $client->id,
@@ -96,7 +97,7 @@ it('allows administrators to manage client and internal locations with valid tim
     ]);
 
     $this->actingAs($admin)
-        ->post(route('admin.locations.store'), [
+        ->post(route('admin.lokasi.store'), [
             'client_id' => '',
             'name' => 'Kantor Internal',
             'type' => 'office',
@@ -106,7 +107,7 @@ it('allows administrators to manage client and internal locations with valid tim
             'timezone' => 'Asia/Jakarta',
             'is_active' => '1',
         ])
-        ->assertRedirect(route('admin.clients.index'));
+        ->assertRedirect(route('admin.klien.index'));
 
     $this->assertDatabaseHas('locations', [
         'client_id' => null,
@@ -175,7 +176,7 @@ it('shows client sites and opens a location form with its client preselected', f
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.index'))
+        ->get(route('admin.klien.index'))
         ->assertOk()
         ->assertSee('Master Data Client')
         ->assertSee('id="office-internal"', false)
@@ -189,7 +190,7 @@ it('shows client sites and opens a location form with its client preselected', f
         ->assertDontSee('Site Klien');
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.show', $client))
+        ->get(route('admin.klien.show', $client))
         ->assertOk()
         ->assertSee($site->name)
         ->assertSee('Jalan AP Pettarani, Makassar')
@@ -200,14 +201,14 @@ it('shows client sites and opens a location form with its client preselected', f
         ->assertSee('Site aktif')
         ->assertSee('Site nonaktif')
         ->assertSee('Total Project')
-        ->assertSee(route('admin.projects.edit', $project), false)
-        ->assertSee(route('admin.projects.edit', $secondProject), false)
+        ->assertSee(route('admin.proyek.edit', $project), false)
+        ->assertSee(route('admin.proyek.edit', $secondProject), false)
         ->assertSee('Koordinat GPS siap')
         ->assertSee('Koordinat belum lengkap')
         ->assertSee('Tambah Site');
 
     $this->actingAs($admin)
-        ->get(route('admin.locations.create', ['client_id' => $client->id]))
+        ->get(route('admin.lokasi.create', ['client_id' => $client->id]))
         ->assertOk()
         ->assertSee($client->name)
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
@@ -215,16 +216,16 @@ it('shows client sites and opens a location form with its client preselected', f
         ->assertDontSee('name="client_id" :label=', false);
 
     $this->actingAs($admin)
-        ->get(route('admin.locations.index'))
-        ->assertRedirect(route('admin.clients.index'));
+        ->get(route('admin.lokasi.index'))
+        ->assertRedirect(route('admin.klien.index'));
 });
 
 it('requires location coordinates to be provided as a pair and validates IANA timezones', function () {
     $admin = clientLocationAdminUser();
 
     $this->actingAs($admin)
-        ->from(route('admin.locations.create'))
-        ->post(route('admin.locations.store'), [
+        ->from(route('admin.lokasi.create'))
+        ->post(route('admin.lokasi.store'), [
             'client_id' => '',
             'name' => 'Lokasi Tidak Valid',
             'type' => 'site',
@@ -233,7 +234,7 @@ it('requires location coordinates to be provided as a pair and validates IANA ti
             'timezone' => 'Not/A_Timezone',
             'is_active' => '1',
         ])
-        ->assertRedirect(route('admin.locations.create'))
+        ->assertRedirect(route('admin.lokasi.create'))
         ->assertSessionHasErrors(['client_id', 'longitude', 'timezone']);
 
     $this->assertDatabaseMissing('locations', ['name' => 'Lokasi Tidak Valid']);
@@ -243,11 +244,11 @@ it('denies employees access to client and location master data', function () {
     $employee = tap(User::factory()->create(), fn (User $user) => $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save());
 
     $this->actingAs($employee)
-        ->get(route('admin.clients.index'))
+        ->get(route('admin.klien.index'))
         ->assertForbidden();
 
     $this->actingAs($employee)
-        ->get(route('admin.locations.index'))
+        ->get(route('admin.lokasi.index'))
         ->assertForbidden();
 });
 
@@ -487,7 +488,7 @@ it('renders office before the client directory with independent pagination and c
     }
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.clients.index', ['page' => 2, 'office_page' => 2]))
+        ->get(route('admin.klien.index', ['page' => 2, 'office_page' => 2]))
         ->assertOk()
         ->assertSee('id="office-internal"', false)
         ->assertSee('id="client-directory"', false)
@@ -511,7 +512,7 @@ it('renders office before the client directory with independent pagination and c
         ->and($clientQuery['office_page'])->toBe('2');
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.index', ['q' => 'Site Aggregate Aktif']))
+        ->get(route('admin.klien.index', ['q' => 'Site Aggregate Aktif']))
         ->assertOk()
         ->assertSee('Client Aggregate')
         ->assertSee('1 aktif')
@@ -539,7 +540,7 @@ it('locks location owner and type controls when project history exists', functio
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.locations.edit', $site))
+        ->get(route('admin.lokasi.edit', $site))
         ->assertOk()
         ->assertSee('Pemilik dan jenis lokasi dikunci')
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
@@ -570,7 +571,7 @@ it('locks location owner and type controls when attendance history exists withou
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.locations.edit', $site))
+        ->get(route('admin.lokasi.edit', $site))
         ->assertOk()
         ->assertSee('Pemilik dan jenis lokasi dikunci')
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
@@ -588,7 +589,7 @@ it('keeps client create and edit addresses text-only without gps fields', functi
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.create'))
+        ->get(route('admin.klien.create'))
         ->assertOk()
         ->assertSee('name="address"', false)
         ->assertDontSee('name="latitude"', false)
@@ -596,7 +597,7 @@ it('keeps client create and edit addresses text-only without gps fields', functi
         ->assertDontSee('address-picker');
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.edit', $client))
+        ->get(route('admin.klien.edit', $client))
         ->assertOk()
         ->assertSee('name="address"', false)
         ->assertDontSee('name="latitude"', false)
@@ -629,7 +630,7 @@ it('prevents changing location owner or type after project history exists', func
         ->toThrow(ValidationException::class);
 
     expect($site->fresh()->client_id)->toBe($client->id)
-        ->and($site->fresh()->type)->toBe('site');
+        ->and($site->fresh()->type)->toBe(LocationType::Site);
 });
 
 it('shows an actionable empty state for a client without sites', function () {
@@ -637,10 +638,10 @@ it('shows an actionable empty state for a client without sites', function () {
     $client = Client::query()->create(['code' => 'CL-EMPTY-SITES', 'name' => 'Client Without Sites']);
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.show', $client))
+        ->get(route('admin.klien.show', $client))
         ->assertOk()
         ->assertSee('Client ini belum memiliki Site.')
-        ->assertSee(route('admin.locations.create', ['client_id' => $client->id]), false)
+        ->assertSee(route('admin.lokasi.create', ['client_id' => $client->id]), false)
         ->assertSee('Tambah Site');
 });
 
@@ -667,7 +668,7 @@ it('limits client site project previews to three and links to the filtered proje
     }
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.show', $client))
+        ->get(route('admin.klien.show', $client))
         ->assertOk()
         ->assertSee('Project Preview A')
         ->assertSee('Project Preview B')
@@ -680,7 +681,7 @@ it('limits client site project previews to three and links to the filtered proje
 
 it('renders the client search as one responsive Admin filter form', function () {
     $html = $this->actingAs(clientLocationAdminUser())
-        ->get(route('admin.clients.index', ['q' => 'Client UI']))
+        ->get(route('admin.klien.index', ['q' => 'Client UI']))
         ->assertOk()
         ->assertSee('x-bind:role=', false)
         ->assertSee('x-bind:aria-modal=', false)
@@ -712,7 +713,7 @@ it('renders the refined responsive office and client directory presentation', fu
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.clients.index'))
+        ->get(route('admin.klien.index'))
         ->assertOk()
         ->assertSee('table-fixed', false)
         ->assertSee('line-clamp-2', false)
@@ -722,9 +723,9 @@ it('renders the refined responsive office and client directory presentation', fu
         ->assertSee('Client Refinement')
         ->assertSee('Site')
         ->assertSee('Project')
-        ->assertSee(route('admin.locations.edit', $office), false)
-        ->assertSee(route('admin.clients.edit', $client), false)
-        ->assertSee(route('admin.clients.show', $client), false)
+        ->assertSee(route('admin.lokasi.edit', $office), false)
+        ->assertSee(route('admin.klien.edit', $client), false)
+        ->assertSee(route('admin.klien.show', $client), false)
         ->assertDontSee('aria-label="Navigasi halaman"', false)
         ->assertSee('min-w-0 shrink-0', false);
 });
@@ -748,7 +749,7 @@ it('renders office and client pagination only when each directory spans multiple
     }
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.clients.index'))
+        ->get(route('admin.klien.index'))
         ->assertOk()
         ->assertSee('Office Pagination Visibility 1')
         ->assertSee('Client Pagination Visibility 1')

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LocationType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Models\Client;
@@ -54,13 +55,13 @@ class AdminProjectController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('pages::admin.projects.index', [
+        return view('pages::admin.proyek.index', [
             'projects' => $projects,
             'metrics' => $metrics,
             'clients' => Client::query()->orderBy('name')->get(),
             'locations' => Location::query()
                 ->with('client')
-                ->where('type', 'site')
+                ->where('type', LocationType::Site)
                 ->when($request->filled('client_id'), fn ($query) => $query->where('client_id', $request->integer('client_id')))
                 ->orderBy('name')
                 ->get(),
@@ -71,19 +72,19 @@ class AdminProjectController extends Controller
 
     public function create(): View
     {
-        return view('pages::admin.projects.create', $this->formOptions());
+        return view('pages::admin.proyek.create', $this->formOptions());
     }
 
     public function store(Request $request): RedirectResponse
     {
         Project::query()->create($this->validatedData($request));
 
-        return redirect()->route('admin.projects.index')->with('status', 'Proyek berhasil ditambahkan.');
+        return redirect()->route('admin.proyek.index')->with('status', 'Proyek berhasil ditambahkan.');
     }
 
     public function edit(Project $project): View
     {
-        return view('pages::admin.projects.edit', $this->formOptions($project) + [
+        return view('pages::admin.proyek.edit', $this->formOptions($project) + [
             'project' => $project->load(['client', 'location']),
         ]);
     }
@@ -92,7 +93,7 @@ class AdminProjectController extends Controller
     {
         $project->load(['client', 'location', 'attendanceRecords' => fn ($query) => $query->latest('recorded_at')->limit(10)]);
 
-        return view('pages::admin.projects.show', [
+        return view('pages::admin.proyek.show', [
             'project' => $project,
         ]);
     }
@@ -101,7 +102,7 @@ class AdminProjectController extends Controller
     {
         $project->update($this->validatedData($request, $project));
 
-        return redirect()->route('admin.projects.index')->with('status', 'Data proyek berhasil diperbarui.');
+        return redirect()->route('admin.proyek.index')->with('status', 'Data proyek berhasil diperbarui.');
     }
 
     /**
@@ -116,7 +117,7 @@ class AdminProjectController extends Controller
     {
         $locations = Location::query()
             ->with('client')
-            ->where('type', 'site')
+            ->where('type', LocationType::Site)
             ->when($project !== null, fn ($query) => $query->where('client_id', $project->client_id))
             ->where(function ($query) use ($project): void {
                 $query->where('is_active', true);
@@ -163,7 +164,7 @@ class AdminProjectController extends Controller
             $clientId = $request->integer('client_id');
             $sameLocation = $project !== null && $project->location_id === $location->id;
 
-            if ($location->type !== 'site' || $location->client_id !== $clientId) {
+            if ($location->type !== LocationType::Site || $location->client_id !== $clientId) {
                 $validator->errors()->add('location_id', 'Lokasi harus berupa Site yang dimiliki Client yang dipilih.');
             }
 

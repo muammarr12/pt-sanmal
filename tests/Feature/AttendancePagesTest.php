@@ -40,9 +40,9 @@ function userWithRole(UserRole $role, bool $withEmployee = true): User
 
 test('guests are redirected from attendance pages to login', function () {
     $this->get(route('absensi'))->assertRedirect(route('login'));
-    $this->get(route('attendance-history.index'))->assertRedirect(route('login'));
-    $this->get(route('attendance-history.export'))->assertRedirect(route('login'));
-    $this->get(route('attendance-history.selfie', 1))->assertRedirect(route('login'));
+    $this->get(route('riwayat-absensi.index'))->assertRedirect(route('login'));
+    $this->get(route('riwayat-absensi.export'))->assertRedirect(route('login'));
+    $this->get(route('riwayat-absensi.selfie', 1))->assertRedirect(route('login'));
     $this->get(route('admin.kehadiran'))->assertRedirect(route('login'));
 });
 
@@ -64,7 +64,7 @@ test('employees can visit the attendance clock page', function () {
 test('employees can visit their own attendance history', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $this->get(route('attendance-history.index'))
+    $this->get(route('riwayat-absensi.index'))
         ->assertOk()
         ->assertSee(__('Riwayat Absensi'))
         ->assertSee(__('Export'))
@@ -103,7 +103,7 @@ test('employees can visit their own attendance history', function () {
 test('employee leave request filters retain the generic modal presentation', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $this->get(route('leave-requests.index'))
+    $this->get(route('permohonan.index'))
         ->assertOk()
         ->assertSee('role="dialog"', false)
         ->assertSee('aria-modal="true"', false)
@@ -114,7 +114,7 @@ test('employee leave request filters retain the generic modal presentation', fun
 test('attendance history shows an initially collapsed collapsible filter above export on desktop', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $html = $this->get(route('attendance-history.index'))->assertOk()->getContent();
+    $html = $this->get(route('riwayat-absensi.index'))->assertOk()->getContent();
 
     $panelPosition = strpos($html, 'id="attendance-history-filter-panel"');
     $exportPosition = strpos($html, __('Export'));
@@ -145,7 +145,7 @@ test('attendance history presents saved selfie availability in plain language', 
     ]);
 
     $this->actingAs($employee)
-        ->get(route('attendance-history.index'))
+        ->get(route('riwayat-absensi.index'))
         ->assertOk()
         ->assertSee(__('Foto tersimpan'))
         ->assertSee('1 aktivitas')
@@ -155,7 +155,7 @@ test('attendance history presents saved selfie availability in plain language', 
 test('attendance history hides pagination when the selected range has one page', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $this->get(route('attendance-history.index'))
+    $this->get(route('riwayat-absensi.index'))
         ->assertOk()
         ->assertDontSee('aria-label="'.__('Navigasi halaman riwayat absensi').'"', false);
 });
@@ -164,7 +164,7 @@ test('attendance history date filters use shared controls and retain submitted v
     $employee = userWithRole(UserRole::Employee);
 
     $this->actingAs($employee)
-        ->get(route('attendance-history.index', [
+        ->get(route('riwayat-absensi.index', [
             'from' => '2026-11-01',
             'to' => '2026-11-03',
         ]))
@@ -185,7 +185,7 @@ test('attendance history counts only applied date and direction filters', functi
     $employee = userWithRole(UserRole::Employee);
 
     $this->actingAs($employee)
-        ->get(route('attendance-history.index', [
+        ->get(route('riwayat-absensi.index', [
             'from' => '2026-10-01',
             'to' => '2026-10-31',
             'direction' => 'asc',
@@ -218,7 +218,7 @@ test('saved address snapshots are visible to employees and admins', function () 
     ]);
 
     $historyResponse = $this->actingAs($employee)
-        ->get(route('attendance-history.index'))
+        ->get(route('riwayat-absensi.index'))
         ->assertOk();
 
     preg_match('/data-event="([^"]+)"/', $historyResponse->getContent(), $matches);
@@ -250,7 +250,7 @@ test('attendance history treats zero latitude and longitude as valid coordinates
     ]);
 
     $response = $this->actingAs($employee)
-        ->get(route('attendance-history.index'))
+        ->get(route('riwayat-absensi.index'))
         ->assertOk();
 
     preg_match('/data-event="([^"]+)"/', $response->getContent(), $matches);
@@ -279,7 +279,7 @@ test('employee attendance history details use human labels without technical dia
     ]);
 
     $this->actingAs($employee)
-        ->get(route('attendance-history.index'))
+        ->get(route('riwayat-absensi.index'))
         ->assertOk()
         ->assertSee(__('Waktu tercatat'))
         ->assertSee(__('Waktu setelah penyesuaian'))
@@ -337,12 +337,12 @@ test('employees can download only their own private attendance photo', function 
     ]);
 
     $this->actingAs($owner)
-        ->get(route('attendance-history.selfie.download', $record))
+        ->get(route('riwayat-absensi.selfie.download', $record))
         ->assertOk()
         ->assertHeader('content-disposition');
 
     $this->actingAs($otherEmployee)
-        ->get(route('attendance-history.selfie.download', $record))
+        ->get(route('riwayat-absensi.selfie.download', $record))
         ->assertForbidden();
 });
 
@@ -469,7 +469,7 @@ test('Flux main is a direct body child on the key admin and employee pages', fun
     $admin = userWithRole(UserRole::Admin);
     $employee = userWithRole(UserRole::Employee);
 
-    foreach ([route('dashboard'), route('admin.daily-attendance'), route('admin.kehadiran')] as $url) {
+    foreach ([route('dashboard'), route('admin.rekap-harian'), route('admin.kehadiran')] as $url) {
         $response = $this->actingAs($admin)->get($url)->assertOk();
         $document = new DOMDocument;
         @$document->loadHTML($response->getContent());
@@ -500,7 +500,7 @@ test('Flux main is a direct body child on the key admin and employee pages', fun
 test('inline sidebar and full-width main use their dedicated surfaces', function () {
     $this->actingAs(userWithRole(UserRole::Admin));
 
-    $this->get(route('admin.daily-attendance'))
+    $this->get(route('admin.rekap-harian'))
         ->assertOk()
         ->assertSee('bg-sanmal-surface-page p-0', false)
         ->assertDontSee('border-e border-sanmal-border', false);
@@ -509,7 +509,7 @@ test('inline sidebar and full-width main use their dedicated surfaces', function
 test('admin sidebar hides brand and theme controls when collapsed', function () {
     $this->actingAs(userWithRole(UserRole::Admin));
 
-    $this->get(route('admin.daily-attendance'))
+    $this->get(route('admin.rekap-harian'))
         ->assertOk()
         ->assertSee('in-data-flux-sidebar-collapsed-desktop:hidden', false);
 });
@@ -517,7 +517,7 @@ test('admin sidebar hides brand and theme controls when collapsed', function () 
 test('admin sidebar collapse control stays visible and sidebar prevents horizontal overflow', function () {
     $this->actingAs(userWithRole(UserRole::Admin));
 
-    $this->get(route('admin.daily-attendance'))
+    $this->get(route('admin.rekap-harian'))
         ->assertOk()
         ->assertSee('overflow-x-hidden', false)
         ->assertSee('data-flux-sidebar-collapse', false);
@@ -526,7 +526,7 @@ test('admin sidebar collapse control stays visible and sidebar prevents horizont
 test('collapsed admin sidebar keeps every navigation item visible as an icon', function () {
     $this->actingAs(userWithRole(UserRole::Admin));
 
-    $response = $this->get(route('admin.daily-attendance'))->assertOk();
+    $response = $this->get(route('admin.rekap-harian'))->assertOk();
     $document = new DOMDocument;
     @$document->loadHTML($response->getContent());
     $xpath = new DOMXPath($document);
@@ -566,7 +566,7 @@ test('attendance overtime detail action navigates to the employee overtime reque
         ->get(route('absensi'))
         ->assertOk()
         ->assertSee('grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2', false)
-        ->assertSee('href="'.route('overtime-requests.index').'"', false)
+        ->assertSee('href="'.route('lembur.index').'"', false)
         ->assertSee(__('Lihat detail'))
         ->assertDontSee('overtime-details', false)
         ->assertSee('wire:submit="requestOvertime"', false);
@@ -647,7 +647,7 @@ test('attendance history defaults to the current WITA month through today', func
     }
 
     $this->actingAs($employee)
-        ->get(route('attendance-history.index'))
+        ->get(route('riwayat-absensi.index'))
         ->assertOk()
         ->assertSee('name="from"', false)
         ->assertSee('value="2026-11-01"', false)
@@ -686,7 +686,7 @@ test('attendance history paginates by date groups and keeps every event for a da
     }
 
     $this->actingAs($employee)
-        ->get(route('attendance-history.index', [
+        ->get(route('riwayat-absensi.index', [
             'from' => '2026-11-01',
             'to' => '2026-11-11',
             'page' => 2,
@@ -723,7 +723,7 @@ test('attendance history summary respects administrative present corrections wit
     ]);
 
     $this->actingAs($employee)
-        ->get(route('attendance-history.index', [
+        ->get(route('riwayat-absensi.index', [
             'from' => '2026-11-01',
             'to' => '2026-11-04',
         ]))
@@ -761,7 +761,7 @@ test('attendance history keeps a cross-midnight clock-out in its clock-in anchor
     ]);
 
     $this->actingAs($employee)
-        ->get(route('attendance-history.index', [
+        ->get(route('riwayat-absensi.index', [
             'from' => '2026-11-03',
             'to' => '2026-11-03',
         ]))
@@ -801,7 +801,7 @@ test('attendance history renders date groups and event detail dialog using the c
     ]);
 
     $response = $this->actingAs($employee)
-        ->get(route('attendance-history.index', [
+        ->get(route('riwayat-absensi.index', [
             'from' => '2026-11-01',
             'to' => '2026-11-04',
         ]))
@@ -846,7 +846,7 @@ test('attendance history does not expose a map link for unverified GPS coordinat
         'longitude' => 119.4327,
     ]);
 
-    $response = $this->actingAs($employee)->get(route('attendance-history.index', [
+    $response = $this->actingAs($employee)->get(route('riwayat-absensi.index', [
         'from' => now('Asia/Makassar')->toDateString(),
         'to' => now('Asia/Makassar')->toDateString(),
     ]))->assertOk();
@@ -1028,7 +1028,7 @@ test('employee weekly calendar keeps its existing seven dates between week navig
 
 test('admin weekly calendar keeps its Alpine navigation contract', function () {
     $this->actingAs(userWithRole(UserRole::Admin))
-        ->get(route('admin.daily-attendance'))
+        ->get(route('admin.rekap-harian'))
         ->assertOk()
         ->assertSee('Tanggal rekap')
         ->assertSee('name="date"', false);

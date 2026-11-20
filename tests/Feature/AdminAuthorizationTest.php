@@ -21,11 +21,11 @@ it('denies employees access to administrative detail and decision endpoints', fu
     $targetEmployee = Employee::query()->create(['user_id' => $targetUser->id]);
 
     $this->actingAs($employee)
-        ->post(route('admin.employees.temporary-password', $targetEmployee))
+        ->post(route('admin.pegawai.temporary-password', $targetEmployee))
         ->assertForbidden();
 
     $this->actingAs($employee)
-        ->post(route('admin.daily-attendance.correct'), [
+        ->post(route('admin.rekap-harian.correct'), [
             'employee_id' => $targetEmployee->id,
             'attendance_date' => '2026-11-02',
             'status' => 'absent',
@@ -34,11 +34,11 @@ it('denies employees access to administrative detail and decision endpoints', fu
         ->assertForbidden();
 
     $this->actingAs($employee)
-        ->get(route('admin.leave-requests.index'))
+        ->get(route('admin.permohonan.index'))
         ->assertForbidden();
 
     $this->actingAs($employee)
-        ->get(route('admin.overtime-requests.index'))
+        ->get(route('admin.lembur.index'))
         ->assertForbidden();
 });
 
@@ -47,7 +47,7 @@ it('allows both administrator roles to access administrative employee pages', fu
         $user = adminAccessUser($role);
 
         $this->actingAs($user)
-            ->get(route('admin.employees.index'))
+            ->get(route('admin.pegawai.index'))
             ->assertOk();
     }
 });
@@ -58,7 +58,7 @@ it('ignores role escalation fields when an admin updates an employee account', f
     $employee = Employee::query()->create(['user_id' => $employeeUser->id, 'position' => 'technician']);
 
     $this->actingAs($admin)
-        ->put(route('admin.employees.update', $employee), [
+        ->put(route('admin.pegawai.update', $employee), [
             'name' => $employeeUser->name,
             'email' => $employeeUser->email,
             'position' => 'technician',
@@ -78,17 +78,17 @@ it('limits admin account management to employee accounts and reserves admin acco
     $adminProfile = Employee::query()->create(['user_id' => $otherAdmin->id, 'position' => 'staff_administration']);
 
     $this->actingAs($admin)
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertOk()
         ->assertSee($employeeUser->email)
         ->assertDontSee($otherAdmin->email);
 
     $this->actingAs($admin)
-        ->get(route('admin.employees.edit', $adminProfile))
+        ->get(route('admin.pegawai.edit', $adminProfile))
         ->assertForbidden();
 
     $this->actingAs($admin)
-        ->put(route('admin.employees.update', $adminProfile), [
+        ->put(route('admin.pegawai.update', $adminProfile), [
             'name' => 'Tidak Boleh Diubah',
             'email' => 'admin-target@example.test',
             'position' => 'staff_administration',
@@ -97,33 +97,33 @@ it('limits admin account management to employee accounts and reserves admin acco
         ->assertForbidden();
 
     $this->actingAs($admin)
-        ->post(route('admin.employees.temporary-password', $adminProfile))
+        ->post(route('admin.pegawai.temporary-password', $adminProfile))
         ->assertForbidden();
 
     $this->actingAs($admin)
-        ->post(route('admin.employees.rotate-temporary-password', $adminProfile))
+        ->post(route('admin.pegawai.rotate-temporary-password', $adminProfile))
         ->assertForbidden();
 
     $this->actingAs($admin)
-        ->post(route('admin.employees.resend-activation', $adminProfile))
+        ->post(route('admin.pegawai.resend-activation', $adminProfile))
         ->assertForbidden();
 
     $this->actingAs(adminAccessUser(UserRole::Superadmin))
-        ->get(route('admin.employees.edit', $adminProfile))
+        ->get(route('admin.pegawai.edit', $adminProfile))
         ->assertOk();
 });
 
 it('lets only superadmin open the employee account creation form', function () {
     $this->actingAs(adminAccessUser(UserRole::Superadmin))
-        ->get(route('admin.employees.create'))
+        ->get(route('admin.pegawai.create'))
         ->assertOk();
 
     $this->actingAs(adminAccessUser(UserRole::Admin))
-        ->get(route('admin.employees.create'))
+        ->get(route('admin.pegawai.create'))
         ->assertForbidden();
 
     $this->actingAs(adminAccessUser(UserRole::Employee))
-        ->get(route('admin.employees.create'))
+        ->get(route('admin.pegawai.create'))
         ->assertForbidden();
 });
 
@@ -139,7 +139,7 @@ it('rejects direct employee account creation requests from admin and employee ro
 
     foreach ([UserRole::Admin, UserRole::Employee] as $role) {
         $this->actingAs(adminAccessUser($role))
-            ->post(route('admin.employees.store'), $payload)
+            ->post(route('admin.pegawai.store'), $payload)
             ->assertForbidden();
     }
 
@@ -153,15 +153,15 @@ it('keeps existing employee management available to admin and superadmin but not
 
     foreach ([UserRole::Admin, UserRole::Superadmin] as $role) {
         $this->actingAs(adminAccessUser($role))
-            ->get(route('admin.employees.edit', $targetEmployee))
+            ->get(route('admin.pegawai.edit', $targetEmployee))
             ->assertOk();
     }
 
     $this->actingAs(adminAccessUser(UserRole::Employee))
-        ->get(route('admin.employees.index'))
+        ->get(route('admin.pegawai.index'))
         ->assertForbidden();
 
     $this->actingAs(adminAccessUser(UserRole::Employee))
-        ->get(route('admin.employees.edit', $targetEmployee))
+        ->get(route('admin.pegawai.edit', $targetEmployee))
         ->assertForbidden();
 });
