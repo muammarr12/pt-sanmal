@@ -113,6 +113,10 @@
                         </article>
                     </x-ui.card>
                 @endforeach
+
+                <div class="pt-2">
+                    {{ $this->requests->links('livewire::tailwind', ['scrollTo' => false, 'variant' => 'phone']) }}
+                </div>
             </div>
 
             {{-- Tablet: compact records, not a desktop table squeezed into a narrow viewport. --}}
@@ -167,6 +171,10 @@
                         </article>
                     </x-ui.card>
                 @endforeach
+
+                <div class="pt-2">
+                    {{ $this->requests->links('livewire::tailwind', ['scrollTo' => false, 'variant' => 'tablet']) }}
+                </div>
             </div>
 
             {{-- Desktop: Flux table owns sorting; responsive cards remain purpose-built below tablet widths. --}}
@@ -251,9 +259,10 @@
                         </flux:table.rows>
                     </flux:table>
                 </div>
+
+                <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+                    {{ $this->requests->links('livewire::tailwind', ['scrollTo' => false, 'variant' => 'integrated']) }}
+                </div>
             </x-ui.card>
-            @if ($this->requests->hasPages())
-                <div class="pt-1">{{ $this->requests->links('livewire::tailwind', ['scrollTo' => false]) }}</div>
-            @endif
         @endif
 </div>

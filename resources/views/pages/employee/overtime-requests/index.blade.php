@@ -107,7 +107,7 @@
                     <flux:text class="mt-1">{{ __('Pengajuan yang Anda buat akan muncul di sini.') }}</flux:text>
                 </x-ui.card>
             @endforelse
-            {{ $requests->links() }}
+            {{ $requests->links('pagination::tailwind', ['variant' => 'minimal']) }}
         </x-ui.section>
     </x-ui.page>
 </x-layouts::app>

@@ -243,9 +243,7 @@
             </div>
 
             @if ($dateGroups->hasPages())
-                <div class="pt-2">
-                    {{ $dateGroups->links('pagination::tailwind', ['compact' => true, 'label' => __('Navigasi halaman riwayat absensi')]) }}
-                </div>
+                {{ $dateGroups->links('pagination::tailwind', ['label' => __('Navigasi halaman riwayat absensi'), 'variant' => 'minimal']) }}
             @endif
         @endif
 

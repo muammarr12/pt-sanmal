@@ -42,6 +42,6 @@
             @endforelse
         </div>
 
-        {{ $rows->links() }}
+        {{ $rows->links('pagination::tailwind', ['variant' => 'minimal']) }}
     </x-ui.page>
 </x-layouts::app>

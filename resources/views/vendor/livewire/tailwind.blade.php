@@ -1,6 +1,11 @@
 {{-- Pagination Livewire mengikuti gaya compact global SanMal.
-     Kompak 40px, permukaan kartu, ringkasan rentang; mekanike wire:click dipertahankan. --}}
+     Variants:
+       - 'integrated': Untuk tabel desktop (menyatu di dalam kartu tabel, tanpa border/shadow ganda)
+       - 'minimal': Untuk halaman mobile / card-based (baris bersih tanpa border pembungkus kartu)
+       - 'default': Otomatis responsif (clean minimalist di mobile, kartu kompak di desktop) --}}
 @php
+    $variant = $variant ?? 'default';
+
     if (! isset($scrollTo)) {
         $scrollTo = 'body';
     }
@@ -20,21 +25,56 @@
         ])
         : null;
 
-    $idleClass = 'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg px-2 text-xs font-medium text-sanmal-text-secondary transition-[transform,background-color,color] duration-150 hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] active:scale-[0.97] dark:hover:bg-sanmal-surface-secondary-dark';
+    $idleClass = 'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg px-2 text-xs font-medium text-sanmal-text-secondary transition-[transform,background-color,color] duration-150 hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] active:scale-[0.97] dark:hover:bg-sanmal-surface-secondary-dark dark:hover:text-sanmal-text-primary-dark';
     $mutedClass = 'inline-flex min-h-10 min-w-10 cursor-not-allowed items-center justify-center rounded-lg text-sanmal-text-muted opacity-40 dark:text-sanmal-text-muted-dark';
-    $currentClass = 'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg bg-sanmal-brand-blue px-2 text-xs font-semibold text-sanmal-brand-blue-foreground';
+    $currentClass = 'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg bg-sanmal-brand-blue px-2 text-xs font-semibold text-sanmal-brand-blue-foreground shadow-sm';
+
+    $hasLastPage = method_exists($paginator, 'lastPage');
+    $lastPage = $hasLastPage ? $paginator->lastPage() : null;
+    $onFirstPage = $paginator->onFirstPage();
+    $onLastPage = $hasLastPage ? ($paginator->currentPage() >= $lastPage) : ! $paginator->hasMorePages();
+
+    $navClass = match ($variant) {
+        'integrated' => 'w-full',
+        'minimal', 'phone', 'tablet' => 'mt-3 mb-1 w-full',
+        default => 'mt-3 mb-1 w-full',
+    };
+
+    $containerClass = match ($variant) {
+        'integrated' => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 w-full',
+        'minimal', 'phone', 'tablet' => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1 py-1 w-full',
+        default => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border-0 bg-transparent shadow-none px-1 py-1 sm:border sm:border-sanmal-border sm:bg-sanmal-surface-card sm:px-3 sm:py-2 sm:shadow-[var(--shadow-sanmal-card)] dark:sm:border-sanmal-border-dark/60 dark:sm:bg-sanmal-surface-card-dark',
+    };
 @endphp
 
-<nav role="navigation" aria-label="{{ __('Navigasi halaman') }}" class="mt-3 mb-1">
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-3 py-2 shadow-[var(--shadow-sanmal-card)] dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+<nav role="navigation" aria-label="{{ __('Navigasi halaman') }}" class="{{ $navClass }}">
+    <div class="{{ $containerClass }}">
         @if ($rangeSummary)
             <p class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $rangeSummary }}</p>
         @else
             <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Tidak ada data') }}</p>
         @endif
 
-        <ul class="flex flex-wrap items-center gap-1 {{ $rangeSummary ? 'w-full justify-center sm:w-auto' : 'flex-1 justify-center' }}">
-            @if ($paginator->onFirstPage())
+        <ul class="flex flex-wrap items-center justify-end gap-1">
+            {{-- Halaman Pertama --}}
+            @if ($onFirstPage)
+                <li>
+                    <span aria-disabled="true" class="{{ $mutedClass }}">
+                        <flux:icon name="chevron-double-left" variant="outline" class="size-4" aria-hidden="true" />
+                        <span class="sr-only">{{ __('Halaman pertama') }}</span>
+                    </span>
+                </li>
+            @else
+                <li>
+                    <button type="button" wire:click="gotoPage(1, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" class="{{ $idleClass }}" aria-label="{{ __('Halaman pertama') }}">
+                        <flux:icon name="chevron-double-left" variant="outline" class="size-4" aria-hidden="true" />
+                        <span class="sr-only">{{ __('Halaman pertama') }}</span>
+                    </button>
+                </li>
+            @endif
+
+            {{-- Halaman Sebelumnya --}}
+            @if ($onFirstPage)
                 <li>
                     <span aria-disabled="true" class="{{ $mutedClass }}">
                         <flux:icon name="chevron-left" variant="outline" class="size-4" aria-hidden="true" />
@@ -50,6 +90,7 @@
                 </li>
             @endif
 
+            {{-- Nomor Halaman (1, 2, ... n) --}}
             @foreach ($elements as $element)
                 @if (is_string($element))
                     <li aria-disabled="true">
@@ -59,7 +100,7 @@
 
                 @if (is_array($element))
                     @foreach ($element as $page => $url)
-                        <li wire:key="paginator-{{ $paginator->getPageName() }}-page{{ $page }}">
+                        <li wire:key="paginator-{{ $paginator->getPageName() }}-{{ $variant }}-page{{ $page }}">
                             @if ($page == $paginator->currentPage())
                                 <span aria-current="page" class="{{ $currentClass }}">
                                     {{ $page }}
@@ -74,6 +115,7 @@
                 @endif
             @endforeach
 
+            {{-- Halaman Selanjutnya --}}
             @if ($paginator->hasMorePages())
                 <li>
                     <button type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" class="{{ $idleClass }}" aria-label="{{ __('Selanjutnya') }}">
@@ -86,6 +128,23 @@
                     <span aria-disabled="true" class="{{ $mutedClass }}">
                         <flux:icon name="chevron-right" variant="outline" class="size-4" aria-hidden="true" />
                         <span class="sr-only">{{ __('Selanjutnya') }}</span>
+                    </span>
+                </li>
+            @endif
+
+            {{-- Halaman Terakhir --}}
+            @if ($hasLastPage && ! $onLastPage)
+                <li>
+                    <button type="button" wire:click="gotoPage({{ $lastPage }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" class="{{ $idleClass }}" aria-label="{{ __('Halaman terakhir') }}">
+                        <flux:icon name="chevron-double-right" variant="outline" class="size-4" aria-hidden="true" />
+                        <span class="sr-only">{{ __('Halaman terakhir') }}</span>
+                    </button>
+                </li>
+            @else
+                <li>
+                    <span aria-disabled="true" class="{{ $mutedClass }}">
+                        <flux:icon name="chevron-double-right" variant="outline" class="size-4" aria-hidden="true" />
+                        <span class="sr-only">{{ __('Halaman terakhir') }}</span>
                     </span>
                 </li>
             @endif

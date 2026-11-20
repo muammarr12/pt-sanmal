@@ -95,6 +95,10 @@
             @empty
                 <x-ui.empty-state :message="__('Tidak ada pengajuan lembur yang cocok.')" />
             @endforelse
+
+            <div class="pt-2">
+                {{ $requests->links('pagination::tailwind', ['variant' => 'minimal']) }}
+            </div>
         </div>
 
         <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
@@ -128,7 +132,10 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+                {{ $requests->links('pagination::tailwind', ['variant' => 'integrated']) }}
+            </div>
         </x-ui.card>
-        {{ $requests->links() }}
     </x-ui.page>
 </x-layouts::app>

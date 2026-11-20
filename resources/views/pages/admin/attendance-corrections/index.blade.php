@@ -75,8 +75,10 @@
                     />
                 @endforelse
             </div>
-        </x-ui.card>
 
-        {{ $corrections->links() }}
+            <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+                {{ $corrections->links('pagination::tailwind', ['variant' => 'integrated']) }}
+            </div>
+        </x-ui.card>
     </x-ui.page>
 </x-layouts::app>

@@ -200,7 +200,7 @@
             @endif
 
             @if ($offices->hasPages())
-                {{ $offices->links() }}
+                {{ $offices->links('pagination::tailwind', ['variant' => 'minimal']) }}
             @endif
         </section>
 
@@ -341,7 +341,7 @@
             @endif
 
             @if ($clients->hasPages())
-                {{ $clients->links() }}
+                {{ $clients->links('pagination::tailwind', ['variant' => 'minimal']) }}
             @endif
         </section>
     </x-ui.page>

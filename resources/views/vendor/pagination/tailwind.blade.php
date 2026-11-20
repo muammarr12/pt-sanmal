@@ -1,5 +1,10 @@
-{{-- Compact is the default; pass ['compact' => false] for the full paginator. --}}
+{{-- Compact is the default; pass ['compact' => false] for the full paginator.
+     Variants:
+       - 'integrated': Untuk tabel desktop (menyatu di dalam kartu tabel, tanpa border/shadow ganda)
+       - 'minimal': Untuk halaman mobile / card-based (baris bersih tanpa border pembungkus kartu)
+       - 'default': Otomatis responsif (clean minimalist di mobile, kartu kompak di desktop) --}}
 @php
+    $variant = $variant ?? 'default';
     $isCompact = $compact ?? true;
     $paginationLabel = $label ?? __('Navigasi halaman');
     $showSummary = $showSummary ?? true;
@@ -15,21 +20,57 @@
         ? 'min-h-10 min-w-10 rounded-lg px-2 text-xs'
         : 'min-h-11 min-w-11 rounded-lg px-2.5 text-sm';
     $iconSize = $isCompact ? 'size-4' : 'size-5';
-    $idleClass = 'inline-flex items-center justify-center text-sanmal-text-secondary transition-[transform,background-color,color] duration-150 hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] active:scale-[0.97] '.$sizeClass;
-    $mutedClass = 'inline-flex cursor-not-allowed items-center justify-center text-sanmal-text-muted opacity-40 '.$sizeClass;
-    $currentClass = 'inline-flex items-center justify-center bg-sanmal-brand-blue font-semibold text-sanmal-brand-blue-foreground '.$sizeClass;
+    $idleClass = 'inline-flex items-center justify-center text-sanmal-text-secondary transition-[transform,background-color,color] duration-150 hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] active:scale-[0.97] dark:hover:bg-sanmal-surface-secondary-dark dark:hover:text-sanmal-text-primary-dark '.$sizeClass;
+    $mutedClass = 'inline-flex cursor-not-allowed items-center justify-center text-sanmal-text-muted opacity-40 dark:text-sanmal-text-muted-dark '.$sizeClass;
+    $currentClass = 'inline-flex items-center justify-center bg-sanmal-brand-blue font-semibold text-sanmal-brand-blue-foreground shadow-sm '.$sizeClass;
+
+    $hasLastPage = method_exists($paginator, 'lastPage');
+    $lastPage = $hasLastPage ? $paginator->lastPage() : null;
+    $onFirstPage = $paginator->onFirstPage();
+    $onLastPage = $hasLastPage ? ($paginator->currentPage() >= $lastPage) : ! $paginator->hasMorePages();
+
+    // Container styling berdasarkan variant
+    $navClass = match ($variant) {
+        'integrated' => 'w-full',
+        'minimal' => 'mt-3 mb-1 w-full',
+        default => ($isCompact ? 'mt-3 mb-1' : 'mt-6 mb-2').' w-full',
+    };
+
+    $containerClass = match ($variant) {
+        'integrated' => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 w-full',
+        'minimal' => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1 py-1 w-full',
+        default => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border-0 bg-transparent shadow-none px-1 py-1 sm:border sm:border-sanmal-border sm:bg-sanmal-surface-card sm:px-3 sm:py-2 sm:shadow-[var(--shadow-sanmal-card)] dark:sm:border-sanmal-border-dark/60 dark:sm:bg-sanmal-surface-card-dark '.($isCompact ? '' : 'sm:px-4 sm:py-3'),
+    };
 @endphp
 
-<nav role="navigation" aria-label="{{ $paginationLabel }}" class="{{ $isCompact ? 'mt-3 mb-1' : 'mt-6 mb-2' }}">
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-3 py-2 shadow-[var(--shadow-sanmal-card)] dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark {{ $isCompact ? '' : 'px-4 py-3' }}">
+<nav role="navigation" aria-label="{{ $paginationLabel }}" class="{{ $navClass }}">
+    <div class="{{ $containerClass }}">
         @if ($rangeSummary)
             <p class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $rangeSummary }}</p>
         @else
             <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Tidak ada data') }}</p>
         @endif
 
-        <ul class="flex flex-wrap items-center gap-1 {{ $rangeSummary ? 'w-full justify-center sm:w-auto' : 'flex-1 justify-center' }}">
-            @if ($paginator->onFirstPage())
+        <ul class="flex flex-wrap items-center justify-end gap-1">
+            {{-- Halaman Pertama --}}
+            @if ($onFirstPage)
+                <li>
+                    <span aria-disabled="true" class="{{ $mutedClass }}">
+                        <flux:icon name="chevron-double-left" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
+                        <span class="sr-only">{{ __('Halaman pertama') }}</span>
+                    </span>
+                </li>
+            @else
+                <li>
+                    <a href="{{ $paginator->url(1) }}" class="{{ $idleClass }}" aria-label="{{ __('Halaman pertama') }}">
+                        <flux:icon name="chevron-double-left" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
+                        <span class="sr-only">{{ __('Halaman pertama') }}</span>
+                    </a>
+                </li>
+            @endif
+
+            {{-- Halaman Sebelumnya --}}
+            @if ($onFirstPage)
                 <li>
                     <span aria-disabled="true" class="{{ $mutedClass }}">
                         <flux:icon name="chevron-left" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
@@ -38,13 +79,14 @@
                 </li>
             @else
                 <li>
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="{{ $idleClass }}">
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="{{ $idleClass }}" aria-label="{{ __('Sebelumnya') }}">
                         <flux:icon name="chevron-left" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
                         <span class="sr-only">{{ __('Sebelumnya') }}</span>
                     </a>
                 </li>
             @endif
 
+            {{-- Nomor Halaman (1, 2, ... n) --}}
             @foreach ($elements as $element)
                 @if (is_string($element))
                     <li aria-disabled="true">
@@ -69,9 +111,10 @@
                 @endif
             @endforeach
 
+            {{-- Halaman Selanjutnya --}}
             @if ($paginator->hasMorePages())
                 <li>
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="{{ $idleClass }}">
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="{{ $idleClass }}" aria-label="{{ __('Selanjutnya') }}">
                         <flux:icon name="chevron-right" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
                         <span class="sr-only">{{ __('Selanjutnya') }}</span>
                     </a>
@@ -81,6 +124,23 @@
                     <span aria-disabled="true" class="{{ $mutedClass }}">
                         <flux:icon name="chevron-right" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
                         <span class="sr-only">{{ __('Selanjutnya') }}</span>
+                    </span>
+                </li>
+            @endif
+
+            {{-- Halaman Terakhir --}}
+            @if ($hasLastPage && ! $onLastPage)
+                <li>
+                    <a href="{{ $paginator->url($lastPage) }}" class="{{ $idleClass }}" aria-label="{{ __('Halaman terakhir') }}">
+                        <flux:icon name="chevron-double-right" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
+                        <span class="sr-only">{{ __('Halaman terakhir') }}</span>
+                    </a>
+                </li>
+            @else
+                <li>
+                    <span aria-disabled="true" class="{{ $mutedClass }}">
+                        <flux:icon name="chevron-double-right" variant="outline" class="{{ $iconSize }}" aria-hidden="true" />
+                        <span class="sr-only">{{ __('Halaman terakhir') }}</span>
                     </span>
                 </li>
             @endif

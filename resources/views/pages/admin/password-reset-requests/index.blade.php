@@ -96,6 +96,6 @@
             @endforelse
         </div>
 
-        {{ $requests->links() }}
+        {{ $requests->links('pagination::tailwind', ['variant' => 'minimal']) }}
     </x-ui.page>
 </x-layouts::app>

@@ -890,9 +890,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 </div>
 
                 @if ($findings->hasPages())
-                    <div class="border-t border-sanmal-border pt-3">
-                        {{ $findings->links() }}
-                    </div>
+                    {{ $findings->links('livewire::tailwind', ['variant' => 'minimal']) }}
                 @endif
             </section>
         @endif
@@ -1062,6 +1060,9 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                         </x-ui.card>
                     @endforeach
 
+                    <div class="col-span-full pt-2">
+                        {{ $records->links('livewire::tailwind', ['variant' => 'minimal']) }}
+                    </div>
                 </div>
             <div class="attendance-desktop-table">
             <flux:table class="w-full">
@@ -1169,8 +1170,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                         @endforeach
                     </flux:table.rows>
                 </flux:table>
+                <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+                    {{ $records->links('livewire::tailwind', ['variant' => 'integrated']) }}
+                </div>
             </div>
-            {{ $records->links() }}
             @foreach ($records as $record)
                 <flux:modal :name="'attendance-detail-'.$record->id" class="max-w-lg">
                     <div class="space-y-4">

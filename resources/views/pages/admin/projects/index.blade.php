@@ -158,8 +158,6 @@
             @endforelse
         </div>
 
-        @if ($projects->hasPages())
-            {{ $projects->links() }}
-        @endif
+        {{ $projects->links('pagination::tailwind', ['variant' => 'minimal']) }}
     </x-ui.page>
 </x-layouts::app>

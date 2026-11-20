@@ -449,6 +449,9 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                             </tbody>
                         @endforeach
                 </table>
+                <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+                    {{ $this->rows->links('livewire::tailwind', ['variant' => 'integrated']) }}
+                </div>
             </x-ui.card>
 
             <div class="daily-attendance-mobile-list grid gap-3 lg:hidden" wire:loading.remove>
@@ -570,6 +573,10 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                         </section>
                     </x-ui.card>
                 @endforeach
+
+                <div class="pt-2">
+                    {{ $this->rows->links('livewire::tailwind', ['variant' => 'minimal']) }}
+                </div>
             </div>
         @else
             <div wire:loading.remove>
@@ -585,7 +592,5 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                 </x-ui.empty-state>
             </div>
         @endif
-
-        {{ $this->rows->links() }}
     </x-ui.page>
 </section>

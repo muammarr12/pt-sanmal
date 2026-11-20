@@ -75,14 +75,6 @@
         </x-admin.filter-panel>
 
         @if ($employees->count())
-            <p class="text-sm text-[var(--sanmal-text-muted)]">
-                {{ __('Menampilkan :from–:to dari :total akun', [
-                    'from' => $employees->firstItem(),
-                    'to' => $employees->lastItem(),
-                    'total' => $employees->total(),
-                ]) }}
-            </p>
-
             <div class="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:hidden">
                 @foreach ($employees as $employee)
                     <article class="min-w-0">
@@ -140,6 +132,10 @@
                         </x-ui.card>
                     </article>
                 @endforeach
+
+                <div class="col-span-full pt-2">
+                    {{ $employees->links('pagination::tailwind', ['variant' => 'minimal']) }}
+                </div>
             </div>
 
             <x-ui.card padding="p-0" class="hidden overflow-hidden xl:block">
@@ -231,6 +227,10 @@
                         </tbody>
                     </table>
                 </div>
+
+                <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+                    {{ $employees->links('pagination::tailwind', ['variant' => 'integrated']) }}
+                </div>
             </x-ui.card>
         @else
             <x-ui.empty-state
@@ -239,7 +239,5 @@
                 :message="__('Belum ada akun yang sesuai dengan filter.')"
             />
         @endif
-
-        {{ $employees->links() }}
     </x-ui.page>
 </x-layouts::app>

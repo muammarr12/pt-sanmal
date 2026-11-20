@@ -120,7 +120,7 @@
             @endforelse
 
             @if ($notifications->hasPages())
-                {{ $notifications->links() }}
+                {{ $notifications->links('pagination::tailwind', ['variant' => 'minimal']) }}
             @endif
         </x-ui.section>
     </x-ui.page>

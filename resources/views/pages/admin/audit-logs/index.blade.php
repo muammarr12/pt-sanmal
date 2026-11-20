@@ -76,6 +76,10 @@
                 </tbody>
             </table>
             </div>
+
+            <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+                {{ $logs->links('pagination::tailwind', ['variant' => 'integrated']) }}
+            </div>
         </x-ui.card>
 
         <div class="md:hidden space-y-3">
@@ -107,8 +111,10 @@
             @empty
                 <x-ui.empty-state dashed :message="__('Belum ada catatan audit.')" />
             @endforelse
-        </div>
 
-        {{ $logs->links() }}
+            <div class="pt-2">
+                {{ $logs->links('pagination::tailwind', ['variant' => 'minimal']) }}
+            </div>
+        </div>
     </x-ui.page>
 </x-layouts::app>

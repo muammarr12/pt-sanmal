@@ -15,6 +15,8 @@ it('renders compact pagination with a range summary and a 40px target', function
         ->toContain('min-h-10 min-w-10')
         ->toContain('Menampilkan')
         ->toContain('aria-label="Riwayat absensi"')
+        ->toContain('Halaman pertama')
+        ->toContain('Halaman terakhir')
         ->not->toContain('rounded-full bg-sanmal-brand-blue');
 });
 
