@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 it('does not register a standalone location detail route', function () {
@@ -35,12 +36,23 @@ it('registers localized resource route names and paths', function (): void {
         ->and(route('admin.proyek.index', absolute: false))->toBe('/admin/proyek');
 });
 
-it('redirects legacy admin resource URLs and preserves query strings', function (string $legacyUrl, string $localizedUrl): void {
+it('returns 404 for legacy admin resource URLs for guests', function (string $legacyUrl): void {
     $this->get($legacyUrl)
-        ->assertRedirect($localizedUrl);
+        ->assertNotFound();
 })->with([
-    ['/admin/clients?sort=name', '/admin/klien?sort=name'],
-    ['/admin/clients/12/edit?tab=account', '/admin/klien/12/edit?tab=account'],
-    ['/admin/locations/create?client_id=4', '/admin/lokasi/create?client_id=4'],
-    ['/admin/projects/9?tab=details', '/admin/proyek/9?tab=details'],
+    '/admin/clients?sort=name',
+    '/admin/clients/12/edit?tab=account',
+    '/admin/locations/create?client_id=4',
+    '/admin/projects/9?tab=details',
+]);
+
+it('returns 404 for legacy admin resource URLs for authenticated users', function (string $legacyUrl): void {
+    $this->actingAs(User::factory()->create())
+        ->get($legacyUrl)
+        ->assertNotFound();
+})->with([
+    '/admin/clients?sort=name',
+    '/admin/clients/12/edit?tab=account',
+    '/admin/locations/create?client_id=4',
+    '/admin/projects/9?tab=details',
 ]);

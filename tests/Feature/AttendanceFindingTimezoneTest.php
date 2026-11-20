@@ -6,7 +6,7 @@ use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
-use App\Services\AttendanceFindingDetector;
+use App\Services\Attendance\AttendanceFindingDetector;
 use Carbon\CarbonImmutable;
 
 it('uses the session timezone and effective local date when an open session crosses midnight', function () {

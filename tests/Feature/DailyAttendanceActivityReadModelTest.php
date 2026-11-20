@@ -18,7 +18,7 @@ use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\User;
-use App\Services\DailyAttendanceActivityReadModel;
+use App\Services\Reporting\DailyAttendanceActivityReadModel;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -44,7 +44,7 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'recorded_at' => Carbon::parse('2026-11-10 01:02:00', 'UTC'),
         'attendance_date' => $date,
         'timezone' => 'Asia/Makassar',
-        'timezone_source' => 'gps',
+        'timezone_source' => 'gps_resolved',
         'location_status' => 'captured',
     ]);
 

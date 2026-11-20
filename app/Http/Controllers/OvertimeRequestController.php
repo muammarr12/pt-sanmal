@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\CreateOvertimeRequest;
+use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\OvertimeState;
 use App\Models\AuditLog;
 use App\Models\OvertimeRequest;

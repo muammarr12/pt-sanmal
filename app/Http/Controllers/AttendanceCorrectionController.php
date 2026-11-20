@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\RecordAttendance;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -31,7 +31,7 @@ class AttendanceCorrectionController extends Controller
             ->limit(30)
             ->get();
 
-        $openSession = RecordAttendance::openSession($employee);
+        $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
 
         return view('pages::employee.koreksi-absensi.create', compact('records', 'openSession'));
     }
@@ -87,7 +87,7 @@ class AttendanceCorrectionController extends Controller
 
                 if ($record === null) {
                     abort_if($anchor->sessionEvents()->where('type', AttendanceType::ClockOut)->exists(), 422, 'Sesi ini sudah memiliki Clock Out.');
-                    abort_if(RecordAttendance::openSession($employee)?->id !== $anchor->id, 422, 'Sesi ini tidak lagi menjadi sesi absensi yang terbuka.');
+                    abort_if(app(AttendanceSessionQuery::class)->openSession($employee)?->id !== $anchor->id, 422, 'Sesi ini tidak lagi menjadi sesi absensi yang terbuka.');
                 }
 
                 $requestedAt = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['requested_recorded_at_local'], $anchor->timezone);

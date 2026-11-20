@@ -14,47 +14,42 @@ Aturan pakai:
   string magis.
 - **Support/Data** = objek bantu (nama file, rentang export, filter).
 
-## Services (`app/Services`)
+## Services (`app/Services/{Attendance,Employee,Reporting,Integrations}`)
 
 | Service | Method utama | Tanggung jawab |
 |---|---|---|
-| `AttendanceReportBuilder` | `build(Builder $employees, Carbon $start, Carbon $end, ?string $reportingTimezone = null, AttendanceFilterData $filters = …, bool $includeOvertime = true, bool $skipNoRecord = false): ReportWorkbook` | Menyusun workbook absensi (Ringkasan + Detail), satu baris per pegawai per tanggal sesi. Dipakai semua export XLSX. |
-| `DailyAttendanceStatusService` | `forEmployeeDate(Employee, Carbon\|string)`, `forEmployeesDateRange(Collection, Carbon\|string, Carbon\|string, ?string $reportingTimezone = null)`, `resolveStatus(Collection $events, Collection $leaveRequests, ?DailyStatusCorrection)`, `label(DailyAttendanceStatus\|string)` | Menentukan status harian dari event absensi + cuti + koreksi. |
-| `DailyAttendanceReportQueryService` | `build(Carbon\|string $date, ?string $search = null, ?string $status = null, string $activity = 'all'): array` | Query rekap harian (rows + metrics). |
-| `DailyAttendanceActivityReadModel` | `forEmployeesDate(Collection, Carbon\|string, array $dailyStatuses): array` | Proyeksi baris aktivitas untuk tampilan rekap. |
-| `DailyAttendanceAttentionService` | `employeeIdsForDate(Collection, Carbon\|string): array` | Menentukan pegawai yang perlu ditinjau pada satu tanggal. |
-| `EmployeeDashboardAggregationService` | `forEmployee(Employee, ?CarbonInterface $now = null): Array` | Agregasi dashboard pegawai. |
-| `EmployeeLeaveRequestListingService` | `filteredRows(Employee, array $filters): Collection`, `sortedRows(Collection, string $sort, string $direction): Collection`, `statusCounts(Collection): array` | Query + sort + hitung status daftar permohonan. |
-| `EmployeeActivePeriodService` | `activeEmployeeIdsForDate(Collection, Carbon\|string $date, ?string $timezone = null): array` | Pegawai aktif (masa kerja) pada satu tanggal. |
-| `EmployeeNumberGenerator` | `preview(): string`, `next(): string` | Nomor induk pegawai. |
-| `AttendanceTimezoneResolver` | `resolveClockIn(WorkType $workType, ?float $latitude, ?float $longitude, ?float $accuracy): array` | Memilih zona waktu saat clock-in (kantor vs onsite). |
-| `AttendanceCalendarService` | `indicatorsForRange(Employee, string $startDate, string $endDate): array` | Indikator kalender absensi. |
-| `AttendanceFindingDetector` | `detectOpenSessions(?CarbonInterface $now = null): int`, `closeForSession(AttendanceRecord $sessionAnchor, string $reason = 'Sesi telah ditutup'): bool` | Deteksi sesi terbuka (command `attendance:detect-findings`). |
-| `AttendanceReverseGeocoder` | `resolve(float $latitude, float $longitude): array` | Reverse geocode absolut. |
-| `AttendanceSelfieDriveBackup` | `backup(AttendanceRecord): AttendanceRecord`, `deleteLocalAfterVerification(AttendanceRecord): AttendanceRecord`, `downloadVerifiedContent(AttendanceRecord): string` | Backup selfie ke Drive lalu hapus lokal. |
-| `GoogleMapsUrlResolver` | `resolve(string $url): ?array`, `isAllowedUrl(string $url): bool` | Validasi URL Google Maps. |
-| `LocationAddressGeocoder` | `reverse(float $latitude, float $longitude): ?string` | Reverse geocode ke alamat. |
+| `Reporting\AttendanceReportBuilder` | `build(Builder $employees, Carbon $start, Carbon $end, ?string $reportingTimezone = null, AttendanceFilterData $filters = …, bool $includeOvertime = true, bool $skipNoRecord = false): ReportWorkbook` | Menyusun workbook absensi (Ringkasan + Detail), satu baris per pegawai per tanggal sesi. Dipakai semua export XLSX. |
+| `Attendance\DailyAttendanceStatusService` | `forEmployeeDate(Employee, Carbon\|string)`, `forEmployeesDateRange(Collection, Carbon\|string, Carbon\|string, ?string $reportingTimezone = null)`, `resolveStatus(Collection $events, Collection $leaveRequests, ?DailyStatusCorrection)`, `label(DailyAttendanceStatus\|string)` | Menentukan status harian dari event absensi + cuti + koreksi. |
+| `Reporting\DailyAttendanceReportQueryService` | `build(Carbon\|string $date, ?string $search = null, ?string $status = null, string $activity = 'all'): array` | Query rekap harian (rows + metrics). |
+| `Reporting\DailyAttendanceActivityReadModel` | `forEmployeesDate(Collection, Carbon\|string, array $dailyStatuses): array` | Proyeksi baris aktivitas untuk tampilan rekap. |
+| `Attendance\DailyAttendanceAttentionService` | `employeeIdsForDate(Collection, Carbon\|string): array` | Menentukan pegawai yang perlu ditinjau pada satu tanggal. |
+| `Employee\EmployeeDashboardAggregationService` | `forEmployee(Employee, ?CarbonInterface $now = null): Array` | Agregasi dashboard pegawai. |
+| `Employee\EmployeeLeaveRequestListingService` | `filteredRows(Employee, array $filters): Collection`, `sortedRows(Collection, string $sort, string $direction): Collection`, `statusCounts(Collection): array` | Query + sort + hitung status daftar permohonan. |
+| `Employee\EmployeeActivePeriodService` | `activeEmployeeIdsForDate(Collection, Carbon\|string $date, ?string $timezone = null): array` | Pegawai aktif (masa kerja) pada satu tanggal. |
+| `Employee\EmployeeNumberGenerator` | `preview(): string`, `next(): string` | Nomor induk pegawai. |
+| `Attendance\AttendanceTimezoneResolver` | `resolveClockIn(WorkType $workType, ?float $latitude, ?float $longitude, ?float $accuracy): array` | Memilih zona waktu saat clock-in (kantor vs onsite). |
+| `Attendance\AttendanceCalendarService` | `indicatorsForRange(Employee, string $startDate, string $endDate): array` | Indikator kalender absensi. |
+| `Attendance\AttendanceFindingDetector` | `detectOpenSessions(?CarbonInterface $now = null): int`, `closeForSession(AttendanceRecord $sessionAnchor, string $reason = 'Sesi telah ditutup'): bool` | Deteksi sesi terbuka (command `attendance:detect-findings`). |
+| `Integrations\AttendanceReverseGeocoder`, `Integrations\LocationAddressGeocoder` | `resolve(...)`, `reverse(...)` | Integrasi reverse geocoding. |
+| `Integrations\AttendanceSelfieDriveBackup` | `backup(AttendanceRecord): AttendanceRecord`, `deleteLocalAfterVerification(AttendanceRecord): AttendanceRecord`, `downloadVerifiedContent(AttendanceRecord): string` | Backup selfie ke Drive lalu hapus lokal. |
+| `Integrations\GoogleMapsUrlResolver` | `resolve(string $url): ?array`, `isAllowedUrl(string $url): bool` | Validasi URL Google Maps. |
 
 ## Actions (`app/Actions`)
 
 | Action | Method | Tanggung jawab |
 |---|---|---|
-| `RecordAttendance` | `openSession(Employee): ?AttendanceRecord`, `hasClockInOnDate(Employee, string $date): bool`, `availableForAttendance(): Builder`, `officeLocations(): Builder`, `handle(Employee, AttendanceType, ?WorkType, $locationId, $projectId, ?float $latitude, ?float $longitude, ?float $accuracy, UploadedFile $selfie, SelfieSource, ?string $addressSnapshot = null, ?CarbonInterface $capturedAt = null): AttendanceRecord` | Inti clock-in/clock-out + validasi lokasi/foto. |
-| `ConfirmOvertimeStart` | `handle(Employee, OvertimeRequest, ?float $latitude, ?float $longitude, ?float $accuracy, ?string $addressSnapshot, UploadedFile $selfie, SelfieSource $selfieSource = Camera, ?CarbonInterface $capturedAt = null): AttendanceRecord` | Foto mulai lembur. |
-| `CreateOvertimeRequest` | `handle(Employee, ?string $reason, string $scheduledStartLocal): OvertimeRequest` | Buat pengajuan lembur. |
-| `ReviewAttendanceFinding` | `start(AttendanceFinding, User): AttendanceFinding`, `resolve(AttendanceFinding, User, string $note)`, `dismiss(AttendanceFinding, User, string $reason)` | Tinjau temuan absensi. |
-| `ApproveAttendanceCorrection` | `handle(AttendanceCorrection, User, string $decision, ?string $reviewNote = null): void` | Putuskan koreksi absensi. |
-| `RequestEmployeePasswordReset` | `handle(string $email): void` | Buat permintaan reset password. |
-| `CompleteEmployeePasswordReset` | `handle(string $token, string $password): void` | Simpan password reset. |
-| `CompleteFirstPasswordChange` | `handle(User, string $password): void` | Simpan password pertama. |
-| `CompleteEmployeeActivation` | `handle(string $token, string $password): User` | Aktivasi akun pegawai. |
-| `Admin\Employees\CreateEmployee` | `handle(array $data): Employee` | Buat pegawai (nomor, user, kredensial). |
-| `Admin\Employees\UpdateEmployee` | `handle(Employee, array $data): Employee` | Ubah pegawai. |
-| `Admin\Employees\IssueEmployeeActivation` | `handle(User): bool` | Kirim email aktivasi. |
-| `Admin\Employees\RevealTemporaryPassword` | `handle(Employee): string` | Baca password sementara. |
-| `Admin\Employees\RotateTemporaryPassword` | `handle(Employee): void` | Regenerasi password sementara. |
-| `Admin\Employees\ApprovePasswordReset` | `handle(PasswordResetRequest, User, ?string $note = null): bool` | Setujui reset password + token. |
+| `Attendance\RecordAttendance` | `handle(Employee, AttendanceType, ?WorkType, $locationId, $projectId, ?float $latitude, ?float $longitude, ?float $accuracy, UploadedFile $selfie, SelfieSource, ?string $addressSnapshot = null, ?CarbonInterface $capturedAt = null): AttendanceRecord` | Inti clock-in/clock-out + validasi lokasi/foto dan transaksi pencatatan. |
+| `Overtime\ConfirmOvertimeStart`, `Overtime\CreateOvertimeRequest` | `handle(...)` | Konfirmasi mulai dan pengajuan lembur. |
+| `Employee\Administration\*` | `handle(...)` | Pengelolaan pegawai dan reset password oleh admin. |
+| `Attendance\ReviewAttendanceFinding`, `Attendance\ApproveAttendanceCorrection` | `handle(...)`, `start(...)`, `resolve(...)`, `dismiss(...)` | Tinjau temuan dan putuskan koreksi absensi. |
+| `Employee\CompleteEmployeeActivation`, `CompleteEmployeePasswordReset`, `CompleteFirstPasswordChange`, `RequestEmployeePasswordReset` | `handle(...)` | Aktivasi akun dan alur reset password pegawai. |
 | `Fortify\ResetUserPassword` | `reset(User, array $input): void` | Reset password bawaan Fortify. |
+
+## Query pembacaan
+
+| Class | Method | Tanggung jawab |
+|---|---|---|
+| `App\Queries\Attendance\AttendanceSessionQuery` | `openSession(Employee)`, `hasClockInOnDate(Employee, string)`, `availableProjects()`, `officeLocations()` | Query sesi dan pilihan lokasi/proyek untuk halaman absensi. `RecordAttendance` hanya menangani pencatatan dan transaksi. |
 
 ## Enums (`app/Enums`)
 
@@ -83,16 +78,16 @@ dan `->value` saat menyimpan ke DB.
 | Class | Keterangan |
 |---|---|
 | `App\Data\Attendance\AttendanceFilterData` | DTO filter absensi (`from`, `to`, `employeeId`, `clientId`, `locationId`, `projectId`, `search`, `attendanceType`, `workType`) |
-| `App\Filters\AttendanceRecordFilter` | Filter query record absensi |
-| `App\Support\AttendanceDateFilter` | Konversi rentang tanggal |
-| `App\Support\AttendanceEvidence` | Pembaca bukti selfie/lokasi |
-| `App\Support\AttendanceLocation` | Nilai lokasi + zona waktu |
-| `App\Support\AttendanceSelfie` | Nilai selfie |
-| `App\Support\AttendanceSessionTimeline` | Garis masa sesi absensi |
-| `App\Support\ExportRangeOptions` | Opsi rentang export (preset + custom) |
-| `App\Support\ReportFileName` | Penamaan file export |
-| `App\Support\ReportCell` | Sel workbook |
-| `App\Support\ReportPhotoThumbnail` | Thumbnail foto di laporan |
+| `App\Filters\Attendance\AttendanceRecordFilter` | Filter query record absensi |
+| `App\Support\Attendance\AttendanceDateFilter` | Konversi rentang tanggal |
+| `App\Support\Attendance\AttendanceEvidence` | Pembaca bukti selfie/lokasi |
+| `App\Support\Attendance\AttendanceLocation` | Nilai lokasi + zona waktu |
+| `App\Support\Attendance\AttendanceSelfie` | Nilai selfie |
+| `App\Support\Attendance\AttendanceSessionTimeline` | Garis masa sesi absensi |
+| `App\Support\Reporting\ExportRangeOptions` | Opsi rentang export (preset + custom) |
+| `App\Support\Reporting\ReportFileName` | Penamaan file export |
+| `App\Support\Reporting\ReportCell` | Sel workbook |
+| `App\Support\Reporting\ReportPhotoThumbnail` | Thumbnail foto di laporan |
 
 ## Exports & Notifications
 

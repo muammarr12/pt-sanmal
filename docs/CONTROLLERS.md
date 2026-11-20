@@ -30,6 +30,12 @@ Controller **tidak** berisi logika domain berat: panggil Action/Service. Validas
 dilakukan inline dengan `validator()` / `$request->validate()` (tidak ada class
 `FormRequest`).
 
+Class bisnis dikelompokkan berdasarkan domain: Actions berada di
+`app/Actions/Attendance`, `Overtime`, dan `Employee` (dengan administrasi
+pegawai di `Employee/Administration`); Services berada di `app/Services/Attendance`,
+`Employee`, `Reporting`, dan `Integrations`. Query pembacaan sesi absensi berada
+di `app/Queries/Attendance/AttendanceSessionQuery`.
+
 ## HTTP Controllers
 
 ### Autentikasi & Akun
@@ -107,10 +113,10 @@ dilakukan inline dengan `validator()` / `$request->validate()` (tidak ada class
 
 | Controller | Method | Keterangan |
 |---|---|---|
-| `AdminClientController` | `index`, `show`, `create`, `store`, `edit`, `update` | Resource `clients` (tanpa `destroy`) |
-| `AdminLocationController` | `index(Request): RedirectResponse` | **Redirect** ke `admin.clients.index` (query ikut) |
-| | `create(Request): View`, `store(Request)`, `edit(Location)`, `update(Request, Location)` | Resource `locations` (tanpa `show`/`destroy`) |
-| `AdminProjectController` | `index`, `create`, `store`, `edit`, `update` | Resource `projects` (tanpa `show`/`destroy`) |
+| `AdminClientController` | `index`, `show`, `create`, `store`, `edit`, `update` | Resource `klien` (tanpa `destroy`) |
+| `AdminLocationController` | `index(Request): RedirectResponse` | **Redirect** ke `admin.klien.index` (query ikut) |
+| | `create(Request): View`, `store(Request)`, `edit(Location)`, `update(Request, Location)` | Resource `lokasi` (tanpa `show`/`destroy`) |
+| `AdminProjectController` | `index`, `create`, `store`, `edit`, `update` | Resource `proyek` (tanpa `show`/`destroy`) |
 | `AdminLocationGeocodingController` | `resolveGoogleMapsUrl(Request, GoogleMapsUrlResolver): JsonResponse` | Validasi/resolve URL Maps |
 | | `reverse(Request, LocationAddressGeocoder): JsonResponse` | Reverse geocode |
 
@@ -156,7 +162,7 @@ Logika halaman (state, validasi, aksi) ada di view tersebut, bukan di controller
 ## Catatan untuk agent
 
 - `AdminLocationController::index` **redirect**, bukan daftar. Daftar lokasi
-  terdapat di `admin.clients.index` (dua paginator: `page` untuk client,
+  terdapat di `admin.klien.index` (dua paginator: `page` untuk client,
   `office_page` untuk kantor).
 - `AdminDailyAttendanceController::daily()` **tidak dipakai route mana pun**
   (rekap harian sekarang Livewire). Jangan menambahkan logika di sana; pakai

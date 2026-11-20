@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\ReviewAttendanceFinding;
+use App\Actions\Attendance\ReviewAttendanceFinding;
 use App\Enums\AttendanceFindingPriority;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;

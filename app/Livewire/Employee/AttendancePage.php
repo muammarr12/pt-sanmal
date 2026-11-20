@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Employee;
 
-use App\Actions\ConfirmOvertimeStart;
-use App\Actions\CreateOvertimeRequest;
-use App\Actions\RecordAttendance;
+use App\Actions\Attendance\RecordAttendance;
+use App\Actions\Overtime\ConfirmOvertimeStart;
+use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\AttendanceType;
 use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
@@ -13,9 +13,10 @@ use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Models\User;
-use App\Services\AttendanceCalendarService;
-use App\Services\DailyAttendanceStatusService;
-use App\Support\AttendanceEvidence;
+use App\Queries\Attendance\AttendanceSessionQuery;
+use App\Services\Attendance\AttendanceCalendarService;
+use App\Services\Attendance\DailyAttendanceStatusService;
+use App\Support\Attendance\AttendanceEvidence;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -91,13 +92,13 @@ use Livewire\WithFileUploads;
     #[Computed]
     public function openSession(): ?AttendanceRecord
     {
-        return RecordAttendance::openSession($this->employee);
+        return app(AttendanceSessionQuery::class)->openSession($this->employee);
     }
 
     #[Computed]
     public function hasClockInToday(): bool
     {
-        return RecordAttendance::hasClockInOnDate(
+        return app(AttendanceSessionQuery::class)->hasClockInOnDate(
             $this->employee,
             now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString(),
         );
@@ -106,13 +107,13 @@ use Livewire\WithFileUploads;
     #[Computed]
     public function officeLocations(): Collection
     {
-        return RecordAttendance::officeLocations()->get();
+        return app(AttendanceSessionQuery::class)->officeLocations()->get();
     }
 
     #[Computed]
     public function projects(): Collection
     {
-        return RecordAttendance::availableForAttendance()->get();
+        return app(AttendanceSessionQuery::class)->availableProjects()->get();
     }
 
     #[Computed]

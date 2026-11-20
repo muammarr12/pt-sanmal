@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\DriveBackupStatus;
 use App\Models\AttendanceRecord;
-use App\Services\AttendanceSelfieDriveBackup;
-use App\Support\AttendanceSelfie;
+use App\Services\Integrations\AttendanceSelfieDriveBackup;
+use App\Support\Attendance\AttendanceSelfie;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;

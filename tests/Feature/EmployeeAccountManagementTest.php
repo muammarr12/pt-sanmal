@@ -10,7 +10,7 @@ use App\Models\PasswordResetRequest;
 use App\Models\User;
 use App\Notifications\AccountSecurityNotification;
 use App\Notifications\EmployeeAccountActivationNotification;
-use App\Services\EmployeeNumberGenerator;
+use App\Services\Employee\EmployeeNumberGenerator;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;

@@ -1,14 +1,14 @@
 <?php
 
-use App\Actions\RecordAttendance;
-use App\Actions\ReviewAttendanceFinding;
+use App\Actions\Attendance\RecordAttendance;
+use App\Actions\Attendance\ReviewAttendanceFinding;
 use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\ProjectStatus;
 use App\Enums\WorkType;
-use App\Filters\AttendanceRecordFilter;
+use App\Filters\Attendance\AttendanceRecordFilter;
 use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Client;
@@ -16,8 +16,8 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
-use App\Support\AttendanceDateFilter;
-use App\Support\ExportRangeOptions;
+use App\Support\Attendance\AttendanceDateFilter;
+use App\Support\Reporting\ExportRangeOptions;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;

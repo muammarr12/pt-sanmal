@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\RecordAttendance;
+use App\Actions\Attendance\RecordAttendance;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\UserRole;
 use App\Livewire\Employee\LeaveRequestsList;
@@ -9,7 +9,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
-use App\Services\DailyAttendanceStatusService;
+use App\Services\Attendance\DailyAttendanceStatusService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\ApproveAttendanceCorrection;
+use App\Actions\Attendance\ApproveAttendanceCorrection;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Models\AttendanceCorrection;
@@ -10,7 +10,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Notifications\AttendanceCorrectedNotification;
-use App\Support\AttendanceSessionTimeline;
+use App\Support\Attendance\AttendanceSessionTimeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

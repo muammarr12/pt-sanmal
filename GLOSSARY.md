@@ -21,7 +21,7 @@ Tujuan: konsistensi terminologi antara kode, database, UI, dan dokumentasi.
 | clock-out | clock_out | Absensi pulang (`AttendanceType::clock_out`) |
 | mulai lembur | overtime_start | Absensi mulai lembur (`AttendanceType::overtime_start`) |
 | sesi absensi | attendance session | Satu sesi absensi yang dibuka saat clock-in dan ditutup saat clock-out |
-| sesi terbuka | open session | Sesi absensi yang belum di-clock-out (`RecordAttendance::openSession`) |
+| sesi terbuka | open session | Sesi absensi yang belum di-clock-out (`AttendanceSessionQuery::openSession`) |
 | rekap harian | daily attendance | Rekap status kehadiran harian per pegawai |
 | riwayat absensi | attendance history | Daftar riwayat absensi lengkap per pegawai |
 | koreksi absensi | attendance correction | Pengajuan koreksi waktu absensi yang perlu disetujui admin |
@@ -67,8 +67,9 @@ Tujuan: konsistensi terminologi antara kode, database, UI, dan dokumentasi.
 
 | Istilah | English | Keterangan |
 |---|---|---|
-| Action | Action | Class di `app/Actions/` dengan method `handle()`; satu aksi transaksional |
-| Service | Service | Class di `app/Services/`; logika domain yang dipakai ulang / injectable |
+| Action | Action | Class di `app/Actions/{Attendance,Overtime,Employee}/` dengan method aksi; satu aksi transaksional |
+| Service | Service | Class di `app/Services/{Attendance,Employee,Reporting,Integrations}/`; logika domain yang dipakai ulang / injectable |
+| Query object | Query object | Class di `app/Queries/` untuk membaca data tanpa mencampur operasi pencatatan |
 | Livewire SFC | Livewire SFC | Single-File Component: view `⚡*.blade.php` dengan state & aksi di view yang sama |
 | Livewire class component | Livewire class component | Class di `app/Livewire/` dengan state & aksi; view Blade-only di `resources/views/livewire/` |
 | anonymous SFC | anonymous SFC | Komponen Livewire tanpa class PHP, diakses via `pages::*` namespace |
@@ -85,8 +86,8 @@ Tujuan: konsistensi terminologi antara kode, database, UI, dan dokumentasi.
 ## Aturan Penamaan
 
 - **File enum:** `app/Enums/*.php`, TitleCase (mis. `AttendanceType`, `WorkType`)
-- **File Action:** `app/Actions/*.php`, TitleCase (mis. `RecordAttendance`, `CreateOvertimeRequest`)
-- **File Service:** `app/Services/*.php`, TitleCase (mis. `DailyAttendanceStatusService`)
+- **File Action:** `app/Actions/{Attendance,Overtime,Employee}/`, TitleCase (mis. `Attendance/RecordAttendance`, `Overtime/CreateOvertimeRequest`)
+- **File Service:** `app/Services/{Attendance,Employee,Reporting,Integrations}/`, TitleCase (mis. `Attendance/DailyAttendanceStatusService`)
 - **Komponen Livewire class:** `app/Livewire/Employee/*.php`, TitleCase (mis. `AttendancePage`)
 - **View Blade-only class component:** `resources/views/livewire/employee/*.blade.php`, kebab-case (mis. `attendance-page.blade.php`)
 - **View anonim SFC:** `resources/views/pages/**/⚡*.blade.php`, awalan `⚡`

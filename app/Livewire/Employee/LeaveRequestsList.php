@@ -3,7 +3,7 @@
 namespace App\Livewire\Employee;
 
 use App\Models\Employee;
-use App\Services\EmployeeLeaveRequestListingService;
+use App\Services\Employee\EmployeeLeaveRequestListingService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\AttendanceReverseGeocoder;
+use App\Services\Integrations\AttendanceReverseGeocoder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

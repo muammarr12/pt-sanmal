@@ -15,8 +15,8 @@ use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\User;
-use App\Services\DailyAttendanceStatusService;
-use App\Services\EmployeeDashboardAggregationService;
+use App\Services\Attendance\DailyAttendanceStatusService;
+use App\Services\Employee\EmployeeDashboardAggregationService;
 use Carbon\Carbon;
 
 test('guests are redirected to the login page', function () {

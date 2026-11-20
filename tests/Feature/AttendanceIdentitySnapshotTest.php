@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\RecordAttendance;
+use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
@@ -13,7 +13,7 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
-use App\Support\AttendanceSelfie;
+use App\Support\Attendance\AttendanceSelfie;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 

@@ -8,9 +8,9 @@ use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
-use App\Services\DailyAttendanceStatusService;
-use App\Services\EmployeeDashboardAggregationService;
-use App\Support\AttendanceDateFilter;
+use App\Services\Attendance\DailyAttendanceStatusService;
+use App\Services\Employee\EmployeeDashboardAggregationService;
+use App\Support\Attendance\AttendanceDateFilter;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 

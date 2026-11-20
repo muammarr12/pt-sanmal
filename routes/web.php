@@ -172,15 +172,6 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
         });
 });
 
-foreach (['clients' => 'klien', 'locations' => 'lokasi', 'projects' => 'proyek'] as $oldPath => $newPath) {
-    Route::get('admin/'.$oldPath.'/{path?}', function (Request $request, ?string $path = null) use ($newPath) {
-        $destination = '/admin/'.$newPath.($path ? '/'.$path : '');
-        $query = $request->getQueryString();
-
-        return redirect()->to($destination.($query ? '?'.$query : ''), 301);
-    })->where('path', '.*');
-}
-
 Route::get('exports/download/{file}', function (string $file) {
     if (basename($file) !== $file || ! preg_match('/^[A-Za-z0-9_\-\.]+$/', $file)) {
         abort(404);
@@ -206,7 +197,18 @@ Route::get('exports/download/{file}', function (string $file) {
     return Storage::disk('local')->download($path);
 })->name('exports.download')->middleware(['auth', EnsureUserIsActive::class]);
 
-Route::fallback(function () {
+Route::fallback(function (Request $request) {
+    if ($request->is(
+        'admin/clients',
+        'admin/clients/*',
+        'admin/locations',
+        'admin/locations/*',
+        'admin/projects',
+        'admin/projects/*',
+    )) {
+        abort(404);
+    }
+
     return auth()->check() ? abort(404) : redirect()->route('login');
 });
 

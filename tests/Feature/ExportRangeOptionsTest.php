@@ -4,7 +4,7 @@ use App\Enums\UserRole;
 use App\Jobs\ExportAttendanceReport;
 use App\Models\Employee;
 use App\Models\User;
-use App\Support\ExportRangeOptions;
+use App\Support\Reporting\ExportRangeOptions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;

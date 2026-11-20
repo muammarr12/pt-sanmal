@@ -2,8 +2,8 @@
 
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
-use App\Services\DailyAttendanceReportQueryService;
-use App\Support\ExportRangeOptions;
+use App\Services\Reporting\DailyAttendanceReportQueryService;
+use App\Support\Reporting\ExportRangeOptions;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;

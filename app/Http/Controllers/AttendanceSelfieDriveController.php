@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AttendanceRecord;
-use App\Services\AttendanceSelfieDriveBackup;
+use App\Services\Integrations\AttendanceSelfieDriveBackup;
 use Illuminate\Http\RedirectResponse;
 use Throwable;
 

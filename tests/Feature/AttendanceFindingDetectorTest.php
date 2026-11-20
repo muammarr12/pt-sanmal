@@ -11,7 +11,7 @@ use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Models\User;
-use App\Services\AttendanceFindingDetector;
+use App\Services\Attendance\AttendanceFindingDetector;
 use Carbon\CarbonImmutable;
 
 function detectorEmployee(): Employee

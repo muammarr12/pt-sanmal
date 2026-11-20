@@ -18,11 +18,12 @@ Panduan orientasi untuk agent yang bekerja di SanMal. Untuk daftar endpoint liha
 | `routes/web.php`, `routes/settings.php`, `routes/console.php` | Semua route aplikasi + jadwal command |
 | `app/Http/Controllers` | Controller HTTP (tipis, delegasi ke Action/Service) |
 | `app/Livewire` | Komponen Livewire berclass |
-| `app/Actions` | Aksi transaksional (`handle()`) |
-| `app/Services` | Logika domain yang dipakai ulang |
+| `app/Actions/Attendance`, `Overtime`, `Employee` | Aksi bisnis per domain; `Fortify` tetap untuk integrasi autentikasi |
+| `app/Services/Attendance`, `Employee`, `Reporting`, `Integrations` | Logika domain dan integrasi yang dipakai ulang |
+| `app/Queries/Attendance` | Query pembacaan sesi absensi, terpisah dari aksi pencatatan |
 | `app/Enums` | Semua state tetap |
 | `app/Models` | Eloquent |
-| `app/Support`, `app/Data`, `app/Filters` | Objek bantu |
+| `app/Support/Attendance`, `app/Support/Reporting`, `app/Data`, `app/Filters` | Objek bantu dan filter terkelompok sesuai domain |
 | `resources/views/pages/**` | View halaman Blade (anonim SFC Livewire `⚡*.blade.php`) |
 | `resources/views/livewire/**` | View Blade-only untuk komponen Livewire berclass (`app/Livewire/...`) |
 | `resources/views/components/ui/**` | Komponen UI reusable (`x-ui.*`) |
@@ -117,7 +118,7 @@ yang dipakai ulang (contoh: `App\Livewire\Employee\LeaveRequestsList`).
 
 1. Route di `routes/web.php` (nama Indonesia, middleware grup yang sesuai).
 2. Controller tipis **atau** halaman Livewire (anonim SFC `⚡` **atau** komponen berclass di `app/Livewire/`) (jika interaktif).
-3. Logika bisnis di `app/Actions` (satu aksi) atau `app/Services` (dipakai ulang).
+3. Logika bisnis di `app/Actions/{Attendance,Overtime,Employee}` (satu aksi), `app/Services/{Attendance,Employee,Reporting,Integrations}` (dipakai ulang), atau `app/Queries` untuk query pembacaan.
 4. State tetap di `app/Enums` + `label()`.
 5. View memakai `x-ui.*` dan token `sanmal-*`; copy Indonesia.
 6. Test Pest yang membuktikan perilaku (bukan sekadar class ada).

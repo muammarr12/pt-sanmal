@@ -1,7 +1,7 @@
 <?php
 
 use App\Data\Attendance\AttendanceFilterData;
-use App\Filters\AttendanceRecordFilter;
+use App\Filters\Attendance\AttendanceRecordFilter;
 use App\Models\AttendanceRecord;
 
 it('defaults the admin reporting timezone to WITA', function () {

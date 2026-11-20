@@ -26,10 +26,10 @@ php artisan route:list --path=admin             # memfilter sebagian
 | Route bawaan Fortify | 9 |
 | Area pegawai (auth penuh) | 26 |
 | Settings (`routes/settings.php`) | 5 |
-| Area Admin (`/admin`) | 53 |
+| Area Admin (`/admin`) | 50 |
 | Health check | 1 |
 | Fallback | 1 |
-| **Total** | **104** |
+| **Total** | **101** |
 
 Konvensi:
 
@@ -185,24 +185,24 @@ Middleware group: `auth`, `auth.session`, `EnsureUserIsActive`,
 
 | Method | URI | Name | Action |
 |---|---|---|---|
-| GET | `/admin/clients` | `admin.clients.index` | `AdminClientController@index` |
-| GET | `/admin/clients/create` | `admin.clients.create` | `AdminClientController@create` |
-| POST | `/admin/clients` | `admin.clients.store` | `AdminClientController@store` |
-| GET | `/admin/clients/{client}` | `admin.clients.show` | `AdminClientController@show` |
-| GET | `/admin/clients/{client}/edit` | `admin.clients.edit` | `AdminClientController@edit` |
-| PUT/PATCH | `/admin/clients/{client}` | `admin.clients.update` | `AdminClientController@update` |
-| GET | `/admin/locations` | `admin.locations.index` | `AdminLocationController@index` |
-| GET | `/admin/locations/create` | `admin.locations.create` | `AdminLocationController@create` |
-| POST | `/admin/locations` | `admin.locations.store` | `AdminLocationController@store` |
-| GET | `/admin/locations/{location}/edit` | `admin.locations.edit` | `AdminLocationController@edit` |
-| PUT/PATCH | `/admin/locations/{location}` | `admin.locations.update` | `AdminLocationController@update` |
-| GET | `/admin/locations/google-maps/resolve` | `admin.locations.google-maps.resolve` | `AdminLocationGeocodingController@resolveGoogleMapsUrl`; throttle 10/menit |
-| GET | `/admin/locations/address-reverse` | `admin.locations.address-reverse` | `AdminLocationGeocodingController@reverse`; throttle 30/menit |
-| GET | `/admin/projects` | `admin.projects.index` | `AdminProjectController@index` |
-| GET | `/admin/projects/create` | `admin.projects.create` | `AdminProjectController@create` |
-| POST | `/admin/projects` | `admin.projects.store` | `AdminProjectController@store` |
-| GET | `/admin/projects/{project}/edit` | `admin.projects.edit` | `AdminProjectController@edit` |
-| PUT/PATCH | `/admin/projects/{project}` | `admin.projects.update` | `AdminProjectController@update` |
+| GET | `/admin/klien` | `admin.klien.index` | `AdminClientController@index` |
+| GET | `/admin/klien/create` | `admin.klien.create` | `AdminClientController@create` |
+| POST | `/admin/klien` | `admin.klien.store` | `AdminClientController@store` |
+| GET | `/admin/klien/{client}` | `admin.klien.show` | `AdminClientController@show` |
+| GET | `/admin/klien/{client}/edit` | `admin.klien.edit` | `AdminClientController@edit` |
+| PUT/PATCH | `/admin/klien/{client}` | `admin.klien.update` | `AdminClientController@update` |
+| GET | `/admin/lokasi` | `admin.lokasi.index` | `AdminLocationController@index` |
+| GET | `/admin/lokasi/create` | `admin.lokasi.create` | `AdminLocationController@create` |
+| POST | `/admin/lokasi` | `admin.lokasi.store` | `AdminLocationController@store` |
+| GET | `/admin/lokasi/{location}/edit` | `admin.lokasi.edit` | `AdminLocationController@edit` |
+| PUT/PATCH | `/admin/lokasi/{location}` | `admin.lokasi.update` | `AdminLocationController@update` |
+| GET | `/admin/lokasi/google-maps/resolve` | `admin.lokasi.google-maps.resolve` | `AdminLocationGeocodingController@resolveGoogleMapsUrl`; throttle 10/menit |
+| GET | `/admin/lokasi/address-reverse` | `admin.lokasi.address-reverse` | `AdminLocationGeocodingController@reverse`; throttle 30/menit |
+| GET | `/admin/proyek` | `admin.proyek.index` | `AdminProjectController@index` |
+| GET | `/admin/proyek/create` | `admin.proyek.create` | `AdminProjectController@create` |
+| POST | `/admin/proyek` | `admin.proyek.store` | `AdminProjectController@store` |
+| GET | `/admin/proyek/{project}/edit` | `admin.proyek.edit` | `AdminProjectController@edit` |
+| PUT/PATCH | `/admin/proyek/{project}` | `admin.proyek.update` | `AdminProjectController@update` |
 
 > `Route::resource(..., except: ['destroy','show'])` untuk `locations` dan
 > `projects`; `clients` hanya mengecualikan `destroy`. Detail lokasi/proyek
@@ -272,7 +272,7 @@ controller HTTP.
 | Method | URI | Name | Keterangan |
 |---|---|---|---|
 | GET | `/up` | — | Health check (`bootstrap/app.php`); mengembalikan 200 OK |
-| fallback | `*` | — | Guest → redirect `login`; auth → 404 |
+| fallback | `*` | — | Guest → redirect `login`; auth → 404. Path admin berbahasa Inggris yang pernah dipakai untuk klien/lokasi/proyek (termasuk nested path) → 404 untuk semua pengguna. |
 
 ## 9. Console Commands
 

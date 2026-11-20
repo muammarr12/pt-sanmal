@@ -1,8 +1,8 @@
 <?php
 
-use App\Actions\ConfirmOvertimeStart;
-use App\Actions\CreateOvertimeRequest;
-use App\Actions\RecordAttendance;
+use App\Actions\Attendance\RecordAttendance;
+use App\Actions\Overtime\ConfirmOvertimeStart;
+use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
@@ -18,7 +18,8 @@ use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Notifications\OvertimeScheduleNotification;
-use App\Services\DailyAttendanceStatusService;
+use App\Queries\Attendance\AttendanceSessionQuery;
+use App\Services\Attendance\DailyAttendanceStatusService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -154,7 +155,7 @@ it('records overtime photo confirmation without closing the work session', funct
 
     expect($record->type)->toBe(AttendanceType::OvertimeStart)
         ->and($record->address_snapshot)->toBe('Kassi-Kassi, Makassar')
-        ->and(RecordAttendance::openSession($employee)?->id)->toBe($clockIn->id)
+        ->and(app(AttendanceSessionQuery::class)->openSession($employee)?->id)->toBe($clockIn->id)
         ->and($overtime->fresh()->state)->toBe(OvertimeState::InProgress)
         ->and($overtime->fresh()->photo_confirmed_at)->not->toBeNull();
 });
@@ -759,7 +760,7 @@ it('keeps a cross-midnight session open until clock-out even after 24 hours', fu
     $clockIn = overtimeClockIn($employee);
     $clockIn->update(['recorded_at' => now()->subHours(30)]);
 
-    expect(RecordAttendance::openSession($employee)?->id)->toBe($clockIn->id);
+    expect(app(AttendanceSessionQuery::class)->openSession($employee)?->id)->toBe($clockIn->id);
 });
 
 it('shows the used-session state after the employee has clocked out today', function () {

@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Admin\Employees\CreateEmployee;
-use App\Actions\Admin\Employees\IssueEmployeeActivation;
-use App\Actions\Admin\Employees\RevealTemporaryPassword;
-use App\Actions\Admin\Employees\RotateTemporaryPassword;
-use App\Actions\Admin\Employees\UpdateEmployee;
+use App\Actions\Employee\Administration\CreateEmployee;
+use App\Actions\Employee\Administration\IssueEmployeeActivation;
+use App\Actions\Employee\Administration\RevealTemporaryPassword;
+use App\Actions\Employee\Administration\RotateTemporaryPassword;
+use App\Actions\Employee\Administration\UpdateEmployee;
 use App\Enums\AdminPosition;
 use App\Enums\EmployeePosition;
 use App\Enums\UserRole;
 use App\Models\Employee;
 use App\Notifications\AccountSecurityNotification;
-use App\Services\EmployeeNumberGenerator;
+use App\Services\Employee\EmployeeNumberGenerator;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
@@ -12,6 +11,7 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
@@ -235,11 +235,11 @@ it('keeps completed projects in history but excludes them from attendance choice
         'status' => ProjectStatus::Active,
     ]);
 
-    expect(RecordAttendance::availableForAttendance()->whereKey($project->id)->exists())->toBeTrue();
+    expect(app(AttendanceSessionQuery::class)->availableProjects()->whereKey($project->id)->exists())->toBeTrue();
 
     $project->update(['status' => ProjectStatus::Completed]);
 
-    expect(RecordAttendance::availableForAttendance()->whereKey($project->id)->exists())->toBeFalse()
+    expect(app(AttendanceSessionQuery::class)->availableProjects()->whereKey($project->id)->exists())->toBeFalse()
         ->and($project->fresh()->attendanceRecords)->toBeEmpty();
 });
 

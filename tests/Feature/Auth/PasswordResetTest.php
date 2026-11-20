@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\RequestEmployeePasswordReset;
+use App\Actions\Employee\RequestEmployeePasswordReset;
 use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\Employee;

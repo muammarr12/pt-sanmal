@@ -8,7 +8,7 @@ use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Models\User;
-use App\Support\AttendanceSelfie;
+use App\Support\Attendance\AttendanceSelfie;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;

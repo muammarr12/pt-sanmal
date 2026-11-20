@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\CompleteEmployeeActivation;
+use App\Actions\Employee\CompleteEmployeeActivation;
 use App\Models\EmployeeAccountActivation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -1,5 +1,5 @@
 <?php
-use App\Actions\RecordAttendance;
+use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
@@ -209,7 +209,7 @@ use Illuminate\Support\Carbon;
                     $selectedDate >= now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()
                     && ! $this->overtimeForDate
                     && (! $this->openSession || ! $this->overtimeRequest)
-                    && ($this->openSession || ! RecordAttendance::hasClockInOnDate($this->employee, $selectedDate))
+                    && ($this->openSession || ! app(\App\Queries\Attendance\AttendanceSessionQuery::class)->hasClockInOnDate($this->employee, $selectedDate))
                 )
                     <flux:modal.trigger name="request-overtime">
                         <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-sanmal-link underline underline-offset-4 hover:text-sanmal-link-hover  ">

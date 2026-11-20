@@ -18,8 +18,8 @@ use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\User;
-use App\Services\DailyAttendanceAttentionService;
-use App\Services\DailyAttendanceReportQueryService;
+use App\Services\Attendance\DailyAttendanceAttentionService;
+use App\Services\Reporting\DailyAttendanceReportQueryService;
 use Carbon\Carbon;
 use Livewire\Livewire;
 

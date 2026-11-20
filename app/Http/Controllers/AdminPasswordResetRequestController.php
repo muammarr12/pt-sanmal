@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Admin\Employees\ApprovePasswordReset;
+use App\Actions\Employee\Administration\ApprovePasswordReset;
 use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;

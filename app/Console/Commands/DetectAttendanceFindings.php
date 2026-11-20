@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Services\AttendanceFindingDetector;
+use App\Services\Attendance\AttendanceFindingDetector;
 use Illuminate\Console\Command;
 
 class DetectAttendanceFindings extends Command

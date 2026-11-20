@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\GoogleMapsUrlResolver;
-use App\Services\LocationAddressGeocoder;
+use App\Services\Integrations\GoogleMapsUrlResolver;
+use App\Services\Integrations\LocationAddressGeocoder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

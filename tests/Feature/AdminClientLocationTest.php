@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\LocationType;
 use App\Enums\ProjectStatus;
@@ -13,6 +12,7 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -334,7 +334,7 @@ it('enforces location ownership and requires every project to have a location', 
 
     $site->update(['is_active' => false]);
 
-    expect(RecordAttendance::availableForAttendance()->whereKey($project->id)->exists())->toBeFalse();
+    expect(app(AttendanceSessionQuery::class)->availableProjects()->whereKey($project->id)->exists())->toBeFalse();
 
     $site->update(['is_active' => true]);
 

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\LocationType;
 use App\Models\Client;
 use App\Models\Location;
-use App\Services\GoogleMapsUrlResolver;
+use App\Services\Integrations\GoogleMapsUrlResolver;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

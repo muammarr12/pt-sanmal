@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\CompleteEmployeePasswordReset;
-use App\Actions\RequestEmployeePasswordReset;
+use App\Actions\Employee\CompleteEmployeePasswordReset;
+use App\Actions\Employee\RequestEmployeePasswordReset;
 use App\Enums\PasswordResetRequestStatus;
 use App\Models\PasswordResetRequest;
 use Illuminate\Http\RedirectResponse;

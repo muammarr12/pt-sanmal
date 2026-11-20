@@ -2,7 +2,7 @@
 
 namespace App\Exports;
 
-use App\Support\ReportCell;
+use App\Support\Reporting\ReportCell;
 use Illuminate\Support\Collection;
 
 /**

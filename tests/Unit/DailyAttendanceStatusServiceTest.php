@@ -6,7 +6,7 @@ use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use App\Services\DailyAttendanceStatusService;
+use App\Services\Attendance\DailyAttendanceStatusService;
 use Carbon\Carbon;
 use Tests\TestCase;
 

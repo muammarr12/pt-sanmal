@@ -8,7 +8,7 @@ use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
-use App\Services\DailyAttendanceStatusService;
+use App\Services\Attendance\DailyAttendanceStatusService;
 use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;
 

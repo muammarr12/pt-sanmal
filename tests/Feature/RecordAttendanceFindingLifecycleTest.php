@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\RecordAttendance;
+use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceFindingPriority;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
@@ -12,7 +12,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
-use App\Support\AttendanceSelfie;
+use App\Support\Attendance\AttendanceSelfie;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;

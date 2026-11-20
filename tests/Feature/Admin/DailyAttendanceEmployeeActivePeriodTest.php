@@ -5,7 +5,7 @@ use App\Exceptions\HistoricalEmployeeRosterDataGap;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
-use App\Services\EmployeeActivePeriodService;
+use App\Services\Employee\EmployeeActivePeriodService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;

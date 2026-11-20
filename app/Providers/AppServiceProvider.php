@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Services\EmployeeLeaveRequestListingService;
+use App\Services\Employee\EmployeeLeaveRequestListingService;
 use App\View\Composers\AppSidebarComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\Paginator;

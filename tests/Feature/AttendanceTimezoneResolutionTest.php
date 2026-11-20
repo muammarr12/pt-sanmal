@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\RecordAttendance;
+use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\ProjectStatus;
@@ -14,9 +14,9 @@ use App\Models\Employee;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
-use App\Services\AttendanceTimezoneResolver;
-use App\Services\DailyAttendanceStatusService;
-use App\Support\AttendanceSelfie;
+use App\Services\Attendance\AttendanceTimezoneResolver;
+use App\Services\Attendance\DailyAttendanceStatusService;
+use App\Support\Attendance\AttendanceSelfie;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
