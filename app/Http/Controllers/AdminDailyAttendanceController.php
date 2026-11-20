@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\DailyAttendanceStatus;
+use App\Jobs\ExportAttendanceReport;
 use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
-use App\Services\AttendanceReportBuilder;
+use App\Notifications\AttendanceCorrectedNotification;
 use App\Services\DailyAttendanceReportQueryService;
 use App\Support\ExportRangeOptions;
-use App\Support\ReportFileName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -19,8 +18,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Maatwebsite\Excel\Facades\Excel;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminDailyAttendanceController extends Controller
 {
@@ -130,13 +127,15 @@ class AdminDailyAttendanceController extends Controller
                 ],
                 userId: $request->user()->id,
             );
+
+            $employee->user?->notify(new AttendanceCorrectedNotification($correction));
         });
 
         return redirect()->route('admin.daily-attendance', ['date' => $validated['attendance_date']])
             ->with('status', 'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.');
     }
 
-    public function exportMonth(Request $request, AttendanceReportBuilder $builder): BinaryFileResponse
+    public function exportMonth(Request $request)
     {
         $validated = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
@@ -145,7 +144,6 @@ class AdminDailyAttendanceController extends Controller
         ]);
 
         if (filled($validated['from'] ?? null)) {
-            // Rentang eksplisit (Hari ini, Minggu ini, Bulan ini, atau bulan dari tanggal terpilih).
             $start = Carbon::parse($validated['from'], config('sanmal.reporting_timezone'))->startOfDay();
             $end = Carbon::parse($validated['to'] ?? $validated['from'], config('sanmal.reporting_timezone'))->startOfDay();
         } else {
@@ -154,47 +152,21 @@ class AdminDailyAttendanceController extends Controller
             $end = $start->copy()->endOfMonth();
         }
 
-        // Zona waktu null = sama dengan halaman Rekap Harian (tanggal absensi tersimpan).
-        $buildStartedAt = hrtime(true);
-        $workbook = $builder->build(Employee::query(), $start, $end, null, new AttendanceFilterData, includeOvertime: false);
-        $buildDurationMs = (hrtime(true) - $buildStartedAt) / 1_000_000;
+        $employeeIds = Employee::query()->pluck('id')->all();
 
-        Log::info('Attendance XLSX export build finished.', [
-            'report' => 'admin_daily_attendance',
-            'from' => $start->toDateString(),
-            'to' => $end->toDateString(),
-            'build_duration_ms' => round($buildDurationMs, 2),
-            'peak_memory_mb' => round(memory_get_peak_usage(true) / 1_048_576, 2),
-        ]);
+        ExportAttendanceReport::dispatch(
+            filterData: [],
+            employeeIds: $employeeIds,
+            startDate: $start->toDateString(),
+            endDate: $end->toDateString(),
+            reportingTimezone: null,
+            reportType: 'rekap-harian',
+            adminUserId: $request->user()->id,
+        );
 
-        $downloadStartedAt = hrtime(true);
-        register_shutdown_function(static function () use ($downloadStartedAt, $start, $end): void {
-            $error = error_get_last();
-            if ($error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
-                Log::error('Attendance XLSX export terminated during file generation.', [
-                    'from' => $start->toDateString(),
-                    'to' => $end->toDateString(),
-                    'elapsed_ms' => round((hrtime(true) - $downloadStartedAt) / 1_000_000, 2),
-                    'error_type' => $error['type'],
-                    'error_message' => $error['message'],
-                    'error_file' => $error['file'],
-                    'error_line' => $error['line'],
-                ]);
-            }
-        });
-
-        $response = Excel::download($workbook, ReportFileName::admin('rekap-harian', ReportFileName::period($start, $end)));
-        Log::info('Attendance XLSX export completed.', [
-            'report' => 'admin_daily_attendance',
-            'from' => $start->toDateString(),
-            'to' => $end->toDateString(),
-            'build_duration_ms' => round($buildDurationMs, 2),
-            'xlsx_write_duration_ms' => round((hrtime(true) - $downloadStartedAt) / 1_000_000, 2),
-            'peak_memory_mb' => round(memory_get_peak_usage(true) / 1_048_576, 2),
-        ]);
-        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
-
-        return $response;
+        return response()->json([
+            'message' => 'Export rekap harian sedang diproses di latar belakang. Anda akan menerima notifikasi saat file siap diunduh.',
+        ])->header('Cache-Control', 'private, no-store, no-cache, must-revalidate');
     }
 
     private function enumValue(mixed $value): string

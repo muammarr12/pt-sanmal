@@ -91,14 +91,22 @@ it('marks a day present only when both clock-in and clock-out events exist', fun
         collect(),
         null,
     );
-    $incomplete = $service->resolveStatus(
+
+    expect($complete['status'])->toBe(DailyAttendanceStatus::Present->value);
+});
+
+it('marks clock-in without clock-out as needs review', function () {
+    $service = new DailyAttendanceStatusService;
+
+    $result = $service->resolveStatus(
         collect([dailyStatusEvent(AttendanceType::ClockIn)]),
         collect(),
         null,
     );
 
-    expect($complete['status'])->toBe(DailyAttendanceStatus::Present->value)
-        ->and($incomplete['status'])->toBe(DailyAttendanceStatus::Incomplete->value);
+    expect($result['status'])->toBe(DailyAttendanceStatus::NeedsReview->value)
+        ->and($result['needs_review'])->toBeTrue()
+        ->and($result['reason'])->toContain('Clock Out');
 });
 
 it('keeps a day without events or leave as no record rather than absent', function () {

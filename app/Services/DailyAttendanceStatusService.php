@@ -248,6 +248,15 @@ class DailyAttendanceStatusService
         $hasIn = $clockInCount === 1;
         $hasOut = $clockOutCount === 1;
 
+        if ($hasIn && ! $hasOut) {
+            return $this->reviewResult(
+                $events,
+                $leaveRequests,
+                null,
+                'Pegawai melakukan Clock In tetapi belum Clock Out. Riwayat perlu ditinjau admin.',
+            );
+        }
+
         if ($hasIn && $hasOut) {
             $clockIn = $events->first(fn (AttendanceRecord $event) => $event->type->value === 'clock_in');
             $clockOut = $events->first(fn (AttendanceRecord $event) => $event->type->value === 'clock_out');

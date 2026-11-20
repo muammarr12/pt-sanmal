@@ -8,6 +8,7 @@ use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
+use App\Notifications\AttendanceCorrectedNotification;
 use App\Support\AttendanceSessionTimeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -166,6 +167,8 @@ class AdminAttendanceCorrectionController extends Controller
                 ],
                 userId: $request->user()->id,
             );
+
+            $locked->employee->user?->notify(new AttendanceCorrectedNotification($correction));
         });
 
         return back()->with('status', 'Timestamp efektif berhasil dikoreksi. Bukti waktu asli tetap tersimpan.');

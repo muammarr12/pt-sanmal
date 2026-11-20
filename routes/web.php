@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AdminAttendanceCorrectionController;
 use App\Http\Controllers\AdminAttendanceExportController;
 use App\Http\Controllers\AdminAuditLogController;
@@ -169,6 +170,15 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::get('rekap-harian/export', [AdminDailyAttendanceController::class, 'exportMonth'])->name('daily-attendance.export');
         });
 });
+
+Route::get('exports/download/{file}', function (string $file) {
+    $path = 'exports/'.$file;
+    if (! Storage::disk('local')->exists($path)) {
+        abort(404);
+    }
+
+    return Storage::disk('local')->download($path);
+})->name('exports.download')->middleware('auth');
 
 Route::fallback(function () {
     return auth()->check() ? abort(404) : redirect()->route('login');

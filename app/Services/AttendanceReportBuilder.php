@@ -4,11 +4,14 @@ namespace App\Services;
 
 use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceType;
+use App\Enums\LeaveRequestStatus;
 use App\Exports\ReportSheet;
 use App\Exports\ReportWorkbook;
 use App\Filters\AttendanceRecordFilter;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Support\AttendanceSelfie;
 use App\Support\ReportCell;
@@ -65,6 +68,12 @@ class AttendanceReportBuilder
 
     private float $photoProcessingDurationMs = 0;
 
+    /** @var list<list<string>> */
+    private array $lemburRows = [];
+
+    /** @var list<list<string>> */
+    private array $izinCutiRows = [];
+
     public function __construct(private readonly DailyAttendanceStatusService $statusService) {}
 
     /**
@@ -91,6 +100,8 @@ class AttendanceReportBuilder
         $this->statusDurationMs = 0;
         $this->rowAssemblyDurationMs = 0;
         $this->photoProcessingDurationMs = 0;
+        $this->lemburRows = [];
+        $this->izinCutiRows = [];
 
         $buildStartedAt = hrtime(true);
         $summaryHeadings = $this->withoutOvertime(self::SUMMARY_HEADINGS, $includeOvertime);
@@ -141,6 +152,14 @@ class AttendanceReportBuilder
             });
         }
 
+        // Kumpulkan data lembur dan izin/cuti untuk sheet terpisah.
+        $employeeIds = $employeesQuery->pluck('id')->filter()->all();
+
+        if (! empty($employeeIds)) {
+            $this->collectLemburRows($employeeIds, $start, $end);
+            $this->collectIzinCutiRows($employeeIds, $start, $end, $filters);
+        }
+
         Log::info('Attendance report workbook prepared.', [
             'from' => $start->toDateString(),
             'to' => $end->toDateString(),
@@ -164,6 +183,8 @@ class AttendanceReportBuilder
                 $this->drawings,
                 ['Foto Clock In', 'Foto Clock Out'],
             ),
+            new ReportSheet('Lembur', $this->lemburHeadings(), $this->lemburRows),
+            new ReportSheet('Izin/Cuti', $this->izinCutiHeadings(), $this->izinCutiRows),
         );
     }
 
@@ -189,6 +210,109 @@ class AttendanceReportBuilder
             ->map(fn (Collection $items): int => (int) $items->sum(
                 fn (OvertimeRequest $item): int => (int) $item->final_start_at->diffInMinutes($item->final_end_at, true),
             ));
+    }
+
+    /**
+     * Kumpulkan data lembur final per pegawai per tanggal untuk sheet Lembur.
+     *
+     * @param  list<int>  $employeeIds
+     */
+    private function collectLemburRows(array $employeeIds, Carbon $start, Carbon $end): void
+    {
+        $rows = OvertimeRequest::query()
+            ->with('employee.user')
+            ->whereIn('employee_id', $employeeIds)
+            ->whereDate('session_date', '>=', $start->toDateString())
+            ->whereDate('session_date', '<=', $end->toDateString())
+            ->whereNotNull('finalized_at')
+            ->whereNotNull('final_start_at')
+            ->whereNotNull('final_end_at')
+            ->whereColumn('final_end_at', '>', 'final_start_at')
+            ->orderBy('employee_id')
+            ->orderBy('session_date')
+            ->get()
+            ->map(function (OvertimeRequest $o): array {
+                $minutes = (int) $o->final_start_at->diffInMinutes($o->final_end_at, true);
+
+                return [
+                    (string) $o->employee_id,
+                    $o->employee?->employee_number ?? '-',
+                    $o->employee?->user?->name ?? '-',
+                    $o->session_date->toDateString(),
+                    $o->final_start_at->copy()->setTimezone($o->timezone)->format('H:i:s'),
+                    $o->final_end_at->copy()->setTimezone($o->timezone)->format('H:i:s'),
+                    (string) $minutes.' menit',
+                    $o->state->label(),
+                    $o->approval_status->label(),
+                    $o->reason ?? '-',
+                ];
+            });
+
+        $this->lemburRows = $rows->isEmpty() ? [] : $rows->values()->all();
+    }
+
+    /**
+     * Kumpulkan data izin/cuti yang disetujui untuk sheet Izin/Cuti.
+     *
+     * @param  list<int>  $employeeIds
+     */
+    private function collectIzinCutiRows(array $employeeIds, Carbon $start, Carbon $end, AttendanceFilterData $filters): void
+    {
+        $query = LeaveRequest::query()
+            ->with(['employee.user', 'leaveType'])
+            ->whereIn('employee_id', $employeeIds)
+            ->whereIn('status', [LeaveRequestStatus::Approved])
+            ->where(function ($q) use ($start, $end): void {
+                $q->whereBetween('start_date', [$start->toDateString(), $end->toDateString()])
+                    ->orWhereBetween('end_date', [$start->toDateString(), $end->toDateString()])
+                    ->orWhere(function ($inner) use ($start, $end): void {
+                        $inner->whereDate('start_date', '<=', $start->toDateString())
+                            ->whereDate('end_date', '>=', $end->toDateString());
+                    });
+            });
+
+        $rows = $query->orderBy('employee_id')
+            ->orderBy('start_date')
+            ->get()
+            ->map(function (LeaveRequest $l): array {
+                $startDate = $l->start_date;
+                $endDate = $l->end_date;
+                $days = (int) $startDate->diffInDays($endDate) + 1;
+
+                return [
+                    (string) $l->employee_id,
+                    $l->employee?->employee_number ?? '-',
+                    $l->employee?->user?->name ?? '-',
+                    $l->leaveType?->name ?? '-',
+                    $startDate->toDateString(),
+                    $endDate->toDateString(),
+                    (string) $days.' hari',
+                    $l->status->label(),
+                    $l->reason ?? '-',
+                ];
+            });
+
+        $this->izinCutiRows = $rows->isEmpty() ? [] : $rows->values()->all();
+    }
+
+    /** @return list<string> */
+    private function lemburHeadings(): array
+    {
+        return [
+            'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Sesi',
+            'Mulai Lembur (WITA)', 'Selesai Lembur (WITA)', 'Durasi',
+            'Status Operasional', 'Status Persetujuan', 'Alasan',
+        ];
+    }
+
+    /** @return list<string> */
+    private function izinCutiHeadings(): array
+    {
+        return [
+            'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Jenis Izin',
+            'Tanggal Mulai', 'Tanggal Selesai', 'Durasi',
+            'Status', 'Alasan',
+        ];
     }
 
     /**

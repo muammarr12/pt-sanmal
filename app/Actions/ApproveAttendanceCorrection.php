@@ -8,6 +8,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
+use App\Notifications\AttendanceCorrectedNotification;
 use App\Support\AttendanceSessionTimeline;
 use Illuminate\Support\Facades\DB;
 
@@ -123,6 +124,8 @@ class ApproveAttendanceCorrection
                 'reviewed_at' => now(),
                 'decision_seen_at' => null,
             ]);
+
+            $employee->user?->notify(new AttendanceCorrectedNotification($locked));
 
             AuditLog::record(
                 auditable: $locked,

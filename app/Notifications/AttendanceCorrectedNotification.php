@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\AttendanceCorrection;
+use App\Models\DailyStatusCorrection;
+use Illuminate\Notifications\Notification;
+
+class AttendanceCorrectedNotification extends Notification
+{
+    public function __construct(
+        public readonly DailyStatusCorrection|AttendanceCorrection|null $correction = null,
+        public readonly ?string $reason = null,
+    ) {}
+
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    public function toDatabase(object $notifiable): array
+    {
+        $isDaily = $this->correction instanceof DailyStatusCorrection;
+        $correction = $this->correction ?? new DailyStatusCorrection(['reason' => $this->reason]);
+
+        return [
+            'title' => 'Absensi Anda dikoreksi administrator',
+            'message' => $this->message($isDaily, $correction),
+            'type' => 'attendance_corrected',
+            'correction_type' => $isDaily ? 'status_harian' : 'stempel_absensi',
+            'corrected_at' => ($correction->reviewed_at ?? $correction->created_at)?->toISOString(),
+            'reason' => $correction->reason ?? $this->reason,
+            'url' => route('absensi'),
+        ];
+    }
+
+    private function message(bool $isDaily, DailyStatusCorrection|AttendanceCorrection $correction): string
+    {
+        if ($isDaily) {
+            return 'Status kehadiran Anda pada '.$correction->attendance_date->toDateString().' telah diperbarui oleh administrator. '.$correction->reason;
+        }
+
+        return 'Waktu absensi Anda pada '.$correction->attendance_date->toDateString().' telah dikoreksi oleh administrator. '.$correction->reason;
+    }
+}
