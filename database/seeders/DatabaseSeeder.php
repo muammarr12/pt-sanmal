@@ -9,10 +9,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            LeaveTypeSeeder::class,
-            DevDataSeeder::class, // otomatis dilewati selain di environment local
-            EmployeeDemoSeeder::class,
-            AttendanceDemoSeeder::class,
+            DemoDataSeeder::class, // mencakup users, employees, attendance, leave, dan overtime (hanya local/testing)
         ]);
     }
 }
