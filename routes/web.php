@@ -29,6 +29,7 @@ use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Livewire\Employee\AttendancePage;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login')->name('home');
@@ -64,10 +65,10 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
     Route::patch('notifikasi/{notification}/baca', [NotificationController::class, 'read'])->name('notifications.read');
     Route::patch('notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::redirect('profil-pegawai', '/profil')->name('employee-profile.edit');
-    Route::livewire('absensi', 'pages::employee.attendance')->name('attendance');
+    Route::livewire('absensi', AttendancePage::class)->name('absensi');
     Route::get('absensi/reverse-geocode', AttendanceReverseGeocodeController::class)
         ->middleware('throttle:30,1')
-        ->name('attendance.reverse-geocode');
+        ->name('absensi.reverse-geocode');
     Route::get('riwayat-absensi', [AttendanceHistoryController::class, 'index'])->name('attendance-history.index');
     Route::get('riwayat-absensi/ekspor', [AttendanceHistoryController::class, 'export'])->name('attendance-history.export');
     Route::get('riwayat-absensi/{record}/foto', [AttendanceSelfieController::class, 'showForEmployee'])->name('attendance-history.selfie');

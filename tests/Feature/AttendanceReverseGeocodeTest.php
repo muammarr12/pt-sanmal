@@ -38,7 +38,7 @@ it('uses Geoapify as the primary reverse geocoding provider and caches the resul
 
     $this->actingAs(reverseGeocodeEmployee());
 
-    $url = route('attendance.reverse-geocode', [
+    $url = route('absensi.reverse-geocode', [
         'latitude' => -5.14,
         'longitude' => 119.41,
     ]);
@@ -64,7 +64,7 @@ it('falls back to Nominatim when Geoapify is unavailable', function () {
     ]);
 
     $this->actingAs(reverseGeocodeEmployee())
-        ->getJson(route('attendance.reverse-geocode', [
+        ->getJson(route('absensi.reverse-geocode', [
             'latitude' => -5.14,
             'longitude' => 119.41,
         ]))
@@ -78,7 +78,7 @@ it('falls back to Nominatim when Geoapify is unavailable', function () {
 
 it('validates reverse geocoding coordinates', function () {
     $this->actingAs(reverseGeocodeEmployee())
-        ->getJson(route('attendance.reverse-geocode', [
+        ->getJson(route('absensi.reverse-geocode', [
             'latitude' => 120,
             'longitude' => 119.41,
         ]))

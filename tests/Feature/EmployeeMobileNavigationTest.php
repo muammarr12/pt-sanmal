@@ -16,7 +16,7 @@ test('employee mobile floating dock renders for authenticated employee with tact
     $response->assertSee('data-test="employee-mobile-dock"', false);
     $response->assertSee('sanmal-dock', false);
     $response->assertSee('sanmal-press', false);
-    $response->assertSee(route('attendance'), false);
+    $response->assertSee(route('absensi'), false);
     $response->assertSee(route('attendance-history.index'), false);
     $response->assertSee(route('leave-requests.index'), false);
     $response->assertSee(route('profile.edit'), false);

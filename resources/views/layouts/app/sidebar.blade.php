@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
     @php
-    $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'attendance', 'attendance-history.*', 'leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*', 'profile.edit');
+    $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'absensi', 'attendance-history.*', 'leave-requests.*', 'overtime-requests.*', 'attendance-corrections.*', 'profile.edit');
 @endphp
     <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $employeeDialect ? 'pb-28 lg:pb-0' : '' }}">
         <flux:sidebar
@@ -52,7 +52,7 @@
                             <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('my-dashboard') ? 'sanmal-sidebar-active' : '' }}" icon="home" :href="route('my-dashboard')" :current="request()->routeIs('my-dashboard')" wire:navigate>
                                 {{ __('Dashboard Pribadi') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('attendance') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('attendance')" :current="request()->routeIs('attendance')" wire:navigate>
+                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('absensi') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('absensi')" :current="request()->routeIs('absensi')" wire:navigate>
                                 {{ __('Absensi') }}
                             </flux:sidebar.item>
                             <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('attendance-history.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('attendance-history.index')" :current="request()->routeIs('attendance-history.*')" wire:navigate>
@@ -115,7 +115,7 @@
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
                 @elseif ($sidebarEmployee)
-                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('attendance') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('attendance')" :current="request()->routeIs('attendance')" wire:navigate>
+                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('absensi') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('absensi')" :current="request()->routeIs('absensi')" wire:navigate>
                         {{ __('Absensi') }}
                     </flux:sidebar.item>
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('attendance-history.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('attendance-history.index')" :current="request()->routeIs('attendance-history.*')" wire:navigate>

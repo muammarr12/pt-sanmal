@@ -23,7 +23,8 @@ Panduan orientasi untuk agent yang bekerja di SanMal. Untuk daftar endpoint liha
 | `app/Enums` | Semua state tetap |
 | `app/Models` | Eloquent |
 | `app/Support`, `app/Data`, `app/Filters` | Objek bantu |
-| `resources/views/pages/**` | View halaman; `⚡*.blade.php` = halaman Livewire |
+| `resources/views/pages/**` | View halaman Blade (anonim SFC Livewire `⚡*.blade.php`) |
+| `resources/views/livewire/**` | View Blade-only untuk komponen Livewire berclass (`app/Livewire/...`) |
 | `resources/views/components/ui/**` | Komponen UI reusable (`x-ui.*`) |
 | `resources/views/components/admin/**` | Komponen khusus admin |
 | `resources/views/vendor/pagination/tailwind.blade.php` | View paginator HTTP (default compact) |
@@ -39,16 +40,25 @@ routes/web.php → Controller → Action/Service → view pages::* → layout ap
 
 **Halaman Livewire**
 
+Two pattern tersedia:
+
+**Anonymous SFC (view `⚡`)** — state & aksi hidup di view yang sama:
 ```
-Route::livewire('absensi', 'pages::employee.attendance')
-  → view resources/views/pages/employee/⚡attendance.blade.php
-  → state & aksi di view yang sama (Single-File Component)
+Route::livewire('profil', 'pages::employee.employee-profile')
+  → view resources/views/pages/employee/⚡employee-profile.blade.php
 ```
 
-Livewire 4 page component: logika hidup di view `⚡`; jangan membuat controller
-bayangan untuk halaman yang sudah Livewire. Komponen berclass
-(`app/Livewire/...`) dipakai untuk widget yang dipakai ulang (contoh:
-`App\Livewire\Employee\LeaveRequestsList`).
+**Komponen berclass** — logika di PHP class, view Blade-only terpisah:
+```
+Route::livewire('absensi', \App\Livewire\Employee\AttendancePage::class)
+  → view resources/views/livewire/employee/attendance-page.blade.php
+  → state & aksi di app/Livewire/Employee/AttendancePage.php
+```
+
+Pilih satu pattern per halaman, jangan campur. Komponen berclass disarankan
+untuk halaman dengan logika state yang kompleks (contoh: absensi dengan
+kalender, overtime, selfie). Komponen berclass juga boleh dipakai untuk widget
+yang dipakai ulang (contoh: `App\Livewire\Employee\LeaveRequestsList`).
 
 ## Alur autentikasi & aktivasi
 
@@ -106,7 +116,7 @@ bayangan untuk halaman yang sudah Livewire. Komponen berclass
 ## Menambahkan fitur (checklist)
 
 1. Route di `routes/web.php` (nama Indonesia, middleware grup yang sesuai).
-2. Controller tipis **atau** halaman Livewire `⚡` (jika interaktif).
+2. Controller tipis **atau** halaman Livewire (anonim SFC `⚡` **atau** komponen berclass di `app/Livewire/`) (jika interaktif).
 3. Logika bisnis di `app/Actions` (satu aksi) atau `app/Services` (dipakai ulang).
 4. State tetap di `app/Enums` + `label()`.
 5. View memakai `x-ui.*` dan token `sanmal-*`; copy Indonesia.

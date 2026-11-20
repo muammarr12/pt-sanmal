@@ -9,6 +9,7 @@ use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Livewire\Employee\AttendancePage;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
@@ -302,7 +303,7 @@ it('shows scheduling business validation in the Livewire overtime form', functio
     overtimeClockIn($employee);
 
     Livewire::actingAs($employee->user)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->set('overtimeStartAt', now('Asia/Makassar')->subMinutes(5)->format('Y-m-d\\TH:i'))
         ->call('requestOvertime')
         ->assertHasErrors(['overtimeStartAt'])
@@ -484,7 +485,7 @@ it('accepts the employee Livewire overtime form with only a start time and no re
     $scheduledStart = now('Asia/Makassar')->addDay()->setTime(17, 0);
 
     Livewire::actingAs($employee->user)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->set('overtimeStartAt', $scheduledStart->format('Y-m-d\\TH:i'))
         ->set('overtimeReason', '')
         ->call('requestOvertime')
@@ -643,7 +644,7 @@ it('shows a locked concise overtime confirmation action instead of clock out bef
     $overtime->update(['state' => OvertimeState::Scheduled]);
 
     Livewire::actingAs($employee->user)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->assertSee('Konfirmasi Lembur')
         ->assertSee('Menunggu jadwal lembur')
         ->assertSee('Konfirmasi Lembur tersedia setelah jadwal mulai:')
@@ -656,7 +657,7 @@ it('shows the overtime confirmation action when a scheduled start is due', funct
     overtimeRequest($employee, $clockIn, now()->subMinute()->toDateTimeString());
 
     Livewire::actingAs($employee->user)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->assertSee('Konfirmasi Lembur')
         ->assertDontSee('Absen Pulang')
         ->assertSee('Segera konfirmasi lembur dengan foto.');
@@ -772,7 +773,7 @@ it('shows the used-session state after the employee has clocked out today', func
     ]);
 
     Livewire::actingAs($employee->user)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->assertSee('Absensi hari ini sudah digunakan')
         ->assertSee('Sesi hari ini sudah digunakan');
 });

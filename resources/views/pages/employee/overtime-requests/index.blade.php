@@ -4,7 +4,7 @@
             :title="__('Pengajuan lembur')"
             :description="__('Ajukan waktu mulai lembur sebelum pelaksanaan. Waktu selesai mengikuti clock-out aktual dan dicatat terpisah.')"
         >
-            <x-ui.button href="{{ route('attendance') }}" variant="ghost" icon="arrow-left">{{ __('Absensi') }}</x-ui.button>
+            <x-ui.button href="{{ route('absensi') }}" variant="ghost" icon="arrow-left">{{ __('Absensi') }}</x-ui.button>
         </x-ui.page-header>
 
         <x-ui.flash-message />

@@ -235,7 +235,7 @@
                                         </p>
                                     </div>
                                     <a
-                                        href="{{ route('attendance') }}"
+                                        href="{{ route('absensi') }}"
                                         class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-sanmal-brand-blue px-6 text-sm font-semibold text-white shadow-md transition-all sanmal-press hover:bg-sanmal-brand-blue-dark hover:shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue focus-visible:ring-offset-2 motion-reduce:transition-none"
                                     >
                                         <flux:icon name="clock" class="size-5" />

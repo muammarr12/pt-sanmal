@@ -8,7 +8,7 @@
                 x-data="attendanceCamera()"
                 data-attendance-name="{{ $name }}"
                 data-attendance-event="{{ $eventLabel }}"
-                data-reverse-geocode-url="{{ route('attendance.reverse-geocode') }}"
+                data-reverse-geocode-url="{{ route('absensi.reverse-geocode') }}"
                 x-on:livewire:navigating.window="stop()"
                 x-on:attendance-camera-open.window="start()"
                 class="flex flex-col gap-2"

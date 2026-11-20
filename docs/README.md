@@ -9,6 +9,7 @@ adalah sumber kebenaran**; dokumen diperbarui terakhir pada commit `e5a840f`.
 | [`ROUTES.md`](ROUTES.md) | Semua endpoint HTTP (104 route), middleware, role, action, halaman Livewire, command terjadwal |
 | [`CONTROLLERS.md`](CONTROLLERS.md) | Controller HTTP + komponen Livewire: method, dependency, catatan (redirect, dead code) |
 | [`SERVICES.md`](SERVICES.md) | Service, Action, Enum, Support/Data, Export, Notification, aturan zona waktu |
+| [`GLOSSARY.md`](../GLOSSARY.md) | Glossary: istilah domain, konvensi penamaan, aturan enum, zona waktu, arsitektur |
 
 ## Aturan umum
 

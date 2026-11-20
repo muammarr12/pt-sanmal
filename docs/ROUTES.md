@@ -35,8 +35,9 @@ Konvensi:
 
 - URI berbahasa Indonesia (kecuali route bawaan Fortify/Flux/Livewire).
 - Prefix `/admin` khusus manajemen, name prefix `admin.`.
-- Halaman interaktif memakai Livewire Single-File Component (view berawalan `⚡`),
-  didaftarkan lewat `Route::livewire()`; name route tetap HTTP.
+- Halaman interaktif memakai Livewire (anonim SFC view berawalan `⚡` **atau**
+  komponen berclass di `app/Livewire/`), didaftarkan lewat `Route::livewire()`;
+  name route tetap HTTP.
 - Semua route di group utama memakai middleware `auth`, `auth.session`,
   `EnsureUserIsActive`, `EnsurePasswordIsChanged`.
 
@@ -127,8 +128,8 @@ Middleware: `auth`, `auth.session`, `EnsureUserIsActive`, `EnsurePasswordIsChang
 
 | Method | URI | Name | Action |
 |---|---|---|---|
-| GET | `/absensi` | `attendance` | Livewire `pages::employee.attendance` |
-| GET | `/absensi/reverse-geocode` | `attendance.reverse-geocode` | `AttendanceReverseGeocodeController`; throttle 30/menit |
+| GET | `/absensi` | `absensi` | Livewire `App\Livewire\Employee\AttendancePage::class` |
+| GET | `/absensi/reverse-geocode` | `absensi.reverse-geocode` | `AttendanceReverseGeocodeController`; throttle 30/menit |
 | GET | `/riwayat-absensi` | `attendance-history.index` | `AttendanceHistoryController@index` |
 | GET | `/riwayat-absensi/ekspor` | `attendance-history.export` | `AttendanceHistoryController@export` (XLSX) |
 | GET | `/riwayat-absensi/{record}/foto` | `attendance-history.selfie` | `AttendanceSelfieController@showForEmployee` |
@@ -260,11 +261,11 @@ controller HTTP.
 
 | Route name | URI | Komponen | View |
 |---|---|---|---|
-| `attendance` | `/absensi` | `pages::employee.attendance` | `resources/views/pages/employee/⚡attendance.blade.php` |
-| `profile.edit` | `/profil` | `pages::employee.employee-profile` | `resources/views/pages/employee/⚡employee-profile.blade.php` |
-| `security.edit` | `/keamanan-akun` | `pages::settings.security` | `resources/views/pages/settings/⚡security.blade.php` |
-| `admin.kehadiran` | `/admin/kehadiran` | `pages::admin.kehadiran` | `resources/views/pages/admin/⚡kehadiran.blade.php` |
-| `admin.daily-attendance` | `/admin/rekap-harian` | `pages::admin.daily-attendance` | `resources/views/pages/admin/⚡daily-attendance.blade.php` |
+| `absensi` | `/absensi` | `App\Livewire\Employee\AttendancePage` (class) | `resources/views/livewire/employee/attendance-page.blade.php` |
+| `profile.edit` | `/profil` | `pages::employee.employee-profile` (anonim SFC) | `resources/views/pages/employee/⚡employee-profile.blade.php` |
+| `security.edit` | `/keamanan-akun` | `pages::settings.security` (anonim SFC) | `resources/views/pages/settings/⚡security.blade.php` |
+| `admin.kehadiran` | `/admin/kehadiran` | `pages::admin.kehadiran` (anonim SFC) | `resources/views/pages/admin/⚡kehadiran.blade.php` |
+| `admin.daily-attendance` | `/admin/rekap-harian` | `pages::admin.daily-attendance` (anonim SFC) | `resources/views/pages/admin/⚡daily-attendance.blade.php` |
 
 ## 8. Lainnya
 

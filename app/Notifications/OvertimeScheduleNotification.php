@@ -39,7 +39,7 @@ class OvertimeScheduleNotification extends Notification
             'scheduled_start_at' => $this->overtimeRequest->scheduled_start_at->toISOString(),
             'url' => $this->event === 'cancelled'
                 ? route('overtime-requests.index')
-                : route('attendance'),
+                : route('absensi'),
         ];
     }
 }

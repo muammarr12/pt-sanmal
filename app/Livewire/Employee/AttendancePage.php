@@ -1,0 +1,641 @@
+<?php
+
+namespace App\Livewire\Employee;
+
+use App\Actions\ConfirmOvertimeStart;
+use App\Actions\CreateOvertimeRequest;
+use App\Actions\RecordAttendance;
+use App\Enums\AttendanceType;
+use App\Enums\OvertimeState;
+use App\Enums\SelfieSource;
+use App\Enums\WorkType;
+use App\Models\AttendanceRecord;
+use App\Models\Employee;
+use App\Models\OvertimeRequest;
+use App\Models\User;
+use App\Services\AttendanceCalendarService;
+use App\Services\DailyAttendanceStatusService;
+use App\Support\AttendanceEvidence;
+use Flux\Flux;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Json;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+#[Title('Absensi')] class AttendancePage extends Component
+{
+    use WithFileUploads;
+
+    public string $workType = 'office';
+
+    public $locationId = null;
+
+    public $projectId = null;
+
+    public $latitude = null;
+
+    public $longitude = null;
+
+    public $accuracy = null;
+
+    public $addressSnapshot = null;
+
+    public $capturedAt = null;
+
+    public $selfie = null;
+
+    public SelfieSource $selfieSource = SelfieSource::Camera;
+
+    public string $selectedDate = '';
+
+    public string $todayDate = '';
+
+    public string $calendarMonth = '';
+
+    public bool $showMonthlyCalendar = false;
+
+    public string $overtimeReason = '';
+
+    public string $overtimeStartAt = '';
+
+    public function mount(): void
+    {
+        $user = Auth::user();
+
+        abort_unless($user->is_active && $user->employee, 403);
+
+        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->selectedDate = $this->todayDate;
+        $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
+        $this->locationId = $this->officeLocations->first()?->id;
+        $this->projectId = $this->projects->first()?->id;
+    }
+
+    public function hydrate(): void
+    {
+        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+    }
+
+    #[Computed]
+    public function employee(): Employee
+    {
+        return Auth::user()->employee;
+    }
+
+    #[Computed]
+    public function openSession(): ?AttendanceRecord
+    {
+        return RecordAttendance::openSession($this->employee);
+    }
+
+    #[Computed]
+    public function hasClockInToday(): bool
+    {
+        return RecordAttendance::hasClockInOnDate(
+            $this->employee,
+            now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString(),
+        );
+    }
+
+    #[Computed]
+    public function officeLocations(): Collection
+    {
+        return RecordAttendance::officeLocations()->get();
+    }
+
+    #[Computed]
+    public function projects(): Collection
+    {
+        return RecordAttendance::availableForAttendance()->get();
+    }
+
+    #[Computed]
+    public function overtimeRequest(): ?OvertimeRequest
+    {
+        $session = $this->openSession;
+
+        if (! $session) {
+            return null;
+        }
+
+        return $this->employee->overtimeRequests()
+            ->where('clock_in_record_id', $session->id)
+            ->latest('scheduled_start_at')
+            ->first();
+    }
+
+    #[Computed]
+    public function weekDays(): array
+    {
+        $today = now(RecordAttendance::DEFAULT_TIMEZONE)->startOfDay();
+        $start = Carbon::parse($this->selectedDate ?: $today->toDateString())->startOfWeek(Carbon::MONDAY);
+
+        return collect(range(0, 6))->map(fn (int $offset) => [
+            'date' => $start->copy()->addDays($offset)->toDateString(),
+            'label' => $start->copy()->addDays($offset)->locale('id')->translatedFormat('D'),
+            'day' => $start->copy()->addDays($offset)->format('j'),
+            'today' => $start->copy()->addDays($offset)->isSameDay($today),
+        ])->all();
+    }
+
+    private function attendanceIndicatorsForRange(string $startDate, string $endDate): array
+    {
+        return app(AttendanceCalendarService::class)->indicatorsForRange(
+            $this->employee,
+            $startDate,
+            $endDate,
+        );
+    }
+
+    private function parseStrictCalendarValue(string $value, string $format): ?Carbon
+    {
+        try {
+            $date = Carbon::createFromFormat('!'.$format, $value, RecordAttendance::DEFAULT_TIMEZONE);
+        } catch (\InvalidArgumentException|\ValueError) {
+            return null;
+        }
+
+        $errors = Carbon::getLastErrors();
+
+        if (
+            $date === false
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $date->format($format) !== $value
+        ) {
+            return null;
+        }
+
+        return $date;
+    }
+
+    #[Json]
+    public function calendarIndicatorsForMonth(string $month): array
+    {
+        $monthDate = $this->parseStrictCalendarValue($month, 'Y-m');
+        abort_unless($monthDate !== null, 422);
+
+        $start = $monthDate->copy()
+            ->startOfMonth()
+            ->startOfWeek(Carbon::MONDAY);
+        $end = $start->copy()->addDays(41);
+
+        return $this->attendanceIndicatorsForRange(
+            $start->toDateString(),
+            $end->toDateString(),
+        );
+    }
+
+    #[Computed]
+    public function weekCalendarDays(): array
+    {
+        $days = $this->weekDays;
+        $indicators = $this->attendanceIndicatorsForRange($days[0]['date'], $days[6]['date']);
+
+        return collect($days)->map(fn (array $day) => [
+            ...$day,
+            'indicator' => $indicators[$day['date']] ?? null,
+        ])->all();
+    }
+
+    #[Computed]
+    public function monthDays(): array
+    {
+        $month = Carbon::parse($this->calendarMonth ?: $this->selectedDate)->startOfMonth();
+        $start = $month->copy()->startOfWeek(Carbon::MONDAY);
+        $end = $start->copy()->addDays(41);
+        $indicators = $this->attendanceIndicatorsForRange($start->toDateString(), $end->toDateString());
+
+        return collect(range(0, 41))->map(function (int $offset) use ($start, $month, $indicators): array {
+            $date = $start->copy()->addDays($offset);
+
+            return [
+                'date' => $date->toDateString(),
+                'day' => $date->format('j'),
+                'inMonth' => $date->month === $month->month,
+                'today' => $date->isSameDay(now(RecordAttendance::DEFAULT_TIMEZONE)),
+                'indicator' => $indicators[$date->toDateString()] ?? null,
+            ];
+        })->all();
+    }
+
+    public function openMonthlyCalendar(): void
+    {
+        $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
+        $this->showMonthlyCalendar = true;
+        unset($this->monthDays);
+    }
+
+    public function closeMonthlyCalendar(): void
+    {
+        $this->showMonthlyCalendar = false;
+    }
+
+    public function shiftCalendarMonth(int $direction): void
+    {
+        abort_unless(in_array($direction, [-1, 1], true), 422);
+
+        $this->calendarMonth = Carbon::parse($this->calendarMonth)
+            ->startOfMonth()
+            ->addMonths($direction)
+            ->toDateString();
+
+        unset($this->monthDays);
+    }
+
+    public function selectCalendarDate(string $date): void
+    {
+        $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
+        abort_unless($selectedDate !== null, 422);
+
+        $this->selectedDate = $selectedDate->toDateString();
+        $this->calendarMonth = $selectedDate->copy()->startOfMonth()->toDateString();
+        $this->showMonthlyCalendar = false;
+
+        unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
+    }
+
+    public function selectDate(string $date): void
+    {
+        $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
+        abort_unless(
+            $selectedDate !== null
+                && collect($this->weekDays)->contains(fn ($day) => $day['date'] === $date),
+            422,
+        );
+
+        $this->selectedDate = $date;
+        $this->calendarMonth = Carbon::parse($date)->startOfMonth()->toDateString();
+        unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
+    }
+
+    public function shiftWeek(int $direction): void
+    {
+        abort_unless(in_array($direction, [-1, 1], true), 422);
+        $current = Carbon::parse($this->selectedDate ?: now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString());
+        $nextWeekStart = $current->copy()->addWeeks($direction)->startOfWeek(Carbon::MONDAY);
+
+        $this->selectedDate = $nextWeekStart->toDateString();
+        $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
+        unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
+    }
+
+    public function requestOvertime(): void
+    {
+        $validated = $this->validate([
+            'overtimeReason' => ['nullable', 'string', 'max:2000'],
+            'overtimeStartAt' => ['required', 'date_format:Y-m-d\\TH:i'],
+        ]);
+
+        try {
+            app(CreateOvertimeRequest::class)->handle(
+                employee: $this->employee,
+                reason: $validated['overtimeReason'] ?: null,
+                scheduledStartLocal: $validated['overtimeStartAt'],
+            );
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                $componentField = $field === 'scheduled_start_at' ? 'overtimeStartAt' : $field;
+
+                foreach ($messages as $message) {
+                    $this->addError($componentField, $message);
+                }
+            }
+
+            return;
+        }
+
+        $this->reset('overtimeReason', 'overtimeStartAt');
+        unset($this->overtimeRequest, $this->selectedDateOvertimeRequests);
+        Flux::modal('request-overtime')->close();
+        Flux::toast(variant: 'success', text: 'Pengajuan lembur berhasil disimpan.');
+    }
+
+    #[Computed]
+    public function selectedDateOvertimeRequests(): Collection
+    {
+        $dayStart = Carbon::createFromFormat('!Y-m-d', $this->selectedDate, RecordAttendance::DEFAULT_TIMEZONE)->utc();
+        $dayEnd = $dayStart->copy()->addDay();
+
+        return $this->employee->overtimeRequests()
+            ->where(function ($query) use ($dayStart, $dayEnd): void {
+                $query->whereDate('session_date', $this->selectedDate)
+                    ->orWhere(function ($legacy) use ($dayStart, $dayEnd): void {
+                        $legacy->whereNull('session_date')
+                            ->where('scheduled_start_at', '>=', $dayStart)
+                            ->where('scheduled_start_at', '<', $dayEnd);
+                    });
+            })
+            ->with(['startRecord.approvedCorrection', 'clockOutRecord.approvedCorrection'])
+            ->orderBy('scheduled_start_at')
+            ->orderBy('id')
+            ->get();
+    }
+
+    #[Computed]
+    public function history(): \Illuminate\Support\Collection
+    {
+        $events = app(DailyAttendanceStatusService::class)
+            ->forEmployeeDate($this->employee, $this->selectedDate)['events'];
+
+        $events->each(fn (AttendanceRecord $record) => $record->load(['location', 'project', 'approvedCorrection']));
+
+        return $events->take(50);
+    }
+
+    #[Computed]
+    public function employeeUser(): ?User
+    {
+        return $this->employee->user;
+    }
+
+    #[Computed]
+    public function employeeDescription(): string
+    {
+        return implode(' · ', [
+            $this->employee->employee_number ?: __('Kode pegawai belum diatur'),
+            $this->employee->title?->name ?? __('Jabatan belum diatur'),
+        ]);
+    }
+
+    #[Computed]
+    public function mode(): string
+    {
+        $session = $this->openSession;
+        $sessionOvertime = $this->overtimeRequest;
+        $waitingForOvertimeStart = $sessionOvertime
+            && in_array($sessionOvertime->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
+            && $sessionOvertime->start_record_id === null;
+
+        return $session
+            ? ($waitingForOvertimeStart
+                ? ($sessionOvertime->scheduled_start_at->isFuture() ? 'overtime_locked' : 'overtime_start')
+                : 'clock_out')
+            : ($this->hasClockInToday ? 'clock_in_blocked' : 'clock_in');
+    }
+
+    private function today(): string
+    {
+        return now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+    }
+
+    #[Computed]
+    public function multipleDailySessions(): bool
+    {
+        return $this->history->where('type', AttendanceType::ClockIn)->count() > 1
+            || $this->history->where('type', AttendanceType::ClockOut)->count() > 1;
+    }
+
+    #[Computed]
+    public function clockInForDisplay(): ?AttendanceRecord
+    {
+        $clockInRecord = $this->history->firstWhere('type', AttendanceType::ClockIn);
+
+        return $clockInRecord
+            ?? ($this->selectedDate === $this->today() ? $this->openSession : null);
+    }
+
+    #[Computed]
+    public function clockOutRecord(): ?AttendanceRecord
+    {
+        return $this->history->where('type', AttendanceType::ClockOut)->last();
+    }
+
+    #[Computed]
+    public function workedMinutes(): ?int
+    {
+        if ($this->multipleDailySessions()) {
+            return null;
+        }
+
+        $clockInForDisplay = $this->clockInForDisplay();
+        $clockOutRecord = $this->history->where('type', AttendanceType::ClockOut)->last();
+
+        if ($clockInForDisplay && $clockOutRecord) {
+            return max(0, (int) $clockInForDisplay->effectiveRecordedAt()->diffInMinutes($clockOutRecord->effectiveRecordedAt()));
+        }
+
+        if ($this->selectedDate === $this->today() && $this->openSession) {
+            return max(0, (int) $this->openSession->recorded_at->diffInMinutes(now(RecordAttendance::DEFAULT_TIMEZONE)));
+        }
+
+        return null;
+    }
+
+    #[Computed]
+    public function attendanceStatus(): string
+    {
+        return $this->multipleDailySessions()
+            ? __('Perlu ditinjau')
+            : ($this->clockInForDisplay() ? __('Hadir') : __('Belum absen'));
+    }
+
+    #[Computed]
+    public function attendanceStatusColor(): string
+    {
+        return $this->multipleDailySessions() ? 'amber' : ($this->clockInForDisplay() ? 'green' : 'zinc');
+    }
+
+    #[Computed]
+    public function attendancePlace(): ?string
+    {
+        $clockInForDisplay = $this->clockInForDisplay();
+        $session = $this->openSession;
+
+        return $clockInForDisplay?->project?->name
+            ?? $clockInForDisplay?->location?->name
+            ?? $session?->project?->name
+            ?? $session?->location?->name;
+    }
+
+    #[Computed]
+    public function attendanceAddress(): ?string
+    {
+        $clockInForDisplay = $this->clockInForDisplay();
+        $today = $this->today();
+        $session = $this->openSession;
+
+        return $clockInForDisplay?->address_snapshot
+            ?? $this->history->first()?->address_snapshot
+            ?? ($this->selectedDate === $today ? $session?->address_snapshot : null);
+    }
+
+    #[Computed]
+    public function overtimeForDate(): ?OvertimeRequest
+    {
+        return $this->selectedDateOvertimeRequests->last();
+    }
+
+    #[Computed]
+    public function latestOvertimeForHeader(): ?OvertimeRequest
+    {
+        return $this->selectedDateOvertimeRequests->sortByDesc('created_at')->first();
+    }
+
+    #[Computed]
+    public function overtimeStatus(): string
+    {
+        return $this->latestOvertimeForHeader?->state->label() ?? __('Tidak mengajukan');
+    }
+
+    #[Computed]
+    public function overtimeStatusColor(): string
+    {
+        return $this->latestOvertimeForHeader?->state->badgeColor() ?? 'zinc';
+    }
+
+    #[Computed]
+    public function overtimeHeaderStateLabel(): ?string
+    {
+        return $this->latestOvertimeForHeader
+            ? match ($this->latestOvertimeForHeader->state) {
+                OvertimeState::Scheduled => __('Terjadwal'),
+                OvertimeState::AwaitingPhoto => __('Menunggu foto'),
+                OvertimeState::InProgress => __('Lembur berjalan'),
+                OvertimeState::Completed => __('Selesai'),
+                OvertimeState::Cancelled => __('Dibatalkan'),
+                OvertimeState::NeedsReview => __('Perlu ditinjau'),
+            }
+        : null;
+    }
+
+    #[Computed]
+    public function btnTheme(): string
+    {
+        return match ($this->mode) {
+            'clock_in' => 'bg-sanmal-success hover:brightness-95 active:brightness-90 text-white shadow-sanmal-success/20',
+            'overtime_start' => 'bg-sanmal-warning hover:brightness-95 active:brightness-90 text-white font-bold shadow-sanmal-warning/20',
+            default => 'bg-sanmal-danger hover:brightness-95 active:brightness-90 text-white shadow-sanmal-danger/20',
+        };
+    }
+
+    #[Computed]
+    public function confirmWork(): ?string
+    {
+        $session = $this->openSession;
+
+        return $session
+            ? $session->work_type->label()
+            : WorkType::tryFrom($this->workType)?->label();
+    }
+
+    #[Computed]
+    public function confirmPlace(): ?string
+    {
+        $session = $this->openSession;
+
+        return match (true) {
+            (bool) $session => $session->project?->name ?? $session->location?->name,
+            $this->workType === 'onsite' => $this->projects->firstWhere('id', (int) $this->projectId)?->name,
+            default => $this->officeLocations->firstWhere('id', (int) $this->locationId)?->name,
+        };
+    }
+
+    public function retakeSelfie(): void
+    {
+        $this->reset('selfie', 'selfieSource', 'latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt');
+        $this->resetErrorBag();
+    }
+
+    private function attendanceType(string $type): AttendanceType
+    {
+        $attendanceType = AttendanceType::tryFrom($type);
+        abort_if($attendanceType === null, 422);
+
+        return $attendanceType;
+    }
+
+    private function validateInput(AttendanceType $type): void
+    {
+        $rules = [
+            ...AttendanceEvidence::rules([
+                'latitude' => 'latitude', 'longitude' => 'longitude', 'accuracy' => 'accuracy',
+                'address' => 'addressSnapshot', 'selfie' => 'selfie',
+            ]),
+            'selfieSource' => ['required', Rule::enum(SelfieSource::class)],
+            'capturedAt' => ['nullable', 'date'],
+        ];
+
+        if ($type === AttendanceType::ClockIn) {
+            $rules['workType'] = ['required', Rule::enum(WorkType::class)];
+        }
+
+        $this->validate($rules, [
+            ...AttendanceEvidence::messages('accuracy', 'selfie'),
+            'selfie.required' => 'Foto belum diambil.',
+        ]);
+    }
+
+    public function confirm(string $type): void
+    {
+        $this->validateInput($this->attendanceType($type));
+
+        Flux::modal('confirm-attendance')->show();
+    }
+
+    public function submit(string $type): void
+    {
+        $attendanceType = $this->attendanceType($type);
+
+        try {
+            $this->validateInput($attendanceType);
+
+            if ($attendanceType === AttendanceType::OvertimeStart) {
+                $overtime = $this->overtimeRequest;
+                abort_unless($overtime, 422, 'Tidak ada pengajuan lembur aktif.');
+
+                app(ConfirmOvertimeStart::class)->handle(
+                    employee: $this->employee,
+                    overtime: $overtime,
+                    latitude: $this->latitude !== null ? (float) $this->latitude : null,
+                    longitude: $this->longitude !== null ? (float) $this->longitude : null,
+                    accuracy: $this->accuracy !== null ? (float) $this->accuracy : null,
+                    addressSnapshot: $this->addressSnapshot,
+                    selfie: $this->selfie,
+                    selfieSource: $this->selfieSource,
+                    capturedAt: $this->capturedAt ? Carbon::parse($this->capturedAt)->utc() : null,
+                );
+            } else {
+                app(RecordAttendance::class)->handle(
+                    employee: $this->employee,
+                    type: $attendanceType,
+                    workType: WorkType::tryFrom($this->workType),
+                    locationId: $this->locationId,
+                    projectId: $this->projectId,
+                    latitude: $this->latitude !== null ? (float) $this->latitude : null,
+                    longitude: $this->longitude !== null ? (float) $this->longitude : null,
+                    accuracy: $this->accuracy !== null ? (float) $this->accuracy : null,
+                    addressSnapshot: $this->addressSnapshot,
+                    selfie: $this->selfie,
+                    selfieSource: $this->selfieSource,
+                    capturedAt: $this->capturedAt ? Carbon::parse($this->capturedAt)->utc() : null,
+                );
+            }
+        } catch (ValidationException $e) {
+            Flux::modal('confirm-attendance')->close();
+
+            throw $e;
+        }
+
+        $this->reset('latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt', 'selfie', 'selfieSource');
+        unset($this->openSession, $this->history, $this->overtimeRequest, $this->selectedDateOvertimeRequests, $this->hasClockInToday);
+
+        if ($attendanceType !== AttendanceType::OvertimeStart) {
+            $this->dispatch('attendance-recorded');
+        }
+
+        Flux::modal('confirm-attendance')->close();
+
+        Flux::toast(
+            variant: 'success',
+            text: match ($attendanceType) {
+                AttendanceType::ClockIn => 'Absensi masuk tercatat.', AttendanceType::OvertimeStart => 'Foto mulai lembur berhasil dikonfirmasi.', default => 'Absensi pulang tercatat.'
+            },
+        );
+    }
+}

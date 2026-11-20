@@ -7,6 +7,7 @@ use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Livewire\Employee\AttendancePage;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
@@ -38,7 +39,7 @@ function userWithRole(UserRole $role, bool $withEmployee = true): User
 }
 
 test('guests are redirected from attendance pages to login', function () {
-    $this->get(route('attendance'))->assertRedirect(route('login'));
+    $this->get(route('absensi'))->assertRedirect(route('login'));
     $this->get(route('attendance-history.index'))->assertRedirect(route('login'));
     $this->get(route('attendance-history.export'))->assertRedirect(route('login'));
     $this->get(route('attendance-history.selfie', 1))->assertRedirect(route('login'));
@@ -48,7 +49,7 @@ test('guests are redirected from attendance pages to login', function () {
 test('employees can visit the attendance clock page', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $this->get(route('attendance'))
+    $this->get(route('absensi'))
         ->assertOk()
         ->assertSee(__('Absensi'))
         ->assertSee('Selamat datang')
@@ -373,7 +374,7 @@ test('admins can download private attendance photos', function () {
 test('attendance camera controls reflect camera availability and video readiness', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $this->get(route('attendance'))
+    $this->get(route('absensi'))
         ->assertOk()
         ->assertSee('facingMode ===', false)
         ->assertSee('! canSwitchCamera', false)
@@ -388,14 +389,14 @@ test('attendance page renders the shared full-size photo preview when a selfie i
     $employee = userWithRole(UserRole::Employee);
 
     $this->actingAs($employee)
-        ->get(route('attendance'))
+        ->get(route('absensi'))
         ->assertOk()
         ->assertSee('watermarkPreview', false)
         ->assertSee('flex w-full items-center gap-2 pt-1', false)
         ->assertDontSee(__('Lihat foto ukuran penuh'));
 
     Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->set('selfie', UploadedFile::fake()->image('attendance.jpg'))
         ->assertSee('previewOpen', false)
         ->assertSee('role="dialog"', false)
@@ -411,7 +412,7 @@ test('attendance photo preview provides a download link for the captured tempora
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->set('selfie', UploadedFile::fake()->image('attendance.jpg'))
         ->assertSee('download="foto-absensi.', false)
         ->assertSee(__('Unduh'));
@@ -420,7 +421,7 @@ test('attendance photo preview provides a download link for the captured tempora
 test('employees receive an ungrouped sidebar and mobile header drawer without bottom navigation', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $response = $this->get(route('attendance'))
+    $response = $this->get(route('absensi'))
         ->assertOk()
         ->assertSee('data-flux-sidebar-toggle', false)
         ->assertSee('collapsible="true"', false)
@@ -447,7 +448,7 @@ test('employees receive an ungrouped sidebar and mobile header drawer without bo
 test('admins retain personal employee navigation alongside grouped administration menus', function () {
     $this->actingAs(userWithRole(UserRole::Admin));
 
-    $this->get(route('attendance'))
+    $this->get(route('absensi'))
         ->assertOk()
         ->assertSee(__('Absensi'))
         ->assertSee(__('Riwayat'))
@@ -482,7 +483,7 @@ test('Flux main is a direct body child on the key admin and employee pages', fun
             ->and($response->getContent())->not->toContain('data-flux-main-inset');
     }
 
-    $response = $this->actingAs($employee)->get(route('attendance'))->assertOk();
+    $response = $this->actingAs($employee)->get(route('absensi'))->assertOk();
     $document = new DOMDocument;
     @$document->loadHTML($response->getContent());
     $xpath = new DOMXPath($document);
@@ -562,7 +563,7 @@ test('attendance overtime detail action navigates to the employee overtime reque
     ]);
 
     $this->actingAs($employee)
-        ->get(route('attendance'))
+        ->get(route('absensi'))
         ->assertOk()
         ->assertSee('grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2', false)
         ->assertSee('href="'.route('overtime-requests.index').'"', false)
@@ -574,7 +575,7 @@ test('attendance overtime detail action navigates to the employee overtime reque
 test('attendance page orders calendar, time summary, status cards, and one attendance form with its action', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $html = $this->get(route('attendance'))
+    $html = $this->get(route('absensi'))
         ->assertOk()
         ->assertSee('wire:click="openMonthlyCalendar"', false)
         ->assertSee(__('Total kerja'))
@@ -610,7 +611,7 @@ test('attendance calendar opens a monthly grid and synchronizes the selected dat
     $employee = userWithRole(UserRole::Employee);
 
     $component = Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->assertSee('wire:click="openMonthlyCalendar"', false)
         ->assertSee('aria-controls="attendance-month-calendar-dialog"', false)
         ->set('selectedDate', '2026-11-18')
@@ -883,7 +884,7 @@ test('attendance calendar month indicators return a Monday-aligned 42-day map ma
     ]);
 
     $component = Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->set('selectedDate', '2026-11-18');
 
     $instance = $component->instance();
@@ -908,7 +909,7 @@ test('attendance calendar month indicators return a Monday-aligned 42-day map ma
 test('attendance calendar rejects malformed or impossible month values', function () {
     $employee = userWithRole(UserRole::Employee);
     $instance = Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->instance();
 
     foreach (['2026-1', '2026-13', '2026-00', '2026-11-01', 'not-a-month', '2026-11'."\0"] as $month) {
@@ -920,7 +921,7 @@ test('attendance calendar rejects malformed or impossible month values', functio
 test('attendance calendar selection rejects malformed and impossible date-only values', function () {
     $employee = userWithRole(UserRole::Employee);
     $instance = Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->instance();
 
     foreach (['2026-2-03', '2026-02-30', '2026-13-01', 'not-a-date', '2026-11-10'."\0"] as $date) {
@@ -935,7 +936,7 @@ test('attendance calendar selection accepts a valid date outside the legacy 42-d
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->set('selectedDate', '2026-11-18')
         ->call('selectCalendarDate', '2026-12-31')
         ->assertSet('selectedDate', '2026-12-31')
@@ -950,7 +951,7 @@ test('attendance calendar allows selecting valid future dates from both selectio
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->set('selectedDate', '2026-11-17')
         ->call('selectCalendarDate', '2026-11-19')
         ->assertSet('selectedDate', '2026-11-19')
@@ -966,7 +967,7 @@ test('attendance week navigation can move freely into future weeks while rejecti
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->set('selectedDate', '2026-11-10')
         ->call('shiftWeek', 1)
         ->assertSet('selectedDate', '2026-11-16')
@@ -976,7 +977,7 @@ test('attendance week navigation can move freely into future weeks while rejecti
         ->assertSet('selectedDate', '2026-11-16');
 
     $instance = Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->instance();
 
     expect(fn () => $instance->shiftWeek(0))->toThrow(HttpException::class);
@@ -987,7 +988,7 @@ test('employee attendance keeps the shared calendar with month indicators and In
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->assertSee('data-calendar-week-strip="employee"', false)
         ->assertSee('data-calendar-month-trigger', false)
         ->assertSee('shiftWeek(-1)', false)
@@ -1002,7 +1003,7 @@ test('employee weekly calendar keeps future dates and forward navigation enabled
     $employee = userWithRole(UserRole::Employee);
 
     $html = Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->html();
 
     expect($html)
@@ -1014,7 +1015,7 @@ test('employee weekly calendar keeps its existing seven dates between week navig
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->assertSee('data-calendar-week-strip="employee"', false)
         ->assertSee('data-calendar-week-previous', false)
         ->assertSee('data-calendar-week-next', false)
@@ -1100,7 +1101,7 @@ test('employee month and week date picker is one combined month trigger', functi
     $employee = userWithRole(UserRole::Employee);
 
     Livewire::actingAs($employee)
-        ->test('pages::employee.attendance')
+        ->test(AttendancePage::class)
         ->assertSee('data-calendar-month-trigger', false)
         ->assertSee('wire:click="openMonthlyCalendar"', false)
         ->assertDontSee('aria-label="'.__('Buka kalender bulanan').'"', false);

@@ -30,10 +30,10 @@
 
         {{-- 3. Hero Absensi Button --}}
         <a
-            href="{{ route('attendance') }}"
+            href="{{ route('absensi') }}"
             wire:navigate
             aria-label="{{ __('Aksi Absensi Masuk / Pulang') }}"
-            class="relative flex flex-col items-center justify-center size-12 -mt-5 rounded-full bg-sanmal-brand-blue text-white shadow-[0_8px_20px_-4px_rgba(14,59,107,0.4)] dark:shadow-[0_8px_20px_-4px_rgba(231,160,7,0.25)] sanmal-press hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sanmal-brand-blue dark:focus-visible:ring-offset-sanmal-surface-page-dark {{ request()->routeIs('attendance') ? 'ring-2 ring-sanmal-brand-yellow ring-offset-2 dark:ring-offset-sanmal-surface-page-dark' : '' }}"
+            class="relative flex flex-col items-center justify-center size-12 -mt-5 rounded-full bg-sanmal-brand-blue text-white shadow-[0_8px_20px_-4px_rgba(14,59,107,0.4)] dark:shadow-[0_8px_20px_-4px_rgba(231,160,7,0.25)] sanmal-press hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sanmal-brand-blue dark:focus-visible:ring-offset-sanmal-surface-page-dark {{ request()->routeIs('absensi') ? 'ring-2 ring-sanmal-brand-yellow ring-offset-2 dark:ring-offset-sanmal-surface-page-dark' : '' }}"
         >
             <flux:icon name="clock" class="size-6" />
             <span class="sr-only">{{ __('Absensi') }}</span>

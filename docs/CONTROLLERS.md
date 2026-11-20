@@ -137,19 +137,20 @@ dilakukan inline dengan `validator()` / `$request->validate()` (tidak ada class
 Route `Route::livewire()` memetakan URI → view `resources/views/pages/.../⚡*.blade.php`.
 Logika halaman (state, validasi, aksi) ada di view tersebut, bukan di controller HTTP.
 
-| Route name | URI | View | Peran |
+| Route name | URI | View / Komponen | Peran |
 |---|---|---|---|
-| `attendance` | `/absensi` | `pages/employee/⚡attendance.blade.php` | Clock in/out, kamera, GPS |
-| `profile.edit` | `/profil` | `pages/employee/⚡employee-profile.blade.php` | Profil & foto |
-| `security.edit` | `/keamanan-akun` | `pages/settings/⚡security.blade.php` | Ubah password (password.confirm) |
-| `admin.kehadiran` | `/admin/kehadiran` | `pages/admin/⚡kehadiran.blade.php` | Monitoring kehadiran admin |
-| `admin.daily-attendance` | `/admin/rekap-harian` | `pages/admin/⚡daily-attendance.blade.php` | Rekap harian |
+| `absensi` | `/absensi` | Komponen berclass `App\Livewire\Employee\AttendancePage` → view `resources/views/livewire/employee/attendance-page.blade.php` | Clock in/out, kamera, GPS, kalender, overtime |
+| `profile.edit` | `/profil` | `pages/employee/⚡employee-profile.blade.php` (anonim SFC) | Profil & foto |
+| `security.edit` | `/keamanan-akun` | `pages/settings/⚡security.blade.php` (anonim SFC) | Ubah password (password.confirm) |
+| `admin.kehadiran` | `/admin/kehadiran` | `pages/admin/⚡kehadiran.blade.php` (anonim SFC) | Monitoring kehadiran admin |
+| `admin.daily-attendance` | `/admin/rekap-harian` | `pages/admin/⚡daily-attendance.blade.php` (anonim SFC) | Rekap harian |
 
 ## Komponen Livewire berclass (`app/Livewire`)
 
 | Class | Method publik | Keterangan |
 |---|---|---|
 | `App\Livewire\Actions\Logout` | `__invoke()` | Aksi logout untuk Flux |
+| `App\Livewire\Employee\AttendancePage` | `mount()`, `hydrate()`, `confirm(string)`, `submit(string)`, `requestOvertime()`, `openMonthlyCalendar()`, `closeMonthlyCalendar()`, `shiftCalendarMonth(int)`, `selectCalendarDate(string)`, `selectDate(string)`, `shiftWeek(int)`, `retakeSelfie()`; computed: `employee`, `openSession`, `hasClockInToday`, `officeLocations`, `projects`, `overtimeRequest`, `weekDays`, `calendarIndicatorsForMonth(string)`, `weekCalendarDays`, `monthDays`, `selectedDateOvertimeRequests`, `history` | Halaman `/absensi`; clock in/out, kamera, GPS, kalender, overtime |
 | `App\Livewire\Employee\LeaveRequestsList` | `mount(array $filters)`, `sort(string $column)`, `updating(...)`, `rows()`, `sortedRows()`, `requests()`, `render()`, plus `WithPagination` (`paginators`, `gotoPage`, `setPage`, `resetPage`) | Tabel `/permohonan`; pagination 30/halaman, sort server-side |
 
 ## Catatan untuk agent

@@ -14,7 +14,7 @@ test('attendance page renders native livewire week calendar without flatpickr pr
 
     $this->actingAs($user);
 
-    $response = $this->get(route('attendance'));
+    $response = $this->get(route('absensi'));
     $response->assertOk();
     $response->assertDontSee('attendance-date-picker__prototype', false);
     $response->assertDontSee('useFlatpickrPrototype', false);
