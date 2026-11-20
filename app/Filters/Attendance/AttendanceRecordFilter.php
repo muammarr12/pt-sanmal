@@ -92,6 +92,25 @@ final readonly class AttendanceRecordFilter
         return true;
     }
 
+    /**
+     * Keep supplementary sheets scoped to the employee/search cohort and date range,
+     * while leaving event-specific filters to the attendance sheets.
+     *
+     * @param  Collection<int, AttendanceRecord>  $events
+     */
+    public function matchesSupplementaryScope(Employee $employee, Collection $events): bool
+    {
+        if ($this->filters->employeeId !== null && $employee->id !== $this->filters->employeeId) {
+            return false;
+        }
+
+        if ($this->filters->search === null || $this->matchesEmployeeSearch($employee)) {
+            return true;
+        }
+
+        return $events->contains(fn (AttendanceRecord $event): bool => $this->containsText($event->notes, $this->filters->search));
+    }
+
     private function hasEventConstraints(): bool
     {
         return $this->filters->clientId !== null
@@ -138,7 +157,7 @@ final readonly class AttendanceRecordFilter
             return true;
         }
 
-        return $this->containsText($employee->user?->name, $this->filters->search)
+        return $this->containsText($employee->user->name, $this->filters->search)
             || $this->containsText($employee->employee_number, $this->filters->search);
     }
 

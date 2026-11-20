@@ -29,12 +29,12 @@ class ReportFileName
 
     public static function period(Carbon|string $start, Carbon|string $end): string
     {
-        return Carbon::parse($start)->format('Ymd').'-'.Carbon::parse($end)->format('Ymd');
+        return Carbon::parse($start)->format('Y-m-d').'-sampai-'.Carbon::parse($end)->format('Y-m-d');
     }
 
     private static function today(): string
     {
-        return Carbon::now(config('sanmal.reporting_timezone'))->format('Ymd');
+        return 'dibuat-'.Carbon::now(config('sanmal.reporting_timezone'))->format('Y-m-d');
     }
 
     /** @param list<string> $parts */

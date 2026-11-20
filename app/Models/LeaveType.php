@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** @property string $name */
 #[Fillable(['code', 'name', 'is_active'])]
 class LeaveType extends Model
 {

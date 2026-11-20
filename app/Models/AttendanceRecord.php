@@ -12,6 +12,7 @@ use App\Enums\SnapshotSource;
 use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -47,6 +48,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read Employee $employee
  * @property-read Location|null $location
  * @property-read Project|null $project
+ * @property-read AttendanceCorrection|null $approvedCorrection
+ * @property-read Collection<int, AttendanceCorrection> $corrections
+ * @property-read Collection<int, AttendanceCorrection> $sessionCorrections
  */
 #[Fillable([
     'employee_id', 'session_anchor_id', 'attendance_correction_id', 'source', 'type', 'work_type', 'location_id', 'project_id',

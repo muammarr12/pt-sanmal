@@ -9,7 +9,9 @@ use Maatwebsite\Excel\Concerns\WithDrawings;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\StringValueBinder;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -31,7 +33,7 @@ class ReportSheet extends StringValueBinder implements FromGenerator, WithCustom
 
     /**
      * @param  list<string>  $headings
-     * @param  list<list<string>>  $rows
+     * @param  list<list<string|ReportDateCell>>  $rows
      * @param  list<string>  $linkHeadings  Kolom yang berisi URL peta (dibuat hyperlink).
      * @param  list<BaseDrawing>  $drawings
      * @param  list<string>  $photoHeadings  Kolom tempat thumbnail foto di-embed.
@@ -59,6 +61,19 @@ class ReportSheet extends StringValueBinder implements FromGenerator, WithCustom
         }
     }
 
+    public function bindValue(Cell $cell, mixed $value): bool
+    {
+        if ($value instanceof ReportDateCell) {
+            $cell->setValueExplicit($value->excelValue(), DataType::TYPE_NUMERIC);
+            $cell->getStyle()->getNumberFormat()->setFormatCode($value->format);
+
+            return true;
+        }
+
+        return parent::bindValue($cell, $value);
+    }
+
+    /** @return list<BaseDrawing> */
     public function drawings(): array
     {
         return $this->drawings;

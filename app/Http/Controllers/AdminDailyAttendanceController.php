@@ -10,6 +10,7 @@ use App\Models\Employee;
 use App\Notifications\AttendanceCorrectedNotification;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use App\Support\Reporting\ExportRangeOptions;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -127,22 +128,36 @@ class AdminDailyAttendanceController extends Controller
                 userId: $request->user()->id,
             );
 
-            $employee->user?->notify(new AttendanceCorrectedNotification($correction));
+            $employee->user->notify(new AttendanceCorrectedNotification($correction));
         });
 
         return redirect()->route('admin.rekap-harian', ['date' => $validated['attendance_date']])
             ->with('status', 'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.');
     }
 
-    public function exportMonth(Request $request)
+    public function exportMonth(Request $request, DailyAttendanceReportQueryService $reportQuery): JsonResponse
     {
         $validated = $request->validate([
+            'mode' => ['nullable', 'in:month,day'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:present,incomplete,permission,sick,leave,absent,needs_review,no_record'],
+            'activity' => ['nullable', 'in:all,needs_attention'],
             'month' => ['nullable', 'date_format:Y-m'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        if (filled($validated['from'] ?? null)) {
+        $mode = $validated['mode'] ?? 'month';
+        $filterData = [];
+        $employeeIds = [];
+        if ($mode === 'day') {
+            $date = $validated['date'] ?? now(config('sanmal.reporting_timezone'))->toDateString();
+            $start = Carbon::parse($date, config('sanmal.reporting_timezone'))->startOfDay();
+            $end = $start->copy();
+            $report = $reportQuery->build($date, $validated['search'] ?? null, $validated['status'] ?? null, $validated['activity'] ?? 'all');
+            $employeeIds = $report['rows']->pluck('employee.id')->all();
+        } elseif (filled($validated['from'] ?? null)) {
             $start = Carbon::parse($validated['from'], config('sanmal.reporting_timezone'))->startOfDay();
             $end = Carbon::parse($validated['to'] ?? $validated['from'], config('sanmal.reporting_timezone'))->startOfDay();
         } else {
@@ -151,10 +166,12 @@ class AdminDailyAttendanceController extends Controller
             $end = $start->copy()->endOfMonth();
         }
 
-        $employeeIds = Employee::query()->pluck('id')->all();
+        if ($mode === 'month') {
+            $employeeIds = Employee::query()->pluck('id')->all();
+        }
 
         ExportAttendanceReport::dispatch(
-            filterData: [],
+            filterData: $filterData,
             employeeIds: $employeeIds,
             startDate: $start->toDateString(),
             endDate: $end->toDateString(),

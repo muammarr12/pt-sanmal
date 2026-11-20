@@ -1,17 +1,27 @@
 <?php
 
+use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Exports\ReportDateCell;
+use App\Exports\ReportSheet;
+use App\Exports\ReportWorkbook;
 use App\Jobs\ExportAttendanceReport;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Models\User;
+use App\Services\Reporting\AttendanceReportBuilder;
 use App\Support\Attendance\AttendanceSelfie;
+use App\Support\Reporting\ReportFileName;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 function xlsxExportAdmin(): User
 {
@@ -54,6 +64,71 @@ function xlsxExportSession(Employee $employee, string $in, string $out, array $c
 
     return [$clockIn, $clockOut];
 }
+
+it('uses a consistent readable ISO date range and creation date in export filenames', function () {
+    Carbon::setTestNow(Carbon::parse('2026-11-21 12:00:00', 'Asia/Makassar'));
+
+    expect(ReportFileName::period('2026-11-01', '2026-11-30'))
+        ->toBe('2026-11-01-sampai-2026-11-30')
+        ->and(ReportFileName::admin('kehadiran', ReportFileName::period('2026-11-01', '2026-11-30')))
+        ->toBe('sanmal_kehadiran_2026-11-01-sampai-2026-11-30_dibuat-2026-11-21.xlsx');
+});
+
+it('writes report dates as sortable Excel dates with an Indonesian display format', function () {
+    $workbook = new ReportWorkbook(
+        new ReportSheet('Ringkasan', ['Tanggal'], [[new ReportDateCell(Carbon::parse('2026-11-21'))]]),
+        new ReportSheet('Detail', [], []),
+        new ReportSheet('Lembur', [], []),
+        new ReportSheet('IzinCuti', [], []),
+    );
+    $path = tempnam(sys_get_temp_dir(), 'xlsx-date-');
+    file_put_contents($path, Excel::raw($workbook, Maatwebsite\Excel\Excel::XLSX));
+    $sheet = IOFactory::load($path)->getSheetByName('Ringkasan');
+
+    expect($sheet->getCell('A2')->getDataType())->toBe(DataType::TYPE_NUMERIC)
+        ->and($sheet->getCell('A2')->getFormattedValue())->toBe('21/11/2026');
+
+    unlink($path);
+});
+
+it('exports a readable payroll summary and retains all events for a matching admin day', function () {
+    $employee = xlsxExportEmployee('Pegawai Payroll');
+    xlsxExportSession($employee, '2026-11-02 01:00:00', '2026-11-02 09:15:00', [
+        'client_code_snapshot' => 'CL-01',
+        'client_name_snapshot' => 'Client Contoh',
+        'project_code_snapshot' => 'PR-02',
+        'project_name_snapshot' => 'Proyek Contoh',
+        'location_name_snapshot' => 'Lokasi Contoh',
+    ]);
+
+    $workbook = app(AttendanceReportBuilder::class)->build(
+        Employee::query()->whereKey($employee->id),
+        Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
+        Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
+        'Asia/Makassar',
+        new AttendanceFilterData(attendanceType: AttendanceType::ClockIn->value),
+    );
+    $path = tempnam(sys_get_temp_dir(), 'xlsx-payroll-');
+    file_put_contents($path, Excel::raw($workbook, Maatwebsite\Excel\Excel::XLSX));
+    $spreadsheet = IOFactory::load($path);
+    $summary = $spreadsheet->getSheetByName('Ringkasan');
+    $detail = $spreadsheet->getSheetByName('Detail');
+    $detailHeadings = array_map(
+        static fn (int $column): string => (string) $detail->getCell(Coordinate::stringFromColumnIndex($column).'1')->getValue(),
+        range(1, $detail->getHighestColumn() ? Coordinate::columnIndexFromString($detail->getHighestColumn()) : 1),
+    );
+
+    expect($summary->getCell('D2')->getFormattedValue())->toBe('02/11/2026')
+        ->and($summary->getCell('F2')->getValue())->toBe('CL-01')
+        ->and($summary->getCell('G2')->getValue())->toBe('Client Contoh')
+        ->and($summary->getCell('M2')->getValue())->toBe('09:00:00')
+        ->and($summary->getCell('N2')->getValue())->toBe('17:15:00')
+        ->and($detail->getCell('I2')->getValue())->toContain('17:15:00')
+        ->and(array_search('Waktu Asli Clock In (WITA)', $detailHeadings, true))
+        ->toBeLessThan(array_search('Latitude Clock In', $detailHeadings, true));
+
+    unlink($path);
+});
 
 it('defaults the admin export to the current month and names the file accordingly', function () {
     $today = Carbon::now('Asia/Makassar')->startOfDay();

@@ -423,6 +423,25 @@ it('exports the complete daily recap when one event matches the selected Project
     Bus::assertDispatched(ExportAttendanceReport::class);
 });
 
+it('exports the selected recap day with the page filters and only matching employees', function () {
+    $admin = attendancePageAdmin();
+    $included = attendancePageEmployee('Pegawai Terpilih');
+    attendancePageEmployee('Pegawai Lain');
+    Bus::fake();
+
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
+        'mode' => 'day', 'date' => CarbonImmutable::now('Asia/Makassar')->toDateString(), 'search' => 'Terpilih',
+        'status' => 'no_record', 'activity' => 'all',
+    ]));
+
+    expect($response->status())->toBe(200);
+    Bus::assertDispatched(ExportAttendanceReport::class, fn (ExportAttendanceReport $job): bool => $job->startDate === CarbonImmutable::now('Asia/Makassar')->toDateString()
+        && $job->endDate === CarbonImmutable::now('Asia/Makassar')->toDateString()
+        && $job->employeeIds === [$included->id]
+        && $job->reportType === 'rekap-harian'
+    );
+});
+
 it('renders compact attendance media, map link, and historical project context', function () {
     $admin = attendancePageAdmin();
     $employee = attendancePageEmployee('Pegawai Proyek');

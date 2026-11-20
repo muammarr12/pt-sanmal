@@ -11,6 +11,10 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $employee_id
+ * @property Carbon $start_date
+ * @property Carbon $end_date
+ * @property string|null $reason
+ * @property LeaveRequestStatus $status
  * @property-read Employee|null $employee
  * @property-read LeaveType|null $leaveType
  * @property-read User|null $decidedBy

@@ -15,6 +15,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property OvertimeState $state
  * @property OvertimeApprovalStatus $approval_status
  * @property OvertimeFinalizationSource|null $finalization_source
+ * @property CarbonInterface $session_date
+ * @property CarbonInterface $final_start_at
+ * @property CarbonInterface $final_end_at
+ * @property string|null $reason
+ * @property string $timezone
+ * @property-read Employee $employee
  */
 #[Fillable([
     'employee_id',

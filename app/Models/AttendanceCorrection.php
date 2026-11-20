@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * @property AttendanceType $requested_type
  * @property AttendanceCorrectionStatus $status
+ * @property string $reason
+ * @property string|null $review_note
  */
 class AttendanceCorrection extends Model
 {

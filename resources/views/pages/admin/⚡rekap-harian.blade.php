@@ -3,7 +3,6 @@
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
-use App\Support\Reporting\ExportRangeOptions;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -189,14 +188,24 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             : CarbonImmutable::now(self::TIMEZONE)->toDateString();
         $selected = CarbonImmutable::parse($date, self::TIMEZONE);
 
-        return ExportRangeOptions::make(
-            'admin.rekap-harian.export',
-            subject: 'rekap absensi harian seluruh pegawai',
-            customFrom: $selected->startOfMonth()->toDateString(),
-            customTo: $selected->endOfMonth()->toDateString(),
-            customLabel: __('Bulan dari tanggal terpilih'),
-            customDescription: 'Rekap harian seluruh pegawai untuk '.$selected->translatedFormat('F Y').'.',
-        );
+        return [
+            [
+                'label' => __('Tanggal terpilih sesuai filter'),
+                'href' => route('admin.rekap-harian.export', [
+                    'mode' => 'day', 'date' => $date, 'search' => $this->search,
+                    'status' => $this->status, 'activity' => $this->activity,
+                ]),
+                'description' => __('Ekspor hanya tanggal terpilih dan mengikuti filter pencarian, status, serta aktivitas.'),
+                'icon' => 'calendar-days',
+            ],
+            [
+                'label' => __('Bulan terpilih, seluruh pegawai'),
+                'href' => route('admin.rekap-harian.export', ['from' => $selected->startOfMonth()->toDateString(), 'to' => $selected->endOfMonth()->toDateString()]),
+                'description' => 'Ekspor satu baris per pegawai per tanggal untuk '.$selected->translatedFormat('F Y').'; filter halaman tidak diterapkan.',
+                'icon' => 'calendar',
+                'divider_before' => true,
+            ],
+        ];
     }
 }; ?>
 
