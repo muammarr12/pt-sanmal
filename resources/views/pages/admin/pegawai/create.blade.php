@@ -105,6 +105,7 @@
                         name="joined_at"
                         :label="__('Tanggal bergabung')"
                         :value="old('joined_at')"
+                        required
                     />
                 </fieldset>
 

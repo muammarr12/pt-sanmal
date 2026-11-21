@@ -34,7 +34,7 @@
                 </div>
             </flux:sidebar.header>
 
-            <flux:sidebar.nav aria-label="{{ __('Navigasi utama') }}" class="gap-1 in-data-flux-sidebar-collapsed-desktop:gap-0.5">
+            <flux:sidebar.nav aria-label="{{ __('Navigasi utama') }}" @class(['flex-1', 'justify-between gap-0' => $isManager, 'gap-1' => ! $isManager, 'in-data-flux-sidebar-collapsed-desktop:gap-0'])>
                 @if ($isManager)
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('notifikasi.*') ? 'sanmal-sidebar-active' : '' }}" icon="bell" :href="route('notifikasi.index')" :current="request()->routeIs('notifikasi.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
                         {{ __('Notifikasi') }}
@@ -49,7 +49,7 @@
                 @if ($isManager)
                     @if ($sidebarEmployee)
                         <x-ui.sidebar-section :heading="__('Aktivitas Saya')">
-                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('my-dashboard') ? 'sanmal-sidebar-active' : '' }}" icon="home" :href="route('my-dashboard')" :current="request()->routeIs('my-dashboard')" wire:navigate>
+                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('my-dashboard') ? 'sanmal-sidebar-active' : '' }}" icon="user-circle" :href="route('my-dashboard')" :current="request()->routeIs('my-dashboard')" wire:navigate>
                                 {{ __('Dashboard Pribadi') }}
                             </flux:sidebar.item>
                             <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('absensi') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('absensi')" :current="request()->routeIs('absensi')" wire:navigate>

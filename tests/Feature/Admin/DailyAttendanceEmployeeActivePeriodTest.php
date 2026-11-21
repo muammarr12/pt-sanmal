@@ -22,7 +22,10 @@ function historicalRosterEmployee(string $name = 'Pegawai Historis', UserRole $r
     $user = User::factory()->create(['name' => $name]);
     $user->forceFill(['role' => $role, 'is_active' => true])->save();
 
-    return Employee::query()->create(['user_id' => $user->id]);
+    return Employee::query()->create([
+        'user_id' => $user->id,
+        'joined_at' => '2026-11-01',
+    ]);
 }
 
 function recordActiveTransition(User $user, bool $old, bool $new, string $at): void
@@ -106,12 +109,22 @@ it('uses the WITA calendar date for UTC audit timestamps', function () {
         ->and($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-07'))->toBe([]);
 });
 
-it('does not include an employee before the account creation date', function () {
+it('does not include an employee before the joined date', function () {
     $employee = historicalRosterEmployee();
 
     $service = app(EmployeeActivePeriodService::class);
 
     expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-10-31'))->toBe([]);
+});
+
+it('uses the joined date when the account was created later', function () {
+    $employee = historicalRosterEmployee();
+    $employee->update(['joined_at' => '2026-10-20']);
+
+    $service = app(EmployeeActivePeriodService::class);
+
+    expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-10-25'))
+        ->toBe([$employee->id]);
 });
 
 it('does not use email verification as an employee roster condition', function () {

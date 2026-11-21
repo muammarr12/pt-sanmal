@@ -399,7 +399,7 @@ use Illuminate\Support\Carbon;
                     </div>
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Sumber foto') }}</dt>
-                        <dd class="font-medium">{{ SelfieSource::Upload ? __('Unggah manual') : __('Kamera') }}</dd>
+                        <dd class="font-medium">{{ $selfieSource->label() }}</dd>
                     </div>
                 </dl>
 

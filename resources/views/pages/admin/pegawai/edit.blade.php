@@ -20,12 +20,10 @@
             accountActive: @js((string) old('is_active', (int) $employee->user->is_active) === '1'),
             position: @js(old('position', $employee->position)),
         }">
-            <x-ui.card padding="p-4 sm:p-6" class="overflow-hidden">
+            <x-ui.card padding="p-5 sm:p-6" class="overflow-hidden">
                 <section aria-labelledby="employee-account-status-heading" class="space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h2 id="employee-account-status-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Ringkasan akun') }}</h2>
-                        </div>
+                        <h2 id="employee-account-status-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Ringkasan akun') }}</h2>
                         <x-admin.employee-status-badge :user="$employee->user" long />
                     </div>
 
@@ -58,15 +56,19 @@
                             @endif
                         </x-ui.metadata-item>
                     </dl>
-
                 </section>
 
-                <form x-ref="employeeUpdateForm" x-on:submit.prevent="saveConfirmOpen = true" method="POST" action="{{ route('admin.pegawai.update', $employee) }}" class="mt-6 space-y-8 sm:mt-7" novalidate>
+                <div class="my-6 border-t border-sanmal-border dark:border-sanmal-border-dark/60"></div>
+
+                <form x-ref="employeeUpdateForm" x-on:submit.prevent="saveConfirmOpen = true" method="POST" action="{{ route('admin.pegawai.update', $employee) }}" class="space-y-6" novalidate>
                     @csrf
                     @method('PUT')
 
                     <section aria-labelledby="employee-login-data-heading" class="space-y-4">
-                        <h2 id="employee-login-data-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Data akun') }}</h2>
+                        <div class="flex items-center justify-between">
+                            <h2 id="employee-login-data-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Data akun') }}</h2>
+                            <span class="sr-only">{{ __('Status akses') }}</span>
+                        </div>
 
                         <div class="grid min-w-0 gap-4 sm:grid-cols-2 sm:gap-5">
                             <x-ui.input
@@ -105,8 +107,29 @@
                                     aria-readonly="true"
                                 />
                             @endif
+
+                            <x-ui.select
+                                name="is_active"
+                                :label="__('Status akun')"
+                                x-on:change="accountActive = $event.target.value === '1'"
+                            >
+                                <flux:select.option
+                                    value="1"
+                                    :selected="(string) old('is_active', (int) $employee->user->is_active) === '1'"
+                                >
+                                    {{ __('Aktif') }}
+                                </flux:select.option>
+                                <flux:select.option
+                                    value="0"
+                                    :selected="(string) old('is_active', (int) $employee->user->is_active) === '0'"
+                                >
+                                    {{ __('Nonaktif') }}
+                                </flux:select.option>
+                            </x-ui.select>
                         </div>
                     </section>
+
+                    <div class="border-t border-sanmal-border dark:border-sanmal-border-dark/60"></div>
 
                     <section aria-labelledby="employee-profile-data-heading" class="space-y-4">
                         <h2 id="employee-profile-data-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Data kepegawaian') }}</h2>
@@ -178,34 +201,12 @@
                                 name="joined_at"
                                 :label="__('Tanggal bergabung')"
                                 :value="old('joined_at', $employee->joined_at?->format('Y-m-d'))"
+                                required
                             />
                         </div>
                     </section>
 
-                    <section aria-labelledby="employee-account-state-heading" class="space-y-4">
-                        <h2 id="employee-account-state-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Status akses') }}</h2>
-
-                        <x-ui.select
-                            name="is_active"
-                            :label="__('Status akun')"
-                            x-on:change="accountActive = $event.target.value === '1'"
-                        >
-                            <flux:select.option
-                                value="1"
-                                :selected="(string) old('is_active', (int) $employee->user->is_active) === '1'"
-                            >
-                                {{ __('Aktif') }}
-                            </flux:select.option>
-                            <flux:select.option
-                                value="0"
-                                :selected="(string) old('is_active', (int) $employee->user->is_active) === '0'"
-                            >
-                                {{ __('Nonaktif') }}
-                            </flux:select.option>
-                        </x-ui.select>
-                    </section>
-
-                    <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                    <div class="flex flex-col-reverse gap-2 pt-4 border-t border-sanmal-border dark:border-sanmal-border-dark/60 sm:flex-row sm:justify-end">
                         <x-ui.button size="sm" href="{{ route('admin.pegawai.index') }}" variant="outline" class="w-full sm:w-auto">
                             {{ __('Batal') }}
                         </x-ui.button>
@@ -214,45 +215,80 @@
                         </x-ui.button>
                     </div>
                 </form>
+            </x-ui.card>
 
-                @if ($employee->user->is_active && $employee->user->must_change_password && $employee->user->accountCredential)
+            @if ($employee->user->is_active && $employee->user->must_change_password)
+                <x-ui.card padding="p-4 sm:p-5" class="mt-4 border-dashed bg-sanmal-surface-secondary/40 dark:bg-sanmal-surface-elevated-dark/40">
                     <section
                         aria-labelledby="temporary-password-heading"
-                        class="mt-6 space-y-4"
+                        class="space-y-3.5"
                         x-data="temporaryPasswordCopy({
                             url: @js(route('admin.pegawai.temporary-password', $employee)),
                             csrf: @js(csrf_token()),
                         })"
                     >
-                        <div>
-                            <h2 id="temporary-password-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Password sementara') }}</h2>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">
-                                {{ __('Gunakan jika pegawai belum menerima email aktivasi.') }}
-                            </p>
+                        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                            <h2 id="temporary-password-heading" class="text-sm font-semibold text-[var(--sanmal-text-primary)]">
+                                {{ __('Password Sementara & Aktivasi') }}
+                            </h2>
+                            <span class="text-xs text-[var(--sanmal-text-muted)]">
+                                {{ __('Untuk onboarding jika pegawai belum menerima email aktivasi') }}
+                            </span>
                         </div>
 
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                            <x-ui.button
-                                type="button"
-                                size="sm"
-                                variant="primary"
-                                icon="key"
-                                class="w-full sm:w-auto"
-                                x-on:click="revealTemporaryPassword()"
-                                x-bind:disabled="copying"
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if ($employee->user->accountCredential)
+                                <x-ui.button
+                                    type="button"
+                                    size="sm"
+                                    variant="primary"
+                                    icon="clipboard-document"
+                                    x-on:click="copyTemporaryPassword()"
+                                    x-bind:disabled="copying"
+                                >
+                                    <span x-show="!copying">{{ __('Salin password') }}</span>
+                                    <span x-cloak x-show="copying">{{ __('Menyalin...') }}</span>
+                                </x-ui.button>
+                            @endif
+
+                            <form
+                                method="POST"
+                                action="{{ route('admin.pegawai.resend-activation', $employee) }}"
+                                class="inline"
                             >
-                                <span x-show="!copying">{{ __('Tampilkan password sementara') }}</span>
-                                <span x-cloak x-show="copying">{{ __('Mengambil password...') }}</span>
-                            </x-ui.button>
+                                @csrf
+                                <x-ui.button type="submit" size="sm" variant="outline">
+                                    {{ __('Kirim ulang tautan') }}
+                                </x-ui.button>
+                            </form>
 
+                            @if ($employee->user->accountCredential)
+                                <x-ui.button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    x-on:click="rotateConfirmOpen = true"
+                                >
+                                    {{ __('Rotasi password') }}
+                                </x-ui.button>
+                            @endif
                         </div>
 
-                        <div x-cloak x-show="revealed" class="space-y-2">
-                            <label for="temporary-password-manual" class="text-sm font-medium text-[var(--sanmal-text-primary)]">
-                                {{ __('Password sementara') }}
+                        <p
+                            x-cloak
+                            x-show="message"
+                            x-text="message"
+                            class="text-xs text-[var(--sanmal-text-secondary)]"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                        <div x-cloak x-show="revealed && manualPassword" class="space-y-1.5 pt-2 border-t border-sanmal-border dark:border-sanmal-border-dark/60">
+                            <label for="temporary-password-manual" class="text-xs font-medium text-[var(--sanmal-text-muted)]">
+                                {{ __('Password sementara (salin manual):') }}
                             </label>
 
-                            <div class="flex min-w-0 flex-col gap-2 sm:flex-row">
+                            <div class="flex max-w-sm items-center gap-2">
                                 <div class="relative min-w-0 flex-1">
                                     <input
                                         id="temporary-password-manual"
@@ -263,80 +299,34 @@
                                         readonly
                                         autocomplete="off"
                                         spellcheck="false"
-                                        class="h-10 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-inset-dark"
+                                        class="h-9 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-1.5 pl-3 pr-10 font-mono text-xs tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-inset-dark"
                                     />
                                     <button
                                         type="button"
-                                        class="absolute inset-y-0 right-0 inline-flex min-h-10 min-w-11 items-center justify-center rounded-r-lg text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-inset hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)]"
+                                        class="absolute inset-y-0 right-0 inline-flex min-h-9 min-w-9 items-center justify-center rounded-r-lg text-[var(--sanmal-text-secondary)] transition-colors hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)]"
                                         x-on:click="passwordVisible = !passwordVisible"
-                                        x-bind:aria-label="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password'"
+                                        x-bind:aria-label="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password sementara'"
                                         x-bind:aria-pressed="passwordVisible"
-                                        x-bind:title="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password'"
+                                        x-bind:title="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password sementara'"
                                     >
                                         <flux:icon name="eye" x-show="!passwordVisible" variant="micro" />
                                         <flux:icon name="eye-slash" x-cloak x-show="passwordVisible" variant="micro" />
                                     </button>
                                 </div>
-
                                 <x-ui.button
                                     type="button"
                                     size="sm"
                                     variant="outline"
-                                    class="w-full sm:w-auto"
                                     icon="clipboard-document"
                                     x-on:click="copyManualPassword()"
-                                    x-bind:disabled="!manualPassword"
                                 >
-                                    {{ __('Salin password') }}
+                                    {{ __('Salin') }}
                                 </x-ui.button>
                             </div>
-
-                        </div>
-
-                        <p
-                            x-cloak
-                            x-show="message"
-                            x-text="message"
-                            class="text-sm text-[var(--sanmal-text-secondary)]"
-                            role="status"
-                            aria-live="polite"
-                        ></p>
-                    </section>
-                @endif
-
-                @if ($employee->user->is_active && $employee->user->must_change_password)
-                    <section aria-labelledby="employee-activation-actions-heading" class="mt-6 space-y-4">
-                        <div>
-                            <h2 id="employee-activation-actions-heading" class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Tindakan aktivasi') }}</h2>
-                        </div>
-
-                        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                            <form
-                                method="POST"
-                                action="{{ route('admin.pegawai.resend-activation', $employee) }}"
-                                class="w-full sm:w-auto"
-                            >
-                                @csrf
-                                <x-ui.button type="submit" size="sm" variant="outline" class="w-full sm:w-auto">
-                                    {{ __('Kirim ulang tautan aktivasi') }}
-                                </x-ui.button>
-                            </form>
-
-                            @if ($employee->user->accountCredential)
-                                <x-ui.button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    class="w-full sm:w-auto"
-                                    x-on:click="rotateConfirmOpen = true"
-                                >
-                                    {{ __('Rotasi password sementara') }}
-                                </x-ui.button>
-                            @endif
                         </div>
                     </section>
-                @endif
-            </x-ui.card>
+                </x-ui.card>
+            @endif
 
             <x-ui.modal
                 id="save-employee-changes-dialog"

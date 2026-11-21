@@ -1,11 +1,14 @@
 <x-layouts::auth :title="__('Masuk')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Masuk ke akun Anda')" :description="__('Masukkan alamat email dan kata sandi Anda untuk melanjutkan')" />
+    <div class="flex flex-col gap-8">
+        <x-auth-header
+            :title="__('Masuk ke portal SanMal')"
+            :description="__('Gunakan alamat email dan kata sandi akun SanMal Anda.')"
+            :mobile-context="__('Portal absensi dan administrasi pegawai SanMal.')"
+        />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+        <x-auth-session-status :status="session('status')" />
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
+        <form method="POST" action="{{ route('login.store') }}" class="auth-login-form flex flex-col gap-4">
             @csrf
 
             <!-- Email Address -->
@@ -18,7 +21,7 @@
                 autofocus
                 autocomplete="email"
                 placeholder="nama@sanmal.co.id"
-                class="!h-12"
+                class:input="!h-12"
             />
 
             <!-- Password -->
@@ -30,15 +33,18 @@
                     required
                     autocomplete="current-password"
                     :placeholder="__('Kata sandi')"
-                    class="!h-12"
+                    class:input="!h-12"
                     viewable
                 />
 
                 <div class="flex justify-end">
                     <flux:link class="text-sm" :href="route('password-reset.request.create')" wire:navigate>
-                        {{ __('Ajukan reset password') }}
+                        {{ __('Lupa kata sandi? Ajukan reset') }}
                     </flux:link>
                 </div>
+                <p class="text-xs leading-relaxed text-sanmal-text-secondary">
+                    {{ __('Akun belum aktif atau ada kendala masuk? Hubungi admin SanMal.') }}
+                </p>
             </div>
 
             <!-- Remember Me -->

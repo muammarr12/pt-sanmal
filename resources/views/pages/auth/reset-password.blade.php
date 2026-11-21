@@ -1,16 +1,13 @@
 <x-layouts::auth :title="__('Atur ulang kata sandi')">
     <div class="flex flex-col gap-8">
-        <x-auth-header :title="__('Atur ulang kata sandi')" :description="__('Masukkan kata sandi baru Anda di bawah ini')" />
+        <x-auth-header :title="__('Buat kata sandi baru')" :description="__('Gunakan kata sandi baru yang belum pernah Anda gunakan untuk akun ini.')" />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+        <x-auth-session-status :status="session('status')" />
 
         <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-5">
             @csrf
-            <!-- Token -->
             <input type="hidden" name="token" value="{{ request()->route('token') }}">
 
-            <!-- Email Address -->
             <x-ui.input
                 name="email"
                 :value="request('email')"
@@ -18,9 +15,9 @@
                 type="email"
                 required
                 autocomplete="email"
+                class:input="!h-12"
             />
 
-            <!-- Password -->
             <x-ui.input
                 name="password"
                 :label="__('Kata sandi baru')"
@@ -29,18 +26,19 @@
                 autocomplete="new-password"
                 :placeholder="__('Kata sandi baru')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
+                class:input="!h-12"
                 viewable
             />
 
-            <!-- Confirm Password -->
             <x-ui.input
                 name="password_confirmation"
-                :label="__('Konfirmasi kata sandi baru')"
+                :label="__('Ulangi kata sandi baru')"
                 type="password"
                 required
                 autocomplete="new-password"
-                :placeholder="__('Konfirmasi kata sandi baru')"
+                :placeholder="__('Ulangi kata sandi baru')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
+                class:input="!h-12"
                 viewable
             />
 

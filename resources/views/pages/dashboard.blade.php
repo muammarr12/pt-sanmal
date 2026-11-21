@@ -44,20 +44,20 @@
                             </div>
                         </div>
 
-                        <div class="grid flex-1 grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-sanmal-surface-card">
-                            <div class="min-w-0 p-4 rounded-lg bg-sanmal-warning-surface/30 dark:bg-sanmal-warning-surface/10 border border-sanmal-warning/15">
-                                <p class="text-xs font-medium leading-4 text-sanmal-warning-text sm:text-sm">{{ __('Belum lengkap') }}</p>
-                                <p class="mt-1 text-2xl font-bold sanmal-numeric text-sanmal-warning">{{ number_format($incompleteToday) }}</p>
+                        <dl class="grid grid-cols-1 divide-y divide-sanmal-border/50 px-5 py-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-4">
+                            <div class="flex items-center justify-between gap-4 py-3 first:pt-2 sm:flex-col sm:items-start sm:px-4 sm:py-2 sm:first:pl-0">
+                                <dt class="text-sm font-medium text-sanmal-warning-text">{{ __('Belum lengkap') }}</dt>
+                                <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-warning">{{ number_format($incompleteToday) }}</dd>
                             </div>
-                            <div class="min-w-0 p-4 rounded-lg bg-sanmal-danger-surface/30 dark:bg-sanmal-danger-surface/10 border border-sanmal-danger/15">
-                                <p class="text-xs font-medium leading-4 text-sanmal-danger-text sm:text-sm">{{ __('Perlu ditinjau') }}</p>
-                                <p class="mt-1 text-2xl font-bold sanmal-numeric text-sanmal-danger">{{ number_format($needsReviewToday) }}</p>
+                            <div class="flex items-center justify-between gap-4 py-3 sm:flex-col sm:items-start sm:px-4 sm:py-2">
+                                <dt class="text-sm font-medium text-sanmal-danger-text">{{ __('Perlu ditinjau') }}</dt>
+                                <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-danger">{{ number_format($needsReviewToday) }}</dd>
                             </div>
-                            <div class="min-w-0 p-4 rounded-lg bg-sanmal-surface-secondary/60 dark:bg-sanmal-surface-secondary-dark/60 border border-sanmal-border/30">
-                                <p class="text-xs font-medium leading-4 text-[var(--sanmal-text-secondary)] sm:text-sm">{{ __('Belum ada catatan') }}</p>
-                                <p class="mt-1 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ number_format($noRecordToday) }}</p>
+                            <div class="flex items-center justify-between gap-4 py-3 last:pb-2 sm:flex-col sm:items-start sm:px-4 sm:py-2 sm:last:pr-0">
+                                <dt class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Belum ada catatan') }}</dt>
+                                <dd class="text-2xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ number_format($noRecordToday) }}</dd>
                             </div>
-                        </div>
+                        </dl>
                     </x-ui.card>
                 </section>
 
@@ -120,7 +120,7 @@
                                     <div class="min-w-0">
                                         <p class="truncate font-medium text-[var(--sanmal-text-primary)]">{{ $record->employee?->user?->name ?? __('Pegawai tidak ditemukan') }}</p>
                                         <p class="mt-0.5 text-sm text-[var(--sanmal-text-secondary)]">
-                                            {{ $record->type->label() }} · <time datetime="{{ $record->recordedAtLocal()->toIso8601String() }}">{{ $record->recordedAtLocal()->format('d M Y, H:i') }}</time>
+                                            {{ $record->type->label() }} · <time datetime="{{ $record->recordedAtLocal()->toIso8601String() }}" aria-label="{{ $record->recordedAtLocal()->translatedFormat('d M Y, H:i') }}">{{ $record->recordedAtLocal()->format('H:i') }}</time>
                                         </p>
                                     </div>
                                 </div>
@@ -128,9 +128,9 @@
                                 <x-ui.badge>{{ $record->work_type->label() }}</x-ui.badge>
                             </div>
                         @empty
-                            <p class="px-5 py-8 text-center text-sm text-[var(--sanmal-text-muted)]">
-                                {{ __('Belum ada catatan absensi hari ini.') }}
-                            </p>
+                            <x-ui.empty-state flat icon="clock" :title="__('Belum ada catatan absensi hari ini.')">
+                                {{ __('Catatan masuk dan pulang akan muncul di sini setelah pegawai melakukan absensi.') }}
+                            </x-ui.empty-state>
                         @endforelse
                     </div>
                 </x-ui.card>

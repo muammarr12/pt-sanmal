@@ -1,21 +1,19 @@
 <x-layouts::auth :title="__('Verifikasi email')">
-    <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-8">
         <x-auth-header
-            :title="__('Verifikasi email Anda')"
-            :description="__('Kirim tautan verifikasi ke alamat email Anda, lalu buka tautan tersebut untuk melanjutkan.')"
+            :title="__('Verifikasi alamat email')"
+            :description="__('Konfirmasi alamat email yang terhubung ke akun pegawai Anda.')"
         />
-
-        <x-auth-session-status class="text-center" :status="session('status')" />
 
         @if (session('status') == 'verification-link-sent')
             <flux:callout variant="success" icon="check-circle">
                 <flux:callout.heading>{{ __('Tautan verifikasi terkirim') }}</flux:callout.heading>
-                <flux:callout.text>{{ __('Tautan verifikasi baru telah dikirim ke alamat email Anda.') }}</flux:callout.text>
+                <flux:callout.text>{{ __('Periksa kotak masuk email Anda dan buka tautan untuk menyelesaikan verifikasi.') }}</flux:callout.text>
             </flux:callout>
         @else
             <flux:callout variant="info" icon="envelope">
-                <flux:callout.heading>{{ __('Belum diverifikasi') }}</flux:callout.heading>
-                <flux:callout.text>{{ __('Buka pesan dari SanMal dan ikuti tautan verifikasinya untuk melanjutkan.') }}</flux:callout.text>
+                <flux:callout.heading>{{ __('Email belum diverifikasi') }}</flux:callout.heading>
+                <flux:callout.text>{{ __('Kirim tautan verifikasi, lalu buka tautan yang kami kirim ke email Anda.') }}</flux:callout.text>
             </flux:callout>
         @endif
 
@@ -23,7 +21,7 @@
             <form method="POST" action="{{ route('verification.send') }}">
                 @csrf
                 <x-ui.button type="submit" variant="primary" class="w-full min-h-12 text-base font-semibold">
-                    {{ __('Kirim ulang email verifikasi') }}
+                    {{ __('Kirim ulang tautan verifikasi') }}
                 </x-ui.button>
             </form>
 

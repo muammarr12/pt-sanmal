@@ -15,8 +15,8 @@ class EmployeeActivePeriodService
     /**
      * Return employee IDs whose active period includes the selected report date.
      *
-     * Account creation starts the first active period. Subsequent periods are
-     * reconstructed from immutable is_active transitions recorded by UpdateEmployee.
+     * The employee's joined date starts the first active period. Subsequent
+     * periods are reconstructed from immutable is_active transitions recorded by UpdateEmployee.
      *
      * @param  Collection<int, Employee>  $employees
      * @return list<int>
@@ -72,16 +72,16 @@ class EmployeeActivePeriodService
             $employeeId = (int) $employee->id;
             $userId = (int) $employee->user_id;
             $user = $usersById[$userId] ?? null;
-            $createdAt = $user?->created_at;
+            $joinedAt = $employee->joined_at;
 
-            if (! $user || ! ($createdAt instanceof DateTimeInterface)) {
+            if (! $user || $joinedAt === null) {
                 $dataGapEmployeeIds[] = $employeeId;
 
                 continue;
             }
 
-            $createdDate = Carbon::instance($createdAt)->setTimezone($timezone)->toDateString();
-            $activeFrom = $createdDate;
+            $joinedDate = $joinedAt->toDateString();
+            $activeFrom = $joinedDate;
             $state = true;
             $isActiveOnReportDate = false;
 
@@ -123,7 +123,7 @@ class EmployeeActivePeriodService
 
                 $transitionDate = Carbon::instance($logCreatedAt)->setTimezone($timezone)->toDateString();
 
-                if ($transitionDate < $createdDate) {
+                if ($transitionDate < $joinedDate) {
                     $dataGapEmployeeIds[] = $employee->id;
 
                     continue 2;

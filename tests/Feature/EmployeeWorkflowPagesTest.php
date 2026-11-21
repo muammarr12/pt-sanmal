@@ -19,3 +19,22 @@ test('employee workflow pages render with polished card surfaces', function () {
     $this->get(route('lembur.index'))->assertOk();
     $this->get(route('koreksi-absensi.create'))->assertOk();
 });
+
+test('employee core navigation keeps dashboard and attendance routes aligned', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $this->actingAs($user);
+
+    $this->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('data-test="employee-attendance-hero"', false)
+        ->assertSee('href="'.route('absensi').'"', false);
+
+    $this->get(route('absensi'))
+        ->assertOk()
+        ->assertSee(__('Absensi'));
+
+    $this->get(route('my-dashboard'))->assertNotFound();
+});

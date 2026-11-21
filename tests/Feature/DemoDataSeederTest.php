@@ -2,16 +2,37 @@
 
 use App\Enums\AttendanceType;
 use App\Enums\UserRole;
+use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
+use App\Models\EmployeeAccountActivation;
+use App\Models\LeaveRequest;
+use App\Models\OvertimeRequest;
+use App\Models\PasswordResetRequest;
 use App\Models\User;
+use App\Services\Employee\EmployeeActivePeriodService;
 use Database\Seeders\DemoDataSeeder;
 
-it('seeds fifteen employee demo accounts and realistic linked attendance events idempotently', function () {
+it('seeds twenty five employees, three admins, and realistic linked demo data idempotently', function () {
     $this->seed(DemoDataSeeder::class);
 
-    expect(User::query()->where('role', UserRole::Employee)->count())->toBe(15)
-        ->and(Employee::query()->count())->toBe(17); // 15 Employee + 2 Admin profiles
+    $activeEmployeeIds = app(EmployeeActivePeriodService::class)->activeEmployeeIdsForDate(
+        Employee::query()->get(),
+        now(config('sanmal.reporting_timezone'))->addDay()->toDateString(),
+    );
+
+    expect($activeEmployeeIds)->not->toContain(
+        Employee::query()->where('employee_number', 'EMP-021')->value('id'),
+    );
+
+    expect(User::query()->where('role', UserRole::Employee)->count())->toBe(25)
+        ->and(User::query()->where('role', UserRole::Admin)->count())->toBe(3)
+        ->and(Employee::query()->count())->toBe(28)
+        ->and(PasswordResetRequest::query()->count())->toBe(5)
+        ->and(AttendanceFinding::query()->count())->toBe(4)
+        ->and(EmployeeAccountActivation::query()->count())->toBe(1)
+        ->and(LeaveRequest::query()->count())->toBe(10)
+        ->and(OvertimeRequest::query()->count())->toBe(8);
 
     $clockInCount = AttendanceRecord::query()
         ->where('type', AttendanceType::ClockIn)
@@ -28,13 +49,16 @@ it('seeds fifteen employee demo accounts and realistic linked attendance events 
     expect($clockInCount)->toBeGreaterThan(900)
         ->and($clockOutCount)->toBeGreaterThan(900)
         ->and($clockInCount)->toBeGreaterThanOrEqual($clockOutCount)
-        ->and($clockOutsWithoutSessionAnchor)->toBe(0);
+        ->and($clockOutsWithoutSessionAnchor)->toBe(0)
+        ->and(AttendanceRecord::query()->whereDate('attendance_date', '<', '2026-08-01')->count())->toBe(0)
+        ->and(AttendanceRecord::query()->whereDate('attendance_date', '>', '2026-11-20')->count())->toBe(0);
 
     $recordCount = AttendanceRecord::query()->count();
 
     $this->seed(DemoDataSeeder::class);
 
-    expect(User::query()->where('role', UserRole::Employee)->count())->toBe(15)
+    expect(User::query()->where('role', UserRole::Employee)->count())->toBe(25)
+        ->and(User::query()->where('role', UserRole::Admin)->count())->toBe(3)
         ->and(AttendanceRecord::query()->count())->toBe($recordCount);
 });
 

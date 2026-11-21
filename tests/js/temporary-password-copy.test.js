@@ -128,3 +128,37 @@ test('keeps a visible manual-copy fallback when clipboard writing is unavailable
         restoreNavigator();
     }
 });
+
+test('fetches and copies temporary password in a single streamlined action', async () => {
+    let copiedValue;
+    const originalFetch = globalThis.fetch;
+    const restoreNavigator = replaceGlobal('navigator', {
+        clipboard: {
+            writeText: async value => {
+                copiedValue = value;
+            },
+        },
+    });
+    const restoreWindow = replaceGlobal('window', { isSecureContext: true });
+
+    globalThis.fetch = async (url, options) => {
+        return {
+            ok: true,
+            json: async () => ({ password: 'streamlined-pass-123' }),
+        };
+    };
+
+    try {
+        const state = temporaryPasswordCopy({ url: '/admin/pegawai/1/password-sementara', csrf: 'csrf-token' });
+        await state.copyTemporaryPassword();
+
+        assert.equal(copiedValue, 'streamlined-pass-123');
+        assert.equal(state.copied, true);
+        assert.match(state.message, /berhasil disalin/);
+    } finally {
+        globalThis.fetch = originalFetch;
+        restoreWindow();
+        restoreNavigator();
+    }
+});
+

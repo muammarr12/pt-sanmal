@@ -18,7 +18,7 @@
         'text-center text-sm text-[var(--sanmal-text-muted)]',
         $flat ? 'rounded-none border-0 bg-transparent p-6'
             : ($dashed ? 'rounded-[var(--sanmal-dialect-radius-lg)] border border-dashed border-sanmal-border bg-transparent p-6'
-            : 'rounded-lg bg-sanmal-surface-card p-6 shadow-[var(--shadow-sanmal-card)] dark:bg-sanmal-surface-card-dark dark:shadow-none'),
+            : 'rounded-xl border border-sanmal-border bg-sanmal-surface-card p-6 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark'),
     ]) }}>
         @if ($icon)
             <flux:icon :icon="$icon" class="mx-auto mb-3 size-6 text-[var(--sanmal-text-muted)]" aria-hidden="true" />

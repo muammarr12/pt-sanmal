@@ -5,12 +5,14 @@
     'summary' => null,
     'warning' => null,
     'label' => null,
+    'confirm-label' => null,
     'confirmTitle' => null,
     'modalId' => 'export-confirm-dialog',
 ])
 
 @php
     $label ??= __('Export');
+    $confirmLabel ??= __('Konfirmasi dan export');
 @endphp
 
 @if ($options !== [])
@@ -58,7 +60,7 @@
             <x-slot:actions>
                 <x-ui.button type="button" variant="outline" class="w-full sm:w-auto" x-on:click="exportConfirmOpen = false">{{ __('Batal') }}</x-ui.button>
                 <x-ui.button href="#" x-bind:href="exportUrl" variant="primary" class="w-full sm:w-auto" x-on:click="exportConfirmOpen = false">
-                    {{ __('Konfirmasi dan export') }}
+                    {{ $confirmLabel }}
                 </x-ui.button>
             </x-slot:actions>
         </x-ui.modal>

@@ -21,7 +21,7 @@ it('renders export options with a self-contained confirmation dialog', function 
     ];
 
     $this->blade(
-        '<x-ui.export-button :options="$options" summary="Ringkasan filter" warning="Periksa cakupan" confirm-title="Konfirmasi rekap" />',
+        '<x-ui.export-button :options="$options" summary="Ringkasan filter" warning="Periksa cakupan" confirm-title="Konfirmasi rekap" confirm-label="Konfirmasi dan ekspor" />',
         ['options' => $options],
     )
         ->assertSee('exportConfirmOpen: false', false)
@@ -31,7 +31,7 @@ it('renders export options with a self-contained confirmation dialog', function 
         ->assertSee('Konfirmasi rekap')
         ->assertSee('Ringkasan filter')
         ->assertSee('Periksa cakupan')
-        ->assertSee('Konfirmasi dan export');
+        ->assertSee('Konfirmasi dan ekspor');
 });
 
 it('renders a filter toggle bound to the page state with an active count', function () {

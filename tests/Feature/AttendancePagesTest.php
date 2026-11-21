@@ -5,6 +5,7 @@ use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
+use App\Enums\SelfieSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Livewire\Employee\AttendancePage;
@@ -67,9 +68,9 @@ test('employees can visit their own attendance history', function () {
     $this->get(route('riwayat-absensi.index'))
         ->assertOk()
         ->assertSee(__('Riwayat Absensi'))
-        ->assertSee(__('Export'))
+        ->assertSee(__('Ekspor'))
         ->assertSee(__('Absen'))
-        ->assertSee(__('Belum ada riwayat'))
+        ->assertSee(__('Tidak ada catatan absensi'))
         ->assertSee(__('Hari hadir'))
         ->assertSee(__('Absensi lengkap'))
         ->assertSee(__('Perlu ditinjau'))
@@ -96,7 +97,7 @@ test('employees can visit their own attendance history', function () {
         ->assertSee(__('Terbaru dahulu'))
         ->assertSee('name="direction"', false)
         ->assertDontSee(__('Maksimal 10 tanggal per halaman'))
-        ->assertSee(__('Belum ada catatan absensi pada rentang tanggal ini. Coba pilih tanggal lain.'))
+        ->assertSee(__('Tidak ada catatan absensi pada rentang tanggal ini. Ubah rentang tanggal atau pilih Reset untuk melihat semua catatan.'))
         ->assertViewHas('activeFilterCount', 0);
 });
 
@@ -117,7 +118,7 @@ test('attendance history shows an initially collapsed collapsible filter above e
     $html = $this->get(route('riwayat-absensi.index'))->assertOk()->getContent();
 
     $panelPosition = strpos($html, 'id="attendance-history-filter-panel"');
-    $exportPosition = strpos($html, __('Export'));
+    $exportPosition = strpos($html, __('Ekspor'));
     $mobileTriggerPosition = strpos($html, 'class="w-28 shrink-0 md:hidden"');
 
     expect($panelPosition)->not->toBeFalse()
@@ -416,6 +417,18 @@ test('attendance photo preview provides a download link for the captured tempora
         ->set('selfie', UploadedFile::fake()->image('attendance.jpg'))
         ->assertSee('download="foto-absensi.', false)
         ->assertSee(__('Unduh'));
+});
+
+test('attendance confirmation presents the selected camera source', function () {
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test(AttendancePage::class)
+        ->set('selfie', UploadedFile::fake()->image('attendance.jpg'))
+        ->set('selfieSource', SelfieSource::Camera)
+        ->assertSee(__('Sumber foto'))
+        ->assertSee(__('Kamera'))
+        ->assertDontSee(__('Unggah manual'));
 });
 
 test('employees receive an ungrouped sidebar and mobile header drawer without bottom navigation', function () {

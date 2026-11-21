@@ -92,7 +92,7 @@ class AdminEmployeeController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'position' => ['required', 'string', Rule::enum($this->positionEnumForRole(UserRole::tryFrom((string) $request->input('role'))))],
             'role' => ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])],
-            'joined_at' => ['nullable', 'date'],
+            'joined_at' => ['required', 'date'],
         ]);
 
         $data['role'] = UserRole::from($data['role']);
@@ -169,7 +169,7 @@ class AdminEmployeeController extends Controller
             'role' => $roleRules,
             'phone' => ['nullable', 'string', 'max:30'],
             'position' => $positionRules,
-            'joined_at' => ['nullable', 'date'],
+            'joined_at' => ['required', 'date'],
             'is_active' => ['required', 'boolean'],
         ]);
 

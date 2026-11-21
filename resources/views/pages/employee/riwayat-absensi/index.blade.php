@@ -30,14 +30,14 @@
         <div class="flex flex-col gap-3 sm:gap-5">
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-3 gap-2 sm:gap-3">
             <x-ui.metric :label="__('Hari hadir')" :value="number_format($summary['present_days'])" icon="calendar" tone="brand" hint="{{ __('Hari berstatus hadir pada rentang tanggal') }}" />
-            <x-ui.metric :label="__('Absensi lengkap')" :value="number_format($summary['complete_days'])" icon="check-circle" tone="success" hint="{{ __('Clock-in dan clock-out tercatat') }}" />
-            <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($summary['needs_review_days'])" icon="exclamation-triangle" tone="warning" hint="{{ __('Hari dengan temuan yang perlu diperiksa') }}" />
+            <x-ui.metric :label="__('Absensi lengkap')" :value="number_format($summary['complete_days'])" icon="check-circle" tone="success" hint="{{ __('Masuk dan pulang tercatat') }}" />
+            <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($summary['needs_review_days'])" icon="exclamation-triangle" tone="warning" hint="{{ __('Hari dengan data yang perlu diperiksa') }}" />
         </section>
 
         <x-ui.filter-panel
             id="attendance-history-filter-panel"
             :title="__('Filter riwayat')"
-            :description="__('Atur tanggal dan urutan catatan absensi.')"
+            :description="__('Atur rentang tanggal dan urutan catatan absensi.')"
             presentation="responsive"
             desktop-model="filterDesktopOpen"
         >
@@ -72,7 +72,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
                 <flux:heading size="lg">{{ __('Riwayat per tanggal') }}</flux:heading>
-                <flux:text class="mt-1 text-sm">{{ number_format($dateGroups->total()) }} {{ __('tanggal') }}</flux:text>
+                <flux:text class="mt-1 text-sm">{{ number_format($dateGroups->total()) }} {{ __('hari tercatat') }}</flux:text>
             </div>
             <div class="flex w-full min-w-0 flex-row justify-end gap-2 sm:w-auto">
                 <div class="w-28 shrink-0 md:hidden">
@@ -85,8 +85,10 @@
                 <div class="w-28 shrink-0 sm:w-auto">
                     <x-ui.export-button
                         :options="$exportOptions"
-                        :confirm-title="__('Konfirmasi export riwayat absensi')"
-                        :warning="__('Export memuat satu baris per tanggal yang memiliki catatan absensi. Periksa kembali rentang sebelum melanjutkan.')"
+                        :label="__('Ekspor')"
+                        :confirm-label="__('Konfirmasi dan ekspor')"
+                        :confirm-title="__('Konfirmasi ekspor riwayat absensi')"
+                        :warning="__('Ekspor memuat satu baris per tanggal yang memiliki catatan absensi. Periksa kembali rentang tanggal sebelum melanjutkan.')"
                         class="w-full whitespace-nowrap sm:w-auto"
                     />
                 </div>
@@ -96,8 +98,8 @@
         @if ($dateGroups->isEmpty())
             <x-ui.card padding="p-5" class="text-center">
                 <flux:icon.calendar-days class="mx-auto size-9 text-sanmal-brand-blue" />
-                <flux:heading size="md" class="mt-3">{{ __('Belum ada riwayat') }}</flux:heading>
-                <flux:text class="mt-1">{{ __('Belum ada catatan absensi pada rentang tanggal ini. Coba pilih tanggal lain.') }}</flux:text>
+                <flux:heading size="md" class="mt-3">{{ __('Tidak ada catatan absensi') }}</flux:heading>
+                <flux:text class="mt-1">{{ __('Tidak ada catatan absensi pada rentang tanggal ini. Ubah rentang tanggal atau pilih Reset untuk melihat semua catatan.') }}</flux:text>
             </x-ui.card>
         @else
             <div class="space-y-3">
@@ -142,7 +144,7 @@
                             <div class="px-4 py-5 text-sm text-sanmal-text-muted sm:px-5">
                                 <div class="flex items-center gap-2">
                                     <flux:icon name="clock" class="size-4 shrink-0" />
-                                    {{ __('Belum ada catatan masuk atau pulang untuk tanggal ini.') }}
+                                {{ __('Tidak ada catatan masuk atau pulang pada tanggal ini.') }}
                                 </div>
                             </div>
                         @else
@@ -168,7 +170,7 @@
                                             'location' => $record->location_name_snapshot,
                                             'client' => $record->client_name_snapshot ? trim(($record->client_code_snapshot ? $record->client_code_snapshot.' · ' : '').$record->client_name_snapshot) : null,
                                             'project' => $record->project_name_snapshot ? trim(($record->project_code_snapshot ? $record->project_code_snapshot.' · ' : '').$record->project_name_snapshot) : null,
-                                            'address' => $record->address_snapshot ?: __('Alamat tidak tersedia'),
+                                            'address' => $record->address_snapshot ?: __('Alamat lokasi tidak tersedia'),
                                             'mapUrl' => $hasLocationCoordinates ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($record->latitude.','.$record->longitude) : null,
                                             'photoUrl' => $record->selfie_path && ! $record->local_deleted_at ? route('riwayat-absensi.selfie', $record) : null,
                                             'photoDownloadUrl' => $record->selfie_path ? route('riwayat-absensi.selfie.download', $record) : null,
@@ -311,11 +313,11 @@
                                 <dd class="mt-1 break-all font-medium sanmal-numeric" x-text="selectedEvent?.latitude + ', ' + selectedEvent?.longitude"></dd>
                             </div>
                         </dl>
-                        <p x-show="!selectedEvent?.hasLocationCoordinates" class="mt-2 text-xs text-sanmal-text-muted">{{ __('Titik lokasi belum tersedia.') }}</p>
+                        <p x-show="!selectedEvent?.hasLocationCoordinates" class="mt-2 text-xs text-sanmal-text-muted">{{ __('Titik lokasi tidak tercatat untuk absensi ini.') }}</p>
                     </section>
 
                     <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
-                        <h3 class="mb-2 text-sm font-semibold">{{ __('Pekerjaan') }}</h3>
+                        <h3 class="mb-2 text-sm font-semibold">{{ __('Klien dan proyek') }}</h3>
                         <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                             <div x-show="selectedEvent?.client">
                                 <dt class="text-xs text-sanmal-text-muted">{{ __('Klien') }}</dt>
@@ -326,6 +328,7 @@
                                 <dd class="mt-1 break-words font-medium" x-text="selectedEvent?.project"></dd>
                             </div>
                         </dl>
+                        <p x-show="!selectedEvent?.client && !selectedEvent?.project" class="text-sm text-sanmal-text-muted">{{ __('Tidak ada klien atau proyek untuk absensi ini.') }}</p>
                     </section>
 
                     <section x-show="selectedEvent?.notes" class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
@@ -341,7 +344,7 @@
                         <template x-if="selectedEvent?.photoUrl">
                             <img x-bind:src="selectedEvent.photoUrl" alt="{{ __('Foto bukti absensi') }}" class="max-h-80 w-full rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-secondary object-contain" />
                         </template>
-                        <p x-show="!selectedEvent?.photoUrl && !selectedEvent?.photoInDrive" class="text-sm text-sanmal-text-muted">{{ __('Foto belum tersedia.') }}</p>
+                        <p x-show="!selectedEvent?.photoUrl && !selectedEvent?.photoInDrive" class="text-sm text-sanmal-text-muted">{{ __('Tidak ada foto bukti untuk absensi ini.') }}</p>
                         <a
                             x-show="selectedEvent?.photoDownloadUrl"
                             x-bind:href="selectedEvent?.photoDownloadUrl"

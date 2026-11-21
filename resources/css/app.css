@@ -124,11 +124,14 @@
     --sanmal-sidebar-active-bg: #e3ebf3;
     --sanmal-sidebar-active-fg: #0e3b6b;
     --sanmal-text-primary: #172033;
-    --sanmal-text-secondary: #526579;
+    --sanmal-text-secondary: #4b5e73;
     --sanmal-text-muted: #5b6b80;
     --sanmal-text-sidebar: #334155;
     --sanmal-text-sidebar-muted: #475569;
     --sanmal-control-border: #6f8399;
+    --sanmal-checkbox-border: #6f8399;
+    --sanmal-checkbox-checked-bg: #0e3b6b;
+    --sanmal-checkbox-checked-fg: #ffffff;
     --sanmal-success-text: #1d6b32;
     --sanmal-warning-text: #8a4b08;
     --sanmal-danger-text: #991b1b;
@@ -169,11 +172,14 @@
     --sanmal-sidebar-active-bg: var(--color-sanmal-brand-blue);
     --sanmal-sidebar-active-fg: var(--sanmal-brand-blue-foreground);
     --sanmal-text-primary: #e6edf5;
-    --sanmal-text-secondary: #b3c1d1;
+    --sanmal-text-secondary: #bdc9d6;
     --sanmal-text-muted: #8b9db1;
     --sanmal-text-sidebar: #b3c1d1;
     --sanmal-text-sidebar-muted: #8b9db1;
     --sanmal-control-border: #5a7391;
+    --sanmal-checkbox-border: #8ab4e8;
+    --sanmal-checkbox-checked-bg: #2d6a9e;
+    --sanmal-checkbox-checked-fg: #ffffff;
     --sanmal-success-text: #7fd6a0;
     --sanmal-warning-text: #f0c065;
     --sanmal-brand-yellow-deep: #f0c065; /* nilai "Menunggu" di gelap */
@@ -332,8 +338,37 @@ textarea[data-flux-control][readonly] {
     outline-offset: 2px;
 }
 
+[data-flux-checkbox] {
+    --color-accent: var(--sanmal-checkbox-checked-bg);
+    --color-accent-content: var(--sanmal-checkbox-checked-bg);
+    --color-accent-foreground: var(--sanmal-checkbox-checked-fg);
+}
+
+[data-flux-checkbox-indicator] {
+    background-color: var(--sanmal-surface-primary);
+    border-color: var(--sanmal-checkbox-border);
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+[data-flux-checkbox][data-checked] [data-flux-checkbox-indicator],
+[data-flux-checkbox][data-indeterminate] [data-flux-checkbox-indicator] {
+    background-color: var(--sanmal-checkbox-checked-bg) !important;
+    border-color: var(--sanmal-checkbox-checked-bg) !important;
+}
+
+[data-flux-checkbox][data-checked] [data-flux-checkbox-indicator] > svg:first-child {
+    display: block;
+    color: var(--sanmal-checkbox-checked-fg);
+}
+
+.auth-login-form [data-flux-error] {
+    margin-top: -0.25rem;
+    @apply !text-xs !leading-5;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    [data-flux-control] {
+    [data-flux-control],
+    [data-flux-checkbox-indicator] {
         transition-duration: 0.01ms !important;
         transition-delay: 0ms !important;
     }
@@ -916,6 +951,10 @@ body.dark .sanmal-metric--neutral .sanmal-metric-label > svg {
     height: 0 !important;
 }
 
+[data-flux-sidebar] {
+    transition: width 250ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 /* Sidebar navigation inactive labels */
 .sanmal-sidebar-item[data-flux-sidebar-item] {
     color: var(--sanmal-text-sidebar) !important;
@@ -926,13 +965,11 @@ body.dark .sanmal-metric--neutral .sanmal-metric-label > svg {
 body .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
     background-color: rgba(255, 255, 255, 0.55) !important;
     color: var(--sanmal-text-primary) !important;
-    transform: translateX(2px);
 }
 
 .dark body .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
     background-color: rgba(255, 255, 255, 0.08) !important;
     color: #ffffff !important;
-    transform: translateX(2px);
 }
 
 /* Active sidebar item — soft theme-aware surface; icon and label share one semantic foreground. */
@@ -948,23 +985,20 @@ body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
 }
 
 body .sanmal-sidebar-item[data-flux-sidebar-item] {
-    transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: color 150ms ease, background-color 150ms ease;
 }
 
 /* Collapsed rail icon centering & container rounding */
 [data-flux-sidebar-collapsed-desktop] .sanmal-sidebar-item[data-flux-sidebar-item] {
-    justify-content: center !important;
-    width: 2.375rem !important;
-    height: 2.375rem !important;
-    min-height: 2.375rem !important;
-    padding: 0 !important;
-    margin-inline: auto !important;
+    justify-content: flex-start !important;
+    width: 2.5rem !important;
+    padding-inline: 0.75rem 0 !important;
     margin-block: 1px !important;
     border-radius: 0.625rem !important;
 }
 
 [data-flux-sidebar-collapsed-desktop] .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
-    transform: scale(1.05) !important;
+    background-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
@@ -975,7 +1009,7 @@ body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
 [data-flux-sidebar] [data-flux-sidebar-collapse] button,
 [data-flux-sidebar] [data-test="sidebar-theme-toggle"] {
     border-radius: var(--sanmal-sidebar-item-radius) !important;
-    transition: all 150ms ease-in-out !important;
+    transition: color 150ms ease, background-color 150ms ease !important;
 }
 
 [data-flux-sidebar] [data-flux-sidebar-collapse] button:hover,
@@ -988,6 +1022,44 @@ body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
 .dark [data-flux-sidebar] [data-test="sidebar-theme-toggle"]:hover {
     background-color: rgba(255, 255, 255, 0.08) !important;
     color: #ffffff !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] {
+    width: 2.5rem !important;
+    height: 2rem !important;
+    transform: translateX(4px);
+}
+
+[data-flux-sidebar-collapse] {
+    transition: transform 250ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+[data-flux-sidebar-collapse] button {
+    width: 2.5rem !important;
+    height: 2rem !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button {
+    border-radius: 0.625rem !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button svg {
+    color: inherit !important;
+    transform: translateX(3px);
+}
+
+[data-flux-sidebar-collapse] button svg {
+    transform: translateX(0);
+    transition: transform 250ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
 }
 
 /* Standalone text links are explicit opt-ins; navigation and button-like links stay untouched. */
@@ -1012,6 +1084,14 @@ body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    [data-flux-sidebar],
+    body .sanmal-sidebar-item[data-flux-sidebar-item],
+    [data-flux-sidebar-collapse],
+    [data-flux-sidebar-collapse] button svg {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+
     .sanmal-link {
         transition-duration: 0.01ms !important;
         transition-delay: 0ms !important;
