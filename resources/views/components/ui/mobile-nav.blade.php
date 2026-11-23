@@ -15,7 +15,7 @@
             class="flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('dashboard', 'my-dashboard') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
         >
             <flux:icon name="home" class="size-5" />
-            <span class="text-[10px] mt-0.5 leading-tight">{{ __('Beranda') }}</span>
+            <span class="text-xs mt-0.5 leading-tight">{{ __('Beranda') }}</span>
         </a>
 
         {{-- 2. Riwayat --}}
@@ -25,7 +25,7 @@
             class="flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('riwayat-absensi.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
         >
             <flux:icon name="calendar" class="size-5" />
-            <span class="text-[10px] mt-0.5 leading-tight">{{ __('Riwayat') }}</span>
+            <span class="text-xs mt-0.5 leading-tight">{{ __('Riwayat') }}</span>
         </a>
 
         {{-- 3. Hero Absensi Button --}}
@@ -46,7 +46,7 @@
             class="relative flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('permohonan.*', 'lembur.*', 'koreksi-absensi.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
         >
             <flux:icon name="clipboard-document-list" class="size-5" />
-            <span class="text-[10px] mt-0.5 leading-tight">{{ __('Pengajuan') }}</span>
+            <span class="text-xs mt-0.5 leading-tight">{{ __('Pengajuan') }}</span>
             @if ($unreadDecisions > 0)
                 <span class="absolute top-1 right-2 size-2 rounded-full bg-sanmal-brand-yellow ring-2 ring-white dark:ring-sanmal-surface-card-dark"></span>
             @endif
@@ -59,7 +59,7 @@
             class="flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('profile.*', 'security.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
         >
             <flux:icon name="user-circle" class="size-5" />
-            <span class="text-[10px] mt-0.5 leading-tight">{{ __('Profil') }}</span>
+            <span class="text-xs mt-0.5 leading-tight">{{ __('Profil') }}</span>
         </a>
     </div>
 </nav>

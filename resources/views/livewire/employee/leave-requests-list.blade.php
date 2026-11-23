@@ -48,7 +48,7 @@
                         <article class="min-w-0 space-y-3 sm:space-y-2.5">
                             <header class="flex min-w-0 items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
-                                    <p class="break-all text-[11px] font-semibold tracking-wide sanmal-numeric text-sanmal-text-muted">{{ $item->reference }}</p>
+                                    <p class="break-all text-xs font-semibold tracking-wide sanmal-numeric text-sanmal-text-muted">{{ $item->reference }}</p>
                                     <div class="mt-1 flex min-w-0 items-center gap-2">
                                         <span class="flex size-8 shrink-0 items-center justify-center rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary text-sanmal-brand-blue">
                                             <flux:icon name="{{ $typeIcon }}" class="size-4" />
@@ -217,7 +217,7 @@
                                     <flux:table.cell class="min-w-0 whitespace-normal px-4 py-4">
                                         <p class="whitespace-pre-line break-words text-xs text-sanmal-text-secondary">{{ $item->summary }}</p>
                                         @if ($item->operational_status)
-                                            <p class="mt-1.5 break-words text-[11px] text-sanmal-text-muted"><span class="font-medium text-sanmal-text-primary">{{ __('Proses lembur') }}:</span> {{ $item->operational_status }}</p>
+                                            <p class="mt-1.5 break-words text-xs text-sanmal-text-muted"><span class="font-medium text-sanmal-text-primary">{{ __('Proses lembur') }}:</span> {{ $item->operational_status }}</p>
                                         @endif
                                     </flux:table.cell>
                                     <flux:table.cell class="px-4 py-4">

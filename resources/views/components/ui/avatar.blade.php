@@ -8,7 +8,7 @@
 
 @php
     $sizeClass = match ($size) {
-        'xs' => 'size-7 text-[10px]',
+        'xs' => 'size-7 text-xs',
         'sm' => 'size-8 text-xs',
         'compact' => 'size-12 text-sm',
         'lg' => 'size-14 text-base',

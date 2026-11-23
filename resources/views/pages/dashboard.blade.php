@@ -284,7 +284,7 @@
                                 <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Jam kerja') }}</p>
                                 <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['workMinutes']) }}</p>
                                 @if ($monthly['workIsProvisional'])
-                                    <p class="mt-1 text-[11px] font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
+                                    <p class="mt-1 text-xs font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
                                 @endif
                             </div>
                             <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
@@ -295,10 +295,10 @@
                                 <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
                                 <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['overtimeMinutes']) }}</p>
                                 @if ($monthly['overtimeIsProvisional'])
-                                    <p class="mt-1 text-[11px] font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
+                                    <p class="mt-1 text-xs font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
                                 @endif
                                 @if ($monthly['overtimeNeedsReview'])
-                                    <p class="mt-1 text-[11px] font-medium text-sanmal-danger-text">{{ __('Lembur perlu ditinjau') }}</p>
+                                    <p class="mt-1 text-xs font-medium text-sanmal-danger-text">{{ __('Lembur perlu ditinjau') }}</p>
                                 @endif
                             </div>
                         </div>
@@ -401,7 +401,7 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <x-ui.badge class="shrink-0 whitespace-nowrap px-1.5 py-0.5 text-[10px] leading-3 sm:px-2 sm:py-1 sm:text-xs sm:leading-4">{{ $record->work_type->label() }}</x-ui.badge>
+                                        <x-ui.badge class="shrink-0 whitespace-nowrap px-1.5 py-0.5 text-xs leading-4 sm:px-2 sm:py-1">{{ $record->work_type->label() }}</x-ui.badge>
                                     </div>
                                 @empty
                                     <div class="flex flex-col items-center justify-center py-10 text-center">

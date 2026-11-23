@@ -109,11 +109,20 @@
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
-                    <x-ui.sidebar-section :heading="__('Sistem')">
+                    <details
+                        class="group flex flex-col gap-0.5"
+                        aria-label="{{ __('Sistem') }}"
+                        @if (request()->routeIs('admin.audit-log.*')) open @endif
+                    >
+                        <summary aria-label="{{ __('Sistem') }}" class="flex min-h-11 list-none cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-sanmal-text-sidebar-muted hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:hover:bg-white/10 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:px-0 [&::-webkit-details-marker]:hidden">
+                            <span class="in-data-flux-sidebar-collapsed-desktop:hidden">{{ __('Sistem') }}</span>
+                            <flux:icon name="cog-6-tooth" class="hidden size-4 in-data-flux-sidebar-collapsed-desktop:block" aria-hidden="true" />
+                            <flux:icon name="chevron-down" class="size-4 shrink-0 transition-transform group-open:rotate-180 in-data-flux-sidebar-collapsed-desktop:hidden" aria-hidden="true" />
+                        </summary>
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.audit-log.*') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.audit-log.index')" :current="request()->routeIs('admin.audit-log.*')" wire:navigate>
                             {{ __('Audit Log') }}
                         </flux:sidebar.item>
-                    </x-ui.sidebar-section>
+                    </details>
                 @elseif ($sidebarEmployee)
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('absensi') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('absensi')" :current="request()->routeIs('absensi')" wire:navigate>
                         {{ __('Absensi') }}

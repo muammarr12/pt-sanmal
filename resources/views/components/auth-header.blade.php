@@ -13,7 +13,7 @@
             {{ $mobileContext }}
         </p>
     @endif
-    <flux:subheading class="max-w-[38rem] text-[15px] leading-relaxed text-sanmal-text-secondary dark:text-sanmal-text-secondary-dark">
+    <flux:subheading class="max-w-[38rem] text-base leading-relaxed text-sanmal-text-secondary dark:text-sanmal-text-secondary-dark">
         {{ $description }}
     </flux:subheading>
 </div>

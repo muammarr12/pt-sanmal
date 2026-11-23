@@ -19,7 +19,7 @@
         'sanmal-button-danger' => $variant === 'danger' && $attributes->get('color') === null,
         'sanmal-button-ghost' => $variant === 'ghost',
         'min-h-11 min-w-11' => $square,
-        // Default action buttons meet a 38px target; call-site min-h-* utilities still win.
+        // Shared action buttons meet the project's 44px touch-target baseline.
         'sanmal-button-default' => $size === 'sm' && ! $square,
     ];
 @endphp

@@ -244,10 +244,10 @@
     color: var(--sanmal-danger-text) !important;
 }
 
-/* Default action buttons meet a 38px target without overriding call-site min-h-* utilities. */
+/* Default action buttons meet the project's 44px touch-target baseline. */
 @layer components {
     .sanmal-button-default {
-        min-height: 2.375rem;
+        min-height: 2.75rem;
     }
 
     /* Satu ritme untuk semua tabel daftar admin. */
@@ -697,21 +697,9 @@ select:focus[data-flux-control] {
     color: var(--color-sanmal-brand-blue-light);
 }
 
-/* Kartu metrik: garis sisi bernada (tone) sebagai penanda pemindaian cepat (light & dark).
-   Unlayered supaya menang atas utilitas `border` pada kartu. */
+/* Metrik statis memakai permukaan panel biasa; warna status dibawa oleh ikon dan nilai. */
 .sanmal-metric {
-    border-left: 3px solid var(--sanmal-metric-accent, var(--color-sanmal-brand-blue));
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.sanmal-metric:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sanmal-hover);
-    border-color: var(--sanmal-metric-accent);
-}
-
-body.dark .sanmal-metric {
-    border-left-width: 4px;
+    transition: none;
 }
 
 .sanmal-metric--brand {

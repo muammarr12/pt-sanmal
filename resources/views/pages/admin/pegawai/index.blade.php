@@ -2,7 +2,7 @@
     <x-ui.page>
         <x-admin.page-header
             :title="__('Manajemen Pegawai')"
-            :description="__('Kelola akun Employee dan Admin beserta data kepegawaiannya.')"
+            :description="__('Kelola akun pegawai dan administrator beserta data kepegawaiannya.')"
         >
             <div class="flex w-full flex-wrap justify-end gap-2">
                 <x-ui.button href="{{ route('admin.permintaan-reset-password.index') }}" variant="outline">
@@ -18,11 +18,14 @@
 
         <x-admin.flash-message />
 
-        <section aria-label="{{ __('Ringkasan akun') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Total akun')" :value="number_format($metrics['total'])" icon="users" tone="brand" hint="{{ __('Jumlah akun dalam hasil filter') }}" />
-            <x-ui.metric :label="__('Aktif')" :value="number_format($metrics['active'])" icon="check-circle" tone="success" hint="{{ __('Akun aktif dan dapat masuk ke sistem') }}" />
-            <x-ui.metric :label="__('Menunggu aktivasi')" :value="number_format($metrics['pending'])" icon="clock" tone="pending" hint="{{ __('Perlu mengganti sandi sementara saat masuk') }}" />
-            <x-ui.metric :label="__('Nonaktif')" :value="number_format($metrics['inactive'])" icon="x-circle" tone="danger" hint="{{ __('Akses masuk dinonaktifkan') }}" />
+        <section aria-label="{{ __('Ringkasan akun') }}" class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-sanmal-border bg-sanmal-surface-card px-4 py-3 text-sm dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark sm:px-5">
+            <div class="flex items-center gap-2 font-semibold text-[var(--sanmal-text-primary)]">
+                <flux:icon name="users" class="size-4 text-sanmal-brand-blue dark:text-sanmal-brand-blue-light" />
+                <span>{{ __(':count akun', ['count' => number_format($metrics['total'])]) }}</span>
+            </div>
+            <span class="flex items-center gap-2 text-[var(--sanmal-text-secondary)]"><span class="size-2 rounded-full bg-sanmal-success" aria-hidden="true"></span>{{ __(':count aktif', ['count' => number_format($metrics['active'])]) }}</span>
+            <span class="flex items-center gap-2 text-[var(--sanmal-text-secondary)]"><span class="size-2 rounded-full bg-sanmal-warning" aria-hidden="true"></span>{{ __(':count menunggu aktivasi', ['count' => number_format($metrics['pending'])]) }}</span>
+            <span class="flex items-center gap-2 text-[var(--sanmal-text-secondary)]"><span class="size-2 rounded-full bg-sanmal-danger" aria-hidden="true"></span>{{ __(':count nonaktif', ['count' => number_format($metrics['inactive'])]) }}</span>
         </section>
 
         @php
@@ -165,7 +168,7 @@
                             ? 'text-sanmal-text-primary'
                             : 'text-sanmal-text-muted opacity-60';
                     @endphp
-                    <table class="sanmal-table min-w-[60rem] w-full text-sm">
+                    <table class="sanmal-table min-w-[56rem] w-full text-sm">
                         <thead class="bg-sanmal-surface-secondary text-left">
                             <tr>
                                 <th scope="col" aria-sort="{{ $currentSort === 'account' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
@@ -180,7 +183,6 @@
                                         <flux:icon :name="$sortIcon('number')" variant="micro" class="size-4 shrink-0 {{ $sortIconClass('number') }}" aria-hidden="true" />
                                     </a>
                                 </th>
-                                <th scope="col" class="px-3 py-2">{{ __('Telepon') }}</th>
                                 <th scope="col" aria-sort="{{ $currentSort === 'role' ? ($currentDirection === 'desc' ? 'descending' : 'ascending') : 'none' }}" class="px-3 py-2">
                                     <a href="{{ $sortUrl('role') }}" class="inline-flex items-center gap-1 rounded-sm font-medium text-sanmal-text-primary hover:text-sanmal-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]" aria-label="{{ __('Urutkan role') }}">
                                         {{ __('Role') }}
@@ -207,11 +209,13 @@
                                             <div class="min-w-0">
                                                 <p class="font-medium text-[var(--sanmal-text-primary)]">{{ $employee->user->name }}</p>
                                                 <p class="break-all text-[var(--sanmal-text-muted)]">{{ $employee->user->email }}</p>
+                                                @if ($employee->phone)
+                                                    <p class="sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">{{ $employee->phone }}</p>
+                                                @endif
                                             </div>
                                         </div>
                                     </td>
                                     <td class="max-w-40 break-words px-3 py-2 sanmal-numeric">{{ $employee->employee_number ?: '—' }}</td>
-                                    <td class="max-w-36 break-all px-3 py-2 sanmal-numeric">{{ $employee->phone ?: '—' }}</td>
                                     <td class="px-3 py-2">{{ $employee->user->role->label() }}</td>
                                     <td class="max-w-56 break-words px-3 py-2">{{ $employee->positionLabel() ?: '—' }}</td>
                                     <td class="whitespace-nowrap px-3 py-2">

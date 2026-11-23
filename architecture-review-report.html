@@ -94,7 +94,7 @@
         }
         .badge-strong { background: #dcfce7; color: var(--success); }
         .badge-explore { background: #fef3c7; color: var(--warning); }
-        .badge-speculative { background: #e2e8f0; color: var(--muted); }
+        .badge-speculative { background: #e2e8f0; color: #475569; }
         .badge-done { background: #dbeafe; color: var(--accent); }
         .candidate {
             border: 1px solid var(--border);
@@ -148,7 +148,7 @@
             padding: 16px;
             margin: 16px 0;
         }
-        .recommendation h4 { color: var(--success); margin-bottom: 8px; font-size: 14px; }
+        .recommendation h3 { color: var(--success); margin-bottom: 8px; font-size: 14px; }
         .recommendation ul { margin-left: 20px; color: var(--text); }
         .recommendation li { margin-bottom: 4px; }
     </style>
@@ -311,21 +311,21 @@ app/Services ──────────► app/Models
         <section>
             <h2>Rekomendasi Prioritas</h2>
             <div class="recommendation">
-                <h4>Prioritas Tinggi (segera)</h4>
+                <h3>Prioritas Tinggi (segera)</h3>
                 <ul>
                     <li>Terapkan <code>AttendanceEvidence::rules()</code> secara konsisten di semua tempat yang memvalidasi bukti absensi (kandidat #2)</li>
                     <li>Tambahkan dokumentasi Action vs Service boundary di ARCHITECTURE.md (kandidat #4)</li>
                 </ul>
             </div>
             <div class="recommendation">
-                <h4>Prioritas Menengah</h4>
+                <h3>Prioritas Menengah</h3>
                 <ul>
                     <li>Scan dan hapus kode mati (kandidat #3)</li>
                     <li>Evaluasi halaman Livewire SFC lainnya untuk diekstrak ke class component (ikuti pola AttendancePage)</li>
                 </ul>
             </div>
             <div class="recommendation">
-                <h4>Prioritas Rendah</h4>
+                <h3>Prioritas Rendah</h3>
                 <ul>
                     <li>Pertimbangkan menambahkan GLOSSARY.md untuk terminologi domain (absensi, lembur, koreksi, dll)</li>
                     <li>Pertimbangkan menambahkan docs/adr/ untuk architectural decision records</li>

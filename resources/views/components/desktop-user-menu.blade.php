@@ -32,10 +32,10 @@
                         <flux:icon name="chevron-up-down" variant="micro" class="size-3.5 shrink-0 text-[var(--sanmal-text-muted)] transition-transform group-hover:text-[var(--sanmal-text-primary)]" />
                     </div>
                     <div class="mt-0.5 flex items-center gap-1.5">
-                        <span class="inline-flex items-center rounded-md bg-sanmal-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark">
-                            {{ $user->role === \App\Enums\UserRole::Admin ? __('Admin') : __('Pegawai') }}
+                        <span class="inline-flex items-center rounded-md bg-sanmal-surface-secondary px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark">
+                            {{ $user->role === \App\Enums\UserRole::Admin ? __('Administrator') : __('Pegawai') }}
                         </span>
-                        <p class="truncate font-mono text-[11px] text-[var(--sanmal-text-muted)]">{{ $user->email }}</p>
+                        <p class="truncate font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $user->email }}</p>
                     </div>
                 </div>
             </button>
@@ -52,7 +52,7 @@
                         <p class="truncate text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $user->name }}</p>
                         <p class="truncate font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $user->email }}</p>
                         <div class="mt-1">
-                            <span class="inline-flex items-center rounded-md bg-sanmal-brand-blue/10 px-1.5 py-0.5 text-[10px] font-semibold text-sanmal-brand-blue dark:bg-sanmal-brand-blue/25 dark:text-sanmal-brand-blue-light">
+                            <span class="inline-flex items-center rounded-md bg-sanmal-brand-blue/10 px-1.5 py-0.5 text-xs font-semibold text-sanmal-brand-blue dark:bg-sanmal-brand-blue/25 dark:text-sanmal-brand-blue-light">
                                 {{ $user->role === \App\Enums\UserRole::Admin ? __('Administrator') : __('Pegawai SanMal') }}
                             </span>
                         </div>

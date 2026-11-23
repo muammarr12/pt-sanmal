@@ -1,52 +1,409 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-21T02:39:36Z",
+  "generatedAt": "2026-11-23T16:46:38Z",
   "title": "Design System: SanMal",
   "extensions": {
     "colorMeta": {
-      "brand-blue": { "role": "primary", "displayName": "Biru SanMal yang tegas", "canonical": "#0e3b6b", "tonalRamp": ["#030b19", "#022144", "#0e3b6b", "#2b5789", "#507db2", "#74a2d9", "#9ec8fa", "#e0edfd"] },
-      "brand-yellow": { "role": "secondary", "displayName": "Kuning penanda SanMal", "canonical": "#e7a007", "tonalRamp": ["#120901", "#2f1e02", "#503400", "#6f4e16", "#9e7123", "#ce911f", "#fdb534", "#fee8c8"] },
-      "success": { "role": "semantic", "displayName": "Success", "canonical": "#258640", "tonalRamp": ["#001003", "#052a0f", "#08471c", "#0f672b", "#319049", "#5ab66d", "#81dd91", "#d6f5da"] },
-      "warning": { "role": "semantic", "displayName": "Warning", "canonical": "#a35c08", "tonalRamp": ["#150700", "#351a00", "#563009", "#7b4710", "#ae661b", "#d68b46", "#ffb16d", "#fde7d5"] },
-      "danger": { "role": "semantic", "displayName": "Danger", "canonical": "#bd1f1f", "tonalRamp": ["#1e0001", "#470002", "#6f0d0e", "#9e1717", "#d43a34", "#f56e62", "#f9aea5", "#fde5e1"] },
-      "danger-action": { "role": "semantic", "displayName": "Danger action", "canonical": "#b91c1c", "tonalRamp": ["#1e0101", "#460102", "#6f0f0e", "#9d1818", "#d43b34", "#ff6458", "#ffaba0", "#fde5e1"] },
-      "info": { "role": "semantic", "displayName": "Info", "canonical": "#145985", "tonalRamp": ["#010c18", "#01243b", "#0d3e5e", "#165a86", "#4181af", "#66a6d6", "#8bccfe", "#dbeefe"] },
-      "page-light": { "role": "neutral", "displayName": "Putih soft", "canonical": "#FAFBFC", "tonalRamp": ["#0b0b0b", "#212222", "#3a3b3b", "#545556", "#797a7b", "#9d9e9f", "#c3c4c5", "#ebebeb"] },
-      "employee-page-light": { "role": "neutral", "displayName": "Permukaan terang area pegawai", "canonical": "#F2F7FB", "tonalRamp": ["#0a0b0c", "#1f2225", "#373b3e", "#525659", "#777b7e", "#9a9fa3", "#c0c5c9", "#eaebed"] },
-      "page-dark": { "role": "neutral", "displayName": "Navy engineering", "canonical": "#080d1a", "tonalRamp": ["#090b10", "#1b2130", "#343a4a", "#4e5566", "#727a8c", "#969eb1", "#bcc4d8", "#e8ebf2"] },
-      "sidebar-light": { "role": "neutral", "displayName": "Sidebar terang", "canonical": "#cad6e2", "tonalRamp": ["#090b0e", "#1a232b", "#323c45", "#4c5761", "#717c87", "#95a0ab", "#bac6d1", "#e7ecf0"] },
-      "sidebar-dark": { "role": "neutral", "displayName": "Navy sidebar", "canonical": "#0b1120", "tonalRamp": ["#090b10", "#1a2131", "#333a4c", "#4d5568", "#717a8e", "#959eb3", "#bac4da", "#e8ebf3"] },
-      "control-light": { "role": "neutral", "displayName": "Permukaan kontrol terang", "canonical": "#f8fcff", "tonalRamp": ["#0a0b0c", "#1f2224", "#383b3d", "#525658", "#777b7d", "#9b9fa2", "#c1c5c7", "#eaebec"] },
-      "card-light": { "role": "neutral", "displayName": "Permukaan kartu terang", "canonical": "#ffffff", "tonalRamp": ["#0b0b0b", "#222222", "#3a3a3a", "#555555", "#7a7a7a", "#9e9e9e", "#c4c4c4", "#ebebeb"] },
-      "card-dark": { "role": "neutral", "displayName": "Permukaan kartu navy", "canonical": "#0f172a", "tonalRamp": ["#080b11", "#182135", "#313a50", "#4b556c", "#6f7a93", "#939eb8", "#b8c4df", "#e7ebf5"] },
-      "surface-secondary-light": { "role": "neutral", "displayName": "Permukaan sekunder terang", "canonical": "#eaf0f6", "tonalRamp": ["#0a0b0d", "#1e2226", "#363b40", "#51565b", "#767b80", "#9a9fa5", "#bfc5cb", "#e9ebed"] },
-      "surface-inset-light": { "role": "neutral", "displayName": "Permukaan inset terang", "canonical": "#e3ebf3", "tonalRamp": ["#0a0b0d", "#1d2228", "#353b42", "#4f565d", "#747b82", "#989fa7", "#bdc5cd", "#e9ebee"] },
-      "surface-secondary-dark": { "role": "neutral", "displayName": "Permukaan sekunder navy", "canonical": "#162234", "tonalRamp": ["#080b11", "#162234", "#2e3b4f", "#48566b", "#6d7b91", "#90a0b7", "#b5c5de", "#e6ecf4"] },
-      "surface-elevated-dark": { "role": "neutral", "displayName": "Permukaan terangkat navy", "canonical": "#1c2b42", "tonalRamp": ["#070b12", "#132238", "#2b3b53", "#455670", "#6a7b97", "#8da0bc", "#b2c6e3", "#e5ecf7"] },
-      "border-light": { "role": "neutral", "displayName": "Border terang", "canonical": "#DFE6EC", "tonalRamp": ["#0a0b0d", "#1d2227", "#363b40", "#50565b", "#757b81", "#999fa5", "#bec5cb", "#e9ebee"] },
-      "employee-border-light": { "role": "neutral", "displayName": "Border terang area pegawai", "canonical": "#E2EBF2", "tonalRamp": ["#090b0d", "#1c2328", "#343c41", "#4f565c", "#737c82", "#97a0a6", "#bdc5cc", "#e8ecee"] },
-      "border-dark": { "role": "neutral", "displayName": "Border gelap", "canonical": "#1e2e44", "tonalRamp": ["#070b12", "#132237", "#2b3b52", "#45566f", "#697c96", "#8ca0bb", "#b2c6e2", "#e4ecf6"] }
+      "brand-blue": {
+        "role": "primary",
+        "displayName": "Biru SanMal yang tegas",
+        "canonical": "#0e3b6b",
+        "tonalRamp": [
+          "#030b19",
+          "#022144",
+          "#0e3b6b",
+          "#2b5789",
+          "#507db2",
+          "#74a2d9",
+          "#9ec8fa",
+          "#e0edfd"
+        ]
+      },
+      "brand-yellow": {
+        "role": "secondary",
+        "displayName": "Kuning penanda SanMal",
+        "canonical": "#e7a007",
+        "tonalRamp": [
+          "#120901",
+          "#2f1e02",
+          "#503400",
+          "#6f4e16",
+          "#9e7123",
+          "#ce911f",
+          "#fdb534",
+          "#fee8c8"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success",
+        "canonical": "#258640",
+        "tonalRamp": [
+          "#001003",
+          "#052a0f",
+          "#08471c",
+          "#0f672b",
+          "#319049",
+          "#5ab66d",
+          "#81dd91",
+          "#d6f5da"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Warning",
+        "canonical": "#a35c08",
+        "tonalRamp": [
+          "#150700",
+          "#351a00",
+          "#563009",
+          "#7b4710",
+          "#ae661b",
+          "#d68b46",
+          "#ffb16d",
+          "#fde7d5"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Danger",
+        "canonical": "#bd1f1f",
+        "tonalRamp": [
+          "#1e0001",
+          "#470002",
+          "#6f0d0e",
+          "#9e1717",
+          "#d43a34",
+          "#f56e62",
+          "#f9aea5",
+          "#fde5e1"
+        ]
+      },
+      "danger-action": {
+        "role": "semantic",
+        "displayName": "Danger action",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "#1e0101",
+          "#460102",
+          "#6f0f0e",
+          "#9d1818",
+          "#d43b34",
+          "#ff6458",
+          "#ffaba0",
+          "#fde5e1"
+        ]
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Info",
+        "canonical": "#145985",
+        "tonalRamp": [
+          "#010c18",
+          "#01243b",
+          "#0d3e5e",
+          "#165a86",
+          "#4181af",
+          "#66a6d6",
+          "#8bccfe",
+          "#dbeefe"
+        ]
+      },
+      "page-light": {
+        "role": "neutral",
+        "displayName": "Putih soft",
+        "canonical": "#FAFBFC",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#212222",
+          "#3a3b3b",
+          "#545556",
+          "#797a7b",
+          "#9d9e9f",
+          "#c3c4c5",
+          "#ebebeb"
+        ]
+      },
+      "employee-page-light": {
+        "role": "neutral",
+        "displayName": "Permukaan terang area pegawai",
+        "canonical": "#F2F7FB",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#1f2225",
+          "#373b3e",
+          "#525659",
+          "#777b7e",
+          "#9a9fa3",
+          "#c0c5c9",
+          "#eaebed"
+        ]
+      },
+      "page-dark": {
+        "role": "neutral",
+        "displayName": "Navy engineering",
+        "canonical": "#080d1a",
+        "tonalRamp": [
+          "#090b10",
+          "#1b2130",
+          "#343a4a",
+          "#4e5566",
+          "#727a8c",
+          "#969eb1",
+          "#bcc4d8",
+          "#e8ebf2"
+        ]
+      },
+      "sidebar-light": {
+        "role": "neutral",
+        "displayName": "Sidebar terang",
+        "canonical": "#cad6e2",
+        "tonalRamp": [
+          "#090b0e",
+          "#1a232b",
+          "#323c45",
+          "#4c5761",
+          "#717c87",
+          "#95a0ab",
+          "#bac6d1",
+          "#e7ecf0"
+        ]
+      },
+      "sidebar-dark": {
+        "role": "neutral",
+        "displayName": "Navy sidebar",
+        "canonical": "#0b1120",
+        "tonalRamp": [
+          "#090b10",
+          "#1a2131",
+          "#333a4c",
+          "#4d5568",
+          "#717a8e",
+          "#959eb3",
+          "#bac4da",
+          "#e8ebf3"
+        ]
+      },
+      "control-light": {
+        "role": "neutral",
+        "displayName": "Permukaan kontrol terang",
+        "canonical": "#f8fcff",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#1f2224",
+          "#383b3d",
+          "#525658",
+          "#777b7d",
+          "#9b9fa2",
+          "#c1c5c7",
+          "#eaebec"
+        ]
+      },
+      "card-light": {
+        "role": "neutral",
+        "displayName": "Permukaan kartu terang",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#222222",
+          "#3a3a3a",
+          "#555555",
+          "#7a7a7a",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#ebebeb"
+        ]
+      },
+      "card-dark": {
+        "role": "neutral",
+        "displayName": "Permukaan kartu navy",
+        "canonical": "#0f172a",
+        "tonalRamp": [
+          "#080b11",
+          "#182135",
+          "#313a50",
+          "#4b556c",
+          "#6f7a93",
+          "#939eb8",
+          "#b8c4df",
+          "#e7ebf5"
+        ]
+      },
+      "surface-secondary-light": {
+        "role": "neutral",
+        "displayName": "Permukaan sekunder terang",
+        "canonical": "#eaf0f6",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#1e2226",
+          "#363b40",
+          "#51565b",
+          "#767b80",
+          "#9a9fa5",
+          "#bfc5cb",
+          "#e9ebed"
+        ]
+      },
+      "surface-inset-light": {
+        "role": "neutral",
+        "displayName": "Permukaan inset terang",
+        "canonical": "#e3ebf3",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#1d2228",
+          "#353b42",
+          "#4f565d",
+          "#747b82",
+          "#989fa7",
+          "#bdc5cd",
+          "#e9ebee"
+        ]
+      },
+      "surface-secondary-dark": {
+        "role": "neutral",
+        "displayName": "Permukaan sekunder navy",
+        "canonical": "#162234",
+        "tonalRamp": [
+          "#080b11",
+          "#162234",
+          "#2e3b4f",
+          "#48566b",
+          "#6d7b91",
+          "#90a0b7",
+          "#b5c5de",
+          "#e6ecf4"
+        ]
+      },
+      "surface-elevated-dark": {
+        "role": "neutral",
+        "displayName": "Permukaan terangkat navy",
+        "canonical": "#1c2b42",
+        "tonalRamp": [
+          "#070b12",
+          "#132238",
+          "#2b3b53",
+          "#455670",
+          "#6a7b97",
+          "#8da0bc",
+          "#b2c6e3",
+          "#e5ecf7"
+        ]
+      },
+      "border-light": {
+        "role": "neutral",
+        "displayName": "Border terang",
+        "canonical": "#DFE6EC",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#1d2227",
+          "#363b40",
+          "#50565b",
+          "#757b81",
+          "#999fa5",
+          "#bec5cb",
+          "#e9ebee"
+        ]
+      },
+      "employee-border-light": {
+        "role": "neutral",
+        "displayName": "Border terang area pegawai",
+        "canonical": "#E2EBF2",
+        "tonalRamp": [
+          "#090b0d",
+          "#1c2328",
+          "#343c41",
+          "#4f565c",
+          "#737c82",
+          "#97a0a6",
+          "#bdc5cc",
+          "#e8ecee"
+        ]
+      },
+      "border-dark": {
+        "role": "neutral",
+        "displayName": "Border gelap",
+        "canonical": "#1e2e44",
+        "tonalRamp": [
+          "#070b12",
+          "#132237",
+          "#2b3b52",
+          "#45566f",
+          "#697c96",
+          "#8ca0bb",
+          "#b2c6e2",
+          "#e4ecf6"
+        ]
+      }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Headline", "purpose": "Judul halaman dan penanda hierarki utama." },
-      "body": { "displayName": "Body", "purpose": "Isi umum dan instruksi." },
-      "label": { "displayName": "Label", "purpose": "Label field dan kontrol." },
-      "numeric": { "displayName": "Numeric", "purpose": "Data waktu, durasi, metrik, dan identifier dengan digit tabular." }
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Judul halaman dan penanda hierarki utama."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Isi umum dan instruksi."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Label field dan kontrol."
+      },
+      "numeric": {
+        "displayName": "Numeric",
+        "purpose": "Data waktu, durasi, metrik, dan identifier dengan digit tabular."
+      },
+      "metadata": {
+        "displayName": "Metadata",
+        "purpose": "Timestamp, keterangan ringkas, dan teks pendamping."
+      }
     },
     "shadows": [
-      { "name": "card", "value": "0 2px 14px -3px rgba(14, 59, 107, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04)", "purpose": "Elevasi ringan opsional untuk kartu." },
-      { "name": "hover", "value": "0 10px 28px -4px rgba(14, 59, 107, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06)", "purpose": "Menegaskan elevasi hover pada kartu yang dapat dibuka." },
-      { "name": "dock", "value": "0 12px 36px -6px rgba(14, 59, 107, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08)", "purpose": "Membedakan navigasi atau aksi yang menempel di atas konten." }
+      {
+        "name": "card",
+        "value": "0 2px 14px -3px rgba(14, 59, 107, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04)",
+        "purpose": "Elevasi ringan opsional untuk kartu."
+      },
+      {
+        "name": "hover",
+        "value": "0 10px 28px -4px rgba(14, 59, 107, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06)",
+        "purpose": "Menegaskan elevasi hover pada kartu yang dapat dibuka."
+      },
+      {
+        "name": "dock",
+        "value": "0 12px 36px -6px rgba(14, 59, 107, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08)",
+        "purpose": "Membedakan navigasi atau aksi yang menempel di atas konten."
+      }
     ],
     "motion": [
-      { "name": "control-feedback", "value": "150ms ease", "purpose": "Respons hover/focus yang singkat pada kontrol." },
-      { "name": "card-feedback", "value": "200ms ease", "purpose": "Perubahan tone kartu interaktif." },
-      { "name": "reduced-motion", "value": "disable or reduce transitions", "purpose": "Menghormati prefers-reduced-motion pada kontrol dan kalender." }
+      {
+        "name": "control-feedback",
+        "value": "150ms ease",
+        "purpose": "Respons hover/focus yang singkat pada kontrol."
+      },
+      {
+        "name": "card-feedback",
+        "value": "200ms ease",
+        "purpose": "Perubahan tone kartu interaktif."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "disable or reduce transitions",
+        "purpose": "Menghormati prefers-reduced-motion pada kontrol dan kalender."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "640px" },
-      { "name": "md", "value": "768px" },
-      { "name": "lg", "value": "1024px" }
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
     ]
   },
   "components": [
@@ -56,7 +413,7 @@
       "refersTo": "button-primary",
       "description": "Aksi utama yang paling sering diperlukan pada satu bagian.",
       "html": "<button class=\"ds-button-primary\">Simpan</button>",
-      "css": ".ds-button-primary { background: var(--color-sanmal-brand-blue); border: 1px solid var(--color-sanmal-brand-blue); border-radius: 6px; color: #fff; min-height: 38px; padding: 8px 12px; font: 500 14px/18px var(--sanmal-font-body); transition: box-shadow 150ms ease; } .ds-button-primary:hover:not(:disabled) { background: var(--color-sanmal-brand-blue-dark); border-color: var(--color-sanmal-brand-blue-dark); } .ds-button-primary:focus-visible { outline: 2px solid var(--sanmal-focus); outline-offset: 2px; } .ds-button-primary:disabled { cursor: not-allowed; opacity: .55; }"
+      "css": ".ds-button-primary { background: var(--color-sanmal-brand-blue); border: 1px solid var(--color-sanmal-brand-blue); border-radius: 6px; color: #fff; min-height: 44px; padding: 8px 12px; font: 500 14px/18px var(--sanmal-font-body); transition: box-shadow 150ms ease; } .ds-button-primary:hover:not(:disabled) { background: var(--color-sanmal-brand-blue-dark); border-color: var(--color-sanmal-brand-blue-dark); } .ds-button-primary:focus-visible { outline: 2px solid var(--sanmal-focus); outline-offset: 2px; } .ds-button-primary:disabled { cursor: not-allowed; opacity: .55; }"
     },
     {
       "name": "Tombol sekunder",
@@ -64,7 +421,7 @@
       "refersTo": "button-secondary",
       "description": "Aksi sekunder dengan treatment outline yang menyesuaikan tema.",
       "html": "<button class=\"ds-button-secondary\">Batal</button>",
-      "css": ".ds-button-secondary { background: var(--sanmal-surface-primary); border: 1px solid var(--sanmal-control-border); border-radius: 6px; color: var(--sanmal-link); min-height: 38px; padding: 8px 12px; font: 500 14px/18px var(--sanmal-font-body); transition: box-shadow 150ms ease; } .ds-button-secondary:hover:not(:disabled) { background: var(--sanmal-surface-secondary); border-color: var(--color-sanmal-brand-blue); box-shadow: inset 0 0 0 1px var(--color-sanmal-brand-blue); } .dark .ds-button-secondary { background: transparent; color: var(--sanmal-text-primary); } .ds-button-secondary:focus-visible { outline: 2px solid var(--sanmal-focus); outline-offset: 2px; }"
+      "css": ".ds-button-secondary { background: var(--sanmal-surface-primary); border: 1px solid var(--sanmal-control-border); border-radius: 6px; color: var(--sanmal-link); min-height: 44px; padding: 8px 12px; font: 500 14px/18px var(--sanmal-font-body); transition: box-shadow 150ms ease; } .ds-button-secondary:hover:not(:disabled) { background: var(--sanmal-surface-secondary); border-color: var(--color-sanmal-brand-blue); box-shadow: inset 0 0 0 1px var(--color-sanmal-brand-blue); } .dark .ds-button-secondary { background: transparent; color: var(--sanmal-text-primary); } .ds-button-secondary:focus-visible { outline: 2px solid var(--sanmal-focus); outline-offset: 2px; }"
     },
     {
       "name": "Tombol destruktif",
@@ -72,7 +429,7 @@
       "refersTo": "button-danger",
       "description": "Aksi destruktif dengan warna danger yang berubah kontras sesuai tema.",
       "html": "<button class=\"ds-button-danger\">Hapus</button>",
-      "css": ".ds-button-danger { background: var(--sanmal-button-danger-background); border: 1px solid var(--sanmal-button-danger-background); border-radius: 6px; color: var(--sanmal-button-danger-foreground); min-height: 38px; padding: 8px 12px; font: 500 14px/18px var(--sanmal-font-body); transition: box-shadow 150ms ease; } .ds-button-danger:hover:not(:disabled) { background: var(--sanmal-button-danger-hover); border-color: var(--sanmal-button-danger-hover); } .ds-button-danger:focus-visible { outline: 2px solid var(--sanmal-focus); outline-offset: 2px; } .ds-button-danger:disabled { cursor: not-allowed; opacity: .55; }"
+      "css": ".ds-button-danger { background: var(--sanmal-button-danger-background); border: 1px solid var(--sanmal-button-danger-background); border-radius: 6px; color: var(--sanmal-button-danger-foreground); min-height: 44px; padding: 8px 12px; font: 500 14px/18px var(--sanmal-font-body); transition: box-shadow 150ms ease; } .ds-button-danger:hover:not(:disabled) { background: var(--sanmal-button-danger-hover); border-color: var(--sanmal-button-danger-hover); } .ds-button-danger:focus-visible { outline: 2px solid var(--sanmal-focus); outline-offset: 2px; } .ds-button-danger:disabled { cursor: not-allowed; opacity: .55; }"
     },
     {
       "name": "Tombol ghost",
@@ -80,7 +437,7 @@
       "refersTo": "button-ghost",
       "description": "Aksi tambahan yang tampil tenang sampai diarahkan atau difokuskan.",
       "html": "<button class=\"ds-button-ghost\">Lihat detail</button>",
-      "css": ".ds-button-ghost { background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--sanmal-text-secondary); min-height: 38px; padding: 8px 12px; font: 500 14px/18px var(--sanmal-font-body); transition: box-shadow 150ms ease; } .ds-button-ghost:hover { background: var(--sanmal-surface-secondary); color: var(--sanmal-text-primary); } .ds-button-ghost:focus-visible { outline: 2px solid var(--sanmal-focus); outline-offset: 2px; }"
+      "css": ".ds-button-ghost { background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--sanmal-text-secondary); min-height: 44px; padding: 8px 12px; font: 500 14px/18px var(--sanmal-font-body); transition: box-shadow 150ms ease; } .ds-button-ghost:hover { background: var(--sanmal-surface-secondary); color: var(--sanmal-text-primary); } .ds-button-ghost:focus-visible { outline: 2px solid var(--sanmal-focus); outline-offset: 2px; }"
     },
     {
       "name": "Field teks",
@@ -118,13 +475,42 @@
   "narrative": {
     "northStar": "Panel Operasional SanMal",
     "overview": "SanMal hadir sebagai panel kerja profesional, hangat, dan bersih untuk pekerjaan absensi sehari-hari. Informasi disusun supaya pegawai cepat menemukan tindakan pribadinya, sementara admin dapat memantau catatan dan pekerjaan lintas pegawai. Warna biru brand memberi jangkar tindakan; permukaan berlapis menjaga navigasi dan konten tetap mudah dibedakan.\n\nGunakan karakter yang sudah tumbuh di aplikasi: tipografi sans yang ramah, struktur operasional yang ringkas, dan aksen kuning yang terbatas. Tema terang dan gelap adalah bagian dari sistem yang sama. Hindari pola visual generik yang terasa seperti template; setiap penekanan harus membantu membaca status atau menyelesaikan pekerjaan.",
-    "keyCharacteristics": ["Profesional, hangat, dan bersih.", "Panel operasional dengan hierarki yang jelas.", "Biru SanMal untuk aksi utama; kuning sebagai penanda aksen.", "Tema terang dan gelap berbagi struktur serta perilaku."],
-    "rules": [
-      { "name": "The Blue Action Rule", "body": "Biru SanMal memegang aksi utama; kuning tetap aksen sempit dan bukan pengganti biru untuk tombol utama.", "section": "colors" },
-      { "name": "The Stable Digits Rule", "body": "Pakai angka tabular untuk waktu, durasi, metrik, dan identifier yang dibandingkan secara visual.", "section": "typography" },
-      { "name": "The Structural Elevation Rule", "body": "Naikkan elemen hanya saat hierarki interaksi memerlukannya; panel biasa dibedakan dengan tone dan border.", "section": "elevation" }
+    "keyCharacteristics": [
+      "Profesional, hangat, dan bersih.",
+      "Panel operasional dengan hierarki yang jelas.",
+      "Biru SanMal untuk aksi utama; kuning sebagai penanda aksen.",
+      "Tema terang dan gelap berbagi struktur serta perilaku."
     ],
-    "dos": ["Do pertahankan biru SanMal sebagai warna aksi utama dan gunakan kuning hanya sebagai aksen/penanda.", "Do dukung tema terang dan gelap melalui token tematik, bukan warna statis per halaman.", "Do gunakan warna semantic sesuai status dan konteks, termasuk pasangan teks dengan kontras yang sesuai.", "Do pertahankan kontras minimal 3:1 pada tepi kontrol agar batas komponen dapat dikenali.", "Do pertahankan tipografi Plus Jakarta Sans dan angka tabular untuk data operasional.", "Do gunakan tone dan border untuk struktur; simpan bayangan untuk elevasi yang bermakna."],
-    "donts": ["Don't mengganti karakter aplikasi dengan pola generik yang terasa seperti template AI.", "Don't menambahkan aksen dekoratif yang tidak membantu membaca status atau menyelesaikan tugas.", "Don't memakai kuning sebagai isian tombol utama dengan teks putih.", "Don't memberi bayangan permanen pada semua kartu dan panel."]
+    "rules": [
+      {
+        "name": "The Blue Action Rule",
+        "body": "Biru SanMal memegang aksi utama; kuning tetap aksen sempit dan bukan pengganti biru untuk tombol utama.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stable Digits Rule",
+        "body": "Pakai angka tabular untuk waktu, durasi, metrik, dan identifier yang dibandingkan secara visual.",
+        "section": "typography"
+      },
+      {
+        "name": "The Structural Elevation Rule",
+        "body": "Naikkan elemen hanya saat hierarki interaksi memerlukannya; panel biasa dibedakan dengan tone dan border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do pertahankan biru SanMal sebagai warna aksi utama dan gunakan kuning hanya sebagai aksen/penanda.",
+      "Do dukung tema terang dan gelap melalui token tematik, bukan warna statis per halaman.",
+      "Do gunakan warna semantic sesuai status dan konteks, termasuk pasangan teks dengan kontras yang sesuai.",
+      "Do pertahankan kontras minimal 3:1 pada tepi kontrol agar batas komponen dapat dikenali.",
+      "Do pertahankan tipografi Plus Jakarta Sans dan angka tabular untuk data operasional.",
+      "Do gunakan tone dan border untuk struktur; simpan bayangan untuk elevasi yang bermakna."
+    ],
+    "donts": [
+      "Don't mengganti karakter aplikasi dengan pola generik yang terasa seperti template AI.",
+      "Don't menambahkan aksen dekoratif yang tidak membantu membaca status atau menyelesaikan tugas.",
+      "Don't memakai kuning sebagai isian tombol utama dengan teks putih.",
+      "Don't memberi bayangan permanen pada semua kartu dan panel."
+    ]
   }
 }

@@ -112,7 +112,7 @@
                             <span class="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-sanmal-text-secondary">
                                 {{ $data['message'] ?? __('Ada pembaruan pada akun Anda.') }}
                             </span>
-                            <time datetime="{{ $notification->created_at->toIso8601String() }}" class="mt-1.5 block text-[11px] leading-4 text-sanmal-text-muted">
+                            <time datetime="{{ $notification->created_at->toIso8601String() }}" class="mt-1.5 block text-xs leading-4 text-sanmal-text-muted">
                                 {{ $notification->created_at->diffForHumans() }}
                             </time>
                         </span>

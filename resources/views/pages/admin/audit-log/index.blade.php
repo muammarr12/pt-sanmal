@@ -93,7 +93,7 @@
                     </div>
 
                     <div class="mt-3 min-w-0 rounded-xl bg-sanmal-surface-secondary/70 px-3 py-2.5 dark:bg-sanmal-surface-secondary-dark/60">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Aksi') }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Aksi') }}</p>
                         <p class="mt-1 min-w-0 break-all font-mono text-xs leading-relaxed text-[var(--sanmal-text-primary)]">{{ $log->action }}</p>
                     </div>
 

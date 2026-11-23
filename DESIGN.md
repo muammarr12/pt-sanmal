@@ -41,6 +41,11 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.25
+  metadata:
+    fontFamily: "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.5
   numeric:
     fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
@@ -66,28 +71,28 @@ components:
     textColor: "#ffffff"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
-    height: "38px"
+    height: "44px"
     padding: "8px 12px"
   button-secondary:
     backgroundColor: "{colors.control-light}"
     textColor: "{colors.brand-blue}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
-    height: "38px"
+    height: "44px"
     padding: "8px 12px"
   button-danger:
     backgroundColor: "{colors.danger-action}"
     textColor: "#ffffff"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
-    height: "38px"
+    height: "44px"
     padding: "8px 12px"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "#526579"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
-    height: "38px"
+    height: "44px"
   card:
     backgroundColor: "{colors.card-light}"
     textColor: "#172033"
@@ -164,6 +169,7 @@ Palet menggabungkan biru SanMal yang tegas, navy engineering, putih soft, dan ku
 - **Title:** bobot semibold untuk judul kartu dan bagian.
 - **Body:** gunakan token body untuk isi umum dan instruksi.
 - **Label:** gunakan token label untuk field dan kontrol.
+- **Metadata:** gunakan token metadata 12px untuk timestamp, keterangan ringkas, dan teks pendamping. Hindari teks antarmuka di bawah 12px.
 - **Numeric:** gunakan font numerik bertabular untuk metrik, waktu, durasi, dan identifier.
 
 ### Named Rules
@@ -194,7 +200,7 @@ Kontrol admin memakai token radius kompak dengan varian lembut; kartu umum memak
 ## Components
 
 ### Buttons
-- **Shape:** kontrol kompak dengan radius token admin dan tinggi minimum yang seragam.
+- **Shape:** kontrol kompak dengan radius token admin dan tinggi target minimal 44px, termasuk aksi ikon.
 - **Primary:** isian biru SanMal dengan teks putih; warna tetap sama di tema terang dan gelap.
 - **Secondary:** outline/netral; pada tema gelap menjadi transparan dengan border kontrol.
 - **Ghost:** tanpa isian saat diam, lalu memakai permukaan sekunder saat hover.
@@ -208,7 +214,7 @@ Kontrol admin memakai token radius kompak dengan varian lembut; kartu umum memak
 ### Cards / Containers
 - **Corner Style:** token radius card untuk kartu umum; radius area pegawai mengikuti dialeknya bila komponen menggunakannya.
 - **Background:** permukaan kartu tematik yang berbeda dari latar halaman.
-- **Shadow Strategy:** tanpa bayangan secara default; varian clickable dapat memakai shadow card dan elevasi hover.
+- **Shadow Strategy:** tanpa bayangan secara default. Elevasi hover hanya untuk permukaan yang benar-benar dapat dibuka.
 - **Border:** garis tipis token SanMal, disesuaikan dengan tema.
 - **Internal Padding:** mengikuti token komponen dan bertambah pada breakpoint lebih lebar.
 

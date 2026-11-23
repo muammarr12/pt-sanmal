@@ -25,7 +25,7 @@
             @endif
         </p>
         @if ($clockInCaption !== null)
-            <p class="text-[11px] leading-3 text-[var(--sanmal-text-muted)]">{{ $clockInCaption }}</p>
+            <p class="text-xs leading-4 text-[var(--sanmal-text-muted)]">{{ $clockInCaption }}</p>
         @endif
     </div>
 
@@ -40,7 +40,7 @@
             @endif
         </p>
         @if ($clockOutCaption !== null)
-            <p class="text-[11px] leading-3 text-[var(--sanmal-text-muted)]">{{ $clockOutCaption }}</p>
+            <p class="text-xs leading-4 text-[var(--sanmal-text-muted)]">{{ $clockOutCaption }}</p>
         @endif
     </div>
 
@@ -56,7 +56,7 @@
                 @endif
             </p>
             @if ($workedCaption !== null)
-                <p class="text-[11px] leading-3 text-[var(--sanmal-text-muted)]">{{ $workedCaption }}</p>
+                <p class="text-xs leading-4 text-[var(--sanmal-text-muted)]">{{ $workedCaption }}</p>
             @endif
         </div>
     @endif

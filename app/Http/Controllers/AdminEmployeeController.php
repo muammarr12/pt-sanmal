@@ -101,11 +101,11 @@ class AdminEmployeeController extends Controller
 
         if (! $sent) {
             return redirect()->route('admin.pegawai.edit', $employee)
-                ->withErrors(['email' => 'Akun dibuat, tetapi email aktivasi gagal dikirim. Salin password sementara dan sampaikan melalui saluran aman.']);
+                ->withErrors(['email' => 'Akun berhasil dibuat, tetapi tautan aktivasi belum terkirim. Salin password sementara di bawah dan sampaikan melalui saluran yang aman.']);
         }
 
         return redirect()->route('admin.pegawai.edit', $employee)
-            ->with('status', 'Akun dibuat dan tautan aktivasi telah dikirim. Password sementara tersedia melalui tindakan khusus admin.');
+            ->with('status', 'Akun berhasil dibuat. Tautan aktivasi telah dikirim ke email pegawai. Jika pegawai belum menerimanya, salin password sementara di bawah dan sampaikan melalui saluran yang aman.');
     }
 
     public function edit(Employee $employee): View
@@ -189,7 +189,7 @@ class AdminEmployeeController extends Controller
 
             if (! $sent) {
                 return redirect()->route('admin.pegawai.edit', $employee)
-                    ->withErrors(['email' => 'Akun diperbarui, tetapi email aktivasi gagal dikirim. Salin password sementara untuk onboarding manual.']);
+                    ->withErrors(['email' => 'Perubahan akun tersimpan, tetapi tautan aktivasi belum terkirim. Salin password sementara di bawah dan sampaikan melalui saluran yang aman.']);
             }
 
             return redirect()->route('admin.pegawai.edit', $employee)
@@ -269,7 +269,7 @@ class AdminEmployeeController extends Controller
         $sent = $issueActivation->handle($employee->user);
 
         if (! $sent) {
-            return back()->withErrors(['email' => 'Password sementara dirotasi, tetapi email aktivasi gagal dikirim. Salin password baru melalui tindakan admin.']);
+            return back()->withErrors(['email' => 'Password sementara berhasil diganti, tetapi tautan aktivasi belum terkirim. Salin password baru di bawah dan sampaikan melalui saluran yang aman.']);
         }
 
         return back()->with('status', 'Password sementara dirotasi dan tautan aktivasi baru dikirim.');

@@ -1,7 +1,7 @@
 <x-layouts::app :title="__('Ubah Akun')">
-    <x-ui.page max-width="2xl">
+    <x-ui.page max-width="4xl">
         <x-admin.page-header
-            :title="__('Pengelolaan Akun')"
+            :title="__('Ubah akun pegawai')"
             :description="$employee->user->email"
         >
             <x-ui.button href="{{ route('admin.pegawai.index') }}" variant="outline" icon="arrow-left">
@@ -48,7 +48,7 @@
                             @elseif ($employee->user->accountActivation?->consumed_at)
                                 {{ __('Tautan digunakan') }}
                             @elseif ($employee->user->accountActivation?->isUsable())
-                                <time class="sanmal-numeric" datetime="{{ $employee->user->accountActivation->expires_at->toIso8601String() }}">{{ __('Aktif sampai :date', ['date' => $employee->user->accountActivation->expires_at->format('d M Y H:i')]) }}</time>
+                                <time class="sanmal-numeric" datetime="{{ $employee->user->accountActivation->expires_at->toIso8601String() }}">{{ __('Aktif sampai :date', ['date' => $employee->user->accountActivation->expires_at->copy()->locale('id')->translatedFormat('d M Y H:i')]) }}</time>
                             @elseif ($employee->user->is_active)
                                 {{ __('Tautan tidak tersedia') }}
                             @else
@@ -95,8 +95,8 @@
                                     x-bind:value="accountRole"
                                     x-on:change="accountRole = $event.target.value; position = accountRole === 'admin' ? 'staff_administration' : 'technician'"
                                 >
-                                    <flux:select.option value="employee">{{ __('Employee') }}</flux:select.option>
-                                    <flux:select.option value="admin">{{ __('Admin') }}</flux:select.option>
+                                    <flux:select.option value="employee">{{ __('Pegawai') }}</flux:select.option>
+                                    <flux:select.option value="admin">{{ __('Administrator') }}</flux:select.option>
                                 </x-ui.select>
                             @else
                                 <x-ui.input
@@ -222,34 +222,73 @@
                     <section
                         aria-labelledby="temporary-password-heading"
                         class="space-y-3.5"
+                        x-bind:aria-busy="copying"
                         x-data="temporaryPasswordCopy({
                             url: @js(route('admin.pegawai.temporary-password', $employee)),
                             csrf: @js(csrf_token()),
                         })"
+                        @if ($employee->user->accountCredential)
+                            x-init="revealTemporaryPassword()"
+                        @endif
                     >
                         <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                             <h2 id="temporary-password-heading" class="text-sm font-semibold text-[var(--sanmal-text-primary)]">
-                                {{ __('Password Sementara & Aktivasi') }}
+                                {{ __('Tautan Aktivasi & Password Sementara') }}
                             </h2>
                             <span class="text-xs text-[var(--sanmal-text-muted)]">
-                                {{ __('Untuk onboarding jika pegawai belum menerima email aktivasi') }}
+                                {{ __('Tautan aktivasi sudah dikirim ke email pegawai. Jika pegawai belum menerimanya, salin password sementara di bawah dan sampaikan melalui saluran yang aman.') }}
                             </span>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2">
-                            @if ($employee->user->accountCredential)
+                        @if ($employee->user->accountCredential)
+                            <div class="flex w-full max-w-lg items-end gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <label for="temporary-password-manual" class="mb-2 block text-sm font-medium text-[var(--sanmal-text-secondary)]">
+                                        {{ __('Password sementara') }}
+                                    </label>
+                                    <div class="relative">
+                                        <input
+                                            id="temporary-password-manual"
+                                            x-ref="manualPasswordInput"
+                                            x-model="manualPassword"
+                                            x-bind:type="passwordVisible ? 'text' : 'password'"
+                                            type="password"
+                                            readonly
+                                            autocomplete="off"
+                                            spellcheck="false"
+                                            x-bind:placeholder="copying ? 'Password sedang dimuat…' : 'Password sementara belum tersedia'"
+                                            placeholder="{{ __('Password sedang dimuat…') }}"
+                                            class="h-11 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 placeholder:font-sans placeholder:text-xs placeholder:text-[var(--sanmal-text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-inset-dark"
+                                        />
+                                        <button
+                                            type="button"
+                                            class="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-lg text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-inset hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] disabled:cursor-wait disabled:opacity-60"
+                                            x-on:click="togglePasswordVisibility()"
+                                            x-bind:disabled="copying"
+                                            x-bind:aria-label="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password sementara'"
+                                            x-bind:title="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password sementara'"
+                                            x-bind:aria-pressed="passwordVisible"
+                                        >
+                                            <flux:icon name="eye" x-show="!passwordVisible" variant="micro" aria-hidden="true" />
+                                            <flux:icon name="eye-slash" x-cloak x-show="passwordVisible" variant="micro" aria-hidden="true" />
+                                        </button>
+                                    </div>
+                                </div>
                                 <x-ui.button
                                     type="button"
                                     size="sm"
-                                    variant="primary"
+                                    square
+                                    variant="outline"
                                     icon="clipboard-document"
                                     x-on:click="copyTemporaryPassword()"
                                     x-bind:disabled="copying"
-                                >
-                                    <span x-show="!copying">{{ __('Salin password') }}</span>
-                                    <span x-cloak x-show="copying">{{ __('Menyalin...') }}</span>
-                                </x-ui.button>
-                            @endif
+                                    x-bind:aria-label="copied ? 'Password berhasil disalin' : 'Salin password sementara'"
+                                    x-bind:title="copied ? 'Password berhasil disalin' : 'Salin password sementara'"
+                                />
+                            </div>
+                        @endif
+
+                        <div class="flex flex-wrap items-center gap-2">
 
                             <form
                                 method="POST"
@@ -283,47 +322,6 @@
                             aria-live="polite"
                         ></p>
 
-                        <div x-cloak x-show="revealed && manualPassword" class="space-y-1.5 pt-2 border-t border-sanmal-border dark:border-sanmal-border-dark/60">
-                            <label for="temporary-password-manual" class="text-xs font-medium text-[var(--sanmal-text-muted)]">
-                                {{ __('Password sementara (salin manual):') }}
-                            </label>
-
-                            <div class="flex max-w-sm items-center gap-2">
-                                <div class="relative min-w-0 flex-1">
-                                    <input
-                                        id="temporary-password-manual"
-                                        x-ref="manualPasswordInput"
-                                        x-model="manualPassword"
-                                        x-bind:type="passwordVisible ? 'text' : 'password'"
-                                        type="password"
-                                        readonly
-                                        autocomplete="off"
-                                        spellcheck="false"
-                                        class="h-9 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-1.5 pl-3 pr-10 font-mono text-xs tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-inset-dark"
-                                    />
-                                    <button
-                                        type="button"
-                                        class="absolute inset-y-0 right-0 inline-flex min-h-9 min-w-9 items-center justify-center rounded-r-lg text-[var(--sanmal-text-secondary)] transition-colors hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)]"
-                                        x-on:click="passwordVisible = !passwordVisible"
-                                        x-bind:aria-label="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password sementara'"
-                                        x-bind:aria-pressed="passwordVisible"
-                                        x-bind:title="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password sementara'"
-                                    >
-                                        <flux:icon name="eye" x-show="!passwordVisible" variant="micro" />
-                                        <flux:icon name="eye-slash" x-cloak x-show="passwordVisible" variant="micro" />
-                                    </button>
-                                </div>
-                                <x-ui.button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    icon="clipboard-document"
-                                    x-on:click="copyManualPassword()"
-                                >
-                                    {{ __('Salin') }}
-                                </x-ui.button>
-                            </div>
-                        </div>
                     </section>
                 </x-ui.card>
             @endif

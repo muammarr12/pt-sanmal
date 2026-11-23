@@ -25,7 +25,7 @@ class AdminDashboardController extends Controller
 
         return view('pages::dashboard', [
             'isManager' => false,
-            'today' => now()->translatedFormat('l, d F Y'),
+            'today' => now()->locale('id')->translatedFormat('l, d F Y'),
             'employeeDashboard' => $employeeDashboardService->forEmployee($employee),
         ]);
     }
@@ -41,7 +41,7 @@ class AdminDashboardController extends Controller
 
             return view('pages::dashboard', [
                 'isManager' => false,
-                'today' => now()->translatedFormat('l, d F Y'),
+                'today' => now()->locale('id')->translatedFormat('l, d F Y'),
                 'employeeDashboard' => $employee
                     ? $employeeDashboardService->forEmployee($employee)
                     : null,
@@ -74,7 +74,7 @@ class AdminDashboardController extends Controller
             'pendingLeave' => LeaveRequest::query()->where('status', LeaveRequestStatus::Pending)->count(),
             'pendingOvertime' => OvertimeRequest::query()->where('approval_status', OvertimeApprovalStatus::Pending)->count(),
             'recentAttendance' => $recentAttendance,
-            'today' => Carbon::parse($today)->translatedFormat('l, d F Y'),
+            'today' => Carbon::parse($today)->locale('id')->translatedFormat('l, d F Y'),
             'todayDate' => $today,
         ]);
     }

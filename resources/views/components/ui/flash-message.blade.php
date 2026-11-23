@@ -6,7 +6,7 @@
 
 @if ($errors->any())
     <flux:callout variant="danger" icon="exclamation-triangle" class="w-full">
-        <ul class="list-disc space-y-1 pl-5">
+        <ul class="space-y-1">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach

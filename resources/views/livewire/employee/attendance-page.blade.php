@@ -82,11 +82,11 @@ use Illuminate\Support\Carbon;
                             <div class="ml-auto flex shrink-0 items-center gap-1">
                                 <x-ui.badge
                                     :color="$this->latestOvertimeForHeader->state->badgeColor()"
-                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-[10px] leading-3 md:px-2 md:text-xs md:leading-4"
+                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-xs leading-4 md:px-2"
                                 >{{ $this->overtimeHeaderStateLabel }}</x-ui.badge>
                                 <x-ui.badge
                                     :color="$this->latestOvertimeForHeader->approval_status->badgeColor()"
-                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-[10px] leading-3 md:px-2 md:text-xs md:leading-4"
+                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-xs leading-4 md:px-2"
                                 >{{ $this->latestOvertimeForHeader->approval_status->label() }}</x-ui.badge>
                             </div>
                         @endif
