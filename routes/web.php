@@ -14,6 +14,7 @@ use App\Http\Controllers\AdminLocationGeocodingController;
 use App\Http\Controllers\AdminOvertimeRequestController;
 use App\Http\Controllers\AdminPasswordResetRequestController;
 use App\Http\Controllers\AdminPengajuanController;
+use App\Http\Controllers\AdminPengajuanExportController;
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\AttendanceCorrectionController;
 use App\Http\Controllers\AttendanceHistoryController;
@@ -137,6 +138,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
                 ->name('pegawai.rotate-temporary-password');
 
             Route::get('pengajuan', [AdminPengajuanController::class, 'index'])->name('pengajuan');
+            Route::get('pengajuan/ekspor', AdminPengajuanExportController::class)->name('pengajuan.export');
 
             Route::get('koreksi-absensi', [AdminAttendanceCorrectionController::class, 'index'])
                 ->name('koreksi-absensi.index');
