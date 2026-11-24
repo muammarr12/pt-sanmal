@@ -5,15 +5,18 @@ namespace App\Http\Controllers;
 use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceType;
 use App\Enums\WorkType;
-use App\Jobs\ExportAttendanceReport;
 use App\Models\Employee;
+use App\Services\Reporting\AttendanceReportBuilder;
+use App\Support\Reporting\ReportFileName;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminAttendanceExportController extends Controller
 {
-    public function export(Request $request)
+    public function export(Request $request): BinaryFileResponse
     {
         $filters = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
@@ -43,28 +46,27 @@ class AdminAttendanceExportController extends Controller
             ? [(int) $filters['employee_id']]
             : Employee::query()->pluck('id')->all();
 
-        ExportAttendanceReport::dispatch(
-            filterData: [
-                'from' => $filterData->from,
-                'to' => $filterData->to,
-                'employee_id' => $filterData->employeeId,
-                'client_id' => $filterData->clientId,
-                'location_id' => $filterData->locationId,
-                'project_id' => $filterData->projectId,
-                'search' => $filterData->search,
-                'attendance_type' => $filterData->attendanceType,
-                'work_type' => $filterData->workType,
-            ],
-            employeeIds: $employeeIds,
-            startDate: $from,
-            endDate: $to,
-            reportingTimezone: config('sanmal.reporting_timezone'),
-            reportType: 'kehadiran',
-            adminUserId: $request->user()->id,
+        $builder = app(AttendanceReportBuilder::class);
+        $employeeQuery = Employee::query()
+            ->whereIn('id', $employeeIds)
+            ->with('user');
+
+        $workbook = $builder->build(
+            $employeeQuery,
+            $start,
+            $end,
+            config('sanmal.reporting_timezone'),
+            $filterData,
         );
 
-        return response()->json([
-            'message' => 'Export kehadiran sedang diproses di latar belakang. Anda akan menerima notifikasi saat file siap diunduh.',
-        ])->header('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+        $fileName = ReportFileName::admin('kehadiran', ReportFileName::period($start, $end));
+
+        $response = Excel::download(
+            $workbook,
+            $fileName,
+        );
+        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+
+        return $response;
     }
 }
