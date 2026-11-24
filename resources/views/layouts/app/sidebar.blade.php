@@ -86,17 +86,8 @@
                     </x-ui.sidebar-section>
 
                     <x-ui.sidebar-section :heading="__('Persetujuan')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.permohonan.*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar" :href="route('admin.permohonan.index')" :current="request()->routeIs('admin.permohonan.*')" wire:navigate>
-                            {{ __('Izin & Cuti') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.lembur.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('admin.lembur.index')" :current="request()->routeIs('admin.lembur.*')" wire:navigate>
-                            {{ __('Lembur') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.koreksi-absensi.*') ? 'sanmal-sidebar-active' : '' }}" icon="document-check" :href="route('admin.koreksi-absensi.index')" :current="request()->routeIs('admin.koreksi-absensi.*')" wire:navigate>
-                            {{ __('Koreksi') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.permintaan-reset-password.*') ? 'sanmal-sidebar-active' : '' }}" icon="key" :href="route('admin.permintaan-reset-password.index')" :current="request()->routeIs('admin.permintaan-reset-password.*')" wire:navigate>
-                            {{ __('Reset Password') }}
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pengajuan', 'admin.pengajuan.*') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.pengajuan')" :current="request()->routeIs('admin.pengajuan', 'admin.pengajuan.*')" wire:navigate>
+                            {{ __('Pengajuan') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
