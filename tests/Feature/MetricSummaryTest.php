@@ -137,10 +137,10 @@ it('applies the session date range to the admin overtime summary and pending car
         ->assertSee('Jumlah sesuai filter dan periode')
         ->assertSee('text-[11px] leading-4 text-sanmal-text-muted sm:text-xs', false);
 
-    $explicitRange = $this->actingAs($admin)->get(route('admin.lembur.index', [
+    $explicitRange = $this->actingAs($admin)->get(route('admin.pengajuan', array_merge(['tab' => 'lembur'], [
         'from' => Carbon::now('Asia/Makassar')->startOfMonth()->subMonth()->toDateString(),
         'to' => Carbon::now('Asia/Makassar')->endOfMonth()->subMonth()->toDateString(),
-    ]));
+    ])));
 
     $rangeValues = metricSummaryValues($explicitRange->getContent(), 'Ringkasan lembur');
 

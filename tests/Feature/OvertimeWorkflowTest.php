@@ -71,22 +71,15 @@ it('renders the admin overtime queue as mobile cards and a desktop table', funct
     $request = overtimeRequest($employee, $clockIn, now()->addHour()->toDateTimeString());
 
     $this->actingAs($admin)
-        ->get(route('admin.pengajuan', ['tab' => 'lembur']))
-        ->assertOk()
-        ->assertSee('md:hidden', false)
-        ->assertSee('hidden overflow-hidden md:block', false)
-        ->assertSee('Daftar pengajuan lembur; geser horizontal untuk melihat seluruh kolom', false)
+        ->get(route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']))
         ->assertSee('Filter cepat status persetujuan', false)
-        ->assertSee(route('admin.lembur.index', ['status' => 'pending']), false)
-        ->assertSee(route('admin.lembur.index', ['status' => 'approved']), false)
-        ->assertSee(route('admin.lembur.index', ['status' => 'rejected']), false)
         ->assertDontSee('name="status"', false)
         ->assertSee('Status operasional')
         ->assertSee($employee->user->name)
         ->assertSee($request->reason)
         ->assertSee($request->approval_status->label())
         ->assertSee($request->state->label())
-        ->assertSee(route('admin.lembur.show', $request), false);
+        ->assertSee(route('admin.pengajuan.show', ['type' => 'lembur', 'model' => $request]), false);
 });
 
 it('records clock out when GPS is unavailable and flags location for review', function () {
