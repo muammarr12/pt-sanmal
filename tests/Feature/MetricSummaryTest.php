@@ -87,9 +87,9 @@ it('defaults the admin leave summary to the current month while keeping the pend
 
     $response->assertOk();
 
-    $values = metricSummaryValues($response->getContent(), 'Ringkasan permohonan');
+    $values = metricSummaryValues($response->getContent(), 'Ringkasan pengajuan');
 
-    expect($values['Total permohonan'])->toBe('1')
+    expect($values['Total'])->toBe('1')
         ->and($values['Menunggu'])->toBe('2');
 
     $response->assertSee('Mengikuti filter dan periode yang dipilih')
@@ -99,9 +99,9 @@ it('defaults the admin leave summary to the current month while keeping the pend
 
     $filtered = $this->actingAs($admin)->get(route('admin.pengajuan', ['tab' => 'permohonan', 'status' => 'approved']));
 
-    $filteredValues = metricSummaryValues($filtered->getContent(), 'Ringkasan permohonan');
+    $filteredValues = metricSummaryValues($filtered->getContent(), 'Ringkasan pengajuan');
 
-    expect($filteredValues['Total permohonan'])->toBe('0')
+    expect($filteredValues['Total'])->toBe('0')
         ->and($filteredValues['Menunggu'])->toBe('2');
 });
 
@@ -127,9 +127,9 @@ it('applies the session date range to the admin overtime summary and pending car
 
     $response->assertOk();
 
-    $values = metricSummaryValues($response->getContent(), 'Ringkasan lembur');
+    $values = metricSummaryValues($response->getContent(), 'Ringkasan pengajuan');
 
-    expect($values['Total lembur'])->toBe('1')
+    expect($values['Total'])->toBe('1')
         ->and($values['Menunggu'])->toBe('2');
 
     $response->assertSee('Mengikuti filter dan periode yang dipilih')
@@ -142,9 +142,9 @@ it('applies the session date range to the admin overtime summary and pending car
         'to' => Carbon::now('Asia/Makassar')->endOfMonth()->subMonth()->toDateString(),
     ])));
 
-    $rangeValues = metricSummaryValues($explicitRange->getContent(), 'Ringkasan lembur');
+    $rangeValues = metricSummaryValues($explicitRange->getContent(), 'Ringkasan pengajuan');
 
-    expect($rangeValues['Total lembur'])->toBe('1')
+    expect($rangeValues['Total'])->toBe('1')
         ->and($rangeValues['Menunggu'])->toBe('2');
 });
 
