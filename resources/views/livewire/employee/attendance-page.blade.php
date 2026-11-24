@@ -5,7 +5,18 @@ use App\Enums\OvertimeState;
 use App\Enums\SelfieSource;
 use Illuminate\Support\Carbon;
 ?>
-<section class="w-full" wire:poll.30s>
+<section class="w-full" wire:poll.30s
+    x-data="{}"
+    x-init="
+        const userId = {{ auth()->id() ?? 0 }};
+        if (userId && window.Echo) {
+            window.Echo.private(`attendance.${userId}`)
+                .listen('.AttendanceRecorded', () => {
+                    $wire.refresh();
+                });
+        }
+    "
+>
     <x-ui.page gap="4" class="md:max-w-5xl">
         <x-employee.identity-header
             :name="$this->employeeUser->name"

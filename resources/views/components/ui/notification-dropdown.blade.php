@@ -6,11 +6,24 @@
 
 @php
     $panelId = 'notification-panel-'.\Illuminate\Support\Str::random(6);
+    $userId = auth()->id() ?? 0;
 @endphp
 
 {{-- Popover ringkas untuk pratinjau notifikasi terbaru; data dan aksi baca tetap dimiliki server. --}}
 <div
-    x-data="{ open: false }"
+    x-data="{ 
+        open: false, 
+        unreadCount: {{ $unreadCount }},
+    }"
+    x-init="
+        const userId = {{ $userId }};
+        if (userId && window.Echo) {
+            window.Echo.private(`App.Models.User.${userId}`)
+                .listen('.NotificationCreated', (e) => {
+                    this.unreadCount = this.unreadCount + 1;
+                });
+        }
+    "
     x-on:click.outside="open = false"
     x-on:keydown.escape.window="if (open && ! $event.target.closest('[aria-modal=true]')) { open = false; $refs.trigger.focus() }"
     x-on:livewire:navigated.window="open = false"
@@ -29,12 +42,13 @@
         class="relative flex size-11 items-center justify-center rounded-full text-sanmal-text-secondary transition-colors hover:bg-sanmal-surface-secondary hover:text-sanmal-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sanmal-focus)"
     >
         <flux:icon name="bell" class="size-5" />
-        @if ($unreadCount > 0)
-            <span aria-hidden="true" class="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-sanmal-danger px-1 text-xs font-semibold leading-4 text-white sanmal-numeric">
-                {{ $unreadCount > 99 ? '99+' : $unreadCount }}
-            </span>
-            <span class="sr-only">{{ __(':count belum dibaca', ['count' => $unreadCount]) }}</span>
-        @endif
+        <span
+            x-show="unreadCount > 0"
+            x-text="unreadCount > 99 ? '99+' : unreadCount"
+            aria-hidden="true"
+            class="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-sanmal-danger px-1 text-xs font-semibold leading-4 text-white sanmal-numeric"
+        ></span>
+        <span class="sr-only" x-text="unreadCount + ' belum dibaca'"></span>
     </button>
 
     <section
@@ -54,11 +68,15 @@
         <header class="flex shrink-0 items-center justify-between gap-2 border-b border-sanmal-border px-4 py-2.5 dark:border-sanmal-border-dark">
             <div class="min-w-0">
                 <h2 class="text-sm font-semibold text-sanmal-text-primary">{{ __('Notifikasi') }}</h2>
-                @if ($unreadCount > 0)
-                    <p class="mt-0.5 text-xs text-sanmal-text-muted">{{ __(':count belum dibaca', ['count' => $unreadCount]) }}</p>
-                @else
-                    <p class="mt-0.5 text-xs text-sanmal-text-muted">{{ __('Pembaruan terbaru') }}</p>
-                @endif
+                <p
+                    x-show="unreadCount > 0"
+                    class="mt-0.5 text-xs text-sanmal-text-muted"
+                    x-text="__(':count belum dibaca', { count: unreadCount > 99 ? '99+' : unreadCount })"
+                ></p>
+                <p
+                    x-show="unreadCount === 0"
+                    class="mt-0.5 text-xs text-sanmal-text-muted"
+                >{{ __('Pembaruan terbaru') }}</p>
             </div>
 
             <div class="flex shrink-0 items-center gap-1">

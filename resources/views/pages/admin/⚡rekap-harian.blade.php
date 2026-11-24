@@ -210,7 +210,25 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 }; ?>
 
 <section class="w-full">
-    <x-ui.page gap="4">
+    <x-ui.page gap="4"
+    x-data="{}"
+    x-init="
+        if (window.Echo) {
+            window.Echo.private('attendance.*')
+                .listen('.AttendanceRecorded', () => {
+                    $wire.refresh();
+                })
+                .listen('.AttendanceCorrected', () => {
+                    $wire.refresh();
+                });
+
+            window.Echo.private('overtime.*')
+                .listen('.OvertimeApproved', () => {
+                    $wire.refresh();
+                });
+        }
+    "
+>
         <x-admin.page-header
             :title="__('Rekap Harian')"
             :description="__('Pemantauan kehadiran dan aktivitas pegawai pada tanggal terpilih.')"

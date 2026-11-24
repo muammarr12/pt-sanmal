@@ -24,8 +24,70 @@
 
         <x-ui.flash-message />
 
-        <x-ui.section class="gap-3 sm:gap-4">
-            @forelse ($notifications as $notification)
+        <div
+            x-data="{ newNotifications: [] }"
+            x-init="
+                const userId = {{ auth()->id() ?? 0 }};
+                if (userId && window.Echo) {
+                    window.Echo.private(`App.Models.User.${userId}`)
+                        .listen('.NotificationCreated', (e) => {
+                            this.newNotifications.unshift({
+                                id: e.created_at,
+                                title: e.title,
+                                message: e.message,
+                                created_at: e.created_at,
+                                isUnread: true,
+                            });
+                        });
+                }
+            "
+        >
+            <x-ui.section class="gap-3 sm:gap-4">
+                <!-- Notifikasi baru dari real-time (disisipkan di atas) -->
+                <template x-for="notification in newNotifications" :key="notification.id">
+                    <x-ui.card
+                        as="article"
+                        padding="p-4 sm:p-5"
+                        class="relative overflow-hidden before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark"
+                    >
+                        <div class="flex min-w-0 items-start gap-3 sm:gap-4">
+                            <span
+                                class="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-sanmal-surface-inset text-sanmal-brand-blue"
+                            >
+                                <flux:icon name="bell" class="size-5" />
+                            </span>
+
+                            <div class="min-w-0 flex-1">
+                                <div class="flex min-w-0 flex-wrap items-center gap-2">
+                                    <h2 class="min-w-0 break-words text-sm font-semibold leading-snug text-sanmal-text-primary sm:text-base" x-text="notification.title"></h2>
+                                    <x-ui.badge color="info" icon="bell">{{ __('Baru') }}</x-ui.badge>
+                                </div>
+
+                                <p class="mt-1.5 break-words text-sm leading-relaxed text-sanmal-text-secondary" x-text="notification.message"></p>
+
+                                <div class="mt-3 flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                                    <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                                        <time
+                                            class="text-xs text-sanmal-text-muted"
+                                            :datetime="notification.created_at"
+                                            x-text="new Date(notification.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })"
+                                        ></time>
+                                    </div>
+
+                                    <form method="POST" :action="route('notifikasi.read', notification)" x-ignore>
+                                        @csrf
+                                        @method('PATCH')
+                                        <x-ui.button type="submit" size="sm" variant="outline" icon="arrow-up-right">
+                                            {{ __('Buka') }}
+                                        </x-ui.button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </x-ui.card>
+                </template>
+
+                @forelse ($notifications as $notification)
                 @php
                     $data = $notification->data;
                     $isResolved = ($data['event_status'] ?? null) === 'cancelled';
@@ -123,5 +185,6 @@
                 {{ $notifications->links('pagination::tailwind', ['variant' => 'minimal']) }}
             @endif
         </x-ui.section>
+        </div>
     </x-ui.page>
 </x-layouts::app>

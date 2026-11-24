@@ -628,7 +628,25 @@ new #[Title('Kehadiran Pegawai')] class extends Component
     }
 }; ?>
 
-<section class="w-full">
+<section class="w-full"
+    x-data="{}"
+    x-init="
+        if (window.Echo) {
+            window.Echo.private('attendance.*')
+                .listen('.AttendanceRecorded', () => {
+                    $wire.refresh();
+                })
+                .listen('.AttendanceCorrected', () => {
+                    $wire.refresh();
+                });
+
+            window.Echo.private('overtime.*')
+                .listen('.OvertimeApproved', () => {
+                    $wire.refresh();
+                });
+        }
+    "
+>
     <style>
         .attendance-mobile-list { display: none; }
 

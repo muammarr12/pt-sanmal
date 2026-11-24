@@ -1,5 +1,60 @@
 <x-layouts::app :title="__('Dashboard')">
-    <x-ui.page :gap="$isManager ? '4' : '4'">
+    <x-ui.page
+        :gap="$isManager ? '4' : '4'"
+        x-data="{ 
+            presentToday: {{ $presentToday ?? 0 }},
+            activeEmployees: {{ $activeEmployees ?? 0 }},
+            incompleteToday: {{ $incompleteToday ?? 0 }},
+            needsReviewToday: {{ $needsReviewToday ?? 0 }},
+            noRecordToday: {{ $noRecordToday ?? 0 }},
+            pendingLeave: {{ $pendingLeave ?? 0 }},
+            pendingOvertime: {{ $pendingOvertime ?? 0 }},
+        }"
+        x-init="
+            const userId = {{ auth()->id() ?? 0 }};
+            const role = '{{ auth()->user()->role }}';
+            const isManager = {{ $isManager ? 'true' : 'false' }};
+
+            if (! window.Echo) {
+                return;
+            }
+
+            // Manager: dengar event kehadiran dari semua pegawai via wildcard channel.
+            if (isManager) {
+                window.Echo.private('attendance.*')
+                    .listen('.AttendanceRecorded', (e) => {
+                        this.presentToday = this.presentToday + 1;
+                        this.incompleteToday = Math.max(0, this.incompleteToday - 1);
+                    })
+                    .listen('.AttendanceCorrected', (e) => {
+                        if (e.status === 'approved') {
+                            this.needsReviewToday = Math.max(0, this.needsReviewToday - 1);
+                        }
+                    });
+
+                window.Echo.private('overtime.*')
+                    .listen('.OvertimeApproved', (e) => {
+                        if (e.state === 'completed' || e.state === 'cancelled') {
+                            this.pendingOvertime = Math.max(0, this.pendingOvertime - 1);
+                            this.pendingLeave = Math.max(0, this.pendingLeave - 1);
+                        }
+                    });
+            }
+
+            // Karyawan: dengar event atas pengajuan milik sendiri.
+            if (userId && ! isManager) {
+                window.Echo.private(`attendance.${userId}`)
+                    .listen('.AttendanceRecorded', (e) => {
+                        // Status diupdate oleh halaman sendiri, tidak perlu ubah counter dashboard.
+                    });
+
+                window.Echo.private(`overtime.${userId}`)
+                    .listen('.OvertimeApproved', (e) => {
+                        // Status diupdate oleh halaman sendiri, tidak perlu ubah counter dashboard.
+                    });
+            }
+        "
+    >
         @if ($isManager)
             <x-ui.page-header :title="__('Dashboard Administrasi')" :description="$today">
                 <x-ui.button
@@ -19,7 +74,7 @@
                                 <div class="min-w-0 flex-1">
                                     <p class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Kehadiran hari ini') }}</p>
                                     <h2 id="attendance-overview-heading" class="mt-1 text-3xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)]">
-                                        {{ number_format($presentToday) }} <span class="text-lg font-medium text-[var(--sanmal-text-secondary)]">/ {{ number_format($activeEmployees) }}</span>
+                                        <span x-text="presentToday"></span> <span class="text-lg font-medium text-[var(--sanmal-text-secondary)]">/ <span x-text="activeEmployees"></span></span>
                                     </h2>
                                     <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ __('pegawai aktif telah hadir') }}</p>
                                     <div
@@ -39,7 +94,7 @@
 
                                 <div class="flex shrink-0 items-center gap-2 text-sm text-[var(--sanmal-text-secondary)]">
                                     <flux:icon name="users" class="size-4" />
-                                    <span>{{ __('Pegawai aktif') }}: {{ number_format($activeEmployees) }}</span>
+                                    <span>{{ __('Pegawai aktif') }}: <span x-text="activeEmployees"></span></span>
                                 </div>
                             </div>
                         </div>
@@ -47,15 +102,15 @@
                         <dl class="grid grid-cols-1 divide-y divide-sanmal-border/50 px-5 py-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-4">
                             <div class="flex items-center justify-between gap-4 py-3 first:pt-2 sm:flex-col sm:items-start sm:px-4 sm:py-2 sm:first:pl-0">
                                 <dt class="text-sm font-medium text-sanmal-warning-text">{{ __('Belum lengkap') }}</dt>
-                                <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-warning">{{ number_format($incompleteToday) }}</dd>
+                                <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-warning" x-text="incompleteToday"></dd>
                             </div>
                             <div class="flex items-center justify-between gap-4 py-3 sm:flex-col sm:items-start sm:px-4 sm:py-2">
                                 <dt class="text-sm font-medium text-sanmal-danger-text">{{ __('Perlu ditinjau') }}</dt>
-                                <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-danger">{{ number_format($needsReviewToday) }}</dd>
+                                <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-danger" x-text="needsReviewToday"></dd>
                             </div>
                             <div class="flex items-center justify-between gap-4 py-3 last:pb-2 sm:flex-col sm:items-start sm:px-4 sm:py-2 sm:last:pr-0">
                                 <dt class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Belum ada catatan') }}</dt>
-                                <dd class="text-2xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ number_format($noRecordToday) }}</dd>
+                                <dd class="text-2xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]" x-text="noRecordToday"></dd>
                             </div>
                         </dl>
                     </x-ui.card>
@@ -74,7 +129,7 @@
                                     <flux:icon name="document-text" class="size-5" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Permohonan menunggu') }}</span>
-                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingLeave > 0 ? 'text-sanmal-warning' : '' }}">{{ number_format($pendingLeave) }}</span>
+                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingLeave > 0 ? 'text-sanmal-warning' : '' }}" x-text="pendingLeave"></span>
                                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
                             </a>
                             <a href="{{ route('admin.lembur.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
@@ -82,7 +137,7 @@
                                     <flux:icon name="clock" class="size-5" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Persetujuan lembur menunggu') }}</span>
-                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingOvertime > 0 ? 'text-sanmal-warning' : '' }}">{{ number_format($pendingOvertime) }}</span>
+                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingOvertime > 0 ? 'text-sanmal-warning' : '' }}" x-text="pendingOvertime"></span>
                                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
                             </a>
                             <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
@@ -90,7 +145,7 @@
                                     <flux:icon name="exclamation-triangle" class="size-5" />
                                 </span>
                                 <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Catatan perlu ditinjau') }}</span>
-                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $needsReviewToday > 0 ? 'text-sanmal-danger' : '' }}">{{ number_format($needsReviewToday) }}</span>
+                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $needsReviewToday > 0 ? 'text-sanmal-danger' : '' }}" x-text="needsReviewToday"></span>
                                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
                             </a>
                         </nav>
