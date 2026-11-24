@@ -4,19 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
-use App\Jobs\ExportAttendanceReport;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Services\Attendance\DailyAttendanceStatusService;
+use App\Services\Reporting\AttendanceReportBuilder;
 use App\Support\Reporting\ExportRangeOptions;
+use App\Support\Reporting\ReportFileName;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AttendanceHistoryController extends Controller
 {
@@ -107,7 +110,7 @@ class AttendanceHistoryController extends Controller
         ]);
     }
 
-    public function export(Request $request)
+    public function export(Request $request): BinaryFileResponse
     {
         $user = $request->user();
         $employee = $user->employee;
@@ -119,29 +122,27 @@ class AttendanceHistoryController extends Controller
         $start = Carbon::parse($filters['from'], config('sanmal.reporting_timezone'))->startOfDay();
         $end = Carbon::parse($filters['to'], config('sanmal.reporting_timezone'))->startOfDay();
 
-        ExportAttendanceReport::dispatch(
-            filterData: [
-                'from' => $filters['from'],
-                'to' => $filters['to'],
-                'employee_id' => $employee->id,
-                'client_id' => null,
-                'location_id' => null,
-                'project_id' => null,
-                'search' => null,
-                'attendance_type' => null,
-                'work_type' => null,
-            ],
-            employeeIds: [$employee->id],
-            startDate: $filters['from'],
-            endDate: $filters['to'],
-            reportingTimezone: config('sanmal.reporting_timezone'),
-            reportType: 'riwayat-absensi',
-            adminUserId: $user->id,
+        $builder = app(AttendanceReportBuilder::class);
+        $employeeQuery = Employee::query()
+            ->where('id', $employee->id)
+            ->with('user');
+
+        $workbook = $builder->build(
+            $employeeQuery,
+            $start,
+            $end,
+            config('sanmal.reporting_timezone'),
         );
 
-        return response()->json([
-            'message' => 'Export riwayat absensi sedang diproses di latar belakang. Anda akan menerima notifikasi saat file siap diunduh.',
-        ])->header('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+        $fileName = ReportFileName::admin('riwayat-absensi', ReportFileName::period($start, $end));
+
+        $response = Excel::download(
+            $workbook,
+            $fileName,
+        );
+        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+
+        return $response;
     }
 
     private function earliestAvailableDate(Employee $employee): string
