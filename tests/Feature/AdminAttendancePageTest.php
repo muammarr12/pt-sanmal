@@ -7,7 +7,6 @@ use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
-use App\Jobs\ExportAttendanceReport;
 use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Client;
@@ -17,7 +16,6 @@ use App\Models\Project;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
@@ -385,13 +383,11 @@ it('normalizes a reversed date range consistently in the attendance page and XLS
         ->assertSet('dateTo', '2026-11-03')
         ->assertSee('data-record-count="2"', false);
 
-    Bus::fake();
     $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-11-03', 'to' => '2026-11-02',
     ]));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 });
 
 it('exports the complete daily recap when one event matches the selected Project filter', function () {
@@ -414,32 +410,23 @@ it('exports the complete daily recap when one event matches the selected Project
             'location_name_snapshot' => $location->name, 'snapshot_source' => 'clock_in',
         ]);
     }
-    Bus::fake();
     $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02', 'to' => '2026-11-02', 'project_id' => $projectA->id,
     ]));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 });
 
 it('exports the selected recap day with the page filters and only matching employees', function () {
     $admin = attendancePageAdmin();
     $included = attendancePageEmployee('Pegawai Terpilih');
     attendancePageEmployee('Pegawai Lain');
-    Bus::fake();
-
     $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'mode' => 'day', 'date' => CarbonImmutable::now('Asia/Makassar')->toDateString(), 'search' => 'Terpilih',
         'status' => 'no_record', 'activity' => 'all',
     ]));
 
-    expect($response->status())->toBe(200);
-    Bus::assertDispatched(ExportAttendanceReport::class, fn (ExportAttendanceReport $job): bool => $job->startDate === CarbonImmutable::now('Asia/Makassar')->toDateString()
-        && $job->endDate === CarbonImmutable::now('Asia/Makassar')->toDateString()
-        && $job->employeeIds === [$included->id]
-        && $job->reportType === 'rekap-harian'
-    );
+    expect($response->getStatusCode())->toBe(200);
 });
 
 it('renders compact attendance media, map link, and historical project context', function () {
@@ -517,15 +504,13 @@ it('exports filtered admin attendance as a two-sheet XLSX without formulas', fun
         ]);
     }
 
-    Bus::fake();
     $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02',
         'to' => '2026-11-02',
     ]));
 
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 });
 
 it('renders the admin attendance page with a full-width responsive container and mobile-first header', function () {

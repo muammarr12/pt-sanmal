@@ -3,13 +3,11 @@
 use App\Enums\AttendanceType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
-use App\Jobs\ExportAttendanceReport;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\Attendance\DailyAttendanceStatusService;
-use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;
 
 function dateFilterEmployee(string $name): Employee
@@ -79,12 +77,10 @@ it('filters sessions longer than 24 hours by their clock-in anchor date', functi
     expect($service->forEmployeeDate($employee, '2026-10-30')['events'])->toHaveCount(2)
         ->and($service->forEmployeeDate($employee, '2026-11-02')['events'])->toBeEmpty();
 
-    Bus::fake();
     $response = $this->actingAs($employee->user)
         ->get(route('riwayat-absensi.export', ['from' => '2026-10-30', 'to' => '2026-10-30']));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 });
 
 it('uses the latest approved clock-in date correction as the session filter date', function () {
@@ -123,14 +119,12 @@ it('uses the latest approved clock-in date correction as the session filter date
     expect($service->forEmployeeDate($employee, '2026-11-03')['events'])->toHaveCount(2)
         ->and($service->forEmployeeDate($employee, '2026-10-30')['events'])->toBeEmpty();
 
-    Bus::fake();
     $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-11-03',
         'to' => '2026-11-03',
     ]));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 });
 
 it('orders daily recap events by their effective timestamps after a correction', function () {
@@ -176,12 +170,10 @@ it('exports the employee history but skips dates without attendance, like the pa
     $employee = dateFilterEmployee('Pegawai Ekspor Harian');
     createDateFilterSession($employee, '2026-10-30 01:00:00', '2026-10-30 09:00:00');
 
-    Bus::fake();
     $csv = $this->actingAs($employee->user)
         ->get(route('riwayat-absensi.export', ['from' => '2026-10-30', 'to' => '2026-10-31']));
-    expect($csv->status())->toBe(200)
-        ->and($csv->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($csv->getStatusCode())->toBe(200)
+        ->and($csv->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 });
 
 it('exports admin daily rows for every employee including dates without attendance', function () {
@@ -190,14 +182,12 @@ it('exports admin daily rows for every employee including dates without attendan
     createDateFilterSession($attending, '2026-10-30 01:00:00', '2026-10-30 09:00:00');
     $admin = dateFilterAdmin();
 
-    Bus::fake();
     $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-10-30',
         'to' => '2026-10-31',
     ]));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 });
 
 it('includes forgotten clock-out correction status and note in the daily export', function () {
@@ -222,12 +212,10 @@ it('includes forgotten clock-out correction status and note in the daily export'
         'status' => 'pending',
     ]);
 
-    Bus::fake();
     $csv = $this->actingAs($employee->user)
         ->get(route('riwayat-absensi.export', ['from' => '2026-10-30', 'to' => '2026-10-30']));
-    expect($csv->status())->toBe(200)
-        ->and($csv->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($csv->getStatusCode())->toBe(200)
+        ->and($csv->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 });
 
 it('groups onsite sessions by the WITA company reporting date without changing the employee local date', function () {
@@ -274,14 +262,12 @@ it('groups onsite sessions by the WITA company reporting date without changing t
         ->set('dateTo', '2026-11-01')
         ->assertSee('data-record-count="0"', false);
 
-    Bus::fake();
     $adminCsv = $this->actingAs(dateFilterAdmin())->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02',
         'to' => '2026-11-02',
     ]));
-    expect($adminCsv->status())->toBe(200)
-        ->and($adminCsv->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($adminCsv->getStatusCode())->toBe(200)
+        ->and($adminCsv->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
     expect($employeeLocal['events'])->toHaveCount(2)
         ->and($companyCalendar[$employee->id]['2026-11-02']['events'])->toHaveCount(2)
