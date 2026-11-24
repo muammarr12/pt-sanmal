@@ -8,6 +8,7 @@ use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
+use App\Support\Reporting\ExportRangeOptions;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -49,6 +50,13 @@ class AdminPengajuanController extends Controller
             'leaveTypes' => $leaveTypes,
             'metrics' => $metrics,
             'items' => $items,
+            'exportOptions' => ExportRangeOptions::make('admin.pengajuan.export', [
+                'type' => $tab,
+                'status' => $status,
+                'from' => $from,
+                'to' => $to,
+                'leave_type_id' => $leaveTypeId,
+            ]),
         ]);
     }
 

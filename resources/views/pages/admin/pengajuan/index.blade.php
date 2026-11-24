@@ -6,6 +6,15 @@
         />
         <x-admin.flash-message />
 
+        <div class="flex justify-end">
+            <x-ui.button
+                href="{{ route('admin.pengajuan.export', ['type' => $tab, 'status' => $status, 'from' => $from, 'to' => $to, 'leave_type_id' => $leave_type_id]) }}"
+                variant="outline"
+            >
+                {{ __('Ekspor') }}
+            </x-ui.button>
+        </div>
+
         <section aria-label="{{ __('Ringkasan pengajuan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             <x-ui.metric :label="__('Total')" :value="number_format($metrics['total'] ?? 0)" icon="users" tone="brand" />
             <x-ui.metric :label="__('Menunggu')" :value="number_format($metrics['pending_global'] ?? 0)" icon="clock" tone="pending" hint="{{ __('Semua antrean, di luar filter dan periode') }}" />
