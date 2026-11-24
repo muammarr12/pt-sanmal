@@ -2,10 +2,8 @@
 
 use App\Enums\UserRole;
 use App\Models\Employee;
-use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
-use App\Models\PasswordResetRequest;
 use App\Models\User;
 
 it('routes admin.pengajuan.show to AdminLeaveRequestController', function () {

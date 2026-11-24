@@ -12,6 +12,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Support\Attendance\AttendanceEvidence;
 use App\Support\Attendance\AttendanceSelfie;
 use Carbon\CarbonInterface;
@@ -74,7 +75,7 @@ class ConfirmOvertimeStart
 
                 $clockIn = $locked->clockInRecord()->with(['location', 'project'])->firstOrFail();
 
-                $open = app(\App\Queries\Attendance\AttendanceSessionQuery::class)->openSession($employee);
+                $open = app(AttendanceSessionQuery::class)->openSession($employee);
                 if ($open === null || $open->id !== $clockIn->id) {
                     $this->fail('form', 'Sesi kerja sudah tidak aktif. Hubungi admin untuk peninjauan.');
                 }

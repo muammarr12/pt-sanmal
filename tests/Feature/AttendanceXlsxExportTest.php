@@ -151,7 +151,6 @@ it('exports multi-sheet workbooks after the XLSX cell cache spills to disk', fun
     expect($response->getStatusCode())->toBe(200)
         ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-
 });
 
 it('skips days before the employee joined date in the daily recap export', function () {
@@ -161,7 +160,6 @@ it('skips days before the employee joined date in the daily recap export', funct
         ->get(route('admin.rekap-harian.export', ['month' => '2026-11']));
     expect($text->getStatusCode())->toBe(200)
         ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-
 
 });
 
@@ -198,7 +196,6 @@ it('totals only valid finalized overtime and formats durations as hours and minu
     expect($text->getStatusCode())->toBe(200)
         ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-
 });
 
 it('embeds a local selfie thumbnail, links the map, and records missing media as status only', function () {
@@ -230,7 +227,6 @@ it('embeds a local selfie thumbnail, links the map, and records missing media as
     expect($xlsx->getStatusCode())->toBe(200)
         ->and($xlsx->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-
 });
 
 it('does not fail the export when the selfie file is missing from local storage', function () {
@@ -247,7 +243,6 @@ it('does not fail the export when the selfie file is missing from local storage'
     expect($xlsx->getStatusCode())->toBe(200)
         ->and($xlsx->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-
 });
 
 it('labels administrative data without a snapshot as not historical', function () {
@@ -259,6 +254,5 @@ it('labels administrative data without a snapshot as not historical', function (
     ]));
     expect($text->getStatusCode())->toBe(200)
         ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-
 
 });

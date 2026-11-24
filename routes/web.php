@@ -13,7 +13,6 @@ use App\Http\Controllers\AdminLocationController;
 use App\Http\Controllers\AdminLocationGeocodingController;
 use App\Http\Controllers\AdminOvertimeRequestController;
 use App\Http\Controllers\AdminPasswordResetRequestController;
-use App\Http\Controllers\AdminPengajuanController;
 use App\Http\Controllers\AdminPengajuanExportController;
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\AttendanceCorrectionController;
@@ -31,6 +30,7 @@ use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Livewire\Admin\AdminPengajuan;
 use App\Livewire\Employee\AttendancePage;
 use App\Models\AttendanceCorrection;
 use App\Models\LeaveRequest;
@@ -141,7 +141,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
                 ->middleware('throttle:5,1')
                 ->name('pegawai.rotate-temporary-password');
 
-            Route::get('pengajuan', [AdminPengajuanController::class, 'index'])->name('pengajuan');
+            Route::livewire('pengajuan', AdminPengajuan::class)->name('pengajuan');
             Route::get('pengajuan/ekspor', AdminPengajuanExportController::class)->name('pengajuan.export');
 
             Route::get('pengajuan/{type}/{model}', function (Request $request, $type, $model) {
