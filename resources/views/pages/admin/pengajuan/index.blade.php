@@ -75,11 +75,7 @@
                             <x-admin.request-status-badge :status="$item->status ?? $item->approval_status ?? null" />
                         </div>
                         <div class="flex justify-end pt-1">
-                            <x-ui.button
-                                href="{{ route('admin.pengajuan.'.$tab.'.show', $item) }}"
-                                size="sm"
-                                variant="outline"
-                            >
+                            <x-ui.button href="#" size="sm" variant="outline" disabled>
                                 {{ __('Buka detail') }}
                             </x-ui.button>
                         </div>
@@ -138,11 +134,7 @@
                                     <x-admin.request-status-badge :status="$item->status ?? $item->approval_status ?? null" />
                                 </td>
                                 <td class="whitespace-nowrap px-3 py-2 text-right">
-                                    <x-ui.button
-                                        href="{{ route('admin.pengajuan.'.$tab.'.show', $item) }}"
-                                        size="sm"
-                                        variant="outline"
-                                    >
+                                    <x-ui.button href="#" size="sm" variant="outline" disabled>
                                         {{ __('Buka') }}
                                     </x-ui.button>
                                 </td>

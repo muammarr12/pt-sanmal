@@ -23,9 +23,9 @@ class AdminPengajuanController extends Controller
             $tab = 'permohonan';
         }
 
-        $status = $request->string('status')->toString() ?? null;
-        $from = $request->string('from')->toString() ?? null;
-        $to = $request->string('to')->toString() ?? null;
+        $status = $request->string('status')->toString();
+        $from = $request->string('from')->toString();
+        $to = $request->string('to')->toString();
         $leaveTypeId = $request->integer('leave_type_id');
 
         $metrics = [];
@@ -58,122 +58,81 @@ class AdminPengajuanController extends Controller
         abort_unless($user?->isAdmin() || $user?->isSuperadmin(), 403);
     }
 
-    private function loadPermohonan(?string $status, ?string $from, ?string $to, ?int $leaveTypeId, array &$metrics, &$items): void
+    private function loadPermohonan(string $status, string $from, string $to, ?int $leaveTypeId, array &$metrics, &$items): void
     {
-        $query = LeaveRequest::query()->with(['employee.user', 'leaveType', 'decidedBy']);
-
-        if ($status !== null) {
+        $query = LeaveRequest::query()->latest();
+        if ($status !== '') {
             $query->where('status', $status);
         }
-
-        if ($from !== null && $from !== '') {
+        if ($from !== '') {
             $query->whereDate('end_date', '>=', $from);
         }
-
-        if ($to !== null && $to !== '') {
+        if ($to !== '') {
             $query->whereDate('start_date', '<=', $to);
         }
-
         if ($leaveTypeId !== null) {
             $query->where('leave_type_id', $leaveTypeId);
         }
-
-        $baseQuery = (clone $query)->reorder();
-        $statusCounts = (clone $baseQuery)
-            ->selectRaw('status, count(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-
+        $items = $query->paginate(20);
         $metrics = [
-            'total' => (clone $baseQuery)->count(),
+            'total' => $items->total(),
             'pending_global' => LeaveRequest::query()->where('status', 'pending')->count(),
-            'pending' => (int) ($statusCounts['pending'] ?? 0),
-            'approved' => (int) ($statusCounts['approved'] ?? 0),
-            'rejected' => (int) ($statusCounts['rejected'] ?? 0),
+            'pending' => (int) LeaveRequest::query()->where('status', 'pending')->count(),
+            'approved' => (int) LeaveRequest::query()->where('status', 'approved')->count(),
+            'rejected' => (int) LeaveRequest::query()->where('status', 'rejected')->count(),
         ];
-
-        $items = $query->latest()->paginate(20)->withQueryString();
     }
 
-    private function loadLembur(?string $status, ?string $from, ?string $to, array &$metrics, &$items): void
+    private function loadLembur(string $status, string $from, string $to, array &$metrics, &$items): void
     {
-        $query = OvertimeRequest::query()->with(['employee.user', 'decidedBy']);
-
-        if ($status !== null) {
+        $query = OvertimeRequest::query()->latest();
+        if ($status !== '') {
             $query->where('approval_status', $status);
         }
-
-        if ($from !== null && $from !== '') {
+        if ($from !== '') {
             $query->whereDate('start_date', '>=', $from);
         }
-
-        if ($to !== null && $to !== '') {
+        if ($to !== '') {
             $query->whereDate('end_date', '<=', $to);
         }
-
-        $baseQuery = (clone $query)->reorder();
-        $statusCounts = (clone $baseQuery)
-            ->selectRaw('approval_status, count(*) as aggregate')
-            ->groupBy('approval_status')
-            ->pluck('aggregate', 'approval_status');
-
+        $items = $query->paginate(20);
         $metrics = [
-            'total' => (clone $baseQuery)->count(),
+            'total' => $items->total(),
             'pending_global' => OvertimeRequest::query()->where('approval_status', 'pending')->count(),
-            'pending' => (int) ($statusCounts['pending'] ?? 0),
-            'approved' => (int) ($statusCounts['approved'] ?? 0),
-            'rejected' => (int) ($statusCounts['rejected'] ?? 0),
+            'pending' => (int) OvertimeRequest::query()->where('approval_status', 'pending')->count(),
+            'approved' => (int) OvertimeRequest::query()->where('approval_status', 'approved')->count(),
+            'rejected' => (int) OvertimeRequest::query()->where('approval_status', 'rejected')->count(),
         ];
-
-        $items = $query->latest()->paginate(20)->withQueryString();
     }
 
-    private function loadKoreksiAbsensi(?string $status, array &$metrics, &$items): void
+    private function loadKoreksiAbsensi(string $status, array &$metrics, &$items): void
     {
-        $query = AttendanceCorrection::query()->with(['employee.user', 'reviewedBy']);
-
-        if ($status !== null) {
+        $query = AttendanceCorrection::query()->latest();
+        if ($status !== '') {
             $query->where('status', $status);
         }
-
-        $baseQuery = (clone $query)->reorder();
-        $statusCounts = (clone $baseQuery)
-            ->selectRaw('status, count(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-
+        $items = $query->paginate(20);
         $metrics = [
-            'total' => (clone $baseQuery)->count(),
+            'total' => $items->total(),
             'pending_global' => AttendanceCorrection::query()->where('status', 'pending')->count(),
-            'pending' => (int) ($statusCounts['pending'] ?? 0),
-            'approved' => (int) ($statusCounts['approved'] ?? 0),
-            'rejected' => (int) ($statusCounts['rejected'] ?? 0),
+            'pending' => (int) AttendanceCorrection::query()->where('status', 'pending')->count(),
+            'approved' => (int) AttendanceCorrection::query()->where('status', 'approved')->count(),
+            'rejected' => (int) AttendanceCorrection::query()->where('status', 'rejected')->count(),
         ];
-
-        $items = $query->latest()->paginate(20)->withQueryString();
     }
 
     private function loadResetPassword(array &$metrics, &$items): void
     {
         $actor = auth()->user();
-        $query = PasswordResetRequest::query()
-            ->when($actor?->isAdmin(), fn ($q) => $q->whereHas('user', fn ($u) => $u->where('role', UserRole::Employee->value)))
-            ->with(['user.employee', 'reviewer']);
-
-        $baseQuery = (clone $query)->reorder();
-        $statusCounts = (clone $baseQuery)
-            ->selectRaw('status, count(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-
+        $query = PasswordResetRequest::query()->latest()
+            ->when($actor?->isAdmin(), fn ($q) => $q->whereHas('user', fn ($u) => $u->where('role', UserRole::Employee->value)));
+        $items = $query->paginate(20);
         $metrics = [
-            'total' => (clone $baseQuery)->count(),
+            'total' => $items->total(),
             'pending_global' => PasswordResetRequest::query()->where('status', 'pending')->count(),
-            'pending' => (int) ($statusCounts['pending'] ?? 0),
-            'approved' => (int) ($statusCounts['approved'] ?? 0),
-            'rejected' => (int) ($statusCounts['rejected'] ?? 0),
+            'pending' => (int) PasswordResetRequest::query()->where('status', 'pending')->count(),
+            'approved' => (int) PasswordResetRequest::query()->where('status', 'approved')->count(),
+            'rejected' => (int) PasswordResetRequest::query()->where('status', 'rejected')->count(),
         ];
-
-        $items = $query->latest()->paginate(20);
     }
 }
