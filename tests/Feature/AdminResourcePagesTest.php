@@ -13,10 +13,10 @@ function adminResourceUser(): User
     return $user;
 }
 
-test('admin can access master data and management resource pages', function (string $routeName) {
+test('admin can access master data and management resource pages', function (string $routeName, array $params = []) {
     $admin = adminResourceUser();
 
-    $response = $this->actingAs($admin)->get(route($routeName));
+    $response = $this->actingAs($admin)->get(route($routeName, $params));
 
     $response->assertOk();
 })->with([
@@ -24,9 +24,9 @@ test('admin can access master data and management resource pages', function (str
     'admin.proyek.index',
     'admin.pegawai.index',
     'admin.audit-log.index',
-    'admin.permohonan.index',
-    'admin.lembur.index',
-    'admin.koreksi-absensi.index',
+    ['admin.pengajuan', ['tab' => 'permohonan']],
+    ['admin.pengajuan', ['tab' => 'lembur']],
+    ['admin.pengajuan', ['tab' => 'koreksi-absensi']],
 ]);
 
 test('resource page pagination renders touch friendly controls with soft shadow styling', function () {

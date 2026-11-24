@@ -19,22 +19,25 @@ it('keeps compact status navigation visible on admin filter pages', function () 
 
     $pages = [
         [
-            'route' => 'admin.koreksi-absensi.index',
+            'route' => 'admin.pengajuan',
+            'tab' => 'koreksi-absensi',
             'label' => 'Filter cepat status',
         ],
         [
-            'route' => 'admin.permohonan.index',
+            'route' => 'admin.pengajuan',
+            'tab' => 'permohonan',
             'label' => 'Filter cepat status permohonan',
         ],
         [
-            'route' => 'admin.lembur.index',
+            'route' => 'admin.pengajuan',
+            'tab' => 'lembur',
             'label' => 'Filter cepat status persetujuan',
         ],
     ];
 
     foreach ($pages as $page) {
         $this->actingAs($admin)
-            ->get(route($page['route'], ['status' => 'pending']))
+            ->get(route($page['route'], array_merge(['tab' => $page['tab']], ['status' => 'pending'])))
             ->assertOk()
             ->assertSee('role="group"', false)
             ->assertSee('aria-label="'.$page['label'].'"', false)

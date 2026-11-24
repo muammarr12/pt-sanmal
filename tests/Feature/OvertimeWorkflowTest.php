@@ -71,7 +71,7 @@ it('renders the admin overtime queue as mobile cards and a desktop table', funct
     $request = overtimeRequest($employee, $clockIn, now()->addHour()->toDateTimeString());
 
     $this->actingAs($admin)
-        ->get(route('admin.lembur.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'lembur']))
         ->assertOk()
         ->assertSee('md:hidden', false)
         ->assertSee('hidden overflow-hidden md:block', false)

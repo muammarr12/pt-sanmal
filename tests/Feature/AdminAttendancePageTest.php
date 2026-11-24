@@ -526,7 +526,7 @@ it('renders page header actions in a responsive wrapper when provided', function
     $admin = attendancePageAdmin();
 
     $this->actingAs($admin)
-        ->get(route('admin.permohonan.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'permohonan']))
         ->assertOk()
         ->assertSee('md:shrink-0 md:justify-end w-full md:w-auto', false)
         ->assertSee(__('Rekap harian'));

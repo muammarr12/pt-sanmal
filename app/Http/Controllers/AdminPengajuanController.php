@@ -27,7 +27,7 @@ class AdminPengajuanController extends Controller
         $status = $request->string('status')->toString();
         $from = $request->string('from')->toString();
         $to = $request->string('to')->toString();
-        $leaveTypeId = $request->integer('leave_type_id');
+        $leaveTypeId = $request->filled('leave_type_id') ? $request->integer('leave_type_id') : null;
 
         $metrics = [];
         $items = null;

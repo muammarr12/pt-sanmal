@@ -51,7 +51,7 @@ test('admin leave requests index emits dialect badge marker', function () {
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.permohonan.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'permohonan']))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');
@@ -71,7 +71,7 @@ test('admin attendance corrections index emits dialect badge marker', function (
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.koreksi-absensi.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'koreksi-absensi']))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');
@@ -92,7 +92,7 @@ test('admin overtime requests index emits dialect badge marker', function () {
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.lembur.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'lembur']))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');
@@ -108,7 +108,7 @@ test('admin password reset requests index emits dialect badge marker', function 
     ]);
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.permintaan-reset-password.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'reset-password']))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');

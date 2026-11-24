@@ -83,7 +83,7 @@ it('defaults the admin leave summary to the current month while keeping the pend
         'status' => LeaveRequestStatus::Pending,
     ]);
 
-    $response = $this->actingAs($admin)->get(route('admin.permohonan.index'));
+    $response = $this->actingAs($admin)->get(route('admin.pengajuan', ['tab' => 'permohonan']));
 
     $response->assertOk();
 
@@ -97,7 +97,7 @@ it('defaults the admin leave summary to the current month while keeping the pend
         ->assertSee('Jumlah sesuai filter dan periode')
         ->assertSee('text-[11px] leading-4 text-sanmal-text-muted sm:text-xs', false);
 
-    $filtered = $this->actingAs($admin)->get(route('admin.permohonan.index', ['status' => 'approved']));
+    $filtered = $this->actingAs($admin)->get(route('admin.pengajuan', ['tab' => 'permohonan', 'status' => 'approved']));
 
     $filteredValues = metricSummaryValues($filtered->getContent(), 'Ringkasan permohonan');
 
@@ -123,7 +123,7 @@ it('applies the session date range to the admin overtime summary and pending car
         ]);
     }
 
-    $response = $this->actingAs($admin)->get(route('admin.lembur.index'));
+    $response = $this->actingAs($admin)->get(route('admin.pengajuan', ['tab' => 'lembur']));
 
     $response->assertOk();
 

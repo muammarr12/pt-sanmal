@@ -246,7 +246,7 @@ test('admin reset queue displays pending requests and decision controls', functi
     ]);
 
     $this->actingAs(passwordResetAdmin())
-        ->get(route('admin.permintaan-reset-password.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'reset-password']))
         ->assertOk()
         ->assertSee($user->email)
         ->assertSee('Setujui & kirim tautan')
