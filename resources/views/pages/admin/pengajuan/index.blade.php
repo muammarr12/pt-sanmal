@@ -75,7 +75,7 @@
                                     @elseif ($tab === 'lembur')
                                         {{ __('Tanggal') }}: {{ $item->start_date?->format('d/m/Y') ?? '—' }}
                                     @elseif ($tab === 'koreksi-absensi')
-                                        {{ __('Tanggal koreksi') }}: {{ $item->effectiveAttendanceDate() ?? '—' }}
+                                        {{ __('Tanggal koreksi') }}: {{ $item->attendance_date?->format('d/m/Y') ?? '—' }}
                                     @else
                                         {{ __('Status') }}: {{ $item->status?->label() ?? $item->status ?? '—' }}
                                     @endif
@@ -131,7 +131,7 @@
                                     @elseif ($tab === 'lembur')
                                         {{ __('Mulai') }}: {{ $item->start_date?->format('d/m/Y H:i') ?? '—' }}
                                     @elseif ($tab === 'koreksi-absensi')
-                                        {{ __('Tanggal') }}: {{ $item->effectiveAttendanceDate() ?? '—' }}
+                                        {{ __('Tanggal') }}: {{ $item->attendance_date?->format('d/m/Y') ?? '—' }}
                                     @else
                                         {{ $item->status?->label() ?? $item->status ?? '—' }}
                                     @endif
