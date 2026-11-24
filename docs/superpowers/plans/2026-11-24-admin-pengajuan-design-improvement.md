@@ -1,6 +1,6 @@
 # Admin Pengajuan Design Improvement Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Convert `admin.pengajuan` from a static Blade+controller page to a reactive Livewire component with filter panel, sortable table, metrics cards, non-pill tabs, and integrated export button — consistent with other admin pages (`kehadiran`, `rekap-harian`, `permohonan`, `lembur`).
 
@@ -51,7 +51,7 @@
   - `applyFilters()`: sync draft to applied (if using draft pattern) or just refresh data
   - `sortBy($column)`: toggle sort_direction when same column clicked, set sort_by otherwise
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```php
 it('mounts with default tab permohonan and loads items', function () {
@@ -67,21 +67,21 @@ it('mounts with default tab permohonan and loads items', function () {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanLivewireTest.php --filter="mounts" -v`
 Expected: FAIL — class `App\Livewire\Admin\AdminPengajuan` not found
 
-- [ ] **Step 3: Implement `AdminPengajuan` in `app/Livewire/Admin/AdminPengajuan.php`**
+- [x] **Step 3: Implement `AdminPengajuan` in `app/Livewire/Admin/AdminPengajuan.php`**
 
 Namespace `App\Livewire\Admin`. Use `Livewire\Component`, `Livewire\WithPagination`, `Livewire\Attributes\Url`, `Livewire\Attributes\Computed`. Import `UserRole`, `LeaveRequest`, `OvertimeRequest`, `AttendanceCorrection`, `PasswordResetRequest`, `LeaveType`, `Employee`, `User`, `ExportRangeOptions`. Follow `kehadiran` Livewire pattern for property declarations and query building.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanLivewireTest.php --filter="mounts" -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/Livewire/Admin/AdminPengajuan.php tests/Feature/Admin/PengajuanLivewireTest.php
@@ -108,7 +108,7 @@ git commit -m "feat: add AdminPengajuan Livewire component with URL-synced filte
   - Pagination: `{{ $items->links(...) }}` below each view
   - Empty state per tab when no items
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```php
 it('renders metrics, tabs, and items per tab', function () {
@@ -130,21 +130,21 @@ it('renders metrics, tabs, and items per tab', function () {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanLivewireTest.php --filter="renders" -v`
 Expected: FAIL — view not found
 
-- [ ] **Step 3: Implement view in `resources/views/livewire/admin/pengajuan/index.blade.php`**
+- [x] **Step 3: Implement view in `resources/views/livewire/admin/pengajuan/index.blade.php`**
 
 Follow `resources/views/pages/admin/lembur/index.blade.php` structure: page-header with export button, filter-panel collapsible, metrics section, tab list, mobile cards + desktop table, pagination. Use `x-ui.metric`, `x-ui.status-badge`, `x-ui.button`, `flux:table`. Tab style: non-pill (md:rounded-lg, border, tone colors, biru for active).
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanLivewireTest.php --filter="renders" -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add resources/views/livewire/admin/pengajuan/index.blade.php tests/Feature/Admin/PengajuanLivewireTest.php
@@ -163,7 +163,7 @@ git commit -m "feat: add AdminPengajuan Livewire view with filter panel, metrics
 - Consumes: `App\Livewire\Admin\AdminPengajuan` (from Task 1)
 - Produces: `Route::livewire('pengajuan', \App\Livewire\Admin\AdminPengajuan::class)->name('pengajuan')` replacing `Route::get('pengajuan', [AdminPengajuanController::class, 'index'])`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```php
 it('resolves admin.pengajuan route to Livewire component', function () {
@@ -176,12 +176,12 @@ it('resolves admin.pengajuan route to Livewire component', function () {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanRoutesTest.php -v`
 Expected: FAIL — route still points to old controller or 404
 
-- [ ] **Step 3: Modify `routes/web.php`**
+- [x] **Step 3: Modify `routes/web.php`**
 
 Replace line 144:
 ```php
@@ -193,12 +193,12 @@ Route::livewire('pengajuan', \App\Livewire\Admin\AdminPengajuan::class)->name('p
 ```
 Remove `use App\Http\Controllers\AdminPengajuanController;` import if no longer referenced.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanRoutesTest.php -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add routes/web.php tests/Feature/Admin/PengajuanRoutesTest.php
@@ -218,19 +218,19 @@ git commit -m "feat: route admin.pengajuan to Livewire component instead of cont
 - Consumes: nothing
 - Produces: removal of dead code
 
-- [ ] **Step 1: Delete old files**
+- [x] **Step 1: Delete old files**
 
 ```bash
 git rm app/Http/Controllers/AdminPengajuanController.php
 git rm resources/views/pages/admin/pengajuan/index.blade.php
 ```
 
-- [ ] **Step 2: Run full pengajuan test suite**
+- [x] **Step 2: Run full pengajuan test suite**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanIndexTest.php tests/Feature/Admin/PengajuanLeaveTypeFilterTest.php tests/Feature/Admin/PengajuanExportTest.php tests/Feature/Admin/PengajuanRoutesTest.php tests/Feature/Admin/PengajuanRedirectTest.php tests/Feature/Admin/ConsolidatedExportTest.php tests/Feature/Admin/PengajuanLivewireTest.php -v`
 Expected: all PASS
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git commit -m "refactor: remove old AdminPengajuanController and Blade view replaced by Livewire"
@@ -248,7 +248,7 @@ git commit -m "refactor: remove old AdminPengajuanController and Blade view repl
 - Consumes: `AdminPengajuan` Livewire component (from Task 1)
 - Produces: test coverage for status filter, date range filter, leave type filter, sort toggle, export button rendering
 
-- [ ] **Step 1: Write failing test for status filter**
+- [x] **Step 1: Write failing test for status filter**
 
 ```php
 it('filters items by status via URL query string', function () {
@@ -264,16 +264,16 @@ it('filters items by status via URL query string', function () {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanLivewireTest.php --filter="filters" -v`
 Expected: FAIL
 
-- [ ] **Step 3: Implement filter logic in `AdminPengajuan`**
+- [x] **Step 3: Implement filter logic in `AdminPengajuan`**
 
 Add `where` clauses in each loader method based on `$this->status`, `$this->from`, `$this->to`, `$this->leave_type_id`. Ensure `leave_type_id` only applies to permohonan tab.
 
-- [ ] **Step 4: Write failing test for sort toggle**
+- [x] **Step 4: Write failing test for sort toggle**
 
 ```php
 it('toggles sort direction when clicking same column', function () {
@@ -291,12 +291,12 @@ it('toggles sort direction when clicking same column', function () {
 });
 ```
 
-- [ ] **Step 5: Run test to verify it fails**
+- [x] **Step 5: Run test to verify it fails**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanLivewireTest.php --filter="sort" -v`
 Expected: FAIL
 
-- [ ] **Step 6: Implement `sortBy` method in `AdminPengajuan`**
+- [x] **Step 6: Implement `sortBy` method in `AdminPengajuan`**
 
 ```php
 public function sortBy(string $column): void
@@ -313,7 +313,7 @@ public function sortBy(string $column): void
 
 Apply `orderBy($this->sort_by, $this->sort_direction)` in each loader query.
 
-- [ ] **Step 7: Write failing test for export button**
+- [x] **Step 7: Write failing test for export button**
 
 ```php
 it('renders export button with ExportRangeOptions in page header', function () {
@@ -327,21 +327,21 @@ it('renders export button with ExportRangeOptions in page header', function () {
 });
 ```
 
-- [ ] **Step 8: Run test to verify it fails**
+- [x] **Step 8: Run test to verify it fails**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanLivewireTest.php --filter="export" -v`
 Expected: FAIL
 
-- [ ] **Step 9: Implement export button in view**
+- [x] **Step 9: Implement export button in view**
 
 Add `x-ui.export-button` inside `x-admin.page-header` with `:options="$this->exportOptions"` and summary from active filters.
 
-- [ ] **Step 10: Run all tests to verify they pass**
+- [x] **Step 10: Run all tests to verify they pass**
 
 Run: `vendor/bin/pest tests/Feature/Admin/PengajuanLivewireTest.php -v`
 Expected: all PASS
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add app/Livewire/Admin/AdminPengajuan.php resources/views/livewire/admin/pengajuan/index.blade.php tests/Feature/Admin/PengajuanLivewireTest.php
@@ -359,17 +359,17 @@ git commit -m "feat: add filter, sort, export behavior tests and implementation"
 - Consumes: all previous tasks' deliverables
 - Produces: formatted code, passing test suite, clean git state
 
-- [ ] **Step 1: Run pint**
+- [x] **Step 1: Run pint**
 
 Run: `vendor/bin/pint --format agent`
 Expected: no output or formatting fixes applied
 
-- [ ] **Step 2: Run full test suite**
+- [x] **Step 2: Run full test suite**
 
 Run: `vendor/bin/pest`
 Expected: only pre-existing errors (EmployeeActivePeriodService, EmployeeAccountManagementTest, SecurityTest, SuperadminRecoveryTest, UiDialectComponentsTest) — all pengajuan tests pass
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add -A
