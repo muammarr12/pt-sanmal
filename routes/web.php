@@ -32,7 +32,6 @@ use App\Http\Middleware\EnsureUserIsActive;
 use App\Livewire\Employee\AttendancePage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 
 Route::redirect('/', '/login')->name('home');
 
@@ -171,31 +170,6 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::get('rekap-harian/export', [AdminDailyAttendanceController::class, 'exportMonth'])->name('rekap-harian.export');
         });
 });
-
-Route::get('exports/download/{file}', function (string $file) {
-    if (basename($file) !== $file || ! preg_match('/^[A-Za-z0-9_\-\.]+$/', $file)) {
-        abort(404);
-    }
-
-    $path = 'exports/'.$file;
-    if (! Storage::disk('local')->exists($path)) {
-        abort(404);
-    }
-
-    $user = auth()->user();
-    if (! $user->isManager()) {
-        $employee = $user->employee;
-        $employeeNumber = $employee?->employee_number ?? '';
-        $userName = strtolower(str_replace(' ', '-', $user->name));
-
-        $isOwner = ($employeeNumber !== '' && str_contains($file, $employeeNumber))
-            || ($userName !== '' && str_contains(strtolower($file), $userName));
-
-        abort_unless($isOwner, 403, 'Anda tidak berhak mengunduh berkas laporan ini.');
-    }
-
-    return Storage::disk('local')->download($path);
-})->name('exports.download')->middleware(['auth', EnsureUserIsActive::class]);
 
 Route::fallback(function (Request $request) {
     if ($request->is(
