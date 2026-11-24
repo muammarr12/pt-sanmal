@@ -21,7 +21,7 @@ class AttendanceCorrectionExport
                 $row->id,
                 $row->employee?->user?->name ?? 'Pegawai #'.$row->employee_id,
                 $row->requested_recorded_at?->format('Y-m-d') ?? '-',
-                ucfirst($row->type),
+                ucfirst($row->requested_type?->value ?? '-'),
                 ucfirst($row->status->value),
                 $row->reason ?? '-',
                 $row->reviewedBy?->name ?? '-',
