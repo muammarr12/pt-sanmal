@@ -34,11 +34,11 @@ it('denies employees access to administrative detail and decision endpoints', fu
         ->assertForbidden();
 
     $this->actingAs($employee)
-        ->get(route('admin.permohonan.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'permohonan']))
         ->assertForbidden();
 
     $this->actingAs($employee)
-        ->get(route('admin.lembur.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'lembur']))
         ->assertForbidden();
 });
 

@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DailyAttendanceStatus;
-use App\Jobs\ExportAttendanceReport;
 use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Notifications\AttendanceCorrectedNotification;
+use App\Services\Reporting\AttendanceReportBuilder;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use App\Support\Reporting\ExportRangeOptions;
-use Illuminate\Http\JsonResponse;
+use App\Support\Reporting\ReportFileName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -18,6 +18,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminDailyAttendanceController extends Controller
 {
@@ -135,7 +137,7 @@ class AdminDailyAttendanceController extends Controller
             ->with('status', 'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.');
     }
 
-    public function exportMonth(Request $request, DailyAttendanceReportQueryService $reportQuery): JsonResponse
+    public function exportMonth(Request $request, DailyAttendanceReportQueryService $reportQuery): BinaryFileResponse
     {
         $validated = $request->validate([
             'mode' => ['nullable', 'in:month,day'],
@@ -149,40 +151,51 @@ class AdminDailyAttendanceController extends Controller
         ]);
 
         $mode = $validated['mode'] ?? 'month';
-        $filterData = [];
-        $employeeIds = [];
+        $timezone = config('sanmal.reporting_timezone');
+
         if ($mode === 'day') {
-            $date = $validated['date'] ?? now(config('sanmal.reporting_timezone'))->toDateString();
-            $start = Carbon::parse($date, config('sanmal.reporting_timezone'))->startOfDay();
+            $date = $validated['date'] ?? now($timezone)->toDateString();
+            $start = Carbon::parse($date, $timezone)->startOfDay();
             $end = $start->copy();
+
             $report = $reportQuery->build($date, $validated['search'] ?? null, $validated['status'] ?? null, $validated['activity'] ?? 'all');
             $employeeIds = $report['rows']->pluck('employee.id')->all();
         } elseif (filled($validated['from'] ?? null)) {
-            $start = Carbon::parse($validated['from'], config('sanmal.reporting_timezone'))->startOfDay();
-            $end = Carbon::parse($validated['to'] ?? $validated['from'], config('sanmal.reporting_timezone'))->startOfDay();
+            $start = Carbon::parse($validated['from'], $timezone)->startOfDay();
+            $end = Carbon::parse($validated['to'] ?? $validated['from'], $timezone)->startOfDay();
+            $employeeIds = Employee::query()->pluck('id')->all();
         } else {
-            $month = $validated['month'] ?? now(config('sanmal.reporting_timezone'))->format('Y-m');
-            $start = Carbon::parse($month.'-01', config('sanmal.reporting_timezone'))->startOfMonth();
+            $month = $validated['month'] ?? now($timezone)->format('Y-m');
+            $start = Carbon::parse($month.'-01', $timezone)->startOfMonth();
             $end = $start->copy()->endOfMonth();
-        }
-
-        if ($mode === 'month') {
             $employeeIds = Employee::query()->pluck('id')->all();
         }
 
-        ExportAttendanceReport::dispatch(
-            filterData: $filterData,
-            employeeIds: $employeeIds,
-            startDate: $start->toDateString(),
-            endDate: $end->toDateString(),
-            reportingTimezone: null,
-            reportType: 'rekap-harian',
-            adminUserId: $request->user()->id,
+        if (empty($employeeIds)) {
+            $employeeIds = Employee::query()->pluck('id')->all();
+        }
+
+        $builder = app(AttendanceReportBuilder::class);
+        $employeeQuery = Employee::query()
+            ->whereIn('id', $employeeIds)
+            ->with('user');
+
+        $workbook = $builder->build(
+            $employeeQuery,
+            $start,
+            $end,
+            $timezone,
         );
 
-        return response()->json([
-            'message' => 'Export rekap harian sedang diproses di latar belakang. Anda akan menerima notifikasi saat file siap diunduh.',
-        ])->header('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+        $fileName = ReportFileName::admin('rekap-harian', ReportFileName::period($start, $end));
+
+        $response = Excel::download(
+            $workbook,
+            $fileName,
+        );
+        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+
+        return $response;
     }
 
     private function enumValue(mixed $value): string

@@ -309,7 +309,7 @@ it('shows cancelled corrections with a localized status in the administrator que
     ]);
 
     $this->actingAs(correctionAdminUser())
-        ->get(route('admin.koreksi-absensi.index', ['status' => 'cancelled']))
+        ->get(route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'cancelled']))
         ->assertOk()
         ->assertSee('Dibatalkan')
         ->assertDontSee('Cancelled');

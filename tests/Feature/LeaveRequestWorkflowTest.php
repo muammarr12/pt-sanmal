@@ -44,7 +44,7 @@ it('renders responsive admin leave-request cards and status quick filters', func
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.permohonan.index'))
+        ->get(route('admin.pengajuan', ['tab' => 'permohonan']))
         ->assertOk()
         ->assertSee('Filter cepat status')
         ->assertSee('md:hidden', false)

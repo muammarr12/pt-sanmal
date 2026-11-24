@@ -48,7 +48,7 @@ enum PasswordResetRequestStatus: string implements StatusBadgePresentation
     {
         return match ($this) {
             self::Pending => 'clock', self::Approved => 'check-circle',
-            self::Rejected => 'x-circle', self::Used => 'check', self::Expired => 'clock-slash',
+            self::Rejected => 'x-circle', self::Used => 'check', self::Expired => 'clock',
         };
     }
 }

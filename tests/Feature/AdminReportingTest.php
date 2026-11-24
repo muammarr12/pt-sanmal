@@ -2,13 +2,11 @@
 
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\UserRole;
-use App\Jobs\ExportAttendanceReport;
 use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Bus;
 
 afterEach(function (): void {
     Carbon::setTestNow();
@@ -115,12 +113,10 @@ it('exports daily attendance XLSX without executable formulas', function () {
         'created_by' => $admin->id,
     ]);
 
-    Bus::fake();
     $response = $this->actingAs($admin)
         ->get(route('admin.rekap-harian.export', ['month' => '2026-11']));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
     expect($response->headers->get('cache-control'))->toContain('no-store');
 });

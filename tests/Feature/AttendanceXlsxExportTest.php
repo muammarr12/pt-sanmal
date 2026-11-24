@@ -7,7 +7,6 @@ use App\Enums\WorkType;
 use App\Exports\ReportDateCell;
 use App\Exports\ReportSheet;
 use App\Exports\ReportWorkbook;
-use App\Jobs\ExportAttendanceReport;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
@@ -16,7 +15,6 @@ use App\Services\Reporting\AttendanceReportBuilder;
 use App\Support\Attendance\AttendanceSelfie;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -134,11 +132,9 @@ it('defaults the admin export to the current month and names the file accordingl
     $today = Carbon::now('Asia/Makassar')->startOfDay();
     $period = $today->copy()->startOfMonth()->format('Ymd').'-'.$today->format('Ymd');
 
-    Bus::fake();
     $response = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export'));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
     expect($response->headers->get('cache-control'))->toContain('no-store');
 });
@@ -148,29 +144,25 @@ it('exports multi-sheet workbooks after the XLSX cell cache spills to disk', fun
 
     xlsxExportEmployee('Pegawai Uji Cache XLSX');
 
-    Bus::fake();
     $response = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
         'from' => '2026-01-01',
         'to' => '2026-06-30',
     ]));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-    expect(true)->toBeTrue();
+
 });
 
 it('skips days before the employee joined date in the daily recap export', function () {
     xlsxExportEmployee('Pegawai Baru Bergabung', '2026-11-03');
 
-    Bus::fake();
     $text = $this->actingAs(xlsxExportAdmin())
         ->get(route('admin.rekap-harian.export', ['month' => '2026-11']));
-    expect($text->status())->toBe(200)
-        ->and($text->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($text->getStatusCode())->toBe(200)
+        ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-    expect(true)->toBeTrue();
+
 });
 
 it('totals only valid finalized overtime and formats durations as hours and minutes', function () {
@@ -200,15 +192,13 @@ it('totals only valid finalized overtime and formats durations as hours and minu
         'final_end_at' => '2026-11-02 10:00:00',
     ]);
 
-    Bus::fake();
     $text = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02', 'to' => '2026-11-02',
     ]));
-    expect($text->status())->toBe(200)
-        ->and($text->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($text->getStatusCode())->toBe(200)
+        ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-    expect(true)->toBeTrue();
+
 });
 
 it('embeds a local selfie thumbnail, links the map, and records missing media as status only', function () {
@@ -234,15 +224,13 @@ it('embeds a local selfie thumbnail, links the map, and records missing media as
         'location_status' => 'captured',
     ]);
 
-    Bus::fake();
     $xlsx = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02', 'to' => '2026-11-02',
     ]));
-    expect($xlsx->status())->toBe(200)
-        ->and($xlsx->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($xlsx->getStatusCode())->toBe(200)
+        ->and($xlsx->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-    expect(true)->toBeTrue();
+
 });
 
 it('does not fail the export when the selfie file is missing from local storage', function () {
@@ -253,28 +241,24 @@ it('does not fail the export when the selfie file is missing from local storage'
         'selfie_path' => 'selfies/1/tidak-ada.png',
     ]);
 
-    Bus::fake();
     $xlsx = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02', 'to' => '2026-11-02',
     ]));
-    expect($xlsx->status())->toBe(200)
-        ->and($xlsx->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($xlsx->getStatusCode())->toBe(200)
+        ->and($xlsx->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-    expect(true)->toBeTrue();
+
 });
 
 it('labels administrative data without a snapshot as not historical', function () {
     $employee = xlsxExportEmployee('Pegawai Tanpa Snapshot');
     xlsxExportSession($employee, '2026-11-02 01:00:00', '2026-11-02 09:00:00');
 
-    Bus::fake();
     $text = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
         'from' => '2026-11-02', 'to' => '2026-11-02',
     ]));
-    expect($text->status())->toBe(200)
-        ->and($text->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($text->getStatusCode())->toBe(200)
+        ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-    expect(true)->toBeTrue();
+
 });

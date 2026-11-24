@@ -1,12 +1,10 @@
 <?php
 
 use App\Enums\UserRole;
-use App\Jobs\ExportAttendanceReport;
 use App\Models\Employee;
 use App\Models\User;
 use App\Support\Reporting\ExportRangeOptions;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;
 
 function rangeOptionsUser(UserRole $role, bool $withEmployee = false): User
@@ -78,18 +76,15 @@ it('exports the daily recap for an explicit date range and keeps the month param
     Employee::query()->create(['user_id' => $employeeUser->id]);
     $admin = rangeOptionsUser(UserRole::Admin);
 
-    Bus::fake();
     $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'from' => '2026-11-02', 'to' => '2026-11-03',
     ]));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
     $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', ['month' => '2026-11']));
-    expect($response->status())->toBe(200)
-        ->and($response->json('message'))->toContain('diproses di latar belakang');
-    Bus::assertDispatched(ExportAttendanceReport::class);
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
     $this->actingAs($admin)
         ->get(route('admin.rekap-harian.export', ['from' => '2026-11-05', 'to' => '2026-11-02']))
