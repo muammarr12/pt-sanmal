@@ -32,6 +32,10 @@ use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Livewire\Employee\AttendancePage;
+use App\Models\AttendanceCorrection;
+use App\Models\LeaveRequest;
+use App\Models\OvertimeRequest;
+use App\Models\PasswordResetRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -139,6 +143,73 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
 
             Route::get('pengajuan', [AdminPengajuanController::class, 'index'])->name('pengajuan');
             Route::get('pengajuan/ekspor', AdminPengajuanExportController::class)->name('pengajuan.export');
+
+            Route::get('pengajuan/{type}/{model}', function (Request $request, $type, $model) {
+                $models = [
+                    'koreksi-absensi' => AttendanceCorrection::class,
+                    'lembur' => OvertimeRequest::class,
+                    'permohonan' => LeaveRequest::class,
+                    'reset-password' => PasswordResetRequest::class,
+                ];
+                $controllers = [
+                    'koreksi-absensi' => AdminAttendanceCorrectionController::class,
+                    'lembur' => AdminOvertimeRequestController::class,
+                    'permohonan' => AdminLeaveRequestController::class,
+                    'reset-password' => AdminPasswordResetRequestController::class,
+                ];
+
+                $modelClass = $models[$type] ?? abort(404);
+                $controller = $controllers[$type] ?? abort(404);
+
+                $modelInstance = $modelClass::findOrFail($model);
+
+                return app($controller)->show($modelInstance);
+            })->name('pengajuan.show');
+
+            Route::post('pengajuan/{type}/{model}/keputusan', function (Request $request, $type, $model) {
+                $controllers = [
+                    'koreksi-absensi' => AdminAttendanceCorrectionController::class,
+                    'lembur' => AdminOvertimeRequestController::class,
+                    'permohonan' => AdminLeaveRequestController::class,
+                    'reset-password' => AdminPasswordResetRequestController::class,
+                ];
+
+                $models = [
+                    'koreksi-absensi' => AttendanceCorrection::class,
+                    'lembur' => OvertimeRequest::class,
+                    'permohonan' => LeaveRequest::class,
+                    'reset-password' => PasswordResetRequest::class,
+                ];
+
+                $modelClass = $models[$type] ?? abort(404);
+                $controller = $controllers[$type] ?? abort(404);
+
+                $modelInstance = $modelClass::findOrFail($model);
+
+                return app($controller)->decide($request, $modelInstance);
+            })->name('pengajuan.decide');
+
+            Route::get('pengajuan/{type}/{model}/attachment', function (Request $request, $type, $model) {
+                $models = [
+                    'koreksi-absensi' => AttendanceCorrection::class,
+                    'lembur' => OvertimeRequest::class,
+                    'permohonan' => LeaveRequest::class,
+                    'reset-password' => PasswordResetRequest::class,
+                ];
+                $controllers = [
+                    'koreksi-absensi' => AdminAttendanceCorrectionController::class,
+                    'lembur' => AdminOvertimeRequestController::class,
+                    'permohonan' => AdminLeaveRequestController::class,
+                    'reset-password' => AdminPasswordResetRequestController::class,
+                ];
+
+                $modelClass = $models[$type] ?? abort(404);
+                $controller = $controllers[$type] ?? abort(404);
+
+                $modelInstance = $modelClass::findOrFail($model);
+
+                return app($controller)->attachment($modelInstance);
+            })->name('pengajuan.attachment');
 
             Route::get('koreksi-absensi', function (Request $request) {
                 return redirect()->route('admin.pengajuan', array_merge(['tab' => 'koreksi-absensi'], $request->except('_token')));
