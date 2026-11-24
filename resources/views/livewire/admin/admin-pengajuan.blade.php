@@ -15,6 +15,13 @@
 
         <x-admin.flash-message />
 
+        <section aria-label="{{ __('Ringkasan pengajuan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            <x-ui.metric :label="__('Total')" :value="number_format($this->metrics['total'] ?? 0)" icon="users" tone="brand" hint="{{ __('Semua antrean, di luar filter dan periode') }}" />
+            <x-ui.metric :label="__('Menunggu')" :value="number_format($this->metrics['pending_global'] ?? 0)" icon="clock" tone="pending" hint="{{ __('Semua antrean, di luar filter dan periode') }}" />
+            <x-ui.metric :label="__('Disetujui')" :value="number_format($this->metrics['approved'] ?? 0)" icon="check-circle" tone="success" hint="{{ __('Jumlah sesuai filter dan periode') }}" />
+            <x-ui.metric :label="__('Ditolak')" :value="number_format($this->metrics['rejected'] ?? 0)" icon="x-circle" tone="danger" hint="{{ __('Jumlah sesuai filter dan periode') }}" />
+        </section>
+
         <x-admin.filter-panel :collapsible="true" padding="p-4 md:p-5">
             <form wire:submit.prevent="applyFilters"
                 class="mt-4 flex flex-wrap items-end gap-3 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark"
@@ -96,13 +103,6 @@
                 @endforeach
             </div>
         </x-admin.filter-panel>
-
-        <section aria-label="{{ __('Ringkasan pengajuan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Total')" :value="number_format($this->metrics['total'] ?? 0)" icon="users" tone="brand" hint="{{ __('Semua antrean, di luar filter dan periode') }}" />
-            <x-ui.metric :label="__('Menunggu')" :value="number_format($this->metrics['pending_global'] ?? 0)" icon="clock" tone="pending" hint="{{ __('Semua antrean, di luar filter dan periode') }}" />
-            <x-ui.metric :label="__('Disetujui')" :value="number_format($this->metrics['approved'] ?? 0)" icon="check-circle" tone="success" hint="{{ __('Jumlah sesuai filter dan periode') }}" />
-            <x-ui.metric :label="__('Ditolak')" :value="number_format($this->metrics['rejected'] ?? 0)" icon="x-circle" tone="danger" hint="{{ __('Jumlah sesuai filter dan periode') }}" />
-        </section>
 
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="{{ __('Pilih jenis pengajuan') }}">
             @php
