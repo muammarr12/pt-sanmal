@@ -177,7 +177,7 @@
         {{-- Desktop: tabel sortable --}}
         <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
             <div class="overflow-x-auto" role="region" aria-labelledby="admin-pengajuan-table-caption" tabindex="0">
-                <flux:table class="w-full" bleed>
+                <flux:table class="w-full">
                     <caption class="sr-only">{{ __('Daftar pengajuan') }}</caption>
                     <flux:table.columns>
                         @php
