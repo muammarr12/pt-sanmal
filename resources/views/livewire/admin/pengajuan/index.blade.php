@@ -185,34 +185,72 @@
                             $direction = $this->sort_direction;
                         @endphp
 
-                        <flux:table.column sortable :sorted="$isSorted('employee_name')" :direction="$direction" wire:click="sortBy('employee_name')">
+                        <flux:table.column
+                            sortable
+                            :sorted="$isSorted('employee_name')"
+                            :direction="$direction"
+                            wire:click="sortBy('employee_name')"
+                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40"
+                        >
                             {{ __('Pegawai') }}
                         </flux:table.column>
 
-                        <flux:table.column sortable :sorted="$isSorted('leave_type_id')" :direction="$direction" wire:click="sortBy('leave_type_id')">
+                        <flux:table.column
+                            sortable
+                            :sorted="$isSorted('leave_type_id')"
+                            :direction="$direction"
+                            wire:click="sortBy('leave_type_id')"
+                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40"
+                        >
                             {{ __('Jenis / Detail') }}
                         </flux:table.column>
 
-                        <flux:table.column sortable :sorted="$isSorted('start_date')" :direction="$direction" wire:click="sortBy('start_date')">
+                        <flux:table.column
+                            sortable
+                            :sorted="$isSorted('start_date')"
+                            :direction="$direction"
+                            wire:click="sortBy('start_date')"
+                            align="end"
+                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40 sanmal-numeric"
+                        >
                             {{ __('Periode') }}
                         </flux:table.column>
 
-                        <flux:table.column sortable :sorted="$isSorted('created_at')" :direction="$direction" wire:click="sortBy('created_at')">
+                        <flux:table.column
+                            sortable
+                            :sorted="$isSorted('created_at')"
+                            :direction="$direction"
+                            wire:click="sortBy('created_at')"
+                            align="end"
+                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40 sanmal-numeric"
+                        >
                             {{ __('Diajukan') }}
                         </flux:table.column>
 
-                        <flux:table.column sortable :sorted="$isSorted('status')" :direction="$direction" wire:click="sortBy('status')">
+                        <flux:table.column
+                            sortable
+                            :sorted="$isSorted('status')"
+                            :direction="$direction"
+                            wire:click="sortBy('status')"
+                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40"
+                        >
                             {{ __('Status') }}
                         </flux:table.column>
 
-                        <flux:table.column align="end">
+                        <flux:table.column
+                            align="end"
+                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40"
+                        >
                             {{ __('Aksi') }}
                         </flux:table.column>
                     </flux:table.columns>
 
                     <flux:table.rows>
                         @forelse ($this->items as $item)
-                            <flux:table.row :key="'pengajuan-'.$item->getKey()">
+                            <flux:table.row
+                                :key="'pengajuan-'.$item->getKey()"
+                                class="hover:bg-sanmal-surface-secondary/40 transition-colors border-b border-sanmal-border/60 dark:border-sanmal-border-dark/30 last:border-b-0"
+                            >
                                 {{-- Kolom 1: Nama pegawai --}}
                                 <flux:table.cell class="font-medium text-[var(--sanmal-text-primary)]">
                                     @if ($this->tab === 'reset-password')
