@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin\Pengajuan;
 
 use App\Enums\UserRole;
 use App\Exports\AttendanceCorrectionExport;
@@ -8,6 +8,7 @@ use App\Exports\LeaveRequestReport;
 use App\Exports\OvertimeRequestExport;
 use App\Exports\PasswordResetRequestExport;
 use App\Exports\ReportWorkbook;
+use App\Http\Controllers\Controller;
 use App\Models\AttendanceCorrection;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;

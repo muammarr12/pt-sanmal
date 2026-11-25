@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers\Admin\Pengajuan;
+
+use App\Actions\Attendance\ApproveAttendanceCorrection;
+use App\Http\Controllers\Controller;
+use App\Models\AttendanceCorrection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class AdminAttendanceCorrectionController extends Controller
+{
+    public function show(AttendanceCorrection $attendanceCorrection): View
+    {
+        $attendanceCorrection->load(['employee.user', 'attendanceRecord.approvedCorrection', 'sessionAnchor', 'generatedAttendanceRecord', 'reviewedBy']);
+
+        return view('pages::admin.pengajuan.show.koreksi-absensi', ['correction' => $attendanceCorrection]);
+    }
+
+    public function attachment(AttendanceCorrection $attendanceCorrection): StreamedResponse
+    {
+        abort_unless($attendanceCorrection->attachment_path && Storage::disk('local')->exists($attendanceCorrection->attachment_path), 404);
+
+        return Storage::disk('local')->download($attendanceCorrection->attachment_path);
+    }
+
+    public function decide(Request $request, AttendanceCorrection $attendanceCorrection, ApproveAttendanceCorrection $approveCorrection): RedirectResponse
+    {
+        $data = $request->validate([
+            'decision' => ['required', 'in:approved,rejected'],
+            'review_note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $approveCorrection->handle(
+            correction: $attendanceCorrection,
+            reviewer: $request->user(),
+            decision: $data['decision'],
+            reviewNote: $data['review_note'] ?? null,
+        );
+
+        return redirect()->route('admin.koreksi-absensi.show', $attendanceCorrection)
+            ->with('status', 'Keputusan koreksi absensi berhasil disimpan.');
+    }
+}

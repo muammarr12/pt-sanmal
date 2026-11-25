@@ -1,19 +1,20 @@
 <?php
 
 use App\Enums\UserRole;
-use App\Http\Controllers\AdminAttendanceCorrectionController;
+use App\Http\Controllers\Admin\Pengajuan\AdminAttendanceCorrectionController;
+use App\Http\Controllers\Admin\Pengajuan\AdminLeaveRequestController;
+use App\Http\Controllers\Admin\Pengajuan\AdminOvertimeRequestController;
+use App\Http\Controllers\Admin\Pengajuan\AdminPasswordResetRequestController;
+use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanDispatchController;
+use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanExportController;
 use App\Http\Controllers\AdminAttendanceExportController;
 use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminClientController;
 use App\Http\Controllers\AdminDailyAttendanceController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmployeeController;
-use App\Http\Controllers\AdminLeaveRequestController;
 use App\Http\Controllers\AdminLocationController;
 use App\Http\Controllers\AdminLocationGeocodingController;
-use App\Http\Controllers\AdminOvertimeRequestController;
-use App\Http\Controllers\AdminPasswordResetRequestController;
-use App\Http\Controllers\AdminPengajuanExportController;
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\AttendanceCorrectionController;
 use App\Http\Controllers\AttendanceHistoryController;
@@ -32,10 +33,6 @@ use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Livewire\Admin\AdminPengajuan;
 use App\Livewire\Employee\AttendancePage;
-use App\Models\AttendanceCorrection;
-use App\Models\LeaveRequest;
-use App\Models\OvertimeRequest;
-use App\Models\PasswordResetRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -107,7 +104,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::get('kehadiran/{record}/selfie/download', [AttendanceSelfieController::class, 'download'])->name('attendance.selfie.download');
             Route::post('kehadiran/{record}/selfie/backup', [AttendanceSelfieDriveController::class, 'store'])->name('attendance.selfie.backup');
             Route::delete('kehadiran/{record}/selfie/local', [AttendanceSelfieDriveController::class, 'destroyLocal'])->name('attendance.selfie.delete-local');
-            Route::post('kehadiran/{record}/koreksi-waktu', [AdminAttendanceCorrectionController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
+            Route::post('kehadiran/{record}/koreksi-waktu', [AdminDailyAttendanceController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
 
             Route::resource('klien', AdminClientController::class)->parameters(['klien' => 'client'])->except(['destroy']);
             Route::get('lokasi/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
@@ -143,73 +140,9 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
 
             Route::livewire('pengajuan', AdminPengajuan::class)->name('pengajuan');
             Route::get('pengajuan/ekspor', AdminPengajuanExportController::class)->name('pengajuan.export');
-
-            Route::get('pengajuan/{type}/{model}', function (Request $request, $type, $model) {
-                $models = [
-                    'koreksi-absensi' => AttendanceCorrection::class,
-                    'lembur' => OvertimeRequest::class,
-                    'permohonan' => LeaveRequest::class,
-                    'reset-password' => PasswordResetRequest::class,
-                ];
-                $controllers = [
-                    'koreksi-absensi' => AdminAttendanceCorrectionController::class,
-                    'lembur' => AdminOvertimeRequestController::class,
-                    'permohonan' => AdminLeaveRequestController::class,
-                    'reset-password' => AdminPasswordResetRequestController::class,
-                ];
-
-                $modelClass = $models[$type] ?? abort(404);
-                $controller = $controllers[$type] ?? abort(404);
-
-                $modelInstance = $modelClass::findOrFail($model);
-
-                return app($controller)->show($modelInstance);
-            })->name('pengajuan.show');
-
-            Route::post('pengajuan/{type}/{model}/keputusan', function (Request $request, $type, $model) {
-                $controllers = [
-                    'koreksi-absensi' => AdminAttendanceCorrectionController::class,
-                    'lembur' => AdminOvertimeRequestController::class,
-                    'permohonan' => AdminLeaveRequestController::class,
-                    'reset-password' => AdminPasswordResetRequestController::class,
-                ];
-
-                $models = [
-                    'koreksi-absensi' => AttendanceCorrection::class,
-                    'lembur' => OvertimeRequest::class,
-                    'permohonan' => LeaveRequest::class,
-                    'reset-password' => PasswordResetRequest::class,
-                ];
-
-                $modelClass = $models[$type] ?? abort(404);
-                $controller = $controllers[$type] ?? abort(404);
-
-                $modelInstance = $modelClass::findOrFail($model);
-
-                return app($controller)->decide($request, $modelInstance);
-            })->name('pengajuan.decide');
-
-            Route::get('pengajuan/{type}/{model}/attachment', function (Request $request, $type, $model) {
-                $models = [
-                    'koreksi-absensi' => AttendanceCorrection::class,
-                    'lembur' => OvertimeRequest::class,
-                    'permohonan' => LeaveRequest::class,
-                    'reset-password' => PasswordResetRequest::class,
-                ];
-                $controllers = [
-                    'koreksi-absensi' => AdminAttendanceCorrectionController::class,
-                    'lembur' => AdminOvertimeRequestController::class,
-                    'permohonan' => AdminLeaveRequestController::class,
-                    'reset-password' => AdminPasswordResetRequestController::class,
-                ];
-
-                $modelClass = $models[$type] ?? abort(404);
-                $controller = $controllers[$type] ?? abort(404);
-
-                $modelInstance = $modelClass::findOrFail($model);
-
-                return app($controller)->attachment($modelInstance);
-            })->name('pengajuan.attachment');
+            Route::get('pengajuan/{type}/{model}', [AdminPengajuanDispatchController::class, 'show'])->name('pengajuan.show');
+            Route::post('pengajuan/{type}/{model}/keputusan', [AdminPengajuanDispatchController::class, 'decide'])->name('pengajuan.decide');
+            Route::get('pengajuan/{type}/{model}/attachment', [AdminPengajuanDispatchController::class, 'attachment'])->name('pengajuan.attachment');
 
             Route::get('koreksi-absensi', function (Request $request) {
                 return redirect()->route('admin.pengajuan', array_merge(['tab' => 'koreksi-absensi'], $request->except('_token')));

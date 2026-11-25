@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin\Pengajuan;
 
 use App\Actions\Employee\Administration\ApprovePasswordReset;
 use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
@@ -15,28 +16,32 @@ use Illuminate\View\View;
 
 class AdminPasswordResetRequestController extends Controller
 {
-    public function index(): View
+    public function show(Request $request, PasswordResetRequest $passwordResetRequest): View
     {
-        $actor = auth()->user();
-        $requests = PasswordResetRequest::query()
-            ->when($actor?->isAdmin(), fn ($query) => $query->whereHas('user', fn ($user) => $user->where('role', UserRole::Employee->value)))
-            ->with(['user.employee', 'reviewer'])
-            ->latest()
-            ->paginate(20);
+        $passwordResetRequest->load(['user.employee', 'reviewer']);
+        $this->authorizeViewer($request->user(), $passwordResetRequest);
 
-        return view('pages::admin.permintaan-reset-password.index', compact('requests'));
+        return view('pages::admin.pengajuan.show.reset-password', compact('passwordResetRequest'));
+    }
+
+    public function decide(Request $request, PasswordResetRequest $passwordResetRequest, ApprovePasswordReset $approvePasswordReset): RedirectResponse
+    {
+        $validated = $request->validate([
+            'decision' => ['required', 'in:approved,rejected'],
+        ]);
+
+        if ($validated['decision'] === 'approved') {
+            return $this->approve($request, $passwordResetRequest, $approvePasswordReset);
+        }
+
+        return $this->reject($request, $passwordResetRequest);
     }
 
     public function approve(Request $request, PasswordResetRequest $passwordResetRequest, ApprovePasswordReset $approvePasswordReset): RedirectResponse
     {
         $data = $request->validate(['review_note' => ['nullable', 'string', 'max:1000']]);
         $reviewer = $request->user();
-        abort_unless($reviewer instanceof User, 403);
-        abort_unless(
-            $reviewer->isSuperadmin()
-                || ($reviewer->isAdmin() && $passwordResetRequest->user->role === UserRole::Employee),
-            403,
-        );
+        $this->authorizeViewer($reviewer, $passwordResetRequest);
 
         $sent = $approvePasswordReset->handle($passwordResetRequest, $reviewer, $data['review_note'] ?? null);
 
@@ -51,11 +56,7 @@ class AdminPasswordResetRequestController extends Controller
     {
         $data = $request->validate(['review_note' => ['required', 'string', 'max:1000']]);
         $reviewer = $request->user();
-        abort_unless(
-            $reviewer?->isSuperadmin()
-                || ($reviewer?->isAdmin() && $passwordResetRequest->user->role === UserRole::Employee),
-            403,
-        );
+        $this->authorizeViewer($reviewer, $passwordResetRequest);
 
         DB::transaction(function () use ($passwordResetRequest, $request, $data): void {
             $lockedRequest = PasswordResetRequest::query()->lockForUpdate()->findOrFail($passwordResetRequest->id);
@@ -76,10 +77,13 @@ class AdminPasswordResetRequestController extends Controller
         return back()->with('status', 'Permintaan reset password ditolak.');
     }
 
-    public function show(PasswordResetRequest $passwordResetRequest): View
+    private function authorizeViewer(?User $actor, PasswordResetRequest $passwordResetRequest): void
     {
-        $passwordResetRequest->load(['user.employee', 'reviewer']);
-
-        return view('livewire.admin.pengajuan.show.reset-password', compact('passwordResetRequest'));
+        abort_unless($actor instanceof User, 403);
+        abort_unless(
+            $actor->isSuperadmin()
+                || ($actor->isAdmin() && $passwordResetRequest->user?->role === UserRole::Employee),
+            403,
+        );
     }
 }
