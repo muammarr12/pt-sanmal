@@ -1,10 +1,15 @@
 <?php
 
+use App\Enums\AttendanceType;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Livewire\Admin\AdminPengajuan;
+use App\Models\AttendanceCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
 use Livewire\Livewire;
@@ -246,4 +251,200 @@ it('leave type filter applies only to the permohonan tab', function () {
     $component = Livewire::test(AdminPengajuan::class, ['tab' => 'lembur', 'leave_type_id' => $leaveType->id]);
 
     expect($component->instance()->items)->toHaveCount(0);
+});
+
+it('computes accurate metrics for approved, rejected, pending, and total without mutating base query', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    $employee = Employee::create(['user_id' => $admin->id]);
+    $leaveType = LeaveType::query()->create(['code' => 'CTH', 'name' => 'Cuti Tahunan', 'is_active' => true]);
+
+    foreach (['pending', 'approved', 'approved', 'rejected'] as $status) {
+        LeaveRequest::query()->create([
+            'employee_id' => $employee->id,
+            'leave_type_id' => $leaveType->id,
+            'start_date' => now()->toDateString(),
+            'end_date' => now()->toDateString(),
+            'reason' => 'Pengujian metrik '.$status,
+            'status' => $status,
+        ]);
+    }
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class);
+    $metrics = $component->instance()->metrics;
+
+    expect($metrics['total'])->toBe(4)
+        ->and($metrics['pending_global'])->toBe(1)
+        ->and($metrics['pending'])->toBe(1)
+        ->and($metrics['approved'])->toBe(2)
+        ->and($metrics['rejected'])->toBe(1);
+});
+
+it('filters lembur tab by session_date range without error', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    $employee = Employee::create(['user_id' => $admin->id]);
+
+    OvertimeRequest::query()->create([
+        'employee_id' => $employee->id,
+        'session_date' => '2026-11-10',
+        'scheduled_start_at' => '2026-11-10 18:00:00',
+        'scheduled_end_at' => '2026-11-10 20:00:00',
+        'state' => OvertimeState::Scheduled,
+        'approval_status' => OvertimeApprovalStatus::Pending,
+        'timezone' => 'Asia/Makassar',
+        'reason' => 'Lembur dalam rentang',
+    ]);
+
+    OvertimeRequest::query()->create([
+        'employee_id' => $employee->id,
+        'session_date' => '2026-11-25',
+        'scheduled_start_at' => '2026-11-25 18:00:00',
+        'scheduled_end_at' => '2026-11-25 20:00:00',
+        'state' => OvertimeState::Scheduled,
+        'approval_status' => OvertimeApprovalStatus::Approved,
+        'timezone' => 'Asia/Makassar',
+        'reason' => 'Lembur di luar rentang',
+    ]);
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class, [
+        'tab' => 'lembur',
+        'from' => '2026-11-01',
+        'to' => '2026-11-15',
+    ]);
+
+    expect($component->instance()->items)->toHaveCount(1)
+        ->and($component->instance()->items->first()->reason)->toBe('Lembur dalam rentang');
+
+    $component->assertSee('10/11/2026');
+});
+
+it('filters koreksi-absensi tab by attendance_date range and search', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+
+    $budiUser = User::factory()->create(['name' => 'Budi Santoso', 'is_active' => true]);
+    $budi = Employee::create(['user_id' => $budiUser->id, 'employee_number' => 'EMP-101']);
+
+    $sitiUser = User::factory()->create(['name' => 'Siti Aminah', 'is_active' => true]);
+    $siti = Employee::create(['user_id' => $sitiUser->id, 'employee_number' => 'EMP-202']);
+
+    AttendanceCorrection::query()->create([
+        'employee_id' => $budi->id,
+        'requested_type' => AttendanceType::ClockIn,
+        'requested_recorded_at' => '2026-11-05 08:00:00',
+        'attendance_date' => '2026-11-05',
+        'reason' => 'Lupa absen masuk',
+        'status' => 'pending',
+    ]);
+
+    AttendanceCorrection::query()->create([
+        'employee_id' => $siti->id,
+        'requested_type' => AttendanceType::ClockOut,
+        'requested_recorded_at' => '2026-11-05 17:00:00',
+        'attendance_date' => '2026-11-05',
+        'reason' => 'Lupa absen pulang',
+        'status' => 'cancelled',
+    ]);
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class, [
+        'tab' => 'koreksi-absensi',
+        'from' => '2026-11-01',
+        'to' => '2026-11-10',
+        'search' => 'EMP-101',
+    ]);
+
+    expect($component->instance()->items)->toHaveCount(1)
+        ->and($component->instance()->items->first()->employee_id)->toBe($budi->id);
+});
+
+it('sorts by employee_name even when created_at timestamps differ', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    $leaveType = LeaveType::query()->create(['code' => 'CTH', 'name' => 'Cuti Tahunan', 'is_active' => true]);
+
+    $zebraUser = User::factory()->create(['name' => 'Zebra', 'is_active' => true]);
+    $zebra = Employee::create(['user_id' => $zebraUser->id, 'employee_number' => 'EMP-Z']);
+    $zebraReq = LeaveRequest::query()->create([
+        'employee_id' => $zebra->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => now()->toDateString(),
+        'end_date' => now()->toDateString(),
+        'reason' => 'Zebra request',
+        'status' => 'pending',
+    ]);
+    $zebraReq->forceFill(['created_at' => now()])->save();
+
+    $anwarUser = User::factory()->create(['name' => 'Anwar', 'is_active' => true]);
+    $anwar = Employee::create(['user_id' => $anwarUser->id, 'employee_number' => 'EMP-A']);
+    $anwarReq = LeaveRequest::query()->create([
+        'employee_id' => $anwar->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => now()->toDateString(),
+        'end_date' => now()->toDateString(),
+        'reason' => 'Anwar request',
+        'status' => 'pending',
+    ]);
+    $anwarReq->forceFill(['created_at' => now()->subDays(3)])->save();
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class)
+        ->call('sortBy', 'employee_name');
+
+    $names = $component->instance()->items
+        ->map(fn ($item) => $item->employee?->user?->name)
+        ->all();
+
+    expect($names)->toBe(['Anwar', 'Zebra']);
+});
+
+it('switches tab reactively via setTab and resets incompatible sort column', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+
+    $this->actingAs($admin);
+
+    Livewire::test(AdminPengajuan::class, ['sort_by' => 'leave_type_id', 'sort_direction' => 'asc'])
+        ->call('setTab', 'reset-password')
+        ->assertSet('tab', 'reset-password')
+        ->assertSet('sort_by', 'created_at')
+        ->assertSet('sort_direction', 'desc')
+        ->assertHasNoErrors();
+});
+
+it('provides pending tabCounts across all four tabs', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    $empUser = User::factory()->create(['role' => UserRole::Employee->value, 'is_active' => true]);
+    $employee = Employee::create(['user_id' => $empUser->id]);
+    $leaveType = LeaveType::query()->create(['code' => 'CTH', 'name' => 'Cuti Tahunan', 'is_active' => true]);
+
+    LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => now()->toDateString(),
+        'end_date' => now()->toDateString(),
+        'reason' => 'Pending leave',
+        'status' => 'pending',
+    ]);
+
+    PasswordResetRequest::query()->create(['user_id' => $empUser->id, 'status' => 'pending']);
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class);
+
+    expect($component->instance()->tabCounts)->toBe([
+        'permohonan' => 1,
+        'lembur' => 0,
+        'koreksi-absensi' => 0,
+        'reset-password' => 1,
+    ]);
 });

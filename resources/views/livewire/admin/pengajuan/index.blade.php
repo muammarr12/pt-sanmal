@@ -1,42 +1,139 @@
 <x-ui.page gap="4">
-        <x-admin.page-header
-            :title="__('Daftar Pengajuan')"
-            :description="__('Tinjau dan keputusan semua permohonan persetujuan dalam satu halaman.')"
-        >
-            <div class="ml-auto w-fit">
-                <x-ui.export-button
-                    :options="$this->exportOptions()"
-                    :summary="$this->activeFilterSummary()"
-                    modal-id="admin-pengajuan-export-dialog"
-                    :label="__('Ekspor')"
-                />
-            </div>
-        </x-admin.page-header>
+    <x-admin.page-header
+        :title="__('Daftar Pengajuan')"
+        :description="__('Tinjau dan putuskan semua permohonan persetujuan dalam satu halaman.')"
+    >
+        <div class="ml-auto w-fit">
+            <x-ui.export-button
+                :options="$this->exportOptions()"
+                :summary="$this->activeFilterSummary()"
+                modal-id="admin-pengajuan-export-dialog"
+                :label="__('Ekspor')"
+            />
+        </div>
+    </x-admin.page-header>
 
-        <x-admin.flash-message />
+    <x-admin.flash-message />
 
-        <section aria-label="{{ __('Ringkasan pengajuan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Total')" :value="number_format($this->metrics['total'] ?? 0)" icon="users" tone="brand" hint="{{ __('Semua antrean, di luar filter dan periode') }}" />
-            <x-ui.metric :label="__('Menunggu')" :value="number_format($this->metrics['pending_global'] ?? 0)" icon="clock" tone="pending" hint="{{ __('Semua antrean, di luar filter dan periode') }}" />
-            <x-ui.metric :label="__('Disetujui')" :value="number_format($this->metrics['approved'] ?? 0)" icon="check-circle" tone="success" hint="{{ __('Jumlah sesuai filter dan periode') }}" />
-            <x-ui.metric :label="__('Ditolak')" :value="number_format($this->metrics['rejected'] ?? 0)" icon="x-circle" tone="danger" hint="{{ __('Jumlah sesuai filter dan periode') }}" />
-        </section>
+    {{-- Navigasi Tab Utama --}}
+    <div
+        class="flex flex-wrap items-center gap-3 border-b border-sanmal-border dark:border-sanmal-border-dark sm:gap-4"
+        role="tablist"
+        aria-label="{{ __('Pilih jenis pengajuan') }}"
+    >
+        @php
+            $tabs = [
+                'permohonan' => __('Permohonan Cuti/Izin/Sakit'),
+                'lembur' => __('Lembur'),
+                'koreksi-absensi' => __('Koreksi Absensi'),
+                'reset-password' => __('Permintaan Reset Password'),
+            ];
+        @endphp
 
-        <x-admin.filter-panel :collapsible="true" :summary="$this->activeFilterSummary()" padding="p-4 md:p-5">
-            <form wire:submit.prevent="applyFilters"
-                class="mt-4 flex flex-wrap items-end gap-3 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark"
+        @foreach ($tabs as $tabKey => $tabLabel)
+            @php
+                $isActive = $this->tab === $tabKey;
+                $pendingCount = $this->tabCounts[$tabKey] ?? 0;
+            @endphp
+            <button
+                type="button"
+                wire:click="setTab('{{ $tabKey }}')"
+                role="tab"
+                aria-selected="{{ $isActive ? 'true' : 'false' }}"
+                class="{{ $isActive
+                    ? 'border-b-2 border-sanmal-brand-blue text-sanmal-brand-blue dark:border-[var(--color-sanmal-brand-blue-light)] dark:text-[var(--color-sanmal-brand-blue-light)]'
+                    : 'border-b-2 border-transparent text-sanmal-text-secondary hover:text-[var(--sanmal-text-primary)] hover:border-sanmal-border dark:hover:border-sanmal-border-dark' }}
+                    -mb-px min-h-11 px-3.5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:rounded-md"
             >
+                <span>{{ $tabLabel }}</span>
+                @if ($pendingCount > 0)
+                    <span class="{{ $isActive
+                        ? 'bg-sanmal-brand-blue/10 text-sanmal-brand-blue dark:bg-[var(--color-sanmal-brand-blue-light)]/15 dark:text-[var(--color-sanmal-brand-blue-light)]'
+                        : 'bg-sanmal-warning-surface text-[var(--sanmal-warning-text)]' }}
+                        inline-flex min-w-5 items-center justify-center rounded px-1.5 py-0.5 text-xs font-semibold sanmal-numeric">
+                        {{ number_format($pendingCount) }}
+                    </span>
+                @endif
+            </button>
+        @endforeach
+    </div>
+
+    {{-- Ringkasan Metrik --}}
+    <section aria-label="{{ __('Ringkasan pengajuan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        <x-ui.metric
+            :label="__('Menunggu')"
+            :value="number_format($this->metrics['pending_global'] ?? 0)"
+            icon="clock"
+            tone="pending"
+            :hint="__('Semua antrean menunggu pada tab aktif')"
+        />
+        <x-ui.metric
+            :label="__('Ditampilkan')"
+            :value="number_format($this->metrics['total'] ?? 0)"
+            icon="clipboard-document-list"
+            tone="brand"
+            :hint="__('Jumlah sesuai filter dan periode')"
+        />
+        <x-ui.metric
+            :label="__('Disetujui')"
+            :value="number_format($this->metrics['approved'] ?? 0)"
+            icon="check-circle"
+            tone="success"
+            :hint="__('Jumlah sesuai filter dan periode')"
+        />
+        <x-ui.metric
+            :label="__('Ditolak')"
+            :value="number_format($this->metrics['rejected'] ?? 0)"
+            icon="x-circle"
+            tone="danger"
+            :hint="__('Jumlah sesuai filter dan periode')"
+        />
+    </section>
+
+    @php
+        $dateFilterLabel = match ($this->tab) {
+            'lembur' => __('Rentang tanggal sesi'),
+            'koreksi-absensi' => __('Rentang tanggal absensi'),
+            'reset-password' => __('Rentang tanggal pengajuan'),
+            default => __('Rentang tanggal periode'),
+        };
+
+        $statusCases = match ($this->tab) {
+            'permohonan' => \App\Enums\LeaveRequestStatus::cases(),
+            'lembur' => \App\Enums\OvertimeApprovalStatus::cases(),
+            'koreksi-absensi' => \App\Enums\AttendanceCorrectionStatus::cases(),
+            'reset-password' => \App\Enums\PasswordResetRequestStatus::cases(),
+        };
+
+        $statusOptions = ['' => __('Semua')] + collect($statusCases)
+            ->mapWithKeys(fn ($s) => [$s->value => $s->label()])
+            ->all();
+    @endphp
+
+    {{-- Mobile: Filter Drawer --}}
+    <div class="md:hidden">
+        <x-admin.filter-panel :collapsible="true" :summary="$this->activeFilterSummary()" padding="p-4">
+            <form wire:submit.prevent="applyFilters" class="mt-3 space-y-3 border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
+                <x-ui.input
+                    name="search_mobile"
+                    wire:model.live.debounce.300ms="search"
+                    :label="__('Cari pegawai')"
+                    :placeholder="$this->tab === 'reset-password' ? __('Nama atau email...') : __('Nama pegawai atau NIP...')"
+                    icon="magnifying-glass"
+                    clearable
+                />
+
                 <x-ui.date-picker
                     mode="range"
-                    name="from"
-                    end-name="to"
-                    :label="__('Rentang tanggal periode')"
+                    name="from_mobile"
+                    end-name="to_mobile"
+                    :label="$dateFilterLabel"
                     start-model="draftFrom"
                     end-model="draftTo"
                 />
 
                 @if ($this->tab === 'permohonan')
-                    <x-ui.select name="draftLeaveTypeId" wire:model="draftLeaveTypeId" :label="__('Jenis cuti')" class="min-w-[160px]">
+                    <x-ui.select name="draftLeaveTypeId_mobile" wire:model="draftLeaveTypeId" :label="__('Jenis cuti')">
                         <flux:select.option value="">{{ __('Semua') }}</flux:select.option>
                         @foreach ($this->leaveTypes as $leaveType)
                             <flux:select.option value="{{ $leaveType->id }}">{{ $leaveType->name }}</flux:select.option>
@@ -44,84 +141,45 @@
                     </x-ui.select>
                 @endif
 
-                <div class="flex flex-wrap gap-2">
-                    <x-ui.button type="submit" variant="outline" size="sm">{{ __('Terapkan') }}</x-ui.button>
-                    <x-ui.button wire:click="resetFilters" variant="ghost" size="sm">{{ __('Reset') }}</x-ui.button>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <x-ui.button type="submit" variant="primary" size="sm">{{ __('Terapkan') }}</x-ui.button>
+                    @if ($this->hasActiveFilters())
+                        <x-ui.button type="button" wire:click="resetFilters" variant="ghost" size="sm">{{ __('Reset') }}</x-ui.button>
+                    @endif
                 </div>
             </form>
 
-            <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('Filter cepat status pengajuan') }}">
-                @php
-                    $statusOptions = match ($this->tab) {
-                        'permohonan' => ['' => __('Semua')] + collect(\App\Enums\LeaveRequestStatus::cases())
-                            ->mapWithKeys(fn ($s) => [$s->value => $s->label()])
-                            ->all(),
-                        default => ['' => __('Semua'), 'pending' => __('Menunggu'), 'approved' => __('Disetujui'), 'rejected' => __('Ditolak')],
-                    };
-                @endphp
-
+            <div class="mt-4 flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status pengajuan') }}">
                 @foreach ($statusOptions as $statusValue => $statusLabel)
-                    @php
-                        $isActive = $this->status === $statusValue;
-                        $pillModifierClass = $statusValue !== '' ? 'sanmal-status-pill--'.$statusValue : '';
-                    @endphp
+                    @php $isActive = $this->status === $statusValue; @endphp
                     <button
                         type="button"
                         wire:click="setStatus('{{ $statusValue }}')"
                         aria-pressed="{{ $isActive ? 'true' : 'false' }}"
                         class="{{ $isActive
-                            ? 'sanmal-status-pill '.$pillModifierClass.' !h-8 !rounded-md !px-3 !text-xs !font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors'
-                            : '!h-8 !rounded-md !px-3 !text-xs !font-medium inline-flex items-center gap-1.5 whitespace-nowrap border border-sanmal-border bg-sanmal-surface-card text-sanmal-text-secondary hover:!border-sanmal-brand-blue hover:!text-sanmal-text-primary transition-colors' }}"
+                            ? 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold'
+                            : 'border-sanmal-border bg-sanmal-surface-card text-sanmal-text-secondary hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark' }}
+                            min-h-9 rounded-md border px-3 text-xs transition-colors duration-150"
                     >
-                        @if ($statusValue === 'pending')
-                            <span class="size-1.5 rounded-full bg-[var(--sanmal-brand-yellow-deep)] dark:bg-[var(--sanmal-warning-text)]"></span>
-                        @elseif ($statusValue === 'approved')
-                            <span class="size-1.5 rounded-full bg-sanmal-success dark:bg-[var(--sanmal-success-text)]"></span>
-                        @elseif ($statusValue === 'rejected')
-                            <span class="size-1.5 rounded-full bg-sanmal-danger dark:bg-[var(--sanmal-danger-text)]"></span>
-                        @endif
                         {{ $statusLabel }}
                     </button>
                 @endforeach
             </div>
         </x-admin.filter-panel>
+    </div>
 
-        <div class="flex flex-wrap gap-2" role="tablist" aria-label="{{ __('Pilih jenis pengajuan') }}">
-            @php
-                $tabs = [
-                    'permohonan' => __('Permohonan Cuti/Izin/Sakit'),
-                    'lembur' => __('Lembur'),
-                    'koreksi-absensi' => __('Koreksi Absensi'),
-                    'reset-password' => __('Permintaan Reset Password'),
-                ];
-            @endphp
-
-            @foreach ($tabs as $tabKey => $tabLabel)
-                @php
-                    $isActive = $this->tab === $tabKey;
-                @endphp
-                <a
-                    href="{{ route('admin.pengajuan', array_merge(request()->except(['page', 'tab']), ['tab' => $tabKey])) }}"
-                    role="tab"
-                    aria-selected="{{ $isActive ? 'true' : 'false' }}"
-                    @if ($isActive) aria-current="page" @endif
-                    class="{{ $isActive
-                        ? 'bg-sanmal-brand-blue text-sanmal-brand-blue-foreground shadow-sm'
-                        : 'border border-sanmal-border text-sanmal-text-secondary hover:!text-sanmal-text-primary hover:!border-sanmal-brand-blue' }}
-                        h-9 rounded-md px-3.5 text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
-                >
-                    {{ $tabLabel }}
-                </a>
-            @endforeach
-        </div>
-
-        {{-- Mobile: kartu per item --}}
+    <div
+        wire:loading.class="opacity-60 pointer-events-none"
+        wire:target="setTab,setStatus,applyFilters,resetFilters,sortBy,search,gotoPage,nextPage,previousPage"
+        class="transition-opacity duration-150"
+    >
+        {{-- Mobile: Kartu per item --}}
         <div class="space-y-3 md:hidden">
             @forelse ($this->items as $item)
-                <x-ui.card padding="p-4" class="transition-all duration-200 hover:-translate-y-0.5">
+                <x-ui.card padding="p-4">
                     <article class="space-y-3">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
+                            <div class="min-w-0 space-y-1">
                                 <h2 class="break-words text-base font-semibold text-[var(--sanmal-text-primary)]">
                                     @if ($this->tab === 'reset-password')
                                         {{ $item->user?->name ?? 'User #'.$item->user_id }}
@@ -129,28 +187,55 @@
                                         {{ $item->employee?->user?->name ?? 'Pegawai #'.$item->employee_id }}
                                     @endif
                                 </h2>
-                                <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
+                                <p class="text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">
+                                    @if ($this->tab === 'reset-password')
+                                        {{ $item->user?->email ?? '—' }}
+                                    @elseif (filled($item->employee?->employee_number))
+                                        {{ $item->employee->employee_number }}
+                                    @endif
+                                </p>
+                                <p class="pt-0.5 text-sm font-medium text-[var(--sanmal-text-secondary)]">
                                     @if ($this->tab === 'permohonan')
                                         {{ $item->leaveType?->name ?? '—' }}
                                     @elseif ($this->tab === 'lembur')
                                         {{ __('Lembur') }}
+                                        @if ($item->state)
+                                            <span class="font-normal text-xs text-[var(--sanmal-text-muted)]">({{ $item->state->label() }})</span>
+                                        @endif
                                     @elseif ($this->tab === 'koreksi-absensi')
-                                        {{ __('Koreksi absensi') }}
+                                        {{ $item->requested_type?->label() ?? __('Koreksi absensi') }}
                                     @else
                                         {{ __('Reset password') }}
                                     @endif
                                 </p>
-                                <p class="mt-0.5 text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">
+                                @if ($this->tab !== 'reset-password' && filled($item->reason))
+                                    <p class="line-clamp-2 text-xs text-[var(--sanmal-text-muted)]">{{ $item->reason }}</p>
+                                @endif
+                                <div class="pt-1 text-xs sanmal-numeric text-[var(--sanmal-text-muted)] space-y-0.5">
                                     @if ($this->tab === 'permohonan')
-                                        {{ $item->start_date?->format('d/m/Y') ?? '—' }} – {{ $item->end_date?->format('d/m/Y') ?? '—' }}
-                                        &middot;
+                                        <div>
+                                            {{ $item->start_date?->format('d/m/Y') ?? '—' }} – {{ $item->end_date?->format('d/m/Y') ?? '—' }}
+                                            @if ($item->start_date && $item->end_date)
+                                                ({{ $item->start_date->diffInDays($item->end_date) + 1 }} {{ __('hari') }})
+                                            @endif
+                                        </div>
                                     @elseif ($this->tab === 'lembur')
-                                        {{ $item->start_date?->format('d/m/Y') ?? '—' }} &middot;
+                                        <div>
+                                            {{ $item->session_date?->format('d/m/Y') ?? '—' }}
+                                            @if ($item->scheduled_start_at)
+                                                ({{ $item->scheduledStartLocal()->format('H:i') }}@if ($item->scheduled_end_at)–{{ $item->scheduledEndLocal()?->format('H:i') }}@endif)
+                                            @endif
+                                        </div>
                                     @elseif ($this->tab === 'koreksi-absensi')
-                                        {{ $item->attendance_date?->format('d/m/Y') ?? '—' }} &middot;
+                                        <div>
+                                            {{ $item->attendance_date?->format('d/m/Y') ?? '—' }}
+                                            @if ($item->requested_recorded_at)
+                                                ({{ $item->requested_recorded_at->format('H:i') }})
+                                            @endif
+                                        </div>
                                     @endif
-                                    {{ __('Diajukan') }} {{ $item->created_at->format('d/m/Y') }}
-                                </p>
+                                    <div>{{ __('Diajukan') }} {{ $item->created_at?->format('d/m/Y H:i') }}</div>
+                                </div>
                             </div>
                             <x-admin.request-status-badge :status="$item->status ?? $item->approval_status ?? null" />
                         </div>
@@ -166,7 +251,18 @@
                     </article>
                 </x-ui.card>
             @empty
-                <x-ui.empty-state :message="__('Tidak ada pengajuan pada filter ini.')" />
+                @if ($this->hasActiveFilters())
+                    <x-ui.empty-state :message="__('Tidak ada pengajuan pada filter ini.')">
+                        {{ __('Tidak ada pengajuan pada filter ini.') }}
+                        <x-slot:action>
+                            <x-ui.button type="button" wire:click="resetFilters" size="sm" variant="outline">
+                                {{ __('Reset filter') }}
+                            </x-ui.button>
+                        </x-slot:action>
+                    </x-ui.empty-state>
+                @else
+                    <x-ui.empty-state :message="__('Tidak ada pengajuan pada filter ini.')" />
+                @endif
             @endforelse
 
             <div class="pt-2">
@@ -174,15 +270,87 @@
             </div>
         </div>
 
-        {{-- Desktop: tabel sortable --}}
+        {{-- Desktop: Unified Filter Toolbar + Table Card --}}
         <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
+            {{-- Filter Toolbar --}}
+            <div class="border-b border-sanmal-border bg-sanmal-surface-card px-5 py-4 dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark space-y-3">
+                <form wire:submit.prevent="applyFilters" class="flex flex-wrap items-end gap-3">
+                    <div class="min-w-[220px] flex-1">
+                        <x-ui.input
+                            name="search"
+                            wire:model.live.debounce.300ms="search"
+                            :label="__('Cari pegawai')"
+                            :placeholder="$this->tab === 'reset-password' ? __('Nama atau email...') : __('Nama pegawai atau NIP...')"
+                            icon="magnifying-glass"
+                            clearable
+                        />
+                    </div>
+
+                    <div class="w-64 shrink-0">
+                        <x-ui.date-picker
+                            mode="range"
+                            name="from"
+                            end-name="to"
+                            :label="$dateFilterLabel"
+                            start-model="draftFrom"
+                            end-model="draftTo"
+                        />
+                    </div>
+
+                    @if ($this->tab === 'permohonan')
+                        <div class="w-48 shrink-0">
+                            <x-ui.select name="draftLeaveTypeId" wire:model="draftLeaveTypeId" :label="__('Jenis cuti')">
+                                <flux:select.option value="">{{ __('Semua') }}</flux:select.option>
+                                @foreach ($this->leaveTypes as $leaveType)
+                                    <flux:select.option value="{{ $leaveType->id }}">{{ $leaveType->name }}</flux:select.option>
+                                @endforeach
+                            </x-ui.select>
+                        </div>
+                    @endif
+
+                    <div class="flex shrink-0 items-center gap-2">
+                        <x-ui.button type="submit" variant="outline" size="sm">{{ __('Terapkan') }}</x-ui.button>
+                        @if ($this->hasActiveFilters())
+                            <x-ui.button type="button" wire:click="resetFilters" variant="ghost" size="sm">{{ __('Reset') }}</x-ui.button>
+                        @endif
+                    </div>
+                </form>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status pengajuan') }}">
+                        @foreach ($statusOptions as $statusValue => $statusLabel)
+                            @php $isActive = $this->status === $statusValue; @endphp
+                            <button
+                                type="button"
+                                wire:click="setStatus('{{ $statusValue }}')"
+                                aria-pressed="{{ $isActive ? 'true' : 'false' }}"
+                                class="{{ $isActive
+                                    ? 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold shadow-xs'
+                                    : 'border-sanmal-border bg-transparent text-sanmal-text-secondary hover:border-sanmal-brand-blue/50 hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-border-dark' }}
+                                    h-8 rounded-md border px-3 text-xs inline-flex items-center whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                            >
+                                {{ $statusLabel }}
+                            </button>
+                        @endforeach
+                    </div>
+
+                    @if ($this->activeFilterSummary())
+                        <span class="text-xs font-medium text-sanmal-text-muted sanmal-numeric">
+                            {{ $this->activeFilterSummary() }}
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            {{-- Tabel Data --}}
             <div class="overflow-x-auto" role="region" aria-labelledby="admin-pengajuan-table-caption" tabindex="0">
                 <flux:table class="w-full">
-                    <caption class="sr-only">{{ __('Daftar pengajuan') }}</caption>
+                    <caption id="admin-pengajuan-table-caption" class="sr-only">{{ __('Daftar pengajuan') }}</caption>
                     <flux:table.columns>
                         @php
-                            $isSorted = fn ($column) => $this->sort_by === $column;
+                            $isSorted = fn (string $column) => $this->sort_by === $column;
                             $direction = $this->sort_direction;
+                            $colHeaderClass = 'bg-sanmal-surface-secondary/40 dark:bg-sanmal-surface-secondary-dark/40 px-3 first:!ps-5 last:!pe-5 py-3 text-xs font-semibold text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/60';
                         @endphp
 
                         <flux:table.column
@@ -190,39 +358,49 @@
                             :sorted="$isSorted('employee_name')"
                             :direction="$direction"
                             wire:click="sortBy('employee_name')"
-                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40"
+                            class="{{ $colHeaderClass }}"
                         >
                             {{ __('Pegawai') }}
                         </flux:table.column>
 
-                        <flux:table.column
-                            sortable
-                            :sorted="$isSorted('leave_type_id')"
-                            :direction="$direction"
-                            wire:click="sortBy('leave_type_id')"
-                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40"
-                        >
-                            {{ __('Jenis / Detail') }}
-                        </flux:table.column>
+                        @if ($this->isColumnSortable('leave_type_id'))
+                            <flux:table.column
+                                sortable
+                                :sorted="$isSorted('leave_type_id')"
+                                :direction="$direction"
+                                wire:click="sortBy('leave_type_id')"
+                                class="{{ $colHeaderClass }}"
+                            >
+                                {{ __('Jenis & Detail') }}
+                            </flux:table.column>
+                        @else
+                            <flux:table.column class="{{ $colHeaderClass }}">
+                                {{ __('Jenis & Detail') }}
+                            </flux:table.column>
+                        @endif
 
-                        <flux:table.column
-                            sortable
-                            :sorted="$isSorted('start_date')"
-                            :direction="$direction"
-                            wire:click="sortBy('start_date')"
-                            align="end"
-                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40 sanmal-numeric"
-                        >
-                            {{ __('Periode') }}
-                        </flux:table.column>
+                        @if ($this->isColumnSortable('start_date'))
+                            <flux:table.column
+                                sortable
+                                :sorted="$isSorted('start_date')"
+                                :direction="$direction"
+                                wire:click="sortBy('start_date')"
+                                class="{{ $colHeaderClass }}"
+                            >
+                                {{ __('Periode') }}
+                            </flux:table.column>
+                        @else
+                            <flux:table.column class="{{ $colHeaderClass }}">
+                                {{ __('Periode') }}
+                            </flux:table.column>
+                        @endif
 
                         <flux:table.column
                             sortable
                             :sorted="$isSorted('created_at')"
                             :direction="$direction"
                             wire:click="sortBy('created_at')"
-                            align="end"
-                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40 sanmal-numeric"
+                            class="{{ $colHeaderClass }}"
                         >
                             {{ __('Diajukan') }}
                         </flux:table.column>
@@ -232,15 +410,12 @@
                             :sorted="$isSorted('status')"
                             :direction="$direction"
                             wire:click="sortBy('status')"
-                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40"
+                            class="{{ $colHeaderClass }}"
                         >
                             {{ __('Status') }}
                         </flux:table.column>
 
-                        <flux:table.column
-                            align="end"
-                            class="sticky top-0 z-10 bg-sanmal-surface-card dark:bg-sanmal-surface-card-dark text-xs font-semibold uppercase tracking-wider text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/40"
-                        >
+                        <flux:table.column align="end" class="{{ $colHeaderClass }}">
                             {{ __('Aksi') }}
                         </flux:table.column>
                     </flux:table.columns>
@@ -248,60 +423,120 @@
                     <flux:table.rows>
                         @forelse ($this->items as $item)
                             <flux:table.row
-                                :key="'pengajuan-'.$item->getKey()"
-                                class="hover:bg-sanmal-surface-secondary/40 transition-colors border-b border-sanmal-border/60 dark:border-sanmal-border-dark/30 last:border-b-0"
+                                :key="'pengajuan-'.$this->tab.'-'.$item->getKey()"
+                                class="group/row border-b border-sanmal-border/60 transition-colors duration-150 hover:bg-sanmal-surface-secondary/60 dark:border-sanmal-border-dark/40 dark:hover:bg-sanmal-surface-elevated-dark/60 last:border-b-0"
                             >
-                                {{-- Kolom 1: Nama pegawai --}}
-                                <flux:table.cell class="font-medium text-[var(--sanmal-text-primary)]">
-                                    @if ($this->tab === 'reset-password')
-                                        {{ $item->user?->name ?? 'User #'.$item->user_id }}
-                                    @else
-                                        {{ $item->employee?->user?->name ?? 'Pegawai #'.$item->employee_id }}
-                                    @endif
+                                {{-- Kolom 1: Pegawai --}}
+                                <flux:table.cell class="whitespace-normal px-3 first:!ps-5 py-3.5 align-top">
+                                    <div class="min-w-0 max-w-[200px]">
+                                        <div class="truncate font-medium text-[var(--sanmal-text-primary)]">
+                                            @if ($this->tab === 'reset-password')
+                                                {{ $item->user?->name ?? 'User #'.$item->user_id }}
+                                            @else
+                                                {{ $item->employee?->user?->name ?? 'Pegawai #'.$item->employee_id }}
+                                            @endif
+                                        </div>
+                                        <div class="mt-0.5 truncate text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">
+                                            @if ($this->tab === 'reset-password')
+                                                {{ $item->user?->email ?? '—' }}
+                                            @elseif (filled($item->employee?->employee_number))
+                                                {{ $item->employee->employee_number }}
+                                            @else
+                                                —
+                                            @endif
+                                        </div>
+                                    </div>
                                 </flux:table.cell>
 
-                                {{-- Kolom 2: Jenis saja, bukan periode --}}
-                                <flux:table.cell class="text-[var(--sanmal-text-secondary)]">
+                                {{-- Kolom 2: Jenis & Detail --}}
+                                <flux:table.cell class="whitespace-normal px-3 py-3.5 align-top text-[var(--sanmal-text-secondary)]">
+                                    <div class="min-w-0 max-w-[260px]">
+                                        @if ($this->tab === 'permohonan')
+                                            <div class="truncate font-medium text-[var(--sanmal-text-primary)]">
+                                                {{ $item->leaveType?->name ?? '—' }}
+                                            </div>
+                                            @if (filled($item->reason))
+                                                <div class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]" title="{{ $item->reason }}">
+                                                    {{ $item->reason }}
+                                                </div>
+                                            @endif
+                                        @elseif ($this->tab === 'lembur')
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="font-medium text-[var(--sanmal-text-primary)] shrink-0">{{ __('Lembur') }}</span>
+                                                @if ($item->state)
+                                                    <span class="truncate text-xs text-[var(--sanmal-text-muted)]">{{ $item->state->label() }}</span>
+                                                @endif
+                                            </div>
+                                            @if (filled($item->reason))
+                                                <div class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]" title="{{ $item->reason }}">
+                                                    {{ $item->reason }}
+                                                </div>
+                                            @endif
+                                        @elseif ($this->tab === 'koreksi-absensi')
+                                            <div class="truncate font-medium text-[var(--sanmal-text-primary)]">
+                                                {{ $item->requested_type?->label() ?? __('Koreksi absensi') }}
+                                            </div>
+                                            @if (filled($item->reason))
+                                                <div class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]" title="{{ $item->reason }}">
+                                                    {{ $item->reason }}
+                                                </div>
+                                            @endif
+                                        @else
+                                            <div class="truncate font-medium text-[var(--sanmal-text-primary)]">{{ __('Reset password') }}</div>
+                                            @if ($item->expires_at)
+                                                <div class="mt-0.5 truncate text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">
+                                                    {{ __('Berlaku s/d') }} {{ $item->expires_at->format('d/m/Y H:i') }}
+                                                </div>
+                                            @endif
+                                        @endif
+                                    </div>
+                                </flux:table.cell>
+
+                                {{-- Kolom 3: Periode --}}
+                                <flux:table.cell class="whitespace-nowrap px-3 py-3.5 align-top sanmal-numeric text-sm text-[var(--sanmal-text-secondary)]">
                                     @if ($this->tab === 'permohonan')
-                                        {{ $item->leaveType?->name ?? '—' }}
+                                        <div>{{ $item->start_date?->format('d/m/Y') ?? '—' }} – {{ $item->end_date?->format('d/m/Y') ?? '—' }}</div>
+                                        @if ($item->start_date && $item->end_date)
+                                            <div class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">
+                                                {{ $item->start_date->diffInDays($item->end_date) + 1 }} {{ __('hari') }}
+                                            </div>
+                                        @endif
                                     @elseif ($this->tab === 'lembur')
-                                        {{ __('Lembur') }}
+                                        <div>{{ $item->session_date?->format('d/m/Y') ?? '—' }}</div>
+                                        @if ($item->scheduled_start_at)
+                                            <div class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">
+                                                {{ $item->scheduledStartLocal()->format('H:i') }}@if ($item->scheduled_end_at) – {{ $item->scheduledEndLocal()?->format('H:i') }}@endif
+                                            </div>
+                                        @endif
                                     @elseif ($this->tab === 'koreksi-absensi')
-                                        {{ __('Koreksi absensi') }}
+                                        <div>{{ $item->attendance_date?->format('d/m/Y') ?? '—' }}</div>
+                                        @if ($item->requested_recorded_at)
+                                            <div class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">
+                                                {{ __('Pukul') }} {{ $item->requested_recorded_at->format('H:i') }}
+                                            </div>
+                                        @endif
                                     @else
-                                        {{ __('Reset password') }}
+                                        <span class="text-[var(--sanmal-text-muted)]">—</span>
                                     @endif
                                 </flux:table.cell>
 
-                                {{-- Kolom 3: Periode per tab --}}
-                                <flux:table.cell class="whitespace-nowrap sanmal-numeric text-sm text-[var(--sanmal-text-secondary)]">
-                                    @if ($this->tab === 'permohonan')
-                                        {{ $item->start_date?->format('d/m/Y') ?? '—' }} – {{ $item->end_date?->format('d/m/Y') ?? '—' }}
-                                    @elseif ($this->tab === 'lembur')
-                                        {{ $item->start_date?->format('d/m/Y H:i') ?? '—' }}
-                                    @elseif ($this->tab === 'koreksi-absensi')
-                                        {{ $item->attendance_date?->format('d/m/Y') ?? '—' }}
-                                    @else
-                                        —
-                                    @endif
-                                </flux:table.cell>
-
-                                {{-- Kolom 4: Tanggal diajukan --}}
-                                <flux:table.cell class="whitespace-nowrap sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">
-                                    {{ $item->created_at->format('d/m/Y H:i') }}
+                                {{-- Kolom 4: Diajukan --}}
+                                <flux:table.cell class="whitespace-nowrap px-3 py-3.5 align-top sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">
+                                    {{ $item->created_at?->format('d/m/Y H:i') ?? '—' }}
                                 </flux:table.cell>
 
                                 {{-- Kolom 5: Status --}}
-                                <flux:table.cell class="whitespace-nowrap">
+                                <flux:table.cell class="whitespace-nowrap px-3 py-3.5 align-top">
                                     <x-admin.request-status-badge :status="$item->status ?? $item->approval_status ?? null" />
                                 </flux:table.cell>
 
                                 {{-- Kolom 6: Aksi --}}
-                                <flux:table.cell align="end" class="whitespace-nowrap">
+                                <flux:table.cell align="end" class="whitespace-nowrap px-3 last:!pe-5 py-3.5 align-top">
                                     <x-ui.button
                                         href="{{ route('admin.pengajuan.show', ['type' => $this->tab, 'model' => $item->getKey()]) }}"
                                         size="sm"
                                         variant="ghost"
+                                        class="transition-colors duration-150 group-hover/row:bg-sanmal-surface-secondary group-hover/row:text-[var(--sanmal-text-primary)] dark:group-hover/row:bg-sanmal-surface-elevated-dark"
                                     >
                                         {{ __('Buka') }}
                                     </x-ui.button>
@@ -309,8 +544,19 @@
                             </flux:table.row>
                         @empty
                             <flux:table.row>
-                                <flux:table.cell colspan="6">
-                                    <x-admin.empty-state dashed :message="__('Tidak ada pengajuan pada filter ini.')" />
+                                <flux:table.cell colspan="6" class="px-5 py-6">
+                                    @if ($this->hasActiveFilters())
+                                        <x-ui.empty-state dashed :message="__('Tidak ada pengajuan pada filter ini.')">
+                                            {{ __('Tidak ada pengajuan pada filter ini.') }}
+                                            <x-slot:action>
+                                                <x-ui.button type="button" wire:click="resetFilters" size="sm" variant="outline">
+                                                    {{ __('Reset filter') }}
+                                                </x-ui.button>
+                                            </x-slot:action>
+                                        </x-ui.empty-state>
+                                    @else
+                                        <x-ui.empty-state dashed :message="__('Tidak ada pengajuan pada filter ini.')" />
+                                    @endif
                                 </flux:table.cell>
                             </flux:table.row>
                         @endforelse
@@ -318,8 +564,9 @@
                 </flux:table>
             </div>
 
-            <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
+            <div class="border-t border-sanmal-border bg-sanmal-surface-card px-5 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">
                 {{ $this->items->links('pagination::tailwind', ['variant' => 'integrated']) }}
             </div>
         </x-ui.card>
-    </x-ui.page>
+    </div>
+</x-ui.page>

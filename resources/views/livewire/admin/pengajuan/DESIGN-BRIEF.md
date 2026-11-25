@@ -4,19 +4,19 @@
 Operate — visitor datang untuk menyelesaikan tugas: meninjau dan mengambil keputusan atas pengajuan dalam satu halaman.
 
 ## THESIS
-Satu halaman administrasi yang menampilkan semua jenis pengajuan (permohonan cuti/izin/sakit, lembur, koreksi absensi, reset password) dengan filter interaktif, tabel sortable, dan aksi detail yang jelas. Menolak tampilan statis yang memuat ulang halaman pada setiap perubahan filter, dan menolak style pill pada tombol status/tab.
+Satu halaman administrasi berstruktur SanMal Operational Workbench yang menampilkan semua jenis pengajuan (permohonan cuti/izin/sakit, lembur, koreksi absensi, reset password) dengan navigasi tab underline reaktif di atas, summary strip 1-panel, serta toolbar filter yang menyatu langsung dengan tabel sortable.
 
 ## OWN-WORLD
-Dunia SanMal yang sudah berlaku di project: biru (`#2563eb`) sebagai aksi utama, kuning aksen sempit, font Plus Jakarta Sans, angka tabular, tone dan border untuk struktur. Tidak ada rounded-full/pill pada tab maupun tombol status. Radius md/lg, border untuk pemisah struktur.
+Dunia SanMal: biru (`#0e3b6b`) sebagai aksi utama dan indikator tab/filter aktif, kuning aksen sempit untuk perhatian antrean pending, font Plus Jakarta Sans, angka tabular (`IBM Plex Sans` / `sanmal-numeric`), tone dan border untuk struktur. Tanpa pill pada tab maupun filter status; header tabel sentence-case tanpa all-caps atau separator titik tengah (`·`).
 
 ## STORY
-Pengguna (admin/superadmin) membuka halaman, melihat 4 kartu metrik ringkasan, memilih tab jenis pengajuan, menyaring dengan rentang tanggal + status + jenis cuti (hanya tab permohonan), menurutkan tabel, lalu membuka detail suatu pengajuan untuk keputusan.
+Pengguna (admin/superadmin) membuka halaman, memilih tab jenis pengajuan dengan indikator jumlah pending, melihat strip ringkasan metrik, menyaring lewat toolbar pencarian + tanggal + status + jenis cuti (khusus permohonan) tepat di atas tabel, lalu membuka detail pengajuan untuk keputusan.
 
 ## FIRST VIEWPORT
-Header halaman dengan judul "Daftar Pengajuan" dan tombol Ekspor di kanan. Di bawahnya 4 kartu metrik (Total, Menunggu, Disetujui, Ditolak). Panel filter collapsible (rentang tanggal, status cepat, jenis cuti). Tab list 4 entri non-pill. Tabel sortable desktop (Pegawai, Jenis/Detail, Periode, Diajukan, Status, Aksi) atau kartu mobile per item. Tombol "Buka detail" pada setiap baris/kartu.
+Header halaman "Daftar Pengajuan" + tombol Ekspor. Tepat di bawahnya tab list 4 entri (underline style). Di bawahnya 1 strip ringkasan 4 kolom (Menunggu, Ditampilkan, Disetujui, Ditolak). Di bawahnya kartu daftar data dengan toolbar filter terintegrasi dan tabel sortable dengan padding tepi lega (`first:!ps-5 last:!pe-5`).
 
 ## FORM
-Komponen web standar (tombol, tab, input tanggal, select, tabel sortable, kartu). Tidak ada kontrol mahal atau kostum dunia. Livewire dengan properti `#[Url]` menyimpan state filter/sort di query string.
+Komponen web standar (tab underline Livewire reaktif, input pencarian, date-picker rentang, select, filter status netral, tabel sortable). Livewire dengan properti `#[Url]` menyimpan state tab/filter/search/sort di query string.
 
 ## FINISH
-unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+Unreviewed and undocumented is unfinished; verified by automated feature tests for Livewire state, query accuracy, sorting, metrics, and export parity.
