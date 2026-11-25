@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Pengajuan — Admin (mockup)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
+    .sanmal-brand { color: #2563eb; }
+    .bg-sanmal-brand { background-color: #2563eb; }
+    .border-sanmal-brand { border-color: #2563eb; }
+    .tab-active { background: #2563eb; color: #ffffff; }
+    .tab-inactive { border-color: #e5e7eb; color: #6b7280; }
+    .tab-inactive:hover { border-color: #2563eb; color: #111827; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .badge-pending { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-approved { background: #d1fae5; color: #065f46; border: 1px solid #67e8f9; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
+    .dot-pending { background: #f59e0b; box-shadow: 0 0 0 1px rgba(0,0,0,0.05); }
+    .dot-approved { background: #10b981; box-shadow: 0 0 0 1px rgba(0,0,0,0.05); }
+    .dot-rejected { background: #ef4444; box-shadow: 0 0 0 1px rgba(0,0,0,0.05); }
+    .num { font-variant-numeric: tabular-nums; }
+    .filter-pill { border-radius: 6px; } /* non-pill, sesuai design system */
+  </style>
+</head>
+<body class="bg-[#f3f4f6] text-[#111827]">
+
+  <!-- Page header -->
+  <header class="bg-white border-b border-[#e5e7eb] px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-[#111827]">Daftar Pengajuan</h1>
+        <p class="text-sm text-[#6b7280]">Tinjau dan keputusan semua permohonan persetujuan dalam satu halaman.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-white bg-[#2563eb] rounded border border-transparent hover:bg-[#1d4ed8] transition-colors">
+          Ekspor <span aria-hidden="true" style="font-size:0.875em;">&#9654;</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Flash message placeholder -->
+    <div class="mb-4" style="min-height:1.5rem;"></div>
+
+    <!-- Metrik -->
+    <section class="grid grid-cols-2 gap-2 sm:grid-cols-4 mb-6" aria-label="Ringkasan pengajuan">
+      <div class="bg-white border border-[#e5e7eb] rounded-lg p-3">
+        <p class="text-xs text-[#6b7280]">Total</p>
+        <p class="text-base font-semibold text-[#111827] num" title="Semua antrean, di luar filter dan periode">124</p>
+      </div>
+      <div class="bg-white border border-[#e5e7eb] rounded-lg p-3">
+        <p class="text-xs text-[#6b7280]">Menunggu</p>
+        <p class="text-base font-semibold text-[#92400e] num" title="Semua antrean, di luar filter dan periode">18</p>
+      </div>
+      <div class="bg-white border border-[#e5e7eb] rounded-lg p-3">
+        <p class="text-xs text-[#6b7280]">Disetujui</p>
+        <p class="text-base font-semibold text-[#065f46] num" title="Jumlah sesuai filter dan periode">64</p>
+      </div>
+      <div class="bg-white border border-[#e5e7eb] rounded-lg p-3">
+        <p class="text-xs text-[#6b7280]">Ditolak</p>
+        <p class="text-base font-semibold text-[#991b1b] num" title="Jumlah sesuai filter dan periode">22</p>
+      </div>
+    </section>
+
+    <!-- Panel filter (collapsible, draft + Terapkan + Reset) -->
+    <div class="bg-white border border-[#e5e7eb] rounded-lg p-4 mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold text-[#111827]">Filter</h2>
+        <button class="text-sm text-[#2563eb] font-semibold hover:underline">1 filter aktif</button>
+      </div>
+      <form class="grid grid-cols-2 gap-4 sm:grid-cols-4 items-end">
+        <div class="col-span-2 sm:col-span-1">
+          <label class="block text-xs font-medium text-[#374151] mb-1">Rentang tanggal periode</label>
+          <input type="date" class="w-full border border-[#e5e7eb] rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] focus:border-[#2563eb]">
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <label class="block text-xs font-medium text-[#374151] mb-1">s/d</label>
+          <input type="date" class="w-full border border-[#e5e7eb] rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] focus:border-[#2563eb]">
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <label class="block text-xs font-medium text-[#374151] mb-1">Jenis cuti (hanya tab permohonan)</label>
+          <select class="w-full border border-[#e5e7eb] rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] focus:border-[#2563eb]">
+            <option>Semua</option>
+            <option>Cuti Tahunan</option>
+            <option>Sakit</option>
+            <option>Izin</option>
+          </select>
+        </div>
+        <div class="col-span-2 sm:col-span-1 flex gap-2">
+          <button type="button" class="flex-1 border border-[#e5e7eb] rounded-md px-3 py-2 text-sm font-medium text-[#374151] bg-white hover:bg-[#f9fafb] hover:border-[#2563eb] transition-colors">Terapkan Filter</button>
+          <button type="button" class="flex-1 border border-transparent rounded-md px-3 py-2 text-sm font-medium text-[#6b7280] hover:text-[#111827] transition-colors">Reset filter</button>
+        </div>
+      </form>
+
+      <!-- Filter cepat status, bentuk non-pill (bukan rounded-full) -->
+      <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter cepat status pengajuan">
+        <button class="filter-pill px-3 py-1.5 text-xs font-semibold border border-[#e5e7eb] text-[#374151] bg-white hover:border-[#2563eb] hover:text-[#2563eb] transition-colors">Semua</button>
+        <button class="filter-pill px-3 py-1.5 text-xs font-semibold border border-[#2563eb] text-[#2563eb] bg-[#2563eb]/5 hover:bg-[#2563eb]/10 transition-colors" aria-pressed="true">
+          Menunggu <span class="dot dot-pending" aria-hidden="true"></span>
+        </button>
+        <button class="filter-pill px-3 py-1.5 text-xs font-semibold border border-[#e5e7eb] text-[#374151] bg-white hover:border-[#2563eb] hover:text-[#2563eb] transition-colors">
+          Disetujui <span class="dot dot-approved" aria-hidden="true"></span>
+        </button>
+        <button class="filter-pill px-3 py-1.5 text-xs font-semibold border border-[#e5e7eb] text-[#374151] bg-white hover:border-[#2563eb] hover:text-[#2563eb] transition-colors">
+          Ditolak <span class="dot dot-rejected" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab list (non-pill, sesuai design system SanMal) -->
+    <div class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Pilih jenis pengajuan">
+      <a href="#" class="tab-active rounded-md px-3.5 py-2 text-sm font-semibold">Permohonan Cuti/Izin/Sakit</a>
+      <a href="#" class="tab-inactive rounded-md px-3.5 py-2 text-sm font-semibold">Lembur</a>
+      <a href="#" class="tab-inactive rounded-md px-3.5 py-2 text-sm font-semibold">Koreksi Absensi</a>
+      <a href="#" class="tab-inactive rounded-md px-3.5 py-2 text-sm font-semibold">Permintaan Reset Password</a>
+    </div>
+
+    <!-- Desktop: tabel sortable -->
+    <div class="hidden md:block overflow-hidden rounded-lg border border-[#e5e7eb] bg-white">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-[#f9fafb]">
+            <tr>
+              <th class="px-4 py-3 font-semibold text-[#6b7280] border-b border-[#e5e7eb]">Pegawai <span class="text-[#9ca3af] ml-0.5">&#8593;&#8595;</span></th>
+              <th class="px-4 py-3 font-semibold text-[#6b7280] border-b border-[#e5e7eb]">Jenis / Detail</th>
+              <th class="px-4 py-3 font-semibold text-[#6b7280] border-b border-[#e5e7eb] num">Periode</th>
+              <th class="px-4 py-3 font-semibold text-[#6b7280] border-b border-[#e5e7eb] num">Diajukan <span class="text-[#9ca3af] ml-0.5">&#8595;</span></th>
+              <th class="px-4 py-3 font-semibold text-[#6b7280] border-b border-[#e5e7eb]">Status</th>
+              <th class="px-4 py-3 font-semibold text-[#6b7280] border-b border-[#e5e7eb] text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#e5e7eb]">
+            <tr class="hover:bg-[#f9fafb] transition-colors">
+              <td class="px-4 py-3 font-medium text-[#111827]">Andi Setiawan</td>
+              <td class="px-4 py-3 text-[#6b7280]">Cuti Tahunan</td>
+              <td class="px-4 py-3 text-[#6b7280] num">01/12/2026 – 05/12/2026</td>
+              <td class="px-4 py-3 text-[#6b7280] num text-xs">25/11/2026 08:12</td>
+              <td class="px-4 py-3"><span class="badge badge-pending"><span class="dot dot-pending" aria-hidden="true"></span>Menunggu</span></td>
+              <td class="px-4 py-3 text-right"><a class="text-[#2563eb] text-sm font-medium hover:underline transition-colors" href="#">Buka detail</a></td>
+            </tr>
+            <tr class="hover:bg-[#f9fafb] transition-colors">
+              <td class="px-4 py-3 font-medium text-[#111827]">Budi Santoso</td>
+              <td class="px-4 py-3 text-[#6b7280]">Lembur</td>
+              <td class="px-4 py-3 text-[#6b7280] num">02/12/2026</td>
+              <td class="px-4 py-3 text-[#6b7280] num text-xs">24/11/2026 17:30</td>
+              <td class="px-4 py-3"><span class="badge badge-approved"><span class="dot dot-approved" aria-hidden="true"></span>Disetujui</span></td>
+              <td class="px-4 py-3 text-right"><a class="text-[#2563eb] text-sm font-medium hover:underline transition-colors" href="#">Buka detail</a></td>
+            </tr>
+            <tr class="hover:bg-[#f9fafb] transition-colors">
+              <td class="px-4 py-3 font-medium text-[#111827]"]>Citra Lestari</td>
+              <td class="px-4 py-3 text-[#6b7280]">Koreksi Absensi</td>
+              <td class="px-4 py-3 text-[#6b7280] num">30/11/2026</td>
+              <td class="px-4 py-3 text-[#6b7280] num text-xs">23/11/2026 09:05</td>
+              <td class="px-4 py-3"><span class="badge badge-rejected"><span class="dot dot-rejected" aria-hidden="true"></span>Ditolak</span></td>
+              <td class="px-4 py-3 text-right"><a class="text-[#2563eb] text-sm font-medium hover:underline transition-colors" href="#">Buka detail</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="border-t border-[#e5e7eb] bg-white px-4 py-3 flex items-center justify-between">
+        <span class="text-xs text-[#6b7280] num">1–3 dari 124</span>
+        <div class="flex gap-1 text-xs">
+          <span class="px-2 py-1 border border-[#e5e7eb] rounded text-[#6b7280]">Sebelumnya</span>
+          <span class="px-2 py-1 border border-[#2563eb] text-[#2563eb] bg-[#2563eb]/5 rounded font-medium">1</span>
+          <span class="px-2 py-1 border border-[#e5e7eb] rounded text-[#6b7280] hover:bg-[#f9fafb] transition-colors">2</span>
+          <span class="px-2 py-1 border border-[#e5e7eb] rounded text-[#6b7280] hover:bg-[#f9fafb] transition-colors">3</span>
+          <span class="px-2 py-1 border border-[#e5e7eb] rounded text-[#6b7280] hover:bg-[#f9fafb] transition-colors">Selanjutnya</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile: kartu per item -->
+    <div class="md:hidden space-y-3">
+      <article class="bg-white border border-[#e5e7eb] rounded-lg p-4 transition-all hover:-translate-y-0.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-base font-semibold text-[#111827]">Andi Setiawan</h2>
+            <p class="mt-1 text-sm text-[#6b7280]">Cuti Tahunan</p>
+            <p class="mt-0.5 text-xs text-[#6b7280] num">01/12/2026 – 05/12/2026 · Diajukan 25/11/2026</p>
+          </div>
+          <span class="badge badge-pending"><span class="dot dot-pending" aria-hidden="true"></span>Menunggu</span>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <a class="text-[#2563eb] text-sm font-medium hover:underline transition-colors" href="#">Buka detail</a>
+        </div>
+      </article>
+      <article class="bg-white border border-[#e5e7eb] rounded-lg p-4 transition-all hover:-translate-y-0.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-base font-semibold text-[#111827]">Budi Santoso</h2>
+            <p class="mt-1 text-sm text-[#6b7280]">Lembur</p>
+            <p class="mt-0.5 text-xs text-[#6b7280] num">02/12/2026 · Diajukan 24/11/2026</p>
+          </div>
+          <span class="badge badge-approved"><span class="dot dot-approved" aria-hidden="true"></span>Disetujui</span>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <a class="text-[#2563eb] text-sm font-medium hover:underline transition-colors" href="#">Buka detail</a>
+        </div>
+      </article>
+      <article class="bg-white border border-[#e5e7eb] rounded-lg p-4 transition-all hover:-translate-y-0.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-base font-semibold text-[#111827]">Citra Lestari</h2>
+            <p class="mt-1 text-sm text-[#6b7280]">Koreksi Absensi</td>
+            <p class="mt-0.5 text-xs text-[#6b7280] num">30/11/2026 · Diajukan 23/11/2026</p>
+          </div>
+          <span class="badge badge-rejected"><span class="dot dot-rejected" aria-hidden="true"></span>Ditolak</span>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <a class="text-[#2563eb] text-sm font-medium hover:underline transition-colors" href="#">Buka detail</a>
+        </div>
+      </article>
+      <div class="pt-2"></div> <!-- pagination mobile placeholder -->
+    </div>
+  </div>
+</body>
+</html>

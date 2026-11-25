@@ -215,3 +215,35 @@ it('falls back to created_at for an unknown sort column from the query string', 
 
     $response->assertOk();
 });
+
+it('shows empty state when a tab has no items', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    Employee::create(['user_id' => $admin->id]);
+
+    $response = $this->actingAs($admin)->get(route('admin.pengajuan', ['tab' => 'lembur']));
+
+    $response->assertOk();
+    $response->assertSee('Tidak ada pengajuan pada filter ini.');
+});
+
+it('leave type filter applies only to the permohonan tab', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    $employee = Employee::create(['user_id' => $admin->id]);
+    $leaveType = LeaveType::query()->create(['code' => 'CTH', 'name' => 'Cuti Tahunan', 'is_active' => true]);
+    LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => now()->toDateString(),
+        'end_date' => now()->toDateString(),
+        'reason' => 'Keperluan pengujian',
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class, ['tab' => 'lembur', 'leave_type_id' => $leaveType->id]);
+
+    expect($component->instance()->items)->toHaveCount(0);
+});

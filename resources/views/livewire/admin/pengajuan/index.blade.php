@@ -22,24 +22,7 @@
             <x-ui.metric :label="__('Ditolak')" :value="number_format($this->metrics['rejected'] ?? 0)" icon="x-circle" tone="danger" hint="{{ __('Jumlah sesuai filter dan periode') }}" />
         </section>
 
-        @php
-            $activeCount = 0;
-            if (filled($this->status)) {
-                $activeCount++;
-            }
-            if (filled($this->from)) {
-                $activeCount++;
-            }
-            if (filled($this->to)) {
-                $activeCount++;
-            }
-            if ($this->leave_type_id !== null) {
-                $activeCount++;
-            }
-            $filterSummary = $activeCount > 0 ? $activeCount.' '.__('filter aktif') : null;
-        @endphp
-
-        <x-admin.filter-panel :collapsible="true" :summary="$filterSummary" padding="p-4 md:p-5">
+        <x-admin.filter-panel :collapsible="true" :summary="$this->activeFilterSummary()" padding="p-4 md:p-5">
             <form wire:submit.prevent="applyFilters"
                 class="mt-4 flex flex-wrap items-end gap-3 border-t border-sanmal-border pt-4 dark:border-sanmal-border-dark"
             >
@@ -87,8 +70,8 @@
                         wire:click="setStatus('{{ $statusValue }}')"
                         aria-pressed="{{ $isActive ? 'true' : 'false' }}"
                         class="{{ $isActive
-                            ? 'sanmal-status-pill '.$pillModifierClass.' !h-8 !rounded-full !px-3 !text-xs !font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors'
-                            : '!h-8 !rounded-full !px-3 !text-xs !font-medium inline-flex items-center gap-1.5 whitespace-nowrap border border-sanmal-border bg-sanmal-surface-card text-sanmal-text-secondary hover:!border-sanmal-brand-blue hover:!text-sanmal-text-primary transition-colors' }}"
+                            ? 'sanmal-status-pill '.$pillModifierClass.' !h-8 !rounded-md !px-3 !text-xs !font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors'
+                            : '!h-8 !rounded-md !px-3 !text-xs !font-medium inline-flex items-center gap-1.5 whitespace-nowrap border border-sanmal-border bg-sanmal-surface-card text-sanmal-text-secondary hover:!border-sanmal-brand-blue hover:!text-sanmal-text-primary transition-colors' }}"
                     >
                         @if ($statusValue === 'pending')
                             <span class="size-1.5 rounded-full bg-[var(--sanmal-brand-yellow-deep)] dark:bg-[var(--sanmal-warning-text)]"></span>
