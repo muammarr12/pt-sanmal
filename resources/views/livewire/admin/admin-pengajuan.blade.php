@@ -31,8 +31,8 @@
                     name="from"
                     end-name="to"
                     :label="__('Rentang tanggal periode')"
-                    wire:model="draftFrom"
-                    end-wire:model="draftTo"
+                    start-model="draftFrom"
+                    end-model="draftTo"
                 />
                 @if ($this->tab === 'permohonan')
                     <select wire:model="draftLeaveTypeId" class="!h-10 !rounded-md !px-3 !py-2 !text-[13px] border border-sanmal-border text-sanmal-text-secondary hover:!border-sanmal-brand-blue bg-sanmal-surface-card focus:!border-sanmal-brand-blue focus:outline-none">
@@ -82,9 +82,10 @@
                         $isActive = $this->status === $statusValue;
                         $pillModifierClass = $statusValue !== '' ? 'sanmal-status-pill--'.$statusValue : '';
                     @endphp
-                    <a
+                    <button
+                        type="button"
                         wire:click="setStatus('{{ $statusValue }}')"
-                        @if ($isActive) aria-current="page" @endif
+                        aria-pressed="{{ $isActive ? 'true' : 'false' }}"
                         class="{{ $isActive
                             ? 'sanmal-status-pill '.$pillModifierClass.' !h-10 !rounded-full !px-3.5 !py-2 !text-[13px] !font-semibold !shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors'
                             : '!h-10 !rounded-full !px-3.5 !py-2 !text-[13px] !font-medium !shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap border border-sanmal-border !bg-sanmal-surface-card !text-sanmal-text-secondary hover:!border-sanmal-brand-blue hover:!text-sanmal-text-primary' }}"
@@ -99,7 +100,7 @@
                             @endif
                         @endif
                         <span>{{ $statusLabel }}</span>
-                    </a>
+                    </button>
                 @endforeach
             </div>
         </x-admin.filter-panel>
@@ -185,28 +186,31 @@
         </div>
 
         <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
-            <div class="overflow-x-auto" role="region" aria-label="{{ __('Daftar pengajuan; geser horizontal untuk melihat seluruh kolom') }}" tabindex="0">
+            <div class="overflow-x-auto" role="region" aria-labelledby="admin-pengajuan-table-caption" tabindex="0">
                 <table class="sanmal-table w-full text-left text-sm">
+                    <caption id="admin-pengajuan-table-caption" class="sr-only">{{ __('Daftar pengajuan') }}</caption>
                     <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-[var(--sanmal-text-secondary)]">
                         <tr>
-                            <th scope="col" class="px-3 py-2 cursor-pointer select-none hover:bg-sanmal-surface-secondary/30"
-                                wire:click="sortBy('employee_name')">
-                                {{ __('Pegawai') }}
-                                @if ($this->sort_by === 'employee_name')
-                                    <span class="ml-1 text-[var(--sanmal-text-muted)]">
-                                        @if ($this->sort_direction === 'asc') ▲ @else ▼ @endif
+                            @php
+                                $isSortedByEmployee = $this->sort_by === 'employee_name';
+                                $isSortedByCreated = $this->sort_by === 'created_at';
+                            @endphp
+                            <th scope="col" @if ($isSortedByEmployee) aria-sort="{{ $this->sort_direction === 'asc' ? 'ascending' : 'descending' }}" @endif class="p-0">
+                                <button type="button" wire:click="sortBy('employee_name')" class="inline-flex w-full items-center gap-1 px-3 py-2 text-left transition-colors hover:bg-sanmal-surface-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">
+                                    {{ __('Pegawai') }}
+                                    <span aria-hidden="true" class="text-[var(--sanmal-text-muted)]">
+                                        {{ $isSortedByEmployee ? ($this->sort_direction === 'asc' ? '▲' : '▼') : '' }}
                                     </span>
-                                @endif
+                                </button>
                             </th>
                             <th scope="col" class="px-3 py-2">{{ __('Detail') }}</th>
-                            <th scope="col" class="px-3 py-2 cursor-pointer select-none hover:bg-sanmal-surface-secondary/30"
-                                wire:click="sortBy('created_at')">
-                                {{ __('Diajukan') }}
-                                @if ($this->sort_by === 'created_at')
-                                    <span class="ml-1 text-[var(--sanmal-text-muted)]">
-                                        @if ($this->sort_direction === 'asc') ▲ @else ▼ @endif
+                            <th scope="col" @if ($isSortedByCreated) aria-sort="{{ $this->sort_direction === 'asc' ? 'ascending' : 'descending' }}" @endif class="p-0">
+                                <button type="button" wire:click="sortBy('created_at')" class="inline-flex w-full items-center gap-1 px-3 py-2 text-left transition-colors hover:bg-sanmal-surface-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">
+                                    {{ __('Diajukan') }}
+                                    <span aria-hidden="true" class="text-[var(--sanmal-text-muted)]">
+                                        {{ $isSortedByCreated ? ($this->sort_direction === 'asc' ? '▲' : '▼') : '' }}
                                     </span>
-                                @endif
+                                </button>
                             </th>
                             <th scope="col" class="px-3 py-2">{{ __('Status') }}</th>
                             <th scope="col" class="px-3 py-2 text-right">{{ __('Aksi') }}</th>

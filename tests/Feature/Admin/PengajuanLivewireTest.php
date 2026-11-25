@@ -1,10 +1,13 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Livewire\Admin\AdminPengajuan;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\PasswordResetRequest;
 use App\Models\User;
+use Livewire\Livewire;
 
 it('mounts with default tab permohonan and loads items', function () {
     $admin = User::factory()->create();
@@ -100,4 +103,114 @@ it('shows sort direction arrow on Diajukan column by default', function () {
 
     $response->assertOk();
     $response->assertSee('▼'); // Default sort is desc
+});
+
+it('setStatus updates status filter and resets page without error', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+
+    $this->actingAs($admin);
+
+    Livewire::test(AdminPengajuan::class)
+        ->call('setStatus', 'approved')
+        ->assertHasNoErrors()
+        ->assertSet('status', 'approved');
+});
+
+it('setStatus switches status and keeps page at 1', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class)
+        ->call('gotoPage', 3)
+        ->call('setStatus', 'pending')
+        ->assertHasNoErrors();
+
+    $component->call('setStatus', 'approved')
+        ->assertHasNoErrors()
+        ->assertSet('status', 'approved')
+        ->assertSet('paginators.page', 1);
+});
+
+it('applies status filter on reset password tab', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+
+    $pendingUser = User::factory()->create([
+        'role' => UserRole::Employee->value,
+        'name' => 'Pegawai Pending',
+        'is_active' => true,
+    ]);
+    $approvedUser = User::factory()->create([
+        'role' => UserRole::Employee->value,
+        'name' => 'Pegawai Approved',
+        'is_active' => true,
+    ]);
+
+    PasswordResetRequest::query()->create(['user_id' => $pendingUser->id, 'status' => 'pending']);
+    PasswordResetRequest::query()->create(['user_id' => $approvedUser->id, 'status' => 'approved']);
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class)
+        ->set('tab', 'reset-password')
+        ->set('status', 'pending');
+
+    expect($component->instance()->items)->toHaveCount(1)
+        ->and($component->instance()->items->first()->user_id)->toBe($pendingUser->id);
+});
+
+it('sorts by employee name through the user relation', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    Employee::create(['user_id' => $admin->id]);
+    $leaveType = LeaveType::query()->create(['code' => 'CTH', 'name' => 'Cuti Tahunan', 'is_active' => true]);
+
+    foreach (['Zebra' => 'EMP-Z', 'Anwar' => 'EMP-A'] as $name => $number) {
+        $user = User::factory()->create(['name' => $name, 'is_active' => true]);
+        $employee = Employee::create(['user_id' => $user->id, 'employee_number' => $number]);
+        LeaveRequest::query()->create([
+            'employee_id' => $employee->id,
+            'leave_type_id' => $leaveType->id,
+            'start_date' => now()->toDateString(),
+            'end_date' => now()->toDateString(),
+            'reason' => 'Keperluan pengujian urutan',
+            'status' => 'pending',
+        ]);
+    }
+
+    $this->actingAs($admin);
+
+    $response = $this->actingAs($admin)->get(route('admin.pengajuan', [
+        'tab' => 'permohonan',
+        'sort_by' => 'employee_name',
+        'sort_direction' => 'asc',
+    ]));
+    $response->assertOk();
+
+    $component = Livewire::test(AdminPengajuan::class)
+        ->set('sort_by', 'employee_name')
+        ->set('sort_direction', 'asc');
+
+    $names = $component->instance()->items
+        ->map(fn ($item) => $item->employee?->user?->name)
+        ->all();
+
+    expect($names)->toBe(['Anwar', 'Zebra']);
+});
+
+it('falls back to created_at for an unknown sort column from the query string', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    Employee::create(['user_id' => $admin->id]);
+
+    $response = $this->actingAs($admin)->get(route('admin.pengajuan', [
+        'tab' => 'permohonan',
+        'sort_by' => 'no_such_column',
+        'sort_direction' => 'desc',
+    ]));
+
+    $response->assertOk();
 });

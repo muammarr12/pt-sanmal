@@ -9,6 +9,7 @@ use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
 use App\Support\Reporting\ExportRangeOptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
@@ -18,6 +19,8 @@ use Livewire\WithPagination;
 class AdminPengajuan extends Component
 {
     use WithPagination;
+
+    private const SORTABLE_COLUMNS = ['created_at', 'employee_name'];
 
     #[Url]
     public string $tab = 'permohonan';
@@ -56,6 +59,14 @@ class AdminPengajuan extends Component
         $validTabs = ['permohonan', 'lembur', 'koreksi-absensi', 'reset-password'];
         if (! in_array($this->tab, $validTabs, true)) {
             $this->tab = 'permohonan';
+        }
+
+        if (! in_array($this->sort_by, self::SORTABLE_COLUMNS, true)) {
+            $this->sort_by = 'created_at';
+        }
+
+        if (! in_array($this->sort_direction, ['asc', 'desc'], true)) {
+            $this->sort_direction = 'desc';
         }
 
         $this->syncDraftFromApplied();
@@ -117,6 +128,12 @@ class AdminPengajuan extends Component
         $this->draftFrom = '';
         $this->draftTo = '';
         $this->draftLeaveTypeId = null;
+        $this->resetPage();
+    }
+
+    public function setStatus(string $status): void
+    {
+        $this->status = $status;
         $this->resetPage();
     }
 
@@ -221,9 +238,8 @@ class AdminPengajuan extends Component
         if ($this->leave_type_id !== null) {
             $query->where('leave_type_id', $this->leave_type_id);
         }
-        $query->orderBy($this->sort_by, $this->sort_direction);
 
-        return $query->paginate(20);
+        return $this->applySorting($query, 'leave_requests')->paginate(20);
     }
 
     private function loadLembur()
@@ -238,9 +254,8 @@ class AdminPengajuan extends Component
         if ($this->to !== '') {
             $query->whereDate('end_date', '<=', $this->to);
         }
-        $query->orderBy($this->sort_by, $this->sort_direction);
 
-        return $query->paginate(20);
+        return $this->applySorting($query, 'overtime_requests')->paginate(20);
     }
 
     private function loadKoreksiAbsensi()
@@ -249,19 +264,42 @@ class AdminPengajuan extends Component
         if ($this->status !== '') {
             $query->where('status', $this->status);
         }
-        $query->orderBy($this->sort_by, $this->sort_direction);
 
-        return $query->paginate(20);
+        return $this->applySorting($query, 'attendance_corrections')->paginate(20);
     }
 
     private function loadResetPassword()
     {
         $actor = Auth::user();
         $query = PasswordResetRequest::query()->latest()
-            ->when($actor?->isAdmin(), fn ($q) => $q->whereHas('user', fn ($u) => $u->where('role', UserRole::Employee->value)));
-        $query->orderBy($this->sort_by, $this->sort_direction);
+            ->when($actor?->isAdmin(), fn ($q) => $q->whereHas('user', fn ($u) => $u->where('role', UserRole::Employee->value)))
+            ->when($this->status !== '', fn ($q) => $q->where('status', $this->status));
 
-        return $query->paginate(20);
+        return $this->applySorting($query, 'password_reset_requests')->paginate(20);
+    }
+
+    /**
+     * Urutkan daftar berdasarkan kolom yang dipilih. Nama pegawai diambil dari
+     * users.name, sehingga perlu join karena tidak ada kolom nama di tabel utama.
+     *
+     * @param  'leave_requests'|'overtime_requests'|'attendance_corrections'|'password_reset_requests'  $table
+     */
+    private function applySorting(Builder $query, string $table): Builder
+    {
+        if ($this->sort_by !== 'employee_name') {
+            return $query->orderBy($this->sort_by, $this->sort_direction);
+        }
+
+        $query->select($table.'.*');
+
+        if ($table === 'password_reset_requests') {
+            $query->join('users', 'users.id', '=', $table.'.user_id');
+        } else {
+            $query->join('employees', 'employees.id', '=', $table.'.employee_id')
+                ->join('users', 'users.id', '=', 'employees.user_id');
+        }
+
+        return $query->orderBy('users.name', $this->sort_direction);
     }
 
     private function metricsPermohonan(): array

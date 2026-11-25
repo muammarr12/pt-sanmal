@@ -71,7 +71,7 @@
                 <p
                     x-show="unreadCount > 0"
                     class="mt-0.5 text-xs text-sanmal-text-muted"
-                    x-text="__(':count belum dibaca', { count: unreadCount > 99 ? '99+' : unreadCount })"
+                    x-text="@js(__(':count belum dibaca')).replace(':count', unreadCount > 99 ? '99+' : unreadCount)"
                 ></p>
                 <p
                     x-show="unreadCount === 0"
