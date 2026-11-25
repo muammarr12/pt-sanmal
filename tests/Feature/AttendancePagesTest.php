@@ -132,10 +132,10 @@ test('attendance history shows an initially collapsed collapsible filter above e
         ->and($html)->toContain('class="flex w-full min-w-0 flex-row justify-end gap-2 sm:w-auto"');
 });
 
-test('attendance history presents saved selfie availability in plain language', function () {
+test('attendance history renders clickable photo preview and modal with download button without saved-photo text', function () {
     $employee = userWithRole(UserRole::Employee);
 
-    AttendanceRecord::create([
+    $record = AttendanceRecord::create([
         'employee_id' => $employee->employee->id,
         'type' => AttendanceType::ClockIn,
         'work_type' => WorkType::Office,
@@ -145,12 +145,32 @@ test('attendance history presents saved selfie availability in plain language', 
         'selfie_path' => 'selfies/'.$employee->employee->id.'/attendance.jpg',
     ]);
 
-    $this->actingAs($employee)
+    $response = $this->actingAs($employee)
         ->get(route('riwayat-absensi.index'))
         ->assertOk()
-        ->assertSee(__('Foto tersimpan'))
+        ->assertSee(route('riwayat-absensi.selfie', $record), false)
+        ->assertSee('aria-controls="attendance-photo-preview-dialog"', false)
+        ->assertSee('id="attendance-photo-preview-dialog"', false)
+        ->assertSee(__('Unduh foto'))
         ->assertSee('1 aktivitas')
+        ->assertDontSee(__('Foto tersimpan'))
+        ->assertDontSee(__('Foto tersimpan di Drive'))
         ->assertDontSee(__('Foto tersedia'));
+
+    preg_match('/data-photo="([^"]+)"/', $response->getContent(), $photoMatches);
+    expect($photoMatches)->toHaveKey(1);
+
+    $photoPayload = json_decode(base64_decode($photoMatches[1]), true, flags: JSON_THROW_ON_ERROR);
+    expect($photoPayload['url'])->toBe(route('riwayat-absensi.selfie', $record))
+        ->and($photoPayload['downloadUrl'])->toBe(route('riwayat-absensi.selfie.download', $record));
+
+    preg_match('/data-event="([^"]+)"/', $response->getContent(), $matches);
+    expect($matches)->toHaveKey(1);
+
+    $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
+    expect($payload)->not->toHaveKey('photoUrl')
+        ->and($payload)->not->toHaveKey('photoDownloadUrl')
+        ->and($payload)->not->toHaveKey('photoInDrive');
 });
 
 test('attendance history hides pagination when the selected range has one page', function () {
