@@ -75,4 +75,11 @@ class AdminPasswordResetRequestController extends Controller
 
         return back()->with('status', 'Permintaan reset password ditolak.');
     }
+
+    public function show(PasswordResetRequest $passwordResetRequest): View
+    {
+        $passwordResetRequest->load(['user.employee', 'reviewer']);
+
+        return view('livewire.admin.pengajuan.show.reset-password', compact('passwordResetRequest'));
+    }
 }

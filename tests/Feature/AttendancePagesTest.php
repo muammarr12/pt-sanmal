@@ -469,8 +469,7 @@ test('admins retain personal employee navigation alongside grouped administratio
         ->assertSee(__('Permohonan Saya'))
         ->assertSee(__('Lembur Saya'))
         ->assertSee(__('Aktivitas Saya'))
-        ->assertSee(__('Operasional'))
-        ->assertSee(__('Persetujuan'))
+        ->assertSee(__('Administrasi'))
         ->assertSee(__('Data Master'))
         ->assertSee(__('Sistem'))
         ->assertSee(__('Audit Log'))
@@ -544,8 +543,8 @@ test('collapsed admin sidebar keeps every navigation item visible as an icon', f
     @$document->loadHTML($response->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(17)
-        ->and(substr_count($response->getContent(), 'data-test="sidebar-group-separator"'))->toBe(5)
+    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(14)
+        ->and(substr_count($response->getContent(), 'data-test="sidebar-group-separator"'))->toBe(3)
         ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:not-in-data-flux-sidebar-group-dropdown:hidden')
         ->and($response->getContent())->toContain('data-flux-sidebar-item')
         ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:hidden')

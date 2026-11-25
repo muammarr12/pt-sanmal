@@ -35,7 +35,7 @@ class AdminAttendanceCorrectionController extends Controller
     {
         $attendanceCorrection->load(['employee.user', 'attendanceRecord.approvedCorrection', 'sessionAnchor', 'generatedAttendanceRecord', 'reviewedBy']);
 
-        return view('pages::admin.koreksi-absensi.show', ['correction' => $attendanceCorrection]);
+        return view('livewire.admin.pengajuan.show.koreksi-absensi', ['correction' => $attendanceCorrection]);
     }
 
     public function correctTimestamp(Request $request, AttendanceRecord $record): RedirectResponse

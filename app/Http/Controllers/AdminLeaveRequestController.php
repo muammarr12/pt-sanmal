@@ -22,6 +22,8 @@ class AdminLeaveRequestController extends Controller
             'status' => ['nullable', 'string', Rule::in(array_column(LeaveRequestStatus::cases(), 'value'))],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'sort_by' => ['nullable', 'string', Rule::in(['pegawai', 'jenis', 'periode', 'diajukan', 'status'])],
+            'sort_direction' => ['nullable', 'string', Rule::in(['asc', 'desc'])],
         ], [
             'to.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.',
         ]);
@@ -38,6 +40,20 @@ class AdminLeaveRequestController extends Controller
             $to = $today->toDateString();
         }
 
+        $sortBy = isset($validated['sort_by']) ? (string) $validated['sort_by'] : 'diajukan';
+        $sortDirection = isset($validated['sort_direction']) ? (string) $validated['sort_direction'] : 'desc';
+
+        $allowedSortColumns = [
+            'pegawai' => 'employee_id',
+            'jenis' => 'leave_type_id',
+            'periode' => 'start_date',
+            'diajukan' => 'created_at',
+            'status' => 'status',
+        ];
+
+        $sortColumn = $allowedSortColumns[$sortBy] ?? 'created_at';
+        $sortDirection = in_array($sortDirection, ['asc', 'desc'], true) ? $sortDirection : 'desc';
+
         $query = LeaveRequest::query()->with(['employee.user', 'leaveType', 'decidedBy']);
 
         if ($status !== null) {
@@ -51,6 +67,8 @@ class AdminLeaveRequestController extends Controller
         if ($to !== '') {
             $query->whereDate('start_date', '<=', $to);
         }
+
+        $query->orderBy($sortColumn, $sortDirection);
 
         $baseQuery = (clone $query)->reorder();
         $statusCounts = (clone $baseQuery)
@@ -74,6 +92,8 @@ class AdminLeaveRequestController extends Controller
             'requests' => $requests,
             'metrics' => $metrics,
             'filters' => ['status' => $status, 'from' => $from, 'to' => $to],
+            'sortBy' => $sortBy,
+            'sortDirection' => $sortDirection,
         ]);
     }
 
@@ -81,7 +101,7 @@ class AdminLeaveRequestController extends Controller
     {
         $leaveRequest->load(['employee.user', 'leaveType', 'decidedBy']);
 
-        return view('pages::admin.permohonan.show', compact('leaveRequest'));
+        return view('livewire.admin.pengajuan.show.permohonan', compact('leaveRequest'));
     }
 
     public function downloadAttachment(LeaveRequest $leaveRequest): StreamedResponse

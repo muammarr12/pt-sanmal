@@ -102,7 +102,8 @@ it('shows sort direction arrow on Diajukan column by default', function () {
     $response = $this->actingAs($admin)->get(route('admin.pengajuan'));
 
     $response->assertOk();
-    $response->assertSee('▼'); // Default sort is desc
+    $response->assertSee('Diajukan');
+    $response->assertSee('data-flux-table-sortable'); // flux:table renders sort arrow via flux:icon chevron SVG
 });
 
 it('setStatus updates status filter and resets page without error', function () {

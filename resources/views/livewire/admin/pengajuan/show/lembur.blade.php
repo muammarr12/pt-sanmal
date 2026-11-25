@@ -9,7 +9,7 @@
             <x-ui.status-badge :status="$overtimeRequest->state" />
 
             <x-ui.button
-                href="{{ route('admin.lembur.index') }}"
+                href="{{ route('admin.pengajuan', ['tab' => 'lembur']) }}"
                 variant="outline"
                 icon="arrow-left"
             >

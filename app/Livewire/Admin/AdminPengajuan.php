@@ -11,6 +11,7 @@ use App\Models\PasswordResetRequest;
 use App\Support\Reporting\ExportRangeOptions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -20,7 +21,12 @@ class AdminPengajuan extends Component
 {
     use WithPagination;
 
-    private const SORTABLE_COLUMNS = ['created_at', 'employee_name'];
+    public function render(): View
+    {
+        return view('livewire.admin.pengajuan.index');
+    }
+
+    private const SORTABLE_COLUMNS = ['employee_name', 'leave_type_id', 'start_date', 'created_at', 'status'];
 
     #[Url]
     public string $tab = 'permohonan';

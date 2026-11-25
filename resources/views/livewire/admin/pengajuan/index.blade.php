@@ -171,7 +171,7 @@
                                 size="sm"
                                 variant="outline"
                             >
-                                {{ __('Buka detail') }}
+                                {{ __('Lihat detail') }}
                             </x-ui.button>
                         </div>
                     </article>
@@ -187,39 +187,43 @@
 
         <x-ui.card padding="p-0" class="hidden overflow-hidden md:block">
             <div class="overflow-x-auto" role="region" aria-labelledby="admin-pengajuan-table-caption" tabindex="0">
-                <table class="sanmal-table w-full text-left text-sm">
-                    <caption id="admin-pengajuan-table-caption" class="sr-only">{{ __('Daftar pengajuan') }}</caption>
-                    <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-[var(--sanmal-text-secondary)]">
-                        <tr>
-                            @php
-                                $isSortedByEmployee = $this->sort_by === 'employee_name';
-                                $isSortedByCreated = $this->sort_by === 'created_at';
-                            @endphp
-                            <th scope="col" @if ($isSortedByEmployee) aria-sort="{{ $this->sort_direction === 'asc' ? 'ascending' : 'descending' }}" @endif class="p-0">
-                                <button type="button" wire:click="sortBy('employee_name')" class="inline-flex w-full items-center gap-1 px-3 py-2 text-left transition-colors hover:bg-sanmal-surface-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">
-                                    {{ __('Pegawai') }}
-                                    <span aria-hidden="true" class="text-[var(--sanmal-text-muted)]">
-                                        {{ $isSortedByEmployee ? ($this->sort_direction === 'asc' ? '▲' : '▼') : '' }}
-                                    </span>
-                                </button>
-                            </th>
-                            <th scope="col" class="px-3 py-2">{{ __('Detail') }}</th>
-                            <th scope="col" @if ($isSortedByCreated) aria-sort="{{ $this->sort_direction === 'asc' ? 'ascending' : 'descending' }}" @endif class="p-0">
-                                <button type="button" wire:click="sortBy('created_at')" class="inline-flex w-full items-center gap-1 px-3 py-2 text-left transition-colors hover:bg-sanmal-surface-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]">
-                                    {{ __('Diajukan') }}
-                                    <span aria-hidden="true" class="text-[var(--sanmal-text-muted)]">
-                                        {{ $isSortedByCreated ? ($this->sort_direction === 'asc' ? '▲' : '▼') : '' }}
-                                    </span>
-                                </button>
-                            </th>
-                            <th scope="col" class="px-3 py-2">{{ __('Status') }}</th>
-                            <th scope="col" class="px-3 py-2 text-right">{{ __('Aksi') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-sanmal-border/60 dark:divide-sanmal-border-dark/40">
+                <flux:table class="w-full" bleed>
+                    <caption class="sr-only">{{ __('Daftar pengajuan') }}</caption>
+                    <flux:table.columns>
+                        @php
+                            $isSorted = fn ($column) => $this->sort_by === $column;
+                            $direction = $this->sort_direction;
+                        @endphp
+
+                        <flux:table.column sortable :sorted="$isSorted('employee_name')" :direction="$direction" wire:click="sortBy('employee_name')" align="start" class="px-3 py-2 text-sm font-semibold text-left">
+                            {{ __('Pegawai') }}
+                        </flux:table.column>
+
+                        <flux:table.column sortable :sorted="$isSorted('leave_type_id')" :direction="$direction" wire:click="sortBy('leave_type_id')" align="start" class="px-3 py-2 text-sm font-semibold text-left">
+                            {{ __('Jenis pengajuan') }}
+                        </flux:table.column>
+
+                        <flux:table.column sortable :sorted="$isSorted('start_date')" :direction="$direction" wire:click="sortBy('start_date')" align="start" class="px-3 py-2 text-sm font-semibold text-left whitespace-nowrap">
+                            {{ __('Periode') }}
+                        </flux:table.column>
+
+                        <flux:table.column sortable :sorted="$isSorted('created_at')" :direction="$direction" wire:click="sortBy('created_at')" align="start" class="px-3 py-2 text-sm font-semibold text-left whitespace-nowrap sanmal-numeric">
+                            {{ __('Diajukan') }}
+                        </flux:table.column>
+
+                        <flux:table.column sortable :sorted="$isSorted('status')" :direction="$direction" wire:click="sortBy('status')" align="start" class="px-3 py-2 text-sm font-semibold text-left whitespace-nowrap">
+                            {{ __('Status') }}
+                        </flux:table.column>
+
+                        <flux:table.column align="end" class="px-3 py-2 text-sm font-semibold text-right whitespace-nowrap">
+                            {{ __('Aksi') }}
+                        </flux:table.column>
+                    </flux:table.columns>
+
+                    <flux:table.rows>
                         @forelse ($this->items as $item)
-                            <tr class="transition-colors hover:bg-sanmal-surface-secondary/40">
-                                <td class="px-3 py-2 font-medium text-[var(--sanmal-text-primary)]">
+                            <flux:table.row :key="'pengajuan-'.$item->getKey()">
+                                <flux:table.cell align="start" class="px-3 py-2 font-medium text-[var(--sanmal-text-primary)]">
                                     @if ($this->tab === 'permohonan')
                                         {{ $item->employee?->user?->name ?? 'Pegawai #'.$item->employee_id }}
                                     @elseif ($this->tab === 'lembur')
@@ -229,8 +233,9 @@
                                     @else
                                         {{ $item->user?->name ?? 'User #'.$item->user_id }}
                                     @endif
-                                </td>
-                                <td class="px-3 py-2 text-[var(--sanmal-text-secondary)]">
+                                </flux:table.cell>
+
+                                <flux:table.cell align="start" class="px-3 py-2 text-[var(--sanmal-text-secondary)]">
                                     @if ($this->tab === 'permohonan')
                                         {{ $item->leaveType?->name ?? '—' }} · {{ $item->start_date->format('d/m/Y') }} – {{ $item->end_date->format('d/m/Y') }}
                                     @elseif ($this->tab === 'lembur')
@@ -240,28 +245,35 @@
                                     @else
                                         {{ $item->status?->label() ?? $item->status ?? '—' }}
                                     @endif
-                                </td>
-                                <td class="whitespace-nowrap px-3 py-2 sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">
+                                </flux:table.cell>
+
+                                <flux:table.cell align="start" class="whitespace-nowrap px-3 py-2 sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">
                                     {{ $item->created_at->format('d/m/Y H:i') }}
-                                </td>
-                                <td class="whitespace-nowrap px-3 py-2">
+                                </flux:table.cell>
+
+                                <flux:table.cell align="start" class="whitespace-nowrap px-3 py-2">
                                     <x-admin.request-status-badge :status="$item->status ?? $item->approval_status ?? null" />
-                                </td>
-                                <td class="whitespace-nowrap px-3 py-2 text-right">
+                                </flux:table.cell>
+
+                                <flux:table.cell align="end" class="whitespace-nowrap px-3 py-2">
                                     <x-ui.button
                                         href="{{ route('admin.pengajuan.show', ['type' => $this->tab, 'model' => $item->getKey()]) }}"
                                         size="sm"
                                         variant="outline"
                                     >
-                                        {{ __('Buka') }}
+                                        {{ __('Lihat detail') }}
                                     </x-ui.button>
-                                </td>
-                            </tr>
+                                </flux:table.cell>
+                            </flux:table.row>
                         @empty
-                            <x-admin.empty-state dashed :colspan="5" :message="__('Tidak ada pengajuan pada filter ini.')" />
+                            <flux:table.row>
+                                <flux:table.cell colspan="6" class="px-3 py-2">
+                                    <x-admin.empty-state dashed :message="__('Tidak ada pengajuan pada filter ini.')" />
+                                </flux:table.cell>
+                            </flux:table.row>
                         @endforelse
-                    </tbody>
-                </table>
+                    </flux:table.rows>
+                </flux:table>
             </div>
 
             <div class="border-t border-sanmal-border bg-sanmal-surface-card px-4 py-3 dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark">

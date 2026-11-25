@@ -73,23 +73,21 @@
                         </x-ui.sidebar-section>
                     @endif
 
-                    <x-ui.sidebar-section :heading="__('Operasional')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.kehadiran') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
-                            {{ __('Kehadiran') }}
-                        </flux:sidebar.item>
+                    <x-ui.sidebar-section :heading="__('Administrasi')">
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.rekap-harian*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar-days" :href="route('admin.rekap-harian')" :current="request()->routeIs('admin.rekap-harian*')" wire:navigate>
                             {{ __('Rekap Harian') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.kehadiran') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
+                            {{ __('Kehadiran') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.proyek.*') ? 'sanmal-sidebar-active' : '' }}" icon="briefcase" :href="route('admin.proyek.index')" :current="request()->routeIs('admin.proyek.*')" wire:navigate>
                             {{ __('Proyek') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
-                    <x-ui.sidebar-section :heading="__('Persetujuan')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pengajuan', 'admin.pengajuan.*') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.pengajuan')" :current="request()->routeIs('admin.pengajuan', 'admin.pengajuan.*')" wire:navigate>
-                            {{ __('Pengajuan') }}
-                        </flux:sidebar.item>
-                    </x-ui.sidebar-section>
+                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pengajuan', 'admin.pengajuan.*') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.pengajuan')" :current="request()->routeIs('admin.pengajuan', 'admin.pengajuan.*')" wire:navigate>
+                        {{ __('Pengajuan') }}
+                    </flux:sidebar.item>
 
                     <x-ui.sidebar-section :heading="__('Data Master')">
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.klien.*', 'admin.lokasi.*') ? 'sanmal-sidebar-active' : '' }}" icon="building-office-2" :href="route('admin.klien.index')" :current="request()->routeIs('admin.klien.*', 'admin.lokasi.*')" wire:navigate>

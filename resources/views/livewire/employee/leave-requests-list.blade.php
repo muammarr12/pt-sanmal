@@ -176,19 +176,19 @@
                 <div class="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" aria-label="{{ __('Tabel permohonan') }}" tabindex="0">
                     <flux:table class="min-w-[76rem] p-2 w-full table-fixed text-sm">
                         <flux:table.columns>
-                            <flux:table.column sortable :sorted="$sortBy === 'reference'" :direction="$sortDirection" wire:click="sort('reference')" class="w-36 px-4 py-4 text-left text-xs font-semibold leading-5 text-sanmal-text-secondary">
+                            <flux:table.column sortable :sorted="$sortBy === 'reference'" :direction="$sortDirection" wire:click="sort('reference')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">
                                 {{ __('Permohonan') }}
                             </flux:table.column>
-                            <flux:table.column sortable :sorted="$sortBy === 'submitted'" :direction="$sortDirection" wire:click="sort('submitted')" class="w-40 px-4 py-4 text-left text-xs font-semibold leading-5 text-sanmal-text-secondary">
+                            <flux:table.column sortable :sorted="$sortBy === 'submitted'" :direction="$sortDirection" wire:click="sort('submitted')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">
                                 {{ __('Tanggal pengajuan') }}
                             </flux:table.column>
-                            <flux:table.column sortable :sorted="$sortBy === 'period'" :direction="$sortDirection" wire:click="sort('period')" class="w-44 px-4 py-4 text-left text-xs font-semibold leading-5 text-sanmal-text-secondary">
+                            <flux:table.column sortable :sorted="$sortBy === 'period'" :direction="$sortDirection" wire:click="sort('period')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">
                                 {{ __('Periode') }}
                             </flux:table.column>
                             <flux:table.column class="w-[19rem] px-4 py-4 text-left text-xs font-semibold leading-5 text-sanmal-text-secondary">
                                 {{ __('Ringkasan') }}
                             </flux:table.column>
-                            <flux:table.column sortable :sorted="$sortBy === 'status'" :direction="$sortDirection" wire:click="sort('status')" class="w-32 px-4 py-4 text-left text-xs font-semibold leading-5 text-sanmal-text-secondary">
+                            <flux:table.column sortable :sorted="$sortBy === 'status'" :direction="$sortDirection" wire:click="sort('status')" align="start" class="attendance-table-heading bg-sanmal-surface-secondary px-3 py-3 text-left dark:bg-sanmal-surface-secondary-dark text-[var(--sanmal-text-primary)] font-semibold sm:py-2">
                                 {{ __('Status') }}
                             </flux:table.column>
                             <flux:table.column class="w-44 px-4 py-4 text-left text-xs font-semibold leading-5 text-sanmal-text-secondary">

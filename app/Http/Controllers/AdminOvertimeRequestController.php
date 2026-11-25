@@ -84,7 +84,7 @@ class AdminOvertimeRequestController extends Controller
     {
         $overtimeRequest->load(['employee.user', 'clockInRecord', 'startRecord', 'clockOutRecord', 'decidedBy']);
 
-        return view('pages::admin.lembur.show', compact('overtimeRequest'));
+        return view('livewire.admin.pengajuan.show.lembur', compact('overtimeRequest'));
     }
 
     public function decide(Request $request, OvertimeRequest $overtimeRequest): RedirectResponse

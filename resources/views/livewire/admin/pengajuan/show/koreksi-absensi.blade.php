@@ -4,7 +4,7 @@
             :title="__('Detail Koreksi Absensi')"
             :description="$correction->employee?->user?->name ?? 'Pegawai #'.$correction->employee_id"
         >
-            <x-ui.button href="{{ route('admin.koreksi-absensi.index') }}" variant="outline" icon="arrow-left">
+            <x-ui.button href="{{ route('admin.pengajuan', ['tab' => 'koreksi-absensi']) }}" variant="outline" icon="arrow-left">
                 {{ __('Kembali ke Daftar Koreksi') }}
             </x-ui.button>
         </x-ui.page-header>
