@@ -13,6 +13,8 @@ it('renders compact pagination with a range summary and a 40px target', function
     expect($html)
         ->toContain('rounded-lg')
         ->toContain('min-h-10 min-w-10')
+        ->toContain('justify-center')
+        ->toContain('sm:justify-between')
         ->toContain('Menampilkan')
         ->toContain('aria-label="Riwayat absensi"')
         ->toContain('Halaman pertama')

@@ -5,8 +5,9 @@
     </head>
     @php
     $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'absensi', 'riwayat-absensi.*', 'permohonan.*', 'lembur.*', 'koreksi-absensi.*', 'profile.edit');
+    $hasMobileDock = ($sidebarEmployee ?? null) !== null || $employeeDialect;
 @endphp
-    <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $employeeDialect ? 'pb-28 lg:pb-0' : '' }}">
+    <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $hasMobileDock ? 'pb-28 lg:pb-0' : '' }}">
         <flux:sidebar
             sticky
             collapsible
@@ -198,7 +199,7 @@
 
         {{ $slot }}
 
-        @if ($sidebarEmployee || $employeeDialect)
+        @if ($hasMobileDock)
             <x-ui.mobile-nav :unread-decisions="$unseenRequestDecisions ?? 0" />
         @endif
 

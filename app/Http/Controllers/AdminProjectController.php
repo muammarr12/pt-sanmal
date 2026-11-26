@@ -11,6 +11,7 @@ use App\Models\Project;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use Illuminate\View\View;
@@ -70,9 +71,19 @@ class AdminProjectController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('pages::admin.proyek.create', $this->formOptions());
+        $selectedLocationId = $request->filled('location_id') ? $request->integer('location_id') : null;
+        $selectedLocation = $selectedLocationId !== null
+            ? Location::query()->where('type', LocationType::Site)->find($selectedLocationId)
+            : null;
+        $selectedClientId = $selectedLocation?->client_id
+            ?? ($request->filled('client_id') ? $request->integer('client_id') : null);
+
+        return view('pages::admin.proyek.create', $this->formOptions() + [
+            'selectedClientId' => $selectedClientId,
+            'selectedLocationId' => $selectedLocation?->id,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -91,7 +102,8 @@ class AdminProjectController extends Controller
 
     public function show(Project $project): View
     {
-        $project->load(['client', 'location', 'attendanceRecords' => fn ($query) => $query->latest('recorded_at')->limit(10)]);
+        $project->load(['client', 'location', 'attendanceRecords' => fn ($query) => $query->latest('recorded_at')->limit(10)])
+            ->loadCount('attendanceRecords');
 
         return view('pages::admin.proyek.show', [
             'project' => $project,
@@ -109,6 +121,7 @@ class AdminProjectController extends Controller
      * @return array{
      *     clients: Collection<int, Client>,
      *     locations: Collection<int, Location>,
+     *     siteOptions: list<array{id:int,client_id:int|null,client_name:string,name:string,address:?string,maps_url:?string,has_coordinates:bool,is_active:bool,edit_url:string}>,
      *     statuses: list<ProjectStatus>,
      *     projectTypes: list<ProjectType>
      * }
@@ -129,9 +142,25 @@ class AdminProjectController extends Controller
             ->orderBy('name')
             ->get();
 
+        $siteOptions = $locations
+            ->map(fn (Location $location): array => [
+                'id' => $location->id,
+                'client_id' => $location->client_id,
+                'client_name' => $location->client?->name ?? '',
+                'name' => $location->name,
+                'address' => $location->address ?: $location->client?->address,
+                'maps_url' => $location->mapsUrl(),
+                'has_coordinates' => $location->latitude !== null && $location->longitude !== null,
+                'is_active' => (bool) $location->is_active,
+                'edit_url' => route('admin.lokasi.edit', $location),
+            ])
+            ->values()
+            ->all();
+
         return [
             'clients' => Client::query()->orderBy('name')->get(),
             'locations' => $locations,
+            'siteOptions' => $siteOptions,
             'statuses' => ProjectStatus::cases(),
             'projectTypes' => ProjectType::cases(),
         ];
@@ -142,26 +171,70 @@ class AdminProjectController extends Controller
      */
     private function validatedData(Request $request, ?Project $project = null): array
     {
-        $validator = validator($request->all(), [
-            'client_id' => ['required', 'integer', 'exists:clients,id'],
-            'code' => ['required', 'string', 'max:50', Rule::unique('projects', 'code')->ignore($project?->id)],
-            'name' => ['required', 'string', 'max:255'],
-            'project_type' => ['required', Rule::enum(ProjectType::class)],
-            'location_id' => ['required', 'integer', 'exists:locations,id'],
-            'description' => ['nullable', 'string', 'max:5000'],
-            'start_date' => ['nullable', 'date'],
-            'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), ['after_or_equal:start_date'])],
-            'status' => ['required', Rule::enum(ProjectStatus::class)],
-        ]);
+        $payload = $request->all();
+        $payload['code'] = trim((string) ($payload['code'] ?? ''));
+        $payload['name'] = Str::squish((string) ($payload['name'] ?? ''));
 
-        $validator->after(function (Validator $validator) use ($request, $project): void {
-            $location = Location::query()->find($request->integer('location_id'));
+        if ($project === null && blank($payload['client_id'] ?? null) && filled($payload['location_id'] ?? null)) {
+            $derivedClientId = Location::query()
+                ->whereKey((int) $payload['location_id'])
+                ->where('type', LocationType::Site)
+                ->value('client_id');
+
+            if ($derivedClientId !== null) {
+                $payload['client_id'] = $derivedClientId;
+            }
+        }
+
+        $request->merge($payload);
+
+        $validator = validator(
+            $payload,
+            [
+                'client_id' => ['required', 'integer', 'exists:clients,id'],
+                'code' => ['required', 'string', 'max:50', Rule::unique('projects', 'code')->ignore($project?->id)],
+                'name' => ['required', 'string', 'max:255'],
+                'project_type' => ['required', Rule::enum(ProjectType::class)],
+                'location_id' => ['required', 'integer', 'exists:locations,id'],
+                'description' => ['nullable', 'string', 'max:5000'],
+                'start_date' => ['nullable', 'date'],
+                'end_date' => ['nullable', 'date', Rule::when($request->filled('start_date'), ['after_or_equal:start_date'])],
+                'status' => ['required', Rule::enum(ProjectStatus::class)],
+            ],
+            [
+                'client_id.required' => 'Client pemilik Site wajib dipilih.',
+                'client_id.exists' => 'Client yang dipilih tidak ditemukan.',
+                'code.required' => 'Kode proyek wajib diisi.',
+                'code.max' => 'Kode proyek maksimal 50 karakter.',
+                'code.unique' => 'Kode proyek sudah digunakan oleh proyek lain.',
+                'name.required' => 'Nama proyek wajib diisi.',
+                'name.max' => 'Nama proyek maksimal 255 karakter.',
+                'project_type.required' => 'Jenis layanan wajib dipilih.',
+                'location_id.required' => 'Lokasi Site wajib dipilih.',
+                'location_id.exists' => 'Lokasi Site yang dipilih tidak ditemukan.',
+                'end_date.after_or_equal' => 'Tanggal selesai harus sama dengan atau setelah tanggal mulai.',
+                'status.required' => 'Status proyek wajib dipilih.',
+            ],
+            [
+                'client_id' => 'client',
+                'code' => 'kode proyek',
+                'name' => 'nama proyek',
+                'project_type' => 'jenis layanan',
+                'location_id' => 'lokasi Site',
+                'start_date' => 'tanggal mulai',
+                'end_date' => 'tanggal selesai',
+                'status' => 'status proyek',
+            ],
+        );
+
+        $validator->after(function (Validator $validator) use ($payload, $project): void {
+            $location = Location::query()->find((int) ($payload['location_id'] ?? 0));
 
             if ($location === null) {
                 return;
             }
 
-            $clientId = $request->integer('client_id');
+            $clientId = (int) ($payload['client_id'] ?? 0);
             $sameLocation = $project !== null && $project->location_id === $location->id;
 
             if ($location->type !== LocationType::Site || $location->client_id !== $clientId) {
@@ -173,7 +246,7 @@ class AdminProjectController extends Controller
             }
 
             if (
-                $request->input('status') === ProjectStatus::Active->value
+                ($payload['status'] ?? null) === ProjectStatus::Active->value
                 && ! $location->is_active
                 && ($project === null || $project->status !== ProjectStatus::Active)
             ) {
@@ -193,7 +266,7 @@ class AdminProjectController extends Controller
             'name' => $data['name'],
             'project_type' => ProjectType::from($data['project_type']),
             'location_id' => (int) $data['location_id'],
-            'description' => $data['description'] ?? null,
+            'description' => filled($data['description'] ?? null) ? trim((string) $data['description']) : null,
             'start_date' => $data['start_date'] ?? null,
             'end_date' => $data['end_date'] ?? null,
             'status' => ProjectStatus::from($data['status']),

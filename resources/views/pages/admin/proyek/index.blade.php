@@ -1,5 +1,5 @@
 <x-layouts::app :title="__('Master Proyek')">
-    <x-ui.page>
+    <x-ui.page class="pb-[env(safe-area-inset-bottom,0px)] lg:pb-0">
         <x-admin.page-header
             :title="__('Master Proyek')"
             :description="__('Kelola proyek jasa kalibrasi dan pelatihan beserta Client dan lokasi Site-nya.')"
@@ -137,10 +137,34 @@
                                 value-class="mt-0.5 font-medium"
                                 class="sm:col-span-2"
                             >{{ $project->location->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.metadata-item>
+
+                            @php
+                                $resolvedLocation = $project->resolvedLocationData();
+                            @endphp
+                            <x-ui.metadata-item
+                                :label="__('Alamat & Maps')"
+                                label-class="text-xs text-[var(--sanmal-text-muted)]"
+                                value-class="mt-0.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]"
+                                class="sm:col-span-2"
+                            >
+                                <x-admin.location-map-link
+                                    :address="$resolvedLocation['address']"
+                                    :google-maps-url="$resolvedLocation['google_maps_url']"
+                                    :latitude="$resolvedLocation['latitude']"
+                                    :longitude="$resolvedLocation['longitude']"
+                                    shareable
+                                />
+                            </x-ui.metadata-item>
                         </dl>
                     </details>
 
-                    <div class="flex justify-end">
+                    <div class="flex justify-end gap-2">
+                        <x-ui.button
+                            size="xs"
+                            variant="ghost"
+                            class="!px-3"
+                            href="{{ route('admin.proyek.show', $project) }}"
+                        >{{ __('Detail') }}</x-ui.button>
                         <x-ui.button
                             size="xs"
                             variant="outline"

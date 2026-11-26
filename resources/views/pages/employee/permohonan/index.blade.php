@@ -34,17 +34,17 @@
 
         <x-ui.flash-message />
 
-        <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Total permohonan')" icon="users" tone="brand" hint="{{ __('Mengikuti filter dan periode yang dipilih') }}">
+        <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+            <x-ui.metric :label="__('Total permohonan')" icon="document-text" tone="brand" hint="{{ __('Sesuai filter aktif') }}">
                 <span data-status-count="total">{{ number_format($statusCounts['total']) }}</span>
             </x-ui.metric>
-            <x-ui.metric :label="__('Menunggu')" icon="pause-circle" tone="pending" hint="{{ __('Menunggu keputusan admin; mengikuti filter') }}">
+            <x-ui.metric :label="__('Menunggu')" icon="pause-circle" tone="pending" hint="{{ __('Menunggu keputusan') }}">
                 <span data-status-count="pending">{{ number_format($statusCounts['pending']) }}</span>
             </x-ui.metric>
-            <x-ui.metric :label="__('Disetujui')" icon="check-circle" tone="success" hint="{{ __('Jumlah sesuai filter yang dipilih') }}">
+            <x-ui.metric :label="__('Disetujui')" icon="check-circle" tone="success" hint="{{ __('Sesuai filter aktif') }}">
                 <span data-status-count="approved">{{ number_format($statusCounts['approved']) }}</span>
             </x-ui.metric>
-            <x-ui.metric :label="__('Ditolak')" icon="x-circle" tone="danger" hint="{{ __('Jumlah sesuai filter yang dipilih') }}">
+            <x-ui.metric :label="__('Ditolak')" icon="x-circle" tone="danger" hint="{{ __('Sesuai filter aktif') }}">
                 <span data-status-count="rejected">{{ number_format($statusCounts['rejected']) }}</span>
             </x-ui.metric>
         </section>
@@ -56,13 +56,20 @@
             presentation="responsive"
             desktop-model="filterDesktopOpen"
         >
-            <x-slot:aside>
-                <span class="text-sm text-sanmal-text-muted">
-                    {{ number_format($totalCount) }} {{ __('hasil') }}
-                </span>
-            </x-slot:aside>
-
+            @if ($activeFilterCount > 0)
+                <x-slot:aside>
+                    <span class="inline-flex items-center rounded-md bg-sanmal-info-surface px-2.5 py-1 text-xs font-medium sanmal-numeric text-[var(--sanmal-info-text)]">
+                        {{ $activeFilterCount }} {{ __('filter aktif') }}
+                    </span>
+                </x-slot:aside>
+            @endif
             <form method="GET" action="{{ route('permohonan.index') }}" class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+                @if (request()->filled('sort'))
+                    <input type="hidden" name="sort" value="{{ request()->query('sort') }}" />
+                @endif
+                @if (request()->filled('direction'))
+                    <input type="hidden" name="direction" value="{{ request()->query('direction') }}" />
+                @endif
                 <div class="min-w-0 sm:col-span-2 lg:col-span-2">
                     <x-ui.input
                         name="q"
@@ -105,11 +112,11 @@
             </form>
         </x-ui.filter-panel>
 
-        <div class="flex min-w-0 items-center justify-between gap-2">
-            <p class="text-xs text-sanmal-text-muted sm:text-sm">
+        <div class="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm font-medium sanmal-numeric text-sanmal-text-secondary">
                 {{ number_format($totalCount) }} {{ __('permohonan ditemukan') }}
             </p>
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex items-center justify-end gap-2">
                 <x-ui.filter-toggle
                     controls="leave-request-filter-panel"
                     :count="$activeFilterCount"
@@ -117,8 +124,9 @@
                 />
                 <x-ui.export-button
                     :options="$exportOptions"
-                    :confirm-title="__('Konfirmasi export permohonan')"
-                    :warning="__('Export memuat satu baris per permohonan dan dibatasi 10.000 baris. Periksa kembali filter sebelum melanjutkan.')"
+                    :label="__('Ekspor')"
+                    :confirm-title="__('Konfirmasi ekspor permohonan')"
+                    :warning="__('Ekspor memuat satu baris per permohonan dan dibatasi 10.000 baris. Periksa kembali filter sebelum melanjutkan.')"
                     class="whitespace-nowrap"
                 />
             </div>

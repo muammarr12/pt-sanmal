@@ -7,6 +7,8 @@ use App\Models\Client;
 use App\Models\Location;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -15,8 +17,14 @@ class AdminClientController extends Controller
     public function index(Request $request): View
     {
         $term = trim($request->string('q')->toString());
+        $requestedTab = $request->string('tab')->toString();
+        $tab = in_array($requestedTab, ['client', 'office'], true) ? $requestedTab : 'client';
 
         $clients = Client::query()
+            ->with(['locations' => fn ($query) => $query
+                ->select(['id', 'client_id', 'name', 'address', 'google_maps_url', 'latitude', 'longitude', 'is_active'])
+                ->orderByDesc('is_active')
+                ->orderBy('name')])
             ->withCount([
                 'locations',
                 'locations as active_locations_count' => fn ($query) => $query->where('is_active', true),
@@ -64,6 +72,7 @@ class AdminClientController extends Controller
                 'offices' => $offices->total(),
             ],
             'term' => $term,
+            'tab' => $tab,
         ]);
     }
 
@@ -84,34 +93,74 @@ class AdminClientController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', 'unique:clients,code'],
-            'name' => ['required', 'string', 'max:255'],
-            'address' => ['nullable', 'string', 'max:2000'],
-            'phone' => ['nullable', 'string', 'max:30'],
-        ]);
-
-        $client = Client::create($data);
+        $client = Client::create($this->validatedData($request));
 
         return redirect()->route('admin.klien.show', $client)->with('status', 'Client berhasil ditambahkan.');
     }
 
     public function edit(Client $client): View
     {
+        $client->loadCount(['locations', 'projects']);
+
         return view('pages::admin.klien.edit', compact('client'));
     }
 
     public function update(Request $request, Client $client): RedirectResponse
     {
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', Rule::unique('clients', 'code')->ignore($client->id)],
-            'name' => ['required', 'string', 'max:255'],
-            'address' => ['nullable', 'string', 'max:2000'],
-            'phone' => ['nullable', 'string', 'max:30'],
-        ]);
-
-        $client->update($data);
+        $client->update($this->validatedData($request, $client));
 
         return redirect()->route('admin.klien.show', $client)->with('status', 'Data client berhasil diperbarui.');
+    }
+
+    /**
+     * Normalize and validate client payload for store and update actions.
+     *
+     * @return array{code:string,name:string,address:?string,phone:?string}
+     */
+    private function validatedData(Request $request, ?Client $client = null): array
+    {
+        $rawPhone = trim((string) $request->input('phone', ''));
+        $rawAddress = trim((string) $request->input('address', ''));
+
+        $normalized = [
+            'code' => Str::upper(trim((string) $request->input('code', ''))),
+            'name' => Str::squish((string) $request->input('name', '')),
+            'phone' => $rawPhone !== '' ? $rawPhone : null,
+            'address' => $rawAddress !== '' ? $rawAddress : null,
+        ];
+
+        $request->merge($normalized);
+
+        $validator = Validator::make(
+            $normalized,
+            [
+                'code' => ['required', 'string', 'max:50', Rule::unique('clients', 'code')->ignore($client?->id)],
+                'name' => ['required', 'string', 'max:255'],
+                'address' => ['nullable', 'string', 'max:2000'],
+                'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s().]+$/'],
+            ],
+            [
+                'code.required' => 'Kode client wajib diisi.',
+                'code.string' => 'Kode client harus berupa teks yang valid.',
+                'code.max' => 'Kode client maksimal 50 karakter.',
+                'code.unique' => 'Kode client sudah digunakan oleh client lain.',
+                'name.required' => 'Nama client wajib diisi.',
+                'name.string' => 'Nama client harus berupa teks yang valid.',
+                'name.max' => 'Nama client maksimal 255 karakter.',
+                'address.string' => 'Alamat harus berupa teks yang valid.',
+                'address.max' => 'Alamat maksimal 2000 karakter.',
+                'phone.string' => 'Nomor telepon harus berupa teks yang valid.',
+                'phone.max' => 'Nomor telepon maksimal 30 karakter.',
+                'phone.regex' => 'Nomor telepon hanya boleh berisi angka, spasi, tanda +, tanda kurung, atau tanda hubung.',
+            ],
+            [
+                'code' => 'kode client',
+                'name' => 'nama client',
+                'address' => 'alamat',
+                'phone' => 'nomor telepon',
+            ],
+        );
+
+        return $validator->validate();
     }
 }

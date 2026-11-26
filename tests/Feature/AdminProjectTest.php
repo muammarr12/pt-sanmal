@@ -397,3 +397,65 @@ it('denies non-admin access to project show page', function () {
         ->get(route('admin.proyek.show', $project))
         ->assertStatus(403);
 });
+
+it('supports cascading client-site options and derives client automatically from selected site on create', function () {
+    $admin = projectAdminUser();
+    $client = Client::query()->create([
+        'code' => 'CL-AUTO-PROJ',
+        'name' => 'Client Auto Proyek',
+    ]);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Auto Proyek',
+        'type' => 'site',
+        'address' => 'Jl. Site Lapangan, Makassar',
+        'google_maps_url' => 'https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.proyek.create', ['location_id' => $site->id]))
+        ->assertOk()
+        ->assertSee('filteredSites()', false)
+        ->assertSee('onClientChange()', false)
+        ->assertSee('onLocationChange()', false)
+        ->assertSee('5hBQQPrUEbqBeLgRA', false);
+
+    $this->actingAs($admin)
+        ->post(route('admin.proyek.store'), [
+            'client_id' => '',
+            'code' => ' PRJ-AUTO-01 ',
+            'name' => '  Proyek Derivasi Client  ',
+            'project_type' => ProjectType::Service->value,
+            'location_id' => $site->id,
+            'status' => ProjectStatus::Active->value,
+        ])
+        ->assertRedirect(route('admin.proyek.index'));
+
+    $project = Project::query()->where('code', 'PRJ-AUTO-01')->firstOrFail();
+
+    expect($project->client_id)->toBe($client->id)
+        ->and($project->name)->toBe('Proyek Derivasi Client');
+
+    $employee = Employee::query()->create(['user_id' => User::factory()->create()->id]);
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Onsite,
+        'location_id' => $site->id,
+        'project_id' => $project->id,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => now('Asia/Makassar')->toDateString(),
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.proyek.show', $project))
+        ->assertOk()
+        ->assertSee('Alamat &amp; Navigasi Lokasi', false)
+        ->assertSee('Jl. Site Lapangan, Makassar')
+        ->assertSee('https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA', false)
+        ->assertSee('Salin Link')
+        ->assertSee('1');
+});

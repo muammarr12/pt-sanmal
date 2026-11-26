@@ -5,6 +5,7 @@ use App\Livewire\Employee\LeaveRequestsList;
 use App\Models\Employee;
 use App\Models\LeaveType;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 function requestCenterUser(UserRole $role): User
@@ -171,5 +172,104 @@ it('renders the request center UI foundation elements, filter disclosure, and st
         ->assertSee(route('permohonan.create'))
         ->assertSee('data-status-count="pending"', false)
         ->assertSee('aria-label="Ringkasan permohonan"', false)
+        ->assertSee('id="employee-request-detail-dialog"', false)
+        ->assertSee('id="employee-request-cancel-dialog"', false)
+        ->assertDontSee('window.confirm')
         ->assertSee('Batalkan permohonan');
+});
+
+it('allows employees to download only their own leave request attachment', function () {
+    Storage::fake('local');
+
+    $owner = requestCenterUser(UserRole::Employee);
+    $ownerEmp = requestCenterEmployee($owner);
+    $other = requestCenterUser(UserRole::Employee);
+    requestCenterEmployee($other);
+
+    $type = LeaveType::create(['code' => 'sak', 'name' => 'Sakit', 'is_active' => true]);
+    $path = 'leave-attachments/surat-dokter.pdf';
+    Storage::disk('local')->put($path, 'pdf-content');
+
+    $leaveRequest = $ownerEmp->leaveRequests()->create([
+        'leave_type_id' => $type->id,
+        'start_date' => '2026-11-15',
+        'end_date' => '2026-11-16',
+        'reason' => 'Sakit demam',
+        'attachment_path' => $path,
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($owner)
+        ->get(route('permohonan.attachment', $leaveRequest))
+        ->assertOk()
+        ->assertHeader('content-disposition');
+
+    $this->actingAs($other)
+        ->get(route('permohonan.attachment', $leaveRequest))
+        ->assertNotFound();
+});
+
+it('maps leave type codes like CTH and SAK to cuti and sakit categories when filtering', function () {
+    $user = requestCenterUser(UserRole::Employee);
+    $employee = requestCenterEmployee($user);
+
+    $cuti = LeaveType::create(['code' => 'CTH', 'name' => 'Cuti Tahunan', 'is_active' => true]);
+    $sakit = LeaveType::create(['code' => 'SAK', 'name' => 'Sakit', 'is_active' => true]);
+
+    $employee->leaveRequests()->create([
+        'leave_type_id' => $cuti->id,
+        'start_date' => '2026-11-10',
+        'end_date' => '2026-11-11',
+        'reason' => 'Cuti keluarga',
+        'status' => 'pending',
+    ]);
+
+    $employee->leaveRequests()->create([
+        'leave_type_id' => $sakit->id,
+        'start_date' => '2026-11-12',
+        'end_date' => '2026-11-12',
+        'reason' => 'Istirahat sakit',
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('permohonan.index', ['type' => 'cuti', 'from' => '2026-11-01', 'to' => '2026-11-30']))
+        ->assertOk()
+        ->assertSee('Cuti keluarga')
+        ->assertDontSee('Istirahat sakit');
+});
+
+it('redirects future-month leave submissions to their month range and shows end-of-month requests by default', function () {
+    $user = requestCenterUser(UserRole::Employee);
+    $employee = requestCenterEmployee($user);
+    $type = LeaveType::create(['code' => 'cuti', 'name' => 'Cuti', 'is_active' => true]);
+
+    $endOfMonth = now(config('sanmal.reporting_timezone'))->copy()->endOfMonth()->toDateString();
+    $employee->leaveRequests()->create([
+        'leave_type_id' => $type->id,
+        'start_date' => $endOfMonth,
+        'end_date' => $endOfMonth,
+        'reason' => 'Cuti akhir bulan ini',
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('permohonan.index'))
+        ->assertOk()
+        ->assertSee('Cuti akhir bulan ini');
+
+    $nextMonthStart = now(config('sanmal.reporting_timezone'))->copy()->addMonth()->startOfMonth()->addDays(2);
+    $nextMonthEnd = $nextMonthStart->copy()->addDay();
+
+    $response = $this->actingAs($user)->post(route('permohonan.store'), [
+        'leave_type_id' => $type->id,
+        'start_date' => $nextMonthStart->toDateString(),
+        'end_date' => $nextMonthEnd->toDateString(),
+        'reason' => 'Cuti bulan depan',
+    ]);
+
+    $response->assertRedirect(route('permohonan.index', [
+        'from' => $nextMonthStart->copy()->startOfMonth()->toDateString(),
+        'to' => $nextMonthEnd->copy()->endOfMonth()->toDateString(),
+    ]));
 });

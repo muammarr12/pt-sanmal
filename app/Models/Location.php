@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LocationType;
+use App\Services\Integrations\GoogleMapsUrlResolver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -60,6 +61,11 @@ class Location extends Model
             'longitude' => 'decimal:7',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function mapsUrl(): ?string
+    {
+        return GoogleMapsUrlResolver::destinationUrl($this->google_maps_url, $this->latitude, $this->longitude);
     }
 
     public function client(): BelongsTo

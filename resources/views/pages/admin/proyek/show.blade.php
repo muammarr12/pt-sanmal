@@ -1,5 +1,5 @@
 <x-layouts::app :title="$project->name">
-    <x-ui.page>
+    <x-ui.page class="pb-[env(safe-area-inset-bottom,0px)] lg:pb-0">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <x-ui.button size="sm" variant="ghost" icon="arrow-left" href="{{ route('admin.proyek.index') }}">
@@ -30,7 +30,11 @@
             <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
                 <div class="rounded-lg bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                     <dt class="text-sm text-sanmal-text-muted">{{ __('Client') }}</dt>
-                    <dd class="mt-1 font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $project->client->name }}</dd>
+                    <dd class="mt-1 font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">
+                        <a href="{{ route('admin.klien.show', $project->client) }}" class="hover:text-sanmal-brand-blue hover:underline underline-offset-4">
+                            {{ $project->client->name }}
+                        </a>
+                    </dd>
                 </div>
                 <div class="rounded-lg bg-sanmal-surface-secondary/60 p-3.5 dark:bg-sanmal-surface-elevated-dark">
                     <dt class="text-sm text-sanmal-text-muted">{{ __('Lokasi Site') }}</dt>
@@ -49,6 +53,30 @@
                     </dd>
                 </div>
             </dl>
+        </section>
+
+        @php
+            $resolvedLocation = $project->resolvedLocationData();
+        @endphp
+        <section aria-labelledby="project-location-heading" class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <flux:heading id="project-location-heading" level="2" size="lg">{{ __('Alamat & Navigasi Lokasi') }}</flux:heading>
+                <x-ui.button href="{{ route('admin.lokasi.edit', $project->location) }}" variant="outline" size="sm" icon="map-pin">
+                    {{ __('Edit Lokasi Site') }}
+                </x-ui.button>
+            </div>
+            <x-ui.card padding="p-4 sm:p-5" class="space-y-2">
+                <p class="text-sm font-semibold text-sanmal-text-primary">{{ $project->location->name }}</p>
+                <div class="text-sm leading-relaxed text-sanmal-text-secondary">
+                    <x-admin.location-map-link
+                        :address="$resolvedLocation['address']"
+                        :google-maps-url="$resolvedLocation['google_maps_url']"
+                        :latitude="$resolvedLocation['latitude']"
+                        :longitude="$resolvedLocation['longitude']"
+                        shareable
+                    />
+                </div>
+            </x-ui.card>
         </section>
 
         <section aria-labelledby="project-detail-heading" class="space-y-4">

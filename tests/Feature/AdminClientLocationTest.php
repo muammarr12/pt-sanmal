@@ -26,8 +26,10 @@ function clientLocationAdminUser(): User
     return $user;
 }
 
-it('keeps client as a persistent identity without an activation column', function () {
-    expect(Schema::hasColumn('clients', 'is_active'))->toBeFalse();
+it('keeps client as a persistent identity without an activation or coordinate columns and includes code on titles', function () {
+    expect(Schema::hasColumn('clients', 'is_active'))->toBeFalse()
+        ->and(Schema::hasColumns('clients', ['google_maps_url', 'latitude', 'longitude']))->toBeFalse()
+        ->and(Schema::hasColumn('titles', 'code'))->toBeTrue();
 });
 
 it('allows administrators to manage client master data', function () {
@@ -107,7 +109,7 @@ it('allows administrators to manage client and internal locations with valid tim
             'timezone' => 'Asia/Jakarta',
             'is_active' => '1',
         ])
-        ->assertRedirect(route('admin.klien.index'));
+        ->assertRedirect(route('admin.klien.index', ['tab' => 'office']));
 
     $this->assertDatabaseHas('locations', [
         'client_id' => null,
@@ -179,11 +181,18 @@ it('shows client sites and opens a location form with its client preselected', f
         ->get(route('admin.klien.index'))
         ->assertOk()
         ->assertSee('Master Data Client')
-        ->assertSee('id="office-internal"', false)
         ->assertSee('id="client-directory"', false)
-        ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
-        ->assertSee('Office Internal SanMal')
         ->assertSee('Daftar Client')
+        ->assertSee('Office Internal')
+        ->assertSee($client->name)
+        ->assertSee('Site Klien:')
+        ->assertSee('Jalan AP Pettarani, Makassar');
+
+    $this->actingAs($admin)
+        ->get(route('admin.klien.index', ['tab' => 'office']))
+        ->assertOk()
+        ->assertSee('id="office-internal"', false)
+        ->assertSee('Office Internal SanMal')
         ->assertSee('Kantor Internal Modul')
         ->assertSee('Jalan Urip Sumoharjo, Makassar')
         ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=-5.143100%2C119.423400', false)
@@ -490,11 +499,14 @@ it('renders office before the client directory with independent pagination and c
     $response = $this->actingAs($admin)
         ->get(route('admin.klien.index', ['page' => 2, 'office_page' => 2]))
         ->assertOk()
-        ->assertSee('id="office-internal"', false)
         ->assertSee('id="client-directory"', false)
-        ->assertSeeInOrder(['id="office-internal"', 'id="client-directory"'])
-        ->assertSee('Office Pagination 9')
         ->assertSee('Client Pagination 9');
+
+    $this->actingAs($admin)
+        ->get(route('admin.klien.index', ['tab' => 'office', 'page' => 2, 'office_page' => 2]))
+        ->assertOk()
+        ->assertSee('id="office-internal"', false)
+        ->assertSee('Office Pagination 9');
 
     $officePaginator = $response->viewData('offices');
     $clientPaginator = $response->viewData('clients');
@@ -580,29 +592,35 @@ it('locks location owner and type controls when attendance history exists withou
     expect(substr_count($response->getContent(), 'name="type"'))->toBe(1);
 });
 
-it('keeps client create and edit addresses text-only without gps fields', function () {
+it('keeps client create streamlined without address fields while keeping simple address textarea on edit', function () {
     $admin = clientLocationAdminUser();
     $client = Client::query()->create([
-        'code' => 'CL-TEXT-ADDRESS',
-        'name' => 'Client Text Address',
+        'code' => 'CL-MAPS-ADDRESS',
+        'name' => 'Client Maps Address',
         'address' => 'Jl. Contoh, Makassar',
     ]);
 
     $this->actingAs($admin)
         ->get(route('admin.klien.create'))
         ->assertOk()
-        ->assertSee('name="address"', false)
+        ->assertSee('name="code"', false)
+        ->assertSee('name="name"', false)
+        ->assertSee('name="phone"', false)
+        ->assertDontSee('name="address"', false)
+        ->assertDontSee('name="google_maps_url"', false)
         ->assertDontSee('name="latitude"', false)
         ->assertDontSee('name="longitude"', false)
-        ->assertDontSee('address-picker');
+        ->assertDontSee('locationAddressPicker', false);
 
     $this->actingAs($admin)
         ->get(route('admin.klien.edit', $client))
         ->assertOk()
         ->assertSee('name="address"', false)
+        ->assertSee('Jl. Contoh, Makassar')
+        ->assertDontSee('name="google_maps_url"', false)
         ->assertDontSee('name="latitude"', false)
         ->assertDontSee('name="longitude"', false)
-        ->assertDontSee('address-picker');
+        ->assertDontSee('locationAddressPicker', false);
 });
 
 it('prevents changing location owner or type after project history exists', function () {
@@ -679,19 +697,24 @@ it('limits client site project previews to three and links to the filtered proje
         ->assertSee('location_id='.$site->id);
 });
 
-it('renders the client search as one responsive Admin filter form', function () {
-    $html = $this->actingAs(clientLocationAdminUser())
+it('renders the client search directly on the page as one responsive Admin filter form', function () {
+    $admin = clientLocationAdminUser();
+    Employee::query()->create(['user_id' => $admin->id]);
+
+    $html = $this->actingAs($admin)
         ->get(route('admin.klien.index', ['q' => 'Client UI']))
         ->assertOk()
-        ->assertSee('x-bind:role=', false)
-        ->assertSee('x-bind:aria-modal=', false)
-        ->assertSee('x-trap.noscroll=', false)
+        ->assertDontSee('x-bind:aria-modal=', false)
+        ->assertDontSee('x-trap.noscroll=', false)
+        ->assertSee('data-test="employee-mobile-dock"', false)
+        ->assertSee('pb-28 lg:pb-0', false)
+        ->assertSee('pb-[env(safe-area-inset-bottom,0px)] lg:pb-0', false)
         ->assertSee('name="q"', false)
         ->assertSee('value="Client UI"', false)
         ->getContent();
 
     expect(substr_count($html, 'name="q"'))->toBe(1)
-        ->and($html)->toContain('sm:grid-cols-[minmax(0,1fr)_auto]');
+        ->and($html)->toContain('grid-cols-[minmax(0,1fr)_auto]');
 });
 
 it('renders the refined responsive office and client directory presentation', function () {
@@ -717,15 +740,23 @@ it('renders the refined responsive office and client directory presentation', fu
         ->assertOk()
         ->assertSee('table-fixed', false)
         ->assertSee('line-clamp-2', false)
-        ->assertSee('line-clamp-3', false)
-        ->assertSee($longAddress)
-        ->assertSee('Kantor Internal Refinement')
         ->assertSee('Client Refinement')
         ->assertSee('Site')
         ->assertSee('Project')
-        ->assertSee(route('admin.lokasi.edit', $office), false)
         ->assertSee(route('admin.klien.edit', $client), false)
         ->assertSee(route('admin.klien.show', $client), false)
+        ->assertDontSee('aria-label="Navigasi halaman"', false)
+        ->assertSee('min-w-0 shrink-0', false);
+
+    $this->actingAs($admin)
+        ->get(route('admin.klien.index', ['tab' => 'office']))
+        ->assertOk()
+        ->assertSee('table-fixed', false)
+        ->assertSee('line-clamp-2', false)
+        ->assertSee('line-clamp-3', false)
+        ->assertSee($longAddress)
+        ->assertSee('Kantor Internal Refinement')
+        ->assertSee(route('admin.lokasi.edit', $office), false)
         ->assertDontSee('aria-label="Navigasi halaman"', false)
         ->assertSee('min-w-0 shrink-0', false);
 });
@@ -733,7 +764,7 @@ it('renders the refined responsive office and client directory presentation', fu
 it('renders office and client pagination only when each directory spans multiple pages', function () {
     $admin = clientLocationAdminUser();
 
-    foreach (range(1, 16) as $index) {
+    foreach (range(1, 21) as $index) {
         Location::query()->create([
             'client_id' => null,
             'name' => "Office Pagination Visibility {$index}",
@@ -748,14 +779,167 @@ it('renders office and client pagination only when each directory spans multiple
         ]);
     }
 
-    $response = $this->actingAs($admin)
+    $clientResponse = $this->actingAs($admin)
         ->get(route('admin.klien.index'))
         ->assertOk()
-        ->assertSee('Office Pagination Visibility 1')
         ->assertSee('Client Pagination Visibility 1')
         ->assertSee('aria-label="Navigasi halaman"', false);
 
-    expect($response->getContent())
-        ->toContain('office_page=')
+    expect($clientResponse->getContent())
         ->toContain('page=');
+
+    $officeResponse = $this->actingAs($admin)
+        ->get(route('admin.klien.index', ['tab' => 'office']))
+        ->assertOk()
+        ->assertSee('Office Pagination Visibility 1')
+        ->assertSee('aria-label="Navigasi halaman"', false);
+
+    expect($officeResponse->getContent())
+        ->toContain('office_page=');
+});
+
+it('renders client create and edit forms with clear layout and edit summary context', function () {
+    $admin = clientLocationAdminUser();
+    $client = Client::query()->create([
+        'code' => 'CL-FORM-CTX',
+        'name' => 'Client Konteks Form',
+        'phone' => '0411-555123',
+        'address' => 'Jl. Jenderal Sudirman No. 1, Makassar',
+    ]);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Konteks Form',
+        'type' => 'site',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-FORM-CTX',
+        'name' => 'Project Konteks Form',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.klien.create'))
+        ->assertOk()
+        ->assertSee('sm:grid-cols-3', false)
+        ->assertSee('type="tel"', false)
+        ->assertSee('pb-[env(safe-area-inset-bottom,0px)] lg:pb-0', false)
+        ->assertSee('Simpan Client')
+        ->assertSee('Nomor telepon (opsional)');
+
+    $this->actingAs($admin)
+        ->get(route('admin.klien.edit', $client))
+        ->assertOk()
+        ->assertSee('Client yang sedang diubah')
+        ->assertSee('CL-FORM-CTX')
+        ->assertSee('1 Site')
+        ->assertSee('1 Project')
+        ->assertSee('Perubahan kode atau nama otomatis berlaku pada Site dan Project yang terhubung.')
+        ->assertSee('Simpan Perubahan');
+});
+
+it('normalizes client payload and enforces Indonesian validation messages', function () {
+    $admin = clientLocationAdminUser();
+
+    $this->actingAs($admin)
+        ->post(route('admin.klien.store'), [
+            'code' => '  cl-norm-01  ',
+            'name' => "  PT   Sanmal   Normalisasi \n",
+            'phone' => '   ',
+            'address' => '   ',
+        ])
+        ->assertRedirect();
+
+    $client = Client::query()->where('code', 'CL-NORM-01')->firstOrFail();
+
+    expect($client->code)->toBe('CL-NORM-01')
+        ->and($client->name)->toBe('PT Sanmal Normalisasi')
+        ->and($client->phone)->toBeNull()
+        ->and($client->address)->toBeNull();
+
+    $this->actingAs($admin)
+        ->from(route('admin.klien.create'))
+        ->post(route('admin.klien.store'), [
+            'code' => 'cl-norm-01',
+            'name' => 'Duplikat Beda Huruf',
+            'phone' => 'invalid-abc',
+        ])
+        ->assertRedirect(route('admin.klien.create'))
+        ->assertSessionHasErrors([
+            'code' => 'Kode client sudah digunakan oleh client lain.',
+            'phone' => 'Nomor telepon hanya boleh berisi angka, spasi, tanda +, tanda kurung, atau tanda hubung.',
+        ]);
+
+    $this->actingAs($admin)
+        ->from(route('admin.klien.edit', $client))
+        ->put(route('admin.klien.update', $client), [
+            'code' => '',
+            'name' => '',
+        ])
+        ->assertRedirect(route('admin.klien.edit', $client))
+        ->assertSessionHasErrors([
+            'code' => 'Kode client wajib diisi.',
+            'name' => 'Nama client wajib diisi.',
+        ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.klien.update', $client), [
+            'code' => ' cl-norm-01 ',
+            'name' => '  PT Sanmal Diperbarui  ',
+            'phone' => ' +62 411-555-0100 ',
+            'address' => ' Makassar ',
+        ])
+        ->assertRedirect(route('admin.klien.show', $client));
+
+    expect($client->fresh()->name)->toBe('PT Sanmal Diperbarui')
+        ->and($client->fresh()->phone)->toBe('+62 411-555-0100')
+        ->and($client->fresh()->address)->toBe('Makassar');
+});
+
+it('shows empty state action on client detail when no site exists and displays primary site maps link on client index', function () {
+    $admin = clientLocationAdminUser();
+
+    $this->actingAs($admin)
+        ->post(route('admin.klien.store'), [
+            'code' => 'CL-SITE-LINK',
+            'name' => 'Client Site Link',
+            'phone' => '0411-5550100',
+        ])
+        ->assertRedirect();
+
+    $client = Client::query()->where('code', 'CL-SITE-LINK')->firstOrFail();
+
+    $this->actingAs($admin)
+        ->get(route('admin.klien.show', $client))
+        ->assertOk()
+        ->assertSee('Client ini belum memiliki Site.')
+        ->assertSee(route('admin.lokasi.create', ['client_id' => $client->id]), false);
+
+    Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Utama Makassar',
+        'type' => 'site',
+        'address' => 'Jl. Perintis Kemerdekaan, Makassar',
+        'latitude' => '-5.1476650',
+        'longitude' => '119.4327320',
+        'timezone' => 'Asia/Makassar',
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.klien.index'))
+        ->assertOk()
+        ->assertSee('Site Utama Makassar:')
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=-5.147665%2C119.432732', false);
+
+    $this->actingAs($admin)
+        ->get(route('admin.klien.show', $client))
+        ->assertOk()
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=-5.147665%2C119.432732', false)
+        ->assertSee('Salin Link')
+        ->assertSee('data-copy-maps-url=', false);
 });

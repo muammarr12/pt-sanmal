@@ -282,16 +282,43 @@ use Illuminate\Support\Carbon;
                     @if ($this->officeLocations->isEmpty())
                         <flux:text class="text-sanmal-danger-text">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
                     @elseif ($this->officeLocations->count() === 1)
-                        <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
-                            <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi kantor') }}:</span>
-                            <span class="text-[var(--sanmal-text-secondary)]">{{ $this->officeLocations->first()->name }}</span>
+                        @php($office = $this->officeLocations->first())
+                        <div class="space-y-1.5 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                            <p>
+                                <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi kantor') }}:</span>
+                                <span class="text-[var(--sanmal-text-secondary)]">{{ $office->name }}</span>
+                            </p>
+                            @if ($office->address || $office->mapsUrl())
+                                <div class="flex flex-wrap items-start gap-1.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
+                                    <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat') }}:</span>
+                                    <x-admin.location-map-link
+                                        :address="$office->address"
+                                        :google-maps-url="$office->google_maps_url"
+                                        :latitude="$office->latitude"
+                                        :longitude="$office->longitude"
+                                        :maps-label="__('Buka di Google Maps')"
+                                    />
+                                </div>
+                            @endif
                         </div>
                     @else
-                        <x-ui.select name="locationId" wire:model="locationId" :label="__('Kantor')">
+                        <x-ui.select name="locationId" wire:model.live="locationId" :label="__('Kantor')">
                             @foreach ($this->officeLocations as $office)
                                 <flux:select.option value="{{ $office->id }}">{{ $office->name }}</flux:select.option>
                             @endforeach
                         </x-ui.select>
+                        @if (($selectedOffice = $this->officeLocations->firstWhere('id', (int) $locationId)) && ($selectedOffice->address || $selectedOffice->mapsUrl()))
+                            <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark/60">
+                                <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat kantor') }}:</span>
+                                <x-admin.location-map-link
+                                    :address="$selectedOffice->address"
+                                    :google-maps-url="$selectedOffice->google_maps_url"
+                                    :latitude="$selectedOffice->latitude"
+                                    :longitude="$selectedOffice->longitude"
+                                    :maps-label="__('Buka di Google Maps')"
+                                />
+                            </div>
+                        @endif
                     @endif
                 @else
                     @if ($this->projects->isEmpty())
@@ -305,10 +332,23 @@ use Illuminate\Support\Carbon;
                             @endforeach
                         </x-ui.select>
                         @if ($selectedProject = $this->projects->firstWhere('id', (int) $projectId))
+                            @php($resolvedProjectLocation = $selectedProject->resolvedLocationData())
                             <div class="space-y-1.5 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
                                 <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Client') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->client->name }}</span></p>
                                 <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi Site') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->location->name }}</span></p>
                                 <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Jenis layanan') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->project_type->label() }}</span></p>
+                                @if ($resolvedProjectLocation['address'] || $resolvedProjectLocation['maps_url'])
+                                    <div class="flex flex-wrap items-start gap-1.5 pt-0.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
+                                        <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat Lokasi') }}:</span>
+                                        <x-admin.location-map-link
+                                            :address="$resolvedProjectLocation['address']"
+                                            :google-maps-url="$resolvedProjectLocation['google_maps_url']"
+                                            :latitude="$resolvedProjectLocation['latitude']"
+                                            :longitude="$resolvedProjectLocation['longitude']"
+                                            :maps-label="__('Buka di Google Maps')"
+                                        />
+                                    </div>
+                                @endif
                             </div>
                         @endif
                     @endif

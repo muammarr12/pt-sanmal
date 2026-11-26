@@ -86,6 +86,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
     Route::get('permohonan/ekspor', [LeaveRequestController::class, 'export'])->name('permohonan.export');
     Route::get('permohonan/buat', [LeaveRequestController::class, 'create'])->name('permohonan.create');
     Route::post('permohonan', [LeaveRequestController::class, 'store'])->name('permohonan.store');
+    Route::get('permohonan/{leaveRequest}/lampiran', [LeaveRequestController::class, 'attachment'])->name('permohonan.attachment');
     Route::patch('permohonan/{leaveRequest}/batalkan', [LeaveRequestController::class, 'cancel'])->name('permohonan.cancel');
 
     Route::get('lembur', [OvertimeRequestController::class, 'index'])->name('lembur.index');

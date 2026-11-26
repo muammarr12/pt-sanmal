@@ -38,6 +38,17 @@ class Project extends Model
                 ]);
             }
 
+            if (! $project->exists && blank($project->client_id) && filled($project->location_id)) {
+                $derivedClientId = Location::query()
+                    ->whereKey($project->location_id)
+                    ->where('type', 'site')
+                    ->value('client_id');
+
+                if ($derivedClientId !== null) {
+                    $project->client_id = $derivedClientId;
+                }
+            }
+
             $mustValidateLocation = ! $project->exists
                 || $project->isDirty('location_id')
                 || ($project->isDirty('status') && $project->status === ProjectStatus::Active);
@@ -89,5 +100,24 @@ class Project extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', ProjectStatus::Active);
+    }
+
+    /**
+     * Resolve display address and Maps link from the assigned Site, falling back to Client address text if Site address is blank.
+     *
+     * @return array{address:?string,google_maps_url:?string,latitude:?string,longitude:?string,maps_url:?string}
+     */
+    public function resolvedLocationData(): array
+    {
+        $site = $this->location;
+        $client = $this->client;
+
+        return [
+            'address' => filled($site?->address) ? $site->address : $client?->address,
+            'google_maps_url' => $site?->google_maps_url,
+            'latitude' => $site?->latitude,
+            'longitude' => $site?->longitude,
+            'maps_url' => $site?->mapsUrl(),
+        ];
     }
 }

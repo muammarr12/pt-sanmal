@@ -35,10 +35,6 @@ class AdminLocationGeocodingController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
-        if (blank(config('services.geoapify.key'))) {
-            return response()->json(['message' => 'Layanan pencarian alamat belum dikonfigurasi.'], 503);
-        }
-
         $address = $geocoder->reverse(
             (float) $validated['latitude'],
             (float) $validated['longitude'],
