@@ -33,7 +33,7 @@ class ReportSheet extends StringValueBinder implements FromGenerator, WithCustom
 
     /**
      * @param  list<string>  $headings
-     * @param  list<list<string|ReportDateCell>>  $rows
+     * @param  list<list<string|ReportDateCell|ReportNumberCell>>  $rows
      * @param  list<string>  $linkHeadings  Kolom yang berisi URL peta (dibuat hyperlink).
      * @param  list<BaseDrawing>  $drawings
      * @param  list<string>  $photoHeadings  Kolom tempat thumbnail foto di-embed.
@@ -70,6 +70,13 @@ class ReportSheet extends StringValueBinder implements FromGenerator, WithCustom
     {
         if ($value instanceof ReportDateCell) {
             $cell->setValueExplicit($value->excelValue(), DataType::TYPE_NUMERIC);
+            $cell->getStyle()->getNumberFormat()->setFormatCode($value->format);
+
+            return true;
+        }
+
+        if ($value instanceof ReportNumberCell) {
+            $cell->setValueExplicit($value->value, DataType::TYPE_NUMERIC);
             $cell->getStyle()->getNumberFormat()->setFormatCode($value->format);
 
             return true;

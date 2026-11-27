@@ -3,14 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\LocationType;
+use App\Exports\ClientDirectoryExport;
 use App\Models\Client;
 use App\Models\Location;
+use App\Support\Reporting\EmptyExportGuard;
+use App\Support\Reporting\ReportFileName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminClientController extends Controller
 {
@@ -63,6 +68,15 @@ class AdminClientController extends Controller
             }))
             ->count();
 
+        $exportLocationCount = Location::query()
+            ->when($term !== '', fn ($query) => $query->where(function ($nested) use ($term): void {
+                $nested->where('name', 'like', "%{$term}%")
+                    ->orWhere('address', 'like', "%{$term}%");
+            }))
+            ->count();
+
+        $exportRowCount = $clients->total() + $exportLocationCount;
+
         return view('pages::admin.klien.index', [
             'clients' => $clients,
             'offices' => $offices,
@@ -73,7 +87,58 @@ class AdminClientController extends Controller
             ],
             'term' => $term,
             'tab' => $tab,
+            'exportRowCount' => $exportRowCount,
         ]);
+    }
+
+    public function export(Request $request): BinaryFileResponse|RedirectResponse
+    {
+        $term = trim($request->string('q')->toString());
+
+        $clients = Client::query()
+            ->withCount([
+                'locations',
+                'locations as active_locations_count' => fn ($query) => $query->where('is_active', true),
+                'locations as inactive_locations_count' => fn ($query) => $query->where('is_active', false),
+                'projects',
+            ])
+            ->when($term !== '', fn ($query) => $query->where(function ($nested) use ($term): void {
+                $nested->where('code', 'like', "%{$term}%")
+                    ->orWhere('name', 'like', "%{$term}%")
+                    ->orWhere('phone', 'like', "%{$term}%")
+                    ->orWhere('address', 'like', "%{$term}%")
+                    ->orWhereHas('locations', fn ($locations) => $locations
+                        ->where('name', 'like', "%{$term}%")
+                        ->orWhere('address', 'like', "%{$term}%"));
+            }))
+            ->orderBy('name')
+            ->get();
+
+        $locations = Location::query()
+            ->with('client')
+            ->withCount('attendanceRecords')
+            ->when($term !== '', fn ($query) => $query->where(function ($nested) use ($term): void {
+                $nested->where('name', 'like', "%{$term}%")
+                    ->orWhere('address', 'like', "%{$term}%")
+                    ->orWhereHas('client', fn ($client) => $client
+                        ->where('code', 'like', "%{$term}%")
+                        ->orWhere('name', 'like', "%{$term}%"));
+            }))
+            ->orderBy('type')
+            ->orderBy('name')
+            ->get();
+
+        if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($clients->count() + $locations->count())) {
+            return $emptyRedirect;
+        }
+
+        $response = Excel::download(
+            ClientDirectoryExport::workbook($clients, $locations),
+            ReportFileName::admin('daftar-klien-lokasi', 'terkini'),
+        );
+        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+
+        return $response;
     }
 
     public function show(Client $client): View

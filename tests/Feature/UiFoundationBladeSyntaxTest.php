@@ -31,6 +31,7 @@ it('compiles every blade view changed by ui foundation standardization into vali
         'pages/admin/pengajuan/show/lembur.blade.php',
         'pages/admin/pengajuan/show/koreksi-absensi.blade.php',
         'pages/admin/pengajuan/show/reset-password.blade.php',
+        'livewire/admin/project-directory.blade.php',
         'pages/admin/proyek/_form.blade.php',
         'pages/admin/proyek/create.blade.php',
         'pages/admin/proyek/edit.blade.php',

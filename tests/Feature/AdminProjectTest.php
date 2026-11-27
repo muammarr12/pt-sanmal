@@ -5,6 +5,7 @@ use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Livewire\Admin\ProjectDirectory;
 use App\Models\AttendanceRecord;
 use App\Models\Client;
 use App\Models\Employee;
@@ -14,6 +15,7 @@ use App\Models\User;
 use App\Queries\Attendance\AttendanceSessionQuery;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 
 function projectAdminUser(UserRole $role = UserRole::Admin): User
 {
@@ -118,7 +120,7 @@ it('allows admins and superadmins to manage project master data', function () {
     }
 });
 
-it('renders project monitoring cards with summary visible and period in expandable details', function () {
+it('renders project table with columns, table padding, no desktop horizontal scroll, ghost detail button with trailing chevron, edit button inside modal, and compact livewire status dropdown without submit button', function () {
     $client = projectClient('CL-CARD');
     $site = projectSite($client, 'Site Card Test');
     $project = Project::query()->create([
@@ -132,35 +134,320 @@ it('renders project monitoring cards with summary visible and period in expandab
         'status' => ProjectStatus::Active,
     ]);
 
-    $this->actingAs(projectAdminUser())
+    $html = $this->actingAs(projectAdminUser())
         ->get(route('admin.proyek.index'))
         ->assertOk()
-        ->assertSee('<details class="group">', false)
-        ->assertSee('lg:grid-cols-3', false)
-        ->assertSee('bg-sanmal-surface-card', false)
         ->assertSee('Proyek Pemantauan Card')
         ->assertSee('PRJ-CARD-001')
         ->assertSee('Kalibrasi')
         ->assertSee('Client CL-CARD')
         ->assertSee('Site Card Test')
-        ->assertSee('0 record absensi')
-        ->assertSee('Periode mulai')
+        ->assertSee('01 Nov 2026')
+        ->assertSee('30 Nov 2026')
         ->assertSee('Edit proyek')
-        ->assertSee('mb-3 flex min-w-0 items-center justify-end gap-2 md:hidden', false)
-        ->assertSee('ml-auto flex min-w-0 items-center justify-end gap-2', false)
-        ->assertSee('min-h-8 items-center gap-1', false)
-        ->assertSee('flex items-start gap-3', false)
-        ->assertSee('w-24 shrink-0', false)
-        ->assertSee('min-w-0 flex-1 break-words font-medium', false)
-        ->assertSee('flex flex-wrap items-start justify-between gap-2', false)
-        ->assertSee('basis-32', false)
-        ->assertSee('space-y-2.5', false)
-        ->assertSee('grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3', false)
-        ->assertDontSee('class="h-full space-y-2.5"', false)
-        ->assertDontSee('mt-3 flex justify-end border-t border-sanmal-border pt-2', false)
-        ->assertSee('!px-3', false)
-        ->assertDontSee('!min-h-11 !px-3 md:!min-h-6', false)
-        ->assertSee(route('admin.proyek.edit', $project), false);
+        ->assertSee('Detail')
+        ->assertSee('Sedang Dikerjakan')
+        ->assertDontSee('>Simpan<', false)
+        ->assertDontSee('min-w-[1120px]')
+        ->assertSee('grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden', false)
+        ->assertSee('hidden overflow-hidden lg:block', false)
+        ->assertSee('p-4 sm:p-6')
+        ->assertSee('wire:model.live="projectStatuses.'.$project->id.'"', false)
+        ->assertSee('w-[calc(100%-2rem)] max-w-md sm:w-full sm:max-w-lg', false)
+        ->assertDontSee('>Tutup<', false)
+        ->assertSee('Lihat Detail Penuh')
+        ->assertDontSee('xl:grid-cols-4')
+        ->assertDontSee('grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4')
+        ->assertDontSee('<details class="group">')
+        ->assertSee(route('admin.proyek.edit', $project), false)
+        ->getContent();
+
+    preg_match('/<tbody\b[^>]*>.*?<\/tbody>/s', $html, $tbodyMatch);
+    $tbody = $tbodyMatch[0] ?? '';
+
+    expect($tbody)
+        ->not->toBeEmpty()
+        ->not->toContain('Edit proyek')
+        ->not->toContain(route('admin.proyek.edit', $project))
+        ->not->toContain('sanmal-button-secondary')
+        ->toContain('sanmal-button-ghost')
+        ->toContain('max-w-[162px]')
+        ->toContain('h-8 py-1.5')
+        ->toContain('<span class="whitespace-nowrap">01 Nov 2026 -</span>')
+        ->toContain('<span class="whitespace-nowrap">30 Nov 2026</span>')
+        ->toContain('Detail');
+
+    preg_match('/<button[^>]*sanmal-button-ghost[^>]*>.*?<\/button>/s', $tbody, $detailButtonMatch);
+    $detailButton = $detailButtonMatch[0] ?? '';
+
+    expect($detailButton)
+        ->not->toBeEmpty()
+        ->toContain('Detail')
+        ->toContain('<svg');
+
+    expect(strpos($detailButton, 'Detail'))
+        ->toBeLessThan(strpos($detailButton, '<svg'));
+});
+
+it('updates project status immediately via livewire without a submit button and updates metrics', function () {
+    $admin = projectAdminUser();
+    $client = projectClient('CL-LW-STATUS');
+    $site = projectSite($client, 'Site LW Status');
+    $project = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-LW-001',
+        'name' => 'Proyek Livewire Status',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'start_date' => '2026-10-01',
+        'end_date' => '2026-10-15',
+        'status' => ProjectStatus::Active,
+    ]);
+
+    Livewire::actingAs($admin)
+        ->test(ProjectDirectory::class)
+        ->assertSet("projectStatuses.{$project->id}", ProjectStatus::Active->value)
+        ->assertSee('Terlambat')
+        ->set("projectStatuses.{$project->id}", ProjectStatus::Completed->value)
+        ->assertHasNoErrors()
+        ->assertSet("projectStatuses.{$project->id}", ProjectStatus::Completed->value)
+        ->assertDontSee('Terlambat');
+
+    expect($project->fresh()->status)->toBe(ProjectStatus::Completed);
+});
+
+it('prevents activating a project with an inactive site via livewire and reverts the selected status', function () {
+    $admin = projectAdminUser();
+    $client = projectClient('CL-LW-INACTIVE');
+    $site = projectSite($client, 'Site LW Inactive');
+    $project = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-LW-INACTIVE',
+        'name' => 'Proyek Site Nonaktif',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    $site->update(['is_active' => false]);
+
+    Livewire::actingAs($admin)
+        ->test(ProjectDirectory::class)
+        ->assertSet("projectStatuses.{$project->id}", ProjectStatus::Pending->value)
+        ->set("projectStatuses.{$project->id}", ProjectStatus::Active->value)
+        ->assertHasErrors(["projectStatuses.{$project->id}"])
+        ->assertSet("projectStatuses.{$project->id}", ProjectStatus::Pending->value);
+
+    expect($project->fresh()->status)->toBe(ProjectStatus::Pending);
+});
+
+it('denies non-admin access to the project directory livewire component', function () {
+    $employee = projectAdminUser(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test(ProjectDirectory::class)
+        ->assertForbidden();
+});
+
+it('sorts project directory by name, client, location, period, and status while keeping aksi non-sortable', function () {
+    $admin = projectAdminUser();
+    $clientA = projectClient('CL-SORT-A');
+    $clientB = projectClient('CL-SORT-B');
+    $siteA = projectSite($clientA, 'Alpha Site');
+    $siteB = projectSite($clientB, 'Zulu Site');
+
+    Project::query()->create([
+        'client_id' => $clientB->id,
+        'code' => 'PRJ-SORT-2',
+        'name' => 'Beta Project',
+        'project_type' => ProjectType::Service,
+        'location_id' => $siteB->id,
+        'start_date' => '2026-12-01',
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    Project::query()->create([
+        'client_id' => $clientA->id,
+        'code' => 'PRJ-SORT-1',
+        'name' => 'Alpha Project',
+        'project_type' => ProjectType::Training,
+        'location_id' => $siteA->id,
+        'start_date' => '2026-10-01',
+        'status' => ProjectStatus::Completed,
+    ]);
+
+    $component = Livewire::actingAs($admin)
+        ->test(ProjectDirectory::class);
+
+    $html = $component->html();
+    preg_match('/<thead\b[^>]*>.*?<\/thead>/s', $html, $theadMatch);
+    $thead = $theadMatch[0] ?? '';
+
+    $sortableButtonsCount = preg_match_all('/<button\b[^>]*data-flux-table-sortable/', $thead);
+
+    expect($sortableButtonsCount)->toBe(5)
+        ->and($thead)->not->toContain("sortBy('aksi')");
+
+    $component
+        ->call('sortBy', 'name')
+        ->assertSet('sortBy', 'name')
+        ->assertSet('sortDirection', 'asc')
+        ->assertSeeInOrder(['Alpha Project', 'Beta Project'])
+        ->call('sortBy', 'name')
+        ->assertSet('sortDirection', 'desc')
+        ->assertSeeInOrder(['Beta Project', 'Alpha Project'])
+        ->call('sortBy', 'client')
+        ->assertSet('sortBy', 'client')
+        ->assertSet('sortDirection', 'asc')
+        ->assertSeeInOrder(['Client CL-SORT-A', 'Client CL-SORT-B'])
+        ->call('sortBy', 'location')
+        ->assertSet('sortBy', 'location')
+        ->assertSet('sortDirection', 'asc')
+        ->assertSeeInOrder(['Alpha Site', 'Zulu Site'])
+        ->call('sortBy', 'start_date')
+        ->assertSet('sortBy', 'start_date')
+        ->assertSet('sortDirection', 'asc')
+        ->assertSeeInOrder(['01 Oct 2026', '01 Dec 2026'])
+        ->call('sortBy', 'status')
+        ->assertSet('sortBy', 'status')
+        ->assertSet('sortDirection', 'asc')
+        ->assertSeeInOrder(['PRJ-SORT-1', 'PRJ-SORT-2'])
+        ->call('sortBy', 'aksi')
+        ->assertSet('sortBy', 'status');
+});
+
+it('renders mobile card overdue badge beside project type badge below the header row', function () {
+    $admin = projectAdminUser();
+    $client = projectClient('CL-CARD-BADGE');
+    $site = projectSite($client, 'Site Card Badge');
+
+    Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-OVERDUE-CARD',
+        'name' => 'Kalibrasi Instrumen PLTG Gowa',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'start_date' => '2026-08-01',
+        'end_date' => '2026-11-25',
+        'status' => ProjectStatus::Active,
+    ]);
+
+    $html = $this->actingAs($admin)
+        ->get(route('admin.proyek.index'))
+        ->assertOk()
+        ->getContent();
+
+    preg_match('/<article\b[^>]*>.*?<\/article>/s', $html, $articleMatch);
+    $article = $articleMatch[0] ?? '';
+
+    expect($article)
+        ->not->toBeEmpty()
+        ->toContain('PRJ-OVERDUE-CARD')
+        ->toContain('Kalibrasi')
+        ->toContain('Terlambat');
+
+    preg_match('/<div class="flex flex-wrap items-center gap-1\.5">.*?<\/div>\s*<\/div>\s*<dl/s', $article, $badgesRowMatch);
+    $badgesRow = $badgesRowMatch[0] ?? '';
+
+    expect($badgesRow)
+        ->toContain('PRJ-OVERDUE-CARD')
+        ->toContain('Kalibrasi')
+        ->toContain('Terlambat');
+});
+
+it('cascades client to site options, filters overdue projects, and resets reactive livewire filters', function () {
+    $admin = projectAdminUser();
+    $clientA = projectClient('CL-CASC-A');
+    $clientB = projectClient('CL-CASC-B');
+    $siteA = projectSite($clientA, 'Site Casc A');
+    $siteB = projectSite($clientB, 'Site Casc B');
+
+    Project::query()->create([
+        'client_id' => $clientA->id,
+        'code' => 'PRJ-CASC-1',
+        'name' => 'Proyek Terlambat A',
+        'project_type' => ProjectType::Service,
+        'location_id' => $siteA->id,
+        'start_date' => '2026-10-01',
+        'end_date' => '2026-11-01',
+        'status' => ProjectStatus::Active,
+    ]);
+
+    Project::query()->create([
+        'client_id' => $clientB->id,
+        'code' => 'PRJ-CASC-2',
+        'name' => 'Proyek Aman B',
+        'project_type' => ProjectType::Training,
+        'location_id' => $siteB->id,
+        'start_date' => '2026-11-01',
+        'end_date' => now('Asia/Makassar')->addDays(10)->toDateString(),
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    $component = Livewire::actingAs($admin)
+        ->test(ProjectDirectory::class)
+        ->set('location_id', $siteB->id)
+        ->set('client_id', $clientA->id)
+        ->assertSet('location_id', null)
+        ->assertSee('Proyek Terlambat A')
+        ->assertDontSee('Proyek Aman B');
+
+    expect($component->instance()->locations->pluck('id')->all())->toBe([$siteA->id]);
+
+    $component
+        ->call('resetFilters')
+        ->assertSet('client_id', null)
+        ->assertSet('location_id', null)
+        ->assertSee('Proyek Aman B')
+        ->call('toggleOverdue')
+        ->assertSet('overdue', true)
+        ->assertSee('Proyek Terlambat A')
+        ->assertDontSee('Proyek Aman B')
+        ->call('setSortOption', 'name:desc')
+        ->assertSet('sortBy', 'name')
+        ->assertSet('sortDirection', 'desc')
+        ->set('q', 'Tidak Ada Proyek Sama Sekali')
+        ->assertSee('Tidak ada proyek yang sesuai filter.')
+        ->assertSee('Reset filter')
+        ->assertDontSee('Tidak ada data');
+});
+
+it('places compact mobile filter trigger beside sort control and replaces funnel icon with count only when active', function () {
+    $admin = projectAdminUser();
+
+    $idleHtml = $this->actingAs($admin)
+        ->get(route('admin.proyek.index'))
+        ->assertOk()
+        ->getContent();
+
+    preg_match('/<button[^>]*data-test="project-mobile-filter-trigger"[^>]*>.*?<\/button>/s', $idleHtml, $idleBtnMatch);
+    $idleButton = $idleBtnMatch[0] ?? '';
+
+    expect($idleButton)
+        ->not->toBeEmpty()
+        ->toContain('<svg')
+        ->toContain('Filter')
+        ->not->toContain('aktif</span');
+
+    expect(strpos($idleHtml, 'id="project-mobile-sort"'))
+        ->toBeLessThan(strpos($idleHtml, 'data-test="project-mobile-filter-trigger"'));
+
+    $activeHtml = $this->actingAs($admin)
+        ->get(route('admin.proyek.index', ['status' => ProjectStatus::Cancelled->value]))
+        ->assertOk()
+        ->getContent();
+
+    preg_match('/<button[^>]*data-test="project-mobile-filter-trigger"[^>]*>.*?<\/button>/s', $activeHtml, $activeBtnMatch);
+    $activeButton = $activeBtnMatch[0] ?? '';
+
+    $normalizedActiveButton = preg_replace('/\s+/', ' ', $activeButton);
+
+    expect($normalizedActiveButton)
+        ->not->toBeEmpty()
+        ->not->toContain('<svg')
+        ->toContain('> 1 <')
+        ->toContain('<span>Filter</span>')
+        ->not->toContain('1 aktif<');
 });
 
 it('requires a project site to belong to its selected client', function () {

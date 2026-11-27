@@ -4,7 +4,19 @@
             :title="__('Master Data Client')"
             :description="__('Kelola Client, Site, dan kantor internal SanMal.')"
         >
-            <div class="flex w-full items-center gap-2 md:w-auto">
+            <div class="flex w-full flex-wrap items-center gap-2 md:w-auto">
+                <x-ui.export-button
+                    :href="route('admin.klien.export', array_filter(['q' => $term]))"
+                    :label="__('Ekspor')"
+                    :confirm-title="__('Konfirmasi ekspor data client & lokasi')"
+                    :confirm-period="filled($term) ? __('Pencarian terfilter') : __('Seluruh direktori client & lokasi')"
+                    :confirm-description="__('Mengekspor master data client beserta daftar lokasi site dan office internal SanMal.')"
+                    :summary="filled($term) ? __('Kata kunci').': '.$term : __('Tidak ada filter pencarian (seluruh Client, Site, dan Office).')"
+                    :sheets="['DaftarClient', 'LokasiSiteOffice']"
+                    :sheet-note="__('LokasiSiteOffice mencakup koordinat GPS, radius geofence, dan link peta lokasi.')"
+                    modal-id="admin-client-export-dialog"
+                    size="base"
+                />
                 @if ($tab === 'office')
                     <x-ui.button
                         href="{{ route('admin.lokasi.create', ['type' => 'office']) }}"

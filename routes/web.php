@@ -16,13 +16,16 @@ use App\Http\Controllers\AdminEmployeeController;
 use App\Http\Controllers\AdminLocationController;
 use App\Http\Controllers\AdminLocationGeocodingController;
 use App\Http\Controllers\AdminProjectController;
+use App\Http\Controllers\AdminProjectExportController;
 use App\Http\Controllers\AttendanceCorrectionController;
 use App\Http\Controllers\AttendanceHistoryController;
 use App\Http\Controllers\AttendanceReverseGeocodeController;
 use App\Http\Controllers\AttendanceSelfieController;
 use App\Http\Controllers\AttendanceSelfieDriveController;
 use App\Http\Controllers\EmployeeAccountActivationController;
+use App\Http\Controllers\EmployeeOvertimeExportController;
 use App\Http\Controllers\EmployeePasswordResetController;
+use App\Http\Controllers\ExportCenterController;
 use App\Http\Controllers\FirstPasswordChangeController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\NotificationController;
@@ -68,6 +71,9 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
     Route::delete('notifikasi', [NotificationController::class, 'destroyAll'])->name('notifikasi.destroy-all');
     Route::patch('notifikasi/{notification}/baca', [NotificationController::class, 'read'])->name('notifikasi.read');
     Route::patch('notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.read-all');
+    Route::get('ekspor', [ExportCenterController::class, 'index'])->name('ekspor.index');
+    Route::get('ekspor/{exportRequest}/unduh', [ExportCenterController::class, 'download'])->name('ekspor.download');
+    Route::delete('ekspor/{exportRequest}', [ExportCenterController::class, 'destroy'])->name('ekspor.destroy');
     Route::redirect('profil-pegawai', '/profil')->name('employee-profile.edit');
     Route::livewire('absensi', AttendancePage::class)->name('absensi');
     Route::get('absensi/reverse-geocode', AttendanceReverseGeocodeController::class)
@@ -89,8 +95,8 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
     Route::get('permohonan/{leaveRequest}/lampiran', [LeaveRequestController::class, 'attachment'])->name('permohonan.attachment');
     Route::patch('permohonan/{leaveRequest}/batalkan', [LeaveRequestController::class, 'cancel'])->name('permohonan.cancel');
 
-    Route::get('lembur', [OvertimeRequestController::class, 'index'])->name('lembur.index');
-    Route::post('lembur', [OvertimeRequestController::class, 'store'])->name('lembur.store');
+    Route::livewire('lembur', 'pages::employee.lembur')->name('lembur.index');
+    Route::get('lembur/ekspor', EmployeeOvertimeExportController::class)->name('lembur.export');
     Route::patch('lembur/{overtimeRequest}/batalkan', [OvertimeRequestController::class, 'cancel'])->name('lembur.cancel');
 
     // Halaman pengelolaan: admin dan superadmin saja.
@@ -107,6 +113,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::delete('kehadiran/{record}/selfie/local', [AttendanceSelfieDriveController::class, 'destroyLocal'])->name('attendance.selfie.delete-local');
             Route::post('kehadiran/{record}/koreksi-waktu', [AdminDailyAttendanceController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
 
+            Route::get('klien/ekspor', [AdminClientController::class, 'export'])->name('klien.export');
             Route::resource('klien', AdminClientController::class)->parameters(['klien' => 'client'])->except(['destroy']);
             Route::get('lokasi/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
                 ->middleware('throttle:10,1')
@@ -116,7 +123,10 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
                 ->name('lokasi.address-reverse');
 
             Route::resource('lokasi', AdminLocationController::class)->parameters(['lokasi' => 'location'])->except(['destroy', 'show']);
+            Route::get('proyek/ekspor', [AdminProjectExportController::class, 'directory'])->name('proyek.export');
+            Route::get('proyek/{project}/timesheet/ekspor', [AdminProjectExportController::class, 'timesheet'])->name('proyek.export-timesheet');
             Route::resource('proyek', AdminProjectController::class)->parameters(['proyek' => 'project'])->except(['destroy']);
+            Route::patch('proyek/{project}/status', [AdminProjectController::class, 'updateStatus'])->name('proyek.status');
 
             // Pembuatan akun pegawai baru: Superadmin saja. Admin tetap mengelola pegawai yang sudah ada.
             Route::middleware(EnsureUserHasRole::using(UserRole::Superadmin))->group(function () {
@@ -124,6 +134,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
                 Route::post('pegawai', [AdminEmployeeController::class, 'store'])->name('pegawai.store');
             });
 
+            Route::get('pegawai/ekspor', [AdminEmployeeController::class, 'export'])->name('pegawai.export');
             Route::resource('pegawai', AdminEmployeeController::class)
                 ->parameters(['pegawai' => 'employee'])
                 ->names('pegawai')
@@ -165,6 +176,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
                 ->name('permintaan-reset-password.reject');
 
             Route::get('audit-log', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
+            Route::get('audit-log/ekspor', [AdminAuditLogController::class, 'export'])->name('audit-log.export');
 
             Route::get('permohonan', function (Request $request) {
                 return redirect()->route('admin.pengajuan', array_merge(['tab' => 'permohonan'], $request->except('_token')));

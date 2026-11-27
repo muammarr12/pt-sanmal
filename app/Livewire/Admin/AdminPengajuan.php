@@ -320,23 +320,38 @@ class AdminPengajuan extends Component
             || ($this->tab === 'permohonan' && $this->leave_type_id !== null);
     }
 
-    public function activeFilterSummary(): ?string
+    /**
+     * @return list<string>
+     */
+    public function exportSheets(): array
     {
-        $count = 0;
+        return match ($this->tab) {
+            'permohonan' => ['Permohonan'],
+            'lembur' => ['Lembur'],
+            'koreksi-absensi' => ['KoreksiAbsensi'],
+            'reset-password' => ['ResetPassword'],
+        };
+    }
+
+    public function activeFilterSummary(): string
+    {
+        $parts = [];
         if (filled($this->status)) {
-            $count++;
+            $parts[] = __('Status').': '.$this->status;
         }
         if (filled($this->from) || filled($this->to)) {
-            $count++;
+            $parts[] = __('Tanggal').': '.($this->from !== '' ? $this->from : '…').' – '.($this->to !== '' ? $this->to : '…');
         }
         if ($this->tab === 'permohonan' && $this->leave_type_id !== null) {
-            $count++;
+            $parts[] = __('Jenis izin dipilih');
         }
         if (filled(trim($this->search))) {
-            $count++;
+            $parts[] = __('Pencarian').': '.trim($this->search);
         }
 
-        return $count > 0 ? "$count ".__('filter aktif') : null;
+        return $parts !== []
+            ? implode(' · ', $parts)
+            : __('Tidak ada filter tambahan (seluruh status pada tab aktif).');
     }
 
     private function permohonanQuery(): Builder

@@ -5,6 +5,27 @@
             :description="__('Kelola akun pegawai dan administrator beserta data kepegawaiannya.')"
         >
             <div class="flex w-full flex-wrap justify-end gap-2">
+                @php
+                    $employeeExportSummaryParts = array_filter([
+                        request()->filled('q') ? __('Pencarian').': '.request('q') : null,
+                        request()->filled('status') ? __('Status').': '.request('status') : null,
+                    ]);
+                    $employeeExportSummary = $employeeExportSummaryParts !== []
+                        ? implode(' · ', $employeeExportSummaryParts)
+                        : __('Tidak ada filter tambahan (seluruh akun pegawai).');
+                @endphp
+                <x-ui.export-button
+                    :href="route('admin.pegawai.export', request()->only(['q', 'status']))"
+                    :label="__('Ekspor Pegawai')"
+                    :confirm-title="__('Konfirmasi ekspor daftar pegawai')"
+                    :confirm-period="__('Direktori pegawai terfilter')"
+                    :confirm-description="__('Mengekspor direktori akun pegawai beserta data kepegawaian sesuai filter aktif.')"
+                    :summary="$employeeExportSummary"
+                    :sheets="['Pegawai']"
+                    :sheet-note="__('Memuat NIP, nama, email, telepon, role, jabatan, status kepegawaian, tanggal bergabung, dan status akun.')"
+                    modal-id="admin-employee-export-dialog"
+                    size="base"
+                />
                 <x-ui.button href="{{ route('admin.permintaan-reset-password.index') }}" variant="outline">
                     {{ __('Permintaan reset password') }}
                 </x-ui.button>

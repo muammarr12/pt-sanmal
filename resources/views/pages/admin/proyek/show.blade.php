@@ -12,11 +12,28 @@
                     <flux:text class="mt-2 max-w-3xl text-sm leading-relaxed text-sanmal-text-secondary">{{ $project->description ?: __('Deskripsi proyek belum diisi.') }}</flux:text>
                 </div>
             </div>
-            <div class="flex w-full flex-wrap gap-2 sm:w-auto">
+            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <x-ui.badge size="sm" color="neutral" :icon="$project->project_type === \App\Enums\ProjectType::Service ? 'briefcase' : 'academic-cap'">
                     {{ $project->project_type->label() }}
                 </x-ui.badge>
                 <x-ui.status-badge size="sm" :status="$project->status" class="shrink-0" />
+                @php
+                    $timesheetExportOptions = \App\Support\Reporting\ExportRangeOptions::make(
+                        'admin.proyek.export-timesheet',
+                        ['project' => $project->id],
+                        subject: 'timesheet proyek '.$project->code,
+                        customFallback: __('Ekspor seluruh riwayat kehadiran teknisi pada proyek ini.'),
+                    );
+                @endphp
+                <x-ui.export-button
+                    :options="$timesheetExportOptions"
+                    :summary="__('Proyek').': '.$project->code.' — '.$project->name"
+                    :label="__('Ekspor Timesheet')"
+                    :confirm-title="__('Konfirmasi ekspor timesheet proyek')"
+                    :sheets="['RekapTeknisi', 'DetailKehadiran']"
+                    :sheet-note="__('RekapTeknisi merangkum Man-Days, Man-Hours, dan lembur final per teknisi; DetailKehadiran memuat log kehadiran per hari.')"
+                    modal-id="project-timesheet-export-dialog"
+                />
                 <x-ui.button href="{{ route('admin.proyek.edit', $project) }}" variant="outline" size="sm" icon="pencil">
                     {{ __('Edit Proyek') }}
                 </x-ui.button>

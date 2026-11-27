@@ -18,57 +18,9 @@ use Illuminate\View\View;
 
 class AdminProjectController extends Controller
 {
-    public function index(Request $request): View
+    public function index(): View
     {
-        $query = Project::query()
-            ->with(['client', 'location'])
-            ->withCount('attendanceRecords')
-            ->when($request->filled('q'), fn ($query) => $query->where(function ($nested) use ($request): void {
-                $term = $request->string('q')->toString();
-                $nested->where('code', 'like', "%{$term}%")
-                    ->orWhere('name', 'like', "%{$term}%");
-            }))
-            ->when($request->filled('client_id'), fn ($query) => $query->where('client_id', $request->integer('client_id')))
-            ->when($request->filled('location_id'), fn ($query) => $query->where('location_id', $request->integer('location_id')))
-            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
-            ->when($request->filled('project_type'), fn ($query) => $query->where('project_type', $request->string('project_type')->toString()));
-
-        $baseQuery = (clone $query)->reorder();
-        $statusCounts = (clone $baseQuery)
-            // select() eksplisit dipanggil lebih dulu agar kolom bawaan model
-            // (projects.*) dan subquery withCount tidak ikut ter-select saat
-            // GROUP BY — MariaDB ONLY_FULL_GROUP_BY menolaknya.
-            ->select('status')
-            ->selectRaw('count(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-
-        $metrics = [
-            'total' => (clone $baseQuery)->count(),
-            'pending' => (int) ($statusCounts[ProjectStatus::Pending->value] ?? 0),
-            'active' => (int) ($statusCounts[ProjectStatus::Active->value] ?? 0),
-            'completed' => (int) ($statusCounts[ProjectStatus::Completed->value] ?? 0),
-            'cancelled' => (int) ($statusCounts[ProjectStatus::Cancelled->value] ?? 0),
-        ];
-
-        $projects = $query
-            ->orderByDesc('created_at')
-            ->paginate(20)
-            ->withQueryString();
-
-        return view('pages::admin.proyek.index', [
-            'projects' => $projects,
-            'metrics' => $metrics,
-            'clients' => Client::query()->orderBy('name')->get(),
-            'locations' => Location::query()
-                ->with('client')
-                ->where('type', LocationType::Site)
-                ->when($request->filled('client_id'), fn ($query) => $query->where('client_id', $request->integer('client_id')))
-                ->orderBy('name')
-                ->get(),
-            'statuses' => ProjectStatus::cases(),
-            'projectTypes' => ProjectType::cases(),
-        ]);
+        return view('pages::admin.proyek.index');
     }
 
     public function create(Request $request): View
@@ -115,6 +67,22 @@ class AdminProjectController extends Controller
         $project->update($this->validatedData($request, $project));
 
         return redirect()->route('admin.proyek.index')->with('status', 'Data proyek berhasil diperbarui.');
+    }
+
+    public function updateStatus(Request $request, Project $project): RedirectResponse
+    {
+        $request->validate([
+            'status' => ['required', Rule::enum(ProjectStatus::class)],
+        ]);
+
+        // Validasi tambahan: tidak boleh aktifkan jika site nonaktif
+        if ($request->status === ProjectStatus::Active->value && ! $project->location->is_active) {
+            return back()->withErrors(['status' => 'Proyek hanya dapat diaktifkan jika lokasi Site aktif.']);
+        }
+
+        $project->update(['status' => ProjectStatus::from($request->status)]);
+
+        return redirect()->route('admin.proyek.index')->with('status', 'Status proyek berhasil diperbarui.');
     }
 
     /**

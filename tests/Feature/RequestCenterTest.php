@@ -64,7 +64,7 @@ it('shows a unified request center with filters limited to the signed-in employe
         ->assertSee('value="2026-11-03"', false);
 });
 
-it('exports filtered rows as a two-sheet XLSX without formulas', function () {
+it('exports filtered rows as a focused single-sheet XLSX without formulas', function () {
     $user = requestCenterUser(UserRole::Employee);
     $employee = requestCenterEmployee($user);
     $type = LeaveType::create(['code' => 'izin', 'name' => 'Izin', 'is_active' => true]);
@@ -82,7 +82,7 @@ it('exports filtered rows as a two-sheet XLSX without formulas', function () {
     $xlsx = xlsxContents($response);
 
     expect($response->headers->get('content-disposition'))->toContain('.xlsx')
-        ->and($xlsx['sheets'])->toBe(['Ringkasan', 'Detail', 'Lembur', 'IzinCuti'])
+        ->and($xlsx['sheets'])->toBe(['PermohonanSaya'])
         ->and($xlsx['xml'])->not->toMatch('/<f[ >]/')
         ->and($xlsx['text'])->toContain("'=HYPERLINK");
 });

@@ -39,6 +39,8 @@
         >
         </x-ui.page-header>
 
+        <x-ui.flash-message />
+
         <div class="flex flex-col gap-3 sm:gap-5">
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-3 gap-2 sm:gap-3">
             <x-ui.metric :label="__('Hari hadir')" :value="number_format($summary['present_days'])" icon="calendar" tone="brand" hint="{{ __('Hari berstatus hadir pada rentang tanggal') }}" />
@@ -95,12 +97,27 @@
                     />
                 </div>
                 <div class="w-28 shrink-0 sm:w-auto">
+                    @php
+                        $historySummaryParts = array_filter([
+                            request('attendance_type') ? __('Jenis absensi').': '.request('attendance_type') : null,
+                            request('work_type') ? __('Jenis kerja').': '.request('work_type') : null,
+                        ]);
+                        $historySummary = $historySummaryParts !== []
+                            ? implode(' · ', $historySummaryParts)
+                            : __('Tidak ada filter tambahan.');
+                    @endphp
                     <x-ui.export-button
                         :options="$exportOptions"
+                        :summary="$historySummary"
                         :label="__('Ekspor')"
                         :confirm-label="__('Konfirmasi dan ekspor')"
                         :confirm-title="__('Konfirmasi ekspor riwayat absensi')"
-                        :warning="__('Ekspor memuat satu baris per tanggal yang memiliki catatan absensi. Periksa kembali rentang tanggal sebelum melanjutkan.')"
+                        :sheets="['RingkasanSaya', 'RiwayatHarian']"
+                        evidence-sheet="BuktiKehadiran"
+                        :sheet-note="__('RingkasanSaya merangkum total hari hadir, jam kerja, dan lembur; RiwayatHarian hanya memuat tanggal yang memiliki catatan absensi.')"
+                        :allow-photo-toggle="true"
+                        :allow-async="true"
+                        :default-include-photos="false"
                         class="w-full whitespace-nowrap sm:w-auto"
                     />
                 </div>

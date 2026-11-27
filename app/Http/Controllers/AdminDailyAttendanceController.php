@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AttendanceCorrectionStatus;
+use App\Enums\AttendanceExportProfile;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Models\AttendanceCorrection;
@@ -14,6 +15,8 @@ use App\Notifications\AttendanceCorrectedNotification;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use App\Support\Attendance\AttendanceSessionTimeline;
+use App\Support\Reporting\AsyncExportDispatcher;
+use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ExportRangeOptions;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Http\RedirectResponse;
@@ -142,7 +145,7 @@ class AdminDailyAttendanceController extends Controller
             ->with('status', 'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.');
     }
 
-    public function exportMonth(Request $request, DailyAttendanceReportQueryService $reportQuery): BinaryFileResponse
+    public function exportMonth(Request $request, DailyAttendanceReportQueryService $reportQuery): BinaryFileResponse|RedirectResponse
     {
         $validated = $request->validate([
             'mode' => ['nullable', 'in:month,day'],
@@ -153,6 +156,8 @@ class AdminDailyAttendanceController extends Controller
             'month' => ['nullable', 'date_format:Y-m'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'include_photos' => ['nullable', 'boolean'],
+            'async' => ['nullable', 'boolean'],
         ]);
 
         $mode = $validated['mode'] ?? 'month';
@@ -176,21 +181,48 @@ class AdminDailyAttendanceController extends Controller
             $employeeIds = Employee::query()->pluck('id')->all();
         }
 
-        if (empty($employeeIds)) {
-            $employeeIds = Employee::query()->pluck('id')->all();
+        $includePhotos = $request->boolean('include_photos', false);
+        $daysCount = max(1, (int) $start->diffInDays($end) + 1);
+        $estimatedRows = count($employeeIds) * $daysCount;
+        $profile = $mode === 'day'
+            ? AttendanceExportProfile::AdminDailyRecapDay
+            : AttendanceExportProfile::AdminDailyRecapPeriod;
+
+        if ($estimatedRows === 0) {
+            return EmptyExportGuard::redirectIfEmpty(0);
         }
 
-        $builder = app(AttendanceReportBuilder::class);
+        if (AsyncExportDispatcher::shouldQueue($request->boolean('async'), $estimatedRows)) {
+            return AsyncExportDispatcher::dispatch(
+                $request->user(),
+                'attendance_daily',
+                'Rekap Harian ('.$start->format('d/m/Y').' – '.$end->format('d/m/Y').')',
+                [
+                    ...$validated,
+                    'mode' => $mode,
+                    'include_photos' => $includePhotos,
+                ],
+            );
+        }
+
         $employeeQuery = Employee::query()
             ->whereIn('id', $employeeIds)
-            ->with('user');
+            ->with(['user', 'title']);
+
+        $builder = app(AttendanceReportBuilder::class);
 
         $workbook = $builder->build(
             $employeeQuery,
             $start,
             $end,
             $timezone,
+            includePhotos: $includePhotos,
+            profile: $profile,
         );
+
+        if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($builder->primaryRowCount())) {
+            return $emptyRedirect;
+        }
 
         $fileName = ReportFileName::admin('rekap-harian', ReportFileName::period($start, $end));
 

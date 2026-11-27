@@ -2,8 +2,13 @@
 
 namespace App\Support\Reporting;
 
+use App\Exports\ReportDateCell;
+use App\Exports\ReportNumberCell;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
+
 /**
- * Pemformat sel laporan XLSX: nilai kosong, perlindungan formula, durasi, dan koordinat.
+ * Pemformat sel laporan XLSX: nilai kosong, perlindungan formula, durasi, tanggal, angka, dan koordinat.
  */
 class ReportCell
 {
@@ -42,6 +47,32 @@ class ReportCell
     public static function number(mixed $value, int $decimals): string
     {
         return is_numeric($value) ? number_format((float) $value, $decimals, '.', '') : self::BLANK;
+    }
+
+    /**
+     * Sel angka numerik Excel. Mengembalikan string kosong '' jika null (tanpa placeholder '-')
+     * agar rumus Excel (=SUM, +, Pivot) tidak rusak.
+     */
+    public static function optionalNumber(int|float|null $value, string $format = '#,##0', int|float|null $fallback = null): ReportNumberCell|string
+    {
+        $resolved = $value ?? $fallback;
+
+        return $resolved === null ? '' : new ReportNumberCell($resolved, $format);
+    }
+
+    /**
+     * Sel tanggal numerik Excel. Mengembalikan string kosong '' jika null (tanpa placeholder '-')
+     * agar pengurutan (sorting) kolom tanggal di Excel tetap akurat.
+     */
+    public static function optionalDate(mixed $date, string $format = 'dd/mm/yyyy'): ReportDateCell|string
+    {
+        if ($date === null || $date === '') {
+            return '';
+        }
+
+        $carbon = $date instanceof CarbonInterface ? $date : Carbon::parse($date);
+
+        return new ReportDateCell($carbon, $format);
     }
 
     public static function mapUrl(mixed $latitude, mixed $longitude): ?string

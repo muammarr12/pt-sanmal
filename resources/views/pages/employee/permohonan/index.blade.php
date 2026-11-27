@@ -122,11 +122,24 @@
                     :count="$activeFilterCount"
                     class="whitespace-nowrap md:hidden"
                 />
+                @php
+                    $leaveSummaryParts = array_filter([
+                        filled($filters['type'] ?? null) ? __('Jenis').': '.$filters['type'] : null,
+                        filled($filters['status'] ?? null) ? __('Status').': '.$filters['status'] : null,
+                        filled($filters['q'] ?? null) ? __('Pencarian').': '.$filters['q'] : null,
+                    ]);
+                    $leaveSummary = $leaveSummaryParts !== []
+                        ? implode(' · ', $leaveSummaryParts)
+                        : __('Tidak ada filter tambahan (seluruh jenis & status permohonan).');
+                @endphp
                 <x-ui.export-button
                     :options="$exportOptions"
+                    :summary="$leaveSummary"
                     :label="__('Ekspor')"
                     :confirm-title="__('Konfirmasi ekspor permohonan')"
-                    :warning="__('Ekspor memuat satu baris per permohonan dan dibatasi 10.000 baris. Periksa kembali filter sebelum melanjutkan.')"
+                    :sheets="['PermohonanSaya']"
+                    :sheet-note="__('Memuat riwayat pengajuan cuti, izin, dan sakit Anda beserta status persetujuan.')"
+                    :warning="__('Batas maksimum 10.000 baris per file ekspor.')"
                     class="whitespace-nowrap"
                 />
             </div>

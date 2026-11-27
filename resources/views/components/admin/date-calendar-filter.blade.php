@@ -3,6 +3,7 @@
     'exportOptions' => [],
     'exportWarning' => null,
     'exportConfirmTitle' => null,
+    'exportSheets' => ['RekapHarian'],
 ])
 
 @php
@@ -57,6 +58,7 @@
                 <x-ui.export-button
                     :options="$exportOptions"
                     :confirm-title="$exportConfirmTitle"
+                    :sheets="$exportSheets"
                     :warning="$exportWarning"
                     modal-id="admin-daily-export-mobile-dialog"
                     class="w-auto min-w-0 shrink-0"
@@ -79,6 +81,7 @@
                     <x-ui.export-button
                         :options="$exportOptions"
                         :confirm-title="$exportConfirmTitle"
+                        :sheets="$exportSheets"
                         :warning="$exportWarning"
                         modal-id="admin-daily-export-desktop-dialog"
                         class="w-auto shrink-0"

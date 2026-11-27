@@ -3,7 +3,29 @@
         <x-admin.page-header
             :title="__('Audit Log')"
             :description="__('Riwayat tindakan administratif. Catatan audit bersifat hanya-baca.')"
-        />
+        >
+            @php
+                $auditExportSummaryParts = array_filter([
+                    request()->filled('action') ? __('Aksi').': '.request('action') : null,
+                    (request()->filled('from') || request()->filled('to'))
+                        ? __('Rentang filter').': '.(request('from') ?: '…').' – '.(request('to') ?: '…')
+                        : null,
+                ]);
+                $auditExportSummary = $auditExportSummaryParts !== []
+                    ? implode(' · ', $auditExportSummaryParts)
+                    : __('Tidak ada filter tambahan.');
+            @endphp
+            <x-ui.export-button
+                :options="$exportOptions"
+                :summary="$auditExportSummary"
+                :label="__('Ekspor')"
+                :confirm-title="__('Konfirmasi ekspor audit log')"
+                :sheets="['AuditLog']"
+                :sheet-note="__('Memuat riwayat tindakan administratif bersifat hanya-baca sesuai rentang dan filter aktif.')"
+                :warning="__('Batas maksimum 10.000 baris per file ekspor.')"
+                modal-id="admin-audit-log-export-dialog"
+            />
+        </x-admin.page-header>
 
         <x-admin.flash-message />
 

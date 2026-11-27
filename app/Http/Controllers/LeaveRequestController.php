@@ -11,6 +11,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Services\Employee\EmployeeLeaveRequestListingService;
+use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ExportRangeOptions;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Http\RedirectResponse;
@@ -56,16 +57,21 @@ class LeaveRequestController extends Controller
                 customTo: $filters['to'],
                 customFallback: 'Tidak ada filter tanggal. Export mencakup seluruh permohonan sesuai filter lain yang aktif.',
             ),
+            ),
         ]);
     }
 
-    public function export(Request $request, EmployeeLeaveRequestListingService $listing): BinaryFileResponse
+    public function export(Request $request, EmployeeLeaveRequestListingService $listing): BinaryFileResponse|RedirectResponse
     {
         $employee = $request->user()->employee;
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
 
         $filters = $this->validatedFilters($request);
         $rows = $listing->filteredRows($employee, $filters);
+
+        if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($rows->count())) {
+            return $emptyRedirect;
+        }
 
         abort_if($rows->count() > 10000, 422, 'Ekspor melebihi 10.000 baris. Persempit filter lalu coba lagi.');
 

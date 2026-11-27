@@ -4,6 +4,7 @@
     'title' => __('Filter'),
     'summary' => null,
     'open' => null,
+    'hideMobileTrigger' => false,
 ])
 
 @php
@@ -36,32 +37,34 @@
             'min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-lg md:bg-sanmal-surface-card md:p-5 md:shadow-[var(--shadow-sanmal-card)] md:text-[var(--sanmal-text-primary)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none',
         ]) }}
     >
-        <div class="mb-3 flex min-w-0 items-center justify-end gap-2 md:hidden">
-            <div class="ml-auto flex min-w-0 items-center justify-end gap-2">
-                @if (filled($summary))
-                    <span class="shrink-0 {{ $summaryClasses }}">{{ $summary }}</span>
-                @endif
+        @if (! $hideMobileTrigger)
+            <div class="mb-3 flex min-w-0 items-center justify-end gap-2 md:hidden">
+                <div class="ml-auto flex min-w-0 items-center justify-end gap-2">
+                    @if (filled($summary))
+                        <span class="shrink-0 {{ $summaryClasses }}">{{ $summary }}</span>
+                    @endif
 
-                <x-ui.button
-                    type="button"
-                    variant="outline"
-                    icon="funnel"
-                    size="sm"
-                    class="!h-9 !min-h-9 !px-3 !py-1.5 text-sm [&_svg]:size-3.5"
-                    x-on:click="open = true"
-                    x-bind:aria-expanded="open.toString()"
-                    x-bind:aria-controls="$id('admin-filter-panel')"
-                >
-                    {{ __('Filter') }}
-                </x-ui.button>
-            </div>
-
-            @if (isset($mobileActions))
-                <div class="flex shrink-0 items-center gap-2">
-                    {{ $mobileActions }}
+                    <x-ui.button
+                        type="button"
+                        variant="outline"
+                        icon="funnel"
+                        size="sm"
+                        class="!h-9 !min-h-9 !px-3 !py-1.5 text-sm [&_svg]:size-3.5"
+                        x-on:click="open = true"
+                        x-bind:aria-expanded="open.toString()"
+                        x-bind:aria-controls="$id('admin-filter-panel')"
+                    >
+                        {{ __('Filter') }}
+                    </x-ui.button>
                 </div>
-            @endif
-        </div>
+
+                @if (isset($mobileActions))
+                    <div class="flex shrink-0 items-center gap-2">
+                        {{ $mobileActions }}
+                    </div>
+                @endif
+            </div>
+        @endif
 
         <div class="hidden min-w-0 items-center justify-between gap-3 md:flex">
             <div class="flex min-w-0 items-center gap-2">

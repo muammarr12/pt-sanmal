@@ -10,9 +10,13 @@ use App\Actions\Employee\Administration\UpdateEmployee;
 use App\Enums\AdminPosition;
 use App\Enums\EmployeePosition;
 use App\Enums\UserRole;
+use App\Exports\EmployeeDirectoryExport;
+use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Notifications\AccountSecurityNotification;
 use App\Services\Employee\EmployeeNumberGenerator;
+use App\Support\Reporting\EmptyExportGuard;
+use App\Support\Reporting\ReportFileName;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +25,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 
 class AdminEmployeeController extends Controller
@@ -69,6 +75,57 @@ class AdminEmployeeController extends Controller
             ->paginate(20)->withQueryString();
 
         return view('pages::admin.pegawai.index', compact('employees', 'sort', 'direction', 'metrics'));
+    }
+
+    public function export(Request $request): BinaryFileResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'string', Rule::in(['active', 'pending', 'inactive'])],
+        ]);
+
+        $term = trim((string) ($validated['q'] ?? ''));
+        $status = (string) ($validated['status'] ?? '');
+
+        $employees = Employee::query()
+            ->select('employees.*')
+            ->join('users', 'users.id', '=', 'employees.user_id')
+            ->with(['user', 'title'])
+            ->when(auth()->user()?->isAdmin(), fn ($query) => $query->where('users.role', UserRole::Employee->value))
+            ->when($term !== '', function ($query) use ($term): void {
+                $query->where(fn ($q) => $q
+                    ->where('employees.employee_number', 'like', "%{$term}%")
+                    ->orWhere('users.name', 'like', "%{$term}%")
+                    ->orWhere('users.email', 'like', "%{$term}%"));
+            })
+            ->when($status === 'active', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', false))
+            ->when($status === 'pending', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', true))
+            ->when($status === 'inactive', fn ($query) => $query->where('users.is_active', false))
+            ->orderBy('employees.employee_number')
+            ->get();
+
+        if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($employees->count())) {
+            return $emptyRedirect;
+        }
+
+        AuditLog::record(
+            auditable: $request->user(),
+            action: 'employee.directory_exported',
+            newValues: [
+                'count' => $employees->count(),
+                'status' => $status !== '' ? $status : 'all',
+                'search' => $term !== '' ? $term : null,
+            ],
+            userId: $request->user()->id,
+        );
+
+        $response = Excel::download(
+            EmployeeDirectoryExport::workbook($employees),
+            ReportFileName::admin('daftar-pegawai', 'terkini'),
+        );
+        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+
+        return $response;
     }
 
     public function create(EmployeeNumberGenerator $employeeNumberGenerator): View

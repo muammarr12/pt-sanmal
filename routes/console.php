@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('overtime:refresh-states')->everyMinute()->withoutOverlapping();
 Schedule::command('attendance:detect-findings')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('exports:prune')->dailyAt('02:00')->withoutOverlapping();

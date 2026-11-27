@@ -13,8 +13,12 @@ use App\Models\AttendanceCorrection;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
+use App\Support\Reporting\EmptyExportGuard;
+use App\Support\Reporting\ReportFileName;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -24,31 +28,50 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class AdminPengajuanExportController extends Controller
 {
-    public function __invoke(Request $request): BinaryFileResponse
+    public function __invoke(Request $request): BinaryFileResponse|RedirectResponse
     {
-        $type = $request->string('type')->toString();
-        $status = $request->string('status')->toString();
-        $from = $request->string('from')->toString();
-        $to = $request->string('to')->toString();
-        $search = trim($request->string('search')->toString());
-        $leaveTypeId = $request->filled('leave_type_id') ? $request->integer('leave_type_id') : null;
+        $validated = $request->validate([
+            'type' => ['required', 'string', Rule::in(['koreksi-absensi', 'lembur', 'permohonan', 'reset-password'])],
+            'status' => ['nullable', 'string', 'max:50'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'leave_type_id' => ['nullable', 'integer', 'min:1'],
+        ]);
 
-        $filename = 'pengajuan-'.$type.'-'.date('Ymd').'.xlsx';
+        $type = (string) $validated['type'];
+        $status = (string) ($validated['status'] ?? '');
+        $from = (string) ($validated['from'] ?? '');
+        $to = (string) ($validated['to'] ?? '');
+        $search = trim((string) ($validated['search'] ?? ''));
+        $leaveTypeId = isset($validated['leave_type_id']) ? (int) $validated['leave_type_id'] : null;
 
-        $workbook = match ($type) {
+        $period = ($from === '' && $to === '')
+            ? 'semua-periode'
+            : ($from !== '' ? $from : 'awal').'-sampai-'.($to !== '' ? $to : 'akhir');
+        $filename = ReportFileName::admin('pengajuan-'.$type, $period);
+
+        [$workbook, $rowCount] = match ($type) {
             'koreksi-absensi' => $this->exportKoreksiAbsensi($status, $from, $to, $search),
             'lembur' => $this->exportLembur($status, $from, $to, $search),
             'permohonan' => $this->exportPermohonan($status, $from, $to, $leaveTypeId, $search),
             'reset-password' => $this->exportResetPassword($request, $status, $from, $to, $search),
-            default => abort(404),
         };
 
-        return Excel::download($workbook, $filename);
+        if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($rowCount)) {
+            return $emptyRedirect;
+        }
+
+        $response = Excel::download($workbook, $filename);
+        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+
+        return $response;
     }
 
-    private function exportKoreksiAbsensi(string $status, string $from, string $to, string $search): ReportWorkbook
+    /** @return array{0: ReportWorkbook, 1: int} */
+    private function exportKoreksiAbsensi(string $status, string $from, string $to, string $search): array
     {
-        $query = AttendanceCorrection::query()->with(['employee.user']);
+        $query = AttendanceCorrection::query()->with(['employee.user', 'reviewedBy']);
 
         if ($status !== '') {
             $query->where('status', $status);
@@ -61,13 +84,15 @@ class AdminPengajuanExportController extends Controller
         }
 
         $this->applyEmployeeSearch($query, $search);
+        $rows = $query->latest()->get();
 
-        return AttendanceCorrectionExport::workbook($query->latest()->get());
+        return [AttendanceCorrectionExport::workbook($rows), $rows->count()];
     }
 
-    private function exportLembur(string $status, string $from, string $to, string $search): ReportWorkbook
+    /** @return array{0: ReportWorkbook, 1: int} */
+    private function exportLembur(string $status, string $from, string $to, string $search): array
     {
-        $query = OvertimeRequest::query()->with(['employee.user']);
+        $query = OvertimeRequest::query()->with(['employee.user', 'decidedBy']);
 
         if ($status !== '') {
             $query->where('approval_status', $status);
@@ -80,13 +105,15 @@ class AdminPengajuanExportController extends Controller
         }
 
         $this->applyEmployeeSearch($query, $search);
+        $rows = $query->latest()->get();
 
-        return OvertimeRequestExport::workbook($query->latest()->get());
+        return [OvertimeRequestExport::workbook($rows), $rows->count()];
     }
 
-    private function exportPermohonan(string $status, string $from, string $to, ?int $leaveTypeId, string $search): ReportWorkbook
+    /** @return array{0: ReportWorkbook, 1: int} */
+    private function exportPermohonan(string $status, string $from, string $to, ?int $leaveTypeId, string $search): array
     {
-        $query = LeaveRequest::query()->with(['employee.user', 'leaveType']);
+        $query = LeaveRequest::query()->with(['employee.user', 'leaveType', 'decidedBy']);
 
         if ($status !== '') {
             $query->where('status', $status);
@@ -102,16 +129,18 @@ class AdminPengajuanExportController extends Controller
         }
 
         $this->applyEmployeeSearch($query, $search);
+        $rows = $query->latest()->get();
 
-        return LeaveRequestReport::workbook($query->latest()->get());
+        return [LeaveRequestReport::adminWorkbook($rows), $rows->count()];
     }
 
-    private function exportResetPassword(Request $request, string $status, string $from, string $to, string $search): ReportWorkbook
+    /** @return array{0: ReportWorkbook, 1: int} */
+    private function exportResetPassword(Request $request, string $status, string $from, string $to, string $search): array
     {
         $actor = $request->user();
 
         $query = PasswordResetRequest::query()
-            ->with(['user'])
+            ->with(['user', 'reviewer'])
             ->when($actor?->isAdmin(), fn (Builder $q) => $q->whereHas('user', fn (Builder $u) => $u->where('role', UserRole::Employee->value)))
             ->when($status !== '', fn (Builder $q) => $q->where('status', $status))
             ->when($from !== '', fn (Builder $q) => $q->whereDate('created_at', '>=', $from))
@@ -125,7 +154,9 @@ class AdminPengajuanExportController extends Controller
             );
         }
 
-        return PasswordResetRequestExport::workbook($query->latest()->get());
+        $rows = $query->latest()->get();
+
+        return [PasswordResetRequestExport::workbook($rows), $rows->count()];
     }
 
     private function applyEmployeeSearch(Builder $query, string $search): void

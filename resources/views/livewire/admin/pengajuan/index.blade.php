@@ -7,6 +7,9 @@
             <x-ui.export-button
                 :options="$this->exportOptions()"
                 :summary="$this->activeFilterSummary()"
+                :confirm-title="__('Konfirmasi ekspor pengajuan')"
+                :sheets="$this->exportSheets()"
+                :sheet-note="__('Isi sheet mengikuti tab pengajuan yang sedang aktif.')"
                 modal-id="admin-pengajuan-export-dialog"
                 :label="__('Ekspor')"
             />
@@ -17,9 +20,20 @@
 
     {{-- Navigasi Tab Utama --}}
     <div
-        class="flex flex-wrap items-center gap-3 border-b border-sanmal-border dark:border-sanmal-border-dark sm:gap-4"
+        class="flex w-full min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain shadow-[inset_0_-1px_0_0_var(--sanmal-border)] dark:shadow-[inset_0_-1px_0_0_var(--sanmal-border-dark)] no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
         role="tablist"
         aria-label="{{ __('Pilih jenis pengajuan') }}"
+        x-data="{
+            scrollTabIntoView(el) {
+                if (!el) return;
+                const left = el.offsetLeft - this.$el.offsetLeft;
+                const right = left + el.offsetWidth;
+                if (left < this.$el.scrollLeft || right > this.$el.scrollLeft + this.$el.clientWidth) {
+                    this.$el.scrollTo({ left: Math.max(0, left - 16), behavior: 'smooth' });
+                }
+            }
+        }"
+        x-init="$nextTick(() => scrollTabIntoView($el.querySelector('[aria-selected=true]')))"
     >
         @php
             $tabs = [
@@ -38,12 +52,13 @@
             <button
                 type="button"
                 wire:click="setTab('{{ $tabKey }}')"
+                x-on:click="scrollTabIntoView($el)"
                 role="tab"
                 aria-selected="{{ $isActive ? 'true' : 'false' }}"
                 class="{{ $isActive
                     ? 'border-b-2 border-sanmal-brand-blue text-sanmal-brand-blue dark:border-[var(--color-sanmal-brand-blue-light)] dark:text-[var(--color-sanmal-brand-blue-light)]'
                     : 'border-b-2 border-transparent text-sanmal-text-secondary hover:text-[var(--sanmal-text-primary)] hover:border-sanmal-border dark:hover:border-sanmal-border-dark' }}
-                    -mb-px min-h-11 px-3.5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:rounded-md"
+                    min-h-11 shrink-0 px-3 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] focus-visible:rounded-md sm:px-3.5"
             >
                 <span>{{ $tabLabel }}</span>
                 @if ($pendingCount > 0)
@@ -178,29 +193,37 @@
             @forelse ($this->items as $item)
                 <x-ui.card padding="p-4">
                     <article class="space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0 space-y-1">
-                                <h2 class="break-words text-base font-semibold text-[var(--sanmal-text-primary)]">
+                        <div class="flex items-start justify-between gap-2.5">
+                            <div class="min-w-0 flex-1 space-y-0.5">
+                                <h2 class="break-words text-sm font-semibold leading-snug text-[var(--sanmal-text-primary)]">
                                     @if ($this->tab === 'reset-password')
                                         {{ $item->user?->name ?? 'User #'.$item->user_id }}
                                     @else
                                         {{ $item->employee?->user?->name ?? 'Pegawai #'.$item->employee_id }}
                                     @endif
                                 </h2>
-                                <p class="text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">
+                                <p class="truncate text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">
                                     @if ($this->tab === 'reset-password')
                                         {{ $item->user?->email ?? '—' }}
                                     @elseif (filled($item->employee?->employee_number))
                                         {{ $item->employee->employee_number }}
                                     @endif
                                 </p>
-                                <p class="pt-0.5 text-sm font-medium text-[var(--sanmal-text-secondary)]">
+                            </div>
+                            <div class="shrink-0">
+                                <x-admin.request-status-badge size="sm" :status="$item->status ?? $item->approval_status ?? null" />
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 rounded-lg bg-sanmal-surface-secondary/60 p-3 dark:bg-sanmal-surface-secondary-dark/45">
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                                <p class="text-sm font-semibold text-[var(--sanmal-text-primary)]">
                                     @if ($this->tab === 'permohonan')
                                         {{ $item->leaveType?->name ?? '—' }}
                                     @elseif ($this->tab === 'lembur')
                                         {{ __('Lembur') }}
                                         @if ($item->state)
-                                            <span class="font-normal text-xs text-[var(--sanmal-text-muted)]">({{ $item->state->label() }})</span>
+                                            <span class="text-xs font-medium text-[var(--sanmal-text-secondary)]">({{ $item->state->label() }})</span>
                                         @endif
                                     @elseif ($this->tab === 'koreksi-absensi')
                                         {{ $item->requested_type?->label() ?? __('Koreksi absensi') }}
@@ -208,42 +231,51 @@
                                         {{ __('Reset password') }}
                                     @endif
                                 </p>
-                                @if ($this->tab !== 'reset-password' && filled($item->reason))
-                                    <p class="line-clamp-2 text-xs text-[var(--sanmal-text-muted)]">{{ $item->reason }}</p>
-                                @endif
-                                <div class="pt-1 text-xs sanmal-numeric text-[var(--sanmal-text-muted)] space-y-0.5">
+                            </div>
+
+                            @if ($this->tab !== 'reset-password')
+                                <div class="flex items-center gap-1.5 text-xs font-medium sanmal-numeric text-[var(--sanmal-text-primary)]">
+                                    <flux:icon.calendar class="size-3.5 shrink-0 text-sanmal-brand-blue dark:text-[var(--color-sanmal-brand-blue-light)]" aria-hidden="true" />
                                     @if ($this->tab === 'permohonan')
-                                        <div>
+                                        <span>
                                             {{ $item->start_date?->format('d/m/Y') ?? '—' }} – {{ $item->end_date?->format('d/m/Y') ?? '—' }}
                                             @if ($item->start_date && $item->end_date)
-                                                ({{ $item->start_date->diffInDays($item->end_date) + 1 }} {{ __('hari') }})
+                                                <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ $item->start_date->diffInDays($item->end_date) + 1 }} {{ __('hari') }})</span>
                                             @endif
-                                        </div>
+                                        </span>
                                     @elseif ($this->tab === 'lembur')
-                                        <div>
+                                        <span>
                                             {{ $item->session_date?->format('d/m/Y') ?? '—' }}
                                             @if ($item->scheduled_start_at)
-                                                ({{ $item->scheduledStartLocal()->format('H:i') }}@if ($item->scheduled_end_at)–{{ $item->scheduledEndLocal()?->format('H:i') }}@endif)
+                                                <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ $item->scheduledStartLocal()->format('H:i') }}@if ($item->scheduled_end_at)–{{ $item->scheduledEndLocal()?->format('H:i') }}@endif)</span>
                                             @endif
-                                        </div>
+                                        </span>
                                     @elseif ($this->tab === 'koreksi-absensi')
-                                        <div>
+                                        <span>
                                             {{ $item->attendance_date?->format('d/m/Y') ?? '—' }}
                                             @if ($item->requested_recorded_at)
-                                                ({{ $item->requested_recorded_at->format('H:i') }})
+                                                <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ $item->requested_recorded_at->format('H:i') }})</span>
                                             @endif
-                                        </div>
+                                        </span>
                                     @endif
-                                    <div>{{ __('Diajukan') }} {{ $item->created_at?->format('d/m/Y H:i') }}</div>
                                 </div>
-                            </div>
-                            <x-admin.request-status-badge :status="$item->status ?? $item->approval_status ?? null" />
+                            @endif
+
+                            @if ($this->tab !== 'reset-password' && filled($item->reason))
+                                <p class="line-clamp-2 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">{{ $item->reason }}</p>
+                            @endif
                         </div>
-                        <div class="flex justify-end pt-1">
+
+                        <div class="flex items-center justify-between gap-3 pt-0.5">
+                            <span class="text-xs sanmal-numeric text-[var(--sanmal-text-muted)]">
+                                {{ __('Diajukan') }} {{ $item->created_at?->format('d/m/Y H:i') }}
+                            </span>
                             <x-ui.button
                                 href="{{ route('admin.pengajuan.show', ['type' => $this->tab, 'model' => $item->getKey()]) }}"
                                 size="sm"
-                                variant="outline"
+                                variant="ghost"
+                                icon-trailing="chevron-right"
+                                class="!min-h-8 shrink-0 px-2.5 text-xs font-medium"
                             >
                                 {{ __('Buka detail') }}
                             </x-ui.button>

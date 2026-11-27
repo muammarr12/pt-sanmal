@@ -95,8 +95,14 @@ it('shows the same Hari ini, Minggu ini, and Bulan ini export options on every e
     $admin = rangeOptionsUser(UserRole::Admin);
     $employee = rangeOptionsUser(UserRole::Employee, withEmployee: true);
 
+    $this->actingAs($admin)->get(route('admin.rekap-harian'))
+        ->assertOk()
+        ->assertSee('Hari ini')
+        ->assertSee('Minggu ini')
+        ->assertSee('Bulan ini')
+        ->assertSee('Konfirmasi dan export');
+
     foreach ([
-        [$admin, route('admin.rekap-harian')],
         [$employee, route('riwayat-absensi.index')],
         [$employee, route('permohonan.index')],
     ] as [$user, $url]) {

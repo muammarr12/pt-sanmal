@@ -3,6 +3,7 @@
 namespace App\Services\Reporting;
 
 use App\Data\Attendance\AttendanceFilterData;
+use App\Enums\AttendanceExportProfile;
 use App\Exports\ReportSheet;
 use App\Exports\ReportWorkbook;
 use App\Filters\Attendance\AttendanceRecordFilter;
@@ -15,8 +16,11 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Menyusun workbook absensi (Ringkasan + Detail), satu baris per pegawai per tanggal sesi.
- * Dipakai oleh Riwayat Absensi Pegawai, Kehadiran Admin, dan Rekap Harian Admin.
+ * Menyusun workbook absensi sesuai profil halaman:
+ * - AdminAttendance (/admin/kehadiran): Kehadiran (+ BuktiLapangan jika foto/bukti aktif)
+ * - AdminDailyRecapDay (/admin/rekap-harian mode hari): RekapHarian
+ * - AdminDailyRecapPeriod (/admin/rekap-harian mode bulan/rentang): RekapPegawai + RekapHarian + Lembur + IzinCuti
+ * - EmployeeHistory (/riwayat-absensi): RingkasanSaya + RiwayatHarian (+ BuktiKehadiran jika foto/bukti aktif)
  */
 class AttendanceReportBuilder
 {
@@ -39,16 +43,24 @@ class AttendanceReportBuilder
 
     private float $rowAssemblyDurationMs = 0;
 
+    private int $primaryRowCount = 0;
+
     public function __construct(
         private readonly DailyAttendanceStatusService $statusService,
         private readonly AttendanceReportSupplementarySheets $supplementarySheets,
         private readonly AttendanceReportRowBuilder $rowBuilder,
+        private readonly EmployeePayrollSummaryCollector $payrollSummaryCollector,
     ) {}
+
+    public function primaryRowCount(): int
+    {
+        return $this->primaryRowCount;
+    }
 
     /**
      * @param  Builder<Employee>  $employeesQuery
      * @param  ?string  $reportingTimezone  Sama dengan parameter DailyAttendanceStatusService (null = tanggal absensi tersimpan).
-     * @param  bool  $skipNoRecord  Lewati tanggal tanpa catatan (perilaku halaman Riwayat Absensi Pegawai).
+     * @param  ?bool  $skipNoRecord  Override perilaku skip no_record; null mengikuti profil.
      */
     public function build(
         Builder $employeesQuery,
@@ -57,18 +69,32 @@ class AttendanceReportBuilder
         ?string $reportingTimezone = null,
         AttendanceFilterData $filters = new AttendanceFilterData,
         bool $includeOvertime = true,
-        bool $skipNoRecord = false,
+        ?bool $skipNoRecord = null,
+        bool $includePhotos = false,
+        ?AttendanceExportProfile $profile = null,
     ): ReportWorkbook {
         $reportingTimezone ??= self::timezone();
+        $profile ??= AttendanceExportProfile::AdminDailyRecapPeriod;
+        $skipNoRecord ??= $profile->skipNoRecord();
+
+        $collectEvidence = $profile->supportsEvidenceSheet() && $includePhotos;
+        $collectPayrollOrSelfSummary = $profile->includePayrollSummary() || $profile->includeEmployeeSelfSummary();
 
         $this->statusDurationMs = 0;
         $this->rowAssemblyDurationMs = 0;
+        $this->primaryRowCount = 0;
+
+        $summaryHeadings = $this->withoutOvertime(self::SUMMARY_HEADINGS, $includeOvertime);
+
+        if ($profile->supportsEvidenceSheet() && ! $collectEvidence) {
+            $summaryHeadings = [...$summaryHeadings, 'Peta Clock In', 'Peta Clock Out'];
+        }
+
+        $this->detailHeadings = $this->withoutOvertime($this->allDetailHeadings(), $includeOvertime);
+        $this->rowBuilder->begin($this->detailHeadings, $includePhotos, $collectEvidence);
+        $this->payrollSummaryCollector->reset();
 
         $buildStartedAt = hrtime(true);
-        $summaryHeadings = $this->withoutOvertime(self::SUMMARY_HEADINGS, $includeOvertime);
-        $this->detailHeadings = $this->withoutOvertime($this->allDetailHeadings(), $includeOvertime);
-        $this->rowBuilder->begin($this->detailHeadings);
-
         $recordFilter = new AttendanceRecordFilter($filters);
         $includedEmployeeIds = [];
         $lastMonth = $end->copy()->startOfMonth();
@@ -78,8 +104,8 @@ class AttendanceReportBuilder
             $rangeStart = $month->copy()->max($start);
             $rangeEnd = $month->copy()->endOfMonth()->min($end);
 
-            (clone $employeesQuery)->with('user')->orderBy('id')->chunkById(100, function (Collection $employees) use (
-                $rangeStart, $rangeEnd, $reportingTimezone, $recordFilter, $includeOvertime, $skipNoRecord, $summaryHeadings, &$includedEmployeeIds
+            (clone $employeesQuery)->with(['user', 'title'])->orderBy('id')->chunkById(100, function (Collection $employees) use (
+                $rangeStart, $rangeEnd, $reportingTimezone, $recordFilter, $includeOvertime, $skipNoRecord, $collectPayrollOrSelfSummary, $summaryHeadings, &$includedEmployeeIds
             ): void {
                 /** @var Collection<int, Employee> $employees */
                 $statusStartedAt = hrtime(true);
@@ -116,17 +142,65 @@ class AttendanceReportBuilder
                         }
 
                         $rowStartedAt = hrtime(true);
-                        $this->rowBuilder->appendDay($employee, $date, $daily, $overtime->get($employee->id.'_'.$date), $includeOvertime, $summaryHeadings);
+                        $dayOvertimeMinutes = $overtime->get($employee->id.'_'.$date);
+                        $workMinutes = $this->rowBuilder->appendDay($employee, $date, $daily, $dayOvertimeMinutes, $includeOvertime, $summaryHeadings);
                         $this->rowAssemblyDurationMs += (hrtime(true) - $rowStartedAt) / 1_000_000;
+
+                        if ($collectPayrollOrSelfSummary) {
+                            $this->payrollSummaryCollector->recordDay($employee, $daily, $workMinutes, $includeOvertime ? $dayOvertimeMinutes : null);
+                        }
                     }
                 }
             });
         }
 
-        $employeeIds = array_values($includedEmployeeIds);
-        [$overtimeSheet, $leaveSheet] = $this->supplementarySheets->build($employeeIds, $start, $end);
+        $this->primaryRowCount = count($this->rowBuilder->summaryRows());
+
+        $primaryLinkHeadings = ($profile->supportsEvidenceSheet() && ! $collectEvidence)
+            ? ['Peta Clock In', 'Peta Clock Out']
+            : [];
+
+        $primarySheet = new ReportSheet(
+            $profile->primarySheetTitle(),
+            $summaryHeadings,
+            $this->rowBuilder->summaryRows(),
+            $primaryLinkHeadings,
+        );
+
+        $sheets = match ($profile) {
+            AttendanceExportProfile::AdminAttendance => array_values(array_filter([
+                $primarySheet,
+                $collectEvidence ? new ReportSheet(
+                    $profile->evidenceSheetTitle(),
+                    $this->detailHeadings,
+                    $this->rowBuilder->detailRows(),
+                    ['Peta Clock In', 'Peta Clock Out'],
+                    $this->rowBuilder->drawings(),
+                    ['Foto Clock In', 'Foto Clock Out'],
+                ) : null,
+            ])),
+            AttendanceExportProfile::AdminDailyRecapDay => [$primarySheet],
+            AttendanceExportProfile::AdminDailyRecapPeriod => [
+                $this->payrollSummaryCollector->buildSheet(),
+                $primarySheet,
+                ...$this->supplementarySheets->build(array_values($includedEmployeeIds), $start, $end),
+            ],
+            AttendanceExportProfile::EmployeeHistory => array_values(array_filter([
+                $this->payrollSummaryCollector->buildEmployeeSelfSheet($start, $end),
+                $primarySheet,
+                $collectEvidence ? new ReportSheet(
+                    $profile->evidenceSheetTitle(),
+                    $this->detailHeadings,
+                    $this->rowBuilder->detailRows(),
+                    ['Peta Clock In', 'Peta Clock Out'],
+                    $this->rowBuilder->drawings(),
+                    ['Foto Clock In', 'Foto Clock Out'],
+                ) : null,
+            ])),
+        };
 
         Log::info('Attendance report workbook prepared.', [
+            'profile' => $profile->value,
             'from' => $start->toDateString(),
             'to' => $end->toDateString(),
             'status_duration_ms' => round($this->statusDurationMs, 2),
@@ -134,24 +208,12 @@ class AttendanceReportBuilder
             'photo_processing_duration_ms' => round($this->rowBuilder->photoProcessingDurationMs(), 2),
             'photo_attempts' => $this->rowBuilder->photoAttempts(),
             'photos_embedded' => $this->rowBuilder->photoCount(),
-            'detail_rows' => count($this->rowBuilder->detailRows()),
+            'primary_rows' => $this->primaryRowCount,
             'build_duration_ms' => round((hrtime(true) - $buildStartedAt) / 1_000_000, 2),
             'peak_memory_mb' => round(memory_get_peak_usage(true) / 1_048_576, 2),
         ]);
 
-        return new ReportWorkbook(
-            new ReportSheet('Ringkasan', $summaryHeadings, $this->rowBuilder->summaryRows()),
-            new ReportSheet(
-                'Detail',
-                $this->detailHeadings,
-                $this->rowBuilder->detailRows(),
-                ['Peta Clock In', 'Peta Clock Out'],
-                $this->rowBuilder->drawings(),
-                ['Foto Clock In', 'Foto Clock Out'],
-            ),
-            $overtimeSheet,
-            $leaveSheet,
-        );
+        return new ReportWorkbook(...$sheets);
     }
 
     /**

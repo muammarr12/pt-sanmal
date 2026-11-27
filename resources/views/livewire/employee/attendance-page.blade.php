@@ -416,7 +416,7 @@ use Illuminate\Support\Carbon;
 
         {{-- Modal konfirmasi sebelum absensi dikirim --}}
         <flux:modal name="confirm-attendance" class="max-w-md">
-            <div class="space-y-5">
+            <div class="space-y-5 animate-in fade-in slide-in-from-top-2 duration-150">
                 <div>
                     <flux:heading size="lg">
                         {{ match ($this->mode) { 'clock_in' => __('Konfirmasi Absen Masuk'), 'overtime_start' => __('Konfirmasi Lembur'), 'overtime_locked' => __('Konfirmasi Lembur'), default => __('Konfirmasi Absen Pulang') } }}
@@ -424,7 +424,7 @@ use Illuminate\Support\Carbon;
                     <flux:subheading>{{ __('Periksa data berikut sebelum mengirim absensi.') }}</flux:subheading>
                 </div>
 
-                <dl class="space-y-2 text-sm">
+                <dl class="space-y-2 text-sm border-b border-sanmal-border pb-4">
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Jenis absensi') }}</dt>
                         <dd class="font-medium">{{ match ($this->mode) { 'clock_in' => __('Masuk'), 'overtime_start' => __('Mulai lembur'), 'overtime_locked' => __('Mulai lembur'), default => __('Pulang') } }}</dd>
@@ -435,7 +435,7 @@ use Illuminate\Support\Carbon;
                     </div>
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Tempat / proyek') }}</dt>
-                        <dd class="text-right font-medium">{{ $this->confirmPlace ?? '—' }}</dd>
+                        <dd class="font-medium">{{ $this->confirmPlace ?? '—' }}</dd>
                     </div>
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Akurasi GPS') }}</dt>
@@ -443,26 +443,24 @@ use Illuminate\Support\Carbon;
                             @if ($accuracy !== null) &plusmn;{{ round((float) $accuracy) }} m @else — @endif
                         </dd>
                     </div>
-                    <div class="grid gap-1 border-t border-sanmal-border pt-2 ">
-                        <dt class="text-[var(--sanmal-text-muted)]">{{ __('Alamat pada watermark dan bukti yang akan disimpan') }}</dt>
-                        <dd class="break-words font-medium">{{ filled($addressSnapshot ?? null) ? $addressSnapshot : __('Alamat belum tersedia untuk koordinat ini.') }}</dd>
-                        <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Alamat yang ditampilkan di sini adalah snapshot yang sama dengan yang dikirim bersama foto.') }}</p>
-                    </div>
                     <div class="flex justify-between gap-4">
-                        <dt class="text-[var(--sanmal-text-muted)]">{{ __('Sumber foto') }}</dt>
-                        <dd class="font-medium">{{ $selfieSource->label() }}</dd>
+                        <dt class="text-[var(--sanmal-text-muted)]">{{ __('Alamat') }}</dt>
+                        <dd class="break-words font-medium">{{ filled($addressSnapshot ?? null) ? $addressSnapshot : __('Alamat belum tersedia untuk koordinat ini.') }}</dd>
                     </div>
                 </dl>
 
                 @if ($selfie && $selfie->isPreviewable())
-                    <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-32 w-32 rounded-[var(--sanmal-dialect-radius)] object-cover" />
+                    <div class="space-y-1.5">
+                        <flux:text class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Pratinjau Foto') }}</flux:text>
+                        <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-58 w-full max-w-xs rounded-xl object-contain border border-sanmal-border" />
+                    </div>
                 @endif
 
-                <flux:text class="text-sm">
+                <flux:text class="text-sm text-[var(--sanmal-text-muted)]">
                     {{ __('Waktu absensi dicatat otomatis oleh sistem saat Anda menekan tombol konfirmasi.') }}
                 </flux:text>
 
-                <div class="flex justify-end gap-2">
+                <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
                     <flux:modal.close>
                         <x-ui.button variant="outline">{{ __('Batal') }}</x-ui.button>
                     </flux:modal.close>

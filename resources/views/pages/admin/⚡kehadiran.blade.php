@@ -623,8 +623,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         }
 
         return $active
-            ? 'Filter tambahan aktif: '.implode(' · ', $active)
-            : 'Filter tambahan: tidak ada; seluruh pegawai masuk dalam cakupan laporan.';
+            ? implode(' · ', $active)
+            : 'Tidak ada filter tambahan (seluruh pegawai dalam cakupan).';
     }
 }; ?>
 
@@ -737,6 +737,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             </div>
         @enderror
 
+        <x-admin.flash-message />
+
         @php
             $records = $this->records;
             $notYetPresent = $this->notYetPresent;
@@ -771,9 +773,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 <x-ui.export-button
                     :options="$this->exportOptions"
                     :summary="$this->exportFilterSummary"
-                    :confirm-title="__('Konfirmasi export rekap absensi')"
-                    :warning="__('Export menggunakan satu baris per pegawai per tanggal. Tanggal tanpa event absensi tetap disertakan. Periksa kembali cakupan sebelum melanjutkan.')"
+                    :confirm-title="__('Konfirmasi export log kehadiran')"
+                    :sheets="['Kehadiran']"
+                    evidence-sheet="BuktiLapangan"
+                    :sheet-note="__('Hanya memuat tanggal yang memiliki catatan absensi; hari tanpa catatan dilewati.')"
                     modal-id="attendance-export-mobile"
+                    :allow-photo-toggle="true"
+                    :allow-async="true"
+                    :default-include-photos="false"
                     class="!w-auto shrink-0"
                 />
             </x-slot:mobile-actions>
@@ -963,9 +970,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 <x-ui.export-button
                     :options="$this->exportOptions"
                     :summary="$this->exportFilterSummary"
-                    :confirm-title="__('Konfirmasi export rekap absensi')"
-                    :warning="__('Export menggunakan satu baris per pegawai per tanggal. Tanggal tanpa event absensi tetap disertakan. Periksa kembali cakupan sebelum melanjutkan.')"
+                    :confirm-title="__('Konfirmasi export log kehadiran')"
+                    :sheets="['Kehadiran']"
+                    evidence-sheet="BuktiLapangan"
+                    :sheet-note="__('Hanya memuat tanggal yang memiliki catatan absensi; hari tanpa catatan dilewati.')"
                     modal-id="attendance-export-desktop"
+                    :allow-photo-toggle="true"
+                    :allow-async="true"
+                    :default-include-photos="false"
                     class="hidden md:block"
                 />
             </div>

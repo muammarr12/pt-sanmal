@@ -13,7 +13,7 @@ use App\Models\PasswordResetRequest;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
-it('attendance correction export produces expected columns', function () {
+it('attendance correction export produces one focused sheet with complete columns', function () {
     $user = User::factory()->create();
     $employee = Employee::create(['user_id' => $user->id]);
 
@@ -31,22 +31,22 @@ it('attendance correction export produces expected columns', function () {
     $workbook = AttendanceCorrectionExport::workbook($rows);
     $sheets = $workbook->sheets();
 
-    expect($sheets)->toHaveCount(4);
-    expect($sheets[0]->title())->toBe('Koreksi Absensi');
-    expect($sheets[0]->headings())->toEqual([
-        'ID', 'Pegawai', 'Tanggal', 'Tipe', 'Status', 'Alasan', 'Reviewed By', 'Waktu Keputusan',
-    ]);
+    expect($sheets)->toHaveCount(1)
+        ->and($sheets[0]->title())->toBe('KoreksiAbsensi')
+        ->and($sheets[0]->headings())->toEqual([
+            'ID', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Absensi', 'Tipe Koreksi',
+            'Waktu Diminta (WITA)', 'Status', 'Alasan', 'Pemroses', 'Waktu Keputusan (WITA)', 'Catatan Peninjau',
+        ]);
 });
 
-it('overtime request export produces expected columns', function () {
+it('overtime request export produces one focused sheet with complete columns', function () {
     $user = User::factory()->create();
     $employee = Employee::create(['user_id' => $user->id]);
 
     $request = OvertimeRequest::create([
         'employee_id' => $employee->id,
         'approval_status' => OvertimeApprovalStatus::Pending,
-        'start_date' => '2026-11-01',
-        'end_date' => '2026-11-01',
+        'session_date' => '2026-11-01',
         'state' => 'scheduled',
         'start_record_id' => null,
         'scheduled_start_at' => '2026-11-01 08:00:00',
@@ -56,15 +56,17 @@ it('overtime request export produces expected columns', function () {
     $workbook = OvertimeRequestExport::workbook($rows);
     $sheets = $workbook->sheets();
 
-    expect($sheets)->toHaveCount(4);
-    expect($sheets[0]->title())->toBe('Lembur');
-    expect($sheets[0]->headings())->toEqual([
-        'ID', 'Pegawai', 'Tanggal Mulai', 'Tanggal Selesai', 'Status Persetujuan',
-        'Status Operasional', 'Reviewed By', 'Waktu Keputusan',
-    ]);
+    expect($sheets)->toHaveCount(1)
+        ->and($sheets[0]->title())->toBe('Lembur')
+        ->and($sheets[0]->headings())->toEqual([
+            'ID', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Sesi', 'Jadwal Mulai (WITA)',
+            'Jadwal Selesai (WITA)', 'Final Mulai (WITA)', 'Final Selesai (WITA)',
+            'Durasi Final', 'Jam Final (Desimal)', 'Status Persetujuan', 'Status Operasional',
+            'Alasan', 'Pemroses', 'Waktu Keputusan (WITA)', 'Catatan Keputusan',
+        ]);
 });
 
-it('password reset request export produces expected columns', function () {
+it('password reset request export produces one focused sheet with complete columns', function () {
     $user = User::factory()->create();
 
     $request = PasswordResetRequest::create([
@@ -76,9 +78,10 @@ it('password reset request export produces expected columns', function () {
     $workbook = PasswordResetRequestExport::workbook($rows);
     $sheets = $workbook->sheets();
 
-    expect($sheets)->toHaveCount(4);
-    expect($sheets[0]->title())->toBe('Permintaan Reset Password');
-    expect($sheets[0]->headings())->toEqual([
-        'ID', 'Pegawai', 'Status', 'Reviewed By', 'Waktu Keputusan', 'Catatan',
-    ]);
+    expect($sheets)->toHaveCount(1)
+        ->and($sheets[0]->title())->toBe('ResetPassword')
+        ->and($sheets[0]->headings())->toEqual([
+            'ID', 'Nama Pegawai', 'Email', 'Status', 'Waktu Pengajuan (WITA)',
+            'Pemroses', 'Waktu Keputusan (WITA)', 'Catatan Peninjau',
+        ]);
 });

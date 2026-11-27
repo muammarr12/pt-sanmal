@@ -6,6 +6,9 @@
             mobile-actions-inline
         >
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <x-ui.button href="{{ route('ekspor.index') }}" variant="outline" size="sm" icon="arrow-down-tray">
+                    {{ __('Pusat Unduhan') }}
+                </x-ui.button>
                 @if (auth()->user()->unreadNotifications()->exists())
                     <form method="POST" action="{{ route('notifikasi.read-all') }}">
                         @csrf
