@@ -57,7 +57,6 @@ class LeaveRequestController extends Controller
                 customTo: $filters['to'],
                 customFallback: 'Tidak ada filter tanggal. Export mencakup seluruh permohonan sesuai filter lain yang aktif.',
             ),
-            ),
         ]);
     }
 
