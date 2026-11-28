@@ -22,12 +22,12 @@ function replaceGlobal(name, value) {
     };
 }
 
-test('keeps the temporary password empty until the admin explicitly reveals it', () => {
+test('keeps the temporary password empty until it is loaded from the server', () => {
     const state = temporaryPasswordCopy({ url: '/admin/pegawai/1/password-sementara', csrf: 'csrf-token' });
 
     assert.equal(state.manualPassword, '');
     assert.equal(state.revealed, false);
-    assert.equal(state.passwordVisible, false);
+    assert.equal(state.passwordVisible, true);
 });
 
 test('retrieves the password on demand with the protected POST request contract', async () => {
@@ -56,10 +56,21 @@ test('retrieves the password on demand with the protected POST request contract'
         assert.equal(request.options.headers.Accept, 'application/json');
         assert.equal(state.manualPassword, 'temporary-password-value');
         assert.equal(state.revealed, true);
-        assert.equal(state.passwordVisible, false);
+        assert.equal(state.passwordVisible, true);
     } finally {
         globalThis.fetch = originalFetch;
     }
+});
+
+test('hides the password again when the visibility toggle is used', () => {
+    const state = temporaryPasswordCopy({ url: '/admin/pegawai/1/password-sementara', csrf: 'csrf-token' });
+    state.manualPassword = 'temporary-password-value';
+
+    state.togglePasswordVisibility();
+    assert.equal(state.passwordVisible, false);
+
+    state.togglePasswordVisibility();
+    assert.equal(state.passwordVisible, true);
 });
 
 test('copies the revealed password without clearing the manual fallback field', async () => {
