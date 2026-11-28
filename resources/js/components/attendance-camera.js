@@ -225,10 +225,10 @@ export default function attendanceCamera(config = {}) {
             return video instanceof HTMLVideoElement ? video : null;
         },
 
-        async openCamera(deviceId = null) {
+        async openCamera(deviceId = null, exactFacing = false) {
             const video = deviceId
                 ? { deviceId: { exact: deviceId } }
-                : { facingMode: { ideal: this.facingMode } };
+                : { facingMode: { [exactFacing ? 'exact' : 'ideal']: this.facingMode } };
 
             return navigator.mediaDevices.getUserMedia({ audio: false, video });
         },
@@ -414,11 +414,24 @@ export default function attendanceCamera(config = {}) {
 
             try {
                 // Keep the current camera running until the replacement is ready.
-                const alternative = this.activeDeviceId
-                    ? this.cameraInputs.find((device) => device.deviceId && device.deviceId !== this.activeDeviceId)
-                    : null;
-                this.facingMode = previousFacingMode === 'user' ? 'environment' : 'user';
-                nextStream = await this.openCamera(alternative?.deviceId || null);
+                // Find an alternative device by excluding the currently active one.
+                // When activeDeviceId is unknown, fall back to picking any device
+                // whose label hints at the target facing mode.
+                let alternative = null;
+
+                if (this.activeDeviceId) {
+                    alternative = this.cameraInputs.find((device) => device.deviceId && device.deviceId !== this.activeDeviceId);
+                } else if (this.cameraInputs.length > 1) {
+                    const targetHint = this.facingMode === 'environment' ? /back|rear|belakang|environment/i : /front|depan|user/i;
+                    alternative = this.cameraInputs.find((device) => targetHint.test(device.label))
+                        || this.cameraInputs.find((device) => device.deviceId && device !== this.cameraInputs[0]);
+                }
+
+                // When we have an alternative deviceId, open it directly;
+                // otherwise request the new facingMode with 'exact' so the
+                // browser must honour the constraint (not silently re-use the
+                // current camera as 'ideal' allows).
+                nextStream = await this.openCamera(alternative?.deviceId || null, true);
                 if (sessionId !== this.cameraSessionId) {
                     nextStream.getTracks().forEach((track) => track.stop());
                     return;
