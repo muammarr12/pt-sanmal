@@ -232,10 +232,10 @@
             <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
                 @foreach ($projects as $project)
                     <x-ui.card
-                        wire:key="project-card-{{ $project->id }}"
-                        as="article"
-                        padding="p-4"
-                        class="flex min-w-0 flex-col justify-between gap-3"
+                                            wire:key="project-card-{{ $project->id }}"
+                                            as="article"
+                                            padding="p-4"
+                                            class="flex min-w-0 flex-col justify-between gap-3 border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
                     >
                         <div class="space-y-3">
                             <div class="space-y-1.5">
@@ -322,7 +322,7 @@
             </div>
 
             {{-- Desktop: Tabel Proyek --}}
-            <x-ui.card padding="p-0" class="hidden overflow-hidden lg:block">
+            <x-ui.card padding="p-0" class="hidden overflow-hidden lg:block border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
                 <div
                     class="overflow-x-auto overscroll-x-contain p-4 sm:p-6"
                     role="region"

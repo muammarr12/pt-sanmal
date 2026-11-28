@@ -49,9 +49,9 @@
                 <!-- Notifikasi baru dari real-time (disisipkan di atas) -->
                 <template x-for="notification in newNotifications" :key="notification.id">
                     <x-ui.card
-                        as="article"
-                        padding="p-4 sm:p-5"
-                        class="relative overflow-hidden before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark"
+                                            as="article"
+                                            padding="p-4 sm:p-5"
+                                            class="relative overflow-hidden border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark">
                     >
                         <div class="flex min-w-0 items-start gap-3 sm:gap-4">
                             <span
@@ -103,11 +103,12 @@
                 @endphp
 
                 <x-ui.card
-                    as="article"
-                    padding="p-4 sm:p-5"
-                    @class([
-                        'relative overflow-hidden before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark' => ! $notification->read_at,
-                    ])
+                                    as="article"
+                                    padding="p-4 sm:p-5"
+                                    class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none"
+                                    @class([
+                                        'relative overflow-hidden before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark' => ! $notification->read_at,
+                                    ])>
                 >
                     <div class="flex min-w-0 items-start gap-3 sm:gap-4">
                         <span @class([
@@ -173,7 +174,7 @@
                     </div>
                 </x-ui.card>
             @empty
-                <x-ui.card padding="p-5 sm:p-6">
+                <x-ui.card padding="p-5 sm:p-6" class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
                     <x-ui.empty-state
                         dashed
                         icon="bell"

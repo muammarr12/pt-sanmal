@@ -34,7 +34,7 @@
             return () => media.removeEventListener('change', syncPresentation);
         "
         {{ $attributes->class([
-            'min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-lg md:bg-sanmal-surface-card md:p-5 md:shadow-[var(--shadow-sanmal-card)] md:text-[var(--sanmal-text-primary)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none',
+            'min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-lg md:border border-sanmal-border md:bg-sanmal-surface-card md:p-5 md:shadow-[var(--shadow-sanmal-card)] md:text-[var(--sanmal-text-primary)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none',
         ]) }}
     >
         @if (! $hideMobileTrigger)
@@ -105,7 +105,7 @@
             x-on:keydown.escape.window="if (!isDesktop) open = false"
             class="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/60 p-4 md:static md:mt-4 md:block md:overflow-visible md:bg-transparent md:p-0"
         >
-            <div class="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-xl bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark md:max-h-none md:max-w-none md:gap-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:p-0 md:text-inherit md:shadow-none">
+            <div            class="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-xl border border-sanmal-border bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-[var(--shadow-sanmal-card)] dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark dark:shadow-none md:max-h-none md:max-w-none md:gap-0 md:overflow-visible md:rounded-lg md:border border-sanmal-border md:bg-sanmal-surface-card md:p-0 md:text-inherit md:shadow-[var(--shadow-sanmal-card)]">
                 <div class="flex shrink-0 items-center justify-between gap-3 md:hidden">
                     <h2
                         x-bind:id="$id('admin-filter-dialog-title')"
