@@ -1,5 +1,5 @@
 <x-layouts::auth :title="__('Verifikasi email')">
-    <div class="flex flex-col gap-8">
+    <div class="flex flex-col gap-8 max-w-md mx-auto">
         <x-auth-header
             :title="__('Verifikasi alamat email')"
             :description="__('Konfirmasi alamat email yang terhubung ke akun pegawai Anda.')"
@@ -17,20 +17,22 @@
             </flux:callout>
         @endif
 
-        <div class="flex flex-col gap-3">
-            <form method="POST" action="{{ route('verification.send') }}">
-                @csrf
-                <x-ui.button type="submit" variant="primary" class="w-full min-h-12 text-base font-semibold">
-                    {{ __('Kirim ulang tautan verifikasi') }}
-                </x-ui.button>
-            </form>
+        <div class="bg-sanmal-surface-card border border-sanmal-border rounded-lg p-6 shadow-sm w-full">
+            <div class="flex flex-col gap-3">
+                <form method="POST" action="{{ route('verification.send') }}">
+                    @csrf
+                    <x-ui.button type="submit" variant="primary" class="w-full min-h-12 text-base font-semibold">
+                        {{ __('Kirim ulang tautan verifikasi') }}
+                    </x-ui.button>
+                </form>
 
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <x-ui.button type="submit" variant="ghost" class="w-full min-h-12" data-test="logout-button">
-                    {{ __('Keluar') }}
-                </x-ui.button>
-            </form>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <x-ui.button type="submit" variant="ghost" class="w-full min-h-12" data-test="logout-button">
+                        {{ __('Keluar') }}
+                    </x-ui.button>
+                </form>
+            </div>
         </div>
     </div>
 </x-layouts::auth>

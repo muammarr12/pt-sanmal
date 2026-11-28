@@ -123,9 +123,9 @@
     --sanmal-icon-surface: #eaf0f6;
     --sanmal-sidebar-active-bg: #e3ebf3;
     --sanmal-sidebar-active-fg: #0e3b6b;
-    --sanmal-text-primary: #172033;
-    --sanmal-text-secondary: #4b5e73;
-    --sanmal-text-muted: #5b6b80;
+    --sanmal-text-primary: #0f172a;
+    --sanmal-text-secondary: #334155;
+    --sanmal-text-muted: #475569;
     --sanmal-text-sidebar: #334155;
     --sanmal-text-sidebar-muted: #475569;
     --sanmal-control-border: #6f8399;
@@ -172,7 +172,7 @@
     --sanmal-sidebar-active-bg: var(--color-sanmal-brand-blue);
     --sanmal-sidebar-active-fg: var(--sanmal-brand-blue-foreground);
     --sanmal-text-primary: #e6edf5;
-    --sanmal-text-secondary: #bdc9d6;
+    --sanmal-text-secondary: #94a3b8;
     --sanmal-text-muted: #8b9db1;
     --sanmal-text-sidebar: #b3c1d1;
     --sanmal-text-sidebar-muted: #8b9db1;
@@ -215,6 +215,9 @@
 
     body {
         color: var(--sanmal-text-primary);
+        font-weight: 500;
+        letter-spacing: 0;
+        line-height: 1.5;
     }
 }
 
@@ -222,6 +225,9 @@
 .dialect-admin [data-flux-heading],
 .dialect-employee [data-flux-heading] {
     color: var(--sanmal-text-primary) !important;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
 }
 
 /* Flux field primitives: shared rhythm and readable labels without changing control behavior. */
@@ -232,11 +238,13 @@
 [data-flux-label] {
     @apply !mb-0 !text-sm !font-medium !leading-tight;
     color: var(--sanmal-text-secondary) !important;
+    letter-spacing: 0.01em;
 }
 
 [data-flux-description] {
     @apply !text-sm !leading-relaxed;
     color: var(--sanmal-text-muted) !important;
+    letter-spacing: 0;
 }
 
 [data-flux-error] {
