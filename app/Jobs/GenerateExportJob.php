@@ -5,7 +5,6 @@ namespace App\Jobs;
 use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceExportProfile;
 use App\Enums\ExportRequestStatus;
-use App\Events\NotificationCreated;
 use App\Exports\AuditLogExport;
 use App\Exports\ReportWorkbook;
 use App\Models\AuditLog;
@@ -288,13 +287,5 @@ class GenerateExportJob implements ShouldQueue
 
         $notification = new ExportReadyNotification($exportRequest, $succeeded);
         $exportRequest->user->notify($notification);
-        $payload = $notification->toDatabase($exportRequest->user);
-
-        NotificationCreated::dispatch(
-            $exportRequest->user,
-            (string) $payload['title'],
-            (string) $payload['message'],
-            $payload,
-        );
     }
 }

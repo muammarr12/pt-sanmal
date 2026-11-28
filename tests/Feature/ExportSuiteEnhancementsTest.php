@@ -499,7 +499,7 @@ it('queues async export job, sends notification, serves authorized download, and
             ->exists())->toBeTrue();
 
     Notification::assertSentTo($admin, ExportReadyNotification::class);
-    Event::assertDispatched(NotificationCreated::class);
+    Event::assertNotDispatched(NotificationCreated::class);
 
     $this->actingAs($admin)->get(route('ekspor.index'))
         ->assertOk()
