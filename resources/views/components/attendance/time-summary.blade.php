@@ -13,7 +13,7 @@
     'showDuration' => true,
 ])
 
-<div class="grid {{ $showDuration ? 'grid-cols-3' : 'grid-cols-2' }} gap-2 sm:gap-3 border border-sanmal-border dark:border-sanmal-border-dark rounded-lg bg-sanmal-surface-card p-3 shadow-[var(--shadow-sanmal-card)] dark:bg-sanmal-surface-card-dark dark:shadow-none sm:p-4">
+<div class="grid grid-cols-3 gap-3 border border-sanmal-border dark:border-sanmal-border-dark rounded-lg bg-sanmal-surface-card p-4 shadow-[var(--shadow-sanmal-card)] dark:bg-sanmal-surface-card-dark dark:shadow-none">
     <div class="flex min-w-0 flex-col items-center gap-1.5 rounded-lg bg-transparent p-3 text-center text-[var(--sanmal-text-primary)] sm:p-4">
         <flux:icon name="arrow-right-start-on-rectangle" variant="outline" class="size-4 text-[var(--sanmal-text-muted)]" />
         <flux:text class="text-xs text-[var(--sanmal-text-secondary)]">{{ $clockInLabel }}</flux:text>
