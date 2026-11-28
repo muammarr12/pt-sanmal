@@ -48,56 +48,62 @@ class GenerateExportJob implements ShouldQueue
 
         $exportRequest->update(['status' => ExportRequestStatus::Processing]);
 
-        try {
-            [$workbook, $fileName] = $this->buildWorkbook(
-                $exportRequest,
-                $attendanceBuilder,
-                $dailyQuery,
-                $projectBuilder,
-            );
+        [$workbook, $fileName] = $this->buildWorkbook(
+            $exportRequest,
+            $attendanceBuilder,
+            $dailyQuery,
+            $projectBuilder,
+        );
 
-            $binary = Excel::raw($workbook, ExcelFormat::XLSX);
-            $storagePath = 'exports/'.$exportRequest->user_id.'/'.$exportRequest->uuid.'.xlsx';
-            Storage::disk('local')->put($storagePath, $binary);
+        $binary = Excel::raw($workbook, ExcelFormat::XLSX);
+        $storagePath = 'exports/'.$exportRequest->user_id.'/'.$exportRequest->uuid.'.xlsx';
+        Storage::disk('local')->put($storagePath, $binary);
 
-            $primarySheet = collect($workbook->sheets())->first(
-                static fn ($sheet): bool => in_array($sheet->title(), ['Kehadiran', 'RekapHarian', 'RiwayatHarian'], true),
-            ) ?? ($workbook->sheets()[0] ?? null);
-            $rowCount = $primarySheet !== null
-                ? max(0, count(iterator_to_array($primarySheet->generator())) - 1)
-                : 0;
+        $primarySheet = collect($workbook->sheets())->first(
+            static fn ($sheet): bool => in_array($sheet->title(), ['Kehadiran', 'RekapHarian', 'RiwayatHarian'], true),
+        ) ?? ($workbook->sheets()[0] ?? null);
+        $rowCount = $primarySheet !== null
+            ? max(0, count(iterator_to_array($primarySheet->generator())) - 1)
+            : 0;
 
-            $exportRequest->update([
-                'status' => ExportRequestStatus::Ready,
-                'file_path' => $storagePath,
+        $exportRequest->update([
+            'status' => ExportRequestStatus::Ready,
+            'file_path' => $storagePath,
+            'file_name' => $fileName,
+            'file_size_bytes' => strlen($binary),
+            'row_count' => max(0, $rowCount),
+            'expires_at' => now()->addDays(ExportRequest::RETENTION_DAYS),
+            'error_message' => null,
+        ]);
+
+        AuditLog::record(
+            auditable: $exportRequest,
+            action: 'export.generated',
+            newValues: [
+                'report_type' => $exportRequest->report_type,
                 'file_name' => $fileName,
-                'file_size_bytes' => strlen($binary),
-                'row_count' => max(0, $rowCount),
-                'expires_at' => now()->addDays(ExportRequest::RETENTION_DAYS),
-                'error_message' => null,
-            ]);
+                'file_size_bytes' => $exportRequest->file_size_bytes,
+            ],
+            userId: $exportRequest->user_id,
+        );
 
-            AuditLog::record(
-                auditable: $exportRequest,
-                action: 'export.generated',
-                newValues: [
-                    'report_type' => $exportRequest->report_type,
-                    'file_name' => $fileName,
-                    'file_size_bytes' => $exportRequest->file_size_bytes,
-                ],
-                userId: $exportRequest->user_id,
-            );
+        $this->notifyUser($exportRequest->fresh(), true);
+    }
 
-            $this->notifyUser($exportRequest->fresh(), true);
-        } catch (Throwable $exception) {
-            $exportRequest->update([
-                'status' => ExportRequestStatus::Failed,
-                'error_message' => Str::limit($exception->getMessage(), 1000),
-            ]);
+    public function failed(?Throwable $exception): void
+    {
+        $exportRequest = ExportRequest::query()->with('user')->find($this->exportRequestId);
 
-            $this->notifyUser($exportRequest->fresh(), false);
-            throw $exception;
+        if ($exportRequest === null || $exportRequest->status === ExportRequestStatus::Ready) {
+            return;
         }
+
+        $exportRequest->update([
+            'status' => ExportRequestStatus::Failed,
+            'error_message' => Str::limit($exception?->getMessage() ?? 'Ekspor gagal diproses.', 1000),
+        ]);
+
+        $this->notifyUser($exportRequest->fresh(), false);
     }
 
     /**
