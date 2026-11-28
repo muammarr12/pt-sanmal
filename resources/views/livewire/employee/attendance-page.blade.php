@@ -460,9 +460,9 @@ use Illuminate\Support\Carbon;
                     {{ __('Waktu absensi dicatat otomatis oleh sistem saat Anda menekan tombol konfirmasi.') }}
                 </flux:text>
 
-                <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+                <div class="flex flex-row flex-nowrap items-center justify-end gap-2 pt-2">
                     <flux:modal.close>
-                        <x-ui.button variant="outline">{{ __('Batal') }}</x-ui.button>
+                        <x-ui.button variant="outline" class="min-h-12 shrink-0 whitespace-nowrap">{{ __('Batal') }}</x-ui.button>
                     </flux:modal.close>
 
                     <x-ui.button
@@ -470,7 +470,7 @@ use Illuminate\Support\Carbon;
                         wire:click="submit('{{ $this->mode }}')"
                         wire:loading.attr="disabled"
                         wire:target="submit"
-                        class="min-h-12"
+                        class="min-h-12 shrink-0 whitespace-nowrap"
                     >
                         {{ match ($this->mode) { 'clock_in' => __('Ya, Absen Masuk'), 'overtime_start' => __('Ya, Konfirmasi Lembur'), default => __('Ya, Absen Pulang') } }}
                     </x-ui.button>

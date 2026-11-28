@@ -83,7 +83,7 @@
                                 class="max-w-full text-center text-xs text-white/80"
                                 :class="locationSnapshotFailed ? 'text-sanmal-danger-text' : 'text-white/80'"
                             ></p>
-                            <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                            <div class="flex shrink-0 items-center gap-6 sm:gap-8">
                                 <button
                                     type="button"
                                     x-show="! capturedUrl"

@@ -233,6 +233,49 @@ export default function attendanceCamera(config = {}) {
             return navigator.mediaDevices.getUserMedia({ audio: false, video });
         },
 
+        /**
+         * Buka kamera berdasarkan facing mode. Jika browser tidak mendukung
+         * constraint `exact` (OverconstrainedError / NotFoundError), fallback
+         * ke pemilihan deviceId dari label perangkat.
+         */
+        async openByFacing(facing) {
+            try {
+                return await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { facingMode: { exact: facing } },
+                });
+            } catch (error) {
+                if (!['OverconstrainedError', 'NotFoundError'].includes(error.name)) throw error;
+
+                // Fallback: cari device dari label (label tersedia setelah izin diberikan)
+                const hint = facing === 'environment'
+                    ? /back|rear|belakang|environment/i
+                    : /front|depan|user/i;
+                const device = this.cameraInputs.find((d) => hint.test(d.label));
+                if (!device) throw error;
+
+                return navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { deviceId: { exact: device.deviceId } },
+                });
+            }
+        },
+
+        /**
+         * Pasang stream ke elemen video, bind track, dan tunggu frame pertama.
+         */
+        async attachStream(stream) {
+            const video = this.getVideoElement();
+            if (!video) throw new Error('video-element-not-found');
+
+            this.stream = stream;
+            this.bindCameraTrack(stream);
+            this.updateCameraMetadata(stream);
+            video.srcObject = stream;
+            await video.play();
+            await this.waitForVideoFrame(video);
+        },
+
         async waitForVideoFrame(video, timeoutMs = 10_000) {
             const hasFrame = () => video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
                 && video.videoWidth > 0
@@ -281,13 +324,22 @@ export default function attendanceCamera(config = {}) {
         async refreshCameraList() {
             if (!navigator.mediaDevices?.enumerateDevices) {
                 this.cameraInputs = [];
-                this.canSwitchCamera = false;
+                // On mobile devices assume a second camera exists even when
+                // enumerateDevices is unavailable; facingMode constraint is
+                // the primary switching mechanism anyway.
+                this.canSwitchCamera = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
                 return;
             }
 
             const devices = await navigator.mediaDevices.enumerateDevices();
             this.cameraInputs = devices.filter((device) => device.kind === 'videoinput');
-            this.canSwitchCamera = this.cameraInputs.length > 1;
+
+            // Some browsers return a single unlabelled videoinput before
+            // permission is granted. On mobile, assume a second camera exists
+            // so the flip button stays visible; facingMode: exact will handle
+            // the actual switch.
+            this.canSwitchCamera = this.cameraInputs.length > 1
+                || (this.cameraInputs.length >= 1 && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
         },
 
         setCameraStartupState(starting) {
@@ -319,8 +371,8 @@ export default function attendanceCamera(config = {}) {
                     throw new Error('camera-unavailable');
                 }
 
-                // Start watching immediately so GPS and reverse geocoding can
-                // complete in the background while the camera is opening.
+                // Start GPS watch immediately so coordinate+address can resolve
+                // in the background while the camera stream opens.
                 try {
                     this.locationTracker.start();
                 } catch (error) {
@@ -328,9 +380,7 @@ export default function attendanceCamera(config = {}) {
                     console.warn('Pemantauan GPS tidak dapat dimulai:', error);
                 }
 
-                // Ask for location permission and wait for one complete,
-                // accurate coordinate+address snapshot. This wait is bounded
-                // to 20 seconds; GPS/geocoding continues after timeout.
+                // Ask for location permission (non-blocking).
                 this.locationTracker.prepareAccess(20_000).catch((error) => {
                     this.gpsStatusText = error.message === 'permission-denied'
                         ? 'Izin lokasi tidak diberikan.'
@@ -338,15 +388,18 @@ export default function attendanceCamera(config = {}) {
                     return false;
                 });
 
-                await this.prepareLocationSnapshot(20_000).catch(() => null);
-                if (sessionId !== this.cameraSessionId) return;
-                this.locationAccessReady = Boolean(this.locationTracker.accessGranted);
-
-                const stream = await this.openCamera();
+                // Open camera and prepare location snapshot IN PARALLEL.
+                // The camera should not wait 20 s for GPS — the snapshot is
+                // checked again at capture() time and can still arrive later.
+                const [stream] = await Promise.all([
+                    this.openCamera(),
+                    this.prepareLocationSnapshot(20_000).catch(() => null),
+                ]);
                 if (sessionId !== this.cameraSessionId) {
                     stream.getTracks().forEach((track) => track.stop());
                     return;
                 }
+                this.locationAccessReady = Boolean(this.locationTracker.accessGranted);
 
                 this.stream = stream;
                 this.bindCameraTrack(stream);
@@ -403,74 +456,47 @@ export default function attendanceCamera(config = {}) {
         async switchCamera() {
             if (this.busy || this.starting || !this.canSwitchCamera) return;
 
-            const previousFacingMode = this.facingMode;
-            const previousStream = this.stream;
             const sessionId = this.cameraSessionId;
-            let nextStream = null;
+            const previousFacing = this.facingMode;
+            const targetFacing = previousFacing === 'user' ? 'environment' : 'user';
 
-            this.facingMode = previousFacingMode === 'user' ? 'environment' : 'user';
             this.starting = true;
             this.error = null;
+            this.videoReady = false;
+
+            // 1. Lepas kamera lama DULU — banyak HP Android (dan sebagian iOS)
+            //    hanya mengizinkan satu kamera aktif pada satu waktu.
+            this.unbindCameraTrack();
+            this.stream?.getTracks().forEach((t) => t.stop());
+            this.stream = null;
+            const video = this.getVideoElement();
+            if (video) video.srcObject = null;
 
             try {
-                // Keep the current camera running until the replacement is ready.
-                // Find an alternative device by excluding the currently active one.
-                // When activeDeviceId is unknown, fall back to picking any device
-                // whose label hints at the target facing mode.
-                let alternative = null;
-
-                if (this.activeDeviceId) {
-                    alternative = this.cameraInputs.find((device) => device.deviceId && device.deviceId !== this.activeDeviceId);
-                } else if (this.cameraInputs.length > 1) {
-                    const targetHint = this.facingMode === 'environment' ? /back|rear|belakang|environment/i : /front|depan|user/i;
-                    alternative = this.cameraInputs.find((device) => targetHint.test(device.label))
-                        || this.cameraInputs.find((device) => device.deviceId && device !== this.cameraInputs[0]);
-                }
-
-                // When we have an alternative deviceId, open it directly;
-                // otherwise request the new facingMode with 'exact' so the
-                // browser must honour the constraint (not silently re-use the
-                // current camera as 'ideal' allows).
-                nextStream = await this.openCamera(alternative?.deviceId || null, true);
+                const next = await this.openByFacing(targetFacing);
                 if (sessionId !== this.cameraSessionId) {
-                    nextStream.getTracks().forEach((track) => track.stop());
+                    next.getTracks().forEach((t) => t.stop());
                     return;
                 }
 
-                const video = this.getVideoElement();
-                if (!video) throw new Error('video-element-not-found');
-
-                video.srcObject = nextStream;
-                await video.play();
-                await this.waitForVideoFrame(video);
-                if (sessionId !== this.cameraSessionId) {
-                    nextStream.getTracks().forEach((track) => track.stop());
-                    return;
-                }
-
-                this.stream = nextStream;
-                this.bindCameraTrack(nextStream);
-                this.updateCameraMetadata(nextStream);
-                previousStream?.getTracks().forEach((track) => track.stop());
-
-                // Device enumeration is informational; it must not invalidate a
-                // camera stream that has already switched successfully.
+                // Set secara eksplisit — settings.facingMode sering kosong di mobile
+                this.facingMode = targetFacing;
+                await this.attachStream(next);
                 await this.refreshCameraList().catch(() => {});
             } catch (error) {
-                nextStream?.getTracks().forEach((track) => track.stop());
+                console.warn('Pergantian kamera gagal:', error);
                 if (sessionId !== this.cameraSessionId) return;
 
-                this.facingMode = previousFacingMode;
-
-                const video = this.getVideoElement();
-                if (video && previousStream && video.srcObject !== previousStream) {
-                    video.srcObject = previousStream;
-                    await video.play().catch(() => {});
-                    this.videoReady = video.videoWidth > 0 && video.videoHeight > 0;
+                // 2. Rollback ke kamera sebelumnya
+                try {
+                    this.facingMode = previousFacing;
+                    await this.attachStream(await this.openByFacing(previousFacing));
+                    this.error = 'Kamera tidak dapat diganti pada perangkat ini.';
+                } catch {
+                    this.stopCameraStream();
+                    this.fallback = true;
+                    this.error = 'Kamera terputus saat berganti. Buka kamera kembali.';
                 }
-
-                this.error = 'Kamera tidak dapat diganti pada perangkat ini.';
-                console.warn('Pergantian kamera gagal:', error);
             } finally {
                 this.starting = false;
             }
