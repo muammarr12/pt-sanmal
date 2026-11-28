@@ -448,3 +448,22 @@ it('provides pending tabCounts across all four tabs', function () {
         'reset-password' => 1,
     ]);
 });
+
+it('filters reset password requests by date while sorted by employee name', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
+    $employee = User::factory()->create();
+    $employee->forceFill(['role' => UserRole::Employee->value, 'is_active' => true])->save();
+    PasswordResetRequest::query()->create(['user_id' => $employee->id, 'status' => 'pending']);
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(AdminPengajuan::class)
+        ->set('tab', 'reset-password')
+        ->call('sortBy', 'employee_name')
+        ->set('from', now()->subDay()->toDateString())
+        ->set('to', now()->addDay()->toDateString())
+        ->assertOk();
+
+    expect($component->instance()->items)->toHaveCount(1);
+});

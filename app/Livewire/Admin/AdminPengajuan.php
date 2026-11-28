@@ -416,8 +416,8 @@ class AdminPengajuan extends Component
         $query = PasswordResetRequest::query()
             ->when($actor?->isAdmin(), fn (Builder $q) => $q->whereHas('user', fn (Builder $u) => $u->where('role', UserRole::Employee->value)))
             ->when($this->status !== '', fn (Builder $q) => $q->where('status', $this->status))
-            ->when($this->from !== '', fn (Builder $q) => $q->whereDate('created_at', '>=', $this->from))
-            ->when($this->to !== '', fn (Builder $q) => $q->whereDate('created_at', '<=', $this->to));
+            ->when($this->from !== '', fn (Builder $q) => $q->whereDate('password_reset_requests.created_at', '>=', $this->from))
+            ->when($this->to !== '', fn (Builder $q) => $q->whereDate('password_reset_requests.created_at', '<=', $this->to));
 
         if ($search !== '') {
             $like = '%'.$search.'%';
