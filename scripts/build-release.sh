@@ -76,6 +76,12 @@ git ls-files -z -- \
     ':!e2e' \
     ':!docs' \
     ':!.github' \
+    ':!.hermes' \
+    ':!.codegraph' \
+    ':!.impeccable' \
+    ':!mockups' \
+    ':!install-arch.sh' \
+    ':!architecture-review-report.html' \
     ':!.env.example' \
     ':!storage/framework/cache' \
     ':!storage/framework/testing' \
