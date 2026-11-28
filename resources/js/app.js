@@ -40,6 +40,18 @@ document.addEventListener('click', (event) => {
     }
 });
 
+/* Terapkan kembali tema setelah navigasi Livewire (wire:navigate) agar tidak ada
+   flash light-to-dark saat berpindah halaman. @fluxAppearance hanya berjalan sekali
+   pada muat awal halaman, sehingga perlu di-re-apply setelah navigasi client-side. */
+const reapplyTheme = () => {
+    const appearance = window.localStorage.getItem('flux.appearance') || 'system';
+    if (window.Flux && typeof window.Flux.applyAppearance === 'function') {
+        window.Flux.applyAppearance(appearance);
+    }
+};
+
+window.addEventListener('livewire:navigated', reapplyTheme);
+
 // Daftarkan komponen sebelum Alpine (bawaan Livewire) mulai berjalan.
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('attendanceCamera', attendanceCamera);
