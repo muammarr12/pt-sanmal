@@ -9,7 +9,7 @@
     'interaction' => 'livewire',
 ])
 
-<div class="mx-auto w-full {{ $interaction === 'livewire' ? 'max-w-none' : 'max-w-4xl' }} min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'rounded-lg bg-sanmal-surface-card p-3.5 text-[var(--sanmal-text-primary)] shadow-[0_2px_14px_-3px_rgba(14,59,107,0.07),0_1px_3px_rgba(0,0,0,0.04)] dark:bg-sanmal-surface-card-dark dark:shadow-[0_2px_14px_-3px_rgba(0,0,0,0.3),0_1px_3px_rgba(0,0,0,0.15)] sm:px-6 md:px-8' }}">
+<div class="mx-auto w-full {{ $interaction === 'livewire' ? 'max-w-none' : 'max-w-4xl' }} min-w-0 {{ $interaction === 'alpine' ? 'bg-transparent p-0 shadow-none' : 'border border-sanmal-border dark:border-sanmal-border-dark rounded-lg bg-sanmal-surface-card p-3.5 text-[var(--sanmal-text-primary)] shadow-[var(--shadow-sanmal-card)] dark:shadow-none sm:px-6 md:px-8' }}">
     <div class="mb-2 flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center">
             @if ($interaction === 'livewire')
