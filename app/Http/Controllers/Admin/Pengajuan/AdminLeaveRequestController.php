@@ -30,6 +30,10 @@ class AdminLeaveRequestController extends Controller
 
     public function downloadAttachment(LeaveRequest $leaveRequest): StreamedResponse
     {
+        $user = auth()->user();
+
+        abort_unless($user->isManager(), 403, 'Anda tidak diizinkan mengakses lampiran permohonan ini.');
+
         abort_unless($leaveRequest->attachment_path !== null && $leaveRequest->attachment_path !== '', 404);
         abort_unless(Storage::disk('local')->exists($leaveRequest->attachment_path), 404);
 

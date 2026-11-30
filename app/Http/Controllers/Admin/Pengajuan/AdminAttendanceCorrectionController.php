@@ -22,6 +22,10 @@ class AdminAttendanceCorrectionController extends Controller
 
     public function attachment(AttendanceCorrection $attendanceCorrection): StreamedResponse
     {
+        $user = auth()->user();
+
+        abort_unless($user->isManager(), 403, 'Anda tidak diizinkan mengakses lampiran koreksi absensi ini.');
+
         abort_unless($attendanceCorrection->attachment_path && Storage::disk('local')->exists($attendanceCorrection->attachment_path), 404);
 
         return Storage::disk('local')->download($attendanceCorrection->attachment_path);
