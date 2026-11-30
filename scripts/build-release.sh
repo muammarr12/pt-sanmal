@@ -51,10 +51,22 @@ SOURCE_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
 
 log "Membersihkan cache konfigurasi agar aset dibangun dari sumber terkini."
 php artisan config:clear >/dev/null 2>&1 || true
+
+# Hasilkan APP_KEY secara lokal agar .env dalam ZIP sudah memiliki kunci sebenarnya.
+log "Menghasilkan kunci aplikasi (APP_KEY) secara lokal."
+if [ ! -f .env ]; then
+    cp .env.example .env
+fi
+php artisan key:generate --force --no-interaction --ansi >/dev/null 2>&1 || true
+
 rm -f public/hot
 
 log "Membangun aset frontend (npm run build)."
 npm run build
+
+# Buat symlink storage secara lokal agar public/storage ada di ZIP.
+log "Membuat symlink storage (public/storage -> storage/app/public) secara lokal."
+php artisan storage:link --force >/dev/null 2>&1 || true
 
 STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sanmal-release-XXXXXX")"
 cleanup() {
@@ -80,7 +92,6 @@ git ls-files -z -- \
     ':!mockups' \
     ':!install-arch.sh' \
     ':!architecture-review-report.html' \
-    ':!.env.example' \
     ':!storage/framework/cache' \
     ':!storage/framework/testing' \
     ':!storage/framework/views' \
@@ -89,6 +100,34 @@ git ls-files -z -- \
     ':!storage/app/public' \
     ':!storage/logs' \
     | tar --null -T - -cf - | tar -xf - -C "$APP_STAGE"
+
+# Siapkan berkas .env untuk deployment cPanel.
+# APP_KEY sudah di-generate secara lokal dan dikabarkan ke ZIP.
+# Kunci rahasia lain (DB_*, MAIL_PASSWORD, SUPERADMIN_PASSWORD, API key eksternal)
+# dikosongkan dan diisi manual di server setelah mengextract ZIP.
+if [ -f .env ]; then
+    cp .env "$APP_STAGE/.env"
+elif [ -f "$APP_STAGE/.env.example" ]; then
+    cp "$APP_STAGE/.env.example" "$APP_STAGE/.env"
+fi
+
+if [ -f "$APP_STAGE/.env" ]; then
+    sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/' "$APP_STAGE/.env"
+    sed -i 's#^APP_URL=.*#APP_URL=https://sanmal.leonsmith.online#' "$APP_STAGE/.env"
+    sed -i 's/^DB_DATABASE=.*/DB_DATABASE=/' "$APP_STAGE/.env"
+    sed -i 's/^DB_USERNAME=.*/DB_USERNAME=/' "$APP_STAGE/.env"
+    sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=/' "$APP_STAGE/.env"
+    sed -i 's/^MAIL_PASSWORD=.*/MAIL_PASSWORD=/' "$APP_STAGE/.env"
+    sed -i 's/^SUPERADMIN_PASSWORD=.*/SUPERADMIN_PASSWORD=/' "$APP_STAGE/.env"
+    sed -i 's/^GEOAPIFY_API_KEY=.*/GEOAPIFY_API_KEY=/' "$APP_STAGE/.env"
+    sed -i 's/^GOOGLE_DRIVE_CLIENT_ID=.*/GOOGLE_DRIVE_CLIENT_ID=/' "$APP_STAGE/.env"
+    sed -i 's/^GOOGLE_DRIVE_CLIENT_SECRET=.*/GOOGLE_DRIVE_CLIENT_SECRET=/' "$APP_STAGE/.env"
+    sed -i 's/^GOOGLE_DRIVE_REFRESH_TOKEN=.*/GOOGLE_DRIVE_REFRESH_TOKEN=/' "$APP_STAGE/.env"
+    sed -i 's/^GOOGLE_DRIVE_ATTENDANCE_FOLDER_ID=.*/GOOGLE_DRIVE_ATTENDANCE_FOLDER_ID=/' "$APP_STAGE/.env"
+fi
+
+# Pastikan symlink public/storage ada di staging (untuk cPanel extract).
+ln -sf ../storage/app/public "$APP_STAGE/public/storage" 2>/dev/null || true
 
 # Aset hasil build tidak terlacak Git, jadi disalin terpisah.
 if [ -d public/build ]; then
@@ -123,6 +162,7 @@ log "Memasang dependensi produksi (composer install --no-dev) di direktori stagi
 (
     cd "$APP_STAGE"
     composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts --quiet
+    composer dump-autoload --optimize --no-interaction --quiet
 )
 
 log "Menyiapkan .htaccess untuk document root Laravel (public/)."

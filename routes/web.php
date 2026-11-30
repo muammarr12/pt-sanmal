@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Pengajuan\AdminOvertimeRequestController;
 use App\Http\Controllers\Admin\Pengajuan\AdminPasswordResetRequestController;
 use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanDispatchController;
 use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanExportController;
+use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanTabRedirectController;
 use App\Http\Controllers\AdminAttendanceExportController;
 use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminClientController;
@@ -156,9 +157,9 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('pengajuan/{type}/{model}/keputusan', [AdminPengajuanDispatchController::class, 'decide'])->name('pengajuan.decide');
             Route::get('pengajuan/{type}/{model}/attachment', [AdminPengajuanDispatchController::class, 'attachment'])->name('pengajuan.attachment');
 
-            Route::get('koreksi-absensi', function (Request $request) {
-                return redirect()->route('admin.pengajuan', array_merge(['tab' => 'koreksi-absensi'], $request->except('_token')));
-            })->name('koreksi-absensi.index');
+            Route::get('koreksi-absensi', AdminPengajuanTabRedirectController::class)
+                ->name('koreksi-absensi.index')
+                ->defaults('tab', 'koreksi-absensi');
             Route::get('koreksi-absensi/{attendanceCorrection}', [AdminAttendanceCorrectionController::class, 'show'])
                 ->name('koreksi-absensi.show');
             Route::get('koreksi-absensi/{attendanceCorrection}/lampiran', [AdminAttendanceCorrectionController::class, 'attachment'])
@@ -166,9 +167,9 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('koreksi-absensi/{attendanceCorrection}/keputusan', [AdminAttendanceCorrectionController::class, 'decide'])
                 ->name('koreksi-absensi.decide');
 
-            Route::get('permintaan-reset-password', function (Request $request) {
-                return redirect()->route('admin.pengajuan', array_merge(['tab' => 'reset-password'], $request->except('_token')));
-            })->name('permintaan-reset-password.index');
+            Route::get('permintaan-reset-password', AdminPengajuanTabRedirectController::class)
+                ->name('permintaan-reset-password.index')
+                ->defaults('tab', 'reset-password');
             Route::post('permintaan-reset-password/{passwordResetRequest}/setujui', [AdminPasswordResetRequestController::class, 'approve'])
                 ->middleware('throttle:10,1')
                 ->name('permintaan-reset-password.approve');
@@ -178,16 +179,16 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::get('audit-log', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
             Route::get('audit-log/ekspor', [AdminAuditLogController::class, 'export'])->name('audit-log.export');
 
-            Route::get('permohonan', function (Request $request) {
-                return redirect()->route('admin.pengajuan', array_merge(['tab' => 'permohonan'], $request->except('_token')));
-            })->name('permohonan.index');
+            Route::get('permohonan', AdminPengajuanTabRedirectController::class)
+                ->name('permohonan.index')
+                ->defaults('tab', 'permohonan');
             Route::get('permohonan/{leaveRequest}', [AdminLeaveRequestController::class, 'show'])->name('permohonan.show');
             Route::get('permohonan/{leaveRequest}/lampiran', [AdminLeaveRequestController::class, 'downloadAttachment'])->name('permohonan.attachment');
             Route::post('permohonan/{leaveRequest}/keputusan', [AdminLeaveRequestController::class, 'decide'])->name('permohonan.decide');
 
-            Route::get('lembur', function (Request $request) {
-                return redirect()->route('admin.pengajuan', array_merge(['tab' => 'lembur'], $request->except('_token')));
-            })->name('lembur.index');
+            Route::get('lembur', AdminPengajuanTabRedirectController::class)
+                ->name('lembur.index')
+                ->defaults('tab', 'lembur');
             Route::get('lembur/{overtimeRequest}', [AdminOvertimeRequestController::class, 'show'])->name('lembur.show');
             Route::post('lembur/{overtimeRequest}/keputusan', [AdminOvertimeRequestController::class, 'decide'])->name('lembur.decide');
             Route::post('lembur/{overtimeRequest}/finalisasi', [AdminOvertimeRequestController::class, 'finalize'])->name('lembur.finalize');
