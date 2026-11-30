@@ -21,6 +21,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
@@ -130,7 +131,7 @@ class AdminEmployeeController extends Controller
 
     public function create(EmployeeNumberGenerator $employeeNumberGenerator): View
     {
-        abort_unless(auth()->user()?->isSuperadmin(), 403);
+        $this->authorize('create', Employee::class);
 
         return view('pages::admin.pegawai.create', [
             'employeePositions' => EmployeePosition::cases(),
@@ -141,7 +142,7 @@ class AdminEmployeeController extends Controller
 
     public function store(Request $request, CreateEmployee $createEmployee, IssueEmployeeActivation $issueActivation): RedirectResponse
     {
-        abort_unless(auth()->user()?->isSuperadmin(), 403);
+        $this->authorize('create', Employee::class);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -167,10 +168,10 @@ class AdminEmployeeController extends Controller
 
     public function edit(Employee $employee): View
     {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $employee->load(['user.accountCredential', 'user.accountActivation']);
 
-        $canManageRole = $this->canManageRole($employee);
+        $canManageRole = Gate::allows('manageRole', $employee);
 
         return view('pages::admin.pegawai.edit', [
             'employee' => $employee,
@@ -182,7 +183,7 @@ class AdminEmployeeController extends Controller
 
     public function show(Employee $employee): View
     {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $employee->load(['user.accountCredential', 'user.accountActivation']);
 
         return view('pages::admin.pegawai.show', [
@@ -196,9 +197,9 @@ class AdminEmployeeController extends Controller
         UpdateEmployee $updateEmployee,
         IssueEmployeeActivation $issueActivation,
     ): RedirectResponse {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $oldEmail = $employee->user->email;
-        $canManageRole = $this->canManageRole($employee);
+        $canManageRole = Gate::allows('manageRole', $employee);
         $roleRules = $canManageRole
             ? ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])]
             : ['prohibited'];
@@ -264,27 +265,6 @@ class AdminEmployeeController extends Controller
         return redirect()->route('admin.pegawai.edit', $employee)->with('status', 'Data akun diperbarui.');
     }
 
-    private function canManageRole(Employee $employee): bool
-    {
-        $actor = auth()->user();
-
-        return $actor !== null
-            && $actor->isSuperadmin()
-            && ! $employee->user->isSuperadmin()
-            && $actor->id !== $employee->user_id;
-    }
-
-    private function authorizeAccountManagement(Employee $employee): void
-    {
-        $actor = auth()->user();
-
-        abort_unless(
-            $actor?->isSuperadmin()
-                || ($actor?->isAdmin() && $employee->user->role === UserRole::Employee),
-            403,
-        );
-    }
-
     private function notifyOldEmail(string $oldEmail, string $newEmail, int $userId): void
     {
         try {
@@ -311,7 +291,7 @@ class AdminEmployeeController extends Controller
 
     public function revealTemporaryPassword(Employee $employee, RevealTemporaryPassword $revealPassword): JsonResponse
     {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $password = $revealPassword->handle($employee);
 
         return response()->json(['password' => $password])
@@ -321,7 +301,7 @@ class AdminEmployeeController extends Controller
 
     public function rotateTemporaryPassword(Employee $employee, RotateTemporaryPassword $rotatePassword, IssueEmployeeActivation $issueActivation): RedirectResponse
     {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $rotatePassword->handle($employee);
         $sent = $issueActivation->handle($employee->user);
 
@@ -334,7 +314,7 @@ class AdminEmployeeController extends Controller
 
     public function resendActivation(Employee $employee, IssueEmployeeActivation $issueActivation): RedirectResponse
     {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $sent = $issueActivation->handle($employee->user);
 
         if (! $sent) {
