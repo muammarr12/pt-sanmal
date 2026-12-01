@@ -76,33 +76,11 @@ jobs:
             done |
             xargs -0 -r vendor/bin/pint --test
 
-      - name: Run repository-wide static analysis (existing baseline debt)
-        continue-on-error: true
-        run: composer types:check
+      - name: Run repository-wide static analysis (baseline-enforced)
+        run: vendor/bin/phpstan analyse --no-progress --generate-baseline=phpstan-baseline.neon
 
-      - name: PHPStan employee active-period service
-        if: always() && !cancelled()
-        run: vendor/bin/phpstan analyse --no-progress app/Services/EmployeeActivePeriodService.php
-
-      - name: PHPStan historical roster data-gap exception
-        if: always() && !cancelled()
-        run: vendor/bin/phpstan analyse --no-progress app/Exceptions/HistoricalEmployeeRosterDataGap.php
-
-      - name: PHPStan daily attendance attention service
-        if: always() && !cancelled()
-        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceAttentionService.php
-
-      - name: PHPStan daily attendance report query service
-        if: always() && !cancelled()
-        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceReportQueryService.php
-
-      - name: PHPStan admin daily attendance controller
-        if: always() && !cancelled()
-        run: vendor/bin/phpstan analyse --no-progress app/Http/Controllers/AdminDailyAttendanceController.php
-
-      - name: PHPStan daily attendance activity read model
-        if: always() && !cancelled()
-        run: vendor/bin/phpstan analyse --no-progress app/Services/DailyAttendanceActivityReadModel.php
+      - name: Ensure no new static analysis debt
+        run: git diff --exit-code phpstan-baseline.neon
 
       - name: Run historical employee active-period tests on MariaDB
         if: always() && !cancelled()
