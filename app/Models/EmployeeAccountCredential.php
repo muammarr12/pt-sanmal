@@ -12,6 +12,8 @@ class EmployeeAccountCredential extends Model
 {
     protected $hidden = ['temporary_password_encrypted'];
 
+    public const TEMPORARY_PASSWORD_TTL_HOURS = 24;
+
     protected $casts = [
         'temporary_password_expires_at' => 'datetime',
     ];

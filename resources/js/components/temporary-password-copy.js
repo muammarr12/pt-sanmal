@@ -1,19 +1,14 @@
 /**
- * Alpine component untuk mengambil dan menyalin password sementara pegawai.
+ * Alpine component untuk menyalin password sementara pegawai.
  *
- * Password hanya diminta melalui endpoint terotorisasi. Komponen ini mendukung
- * penyalinan satu klik, dan fallback manual jika clipboard browser tidak tersedia.
- * Password ditampilkan dalam bentuk maskir (pE.....p) atau status "Expired" jika
- * sudah melewati masa berlaku.
+ * Password hanya diminta ke endpoint terotorisasi saat admin menekan "Salin password".
+ * Jika clipboard browser tidak tersedia, password ditampilkan di kolom manual (fallbackPassword).
  */
 export default function temporaryPasswordCopy({ url, csrf }) {
     return {
         copying: false,
-        revealOpen: false,
-        maskedPassword: '',
-        isExpired: false,
-        manualPassword: '',
         copied: false,
+        fallbackPassword: '',
         message: '',
         timeoutId: null,
 
@@ -24,7 +19,7 @@ export default function temporaryPasswordCopy({ url, csrf }) {
 
                     return true;
                 } catch {
-                    // Lanjutkan ke fallback execCommand
+                    // Lanjut ke fallback execCommand
                 }
             }
 
@@ -51,22 +46,16 @@ export default function temporaryPasswordCopy({ url, csrf }) {
             return success;
         },
 
-        focusManualInput() {
-            this.$refs.manualPasswordInput?.focus();
-            this.$refs.manualPasswordInput?.select();
-        },
-
-        async revealTemporaryPassword() {
+        async copyTemporaryPassword() {
             if (this.copying) {
                 return;
             }
 
             this.copying = true;
-            this.revealOpen = true;
-            this.message = 'Password sementara sedang dimuat…';
-            this.manualPassword = '';
-            this.maskedPassword = '';
-            this.isExpired = false;
+            this.copied = false;
+            this.fallbackPassword = '';
+            this.message = '';
+            clearTimeout(this.timeoutId);
 
             try {
                 const response = await fetch(url, {
@@ -79,84 +68,33 @@ export default function temporaryPasswordCopy({ url, csrf }) {
                     },
                 });
 
+                if (response.status === 410) {
+                    throw new Error('Password sementara sudah kedaluwarsa. Buat password baru.');
+                }
+
                 if (!response.ok) {
                     throw new Error('Password sementara belum dapat dimuat. Coba lagi.');
                 }
 
-                const data = await response.json();
+                const { password } = await response.json();
 
-                if (typeof data.password !== 'string' || data.password.length === 0) {
+                if (typeof password !== 'string' || password.length === 0) {
                     throw new Error('Password sementara belum dapat dimuat. Coba lagi.');
                 }
 
-                this.manualPassword = data.password;
-                this.maskedPassword = data.masked_password ?? '';
-                this.isExpired = data.is_expired ?? false;
-                this.message = this.isExpired
-                    ? 'Password sementara sudah kedaluwarsa.'
-                    : 'Password sementara siap disalin.';
-            } catch (error) {
-                this.message = error.message || 'Password sementara belum dapat dimuat. Coba lagi.';
-            } finally {
-                this.copying = false;
-            }
-        },
-
-        async copyTemporaryPassword() {
-            if (this.copying || this.isExpired) {
-                return;
-            }
-
-            this.copying = true;
-            this.message = '';
-            this.copied = false;
-
-            if (this.timeoutId) {
-                clearTimeout(this.timeoutId);
-                this.timeoutId = null;
-            }
-
-            try {
-                let password = this.manualPassword;
-
-                if (!password) {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        cache: 'no-store',
-                        headers: {
-                            'X-CSRF-TOKEN': csrf,
-                            'Accept': 'application/json',
-                        },
-                    });
-
-                    if (!response.ok) {
-                        throw new Error('Password sementara belum dapat dimuat. Coba lagi.');
-                    }
-
-                    const data = await response.json();
-
-                    if (typeof data.password !== 'string' || data.password.length === 0) {
-                        throw new Error('Password sementara belum dapat dimuat. Coba lagi.');
-                    }
-
-                    password = data.password;
-                    this.manualPassword = password;
-                    this.maskedPassword = data.masked_password ?? '';
-                    this.isExpired = data.is_expired ?? false;
-                }
-
-                const success = await this.copyText(password);
-
-                if (success) {
+                if (await this.copyText(password)) {
                     this.copied = true;
                     this.message = 'Password sementara berhasil disalin.';
                     this.timeoutId = setTimeout(() => {
                         this.copied = false;
                     }, 4000);
                 } else {
-                    this.message = 'Clipboard tidak tersedia. Salin password yang terlihat di kolom berikut.';
-                    this.$nextTick(() => this.focusManualInput());
+                    this.fallbackPassword = password;
+                    this.message = 'Clipboard tidak tersedia. Salin password dari kolom di atas.';
+                    this.$nextTick(() => {
+                        this.$refs.manualPassword?.focus();
+                        this.$refs.manualPassword?.select();
+                    });
                 }
             } catch (error) {
                 this.message = error.message || 'Password sementara belum dapat dimuat. Coba lagi.';

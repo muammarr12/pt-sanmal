@@ -22,17 +22,16 @@ class RevealTemporaryPassword
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            // Password kedaluwarsa tidak boleh dikirim ke browser dan tidak dicatat sebagai "revealed".
+            abort_if($credential->isExpired(), 410, 'Password sementara sudah kedaluwarsa.');
+
             $password = Crypt::decryptString($credential->temporary_password_encrypted);
 
             AuditLog::record($user, 'account.temporary_password.revealed', null, [
                 'revealed_to_user_id' => auth()->id(),
             ]);
 
-            return [
-                'password' => $password,
-                'masked_password' => $credential->getMaskedPasswordAttribute(),
-                'is_expired' => $credential->isExpired(),
-            ];
+            return ['password' => $password];
         });
     }
 }

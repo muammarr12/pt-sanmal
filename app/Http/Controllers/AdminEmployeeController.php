@@ -162,11 +162,11 @@ class AdminEmployeeController extends Controller
 
         if (! $sent) {
             return redirect()->route('admin.pegawai.edit', $employee)
-                ->withErrors(['email' => 'Akun berhasil dibuat, tetapi tautan aktivasi belum terkirim. Salin password sementara di bawah dan sampaikan melalui saluran yang aman.']);
+                ->withErrors(['email' => 'Akun berhasil dibuat, tetapi tautan aktivasi belum terkirim. Gunakan kartu Kredensial awal pegawai untuk mengirim ulang tautan atau menyalin password sementara.']);
         }
 
         return redirect()->route('admin.pegawai.edit', $employee)
-            ->with('status', 'Akun berhasil dibuat. Tautan aktivasi telah dikirim ke email pegawai. Jika pegawai belum menerimanya, salin password sementara di bawah dan sampaikan melalui saluran yang aman.');
+            ->with('status', 'Akun berhasil dibuat. Tautan aktivasi telah dikirim ke email pegawai.');
     }
 
     public function edit(Employee $employee): View
@@ -250,7 +250,7 @@ class AdminEmployeeController extends Controller
 
             if (! $sent) {
                 return redirect()->route('admin.pegawai.edit', $employee)
-                    ->withErrors(['email' => 'Perubahan akun tersimpan, tetapi tautan aktivasi belum terkirim. Salin password sementara di bawah dan sampaikan melalui saluran yang aman.']);
+                    ->withErrors(['email' => 'Perubahan akun tersimpan, tetapi tautan aktivasi belum terkirim. Gunakan kartu Kredensial awal pegawai untuk mengirim ulang tautan atau menyalin password sementara.']);
             }
 
             return redirect()->route('admin.pegawai.edit', $employee)
@@ -309,7 +309,7 @@ class AdminEmployeeController extends Controller
         $sent = $issueActivation->handle($employee->user);
 
         if (! $sent) {
-            return back()->withErrors(['email' => 'Password sementara berhasil diganti, tetapi tautan aktivasi belum terkirim. Salin password baru di bawah dan sampaikan melalui saluran yang aman.']);
+            return back()->withErrors(['email' => 'Password sementara berhasil diganti, tetapi tautan aktivasi belum terkirim. Gunakan kartu Kredensial awal pegawai untuk mengirim ulang tautan atau menyalin password baru.']);
         }
 
         return back()->with('status', 'Password sementara dirotasi dan tautan aktivasi baru dikirim.');
@@ -321,7 +321,7 @@ class AdminEmployeeController extends Controller
         $sent = $issueActivation->handle($employee->user);
 
         if (! $sent) {
-            return back()->withErrors(['email' => 'Email aktivasi gagal dikirim. Password sementara tetap dapat disalin oleh admin.']);
+            return back()->withErrors(['email' => 'Email aktivasi gagal dikirim. Coba kirim ulang. Jika password sementara masih berlaku, Anda dapat menyalinnya dari kartu Kredensial awal pegawai.']);
         }
 
         return back()->with('status', 'Tautan aktivasi baru telah dikirim. Tautan sebelumnya tidak lagi berlaku.');

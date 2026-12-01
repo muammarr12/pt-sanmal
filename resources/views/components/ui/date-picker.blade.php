@@ -105,7 +105,7 @@
                 />
             </div>
 
-            @if ($clearable)
+            @if ($clearable && ! $required)
                 <button
                     type="button"
                     x-cloak
