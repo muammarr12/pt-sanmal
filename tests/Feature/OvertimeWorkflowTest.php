@@ -8,7 +8,6 @@ use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
-use App\Enums\SelfieSource;
 use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -95,7 +94,6 @@ it('records clock out when GPS is unavailable and flags location for review', fu
         longitude: null,
         accuracy: null,
         selfie: UploadedFile::fake()->image('clock-out-without-gps.jpg'),
-        selfieSource: SelfieSource::Camera,
         capturedAt: now()->subMinute(),
     );
 
@@ -124,7 +122,6 @@ it('requires overtime start photo before clock out after the scheduled start', f
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out.jpg'),
-        selfieSource: SelfieSource::Camera,
     ))->toThrow(ValidationException::class);
 });
 
@@ -200,7 +197,6 @@ it('completes a confirmed overtime session when the employee clocks out', functi
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out.jpg'),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($clockOut->type)->toBe(AttendanceType::ClockOut)
@@ -225,7 +221,6 @@ it('blocks clock out before a future scheduled overtime until the request is can
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out.jpg'),
-        selfieSource: SelfieSource::Camera,
     ))->toThrow(ValidationException::class);
 
     expect($overtime->fresh()->state)->toBe(OvertimeState::Scheduled)
@@ -257,7 +252,6 @@ it('allows clock out after cancelling a future scheduled overtime request', func
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out-after-cancellation.jpg'),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($clockOut->type)->toBe(AttendanceType::ClockOut)
@@ -419,7 +413,6 @@ it('anchors a clock-out after midnight to the original clock-in attendance date'
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out-midnight.jpg'),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($clockOut->attendance_date->toDateString())->toBe($sessionDate);
@@ -687,7 +680,6 @@ it('rejects a second clock-in after clock-out on the same local calendar date', 
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('second-clock-in.jpg'),
-        selfieSource: SelfieSource::Camera,
     ))->toThrow(ValidationException::class);
 
     expect(AttendanceRecord::query()

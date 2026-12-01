@@ -1,5 +1,8 @@
 <x-layouts::app :title="$employee->user->name">
-    <x-ui.page>
+    <x-ui.page x-data="temporaryPasswordCopy({
+        url: @js(route('admin.pegawai.temporary-password', $employee)),
+        csrf: @js(csrf_token()),
+    })">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
                 <x-ui.button size="sm" variant="ghost" icon="arrow-left" href="{{ route('admin.pegawai.index') }}">
@@ -167,7 +170,7 @@
                 <x-ui.modal
                     id="reveal-temporary-password-dialog"
                     :title="__('Password Sementara')"
-                    model="revealPasswordOpen"
+                    :model="revealOpen"
                     max-width="max-w-md"
                     describedby="reveal-temporary-password-description"
                 >
@@ -176,25 +179,22 @@
                     </p>
 
                     <div class="mt-4 space-y-3">
-                        <label for="reveal-temporary-password-input" class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Password sementara') }}</label>
+                        <label for="reveal-temporary-password-input" class="text-sm font-medium text-[var(--sanmal-text-primary)]">
+                            {{ __('Password sementara') }}
+                        </label>
                         <div class="relative min-w-0 flex-1">
-                            <input
+                            <span
                                 id="reveal-temporary-password-input"
-                                type="password"
-                                readonly
-                                autocomplete="off"
-                                spellcheck="false"
-                                class="h-10 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-inset-dark"
-                            />
-                            <button
-                                type="button"
-                                class="absolute inset-y-0 right-0 inline-flex min-h-10 min-w-11 items-center justify-center rounded-r-lg text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-inset hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)]"
-                                x-on:click="passwordVisible = !passwordVisible"
-                                x-bind:aria-label="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password'"
-                            >
-                                <flux:icon name="eye" x-show="!passwordVisible" variant="micro" />
-                                <flux:icon name="eye-slash" x-cloak x-show="passwordVisible" variant="micro" />
-                            </button>
+                                x-ref="manualPasswordInput"
+                                x-text="isExpired ? 'Expired' : maskedPassword"
+                                x-bind:class="isExpired
+                                    ? 'h-10 w-full min-w-0 rounded-lg border border-[var(--sanmal-danger)] bg-sanmal-surface-primary py-2 pl-3 font-mono text-sm tabular-nums text-[var(--sanmal-danger)] dark:bg-sanmal-surface-inset-dark'
+                                    : 'h-10 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-2 pl-3 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 dark:bg-sanmal-surface-inset-dark'"
+                                x-show="!copying"
+                            >{{ __('Memuat…') }}</span>
+                            <span x-show="copying" class="h-10 w-full min-w-0 flex items-center pl-3 font-mono text-sm text-[var(--sanmal-text-muted)]">
+                                {{ __('Memuat…') }}
+                            </span>
                         </div>
 
                         <x-ui.button
@@ -203,15 +203,19 @@
                             variant="outline"
                             icon="clipboard-document"
                             class="w-full"
-                            x-on:click="copyManualPassword()"
-                            x-bind:disabled="!manualPassword"
+                            x-on:click="copyTemporaryPassword()"
+                            x-bind:disabled="copying || isExpired"
+                            x-bind:aria-label="copied ? 'Password berhasil disalin' : isExpired ? 'Password sudah kedaluwarsa' : 'Salin password sementara'"
+                            x-bind:title="copied ? 'Password berhasil disalin' : isExpired ? 'Password sudah kedaluwarsa' : 'Salin password sementara'"
                         >
                             {{ __('Salin password') }}
                         </x-ui.button>
                     </div>
 
+                    <p x-cloak x-show="message" x-text="message" class="text-xs text-[var(--sanmal-text-secondary)]" role="status" aria-live="polite"></p>
+
                     <x-slot:actions>
-                        <x-ui.button type="button" size="sm" variant="outline" class="w-full sm:w-auto" x-on:click="revealPasswordOpen = false">
+                        <x-ui.button type="button" size="sm" variant="outline" class="w-full sm:w-auto" x-on:click="revealOpen = false">
                             {{ __('Tutup') }}
                         </x-ui.button>
                     </x-slot:actions>
@@ -219,40 +223,5 @@
             </section>
         @endif
 
-        <script>
-            let revealPasswordOpen = false;
-            let passwordVisible = false;
-            let manualPassword = '';
-            let copying = false;
-
-            function revealTemporaryPassword() {
-                revealPasswordOpen = true;
-                fetch('{{ route('admin.pegawai.temporary-password', $employee) }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                    },
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        manualPassword = data.password || '';
-                        const input = document.getElementById('reveal-temporary-password-input');
-                        if (input) input.value = manualPassword;
-                    })
-                    .catch(() => {
-                        manualPassword = '';
-                    });
-            }
-
-            function copyManualPassword() {
-                if (!manualPassword) return;
-                copying = true;
-                navigator.clipboard.writeText(manualPassword).then(() => {
-                    copying = false;
-                });
-            }
-        </script>
     </x-ui.page>
 </x-layouts::app>

@@ -31,6 +31,7 @@ class RotateTemporaryPassword
             $user->forceFill(['password' => $temporaryPassword])->save();
             $credential->forceFill([
                 'temporary_password_encrypted' => Crypt::encryptString($temporaryPassword),
+                'temporary_password_expires_at' => now()->addHours(24),
             ])->save();
 
             $user->accountActivation()

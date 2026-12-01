@@ -247,31 +247,18 @@
                                         {{ __('Password sementara') }}
                                     </label>
                                     <div class="relative">
-                                        <input
+                                        <span
                                             id="temporary-password-manual"
                                             x-ref="manualPasswordInput"
-                                            x-model="manualPassword"
-                                            x-bind:type="passwordVisible ? 'text' : 'password'"
-                                            type="password"
-                                            readonly
-                                            autocomplete="off"
-                                            spellcheck="false"
-                                            x-bind:placeholder="copying ? 'Password sedang dimuat…' : 'Password sementara belum tersedia'"
-                                            placeholder="{{ __('Password sedang dimuat…') }}"
-                                            class="h-11 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-2 pl-3 pr-12 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 placeholder:font-sans placeholder:text-xs placeholder:text-[var(--sanmal-text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-inset-dark"
-                                        />
-                                        <button
-                                            type="button"
-                                            class="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-lg text-[var(--sanmal-text-secondary)] transition-colors hover:bg-sanmal-surface-inset hover:text-[var(--sanmal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] disabled:cursor-wait disabled:opacity-60"
-                                            x-on:click="togglePasswordVisibility()"
-                                            x-bind:disabled="copying"
-                                            x-bind:aria-label="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password sementara'"
-                                            x-bind:title="passwordVisible ? 'Sembunyikan password' : 'Tampilkan password sementara'"
-                                            x-bind:aria-pressed="passwordVisible"
-                                        >
-                                            <flux:icon name="eye" x-show="!passwordVisible" variant="micro" aria-hidden="true" />
-                                            <flux:icon name="eye-slash" x-cloak x-show="passwordVisible" variant="micro" aria-hidden="true" />
-                                        </button>
+                                            x-text="isExpired ? 'Expired' : maskedPassword"
+                                            x-bind:class="isExpired
+                                                ? 'h-11 w-full min-w-0 rounded-lg border border-[var(--sanmal-danger)] bg-sanmal-surface-primary py-2 pl-3 font-mono text-sm tabular-nums text-[var(--sanmal-danger)] dark:bg-sanmal-surface-inset-dark'
+                                                : 'h-11 w-full min-w-0 rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary py-2 pl-3 font-mono text-sm tabular-nums text-[var(--sanmal-text-primary)] transition-shadow duration-150 dark:bg-sanmal-surface-inset-dark'"
+                                            x-show="!copying"
+                                        >{{ __('Memuat…') }}</span>
+                                        <span x-show="copying" class="h-11 w-full min-w-0 flex items-center pl-3 font-mono text-sm text-[var(--sanmal-text-muted)]">
+                                            {{ __('Memuat…') }}
+                                        </span>
                                     </div>
                                 </div>
                                 <x-ui.button
@@ -281,9 +268,9 @@
                                     variant="outline"
                                     icon="clipboard-document"
                                     x-on:click="copyTemporaryPassword()"
-                                    x-bind:disabled="copying"
-                                    x-bind:aria-label="copied ? 'Password berhasil disalin' : 'Salin password sementara'"
-                                    x-bind:title="copied ? 'Password berhasil disalin' : 'Salin password sementara'"
+                                    x-bind:disabled="copying || isExpired"
+                                    x-bind:aria-label="copied ? 'Password berhasil disalin' : isExpired ? 'Password sudah kedaluwarsa' : 'Salin password sementara'"
+                                    x-bind:title="copied ? 'Password berhasil disalin' : isExpired ? 'Password sudah kedaluwarsa' : 'Salin password sementara'"
                                 />
                             </div>
                         @endif

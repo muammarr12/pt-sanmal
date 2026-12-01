@@ -5,7 +5,6 @@ use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
-use App\Enums\SelfieSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Livewire\Employee\AttendancePage;
@@ -354,7 +353,6 @@ test('employees can download only their own private attendance photo', function 
         'timezone' => 'Asia/Makassar',
         'attendance_date' => now('Asia/Makassar')->toDateString(),
         'selfie_path' => $path,
-        'selfie_source' => 'camera',
     ]);
 
     $this->actingAs($owner)
@@ -383,7 +381,6 @@ test('admins can download private attendance photos', function () {
         'timezone' => 'Asia/Makassar',
         'attendance_date' => now('Asia/Makassar')->toDateString(),
         'selfie_path' => $path,
-        'selfie_source' => 'camera',
     ]);
 
     $this->actingAs($admin)
@@ -437,18 +434,6 @@ test('attendance photo preview provides a download link for the captured tempora
         ->set('selfie', UploadedFile::fake()->image('attendance.jpg'))
         ->assertSee('download="foto-absensi.', false)
         ->assertSee(__('Unduh'));
-});
-
-test('attendance confirmation presents the selected camera source', function () {
-    $employee = userWithRole(UserRole::Employee);
-
-    Livewire::actingAs($employee)
-        ->test(AttendancePage::class)
-        ->set('selfie', UploadedFile::fake()->image('attendance.jpg'))
-        ->set('selfieSource', SelfieSource::Camera)
-        ->assertSee(__('Sumber foto'))
-        ->assertSee(__('Kamera'))
-        ->assertDontSee(__('Unggah manual'));
 });
 
 test('employees receive an ungrouped sidebar and mobile header drawer without bottom navigation', function () {
@@ -832,7 +817,6 @@ test('attendance history renders date groups and event detail dialog using the c
         'accuracy_m' => 12,
         'address_snapshot' => null,
         'selfie_path' => 'selfies/'.$employee->employee->id.'/2026/11/attendance.jpg',
-        'selfie_source' => 'camera',
     ]);
 
     $response = $this->actingAs($employee)

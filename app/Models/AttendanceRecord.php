@@ -7,7 +7,6 @@ use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
 use App\Enums\DriveBackupStatus;
 use App\Enums\GeoLocationStatus;
-use App\Enums\SelfieSource;
 use App\Enums\SnapshotSource;
 use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
@@ -43,7 +42,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property SnapshotSource|null $snapshot_source
  * @property DriveBackupStatus $drive_backup_status
  * @property string|null $selfie_path
- * @property SelfieSource|null $selfie_source
  * @property string|null $notes
  * @property-read Employee $employee
  * @property-read Location|null $location
@@ -59,7 +57,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'latitude', 'longitude', 'accuracy_m', 'location_status', 'address_snapshot',
     'drive_backup_status', 'drive_file_id', 'drive_md5_checksum', 'drive_size_bytes',
     'drive_backed_up_at', 'local_deleted_at',
-    'selfie_path', 'selfie_source', 'notes',
+    'selfie_path', 'notes',
 ])]
 class AttendanceRecord extends Model
 {
@@ -113,7 +111,6 @@ class AttendanceRecord extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'accuracy_m' => 'decimal:2',
-            'selfie_source' => SelfieSource::class,
         ];
     }
 

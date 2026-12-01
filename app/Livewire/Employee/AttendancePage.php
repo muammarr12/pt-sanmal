@@ -7,7 +7,6 @@ use App\Actions\Overtime\ConfirmOvertimeStart;
 use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\AttendanceType;
 use App\Enums\OvertimeState;
-use App\Enums\SelfieSource;
 use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
@@ -50,8 +49,6 @@ use Livewire\WithFileUploads;
     public $capturedAt = null;
 
     public $selfie = null;
-
-    public SelfieSource $selfieSource = SelfieSource::Camera;
 
     public string $selectedDate = '';
 
@@ -535,7 +532,7 @@ use Livewire\WithFileUploads;
 
     public function retakeSelfie(): void
     {
-        $this->reset('selfie', 'selfieSource', 'latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt');
+        $this->reset('selfie', 'latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt');
         $this->resetErrorBag();
     }
 
@@ -552,9 +549,8 @@ use Livewire\WithFileUploads;
         $rules = [
             ...AttendanceEvidence::rules([
                 'latitude' => 'latitude', 'longitude' => 'longitude', 'accuracy' => 'accuracy',
-                'address' => 'addressSnapshot', 'selfie' => 'selfie',
+                'address' => 'addressSnapshot',            'selfie' => 'selfie',
             ]),
-            'selfieSource' => ['required', Rule::enum(SelfieSource::class)],
             'capturedAt' => ['nullable', 'date'],
         ];
 
@@ -594,7 +590,6 @@ use Livewire\WithFileUploads;
                     accuracy: $this->accuracy !== null ? (float) $this->accuracy : null,
                     addressSnapshot: $this->addressSnapshot,
                     selfie: $this->selfie,
-                    selfieSource: $this->selfieSource,
                     capturedAt: $this->capturedAt ? Carbon::parse($this->capturedAt)->utc() : null,
                 );
             } else {
@@ -609,7 +604,6 @@ use Livewire\WithFileUploads;
                     accuracy: $this->accuracy !== null ? (float) $this->accuracy : null,
                     addressSnapshot: $this->addressSnapshot,
                     selfie: $this->selfie,
-                    selfieSource: $this->selfieSource,
                     capturedAt: $this->capturedAt ? Carbon::parse($this->capturedAt)->utc() : null,
                 );
             }
@@ -619,7 +613,7 @@ use Livewire\WithFileUploads;
             throw $e;
         }
 
-        $this->reset('latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt', 'selfie', 'selfieSource');
+        $this->reset('latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt', 'selfie');
         unset($this->openSession, $this->history, $this->overtimeRequest, $this->selectedDateOvertimeRequests, $this->hasClockInToday);
 
         if ($attendanceType !== AttendanceType::OvertimeStart) {

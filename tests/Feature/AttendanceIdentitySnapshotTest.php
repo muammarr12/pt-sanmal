@@ -4,7 +4,6 @@ use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
-use App\Enums\SelfieSource;
 use App\Enums\SnapshotSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -55,7 +54,6 @@ it('captures master identity at clock in and reuses it after master names change
         null,
         null,
         UploadedFile::fake()->createWithContent('clock-in.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/b1cAAAAASUVORK5CYII=')),
-        SelfieSource::Camera,
     );
 
     expect($clockIn->fresh()->client_code_snapshot)->toBe('CL-SNAPSHOT')
@@ -79,7 +77,6 @@ it('captures master identity at clock in and reuses it after master names change
         null,
         null,
         UploadedFile::fake()->createWithContent('clock-out.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/b1cAAAAASUVORK5CYII=')),
-        SelfieSource::Camera,
     );
 
     expect($clockOut->fresh()->client_name_snapshot)->toBe('Client Sebelum')

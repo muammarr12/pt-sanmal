@@ -8,6 +8,11 @@ use App\Models\User;
 
 class EmployeePolicy
 {
+    public function viewAny(User $user): bool
+    {
+        return $user->isSuperadmin() || $user->isAdmin();
+    }
+
     public function create(User $user): bool
     {
         return $user->isSuperadmin();

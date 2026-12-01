@@ -647,7 +647,6 @@ export default function attendanceCamera(config = {}) {
                 this.$wire.accuracy = position?.accuracy ?? null;
                 this.$wire.capturedAt = this.capturedAt;
                 this.$wire.addressSnapshot = this.capturedAddress;
-                this.$wire.selfieSource = 'camera';
 
                 const file = new File([this.capturedBlob], 'attendance-selfie.jpg', {
                     type: 'image/jpeg',

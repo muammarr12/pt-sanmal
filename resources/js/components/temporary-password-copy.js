@@ -2,16 +2,17 @@
  * Alpine component untuk mengambil dan menyalin password sementara pegawai.
  *
  * Password hanya diminta melalui endpoint terotorisasi. Komponen ini mendukung
- * penayangan langsung, penyalinan satu klik, dan fallback manual jika clipboard
- * browser tidak tersedia.
+ * penyalinan satu klik, dan fallback manual jika clipboard browser tidak tersedia.
+ * Password ditampilkan dalam bentuk maskir (pE.....p) atau status "Expired" jika
+ * sudah melewati masa berlaku.
  */
 export default function temporaryPasswordCopy({ url, csrf }) {
     return {
         copying: false,
-        revealed: false,
-        passwordVisible: true,
+        revealOpen: false,
+        maskedPassword: '',
+        isExpired: false,
         manualPassword: '',
-        fallbackPassword: '',
         copied: false,
         message: '',
         timeoutId: null,
@@ -61,10 +62,11 @@ export default function temporaryPasswordCopy({ url, csrf }) {
             }
 
             this.copying = true;
+            this.revealOpen = true;
             this.message = 'Password sementara sedang dimuat…';
             this.manualPassword = '';
-            this.revealed = false;
-            this.passwordVisible = true;
+            this.maskedPassword = '';
+            this.isExpired = false;
 
             try {
                 const response = await fetch(url, {
@@ -88,9 +90,11 @@ export default function temporaryPasswordCopy({ url, csrf }) {
                 }
 
                 this.manualPassword = data.password;
-                this.fallbackPassword = data.password;
-                this.revealed = true;
-                this.message = 'Password sementara siap disalin.';
+                this.maskedPassword = data.masked_password ?? '';
+                this.isExpired = data.is_expired ?? false;
+                this.message = this.isExpired
+                    ? 'Password sementara sudah kedaluwarsa.'
+                    : 'Password sementara siap disalin.';
             } catch (error) {
                 this.message = error.message || 'Password sementara belum dapat dimuat. Coba lagi.';
             } finally {
@@ -98,56 +102,8 @@ export default function temporaryPasswordCopy({ url, csrf }) {
             }
         },
 
-        async togglePasswordVisibility() {
-            if (this.copying) {
-                return;
-            }
-
-            if (this.passwordVisible) {
-                this.passwordVisible = false;
-
-                return;
-            }
-
-            if (!this.manualPassword) {
-                await this.revealTemporaryPassword();
-            }
-
-            if (this.manualPassword) {
-                this.passwordVisible = true;
-            }
-        },
-
-        async copyManualPassword() {
-            if (!this.manualPassword) {
-                return;
-            }
-
-            try {
-                const success = await this.copyText(this.manualPassword);
-
-                if (success) {
-                    this.copied = true;
-                    this.message = 'Password sementara berhasil disalin.';
-                } else {
-                    this.passwordVisible = true;
-                    this.revealed = true;
-                    this.message = 'Clipboard tidak tersedia. Salin password yang terlihat di kolom berikut.';
-                    this.$nextTick(() => this.focusManualInput());
-                }
-            } catch {
-                this.passwordVisible = true;
-                this.revealed = true;
-                this.message = 'Clipboard tidak tersedia. Salin password yang terlihat di kolom berikut.';
-                this.$nextTick(() => this.focusManualInput());
-            }
-        },
-
-        /**
-         * Aksi 1-klik: langsung mengambil dan menyalin password tanpa memerlukan reveal manual.
-         */
         async copyTemporaryPassword() {
-            if (this.copying) {
+            if (this.copying || this.isExpired) {
                 return;
             }
 
@@ -186,7 +142,8 @@ export default function temporaryPasswordCopy({ url, csrf }) {
 
                     password = data.password;
                     this.manualPassword = password;
-                    this.fallbackPassword = password;
+                    this.maskedPassword = data.masked_password ?? '';
+                    this.isExpired = data.is_expired ?? false;
                 }
 
                 const success = await this.copyText(password);
@@ -198,8 +155,6 @@ export default function temporaryPasswordCopy({ url, csrf }) {
                         this.copied = false;
                     }, 4000);
                 } else {
-                    this.revealed = true;
-                    this.passwordVisible = true;
                     this.message = 'Clipboard tidak tersedia. Salin password yang terlihat di kolom berikut.';
                     this.$nextTick(() => this.focusManualInput());
                 }

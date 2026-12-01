@@ -34,6 +34,7 @@ class AdminEmployeeController extends Controller
 {
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Employee::class);
         $sortColumns = [
             'account' => 'users.name',
             'number' => 'employees.employee_number',
@@ -80,6 +81,8 @@ class AdminEmployeeController extends Controller
 
     public function export(Request $request): BinaryFileResponse|RedirectResponse
     {
+        $this->authorize('viewAny', Employee::class);
+
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'string', Rule::in(['active', 'pending', 'inactive'])],
@@ -292,9 +295,9 @@ class AdminEmployeeController extends Controller
     public function revealTemporaryPassword(Employee $employee, RevealTemporaryPassword $revealPassword): JsonResponse
     {
         $this->authorize('manage', $employee);
-        $password = $revealPassword->handle($employee);
+        $data = $revealPassword->handle($employee);
 
-        return response()->json(['password' => $password])
+        return response()->json($data)
             ->header('Cache-Control', 'no-store, private')
             ->header('Pragma', 'no-cache');
     }

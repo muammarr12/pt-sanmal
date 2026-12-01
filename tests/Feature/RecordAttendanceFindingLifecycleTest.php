@@ -4,7 +4,6 @@ use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceFindingPriority;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
-use App\Enums\SelfieSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceFinding;
@@ -75,7 +74,6 @@ it('automatically closes the finding and appends an audit entry after clock out 
         longitude: null,
         accuracy: null,
         selfie: UploadedFile::fake()->image('clock-out.jpg'),
-        selfieSource: SelfieSource::Camera,
     );
 
     $finding->refresh();
@@ -122,7 +120,6 @@ it('does not change attendance findings when a clock out is rejected before pers
         longitude: null,
         accuracy: null,
         selfie: UploadedFile::fake()->create('not-an-image.txt', 1, 'text/plain'),
-        selfieSource: SelfieSource::Camera,
     ))->toThrow(ValidationException::class);
 
     expect($finding->fresh()->status)->toBe(AttendanceFindingStatus::Open)
