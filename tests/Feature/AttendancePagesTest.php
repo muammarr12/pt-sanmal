@@ -996,6 +996,19 @@ test('attendance calendar allows selecting valid future dates from both selectio
         ->assertSet('selectedDate', '2026-11-20');
 });
 
+test('attendance calendar allows selecting today from a different week (klik Hari ini)', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test(AttendancePage::class)
+        ->set('selectedDate', '2026-11-10')
+        ->call('selectDate', '2026-11-18')
+        ->assertSet('selectedDate', '2026-11-18')
+        ->assertSet('calendarMonth', '2026-11-01');
+});
+
 test('attendance week navigation can move freely into future weeks while rejecting invalid directions', function () {
     $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
 

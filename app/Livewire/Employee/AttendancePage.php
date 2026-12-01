@@ -264,11 +264,7 @@ use Livewire\WithFileUploads;
     public function selectDate(string $date): void
     {
         $selectedDate = $this->parseStrictCalendarValue($date, 'Y-m-d');
-        abort_unless(
-            $selectedDate !== null
-                && collect($this->weekDays)->contains(fn ($day) => $day['date'] === $date),
-            422,
-        );
+        abort_unless($selectedDate !== null, 422);
 
         $this->selectedDate = $date;
         $this->calendarMonth = Carbon::parse($date)->startOfMonth()->toDateString();
