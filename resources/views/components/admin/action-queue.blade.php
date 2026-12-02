@@ -1,10 +1,8 @@
 @props([
-    'todayDate',
     'pendingLeave' => 0,
     'pendingOvertime' => 0,
     'pendingCorrections' => 0,
     'pendingPasswordResets' => 0,
-    'needsReviewToday' => 0,
 ])
 
 <section aria-labelledby="admin-queue-heading" class="xl:h-full">
@@ -22,8 +20,8 @@
             >
                 <span class="size-1.5 rounded-full" x-bind:class="totalPending() > 0 ? 'bg-sanmal-warning' : 'bg-[var(--sanmal-text-muted)]'" aria-hidden="true"></span>
                 <span x-text="totalPending() > 0 ? totalPending() + ' {{ __('item aktif') }}' : '{{ __('Semua tertangani') }}'">
-                    {{ $pendingLeave + $pendingOvertime + $pendingCorrections + $pendingPasswordResets + $needsReviewToday > 0
-                        ? ($pendingLeave + $pendingOvertime + $pendingCorrections + $pendingPasswordResets + $needsReviewToday).' '.__('item aktif')
+                    {{ $pendingLeave + $pendingOvertime + $pendingCorrections + $pendingPasswordResets > 0
+                        ? ($pendingLeave + $pendingOvertime + $pendingCorrections + $pendingPasswordResets).' '.__('item aktif')
                         : __('Semua tertangani') }}
                 </span>
             </span>
@@ -130,32 +128,6 @@
                     x-bind:class="pendingPasswordResets > 0 ? 'text-sanmal-info-text' : 'text-[var(--sanmal-text-muted)]'"
                     x-text="pendingPasswordResets"
                 >{{ $pendingPasswordResets }}</span>
-                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" aria-hidden="true" />
-            </a>
-
-            <a
-                href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}"
-                wire:navigate
-                class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
-                x-bind:class="needsReviewToday === 0 ? 'opacity-75 hover:opacity-100' : ''"
-            >
-                <span
-                    class="flex size-9 shrink-0 items-center justify-center rounded-lg"
-                    x-bind:class="needsReviewToday > 0 ? 'bg-sanmal-danger-surface text-sanmal-danger-text' : 'bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]'"
-                >
-                    <flux:icon name="exclamation-triangle" class="size-4.5" aria-hidden="true" />
-                </span>
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Catatan perlu ditinjau') }}</span>
-                    <span class="block text-xs text-[var(--sanmal-text-muted)]" x-text="needsReviewToday > 0 ? '{{ __('Periksa rekap hari ini') }}' : '{{ __('Tidak ada temuan') }}'">
-                        {{ $needsReviewToday > 0 ? __('Periksa rekap hari ini') : __('Tidak ada temuan') }}
-                    </span>
-                </span>
-                <span
-                    class="text-lg font-semibold sanmal-numeric"
-                    x-bind:class="needsReviewToday > 0 ? 'text-sanmal-danger' : 'text-[var(--sanmal-text-muted)]'"
-                    x-text="needsReviewToday"
-                >{{ $needsReviewToday }}</span>
                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
         </nav>

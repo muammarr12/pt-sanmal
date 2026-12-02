@@ -73,3 +73,18 @@ test('admin attendance metric cells keep label and value together', function () 
             ->not->toContain('justify-between');
     }
 });
+
+test('admin action queue lists four request types without the duplicate needs-review row', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin])->save();
+
+    $response = $this->actingAs($admin)->get(route('dashboard'))->assertOk();
+
+    $response->assertDontSee(__('Catatan perlu ditinjau'));
+
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    expect($xpath->query('//nav[@aria-label="Antrean tindakan"]/a')->length)->toBe(4);
+});

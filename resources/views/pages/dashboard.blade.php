@@ -5,7 +5,6 @@
             presentToday: {{ $presentToday ?? 0 }},
             activeEmployees: {{ $activeEmployees ?? 0 }},
             incompleteToday: {{ $incompleteToday ?? 0 }},
-            needsReviewToday: {{ $needsReviewToday ?? 0 }},
             noRecordToday: {{ $noRecordToday ?? 0 }},
             onLeaveToday: {{ $onLeaveToday ?? 0 }},
             pendingLeave: {{ $pendingLeave ?? 0 }},
@@ -18,7 +17,7 @@
                     : 0;
             },
             totalPending() {
-                return this.pendingLeave + this.pendingOvertime + this.pendingCorrections + this.pendingPasswordResets + this.needsReviewToday;
+                return this.pendingLeave + this.pendingOvertime + this.pendingCorrections + this.pendingPasswordResets;
             },
         }"
         x-init="
@@ -38,7 +37,6 @@
                     })
                     .listen('.AttendanceCorrected', (e) => {
                         if (e.status === 'approved') {
-                            this.needsReviewToday = Math.max(0, this.needsReviewToday - 1);
                             this.pendingCorrections = Math.max(0, this.pendingCorrections - 1);
                         }
                     });
@@ -99,12 +97,10 @@
                 />
 
                 <x-admin.action-queue
-                    :today-date="$todayDate"
                     :pending-leave="$pendingLeave"
                     :pending-overtime="$pendingOvertime"
                     :pending-corrections="$pendingCorrections ?? 0"
                     :pending-password-resets="$pendingPasswordResets ?? 0"
-                    :needs-review-today="$needsReviewToday"
                 />
             </div>
 
