@@ -87,7 +87,7 @@
 
         {{-- Operational Status Breakdown: Paired Icon + Label + Tabular Value --}}
         <dl class="grid flex-1 grid-cols-2 gap-px bg-sanmal-border dark:bg-sanmal-border-dark sm:grid-cols-4">
-            <div class="flex flex-col justify-center gap-1.5 bg-sanmal-surface-card px-4 py-4 dark:bg-sanmal-surface-card-dark sm:px-5">
+            <div class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-4 py-4 dark:bg-sanmal-surface-card-dark sm:px-5">
                 <dt class="flex items-start gap-1.5 text-xs font-semibold leading-snug text-sanmal-warning-text">
                     <flux:icon name="clock" class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                     <span>{{ __('Belum lengkap') }}</span>
@@ -98,7 +98,7 @@
                 </div>
             </div>
 
-            <div class="flex flex-col justify-center gap-1.5 bg-sanmal-surface-card px-4 py-4 dark:bg-sanmal-surface-card-dark sm:px-5">
+            <div class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-4 py-4 dark:bg-sanmal-surface-card-dark sm:px-5">
                 <dt class="flex items-start gap-1.5 text-xs font-semibold leading-snug text-sanmal-danger-text">
                     <flux:icon name="exclamation-triangle" class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                     <span>{{ __('Perlu ditinjau') }}</span>
@@ -109,7 +109,7 @@
                 </div>
             </div>
 
-            <div class="flex flex-col justify-center gap-1.5 bg-sanmal-surface-card px-4 py-4 dark:bg-sanmal-surface-card-dark sm:px-5">
+            <div class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-4 py-4 dark:bg-sanmal-surface-card-dark sm:px-5">
                 <dt class="flex items-start gap-1.5 text-xs font-semibold leading-snug text-[var(--sanmal-text-secondary)]">
                     <flux:icon name="minus-circle" class="mt-0.5 size-3.5 shrink-0 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
                     <span>{{ __('Belum ada catatan') }}</span>
@@ -120,7 +120,7 @@
                 </div>
             </div>
 
-            <div class="flex flex-col justify-center gap-1.5 bg-sanmal-surface-card px-4 py-4 dark:bg-sanmal-surface-card-dark sm:px-5">
+            <div class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-4 py-4 dark:bg-sanmal-surface-card-dark sm:px-5">
                 <dt class="flex items-start gap-1.5 text-xs font-semibold leading-snug text-sanmal-info-text">
                     <flux:icon name="calendar" class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                     <span>{{ __('Izin / Cuti / Sakit') }}</span>

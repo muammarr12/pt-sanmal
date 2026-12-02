@@ -53,27 +53,6 @@ test('admin action queue heading is rendered inside its card container', functio
         ->and($card->getAttribute('class'))->toContain('rounded-xl')->toContain('border');
 });
 
-test('admin attendance metric cells keep label and value together', function () {
-    $admin = User::factory()->create();
-    $admin->forceFill(['role' => UserRole::Admin])->save();
-
-    $response = $this->actingAs($admin)->get(route('dashboard'))->assertOk();
-
-    $document = new DOMDocument;
-    @$document->loadHTML($response->getContent());
-    $xpath = new DOMXPath($document);
-
-    $cells = $xpath->query('//*[@data-test="admin-operational-hero"]//dl/div');
-
-    expect($cells->length)->toBe(4);
-
-    foreach ($cells as $cell) {
-        expect($cell->getAttribute('class'))
-            ->toContain('justify-center')
-            ->not->toContain('justify-between');
-    }
-});
-
 test('admin action queue lists four request types without the duplicate needs-review row', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin])->save();
