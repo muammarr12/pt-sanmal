@@ -176,3 +176,27 @@ it('T9: event overtime_start tidak boleh diakses dari form create', function () 
     $this->actingAs($user)->get(route('koreksi-absensi.create', ['record' => $overtime->id]))
         ->assertNotFound();
 });
+
+it('T10: pegawai tidak dapat kirim koreksi Clock Out untuk sesi yang sudah ada Clock Out', function () {
+    [$user, $employee] = correctionEmployeeUser();
+    $clockIn = correctionClockIn($employee);
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $clockIn->recorded_at->copy()->addHours(2),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->recorded_at->copy()->setTimezone('Asia/Makassar')->toDateString(),
+    ]);
+    $requestedLocal = $clockOut->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(30);
+
+    $this->actingAs($user)->post(route('koreksi-absensi.store'), [
+        'requested_type' => 'clock_out',
+        'attendance_record_id' => $clockOut->id,
+        'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\TH:i'),
+        'reason' => 'Saya ingin mengubah waktu keluar.',
+    ])->assertUnprocessable();
+
+    expect(AttendanceCorrection::query()->count())->toBe(0);
+});
