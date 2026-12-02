@@ -78,14 +78,15 @@ test('legacy neutral utilities resolve to dark surfaces in both authenticated di
         ->toContain('color: var(--sanmal-focus) !important;');
 });
 
-test('admin attendance overview uses dark sidebar and progress track surfaces', function () {
+test('admin attendance overview uses dark telemetry and semantic card surfaces', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Admin])->save();
 
     $this->actingAs($user)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('dark:bg-sanmal-surface-sidebar-dark', false)
-        ->assertSee('dark:bg-sanmal-surface-elevated-dark', false);
+        ->assertSee('sanmal-telemetry-band', false)
+        ->assertSee('dark:bg-sanmal-surface-card-dark', false)
+        ->assertSee('dark:bg-sanmal-surface-secondary-dark', false);
 });
 
 test('semantic surface utilities switch automatically with Flux dark appearance', function () {

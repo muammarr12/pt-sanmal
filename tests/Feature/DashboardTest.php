@@ -50,10 +50,10 @@ test('administrators see the administrative dashboard operational overview', fun
         ->assertSee('Permohonan menunggu')
         ->assertSee('xl:items-stretch', false)
         ->assertSee('xl:h-full', false)
-        ->assertSee('xl:flex-1', false)
         ->assertSee('flex h-full flex-col', false)
-        ->assertSee('grid flex-1 grid-cols-1 sm:grid-cols-3 gap-3', false)
-        ->assertSee('bg-sanmal-surface-sidebar', false)
+        ->assertSee('sanmal-telemetry-band', false)
+        ->assertSee('sanmal-button-primary', false)
+        ->assertSee('Perlu perhatian hari ini')
         ->assertSee('text-[var(--sanmal-text-primary)]', false)
         ->assertSee('role="progressbar"', false)
         ->assertSee('aria-valuenow=', false);

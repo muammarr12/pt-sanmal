@@ -1,18 +1,28 @@
 <x-layouts::app :title="__('Dashboard')">
     <x-ui.page
         :gap="$isManager ? '4' : '4'"
-        x-data="{ 
+        x-data="{
             presentToday: {{ $presentToday ?? 0 }},
             activeEmployees: {{ $activeEmployees ?? 0 }},
             incompleteToday: {{ $incompleteToday ?? 0 }},
             needsReviewToday: {{ $needsReviewToday ?? 0 }},
             noRecordToday: {{ $noRecordToday ?? 0 }},
+            onLeaveToday: {{ $onLeaveToday ?? 0 }},
             pendingLeave: {{ $pendingLeave ?? 0 }},
             pendingOvertime: {{ $pendingOvertime ?? 0 }},
+            pendingCorrections: {{ $pendingCorrections ?? 0 }},
+            pendingPasswordResets: {{ $pendingPasswordResets ?? 0 }},
+            attendancePercent() {
+                return this.activeEmployees > 0
+                    ? Math.min(100, Math.round((this.presentToday / this.activeEmployees) * 100))
+                    : 0;
+            },
+            totalPending() {
+                return this.pendingLeave + this.pendingOvertime + this.pendingCorrections + this.pendingPasswordResets + this.needsReviewToday;
+            },
         }"
         x-init="
             const userId = {{ auth()->id() ?? 0 }};
-            const role = '{{ auth()->user()->role }}';
             const isManager = {{ $isManager ? 'true' : 'false' }};
 
             if (! window.Echo) {
@@ -22,13 +32,14 @@
             // Manager: dengar event kehadiran dari semua pegawai via wildcard channel.
             if (isManager) {
                 window.Echo.private('attendance.*')
-                    .listen('.AttendanceRecorded', (e) => {
+                    .listen('.AttendanceRecorded', () => {
                         this.presentToday = this.presentToday + 1;
                         this.incompleteToday = Math.max(0, this.incompleteToday - 1);
                     })
                     .listen('.AttendanceCorrected', (e) => {
                         if (e.status === 'approved') {
                             this.needsReviewToday = Math.max(0, this.needsReviewToday - 1);
+                            this.pendingCorrections = Math.max(0, this.pendingCorrections - 1);
                         }
                     });
 
@@ -36,7 +47,6 @@
                     .listen('.OvertimeApproved', (e) => {
                         if (e.state === 'completed' || e.state === 'cancelled') {
                             this.pendingOvertime = Math.max(0, this.pendingOvertime - 1);
-                            this.pendingLeave = Math.max(0, this.pendingLeave - 1);
                         }
                     });
             }
@@ -44,12 +54,12 @@
             // Karyawan: dengar event atas pengajuan milik sendiri.
             if (userId && ! isManager) {
                 window.Echo.private(`attendance.${userId}`)
-                    .listen('.AttendanceRecorded', (e) => {
+                    .listen('.AttendanceRecorded', () => {
                         // Status diupdate oleh halaman sendiri, tidak perlu ubah counter dashboard.
                     });
 
                 window.Echo.private(`overtime.${userId}`)
-                    .listen('.OvertimeApproved', (e) => {
+                    .listen('.OvertimeApproved', () => {
                         // Status diupdate oleh halaman sendiri, tidak perlu ubah counter dashboard.
                     });
             }
@@ -58,138 +68,156 @@
         @if ($isManager)
             <x-ui.page-header :title="__('Dashboard Administrasi')" :description="$today">
                 <x-ui.button
-                    :href="route('admin.rekap-harian', ['date' => $todayDate])"
+                    :href="route('admin.pengajuan')"
                     variant="outline"
+                    icon="inbox-stack"
+                    wire:navigate
+                >
+                    {{ __('Pusat Pengajuan') }}
+                </x-ui.button>
+                <x-ui.button
+                    :href="route('admin.rekap-harian', ['date' => $todayDate])"
+                    variant="primary"
                     icon="calendar"
+                    wire:navigate
                 >
                     {{ __('Lihat kehadiran hari ini') }}
                 </x-ui.button>
             </x-ui.page-header>
 
-            <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.85fr)]">
-                <section aria-labelledby="attendance-overview-heading" data-test="admin-operational-hero" class="xl:h-full">
-                    <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden rounded-lg border border-sanmal-border dark:border-sanmal-border-dark shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
-                        <div class="bg-sanmal-surface-sidebar px-5 py-5 text-[var(--sanmal-text-primary)] dark:bg-sanmal-surface-sidebar-dark sm:px-6">
-                            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Kehadiran hari ini') }}</p>
-                                    <h2 id="attendance-overview-heading" class="mt-1 text-3xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)]">
-                                        <span x-text="presentToday"></span> <span class="text-lg font-medium text-[var(--sanmal-text-secondary)]">/ <span x-text="activeEmployees"></span></span>
-                                    </h2>
-                                    <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ __('pegawai aktif telah hadir') }}</p>
-                                    <div
-                                        class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/70 dark:bg-sanmal-surface-elevated-dark"
-                                        role="progressbar"
-                                        aria-label="{{ __('Persentase kehadiran hari ini') }}"
-                                        aria-valuemin="0"
-                                        aria-valuemax="100"
-                                        aria-valuenow="{{ $activeEmployees > 0 ? (int) round(($presentToday / $activeEmployees) * 100) : 0 }}"
-                                    >
-                                        <div
-                                            class="h-full rounded-full bg-sanmal-brand-blue transition-[width] motion-reduce:transition-none"
-                                            style="width: {{ $activeEmployees > 0 ? min(100, ($presentToday / $activeEmployees) * 100) : 0 }}%"
-                                        ></div>
-                                    </div>
-                                </div>
+            <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.45fr)_minmax(20rem,0.9fr)]">
+                <x-admin.operational-hero
+                    :today-date="$todayDate"
+                    :active-employees="$activeEmployees"
+                    :present-today="$presentToday"
+                    :incomplete-today="$incompleteToday"
+                    :needs-review-today="$needsReviewToday"
+                    :no-record-today="$noRecordToday"
+                    :on-leave-today="$onLeaveToday ?? 0"
+                    :reporting-timezone="$reportingTimezone ?? config('sanmal.reporting_timezone', 'Asia/Makassar')"
+                    :timezone-label="$timezoneLabel ?? 'WITA'"
+                />
 
-                                <div class="flex shrink-0 items-center gap-2 text-sm text-[var(--sanmal-text-secondary)]">
-                                    <flux:icon name="users" class="size-4" />
-                                    <span>{{ __('Pegawai aktif') }}: <span x-text="activeEmployees"></span></span>
-                                </div>
+                <x-admin.action-queue
+                    :today-date="$todayDate"
+                    :pending-leave="$pendingLeave"
+                    :pending-overtime="$pendingOvertime"
+                    :pending-corrections="$pendingCorrections ?? 0"
+                    :pending-password-resets="$pendingPasswordResets ?? 0"
+                    :needs-review-today="$needsReviewToday"
+                />
+            </div>
+
+            <div class="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(19rem,0.85fr)]">
+                <section aria-labelledby="recent-attendance-heading" class="min-w-0">
+                    <x-ui.card padding="p-0" class="overflow-hidden rounded-xl border border-sanmal-border dark:border-sanmal-border-dark">
+                        <div class="flex flex-col gap-2 border-b border-sanmal-border px-5 py-4 dark:border-sanmal-border-dark sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h2 id="recent-attendance-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">{{ __('Aktivitas absensi terbaru') }}</h2>
+                                <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Catatan masuk, lembur, dan pulang yang tercatat hari ini') }}</p>
                             </div>
+                            <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" wire:navigate class="sanmal-link shrink-0 text-sm font-semibold">
+                                {{ __('Buka daftar') }}
+                            </a>
                         </div>
 
-                        <dl class="grid grid-cols-1 divide-y divide-sanmal-border/50 px-5 py-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-4">
-                            <div class="flex items-center justify-between gap-4 py-3 first:pt-2 sm:flex-col sm:items-start sm:px-4 sm:py-2 sm:first:pl-0">
-                                <dt class="text-sm font-medium text-sanmal-warning-text">{{ __('Belum lengkap') }}</dt>
-                                <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-warning" x-text="incompleteToday"></dd>
-                            </div>
-                            <div class="flex items-center justify-between gap-4 py-3 sm:flex-col sm:items-start sm:px-4 sm:py-2">
-                                <dt class="text-sm font-medium text-sanmal-danger-text">{{ __('Perlu ditinjau') }}</dt>
-                                <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-danger" x-text="needsReviewToday"></dd>
-                            </div>
-                            <div class="flex items-center justify-between gap-4 py-3 last:pb-2 sm:flex-col sm:items-start sm:px-4 sm:py-2 sm:last:pr-0">
-                                <dt class="text-sm font-medium text-[var(--sanmal-text-secondary)]">{{ __('Belum ada catatan') }}</dt>
-                                <dd class="text-2xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]" x-text="noRecordToday"></dd>
-                            </div>
-                        </dl>
+                        <div class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+                            @forelse ($recentAttendance as $record)
+                                @php
+                                    $recordPlace = $record->project?->name ?? $record->location?->name;
+                                    $recordIcon = match ($record->type->value) {
+                                        'clock_in' => 'arrow-right-start-on-rectangle',
+                                        'clock_out' => 'arrow-left-start-on-rectangle',
+                                        'overtime_start' => 'bolt',
+                                        default => 'clock',
+                                    };
+                                    $recordIconStyle = match ($record->type->value) {
+                                        'clock_in' => 'bg-sanmal-success-surface text-sanmal-success-text',
+                                        'overtime_start' => 'bg-sanmal-warning-surface text-sanmal-warning-text',
+                                        default => 'bg-sanmal-icon-surface text-sanmal-icon-neutral',
+                                    };
+                                @endphp
+                                <div class="flex min-w-0 items-center justify-between gap-3 px-5 py-3.5">
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full {{ $recordIconStyle }}">
+                                            <flux:icon :name="$recordIcon" class="size-4" aria-hidden="true" />
+                                        </span>
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <p class="truncate font-semibold text-[var(--sanmal-text-primary)]">{{ $record->employee?->user?->name ?? __('Pegawai tidak ditemukan') }}</p>
+                                                <x-ui.badge size="sm" class="shrink-0">{{ $record->work_type->label() }}</x-ui.badge>
+                                            </div>
+                                            <p class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]">
+                                                {{ $record->type->label() }}{{ $recordPlace ? ' · '.$recordPlace : '' }}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="shrink-0 text-right">
+                                        <p class="sanmal-numeric text-base font-semibold leading-tight text-[var(--sanmal-text-primary)]">
+                                            <time datetime="{{ $record->effectiveRecordedAtLocal()->toIso8601String() }}" aria-label="{{ $record->effectiveRecordedAtLocal()->translatedFormat('d M Y, H:i') }}">
+                                                {{ $record->effectiveRecordedAtLocal()->format('H:i') }}
+                                            </time>
+                                        </p>
+                                        <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ $timezoneLabel ?? 'WITA' }}</p>
+                                    </div>
+                                </div>
+                            @empty
+                                <x-ui.empty-state flat icon="clock" :title="__('Belum ada catatan absensi hari ini.')" class="py-10">
+                                    {{ __('Catatan masuk dan pulang akan muncul di sini setelah pegawai melakukan absensi.') }}
+                                </x-ui.empty-state>
+                            @endforelse
+                        </div>
                     </x-ui.card>
                 </section>
 
-                <section aria-labelledby="admin-queue-heading" class="space-y-3 xl:flex xl:h-full xl:flex-col">
-                    <div class="flex items-baseline justify-between gap-3 px-1">
-                        <h2 id="admin-queue-heading" class="text-base font-semibold text-[var(--sanmal-text-primary)]">{{ __('Antrean tindakan') }}</h2>
-                        <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Butuh keputusan') }}</p>
-                    </div>
+                <section aria-labelledby="attention-employees-heading" class="min-w-0">
+                    <x-ui.card padding="p-0" class="overflow-hidden rounded-xl border border-sanmal-border dark:border-sanmal-border-dark">
+                        <div class="flex items-center justify-between gap-3 border-b border-sanmal-border px-5 py-4 dark:border-sanmal-border-dark">
+                            <div class="min-w-0">
+                                <h2 id="attention-employees-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">{{ __('Perlu perhatian hari ini') }}</h2>
+                                <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Belum lengkap, perlu tinjau, atau belum absen') }}</p>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-sanmal-neutral-surface px-2.5 py-0.5 text-xs font-medium sanmal-numeric text-[var(--sanmal-text-secondary)]">
+                                {{ $attentionTotal ?? 0 }}
+                            </span>
+                        </div>
 
-                    <x-ui.card padding="p-0" class="xl:flex-1 rounded-lg border border-sanmal-border dark:border-sanmal-border-dark shadow-[var(--shadow-sanmal-card)] dark:shadow-none overflow-hidden">
-                        <nav aria-label="{{ __('Antrean tindakan') }}" class="divide-y divide-sanmal-border/40">
-                            <a href="{{ route('admin.permohonan.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue shadow-sm">
-                                    <flux:icon name="document-text" class="size-5" />
+                        <div class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
+                            @forelse (($attentionEmployees ?? collect()) as $item)
+                                <a
+                                    href="{{ route('admin.pegawai.show', $item['employee']) }}"
+                                    wire:navigate
+                                    class="group flex min-w-0 items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
+                                >
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $item['name'] }}</p>
+                                        <p class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]">
+                                            {{ implode(' · ', array_filter([$item['employeeNumber'], $item['position']])) ?: __('Pegawai aktif') }}
+                                        </p>
+                                    </div>
+                                    <x-ui.status-badge :status="$item['status']" size="sm" class="shrink-0" />
+                                </a>
+                            @empty
+                                <x-ui.empty-state flat icon="check-circle" :title="__('Semua pegawai terpantau.')" class="py-10">
+                                    {{ __('Tidak ada pegawai dengan status belum lengkap atau perlu ditinjau hari ini.') }}
+                                </x-ui.empty-state>
+                            @endforelse
+                        </div>
+
+                        @if (($attentionTotal ?? 0) > 0)
+                            <div class="flex items-center justify-between gap-2 border-t border-sanmal-border bg-sanmal-surface-primary px-5 py-3 text-xs dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60">
+                                <span class="sanmal-numeric text-[var(--sanmal-text-muted)]">
+                                    {{ __('Menampilkan :shown dari :total pegawai', ['shown' => ($attentionEmployees ?? collect())->count(), 'total' => $attentionTotal ?? 0]) }}
                                 </span>
-                                <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Permohonan menunggu') }}</span>
-                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingLeave > 0 ? 'text-sanmal-warning' : '' }}" x-text="pendingLeave"></span>
-                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
-                            </a>
-                            <a href="{{ route('admin.lembur.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue shadow-sm">
-                                    <flux:icon name="clock" class="size-5" />
-                                </span>
-                                <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Persetujuan lembur menunggu') }}</span>
-                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $pendingOvertime > 0 ? 'text-sanmal-warning' : '' }}" x-text="pendingOvertime"></span>
-                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
-                            </a>
-                            <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-warning-surface text-sanmal-warning-text shadow-sm">
-                                    <flux:icon name="exclamation-triangle" class="size-5" />
-                                </span>
-                                <span class="min-w-0 flex-1 text-sm font-medium leading-5 text-[var(--sanmal-text-primary)]">{{ __('Catatan perlu ditinjau') }}</span>
-                                <span class="text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] {{ $needsReviewToday > 0 ? 'text-sanmal-danger' : '' }}" x-text="needsReviewToday"></span>
-                                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-1" />
-                            </a>
-                        </nav>
+                                <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" wire:navigate class="sanmal-link font-semibold">
+                                    {{ __('Lihat rekap') }}
+                                </a>
+                            </div>
+                        @endif
                     </x-ui.card>
                 </section>
             </div>
-
-            <section aria-labelledby="recent-attendance-heading">
-                <x-ui.card padding="p-0" class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none overflow-hidden">
-                    <div class="flex flex-col gap-2 border-b border-sanmal-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h2 id="recent-attendance-heading" class="text-lg font-semibold text-[var(--sanmal-text-primary)]">{{ __('Aktivitas absensi terbaru') }}</h2>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">{{ __('Catatan masuk dan pulang yang tercatat hari ini') }}</p>
-                        </div>
-                        <x-ui.button :href="route('admin.rekap-harian', ['date' => $todayDate])" variant="ghost" icon-trailing="chevron-right">
-                            {{ __('Buka daftar') }}
-                        </x-ui.button>
-                    </div>
-
-                    <div class="divide-y divide-sanmal-border">
-                        @forelse ($recentAttendance as $record)
-                            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-sanmal-icon-surface text-sanmal-icon-neutral">
-                                        <flux:icon :name="$record->type->value === 'clock_in' ? 'arrow-right' : 'arrow-left'" class="size-4" />
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="truncate font-medium text-[var(--sanmal-text-primary)]">{{ $record->employee?->user?->name ?? __('Pegawai tidak ditemukan') }}</p>
-                                        <p class="mt-0.5 text-sm text-[var(--sanmal-text-secondary)]">
-                                            {{ $record->type->label() }} · <time datetime="{{ $record->recordedAtLocal()->toIso8601String() }}" aria-label="{{ $record->recordedAtLocal()->translatedFormat('d M Y, H:i') }}">{{ $record->recordedAtLocal()->format('H:i') }}</time>
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <x-ui.badge>{{ $record->work_type->label() }}</x-ui.badge>
-                            </div>
-                        @empty
-                            <x-ui.empty-state flat icon="clock" :title="__('Belum ada catatan absensi hari ini.')">
-                                {{ __('Catatan masuk dan pulang akan muncul di sini setelah pegawai melakukan absensi.') }}
-                            </x-ui.empty-state>
-                        @endforelse
-                    </div>
-                </x-ui.card>
-            </section>
         @else
             @if (! $employeeDashboard)
                 <x-ui.page-header
@@ -197,9 +225,8 @@
                     :description="$today"
                 />
 
-                <x-ui.empty-state>
-                    <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Profil pegawai belum tersedia') }}</h2>
-                    <p class="mt-1">{{ __('Akun ini belum terhubung dengan profil pegawai. Hubungi administrator untuk melanjutkan.') }}</p>
+                <x-ui.empty-state icon="user-circle" :title="__('Profil pegawai belum tersedia')">
+                    {{ __('Akun ini belum terhubung dengan profil pegawai. Hubungi administrator untuk melanjutkan.') }}
                 </x-ui.empty-state>
             @else
                 @php
@@ -208,7 +235,6 @@
                     $monthly = $employeeDashboard['monthly'];
                     $pending = $employeeDashboard['pending'];
                     $todayStatusEnum = \App\Enums\DailyAttendanceStatus::tryFrom($todayStatus['status']);
-                    $statusColor = $todayStatusEnum?->badgeColor() ?? 'neutral';
                     $statusPresentation = match ($todayStatus['status']) {
                         'present' => [
                             'headline' => __('Absensi selesai'),
@@ -249,6 +275,11 @@
                         || $employeeDashboard['todayClockIn']
                         || $employeeDashboard['todayClockOut'];
                     $formatDuration = fn (int $minutes) => intdiv($minutes, 60).'j '.str_pad((string) ($minutes % 60), 2, '0', STR_PAD_LEFT).'m';
+                    $identityMeta = array_filter([
+                        $employeeDashboard['today'],
+                        $employeeDashboard['employeeCode'] ?? null,
+                        $employeeDashboard['employeePosition'] ?? null,
+                    ]);
                 @endphp
 
                 <x-employee.identity-header
@@ -256,146 +287,189 @@
                     :initials="$dashboardUser->initials()"
                     :src="$dashboardUser->profilePhotoUrl()"
                     :greeting="__('Selamat datang,')"
-                    :description="$employeeDashboard['today']"
+                    :description="implode(' · ', $identityMeta)"
                     avatar-size="lg"
-                >
-                </x-employee.identity-header>
+                />
 
-                <section aria-labelledby="today-attendance-heading" data-test="employee-attendance-hero">
-                    <x-ui.card padding="p-0" class="overflow-hidden rounded-lg border border-sanmal-border dark:border-sanmal-border-dark shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
-                        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6 border-b border-sanmal-border/40 dark:border-sanmal-border-dark/60 bg-sanmal-surface-card/60">
-                            <div class="flex items-center gap-2.5">
-                                @if ($employeeDashboard['todayIsRunning'])
-                                    <span class="relative flex size-3">
-                                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                                        <span class="relative inline-flex size-3 rounded-full bg-emerald-500"></span>
-                                    </span>
-                                @endif
-                                <h2 id="today-attendance-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">
-                                    {{ __('Absensi hari ini') }}
-                                </h2>
-                            </div>
-                            <x-ui.badge :color="$statusColor" :data-status-token="$todayStatusEnum?->presentationToken()" class="shrink-0">{{ $todayStatus['label'] }}</x-ui.badge>
-                        </div>
+                <x-employee.attendance-hero
+                    :today-status="$todayStatus"
+                    :today-status-enum="$todayStatusEnum"
+                    :status-presentation="$statusPresentation"
+                    :today-clock-in="$employeeDashboard['todayClockIn']"
+                    :today-clock-out="$employeeDashboard['todayClockOut']"
+                    :today-duration-minutes="$employeeDashboard['todayDurationMinutes']"
+                    :today-is-running="$employeeDashboard['todayIsRunning']"
+                    :today-place="$employeeDashboard['todayPlace'] ?? null"
+                    :today-work-type="$employeeDashboard['todayWorkType'] ?? null"
+                    :timezone="$employeeDashboard['timezone']"
+                    :timezone-label="$employeeDashboard['timezoneLabel'] ?? 'WITA'"
+                    :show-time-details="$showTimeDetails"
+                />
 
-                        <div class="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
-                            <div class="rounded-lg bg-sanmal-surface-secondary/70 p-4 sm:p-5">
-                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                    <div class="min-w-0 flex-1">
-                                        <h3 class="text-lg font-semibold leading-snug tracking-tight text-[var(--sanmal-text-primary)] sm:text-xl">
-                                            {{ $statusPresentation['headline'] }}
-                                        </h3>
-                                        <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">
-                                            {{ $statusPresentation['message'] }}
-                                        </p>
-                                    </div>
-                                    <a
-                                        href="{{ route('absensi') }}"
-                                        class="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-sanmal-brand-blue px-6 text-sm font-semibold text-white shadow-md transition-all sanmal-press hover:bg-sanmal-brand-blue-dark hover:shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-sanmal-surface-card-dark motion-reduce:transition-none"
-                                    >
-                                        <flux:icon name="clock" class="size-5" />
-                                        <span>{{ __('Buka Absensi') }}</span>
-                                    </a>
+                <section aria-labelledby="monthly-summary-heading">
+                    <x-ui.card padding="p-4 sm:p-6" class="rounded-2xl border border-sanmal-border dark:border-sanmal-border-dark">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
+                                    <flux:icon.chart-no-axes-column-increasing class="size-5" aria-hidden="true" />
+                                </span>
+                                <div class="min-w-0">
+                                    <h2 id="monthly-summary-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">{{ __('Ringkasan bulan ini') }}</h2>
+                                    <p class="text-xs text-[var(--sanmal-text-muted)]">{{ $employeeDashboard['monthLabel'] ?? '' }}</p>
                                 </div>
                             </div>
 
-                            @if ($showTimeDetails)
-                                <x-attendance.time-summary
-                                    :clock-in-time="$employeeDashboard['todayClockIn']?->effectiveRecordedAtLocal()->format('H:i') ?? '—:—'"
-                                    :clock-out-time="$employeeDashboard['todayClockOut']?->effectiveRecordedAtLocal()->format('H:i') ?? '—:—'"
-                                    :worked-minutes="$employeeDashboard['todayDurationMinutes']"
-                                    :clock-in-datetime="$employeeDashboard['todayClockIn']?->effectiveRecordedAtLocal()->toIso8601String()"
-                                    :clock-out-datetime="$employeeDashboard['todayClockOut']?->effectiveRecordedAtLocal()->toIso8601String()"
-                                    :clock-in-label="__('Jam masuk')"
-                                    :clock-out-label="__('Jam pulang')"
-                                    :worked-label="__('Durasi')"
-                                    :clock-in-caption="$employeeDashboard['todayClockIn'] ? __('Tercatat') : __('Belum tercatat')"
-                                    :clock-out-caption="$employeeDashboard['todayClockOut'] ? __('Tercatat') : __('Belum tercatat')"
-                                    :worked-caption="$employeeDashboard['todayIsRunning'] ? __('Berjalan') : __('Selesai')"
-                                    :show-duration="$employeeDashboard['todayDurationMinutes'] !== null && $todayStatus['status'] !== 'needs_review'"
-                                />
-                            @endif
-                        </div>
-                    </x-ui.card>
-                </section>
-
-                <section aria-labelledby="monthly-summary-heading">
-                    <x-ui.card class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
-                        <div class="flex items-center gap-3">
-                            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
-                                <flux:icon.chart-no-axes-column-increasing class="size-5" aria-hidden="true" />
-                            </span>
-                            <div class="min-w-0">
-                                <h2 id="monthly-summary-heading" class="text-base font-semibold tracking-tight">{{ __('Ringkasan bulan ini') }}</h2>
-                            </div>
+                            <a href="{{ route('riwayat-absensi.index') }}" wire:navigate class="sanmal-link text-sm font-semibold">
+                                {{ __('Lihat rekap') }}
+                            </a>
                         </div>
 
-                        <div class="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
-                                <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Hari hadir') }}</p>
-                                <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $monthly['presentDays'] }}</p>
+                        @if (! empty($employeeDashboard['weekRhythm']))
+                            <div class="mt-4">
+                                <x-employee.week-rhythm :days="$employeeDashboard['weekRhythm']" />
                             </div>
-                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
-                                <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Jam kerja') }}</p>
-                                <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['workMinutes']) }}</p>
+                        @endif
+
+                        <div class="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-4 text-center dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sanmal-text-secondary)]">
+                                    <flux:icon name="calendar-days" class="size-3.5 text-[var(--sanmal-link)]" aria-hidden="true" />
+                                    <span>{{ __('Hari hadir') }}</span>
+                                </span>
+                                <p class="mt-1.5 text-2xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $monthly['presentDays'] }}</p>
+                                <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('hari tercatat') }}</p>
+                            </div>
+
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-4 text-center dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sanmal-text-secondary)]">
+                                    <flux:icon name="clock" class="size-3.5 text-sanmal-info-text" aria-hidden="true" />
+                                    <span>{{ __('Jam kerja') }}</span>
+                                </span>
+                                <p class="mt-1.5 text-2xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['workMinutes']) }}</p>
                                 @if ($monthly['workIsProvisional'])
-                                    <p class="mt-1 text-xs font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
+                                    <x-ui.badge color="warning" size="sm" icon="clock" class="mt-1.5 max-w-full !whitespace-normal text-center leading-snug">{{ __('Perkiraan sementara') }}</x-ui.badge>
+                                @else
+                                    <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('total jam bersih') }}</p>
                                 @endif
                             </div>
-                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
-                                <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Belum lengkap') }}</p>
-                                <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
-                            </div>
-                            <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-sanmal-surface-secondary/50 p-4 text-center border border-sanmal-border/30 dark:border-white/[0.06] dark:bg-sanmal-surface-secondary-dark/40 transition-all hover:shadow-xs">
-                                <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
-                                <p class="mt-1.5 text-2xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['overtimeMinutes']) }}</p>
-                                @if ($monthly['overtimeIsProvisional'])
-                                    <p class="mt-1 text-xs font-medium text-sanmal-warning-text">{{ __('Perkiraan sementara') }}</p>
-                                @endif
+
+                            @if ($monthly['incompleteDays'] > 0)
+                                <a
+                                    href="{{ route('riwayat-absensi.index') }}"
+                                    wire:navigate
+                                    class="group flex min-w-0 flex-col items-center justify-center rounded-xl border border-sanmal-warning/35 bg-sanmal-warning-surface/65 p-4 text-center transition-colors hover:bg-sanmal-warning-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 motion-reduce:transition-none"
+                                >
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-sanmal-warning-text">
+                                        <flux:icon name="exclamation-triangle" class="size-3.5 shrink-0" aria-hidden="true" />
+                                        <span>{{ __('Belum lengkap') }}</span>
+                                    </span>
+                                    <p class="mt-1.5 text-2xl font-semibold tracking-tight sanmal-numeric text-sanmal-warning-text sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
+                                    <span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sanmal-warning-text underline decoration-sanmal-warning-text/40 underline-offset-2">
+                                        {{ __('Perlu ditindaklanjuti') }}
+                                        <flux:icon name="arrow-right" class="size-3 transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" aria-hidden="true" />
+                                    </span>
+                                </a>
+                            @else
+                                <div class="flex min-w-0 flex-col items-center justify-center rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-4 text-center dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sanmal-text-secondary)]">
+                                        <flux:icon name="check-circle" class="size-3.5 text-sanmal-success-text" aria-hidden="true" />
+                                        <span>{{ __('Belum lengkap') }}</span>
+                                    </span>
+                                    <p class="mt-1.5 text-2xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $monthly['incompleteDays'] }}</p>
+                                    <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('Semua lengkap') }}</p>
+                                </div>
+                            @endif
+
+                            <div class="flex min-w-0 flex-col items-center justify-center rounded-xl border border-sanmal-border bg-sanmal-surface-primary p-4 text-center dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sanmal-text-secondary)]">
+                                    <flux:icon name="bolt" class="size-3.5 text-sanmal-warning-text" aria-hidden="true" />
+                                    <span>{{ __('Lembur') }}</span>
+                                </span>
+                                <p class="mt-1.5 text-2xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['overtimeMinutes']) }}</p>
                                 @if ($monthly['overtimeNeedsReview'])
-                                    <p class="mt-1 text-xs font-medium text-sanmal-danger-text">{{ __('Lembur perlu ditinjau') }}</p>
+                                    <x-ui.badge color="danger" size="sm" icon="exclamation-triangle" class="mt-1.5 max-w-full !whitespace-normal text-center leading-snug">{{ __('Lembur perlu ditinjau') }}</x-ui.badge>
+                                @elseif ($monthly['overtimeIsProvisional'])
+                                    <x-ui.badge color="warning" size="sm" icon="clock" class="mt-1.5 max-w-full !whitespace-normal text-center leading-snug">{{ __('Perkiraan sementara') }}</x-ui.badge>
+                                @else
+                                    <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('disetujui bulan ini') }}</p>
                                 @endif
                             </div>
                         </div>
                     </x-ui.card>
                 </section>
 
-                <div class="grid gap-4 lg:grid-cols-[minmax(18rem,0.85fr)_minmax(0,1.15fr)]">
+                <div class="grid gap-4 lg:grid-cols-[minmax(19rem,0.9fr)_minmax(0,1.1fr)]">
                     <div class="space-y-4">
-                        <x-ui.card class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex min-w-0 items-start gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
+                        <x-ui.card padding="p-4 sm:p-5" class="rounded-2xl border border-sanmal-border dark:border-sanmal-border-dark">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                         <flux:icon.clipboard-check class="size-5" aria-hidden="true" />
                                     </span>
                                     <div class="min-w-0">
-                                        <h2 class="font-semibold">{{ __('Pengajuan Saya') }}</h2>
+                                        <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Pengajuan Saya') }}</h2>
+                                        <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Status menunggu keputusan') }}</p>
                                     </div>
                                 </div>
-                                <x-ui.badge :color="$pending['total'] > 0 ? 'amber' : 'zinc'" class="shrink-0 sanmal-numeric">{{ $pending['total'] }}</x-ui.badge>
+                                <x-ui.badge
+                                    :color="$pending['total'] > 0 ? 'warning' : 'neutral'"
+                                    :icon="$pending['total'] > 0 ? 'clock' : 'check-circle'"
+                                    class="shrink-0 sanmal-numeric"
+                                >
+                                    {{ $pending['total'] > 0 ? $pending['total'].' '.__('menunggu') : __('0 menunggu') }}
+                                </x-ui.badge>
                             </div>
 
-                            <div class="mt-5 grid grid-cols-3 gap-2">
-                                <div class="min-w-0 rounded-xl bg-sanmal-surface-secondary/40 dark:bg-sanmal-surface-secondary-dark/30 p-3 text-center border border-sanmal-border/20 dark:border-white/[0.04]">
-                                    <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Koreksi') }}</p>
-                                    <p class="mt-1 text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $pending['corrections'] }}</p>
-                                </div>
-                                <div class="min-w-0 rounded-xl bg-sanmal-surface-secondary/40 dark:bg-sanmal-surface-secondary-dark/30 p-3 text-center border border-sanmal-border/20 dark:border-white/[0.04]">
-                                    <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</p>
-                                    <p class="mt-1 text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $pending['overtime'] }}</p>
-                                </div>
-                                <div class="min-w-0 rounded-xl bg-sanmal-surface-secondary/40 dark:bg-sanmal-surface-secondary-dark/30 p-3 text-center border border-sanmal-border/20 dark:border-white/[0.04]">
-                                    <p class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Izin/cuti') }}</p>
-                                    <p class="mt-1 text-xl font-bold sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $pending['leave'] }}</p>
-                                </div>
+                            <div class="mt-4 grid grid-cols-3 gap-2.5">
+                                <a
+                                    href="{{ route('koreksi-absensi.create') }}"
+                                    wire:navigate
+                                    @class([
+                                        'sanmal-employee-interactive-tile flex min-w-0 flex-col items-center justify-center rounded-xl px-2.5 py-3 text-center',
+                                        'border-sanmal-warning/35 bg-sanmal-warning-surface/55' => $pending['corrections'] > 0,
+                                    ])
+                                >
+                                    <span class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Koreksi') }}</span>
+                                    <span class="mt-1 text-xl font-semibold sanmal-numeric {{ $pending['corrections'] > 0 ? 'text-sanmal-warning-text' : 'text-[var(--sanmal-text-primary)]' }}">
+                                        {{ $pending['corrections'] }}
+                                    </span>
+                                </a>
+
+                                <a
+                                    href="{{ route('lembur.index') }}"
+                                    wire:navigate
+                                    @class([
+                                        'sanmal-employee-interactive-tile flex min-w-0 flex-col items-center justify-center rounded-xl px-2.5 py-3 text-center',
+                                        'border-sanmal-warning/35 bg-sanmal-warning-surface/55' => $pending['overtime'] > 0,
+                                    ])
+                                >
+                                    <span class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Lembur') }}</span>
+                                    <span class="mt-1 text-xl font-semibold sanmal-numeric {{ $pending['overtime'] > 0 ? 'text-sanmal-warning-text' : 'text-[var(--sanmal-text-primary)]' }}">
+                                        {{ $pending['overtime'] }}
+                                    </span>
+                                </a>
+
+                                <a
+                                    href="{{ route('permohonan.index') }}"
+                                    wire:navigate
+                                    @class([
+                                        'sanmal-employee-interactive-tile flex min-w-0 flex-col items-center justify-center rounded-xl px-2.5 py-3 text-center',
+                                        'border-sanmal-warning/35 bg-sanmal-warning-surface/55' => $pending['leave'] > 0,
+                                    ])
+                                >
+                                    <span class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Izin/cuti') }}</span>
+                                    <span class="mt-1 text-xl font-semibold sanmal-numeric {{ $pending['leave'] > 0 ? 'text-sanmal-warning-text' : 'text-[var(--sanmal-text-primary)]' }}">
+                                        {{ $pending['leave'] }}
+                                    </span>
+                                </a>
                             </div>
 
                             @if ($pending['leaveBreakdown']->isNotEmpty())
-                                <div class="mt-4 border-t border-sanmal-border pt-3">
-                                    <p class="mb-2 text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Rincian') }}</p>
+                                <div class="mt-4 border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
+                                    <p class="mb-2 text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Rincian izin/cuti') }}</p>
                                     <ul class="flex flex-wrap gap-2 text-xs">
                                         @foreach ($pending['leaveBreakdown'] as $type => $count)
-                                            <li class="rounded-full bg-sanmal-surface-inset px-2.5 py-0.5 text-xs text-[var(--sanmal-text-secondary)]">
+                                            <li class="rounded-full bg-sanmal-surface-inset px-2.5 py-1 text-xs text-[var(--sanmal-text-secondary)]">
                                                 {{ $type }}: <span class="font-semibold sanmal-numeric">{{ $count }}</span>
                                             </li>
                                         @endforeach
@@ -403,70 +477,137 @@
                                 </div>
                             @endif
 
-                            <div class="mt-5">
-                                <x-ui.button :href="route('permohonan.index')" variant="outline" icon-trailing="external-link" aria-label="{{ __('Lihat semua pengajuan') }}" class="min-h-11 w-full justify-center">
+                            <div class="mt-4 flex flex-wrap items-center gap-2">
+                                <x-ui.button :href="route('permohonan.index')" variant="outline" icon-trailing="arrow-right" aria-label="{{ __('Lihat semua pengajuan') }}" wire:navigate class="min-h-11 flex-1 justify-center">
                                     {{ __('Lihat semua') }}
+                                </x-ui.button>
+                                <x-ui.button :href="route('permohonan.create')" variant="ghost" icon="plus" wire:navigate class="min-h-11 justify-center">
+                                    {{ __('Ajukan') }}
                                 </x-ui.button>
                             </div>
                         </x-ui.card>
 
-                        <x-ui.card>
+                        <x-ui.card padding="p-4 sm:p-5" class="rounded-2xl border border-sanmal-border dark:border-sanmal-border-dark">
                             <div class="flex items-center gap-3">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                     <flux:icon.layout-grid class="size-5" aria-hidden="true" />
                                 </span>
-                                <h2 class="font-semibold">{{ __('Akses cepat') }}</h2>
+                                <div class="min-w-0">
+                                    <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Akses cepat') }}</h2>
+                                    <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Navigasi tugas harian') }}</p>
+                                </div>
                             </div>
-                            <nav aria-label="{{ __('Akses cepat') }}" class="mt-4 grid grid-cols-2 gap-2">
-                                <x-ui.button :href="route('riwayat-absensi.index')" variant="outline" icon="calendar-days" aria-label="{{ __('Buka riwayat absensi') }}" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Riwayat') }}</x-ui.button>
-                                <x-ui.button :href="route('permohonan.index')" variant="outline" icon="file-text" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Pengajuan') }}</x-ui.button>
-                                <x-ui.button :href="route('lembur.index')" variant="outline" icon="clock" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Lembur') }}</x-ui.button>
-                                <x-ui.button :href="route('profile.edit')" variant="outline" icon="user" aria-label="{{ __('Buka profil pegawai') }}" class="min-h-12 justify-center text-xs sm:text-sm">{{ __('Profil') }}</x-ui.button>
+                            <nav aria-label="{{ __('Akses cepat') }}" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                <x-employee.quick-action-tile
+                                    :href="route('riwayat-absensi.index')"
+                                    :title="__('Riwayat')"
+                                    :subtitle="__('Log & ekspor')"
+                                    icon="calendar-days"
+                                    aria-label="{{ __('Buka riwayat absensi') }}"
+                                />
+                                <x-employee.quick-action-tile
+                                    :href="route('permohonan.index')"
+                                    :title="__('Pengajuan')"
+                                    :subtitle="__('Izin & cuti')"
+                                    icon="document-text"
+                                />
+                                <x-employee.quick-action-tile
+                                    :href="route('lembur.index')"
+                                    :title="__('Lembur')"
+                                    :subtitle="__('Jadwal & klaim')"
+                                    icon="bolt"
+                                />
+                                <x-employee.quick-action-tile
+                                    :href="route('profile.edit')"
+                                    :title="__('Profil')"
+                                    :subtitle="__('Akun & foto')"
+                                    icon="user"
+                                    aria-label="{{ __('Buka profil pegawai') }}"
+                                />
                             </nav>
                         </x-ui.card>
                     </div>
 
                     <div class="min-w-0">
-                        <x-ui.card class="h-full">
+                        <x-ui.card padding="p-4 sm:p-5" class="flex flex-col rounded-2xl border border-sanmal-border dark:border-sanmal-border-dark">
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                         <flux:icon.clock class="size-5" aria-hidden="true" />
                                     </span>
-                                    <div>
-                                        <h2 class="font-semibold">{{ __('Aktivitas terbaru') }}</h2>
+                                    <div class="min-w-0">
+                                        <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Aktivitas terbaru') }}</h2>
+                                        <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('5 catatan absensi terakhir') }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ route('riwayat-absensi.index') }}" aria-label="{{ __('Buka riwayat absensi') }}" class="sanmal-link shrink-0 text-sm font-semibold">
+                                <a href="{{ route('riwayat-absensi.index') }}" wire:navigate aria-label="{{ __('Buka riwayat absensi') }}" class="sanmal-link shrink-0 text-sm font-semibold">
                                     {{ __('Riwayat') }}
                                 </a>
                             </div>
 
-                            <div class="mt-4 divide-y divide-sanmal-border">
+                            <div class="mt-4 flex-1 divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
                                 @forelse ($employeeDashboard['recentAttendance'] as $record)
-                                    <div class="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                                    @php
+                                        $recordPlace = $record->project?->name ?? $record->location?->name;
+                                        $recordIcon = match ($record->type->value) {
+                                            'clock_in' => 'arrow-right-start-on-rectangle',
+                                            'clock_out' => 'arrow-left-start-on-rectangle',
+                                            'overtime_start' => 'bolt',
+                                            default => 'clock',
+                                        };
+                                        $recordIconStyle = match ($record->type->value) {
+                                            'clock_in' => 'bg-sanmal-success-surface text-sanmal-success-text',
+                                            'overtime_start' => 'bg-sanmal-warning-surface text-sanmal-warning-text',
+                                            default => 'bg-sanmal-icon-surface text-sanmal-icon-neutral',
+                                        };
+                                    @endphp
+                                    <div class="flex min-w-0 items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1">
                                         <div class="flex min-w-0 items-center gap-3">
-                                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-sanmal-icon-surface text-sanmal-icon-neutral">
-                                                <flux:icon :name="match ($record->type->value) { 'clock_in' => 'log-in', 'clock_out' => 'log-out', default => 'clock' }" class="size-5" aria-hidden="true" />
+                                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full {{ $recordIconStyle }}">
+                                                <flux:icon :name="$recordIcon" class="size-4.5" aria-hidden="true" />
                                             </span>
                                             <div class="min-w-0">
-                                                <p class="font-semibold text-[var(--sanmal-text-primary)]">{{ $record->type->label() }}</p>
-                                                <p class="text-sm text-[var(--sanmal-text-muted)]">
-                                                    <time datetime="{{ $record->effectiveRecordedAtLocal()->toIso8601String() }}">{{ $record->effectiveRecordedAtLocal()->translatedFormat('d M Y, H:i') }}</time>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <p class="font-semibold text-[var(--sanmal-text-primary)]">{{ $record->type->label() }}</p>
+                                                    <x-ui.badge size="sm" class="shrink-0">{{ $record->work_type->label() }}</x-ui.badge>
+                                                </div>
+                                                <p class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]">
+                                                    {{ $recordPlace ?: __('Lokasi tercatat pada sistem') }}
                                                 </p>
                                             </div>
                                         </div>
-                                        <x-ui.badge size="sm" class="shrink-0">{{ $record->work_type->label() }}</x-ui.badge>
+
+                                        <div class="shrink-0 text-right">
+                                            <p class="sanmal-numeric text-base font-semibold leading-tight text-[var(--sanmal-text-primary)]">
+                                                <time datetime="{{ $record->effectiveRecordedAtLocal()->toIso8601String() }}">
+                                                    {{ $record->effectiveRecordedAtLocal()->format('H:i') }}
+                                                </time>
+                                            </p>
+                                            <p class="mt-0.5 sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">
+                                                {{ $record->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y') }}
+                                            </p>
+                                        </div>
                                     </div>
                                 @empty
-                                    <div class="flex flex-col items-center justify-center py-10 text-center">
-                                        <span class="flex size-12 items-center justify-center rounded-full bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]">
-                                            <flux:icon.calendar class="size-6" aria-hidden="true" />
-                                        </span>
-                                        <p class="mt-3 text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Belum ada aktivitas.') }}</p>
-                                    </div>
+                                    <x-ui.empty-state flat icon="calendar" :title="__('Belum ada aktivitas.')" class="py-10">
+                                        {{ __('Catatan masuk, mulai lembur, dan pulang Anda akan tampil di sini.') }}
+                                        <x-slot:action>
+                                            <x-ui.button :href="route('absensi')" variant="outline" icon="clock" wire:navigate>
+                                                {{ __('Catat absensi') }}
+                                            </x-ui.button>
+                                        </x-slot:action>
+                                    </x-ui.empty-state>
                                 @endforelse
                             </div>
+
+                            @if ($employeeDashboard['recentAttendance']->isNotEmpty())
+                                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border pt-3 text-xs text-[var(--sanmal-text-muted)] dark:border-sanmal-border-dark">
+                                    <span>{{ __('Menampilkan :count catatan terbaru', ['count' => $employeeDashboard['recentAttendance']->count()]) }}</span>
+                                    <a href="{{ route('riwayat-absensi.index') }}" wire:navigate class="sanmal-link font-semibold">
+                                        {{ __('Lihat semua & ekspor') }}
+                                    </a>
+                                </div>
+                            @endif
                         </x-ui.card>
                     </div>
                 </div>

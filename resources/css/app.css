@@ -215,9 +215,20 @@
 
     body {
         color: var(--sanmal-text-primary);
+        caret-color: var(--sanmal-focus);
         font-weight: 500;
         letter-spacing: 0;
         line-height: 1.5;
+    }
+
+    ::selection {
+        background-color: color-mix(in srgb, var(--color-sanmal-brand-blue) 18%, transparent);
+        color: var(--sanmal-text-primary);
+    }
+
+    .dark ::selection {
+        background-color: color-mix(in srgb, var(--sanmal-focus) 32%, transparent);
+        color: #ffffff;
     }
 }
 
@@ -1956,4 +1967,107 @@ dialog[data-modal]::backdrop {
     background-color: rgb(0 0 0 / 0.6);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
+}
+
+/* Employee Operational Telemetry Hero & Week Rhythm */
+.sanmal-telemetry-band {
+    background: linear-gradient(135deg, #0a2a4e 0%, #0e3b6b 100%);
+    color: #ffffff;
+}
+
+.dark .sanmal-telemetry-band {
+    background: linear-gradient(135deg, #0b1120 0%, #102038 100%);
+}
+
+.sanmal-telemetry-grid {
+    background-image:
+        linear-gradient(to right, rgba(180, 200, 220, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 200, 220, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
+.sanmal-employee-interactive-tile {
+    border: 1px solid var(--sanmal-border);
+    background-color: var(--sanmal-surface-primary);
+    transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+.sanmal-employee-interactive-tile:hover {
+    background-color: var(--sanmal-surface-secondary);
+    border-color: color-mix(in srgb, var(--color-sanmal-brand-blue) 35%, var(--sanmal-border));
+}
+
+.dark .sanmal-employee-interactive-tile {
+    background-color: var(--color-sanmal-surface-secondary-dark);
+    border-color: var(--color-sanmal-border-dark);
+}
+
+.dark .sanmal-employee-interactive-tile:hover {
+    background-color: var(--color-sanmal-surface-elevated-dark);
+    border-color: color-mix(in srgb, var(--sanmal-focus) 45%, var(--color-sanmal-border-dark));
+}
+
+.sanmal-employee-interactive-tile:focus-visible {
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 2px;
+}
+
+.sanmal-week-rhythm-day {
+    border: 1px solid var(--sanmal-border);
+    background-color: var(--sanmal-surface-primary);
+    color: var(--sanmal-text-secondary);
+}
+
+.dark .sanmal-week-rhythm-day {
+    background-color: var(--color-sanmal-surface-secondary-dark);
+    border-color: var(--color-sanmal-border-dark);
+}
+
+.sanmal-week-rhythm-day.is-today {
+    border-color: var(--color-sanmal-brand-blue);
+    background-color: color-mix(in srgb, var(--color-sanmal-brand-blue) 7%, var(--sanmal-surface-card));
+    color: var(--sanmal-text-primary);
+}
+
+.dark .sanmal-week-rhythm-day.is-today {
+    border-color: var(--sanmal-focus);
+    background-color: color-mix(in srgb, var(--sanmal-focus) 14%, var(--color-sanmal-surface-secondary-dark));
+    color: var(--sanmal-text-primary);
+}
+
+.sanmal-week-rhythm-day.is-future {
+    opacity: 0.65;
+}
+
+.sanmal-week-rhythm-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--sanmal-text-muted);
+}
+
+.sanmal-week-rhythm-dot.is-present {
+    background-color: var(--color-sanmal-success);
+}
+
+.sanmal-week-rhythm-dot.is-incomplete,
+.sanmal-week-rhythm-dot.is-sick {
+    background-color: var(--color-sanmal-warning);
+}
+
+.sanmal-week-rhythm-dot.is-needs_review,
+.sanmal-week-rhythm-dot.is-absent {
+    background-color: var(--color-sanmal-danger);
+}
+
+.sanmal-week-rhythm-dot.is-permission,
+.sanmal-week-rhythm-dot.is-leave {
+    background-color: var(--color-sanmal-info);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sanmal-employee-interactive-tile {
+        transition-duration: 0.01ms !important;
+        transform: none !important;
+    }
 }

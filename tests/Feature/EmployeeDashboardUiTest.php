@@ -50,11 +50,12 @@ test('employee dashboard uses concise copy and a compact responsive attendance s
         ->assertSee('Lembur')
         ->assertSee('Aktivitas terbaru')
         ->assertSee('Onsite (Proyek)')
-        ->assertSee('whitespace-nowrap px-1.5 py-0.5 text-[10px] leading-3', false)
+        ->assertSee('sanmal-telemetry-band', false)
+        ->assertSee('Pekan ini (Sen–Min)')
         ->assertSee('Riwayat')
         ->assertSee('Pengajuan')
         ->assertSee('Profil')
-        ->assertSee('grid grid-cols-3 gap-2 sm:gap-3', false)
+        ->assertSee('grid-cols-3', false)
         ->assertSee('aria-label="Buka riwayat absensi"', false)
         ->assertSee('aria-label="Buka profil pegawai"', false)
         ->assertSee('aria-label="Lihat semua pengajuan"', false)
@@ -66,4 +67,32 @@ test('employee dashboard uses concise copy and a compact responsive attendance s
         ->assertDontSee('Lima aktivitas terakhir')
         ->assertDontSee('clock-in')
         ->assertDontSee('clock-out');
+});
+
+test('employee dashboard highlights incomplete days and pending requests with actionable links', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    $employee = Employee::create([
+        'user_id' => $user->id,
+        'employee_number' => 'SM-014',
+        'position' => 'technician',
+    ]);
+
+    $recordedAt = now('Asia/Makassar')->subHour();
+    AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $recordedAt->copy()->utc(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $recordedAt->toDateString(),
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('SM-014')
+        ->assertSee('Buka Absensi')
+        ->assertSee('sanmal-week-rhythm-dot', false)
+        ->assertSee('Perlu ditindaklanjuti');
 });

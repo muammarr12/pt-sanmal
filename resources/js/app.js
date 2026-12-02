@@ -7,6 +7,7 @@ import datePicker from './components/date-picker.js';
 import submitGuard from './components/submit-guard.js';
 import temporaryPasswordCopy from './components/temporary-password-copy.js';
 import { authClock, authForm } from './components/auth-bench.js';
+import { employeeDashboardClock } from './components/employee-dashboard.js';
 
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) {
@@ -63,6 +64,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('temporaryPasswordCopy', temporaryPasswordCopy);
     window.Alpine.data('authClock', authClock);
     window.Alpine.data('authForm', authForm);
+    window.Alpine.data('employeeDashboardClock', employeeDashboardClock);
 });
 
 
