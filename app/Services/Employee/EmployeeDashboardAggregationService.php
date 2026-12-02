@@ -196,13 +196,15 @@ class EmployeeDashboardAggregationService
 
         $recentAttendance = AttendanceRecord::query()
             ->where('employee_id', $employee->id)
-            ->with(['approvedCorrection'])
+            ->with(['approvedCorrection', 'location', 'project'])
             ->latest('recorded_at')
             ->limit(30)
             ->get()
             ->sortByDesc(fn (AttendanceRecord $record) => $record->effectiveRecordedAt())
             ->take(5)
             ->values();
+
+        $employee->loadMissing(['title', 'user']);
 
         $todayStatus = $daily[$today] ?? $this->dailyStatusService->forEmployeeDate($employee, $today);
 
@@ -218,14 +220,36 @@ class EmployeeDashboardAggregationService
                 ? (int) floor($todayClockIn->effectiveRecordedAt()->diffInSeconds($todayEnd) / 60)
                 : null;
 
+        $weekRhythm = $this->buildWeekRhythm($employee, $displayNow, $daily, $monthStart, $now);
+
+        $todayPlace = null;
+        if ($todayClockIn !== null) {
+            if ($todayClockIn->project !== null) {
+                $todayPlace = $todayClockIn->project->name;
+            } elseif ($todayClockIn->location !== null) {
+                $todayPlace = $todayClockIn->location->name;
+            }
+        }
+
+        $employeePosition = $employee->title !== null
+            ? $employee->title->name
+            : $employee->positionLabel();
+
         return [
             'timezone' => $timezone,
-            'today' => $displayNow->translatedFormat('l, d F Y'),
+            'timezoneLabel' => $this->timezoneLabel($timezone),
+            'employeeCode' => $employee->employee_number,
+            'employeePosition' => $employeePosition,
+            'today' => $displayNow->copy()->locale('id')->translatedFormat('l, d F Y'),
+            'monthLabel' => $displayNow->copy()->locale('id')->translatedFormat('F Y'),
             'todayStatus' => $todayStatus,
             'todayClockIn' => $todayClockIn,
             'todayClockOut' => $todayClockOut,
+            'todayPlace' => $todayPlace,
+            'todayWorkType' => $todayClockIn?->work_type,
             'todayDurationMinutes' => $todayDuration,
             'todayIsRunning' => (bool) $todayOpen,
+            'weekRhythm' => $weekRhythm,
             'monthly' => [
                 'presentDays' => $statusCounts->get(DailyAttendanceStatus::Present->value, 0),
                 'incompleteDays' => $statusCounts->get(DailyAttendanceStatus::Incomplete->value, 0),
@@ -241,11 +265,90 @@ class EmployeeDashboardAggregationService
                 'overtime' => $pendingOvertime,
                 'leave' => $pendingLeave->count(),
                 'leaveBreakdown' => $pendingLeave
-                    ->groupBy(fn (LeaveRequest $request) => $request->leaveType?->name ?? 'Lainnya')
+                    ->groupBy(fn (LeaveRequest $request) => $request->leaveType !== null ? $request->leaveType->name : 'Lainnya')
                     ->map->count(),
             ],
             'recentAttendance' => $recentAttendance,
         ];
+    }
+
+    /**
+     * Build the Monday–Sunday attendance rhythm strip for the employee's current week.
+     *
+     * @param  array<string, array{status:string,label:string,events:Collection<int, AttendanceRecord>,leaveRequests:Collection<int, LeaveRequest>,correction:mixed,needs_review:bool,reason:?string}>  $monthlyDaily
+     * @return list<array{date:string,dayLabel:string,dayNumber:string,isToday:bool,isFuture:bool,status:string,statusLabel:string}>
+     */
+    private function buildWeekRhythm(
+        Employee $employee,
+        CarbonInterface $displayNow,
+        array $monthlyDaily,
+        string $monthStart,
+        CarbonInterface $now,
+    ): array {
+        $todayDate = $displayNow->toDateString();
+        $weekStartDate = $displayNow->copy()->startOfWeek(Carbon::MONDAY);
+        $weekStart = $weekStartDate->toDateString();
+        $weekEnd = $weekStartDate->copy()->addDays(6)->toDateString();
+
+        $extraRange = [];
+        if ($weekStart < $monthStart) {
+            $preEnd = Carbon::parse($monthStart)->subDay()->toDateString();
+            $extraRange = $this->dailyStatusService->forEmployeesDateRange(
+                collect([$employee]),
+                $weekStart,
+                min($preEnd, $weekEnd),
+            )[$employee->id] ?? [];
+        }
+
+        $days = [];
+        for ($offset = 0; $offset < 7; $offset++) {
+            $cursor = $weekStartDate->copy()->addDays($offset);
+            $dateKey = $cursor->toDateString();
+            $isFuture = $dateKey > $todayDate;
+
+            if ($isFuture) {
+                $status = DailyAttendanceStatus::NoRecord->value;
+                $statusLabel = 'Mendatang';
+            } elseif (isset($monthlyDaily[$dateKey])) {
+                $status = $monthlyDaily[$dateKey]['status'];
+                $statusLabel = $monthlyDaily[$dateKey]['label'];
+            } elseif (isset($extraRange[$dateKey])) {
+                $resolved = $this->dailyStatusService->resolveStatus(
+                    $extraRange[$dateKey]['events'],
+                    $extraRange[$dateKey]['leaveRequests'],
+                    $extraRange[$dateKey]['correction'],
+                    $dateKey,
+                    $now,
+                );
+                $status = $resolved['status'];
+                $statusLabel = $resolved['label'];
+            } else {
+                $status = DailyAttendanceStatus::NoRecord->value;
+                $statusLabel = DailyAttendanceStatus::NoRecord->label();
+            }
+
+            $days[] = [
+                'date' => $dateKey,
+                'dayLabel' => $cursor->copy()->locale('id')->translatedFormat('D'),
+                'dayNumber' => $cursor->format('j'),
+                'isToday' => $dateKey === $todayDate,
+                'isFuture' => $isFuture,
+                'status' => $status,
+                'statusLabel' => $statusLabel,
+            ];
+        }
+
+        return $days;
+    }
+
+    private function timezoneLabel(string $timezone): string
+    {
+        return match ($timezone) {
+            'Asia/Jakarta' => 'WIB',
+            'Asia/Makassar' => 'WITA',
+            'Asia/Jayapura' => 'WIT',
+            default => $timezone,
+        };
     }
 
     /**
