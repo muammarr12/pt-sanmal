@@ -7,12 +7,12 @@
 @endphp
 
 @if ($user)
-    <div class="pb-2 in-data-flux-sidebar-collapsed-desktop:pb-0">
+    <div class="border-t border-white/12 pt-3 pb-2 in-data-flux-sidebar-collapsed-desktop:pb-0">
         <flux:dropdown position="top" align="start" class="w-full">
             <button
                 type="button"
                 data-test="sidebar-menu-button"
-                class="group flex w-full items-center gap-3 rounded-lg bg-sanmal-surface-card/80 p-1.5 text-start shadow-[var(--shadow-sanmal-card)] backdrop-blur-sm transition-colors duration-150 hover:bg-sanmal-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:border dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-card-dark/80 in-data-flux-sidebar-collapsed-desktop:mx-auto in-data-flux-sidebar-collapsed-desktop:!h-10 in-data-flux-sidebar-collapsed-desktop:!w-10 in-data-flux-sidebar-collapsed-desktop:shrink-0 in-data-flux-sidebar-collapsed-desktop:my-1 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:rounded-full in-data-flux-sidebar-collapsed-desktop:border-none in-data-flux-sidebar-collapsed-desktop:bg-transparent in-data-flux-sidebar-collapsed-desktop:p-0 in-data-flux-sidebar-collapsed-desktop:shadow-none in-data-flux-sidebar-collapsed-desktop:hover:bg-white/50 in-data-flux-sidebar-collapsed-desktop:dark:hover:bg-white/10"
+                class="group flex w-full items-center gap-3 rounded-lg border border-white/15 bg-white/10 p-1.5 text-start transition-colors duration-150 hover:bg-white/15 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sanmal-focus)] in-data-flux-sidebar-collapsed-desktop:mx-auto in-data-flux-sidebar-collapsed-desktop:!h-10 in-data-flux-sidebar-collapsed-desktop:!w-10 in-data-flux-sidebar-collapsed-desktop:shrink-0 in-data-flux-sidebar-collapsed-desktop:my-1 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:rounded-full in-data-flux-sidebar-collapsed-desktop:border-none in-data-flux-sidebar-collapsed-desktop:bg-transparent in-data-flux-sidebar-collapsed-desktop:p-0 in-data-flux-sidebar-collapsed-desktop:hover:bg-white/10"
                 aria-label="{{ __('Menu pengguna: :name', ['name' => $user->name]) }}"
             >
                 <div class="relative ms-0 flex size-8 shrink-0 items-center justify-center">
@@ -21,21 +21,21 @@
                         :initials="$user->initials()"
                         :src="$user->profilePhotoUrl()"
                         size="sm"
-                        class="ring-1 ring-black/5 dark:ring-white/10 in-data-flux-sidebar-collapsed-desktop:ring-0"
+                        class="ring-1 ring-white/20 in-data-flux-sidebar-collapsed-desktop:ring-0"
                     />
-                    <span class="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-sanmal-surface-card-dark in-data-flux-sidebar-collapsed-desktop:ring-sanmal-surface-sidebar in-data-flux-sidebar-collapsed-desktop:dark:ring-sanmal-surface-sidebar-dark" aria-hidden="true"></span>
+                    <span class="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-sanmal-brand-blue-deep dark:ring-sanmal-surface-sidebar-dark" aria-hidden="true"></span>
                 </div>
 
                 <div class="min-w-0 flex-1 in-data-flux-sidebar-collapsed-desktop:hidden">
                     <div class="flex items-center justify-between gap-1">
-                        <p class="truncate text-xs font-semibold text-[var(--sanmal-text-primary)]">{{ $user->name }}</p>
-                        <flux:icon name="chevron-up-down" variant="micro" class="size-3.5 shrink-0 text-[var(--sanmal-text-muted)] transition-transform group-hover:text-[var(--sanmal-text-primary)]" />
+                        <p class="truncate text-xs font-semibold text-white">{{ $user->name }}</p>
+                        <flux:icon name="chevron-up-down" variant="micro" class="size-3.5 shrink-0 text-sanmal-text-sidebar-muted transition-colors group-hover:text-white" />
                     </div>
                     <div class="mt-0.5 flex items-center gap-1.5">
-                        <span class="inline-flex items-center rounded-md bg-sanmal-surface-secondary px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark">
+                        <span class="inline-flex items-center rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-sanmal-text-sidebar">
                             {{ $user->role === \App\Enums\UserRole::Admin ? __('Administrator') : __('Pegawai') }}
                         </span>
-                        <p class="truncate font-mono text-xs text-[var(--sanmal-text-muted)]">{{ $user->email }}</p>
+                        <p class="truncate font-mono text-xs text-sanmal-text-sidebar-muted">{{ $user->email }}</p>
                     </div>
                 </div>
             </button>

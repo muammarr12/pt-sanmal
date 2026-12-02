@@ -103,7 +103,7 @@
     :root {
     color-scheme: light;
     --sanmal-surface-page: #FAFBFC;
-    --sanmal-surface-sidebar: #cad6e2;
+    --sanmal-surface-sidebar: #0a2a4e;
     --sanmal-surface-primary: #f8fcff;
     --sanmal-surface-card: #ffffff;
     --sanmal-surface-secondary: #eaf0f6;
@@ -121,13 +121,23 @@
     --sanmal-brand-blue-foreground: #ffffff;
     --sanmal-icon-neutral: #526579;
     --sanmal-icon-surface: #eaf0f6;
-    --sanmal-sidebar-active-bg: #e3ebf3;
-    --sanmal-sidebar-active-fg: #0e3b6b;
+    /* Calibration Rail: the sidebar shares the navy telemetry language of the admin hero and the
+       auth panel, so the same gradient endpoints are reused here instead of a separate palette. */
+    --sanmal-rail-from: #0a2a4e;
+    --sanmal-rail-to: #0e3b6b;
+    --sanmal-rail-hairline: rgb(255 255 255 / 0.12);
+    --sanmal-rail-hover-bg: rgb(255 255 255 / 0.08);
+    --sanmal-rail-press-bg: rgb(255 255 255 / 0.14);
+    --sanmal-rail-active-ring: rgb(255 255 255 / 0.16);
+    --sanmal-rail-fg-strong: #ffffff;
+    --sanmal-rail-focus: #8ab4e8;
+    --sanmal-sidebar-active-bg: rgb(255 255 255 / 0.12);
+    --sanmal-sidebar-active-fg: #ffffff;
     --sanmal-text-primary: #0f172a;
     --sanmal-text-secondary: #334155;
     --sanmal-text-muted: #475569;
-    --sanmal-text-sidebar: #334155;
-    --sanmal-text-sidebar-muted: #475569;
+    --sanmal-text-sidebar: #b4c8dc;
+    --sanmal-text-sidebar-muted: #9fb6cd;
     --sanmal-control-border: #6f8399;
     --sanmal-checkbox-border: #6f8399;
     --sanmal-checkbox-checked-bg: #0e3b6b;
@@ -169,8 +179,12 @@
     --sanmal-link-hover: #d5e6f7;
     --sanmal-icon-neutral: #b3c1d1;
     --sanmal-icon-surface: #1a293b;
-    --sanmal-sidebar-active-bg: var(--color-sanmal-brand-blue);
-    --sanmal-sidebar-active-fg: var(--sanmal-brand-blue-foreground);
+    --sanmal-rail-from: #0b1120;
+    --sanmal-rail-to: #102038;
+    --sanmal-rail-hairline: rgb(255 255 255 / 0.1);
+    --sanmal-rail-active-ring: rgb(255 255 255 / 0.14);
+    --sanmal-sidebar-active-bg: rgb(255 255 255 / 0.1);
+    --sanmal-sidebar-active-fg: #ffffff;
     --sanmal-text-primary: #e6edf5;
     --sanmal-text-secondary: #94a3b8;
     --sanmal-text-muted: #8b9db1;
@@ -1092,24 +1106,57 @@ body.dark .sanmal-metric--neutral .sanmal-metric-label > svg {
     transition: width 250ms cubic-bezier(0.77, 0, 0.175, 1);
 }
 
+/* Calibration Rail surface. Layers, top to bottom: yellow datum line (as on the auth panel), the
+   calibration arc (as on the hero), the 32px datum grid, then the navy telemetry gradient. They are
+   background layers of the scrolling element, so they stay put while the menu scrolls.
+   The arc URL is injected from Blade as --sanmal-rail-arc so asset() keeps working behind a CDN or subpath. */
+.sanmal-rail {
+    background-color: var(--sanmal-rail-from);
+    background-image:
+        linear-gradient(var(--color-sanmal-brand-yellow), var(--color-sanmal-brand-yellow)),
+        var(--sanmal-rail-arc, none),
+        linear-gradient(to right, rgb(180 200 220 / 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(180 200 220 / 0.055) 1px, transparent 1px),
+        linear-gradient(160deg, var(--sanmal-rail-from) 0%, var(--sanmal-rail-to) 100%);
+    background-size: 100% 4px, 20.5rem auto, 32px 32px, 32px 32px, 100% 100%;
+    background-position: left top, right -1rem top -0.5rem, 0 0, 0 0, 0 0;
+    background-repeat: no-repeat, no-repeat, repeat, repeat, no-repeat;
+    border-color: var(--sanmal-rail-hairline);
+    color: var(--sanmal-text-sidebar);
+}
+
+/* The narrow rail has no room for the arc; keep the datum line, grid and gradient. */
+[data-flux-sidebar-collapsed-desktop].sanmal-rail,
+[data-flux-sidebar-collapsed-desktop] .sanmal-rail {
+    background-size: 100% 4px, 0 0, 32px 32px, 32px 32px, 100% 100%;
+}
+
+/* Focus rings must stay visible on navy; the default focus token is navy itself. Menus render a light
+   surface and keep the standard token. */
+.sanmal-rail :is(.sanmal-sidebar-item, .sanmal-rail-control, [data-flux-sidebar-collapse], [data-test="sidebar-menu-button"], [data-test="sidebar-brand"]) {
+    --sanmal-focus: var(--sanmal-rail-focus);
+}
+
 /* Sidebar navigation inactive labels */
 .sanmal-sidebar-item[data-flux-sidebar-item] {
+    position: relative;
     color: var(--sanmal-text-sidebar) !important;
     border-radius: var(--sanmal-sidebar-item-radius) !important;
 }
 
+/* Icons follow the label colour: calibration blue when idle, white on hover. */
+.sanmal-sidebar-item[data-flux-sidebar-item] :is(svg, [data-flux-icon]) {
+    color: inherit;
+}
+
 /* Consistent hover background & typography on inactive items */
 body .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
-    background-color: rgba(255, 255, 255, 0.55) !important;
-    color: var(--sanmal-text-primary) !important;
+    background-color: var(--sanmal-rail-hover-bg) !important;
+    color: var(--sanmal-rail-fg-strong) !important;
 }
 
-.dark body .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    color: #ffffff !important;
-}
-
-/* Active sidebar item — soft theme-aware surface; icon and label share one semantic foreground. */
+/* Active sidebar item: translucent white plate with a hairline ring, white label, and the icon takes
+   the brand yellow (the same small accent the hero and auth panel use for their instrument icons). */
 body .sanmal-sidebar-item.sanmal-sidebar-active,
 body .sanmal-sidebar-item.sanmal-sidebar-active:hover,
 body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
@@ -1118,11 +1165,24 @@ body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
     font-weight: 600;
     border-radius: var(--sanmal-sidebar-item-radius) !important;
     border-left: 0 !important;
-    box-shadow: 0 1px 3px rgba(14, 59, 107, 0.08);
+    box-shadow: inset 0 0 0 1px var(--sanmal-rail-active-ring);
+}
+
+body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
+    color: var(--color-sanmal-brand-yellow) !important;
 }
 
 body .sanmal-sidebar-item[data-flux-sidebar-item] {
-    transition: color 150ms ease, background-color 150ms ease;
+    transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* Counts on navy: yellow pill with deep-navy digits, same pairing as the hero's yellow progress accent.
+   Covers Flux's own badge (used by :badge) and the inline pill used for notifications. */
+.sanmal-sidebar-item [data-flux-badge] {
+    background-color: var(--color-sanmal-brand-yellow) !important;
+    border-color: transparent !important;
+    color: var(--color-sanmal-brand-blue-deep) !important;
+    font-weight: 600;
 }
 
 /* Collapsed rail icon centering & container rounding */
@@ -1135,30 +1195,36 @@ body .sanmal-sidebar-item[data-flux-sidebar-item] {
 }
 
 [data-flux-sidebar-collapsed-desktop] .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
-    background-color: rgba(255, 255, 255, 0.12) !important;
+    background-color: var(--sanmal-rail-hover-bg) !important;
 }
 
-body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
-    color: inherit !important;
-}
-
-/* Consistent hover for header buttons (theme toggle & collapse) */
-[data-flux-sidebar] [data-flux-sidebar-collapse] button,
-[data-flux-sidebar] [data-test="sidebar-theme-toggle"] {
+/* Header controls (theme toggle uses x-ui.button, so its overrides live in the components layer to
+   out-rank the ghost button's layered !important colours). */
+[data-flux-sidebar] [data-flux-sidebar-collapse] button {
+    color: var(--sanmal-text-sidebar) !important;
     border-radius: var(--sanmal-sidebar-item-radius) !important;
     transition: color 150ms ease, background-color 150ms ease !important;
 }
 
-[data-flux-sidebar] [data-flux-sidebar-collapse] button:hover,
-[data-flux-sidebar] [data-test="sidebar-theme-toggle"]:hover {
-    background-color: rgba(255, 255, 255, 0.55) !important;
-    color: var(--sanmal-text-primary) !important;
+[data-flux-sidebar] [data-flux-sidebar-collapse] button:hover {
+    background-color: var(--sanmal-rail-hover-bg) !important;
+    color: var(--sanmal-rail-fg-strong) !important;
 }
 
-.dark [data-flux-sidebar] [data-flux-sidebar-collapse] button:hover,
-.dark [data-flux-sidebar] [data-test="sidebar-theme-toggle"]:hover {
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    color: #ffffff !important;
+@layer components {
+    [data-flux-sidebar] .sanmal-button-ghost.sanmal-rail-control {
+        color: var(--sanmal-text-sidebar) !important;
+        border-radius: var(--sanmal-sidebar-item-radius) !important;
+    }
+
+    [data-flux-sidebar] .sanmal-button-ghost.sanmal-rail-control:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-rail-hover-bg) !important;
+        color: var(--sanmal-rail-fg-strong) !important;
+    }
+
+    [data-flux-sidebar] .sanmal-button-ghost.sanmal-rail-control:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-rail-press-bg) !important;
+    }
 }
 
 [data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] {
@@ -1191,7 +1257,7 @@ body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
 }
 
 [data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button:hover {
-    background-color: rgba(255, 255, 255, 0.12) !important;
+    background-color: var(--sanmal-rail-hover-bg) !important;
 }
 
 [data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button:focus-visible {

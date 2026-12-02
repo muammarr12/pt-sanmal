@@ -3,12 +3,13 @@
 ])
 
 @if($sidebar)
-    <flux:sidebar.brand {{ $attributes }}>
-        <x-slot name="logo" class="flex h-10 w-auto min-w-0 items-center justify-center rounded-md">
+    {{-- Plakat logo resmi: kartu terang di atas rail navy, sama seperti panel autentikasi. --}}
+    <flux:sidebar.brand data-test="sidebar-brand" {{ $attributes }}>
+        <x-slot name="logo" class="flex h-11 w-auto min-w-0 items-center justify-center rounded-lg border border-white/20 bg-[#f8fcff] px-3 shadow-sm">
             <img
                 src="{{ asset('images/logo-sanmal.png') }}"
                 alt="SanMal"
-                class="block h-9 max-w-full object-contain"
+                class="block h-8 max-w-full object-contain"
             />
         </x-slot>
     </flux:sidebar.brand>

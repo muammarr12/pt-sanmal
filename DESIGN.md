@@ -12,7 +12,7 @@ colors:
   page-light: "#FAFBFC"
   employee-page-light: "#F2F7FB"
   page-dark: "#080d1a"
-  sidebar-light: "#cad6e2"
+  sidebar-light: "#0a2a4e"
   sidebar-dark: "#0b1120"
   control-light: "#f8fcff"
   card-light: "#ffffff"
@@ -147,6 +147,7 @@ Palet menggabungkan biru SanMal yang tegas, navy engineering, putih soft, dan ku
 ### Neutral
 - **Putih soft dan permukaan terang** (`page-light`, `employee-page-light`, `control-light`, `card-light`): latar halaman, kontrol, dan kartu pada tema terang.
 - **Navy engineering** (`page-dark`, `sidebar-dark`, `card-dark`, `surface-secondary-dark`, `surface-elevated-dark`): lapisan halaman, navigasi, dan permukaan konten pada tema gelap.
+- **Calibration Rail** (`sidebar-light`, `sidebar-dark`): sidebar memakai gradien navy telemetri yang sama dengan pita hero admin dan panel autentikasi (`#0a2a4e` ke `#0e3b6b` pada terang, `#0b1120` ke `#102038` pada gelap), sehingga navigasi, hero, dan halaman masuk terbaca sebagai satu sistem.
 - **Garis pemisah** (`border-light`, `border-dark`): batas panel dan kontrol, dengan kontras lebih kuat pada batas kontrol.
 
 ### Semantic status
@@ -224,14 +225,14 @@ Kontrol admin memakai token radius kompak dengan varian lembut; kartu umum memak
 - **Error / Disabled:** pesan error memakai warna danger; kontrol nonaktif menunjukkan cursor terlarang. Checkbox memperlihatkan centang dan state indeterminate dengan warna brand.
 
 ### Navigation
-- **Desktop:** sidebar tematik dengan ikon konsisten 20px, label berbahasa Indonesia, dan state aktif yang jelas. Header grup berubah menjadi separator ringkas saat sidebar collapse.
+- **Desktop:** sidebar "Calibration Rail" berlatar navy dengan grid datum 32px, garis datum kuning 4px di tepi atas, dan busur kalibrasi di pojok kanan atas (dimatikan saat collapse). Logo tampil di plakat terang seperti panel auth; plat jam WITA memakai motif chip hero. Ikon konsisten 20px, label berbahasa Indonesia. Item idle berwarna biru kalibrasi dan menjadi putih saat hover; item aktif berupa plat putih translusen dengan cincin hairline, label putih, dan ikon kuning (tanpa garis aksen kiri). Judul grup diikuti hairline dan berubah menjadi separator ringkas saat sidebar collapse; rail sempit menampilkan tanda logo. Penghitung memakai pil kuning dengan angka navy.
 - **Mobile:** header responsif; area pegawai menyediakan navigasi bawah dengan aksi absensi sebagai aksi utama.
 - **Focus:** navigasi mempertahankan fokus keyboard yang terlihat.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** pertahankan biru SanMal sebagai warna aksi utama dan gunakan kuning hanya sebagai aksen/penanda.
+- **Do** pertahankan biru SanMal sebagai warna aksi utama dan gunakan kuning hanya sebagai aksen/penanda (garis datum, ikon aktif, penghitung).
 - **Do** dukung tema terang dan gelap melalui token tematik, bukan warna statis per halaman.
 - **Do** gunakan warna semantic sesuai status dan konteks, termasuk pasangan teks dengan kontras yang sesuai.
 - **Do** pertahankan kontras minimal 3:1 pada tepi kontrol agar batas komponen dapat dikenali.

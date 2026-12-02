@@ -11,17 +11,28 @@
         <flux:sidebar
             sticky
             collapsible
-            class="h-dvh min-h-dvh overflow-x-hidden overflow-y-auto bg-sanmal-surface-sidebar dark:bg-sanmal-surface-sidebar-dark no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden !gap-2 !p-3 in-data-flux-sidebar-collapsed-desktop:!p-2 in-data-flux-sidebar-collapsed-desktop:!gap-1.5"
+            style="--sanmal-rail-arc: url('{{ asset('images/sanmal-calibration-arc.svg') }}');"
+            class="sanmal-rail h-dvh min-h-dvh overflow-x-hidden overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden !gap-2 !p-3 in-data-flux-sidebar-collapsed-desktop:!p-2 in-data-flux-sidebar-collapsed-desktop:!gap-1.5"
         >
-            <flux:sidebar.header class="in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:px-0">
+            <flux:sidebar.header class="in-data-flux-sidebar-collapsed-desktop:flex-col in-data-flux-sidebar-collapsed-desktop:gap-2 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:px-0">
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate class="in-data-flux-sidebar-collapsed-desktop:hidden" />
+
+                {{-- Rail sempit: hanya tanda logo, tetap di atas tombol collapse. --}}
+                <a
+                    href="{{ route('dashboard') }}"
+                    wire:navigate
+                    aria-label="{{ __('SanMal') }}"
+                    class="hidden size-10 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-[#f8fcff] shadow-sm in-data-flux-sidebar-collapsed-desktop:flex"
+                >
+                    <img src="{{ asset('images/logo-only-sanmal.png') }}" alt="" aria-hidden="true" class="block h-7 w-auto max-w-[1.75rem] object-contain" />
+                </a>
 
                 <div class="flex items-center gap-1 in-data-flux-sidebar-collapsed-desktop:w-full in-data-flux-sidebar-collapsed-desktop:justify-center">
                     <x-ui.button
                         variant="ghost"
                         size="sm"
                         square
-                        class="size-8 shrink-0 rounded-lg text-sanmal-text-sidebar transition-all duration-150 hover:bg-black/5 hover:text-sanmal-text-primary dark:text-sanmal-text-sidebar dark:hover:bg-white/10 dark:hover:text-white in-data-flux-sidebar-collapsed-desktop:hidden"
+                        class="sanmal-rail-control size-8 shrink-0 rounded-lg transition-all duration-150 in-data-flux-sidebar-collapsed-desktop:hidden"
                         data-test="sidebar-theme-toggle"
                         x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
                         x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
@@ -31,16 +42,29 @@
                         <flux:icon name="moon" class="size-4.5" x-show="$flux.dark" x-cloak />
                     </x-ui.button>
 
-                    <flux:sidebar.collapse class="!opacity-100 !static size-8 rounded-lg transition-all duration-150 hover:bg-black/5 dark:hover:bg-white/10 in-data-flux-sidebar-collapsed-desktop:!opacity-100 in-data-flux-sidebar-collapsed-desktop:!static in-data-flux-sidebar-collapsed-desktop:size-10 in-data-flux-sidebar-collapsed-desktop:rounded-xl" />
+                    <flux:sidebar.collapse class="!opacity-100 !static size-8 rounded-lg transition-all duration-150 in-data-flux-sidebar-collapsed-desktop:!opacity-100 in-data-flux-sidebar-collapsed-desktop:!static in-data-flux-sidebar-collapsed-desktop:size-10 in-data-flux-sidebar-collapsed-desktop:rounded-xl" />
                 </div>
             </flux:sidebar.header>
+
+            {{-- Plat jam operasional WITA: motif yang sama dengan chip waktu pada hero dan panel auth. --}}
+            <div
+                x-data="authClock()"
+                data-test="sidebar-clock"
+                class="flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 in-data-flux-sidebar-collapsed-desktop:hidden"
+            >
+                <flux:icon name="clock" class="size-3.5 shrink-0 text-sanmal-brand-yellow" aria-hidden="true" />
+                <span
+                    class="text-xs font-medium sanmal-numeric text-white"
+                    x-text="time ? time + ' WITA' : '{{ now('Asia/Makassar')->format('H:i:s') }} WITA'"
+                >{{ now('Asia/Makassar')->format('H:i:s') }} WITA</span>
+            </div>
 
             <flux:sidebar.nav aria-label="{{ __('Navigasi utama') }}" @class(['flex-1', 'justify-between gap-0' => $isManager, 'gap-1' => ! $isManager, 'in-data-flux-sidebar-collapsed-desktop:gap-0'])>
                 @if ($isManager)
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('notifikasi.*') ? 'sanmal-sidebar-active' : '' }}" icon="bell" :href="route('notifikasi.index')" :current="request()->routeIs('notifikasi.*')" wire:navigate aria-label="{{ __('Lihat notifikasi (:count belum dibaca)', ['count' => $unreadSystemNotifications]) }}">
                         {{ __('Notifikasi') }}
                         @if ($unreadSystemNotifications > 0)
-                            <span aria-hidden="true" class="ms-auto rounded-full bg-sanmal-brand-yellow px-1.5 text-xs font-medium text-sanmal-brand-blue-deep">{{ $unreadSystemNotifications }}</span>
+                            <span aria-hidden="true" class="ms-auto min-w-5 rounded-full bg-sanmal-brand-yellow px-1.5 text-center text-xs font-semibold sanmal-numeric text-sanmal-brand-blue-deep">{{ $unreadSystemNotifications }}</span>
                         @endif
                     </flux:sidebar.item>
                 @endif
