@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceExportProfile;
 use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
+use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Support\Reporting\AsyncExportDispatcher;
@@ -98,10 +101,37 @@ class AttendanceHistoryController extends Controller
             'needs_review_days' => $statusCollection->where('status', 'needs_review')->count(),
         ];
 
+        $pendingCorrections = AttendanceCorrection::query()
+            ->where('employee_id', $employee->id)
+            ->where('status', AttendanceCorrectionStatus::Pending)
+            ->get(['attendance_record_id', 'session_anchor_id']);
+
+        // Event yang sudah punya pengajuan koreksi menunggu (koreksi waktu event).
+        $pendingRecordIds = $pendingCorrections
+            ->pluck('attendance_record_id')
+            ->filter()
+            ->map(fn ($id): int => (int) $id)
+            ->values()
+            ->all();
+
+        // Sesi yang sudah punya pengajuan "lupa Clock Out" menunggu.
+        $pendingForgotSessionIds = $pendingCorrections
+            ->whereNull('attendance_record_id')
+            ->pluck('session_anchor_id')
+            ->filter()
+            ->map(fn ($id): int => (int) $id)
+            ->values()
+            ->all();
+
+        $openSessionId = app(AttendanceSessionQuery::class)->openSession($employee)?->id;
+
         return view('pages::employee.riwayat-absensi.index', [
             'records' => $legacyRecordsPaginator,
             'dateGroups' => $groupsPaginator,
             'summary' => $summary,
+            'pendingRecordIds' => $pendingRecordIds,
+            'pendingForgotSessionIds' => $pendingForgotSessionIds,
+            'openSessionId' => $openSessionId,
             'filters' => $filters,
             'activeFilterCount' => ($request->query->has('from') || $request->query->has('to') ? 1 : 0)
                 + ($filters['direction'] !== 'desc' ? 1 : 0),
