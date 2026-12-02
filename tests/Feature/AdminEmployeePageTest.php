@@ -574,6 +574,8 @@ it('renders working temporary password copy and rotation controls on employee sh
         ->assertOk()
         ->assertSee('Tindakan Aktivasi & Password')
         ->assertSee('copyTemporaryPassword()', false)
+        ->assertSee('temporaryPasswordCopy', false)
+        ->assertDontSee('@js(', false)
         ->assertSee('rotateConfirmOpen = true', false)
         ->assertSee('id="rotate-temporary-password-dialog"', false)
         ->assertDontSee('revealTemporaryPassword()', false)

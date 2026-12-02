@@ -261,15 +261,14 @@
                 </x-ui.card>
 
                 @if ($showActivationPanel)
-                    <x-ui.card
-                        padding="p-5"
-                        class="space-y-4"
+                    <div
                         x-data="temporaryPasswordCopy({
                             url: @js(route('admin.pegawai.temporary-password', $employee)),
                             csrf: @js(csrf_token()),
                         })"
                         x-bind:aria-busy="copying"
                     >
+                    <x-ui.card padding="p-5" class="space-y-4">
                         <div>
                             <h2 id="employee-activation-heading" class="text-sm font-semibold text-[var(--sanmal-text-primary)]">
                                 {{ __('Tindakan Aktivasi & Password') }}
@@ -374,6 +373,7 @@
                             </div>
                         @endif
                     </x-ui.card>
+                    </div>
                 @endif
             </aside>
         </div>
