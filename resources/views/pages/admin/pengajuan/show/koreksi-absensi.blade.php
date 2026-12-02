@@ -107,7 +107,7 @@
 
             @if ($correction->attachment_path)
                 <div class="pt-1">
-                    <x-ui.button href="{{ route('admin.koreksi-absensi.attachment', $correction) }}" variant="outline" icon="paperclip">
+                    <x-ui.button href="{{ route('admin.koreksi-absensi.attachment', $correction) }}" variant="outline" icon="paper-clip">
                         {{ __('Unduh lampiran') }}
                     </x-ui.button>
                 </div>
