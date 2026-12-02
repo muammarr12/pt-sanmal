@@ -107,7 +107,7 @@
                     <a
                         href="{{ route('home') }}"
                         wire:navigate
-                        class="inline-flex items-center rounded-lg border border-sanmal-border bg-[#f8fcff] px-3 py-1.5 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sanmal-focus)] lg:hidden"
+                        class="inline-flex items-center rounded-lg px-3 py-1.5 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sanmal-focus)] lg:hidden"
                     >
                         <img src="{{ asset('images/logo-sanmal.png') }}" alt="SanMal" class="h-8 w-auto object-contain" />
                     </a>
