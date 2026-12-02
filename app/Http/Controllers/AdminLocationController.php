@@ -6,6 +6,7 @@ use App\Enums\LocationType;
 use App\Models\Client;
 use App\Models\Location;
 use App\Services\Integrations\GoogleMapsUrlResolver;
+use App\Services\Integrations\LocationAddressGeocoder;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,16 +37,16 @@ class AdminLocationController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, LocationAddressGeocoder $geocoder): RedirectResponse
     {
-        $data = $this->validatedData($request);
+        $data = $this->validatedData($request, $geocoder);
         $location = Location::create($data);
 
         $destination = $location->client_id !== null
             ? route('admin.klien.show', $location->client_id)
-            : route('admin.klien.index');
+            : route('admin.klien.index', ['tab' => 'office']);
 
-        return redirect($destination)->with('status', 'Location berhasil ditambahkan.');
+        return redirect($destination)->with('status', 'Lokasi berhasil ditambahkan.');
     }
 
     public function edit(Location $location): View
@@ -60,34 +61,52 @@ class AdminLocationController extends Controller
         ]);
     }
 
-    public function update(Request $request, Location $location): RedirectResponse
+    public function update(Request $request, Location $location, LocationAddressGeocoder $geocoder): RedirectResponse
     {
-        $data = $this->validatedData($request);
+        $data = $this->validatedData($request, $geocoder);
         $location->update($data);
 
         $destination = $location->client_id !== null
             ? route('admin.klien.show', $location->client_id)
-            : route('admin.klien.index');
+            : route('admin.klien.index', ['tab' => 'office']);
 
-        return redirect($destination)->with('status', 'Data Location berhasil diperbarui.');
+        return redirect($destination)->with('status', 'Data lokasi berhasil diperbarui.');
     }
 
     /**
      * @return array{client_id:int|null,name:string,type:string,address:?string,google_maps_url:?string,latitude:?string,longitude:?string,timezone:string,is_active:bool}
      */
-    private function validatedData(Request $request): array
+    private function validatedData(Request $request, LocationAddressGeocoder $geocoder): array
     {
-        $validator = validator($request->all(), [
-            'client_id' => ['nullable', 'integer', 'exists:clients,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::enum(LocationType::class)],
-            'address' => ['nullable', 'string', 'max:2000'],
-            'google_maps_url' => ['nullable', 'string', 'max:2048', 'url'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
-            'timezone' => ['required', 'string', 'max:50', Rule::in(DateTimeZone::listIdentifiers())],
-            'is_active' => ['required', 'boolean'],
-        ]);
+        $validator = validator(
+            $request->all(),
+            [
+                'client_id' => ['nullable', 'integer', 'exists:clients,id'],
+                'name' => ['required', 'string', 'max:255'],
+                'type' => ['required', Rule::enum(LocationType::class)],
+                'address' => ['nullable', 'string', 'max:2000'],
+                'google_maps_url' => ['nullable', 'string', 'max:2048', 'url'],
+                'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+                'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+                'timezone' => ['required', 'string', 'max:50', Rule::in(DateTimeZone::listIdentifiers())],
+                'is_active' => ['required', 'boolean'],
+            ],
+            [
+                'name.required' => 'Nama lokasi wajib diisi.',
+                'name.max' => 'Nama lokasi maksimal 255 karakter.',
+                'type.required' => 'Jenis lokasi wajib dipilih.',
+                'google_maps_url.url' => 'URL Google Maps harus berupa tautan yang valid.',
+                'google_maps_url.max' => 'URL Google Maps maksimal 2048 karakter.',
+                'latitude.numeric' => 'Latitude harus berupa angka desimal yang valid.',
+                'latitude.between' => 'Latitude harus berada di antara -90 dan 90.',
+                'latitude.required_with' => 'Latitude dan longitude harus diisi berpasangan.',
+                'longitude.numeric' => 'Longitude harus berupa angka desimal yang valid.',
+                'longitude.between' => 'Longitude harus berada di antara -180 dan 180.',
+                'longitude.required_with' => 'Latitude dan longitude harus diisi berpasangan.',
+                'timezone.required' => 'Timezone lokasi wajib diisi.',
+                'timezone.in' => 'Timezone lokasi harus menggunakan identifier zona waktu IANA yang valid.',
+            ],
+        );
 
         $validator->after(function (Validator $validator) use ($request): void {
             $googleMapsUrl = trim((string) $request->input('google_maps_url', ''));
@@ -114,9 +133,15 @@ class AdminLocationController extends Controller
 
         $data = $validator->validate();
         $data['client_id'] = filled($data['client_id'] ?? null) ? (int) $data['client_id'] : null;
+        $data['address'] = filled($data['address'] ?? null) ? trim((string) $data['address']) : null;
         $data['google_maps_url'] = filled($data['google_maps_url'] ?? null) ? trim($data['google_maps_url']) : null;
         $data['latitude'] = $data['latitude'] ?? null;
         $data['longitude'] = $data['longitude'] ?? null;
+        $data['is_active'] = (bool) $data['is_active'];
+
+        if ($data['address'] === null && $data['latitude'] !== null && $data['longitude'] !== null) {
+            $data['address'] = $geocoder->reverse((float) $data['latitude'], (float) $data['longitude']);
+        }
 
         return $data;
     }

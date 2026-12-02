@@ -3,7 +3,6 @@
     'value' => null,
     'icon' => null,
     'tone' => 'brand',
-    'hint' => null,
 ])
 
 @php
@@ -24,8 +23,4 @@
     </div>
 
     <p class="sanmal-metric-value mt-1.5 text-2xl leading-8 font-semibold sanmal-numeric">{!! trim((string) $slot) !== '' ? $slot : e($value) !!}</p>
-
-    @if ($hint !== null)
-        <p class="mt-1 text-xs leading-5 text-sanmal-text-muted">{{ $hint }}</p>
-    @endif
 </x-ui.card>

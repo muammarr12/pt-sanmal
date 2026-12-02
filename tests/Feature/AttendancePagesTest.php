@@ -5,7 +5,6 @@ use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
-use App\Enums\SelfieSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Livewire\Employee\AttendancePage;
@@ -132,10 +131,10 @@ test('attendance history shows an initially collapsed collapsible filter above e
         ->and($html)->toContain('class="flex w-full min-w-0 flex-row justify-end gap-2 sm:w-auto"');
 });
 
-test('attendance history presents saved selfie availability in plain language', function () {
+test('attendance history renders clickable photo preview and modal with download button without saved-photo text', function () {
     $employee = userWithRole(UserRole::Employee);
 
-    AttendanceRecord::create([
+    $record = AttendanceRecord::create([
         'employee_id' => $employee->employee->id,
         'type' => AttendanceType::ClockIn,
         'work_type' => WorkType::Office,
@@ -145,12 +144,32 @@ test('attendance history presents saved selfie availability in plain language', 
         'selfie_path' => 'selfies/'.$employee->employee->id.'/attendance.jpg',
     ]);
 
-    $this->actingAs($employee)
+    $response = $this->actingAs($employee)
         ->get(route('riwayat-absensi.index'))
         ->assertOk()
-        ->assertSee(__('Foto tersimpan'))
+        ->assertSee(route('riwayat-absensi.selfie', $record), false)
+        ->assertSee('aria-controls="attendance-photo-preview-dialog"', false)
+        ->assertSee('id="attendance-photo-preview-dialog"', false)
+        ->assertSee(__('Unduh foto'))
         ->assertSee('1 aktivitas')
+        ->assertDontSee(__('Foto tersimpan'))
+        ->assertDontSee(__('Foto tersimpan di Drive'))
         ->assertDontSee(__('Foto tersedia'));
+
+    preg_match('/data-photo="([^"]+)"/', $response->getContent(), $photoMatches);
+    expect($photoMatches)->toHaveKey(1);
+
+    $photoPayload = json_decode(base64_decode($photoMatches[1]), true, flags: JSON_THROW_ON_ERROR);
+    expect($photoPayload['url'])->toBe(route('riwayat-absensi.selfie', $record))
+        ->and($photoPayload['downloadUrl'])->toBe(route('riwayat-absensi.selfie.download', $record));
+
+    preg_match('/data-event="([^"]+)"/', $response->getContent(), $matches);
+    expect($matches)->toHaveKey(1);
+
+    $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
+    expect($payload)->not->toHaveKey('photoUrl')
+        ->and($payload)->not->toHaveKey('photoDownloadUrl')
+        ->and($payload)->not->toHaveKey('photoInDrive');
 });
 
 test('attendance history hides pagination when the selected range has one page', function () {
@@ -334,7 +353,6 @@ test('employees can download only their own private attendance photo', function 
         'timezone' => 'Asia/Makassar',
         'attendance_date' => now('Asia/Makassar')->toDateString(),
         'selfie_path' => $path,
-        'selfie_source' => 'camera',
     ]);
 
     $this->actingAs($owner)
@@ -363,7 +381,6 @@ test('admins can download private attendance photos', function () {
         'timezone' => 'Asia/Makassar',
         'attendance_date' => now('Asia/Makassar')->toDateString(),
         'selfie_path' => $path,
-        'selfie_source' => 'camera',
     ]);
 
     $this->actingAs($admin)
@@ -419,18 +436,6 @@ test('attendance photo preview provides a download link for the captured tempora
         ->assertSee(__('Unduh'));
 });
 
-test('attendance confirmation presents the selected camera source', function () {
-    $employee = userWithRole(UserRole::Employee);
-
-    Livewire::actingAs($employee)
-        ->test(AttendancePage::class)
-        ->set('selfie', UploadedFile::fake()->image('attendance.jpg'))
-        ->set('selfieSource', SelfieSource::Camera)
-        ->assertSee(__('Sumber foto'))
-        ->assertSee(__('Kamera'))
-        ->assertDontSee(__('Unggah manual'));
-});
-
 test('employees receive an ungrouped sidebar and mobile header drawer without bottom navigation', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
@@ -469,8 +474,7 @@ test('admins retain personal employee navigation alongside grouped administratio
         ->assertSee(__('Permohonan Saya'))
         ->assertSee(__('Lembur Saya'))
         ->assertSee(__('Aktivitas Saya'))
-        ->assertSee(__('Operasional'))
-        ->assertSee(__('Persetujuan'))
+        ->assertSee(__('Administrasi'))
         ->assertSee(__('Data Master'))
         ->assertSee(__('Sistem'))
         ->assertSee(__('Audit Log'))
@@ -544,8 +548,11 @@ test('collapsed admin sidebar keeps every navigation item visible as an icon', f
     @$document->loadHTML($response->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(17)
-        ->and(substr_count($response->getContent(), 'data-test="sidebar-group-separator"'))->toBe(5)
+    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(14)
+        ->and(substr_count($response->getContent(), 'data-test="sidebar-group-separator"'))->toBe(4)
+        ->and($response->getContent())->not->toContain('aria-label="Sistem"')
+        ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:mx-auto')
+        ->and($response->getContent())->not->toContain('in-data-flux-sidebar-collapsed-desktop:ms-1.5')
         ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:not-in-data-flux-sidebar-group-dropdown:hidden')
         ->and($response->getContent())->toContain('data-flux-sidebar-item')
         ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:hidden')
@@ -810,7 +817,6 @@ test('attendance history renders date groups and event detail dialog using the c
         'accuracy_m' => 12,
         'address_snapshot' => null,
         'selfie_path' => 'selfies/'.$employee->employee->id.'/2026/11/attendance.jpg',
-        'selfie_source' => 'camera',
     ]);
 
     $response = $this->actingAs($employee)
@@ -972,6 +978,19 @@ test('attendance calendar allows selecting valid future dates from both selectio
         ->assertSet('showMonthlyCalendar', false)
         ->call('selectDate', '2026-11-20')
         ->assertSet('selectedDate', '2026-11-20');
+});
+
+test('attendance calendar allows selecting today from a different week (klik Hari ini)', function () {
+    $this->travelTo(Carbon::parse('2026-11-18 12:00:00', 'Asia/Makassar'));
+
+    $employee = userWithRole(UserRole::Employee);
+
+    Livewire::actingAs($employee)
+        ->test(AttendancePage::class)
+        ->set('selectedDate', '2026-11-10')
+        ->call('selectDate', '2026-11-18')
+        ->assertSet('selectedDate', '2026-11-18')
+        ->assertSet('calendarMonth', '2026-11-01');
 });
 
 test('attendance week navigation can move freely into future weeks while rejecting invalid directions', function () {

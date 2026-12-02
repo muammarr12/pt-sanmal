@@ -21,7 +21,7 @@
         </x-ui.photo-preview>
 
         <div class="mt-2">
-            <flux:button type="button" size="sm" icon="arrow-path" wire:click="retakeSelfie">{{ __('Foto ulang') }}</flux:button>
+            <x-ui.button type="button" variant="outline" size="sm" icon="arrow-path" wire:click="retakeSelfie">{{ __('Foto ulang') }}</x-ui.button>
         </div>
     </div>
 @endif

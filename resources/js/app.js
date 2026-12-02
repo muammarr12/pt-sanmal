@@ -1,26 +1,12 @@
 import 'flatpickr/dist/flatpickr.css';
 
-import Echo from 'laravel-echo';
-import Pusher from 'pusher-js';
-
-window.Pusher = Pusher;
-
-window.Echo = new Echo({
-    broadcaster: 'reverb',
-    key: import.meta.env.VITE_REVERB_APP_KEY,
-    wsHost: import.meta.env.VITE_REVERB_HOST,
-    wsPort: import.meta.env.VITE_REVERB_PORT,
-    wssPort: import.meta.env.VITE_REVERB_PORT,
-    forceTLS: import.meta.env.VITE_REVERB_SCHEME === 'https',
-    enabledTransports: ['ws', 'wss'],
-});
-
 import attendanceCamera from './components/attendance-camera.js';
 import locationAddressPicker from './components/location-address-picker.js';
 import attendanceDatePicker from './components/attendance-date-picker.js';
 import datePicker from './components/date-picker.js';
 import submitGuard from './components/submit-guard.js';
 import temporaryPasswordCopy from './components/temporary-password-copy.js';
+import { authClock, authForm } from './components/auth-bench.js';
 
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) {
@@ -55,6 +41,18 @@ document.addEventListener('click', (event) => {
     }
 });
 
+/* Terapkan kembali tema setelah navigasi Livewire (wire:navigate) agar tidak ada
+   flash light-to-dark saat berpindah halaman. @fluxAppearance hanya berjalan sekali
+   pada muat awal halaman, sehingga perlu di-re-apply setelah navigasi client-side. */
+const reapplyTheme = () => {
+    const appearance = window.localStorage.getItem('flux.appearance') || 'system';
+    if (window.Flux && typeof window.Flux.applyAppearance === 'function') {
+        window.Flux.applyAppearance(appearance);
+    }
+};
+
+window.addEventListener('livewire:navigated', reapplyTheme);
+
 // Daftarkan komponen sebelum Alpine (bawaan Livewire) mulai berjalan.
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('attendanceCamera', attendanceCamera);
@@ -63,4 +61,8 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('datePicker', datePicker);
     window.Alpine.data('submitGuard', submitGuard);
     window.Alpine.data('temporaryPasswordCopy', temporaryPasswordCopy);
+    window.Alpine.data('authClock', authClock);
+    window.Alpine.data('authForm', authForm);
 });
+
+

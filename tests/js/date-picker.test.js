@@ -628,3 +628,346 @@ test('does not duplicate instances and destroys the Flatpickr instance on cleanu
     harness.component.destroy();
     assert.equal(harness.destroyCalls, 1);
 });
+
+function createInteractiveDomHarness(config = {}, { dialogHost = null, nowDate = '2026-11-15' } = {}) {
+    let options;
+    let setDateCalls = 0;
+    let jumpToDateCalls = [];
+    const input = createInput();
+    input.closest = (selector) => (selector === 'dialog' ? dialogHost : null);
+
+    const start = createInput(config.startValue ?? '');
+    const end = createInput(config.endValue ?? '');
+    const appendedChildren = [];
+    const calendarListeners = new Map();
+
+    const makeElement = (tagName) => {
+        const listeners = new Map();
+        const attrs = {};
+        const classes = new Set();
+        const children = [];
+
+        const element = {
+            tagName: tagName.toUpperCase(),
+            type: '',
+            className: '',
+            textContent: '',
+            disabled: false,
+            children,
+            attributes: attrs,
+            classList: {
+                add: (...names) => names.forEach((n) => classes.add(n)),
+                contains: (n) => classes.has(n) || element.className.split(/\s+/).includes(n),
+            },
+            setAttribute(name, value) { attrs[name] = value; },
+            getAttribute(name) { return attrs[name]; },
+            appendChild(child) { children.push(child); return child; },
+            addEventListener(name, cb) { listeners.set(name, cb); },
+            click() { listeners.get('click')?.({ preventDefault() {} }); },
+        };
+
+        return element;
+    };
+
+    const dayCells = ['2026-11-14', '2026-11-15', '2026-11-16', '2026-11-22'].map((ymd) => {
+        let focusCalls = 0;
+        let clickCalls = 0;
+        const attrs = {};
+        const classes = new Set(['flatpickr-day']);
+        if (ymd === '2026-11-15') classes.add('today');
+        if (ymd === config.startValue) classes.add('selected');
+
+        return {
+            dateObj: dateFromYmd(ymd),
+            attributes: attrs,
+            get focusCalls() { return focusCalls; },
+            get clickCalls() { return clickCalls; },
+            classList: {
+                contains: (name) => classes.has(name),
+                add: (name) => classes.add(name),
+            },
+            setAttribute(name, val) { attrs[name] = val; },
+            getAttribute(name) { return attrs[name]; },
+            focus() { focusCalls += 1; },
+            click() { clickCalls += 1; },
+            closest(selector) { return selector === '.flatpickr-day' ? this : null; },
+        };
+    });
+
+    const prevArrow = makeElement('span');
+    prevArrow.classList.add('flatpickr-prev-month');
+    const nextArrow = makeElement('span');
+    nextArrow.classList.add('flatpickr-next-month');
+
+    const calendar = {
+        attributes: {},
+        currentYear: 2026,
+        currentMonth: 10,
+        ownerDocument: { createElement: makeElement },
+        classList: {
+            values: [],
+            add(value) { this.values.push(value); },
+        },
+        setAttribute(name, value) { this.attributes[name] = value; },
+        contains(target) { return target === calendar || dayCells.includes(target); },
+        addEventListener(name, cb) { calendarListeners.set(name, cb); },
+        removeEventListener(name, cb) {
+            if (calendarListeners.get(name) === cb) calendarListeners.delete(name);
+        },
+        dispatchKeydown(event) { calendarListeners.get('keydown')?.(event); },
+        appendChild(child) { appendedChildren.push(child); return child; },
+        querySelector(selector) {
+            if (selector === '.flatpickr-prev-month') return prevArrow;
+            if (selector === '.flatpickr-next-month') return nextArrow;
+            if (selector === '.sanmal-date-picker__footer') {
+                return appendedChildren.find((c) => c.className === 'sanmal-date-picker__footer') ?? null;
+            }
+            if (selector === '.flatpickr-day[tabindex="0"]') {
+                return dayCells.find((d) => d.attributes.tabindex === '0') ?? null;
+            }
+            if (selector.includes('.selected')) {
+                return dayCells.find((d) => d.classList.contains('selected')) ?? null;
+            }
+            if (selector.includes('.startRange')) {
+                return dayCells.find((d) => d.classList.contains('startRange')) ?? null;
+            }
+            if (selector.includes('.today')) {
+                return dayCells.find((d) => d.classList.contains('today')) ?? null;
+            }
+            return dayCells[0] ?? null;
+        },
+        querySelectorAll(selector) {
+            if (selector === '.flatpickr-day') return dayCells;
+            if (selector.includes('.sanmal-date-picker__footer')) {
+                const footer = appendedChildren.find((c) => c.className === 'sanmal-date-picker__footer');
+                const footerBtns = (footer?.children ?? []).filter((btn) => !btn.disabled);
+                const activeDay = dayCells.find((d) => d.attributes.tabindex === '0');
+                return [prevArrow, nextArrow, ...(activeDay ? [activeDay] : []), ...footerBtns].map((el) => ({
+                    ...el,
+                    focus: el.focus ?? (() => {}),
+                    offsetParent: {},
+                }));
+            }
+            return [];
+        },
+    };
+
+    const instance = {
+        selectedDates: [],
+        currentYear: 2026,
+        currentMonth: 10,
+        calendarContainer: calendar,
+        input,
+        setDate(values, triggerChange = false) {
+            setDateCalls += 1;
+            const dates = Array.isArray(values) ? values : [values];
+            this.selectedDates = dates.filter(Boolean).map((date) => (
+                typeof date === 'string' ? dateFromYmd(date) : date
+            ));
+
+            if (triggerChange) {
+                options.onChange?.(this.selectedDates, '', this);
+            }
+        },
+        jumpToDate(date) {
+            const parsed = typeof date === 'string' ? dateFromYmd(date) : date;
+            this.currentYear = parsed.getFullYear();
+            this.currentMonth = parsed.getMonth();
+            jumpToDateCalls.push(ymdFromDate(parsed));
+        },
+        formatDate: (date, format) => format === 'Y-m-d' ? ymdFromDate(date) : '',
+        clear() {
+            this.selectedDates = [];
+            options.onChange?.([], '', this);
+        },
+        open() { options.onOpen?.([], '', this); },
+        close() { options.onClose?.([], '', this); },
+        destroy() {},
+    };
+
+    const flatpickrFactory = (_element, nextOptions) => {
+        options = nextOptions;
+        instance.selectedDates = (Array.isArray(nextOptions.defaultDate)
+            ? nextOptions.defaultDate
+            : nextOptions.defaultDate ? [nextOptions.defaultDate] : []);
+        nextOptions.onReady?.(instance.selectedDates, '', instance);
+        return instance;
+    };
+
+    const component = createDatePicker(config, {
+        flatpickrFactory,
+        createInputEvent: () => ({ type: 'input', bubbles: true }),
+        now: () => dateFromYmd(nowDate),
+    });
+    component.$refs = { input, start, end };
+
+    return {
+        component,
+        input,
+        start,
+        end,
+        calendar,
+        dayCells,
+        instance,
+        get options() { return options; },
+        get setDateCalls() { return setDateCalls; },
+        get jumpToDateCalls() { return jumpToDateCalls; },
+        get footer() {
+            return appendedChildren.find((c) => c.className === 'sanmal-date-picker__footer') ?? null;
+        },
+    };
+}
+
+test('compact mode uses short month format and sets full readable range title', () => {
+    const harness = createInteractiveDomHarness({
+        mode: 'range',
+        compact: true,
+        startValue: '2026-11-10',
+        endValue: '2026-11-15',
+    });
+
+    harness.component.init();
+
+    assert.equal(harness.options.dateFormat, 'j M Y');
+    assert.equal(harness.options.rangeSeparator, ' – ');
+    assert.equal(harness.input.attributes.title, '10 November 2026 sampai 15 November 2026');
+});
+
+test('mounts Flatpickr inside an ancestor dialog element when used in a modal', () => {
+    const dialogHost = { tagName: 'DIALOG' };
+    const harness = createInteractiveDomHarness({ mode: 'single' }, { dialogHost });
+
+    harness.component.init();
+
+    assert.equal(harness.options.appendTo, dialogHost);
+});
+
+test('ArrowDown opens calendar from input and focuses initial day cell', () => {
+    const harness = createInteractiveDomHarness({ mode: 'single' });
+    harness.component.init();
+
+    let prevented = false;
+    harness.input.dispatch('keydown', {
+        key: 'ArrowDown',
+        preventDefault() { prevented = true; },
+    });
+
+    assert.equal(prevented, true);
+    assert.equal(harness.component.isOpen, true);
+    assert.equal(harness.dayCells[1].attributes.tabindex, '0');
+    assert.equal(harness.dayCells[1].focusCalls, 1);
+});
+
+test('calendar footer Today button selects today in single mode and disables when out of bounds', () => {
+    const inBounds = createInteractiveDomHarness({
+        mode: 'single',
+        minDate: '2026-11-01',
+        maxDate: '2026-11-30',
+    }, { nowDate: '2026-11-15' });
+    inBounds.component.init();
+
+    const todayBtn = inBounds.footer.children.find((btn) => btn.className.includes('is-today'));
+    assert.equal(todayBtn.disabled, false);
+    todayBtn.click();
+
+    assert.equal(inBounds.start.value, '2026-11-15');
+    assert.equal(inBounds.component.isOpen, false);
+
+    const outOfBounds = createInteractiveDomHarness({
+        mode: 'single',
+        minDate: '2026-12-01',
+    }, { nowDate: '2026-11-15' });
+    outOfBounds.component.init();
+
+    const disabledTodayBtn = outOfBounds.footer.children.find((btn) => btn.className.includes('is-today'));
+    assert.equal(disabledTodayBtn.disabled, true);
+    assert.equal(disabledTodayBtn.attributes['aria-disabled'], 'true');
+});
+
+test('calendar footer Today jumps to today in range mode and Clear resets selection', () => {
+    const harness = createInteractiveDomHarness({
+        mode: 'range',
+        startValue: '2026-11-10',
+        endValue: '2026-11-12',
+    }, { nowDate: '2026-11-15' });
+    harness.component.init();
+    harness.instance.open();
+
+    const todayBtn = harness.footer.children.find((btn) => btn.className.includes('is-today'));
+    todayBtn.click();
+    assert.deepEqual(harness.jumpToDateCalls, ['2026-11-15']);
+
+    const clearBtn = harness.footer.children.find((btn) => btn.className.includes('is-clear'));
+    assert.equal(clearBtn.disabled, false);
+    clearBtn.click();
+
+    assert.equal(harness.start.value, '');
+    assert.equal(harness.end.value, '');
+    assert.equal(clearBtn.disabled, true);
+});
+
+test('calendar keyboard navigation moves across days and activates focused day on Enter', () => {
+    const harness = createInteractiveDomHarness({ mode: 'single' });
+    harness.component.init();
+    harness.instance.open();
+
+    harness.calendar.dispatchKeydown({
+        key: 'ArrowRight',
+        target: harness.dayCells[1],
+        preventDefault() {},
+    });
+    assert.equal(harness.dayCells[2].focusCalls, 1);
+
+    harness.calendar.dispatchKeydown({
+        key: 'ArrowDown',
+        target: harness.dayCells[1],
+        preventDefault() {},
+    });
+    assert.equal(harness.dayCells[3].focusCalls, 1);
+
+    harness.calendar.dispatchKeydown({
+        key: 'Enter',
+        target: harness.dayCells[2],
+        preventDefault() {},
+    });
+    assert.equal(harness.dayCells[2].clickCalls, 1);
+});
+
+test('skips redundant Livewire watcher sync when value already matches selected dates', () => {
+    const watchers = {};
+    const harness = createInteractiveDomHarness({
+        mode: 'single',
+        startValue: '2026-11-15',
+        startModel: 'date',
+    });
+
+    harness.component.init();
+    harness.component.bindLivewire({
+        $watch(name, cb) {
+            watchers[name] = cb;
+            return () => {};
+        },
+    });
+
+    const callsBefore = harness.setDateCalls;
+    watchers.date('2026-11-15');
+    assert.equal(harness.setDateCalls, callsBefore);
+
+    watchers.date('2026-11-16');
+    assert.equal(harness.setDateCalls, callsBefore + 1);
+});
+
+test('clears client aria-invalid once a complete valid selection replaces a server-invalid initial value', () => {
+    const harness = createInteractiveDomHarness({
+        mode: 'single',
+        serverInvalid: true,
+    });
+    harness.input.setAttribute('aria-invalid', 'true');
+    harness.input.setAttribute('data-invalid', '');
+
+    harness.component.init();
+    harness.options.onChange([dateFromYmd('2026-11-15')], '', harness.instance);
+
+    assert.equal('aria-invalid' in harness.input.attributes, false);
+    assert.equal('data-invalid' in harness.input.attributes, false);
+});

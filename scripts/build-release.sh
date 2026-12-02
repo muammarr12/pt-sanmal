@@ -6,12 +6,11 @@
 #
 # The archive contains:
 #   sanmal/       → Laravel application root (source, production vendor, public assets)
-#   public_html/  → cPanel document root (entry point adapter + .htaccess only)
+#                   sanmal/public/ is the cPanel document root (entry point + .htaccess)
 #
 set -euo pipefail
 
 APP_DIR_NAME="sanmal"
-DOCROOT_DIR_NAME="public_html"
 
 log() {
     printf '[build-release] %s\n' "$1"
@@ -52,10 +51,22 @@ SOURCE_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
 
 log "Membersihkan cache konfigurasi agar aset dibangun dari sumber terkini."
 php artisan config:clear >/dev/null 2>&1 || true
+
+# Hasilkan APP_KEY secara lokal agar .env dalam ZIP sudah memiliki kunci sebenarnya.
+log "Menghasilkan kunci aplikasi (APP_KEY) secara lokal."
+if [ ! -f .env ]; then
+    cp .env.example .env
+fi
+php artisan key:generate --force --no-interaction --ansi >/dev/null 2>&1 || true
+
 rm -f public/hot
 
 log "Membangun aset frontend (npm run build)."
 npm run build
+
+# Buat symlink storage secara lokal agar public/storage ada di ZIP.
+log "Membuat symlink storage (public/storage -> storage/app/public) secara lokal."
+php artisan storage:link --force >/dev/null 2>&1 || true
 
 STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sanmal-release-XXXXXX")"
 cleanup() {
@@ -64,8 +75,7 @@ cleanup() {
 trap cleanup EXIT
 
 APP_STAGE="$STAGING_DIR/$APP_DIR_NAME"
-DOCROOT_STAGE="$STAGING_DIR/$DOCROOT_DIR_NAME"
-mkdir -p "$APP_STAGE" "$DOCROOT_STAGE"
+mkdir -p "$APP_STAGE"
 
 log "Menyalin sumber aplikasi (hanya berkas terlacak; tanpa tests, docs, dan e2e)."
 
@@ -76,7 +86,12 @@ git ls-files -z -- \
     ':!e2e' \
     ':!docs' \
     ':!.github' \
-    ':!.env.example' \
+    ':!.hermes' \
+    ':!.codegraph' \
+    ':!.impeccable' \
+    ':!mockups' \
+    ':!install-arch.sh' \
+    ':!architecture-review-report.html' \
     ':!storage/framework/cache' \
     ':!storage/framework/testing' \
     ':!storage/framework/views' \
@@ -85,6 +100,34 @@ git ls-files -z -- \
     ':!storage/app/public' \
     ':!storage/logs' \
     | tar --null -T - -cf - | tar -xf - -C "$APP_STAGE"
+
+# Siapkan berkas .env untuk deployment cPanel.
+# APP_KEY sudah di-generate secara lokal dan dikabarkan ke ZIP.
+# Kunci rahasia lain (DB_*, MAIL_PASSWORD, SUPERADMIN_PASSWORD, API key eksternal)
+# dikosongkan dan diisi manual di server setelah mengextract ZIP.
+if [ -f .env ]; then
+    cp .env "$APP_STAGE/.env"
+elif [ -f "$APP_STAGE/.env.example" ]; then
+    cp "$APP_STAGE/.env.example" "$APP_STAGE/.env"
+fi
+
+if [ -f "$APP_STAGE/.env" ]; then
+    sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/' "$APP_STAGE/.env"
+    sed -i 's#^APP_URL=.*#APP_URL=https://sanmal.leonsmith.online#' "$APP_STAGE/.env"
+    sed -i 's/^DB_DATABASE=.*/DB_DATABASE=/' "$APP_STAGE/.env"
+    sed -i 's/^DB_USERNAME=.*/DB_USERNAME=/' "$APP_STAGE/.env"
+    sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=/' "$APP_STAGE/.env"
+    sed -i 's/^MAIL_PASSWORD=.*/MAIL_PASSWORD=/' "$APP_STAGE/.env"
+    sed -i 's/^SUPERADMIN_PASSWORD=.*/SUPERADMIN_PASSWORD=/' "$APP_STAGE/.env"
+    sed -i 's/^GEOAPIFY_API_KEY=.*/GEOAPIFY_API_KEY=/' "$APP_STAGE/.env"
+    sed -i 's/^GOOGLE_DRIVE_CLIENT_ID=.*/GOOGLE_DRIVE_CLIENT_ID=/' "$APP_STAGE/.env"
+    sed -i 's/^GOOGLE_DRIVE_CLIENT_SECRET=.*/GOOGLE_DRIVE_CLIENT_SECRET=/' "$APP_STAGE/.env"
+    sed -i 's/^GOOGLE_DRIVE_REFRESH_TOKEN=.*/GOOGLE_DRIVE_REFRESH_TOKEN=/' "$APP_STAGE/.env"
+    sed -i 's/^GOOGLE_DRIVE_ATTENDANCE_FOLDER_ID=.*/GOOGLE_DRIVE_ATTENDANCE_FOLDER_ID=/' "$APP_STAGE/.env"
+fi
+
+# Pastikan symlink public/storage ada di staging (untuk cPanel extract).
+ln -sf ../storage/app/public "$APP_STAGE/public/storage" 2>/dev/null || true
 
 # Aset hasil build tidak terlacak Git, jadi disalin terpisah.
 if [ -d public/build ]; then
@@ -119,25 +162,12 @@ log "Memasang dependensi produksi (composer install --no-dev) di direktori stagi
 (
     cd "$APP_STAGE"
     composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts --quiet
+    composer dump-autoload --optimize --no-interaction --quiet
 )
 
-log "Menyiapkan document root cPanel (${DOCROOT_DIR_NAME}) dengan adapter dan .htaccess."
+log "Menyiapkan .htaccess untuk document root Laravel (public/)."
 
-cat > "$DOCROOT_STAGE/index.php" <<'PHP'
-<?php
-
-/*
- * Adapter document root cPanel ke folder aplikasi Laravel di luar public_html.
- * Path relatif ini harus disesuaikan dengan nama folder aplikasi di server.
- *
- * LARAVEL_START didefinisikan oleh public/index.php milik Laravel, jadi adapter
- * tidak boleh mendefinisikanya lagi (PHP 9 akan memperlakukannya sebagai error).
- */
-
-require __DIR__.'/../sanmal/public/index.php';
-PHP
-
-cat > "$DOCROOT_STAGE/.htaccess" <<'HTA'
+cat > "$APP_STAGE/public/.htaccess" <<'HTA'
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
@@ -145,15 +175,18 @@ cat > "$DOCROOT_STAGE/.htaccess" <<'HTA'
 
     RewriteEngine On
 
-    # Teruskan header Authorization (mis. saat memakai token API).
+    # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Berkas statis & berkas publik dilayani dari folder public/ milik aplikasi.
-    RewriteCond %{DOCUMENT_ROOT}/../sanmal/public/$1 -f
-    RewriteRule ^(.+)$ ../sanmal/public/$1 [L]
+    # Redirect Trailing Slashes If Not A Folder
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
 
-    # Sisanya ditangani front controller Laravel.
+    # Send Requests To Front Controller
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
 
@@ -161,15 +194,13 @@ cat > "$DOCROOT_STAGE/.htaccess" <<'HTA'
     DirectoryIndex index.php
 </IfModule>
 HTA
-
-# .htaccess aplikasi ikut tersalin di dalam public/ (milik Laravel) tanpa perubahan.
 log "Membangun arsip ZIP."
 
 rm -f "$OUTPUT_PATH"
 
 (
     cd "$STAGING_DIR"
-    zip -qr "$OUTPUT_PATH" "$APP_DIR_NAME" "$DOCROOT_DIR_NAME"
+    zip -qr "$OUTPUT_PATH" "$APP_DIR_NAME"
 )
 
 ARCHIVE_SIZE="$(du -h "$OUTPUT_PATH" | cut -f1)"

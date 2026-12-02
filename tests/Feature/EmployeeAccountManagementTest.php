@@ -121,6 +121,7 @@ test('admin can copy the same temporary password repeatedly while employee canno
     EmployeeAccountCredential::create([
         'user_id' => $employee->user_id,
         'temporary_password_encrypted' => Crypt::encryptString($temporaryPassword),
+        'temporary_password_expires_at' => now()->addHours(24),
     ]);
 
     $admin = accountManagementAdmin();
@@ -141,6 +142,44 @@ test('admin can copy the same temporary password repeatedly while employee canno
     $this->actingAs($employee->user)
         ->get(route('dashboard'))
         ->assertRedirect(route('account.password.first-change'));
+});
+
+test('temporary-password reveal rejects expired credentials with 410', function () {
+    $employee = pendingAccountEmployee();
+    $temporaryPassword = 'temporary-password-value';
+    EmployeeAccountCredential::create([
+        'user_id' => $employee->user_id,
+        'temporary_password_encrypted' => Crypt::encryptString($temporaryPassword),
+        // Tidak ada temporary_password_expires_at => expired.
+    ]);
+
+    $admin = accountManagementAdmin();
+
+    $this->actingAs($admin)
+        ->postJson(route('admin.pegawai.temporary-password', $employee))
+        ->assertStatus(410);
+
+    expect(AuditLog::query()->where('action', 'account.temporary_password.revealed')->count())->toBe(0);
+});
+
+test('temporary-password reveal returns password when credential is still valid', function () {
+    $employee = pendingAccountEmployee();
+    $temporaryPassword = 'temporary-password-value';
+    EmployeeAccountCredential::create([
+        'user_id' => $employee->user_id,
+        'temporary_password_encrypted' => Crypt::encryptString($temporaryPassword),
+        'temporary_password_expires_at' => now()->addHours(24),
+    ]);
+
+    $admin = accountManagementAdmin();
+
+    $this->actingAs($admin)
+        ->postJson(route('admin.pegawai.temporary-password', $employee))
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertJsonPath('password', $temporaryPassword);
+
+    expect(AuditLog::query()->where('action', 'account.temporary_password.revealed')->count())->toBe(1);
 });
 
 test('first password change removes temporary credential without verifying email', function () {
@@ -501,7 +540,7 @@ test('pending employee cannot bypass the first password change through account s
         ->assertRedirect(route('account.password.first-change'));
 });
 
-test('admin employee detail exposes account status and a protected temporary-password copy action', function () {
+test('admin employee detail shows temporary-password card with expired state when no expiry is set', function () {
     $employee = pendingAccountEmployee();
 
     EmployeeAccountCredential::create([
@@ -519,10 +558,61 @@ test('admin employee detail exposes account status and a protected temporary-pas
         ->assertOk()
         ->assertSee('Status akun')
         ->assertSee('Belum terverifikasi')
-        ->assertSee('Tampilkan password sementara')
-        ->assertSee('Salin password')
+        ->assertSee('Kredensial awal pegawai')
+        ->assertSee('Password sementara')
+        ->assertSee('Kedaluwarsa')
+        ->assertSee('Buat password baru')
+        ->assertDontSee('Salin password')
         ->assertSee('password-sementara')
-        ->assertSee("passwordVisible ? 'text' : 'password'", false)
+        ->assertDontSee('temporary-password-value');
+});
+
+test('admin employee detail shows copy button when temporary password is still valid', function () {
+    $employee = pendingAccountEmployee();
+
+    EmployeeAccountCredential::create([
+        'user_id' => $employee->user_id,
+        'temporary_password_encrypted' => Crypt::encryptString('temporary-password-value'),
+        'temporary_password_expires_at' => now()->addHours(24),
+    ]);
+    EmployeeAccountActivation::create([
+        'user_id' => $employee->user_id,
+        'token_hash' => hash('sha256', str_repeat('e', 64)),
+        'expires_at' => now()->addHours(24),
+    ]);
+
+    $this->actingAs(accountManagementAdmin())
+        ->get(route('admin.pegawai.edit', $employee))
+        ->assertOk()
+        ->assertSee('Kredensial awal pegawai')
+        ->assertSee('Password sementara')
+        ->assertSee('Berlaku')
+        ->assertSee('Salin password')
+        ->assertDontSee('Buat password baru')
+        ->assertSee('password-sementara')
+        ->assertDontSee('temporary-password-value');
+});
+
+test('admin employee detail shows expiry date when temporary password is valid', function () {
+    $employee = pendingAccountEmployee();
+    $expiresAt = now()->addHours(24);
+
+    EmployeeAccountCredential::create([
+        'user_id' => $employee->user_id,
+        'temporary_password_encrypted' => Crypt::encryptString('temporary-password-value'),
+        'temporary_password_expires_at' => $expiresAt,
+    ]);
+    EmployeeAccountActivation::create([
+        'user_id' => $employee->user_id,
+        'token_hash' => hash('sha256', str_repeat('e', 64)),
+        'expires_at' => now()->addHours(24),
+    ]);
+
+    $this->actingAs(accountManagementAdmin())
+        ->get(route('admin.pegawai.edit', $employee))
+        ->assertOk()
+        ->assertSee('Berlaku sampai')
+        ->assertSee($expiresAt->copy()->locale('id')->translatedFormat('d M Y, H.i'))
         ->assertDontSee('temporary-password-value');
 });
 

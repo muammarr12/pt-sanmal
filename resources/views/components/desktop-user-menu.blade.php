@@ -12,10 +12,10 @@
             <button
                 type="button"
                 data-test="sidebar-menu-button"
-                class="group flex w-full items-center gap-3 rounded-lg bg-sanmal-surface-card/80 p-1.5 text-start shadow-[var(--shadow-sanmal-card)] backdrop-blur-sm transition-colors duration-150 hover:bg-sanmal-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:border dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-card-dark/80 in-data-flux-sidebar-collapsed-desktop:!h-10 in-data-flux-sidebar-collapsed-desktop:!w-10 in-data-flux-sidebar-collapsed-desktop:shrink-0 in-data-flux-sidebar-collapsed-desktop:my-1 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:rounded-full in-data-flux-sidebar-collapsed-desktop:border-none in-data-flux-sidebar-collapsed-desktop:bg-transparent in-data-flux-sidebar-collapsed-desktop:p-0 in-data-flux-sidebar-collapsed-desktop:shadow-none in-data-flux-sidebar-collapsed-desktop:hover:bg-white/50 in-data-flux-sidebar-collapsed-desktop:dark:hover:bg-white/10"
+                class="group flex w-full items-center gap-3 rounded-lg bg-sanmal-surface-card/80 p-1.5 text-start shadow-[var(--shadow-sanmal-card)] backdrop-blur-sm transition-colors duration-150 hover:bg-sanmal-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:border dark:border-sanmal-border-dark/40 dark:bg-sanmal-surface-card-dark/80 in-data-flux-sidebar-collapsed-desktop:mx-auto in-data-flux-sidebar-collapsed-desktop:!h-10 in-data-flux-sidebar-collapsed-desktop:!w-10 in-data-flux-sidebar-collapsed-desktop:shrink-0 in-data-flux-sidebar-collapsed-desktop:my-1 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:rounded-full in-data-flux-sidebar-collapsed-desktop:border-none in-data-flux-sidebar-collapsed-desktop:bg-transparent in-data-flux-sidebar-collapsed-desktop:p-0 in-data-flux-sidebar-collapsed-desktop:shadow-none in-data-flux-sidebar-collapsed-desktop:hover:bg-white/50 in-data-flux-sidebar-collapsed-desktop:dark:hover:bg-white/10"
                 aria-label="{{ __('Menu pengguna: :name', ['name' => $user->name]) }}"
             >
-                <div class="relative ms-0 flex size-8 shrink-0 items-center justify-center in-data-flux-sidebar-collapsed-desktop:ms-1.5">
+                <div class="relative ms-0 flex size-8 shrink-0 items-center justify-center">
                     <x-ui.avatar
                         :name="$user->name"
                         :initials="$user->initials()"
@@ -61,6 +61,9 @@
                 <flux:menu.separator />
                 <flux:menu.item :href="route('profile.edit')" icon="user-circle" wire:navigate>
                     {{ __('Profil') }}
+                </flux:menu.item>
+                <flux:menu.item :href="route('ekspor.index')" icon="arrow-down-tray" wire:navigate>
+                    {{ __('Pusat Unduhan') }}
                 </flux:menu.item>
                 <flux:menu.item :href="route('security.edit')" icon="shield-check" wire:navigate>
                     {{ __('Keamanan Akun') }}

@@ -217,7 +217,7 @@ new #[Title('Keamanan Akun')] class extends Component {
         :description="__('Kelola email login dan kata sandi. Konfirmasi kata sandi diperlukan sebelum membuka halaman ini.')"
     />
 
-    <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
+    <x-ui.card padding="p-5 sm:p-6" class="space-y-5 border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
         <flux:heading size="lg">{{ __('Alamat email') }}</flux:heading>
         <flux:subheading>
             {{ __('Gunakan email yang dapat Anda akses. Email baru harus diverifikasi sebelum dianggap terverifikasi.') }}
@@ -261,7 +261,7 @@ new #[Title('Keamanan Akun')] class extends Component {
         @endif
     </x-ui.card>
 
-    <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
+    <x-ui.card padding="p-5 sm:p-6" class="space-y-5 border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
         <flux:heading size="lg">{{ __('Ubah kata sandi') }}</flux:heading>
         <flux:subheading>
             {{ __('Gunakan kata sandi yang kuat dan tidak digunakan pada layanan lain.') }}

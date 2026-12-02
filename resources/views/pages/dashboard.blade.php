@@ -68,7 +68,7 @@
 
             <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.85fr)]">
                 <section aria-labelledby="attendance-overview-heading" data-test="admin-operational-hero" class="xl:h-full">
-                    <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden rounded-lg shadow-[var(--shadow-sanmal-card)]">
+                    <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden rounded-lg border border-sanmal-border dark:border-sanmal-border-dark shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
                         <div class="bg-sanmal-surface-sidebar px-5 py-5 text-[var(--sanmal-text-primary)] dark:bg-sanmal-surface-sidebar-dark sm:px-6">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="min-w-0 flex-1">
@@ -122,7 +122,7 @@
                         <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Butuh keputusan') }}</p>
                     </div>
 
-                    <x-ui.card padding="p-0" class="xl:flex-1 rounded-lg shadow-[var(--shadow-sanmal-card)] overflow-hidden">
+                    <x-ui.card padding="p-0" class="xl:flex-1 rounded-lg border border-sanmal-border dark:border-sanmal-border-dark shadow-[var(--shadow-sanmal-card)] dark:shadow-none overflow-hidden">
                         <nav aria-label="{{ __('Antrean tindakan') }}" class="divide-y divide-sanmal-border/40">
                             <a href="{{ route('admin.permohonan.index', ['status' => 'pending']) }}" class="group flex min-h-20 items-center gap-3 px-5 py-4 transition-all hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sanmal-brand-blue">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sanmal-surface-secondary text-sanmal-brand-blue shadow-sm">
@@ -154,7 +154,7 @@
             </div>
 
             <section aria-labelledby="recent-attendance-heading">
-                <x-ui.card padding="p-0" class="overflow-hidden">
+                <x-ui.card padding="p-0" class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none overflow-hidden">
                     <div class="flex flex-col gap-2 border-b border-sanmal-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h2 id="recent-attendance-heading" class="text-lg font-semibold text-[var(--sanmal-text-primary)]">{{ __('Aktivitas absensi terbaru') }}</h2>
@@ -262,7 +262,7 @@
                 </x-employee.identity-header>
 
                 <section aria-labelledby="today-attendance-heading" data-test="employee-attendance-hero">
-                    <x-ui.card padding="p-0" class="overflow-hidden rounded-lg shadow-[var(--shadow-sanmal-card)]">
+                    <x-ui.card padding="p-0" class="overflow-hidden rounded-lg border border-sanmal-border dark:border-sanmal-border-dark shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
                         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6 border-b border-sanmal-border/40 dark:border-sanmal-border-dark/60 bg-sanmal-surface-card/60">
                             <div class="flex items-center gap-2.5">
                                 @if ($employeeDashboard['todayIsRunning'])
@@ -275,7 +275,7 @@
                                     {{ __('Absensi hari ini') }}
                                 </h2>
                             </div>
-                            <x-ui.badge :color="$statusColor" :data-status-token="$todayStatusEnum?->presentationToken()" class="shrink-0 px-3.5 py-1 text-xs font-semibold rounded-full">{{ $todayStatus['label'] }}</x-ui.badge>
+                            <x-ui.badge :color="$statusColor" :data-status-token="$todayStatusEnum?->presentationToken()" class="shrink-0">{{ $todayStatus['label'] }}</x-ui.badge>
                         </div>
 
                         <div class="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
@@ -291,7 +291,7 @@
                                     </div>
                                     <a
                                         href="{{ route('absensi') }}"
-                                        class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-sanmal-brand-blue px-6 text-sm font-semibold text-white shadow-md transition-all sanmal-press hover:bg-sanmal-brand-blue-dark hover:shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue focus-visible:ring-offset-2 motion-reduce:transition-none"
+                                        class="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-sanmal-brand-blue px-6 text-sm font-semibold text-white shadow-md transition-all sanmal-press hover:bg-sanmal-brand-blue-dark hover:shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-sanmal-surface-card-dark motion-reduce:transition-none"
                                     >
                                         <flux:icon name="clock" class="size-5" />
                                         <span>{{ __('Buka Absensi') }}</span>
@@ -320,7 +320,7 @@
                 </section>
 
                 <section aria-labelledby="monthly-summary-heading">
-                    <x-ui.card>
+                    <x-ui.card class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
                         <div class="flex items-center gap-3">
                             <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
                                 <flux:icon.chart-no-axes-column-increasing class="size-5" aria-hidden="true" />
@@ -362,7 +362,7 @@
 
                 <div class="grid gap-4 lg:grid-cols-[minmax(18rem,0.85fr)_minmax(0,1.15fr)]">
                     <div class="space-y-4">
-                        <x-ui.card>
+                        <x-ui.card class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-3">
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sanmal-icon-surface text-sanmal-icon-neutral">
@@ -372,7 +372,7 @@
                                         <h2 class="font-semibold">{{ __('Pengajuan Saya') }}</h2>
                                     </div>
                                 </div>
-                                <x-ui.badge :color="$pending['total'] > 0 ? 'amber' : 'zinc'" class="shrink-0 px-3 py-1 text-xs font-semibold">{{ $pending['total'] }}</x-ui.badge>
+                                <x-ui.badge :color="$pending['total'] > 0 ? 'amber' : 'zinc'" class="shrink-0 sanmal-numeric">{{ $pending['total'] }}</x-ui.badge>
                             </div>
 
                             <div class="mt-5 grid grid-cols-3 gap-2">
@@ -395,7 +395,7 @@
                                     <p class="mb-2 text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Rincian') }}</p>
                                     <ul class="flex flex-wrap gap-2 text-xs">
                                         @foreach ($pending['leaveBreakdown'] as $type => $count)
-                                            <li class="rounded-full bg-sanmal-surface-inset px-3 py-1.5 text-[var(--sanmal-text-secondary)]">
+                                            <li class="rounded-full bg-sanmal-surface-inset px-2.5 py-0.5 text-xs text-[var(--sanmal-text-secondary)]">
                                                 {{ $type }}: <span class="font-semibold sanmal-numeric">{{ $count }}</span>
                                             </li>
                                         @endforeach
@@ -456,7 +456,7 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <x-ui.badge class="shrink-0 whitespace-nowrap px-1.5 py-0.5 text-xs leading-4 sm:px-2 sm:py-1">{{ $record->work_type->label() }}</x-ui.badge>
+                                        <x-ui.badge size="sm" class="shrink-0">{{ $record->work_type->label() }}</x-ui.badge>
                                     </div>
                                 @empty
                                     <div class="flex flex-col items-center justify-center py-10 text-center">

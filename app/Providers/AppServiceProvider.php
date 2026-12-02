@@ -3,12 +3,10 @@
 namespace App\Providers;
 
 use App\Services\Employee\EmployeeLeaveRequestListingService;
-use App\View\Composers\AppSidebarComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,10 +26,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
-
-        // Anonymous component namespaces are generated from the component path, so the
-        // namespace hash is installation-specific. Match the resolved sidebar view.
-        View::composer('*::app.sidebar', AppSidebarComposer::class);
     }
 
     /**

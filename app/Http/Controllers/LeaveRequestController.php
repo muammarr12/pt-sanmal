@@ -11,10 +11,12 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Services\Employee\EmployeeLeaveRequestListingService;
+use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ExportRangeOptions;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -22,6 +24,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeaveRequestController extends Controller
 {
@@ -57,13 +60,17 @@ class LeaveRequestController extends Controller
         ]);
     }
 
-    public function export(Request $request, EmployeeLeaveRequestListingService $listing): BinaryFileResponse
+    public function export(Request $request, EmployeeLeaveRequestListingService $listing): BinaryFileResponse|RedirectResponse
     {
         $employee = $request->user()->employee;
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
 
         $filters = $this->validatedFilters($request);
         $rows = $listing->filteredRows($employee, $filters);
+
+        if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($rows->count())) {
+            return $emptyRedirect;
+        }
 
         abort_if($rows->count() > 10000, 422, 'Ekspor melebihi 10.000 baris. Persempit filter lalu coba lagi.');
 
@@ -170,8 +177,28 @@ class LeaveRequestController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('permohonan.index')
+        $today = now(config('sanmal.reporting_timezone'));
+        $currentMonthStart = $today->copy()->startOfMonth()->toDateString();
+        $currentMonthEnd = $today->copy()->endOfMonth()->toDateString();
+        $startDate = Carbon::parse($validated['start_date']);
+        $endDate = Carbon::parse($validated['end_date']);
+
+        $redirectParams = ($endDate->toDateString() < $currentMonthStart || $startDate->toDateString() > $currentMonthEnd)
+            ? ['from' => $startDate->copy()->startOfMonth()->toDateString(), 'to' => $endDate->copy()->endOfMonth()->toDateString()]
+            : [];
+
+        return redirect()->route('permohonan.index', $redirectParams)
             ->with('status', 'Permohonan berhasil dikirim dan menunggu persetujuan admin.');
+    }
+
+    public function attachment(Request $request, LeaveRequest $leaveRequest): StreamedResponse
+    {
+        $employee = $request->user()->employee;
+        abort_unless($request->user()->is_active && $employee && $leaveRequest->employee_id === $employee->id, 404);
+        abort_unless($leaveRequest->attachment_path !== null && $leaveRequest->attachment_path !== '', 404);
+        abort_unless(Storage::disk('local')->exists($leaveRequest->attachment_path), 404);
+
+        return Storage::disk('local')->download($leaveRequest->attachment_path);
     }
 
     public function cancel(Request $request, LeaveRequest $leaveRequest): RedirectResponse
@@ -180,7 +207,7 @@ class LeaveRequestController extends Controller
         abort_unless($employee && $leaveRequest->employee_id === $employee->id, 404);
         abort_unless($leaveRequest->isPending(), 422, 'Hanya permohonan yang masih menunggu yang dapat dibatalkan.');
 
-        DB::transaction(function () use ($leaveRequest): void {
+        DB::transaction(function () use ($request, $leaveRequest): void {
             $locked = LeaveRequest::query()->whereKey($leaveRequest->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->isPending() === false) {
@@ -195,6 +222,7 @@ class LeaveRequestController extends Controller
                 action: 'leave.cancelled',
                 oldValues: $old,
                 newValues: ['status' => $locked->status->value],
+                userId: $request->user()->id,
             );
         });
 
@@ -226,7 +254,7 @@ class LeaveRequestController extends Controller
         if ($useCurrentMonthDefault && $from === '' && $to === '') {
             $today = now(config('sanmal.reporting_timezone'));
             $from = $today->copy()->startOfMonth()->toDateString();
-            $to = $today->toDateString();
+            $to = $today->copy()->endOfMonth()->toDateString();
         }
 
         return [

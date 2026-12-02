@@ -7,15 +7,17 @@ use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 class ReportWorkbook implements Export, WithMultipleSheets
 {
-    public function __construct(
-        private readonly ReportSheet $summary,
-        private readonly ReportSheet $detail,
-        private readonly ReportSheet $lembur,
-        private readonly ReportSheet $izinCuti,
-    ) {}
+    /** @var list<ReportSheet> */
+    private readonly array $sheets;
 
+    public function __construct(ReportSheet ...$sheets)
+    {
+        $this->sheets = array_values($sheets);
+    }
+
+    /** @return list<ReportSheet> */
     public function sheets(): array
     {
-        return [$this->summary, $this->detail, $this->lembur, $this->izinCuti];
+        return $this->sheets;
     }
 }

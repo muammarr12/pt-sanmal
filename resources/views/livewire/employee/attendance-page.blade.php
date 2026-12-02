@@ -2,7 +2,6 @@
 use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\OvertimeState;
-use App\Enums\SelfieSource;
 use Illuminate\Support\Carbon;
 ?>
 <section class="w-full" wire:poll.30s
@@ -92,12 +91,14 @@ use Illuminate\Support\Carbon;
                         @if ($this->latestOvertimeForHeader)
                             <div class="ml-auto flex shrink-0 items-center gap-1">
                                 <x-ui.badge
+                                    size="sm"
                                     :color="$this->latestOvertimeForHeader->state->badgeColor()"
-                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-xs leading-4 md:px-2"
+                                    class="shrink-0"
                                 >{{ $this->overtimeHeaderStateLabel }}</x-ui.badge>
                                 <x-ui.badge
+                                    size="sm"
                                     :color="$this->latestOvertimeForHeader->approval_status->badgeColor()"
-                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-xs leading-4 md:px-2"
+                                    class="shrink-0"
                                 >{{ $this->latestOvertimeForHeader->approval_status->label() }}</x-ui.badge>
                             </div>
                         @endif
@@ -282,16 +283,43 @@ use Illuminate\Support\Carbon;
                     @if ($this->officeLocations->isEmpty())
                         <flux:text class="text-sanmal-danger-text">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
                     @elseif ($this->officeLocations->count() === 1)
-                        <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
-                            <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi kantor') }}:</span>
-                            <span class="text-[var(--sanmal-text-secondary)]">{{ $this->officeLocations->first()->name }}</span>
+                        @php($office = $this->officeLocations->first())
+                        <div class="space-y-1.5 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
+                            <p>
+                                <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi kantor') }}:</span>
+                                <span class="text-[var(--sanmal-text-secondary)]">{{ $office->name }}</span>
+                            </p>
+                            @if ($office->address || $office->mapsUrl())
+                                <div class="flex flex-wrap items-start gap-1.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
+                                    <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat') }}:</span>
+                                    <x-admin.location-map-link
+                                        :address="$office->address"
+                                        :google-maps-url="$office->google_maps_url"
+                                        :latitude="$office->latitude"
+                                        :longitude="$office->longitude"
+                                        :maps-label="__('Buka di Google Maps')"
+                                    />
+                                </div>
+                            @endif
                         </div>
                     @else
-                        <x-ui.select name="locationId" wire:model="locationId" :label="__('Kantor')">
+                        <x-ui.select name="locationId" wire:model.live="locationId" :label="__('Kantor')">
                             @foreach ($this->officeLocations as $office)
                                 <flux:select.option value="{{ $office->id }}">{{ $office->name }}</flux:select.option>
                             @endforeach
                         </x-ui.select>
+                        @if (($selectedOffice = $this->officeLocations->firstWhere('id', (int) $locationId)) && ($selectedOffice->address || $selectedOffice->mapsUrl()))
+                            <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark/60">
+                                <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat kantor') }}:</span>
+                                <x-admin.location-map-link
+                                    :address="$selectedOffice->address"
+                                    :google-maps-url="$selectedOffice->google_maps_url"
+                                    :latitude="$selectedOffice->latitude"
+                                    :longitude="$selectedOffice->longitude"
+                                    :maps-label="__('Buka di Google Maps')"
+                                />
+                            </div>
+                        @endif
                     @endif
                 @else
                     @if ($this->projects->isEmpty())
@@ -305,10 +333,23 @@ use Illuminate\Support\Carbon;
                             @endforeach
                         </x-ui.select>
                         @if ($selectedProject = $this->projects->firstWhere('id', (int) $projectId))
+                            @php($resolvedProjectLocation = $selectedProject->resolvedLocationData())
                             <div class="space-y-1.5 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
                                 <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Client') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->client->name }}</span></p>
                                 <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi Site') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->location->name }}</span></p>
                                 <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Jenis layanan') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->project_type->label() }}</span></p>
+                                @if ($resolvedProjectLocation['address'] || $resolvedProjectLocation['maps_url'])
+                                    <div class="flex flex-wrap items-start gap-1.5 pt-0.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
+                                        <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat Lokasi') }}:</span>
+                                        <x-admin.location-map-link
+                                            :address="$resolvedProjectLocation['address']"
+                                            :google-maps-url="$resolvedProjectLocation['google_maps_url']"
+                                            :latitude="$resolvedProjectLocation['latitude']"
+                                            :longitude="$resolvedProjectLocation['longitude']"
+                                            :maps-label="__('Buka di Google Maps')"
+                                        />
+                                    </div>
+                                @endif
                             </div>
                         @endif
                     @endif
@@ -342,7 +383,7 @@ use Illuminate\Support\Carbon;
                             @if ($selfie)
                                 <button
                                         type="submit"
-                                        class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $this->btnTheme }}"
+                                        class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 {{ $this->btnTheme }}"
                                         wire:loading.attr="disabled"
                                         wire:target="confirm,submit,selfie"
                                 >
@@ -351,7 +392,7 @@ use Illuminate\Support\Carbon;
                             @else
                                 <button
                                         type="button"
-                                        class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $this->btnTheme }}"
+                                        class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 {{ $this->btnTheme }}"
                                         wire:loading.attr="disabled"
                                         wire:target="confirm,submit,selfie"
                                         x-bind:disabled="cameraStarting"
@@ -376,7 +417,7 @@ use Illuminate\Support\Carbon;
 
         {{-- Modal konfirmasi sebelum absensi dikirim --}}
         <flux:modal name="confirm-attendance" class="max-w-md">
-            <div class="space-y-5">
+            <div class="space-y-5 animate-in fade-in slide-in-from-top-2 duration-150">
                 <div>
                     <flux:heading size="lg">
                         {{ match ($this->mode) { 'clock_in' => __('Konfirmasi Absen Masuk'), 'overtime_start' => __('Konfirmasi Lembur'), 'overtime_locked' => __('Konfirmasi Lembur'), default => __('Konfirmasi Absen Pulang') } }}
@@ -384,7 +425,7 @@ use Illuminate\Support\Carbon;
                     <flux:subheading>{{ __('Periksa data berikut sebelum mengirim absensi.') }}</flux:subheading>
                 </div>
 
-                <dl class="space-y-2 text-sm">
+                <dl class="space-y-2 text-sm border-b border-sanmal-border pb-4">
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Jenis absensi') }}</dt>
                         <dd class="font-medium">{{ match ($this->mode) { 'clock_in' => __('Masuk'), 'overtime_start' => __('Mulai lembur'), 'overtime_locked' => __('Mulai lembur'), default => __('Pulang') } }}</dd>
@@ -395,7 +436,7 @@ use Illuminate\Support\Carbon;
                     </div>
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Tempat / proyek') }}</dt>
-                        <dd class="text-right font-medium">{{ $this->confirmPlace ?? '—' }}</dd>
+                        <dd class="font-medium">{{ $this->confirmPlace ?? '—' }}</dd>
                     </div>
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Akurasi GPS') }}</dt>
@@ -403,28 +444,26 @@ use Illuminate\Support\Carbon;
                             @if ($accuracy !== null) &plusmn;{{ round((float) $accuracy) }} m @else — @endif
                         </dd>
                     </div>
-                    <div class="grid gap-1 border-t border-sanmal-border pt-2 ">
-                        <dt class="text-[var(--sanmal-text-muted)]">{{ __('Alamat pada watermark dan bukti yang akan disimpan') }}</dt>
-                        <dd class="break-words font-medium">{{ filled($addressSnapshot ?? null) ? $addressSnapshot : __('Alamat belum tersedia untuk koordinat ini.') }}</dd>
-                        <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Alamat yang ditampilkan di sini adalah snapshot yang sama dengan yang dikirim bersama foto.') }}</p>
-                    </div>
                     <div class="flex justify-between gap-4">
-                        <dt class="text-[var(--sanmal-text-muted)]">{{ __('Sumber foto') }}</dt>
-                        <dd class="font-medium">{{ $selfieSource->label() }}</dd>
+                        <dt class="text-[var(--sanmal-text-muted)]">{{ __('Alamat') }}</dt>
+                        <dd class="break-words font-medium">{{ filled($addressSnapshot ?? null) ? $addressSnapshot : __('Alamat belum tersedia untuk koordinat ini.') }}</dd>
                     </div>
                 </dl>
 
                 @if ($selfie && $selfie->isPreviewable())
-                    <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-32 w-32 rounded-[var(--sanmal-dialect-radius)] object-cover" />
+                    <div class="space-y-1.5">
+                        <flux:text class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Pratinjau Foto') }}</flux:text>
+                        <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-58 w-full max-w-xs rounded-xl object-contain border border-sanmal-border" />
+                    </div>
                 @endif
 
-                <flux:text class="text-sm">
+                <flux:text class="text-sm text-[var(--sanmal-text-muted)]">
                     {{ __('Waktu absensi dicatat otomatis oleh sistem saat Anda menekan tombol konfirmasi.') }}
                 </flux:text>
 
-                <div class="flex justify-end gap-2">
+                <div class="flex flex-row flex-nowrap items-center justify-end gap-2 pt-2">
                     <flux:modal.close>
-                        <x-ui.button variant="outline">{{ __('Batal') }}</x-ui.button>
+                        <x-ui.button variant="outline" class="min-h-12 shrink-0 whitespace-nowrap">{{ __('Batal') }}</x-ui.button>
                     </flux:modal.close>
 
                     <x-ui.button
@@ -432,7 +471,7 @@ use Illuminate\Support\Carbon;
                         wire:click="submit('{{ $this->mode }}')"
                         wire:loading.attr="disabled"
                         wire:target="submit"
-                        class="min-h-12"
+                        class="min-h-12 shrink-0 whitespace-nowrap"
                     >
                         {{ match ($this->mode) { 'clock_in' => __('Ya, Absen Masuk'), 'overtime_start' => __('Ya, Konfirmasi Lembur'), default => __('Ya, Absen Pulang') } }}
                     </x-ui.button>

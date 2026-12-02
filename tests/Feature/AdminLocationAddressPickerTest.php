@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 
 function locationAddressAdmin(): User
 {
@@ -99,17 +100,27 @@ it('reverse geocodes coordinates through the server-side Geoapify key', function
     });
 });
 
-it('does not call Geoapify when the server API key is missing', function () {
+it('falls back to Nominatim when the Geoapify API key is missing or unavailable', function () {
+    Cache::flush();
+    RateLimiter::clear('location-nominatim-reverse-geocode');
     config()->set('services.geoapify.key', null);
+
+    Http::fake([
+        'nominatim.openstreetmap.org/reverse*' => Http::response([
+            'display_name' => 'Jl. AP Pettarani, Makassar, Sulawesi Selatan',
+        ]),
+    ]);
 
     $this->actingAs(locationAddressAdmin())
         ->getJson(route('admin.lokasi.address-reverse', [
             'latitude' => '-5.147665',
             'longitude' => '119.432732',
         ]))
-        ->assertStatus(503);
+        ->assertOk()
+        ->assertExactJson(['address' => 'Jl. AP Pettarani, Makassar, Sulawesi Selatan']);
 
-    Http::assertNothingSent();
+    Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), 'nominatim.openstreetmap.org/reverse')
+        && $request->hasHeader('User-Agent'));
 });
 
 it('validates reverse-geocoding coordinate bounds before calling Geoapify', function () {

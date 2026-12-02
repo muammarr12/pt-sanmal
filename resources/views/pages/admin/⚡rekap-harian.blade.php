@@ -191,21 +191,47 @@ new #[Title('Rekap Absensi Harian')] class extends Component
         return [
             [
                 'label' => __('Tanggal terpilih sesuai filter'),
+                'period' => $selected->translatedFormat('d M Y'),
                 'href' => route('admin.rekap-harian.export', [
                     'mode' => 'day', 'date' => $date, 'search' => $this->search,
                     'status' => $this->status, 'activity' => $this->activity,
                 ]),
-                'description' => __('Ekspor hanya tanggal terpilih dan mengikuti filter pencarian, status, serta aktivitas.'),
+                'description' => __('Ekspor satu baris per pegawai untuk tanggal terpilih dan mengikuti filter pencarian, status, serta aktivitas.'),
+                'sheets' => ['RekapHarian'],
+                'sheet_note' => __('Seluruh status pegawai pada tanggal terpilih (termasuk Tanpa Catatan) ikut diekspor.'),
                 'icon' => 'calendar-days',
             ],
             [
                 'label' => __('Bulan terpilih, seluruh pegawai'),
+                'period' => $selected->startOfMonth()->translatedFormat('d M Y').' – '.$selected->endOfMonth()->translatedFormat('d M Y'),
                 'href' => route('admin.rekap-harian.export', ['from' => $selected->startOfMonth()->toDateString(), 'to' => $selected->endOfMonth()->toDateString()]),
-                'description' => 'Ekspor satu baris per pegawai per tanggal untuk '.$selected->translatedFormat('F Y').'; filter halaman tidak diterapkan.',
+                'description' => 'Ekspor rekap satu bulan penuh untuk '.$selected->translatedFormat('F Y').'; filter halaman tidak diterapkan.',
+                'sheets' => ['RekapPegawai', 'RekapHarian', 'Lembur', 'IzinCuti'],
+                'sheet_note' => __('RekapPegawai disiapkan untuk rekapitulasi payroll bulanan bersama rincian harian, lembur, dan izin/cuti.'),
                 'icon' => 'calendar',
                 'divider_before' => true,
             ],
         ];
+    }
+
+    #[Computed]
+    public function exportFilterSummary(): string
+    {
+        $active = [];
+
+        if (trim($this->search) !== '') {
+            $active[] = __('Pencarian').': '.trim($this->search);
+        }
+        if ($this->status !== '') {
+            $active[] = __('Status').': '.$this->status;
+        }
+        if ($this->activity !== '') {
+            $active[] = __('Aktivitas').': '.$this->activity;
+        }
+
+        return $active !== []
+            ? implode(' · ', $active)
+            : __('Tidak ada filter tambahan (mode bulan selalu memuat seluruh pegawai).');
     }
 }; ?>
 
@@ -236,10 +262,13 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             <div class="ml-auto w-fit">
                 <x-ui.export-button
                     :options="$this->exportOptions"
+                    :summary="$this->exportFilterSummary"
                     :confirm-title="__('Konfirmasi export rekap harian')"
-                    :warning="__('Export memuat satu baris per pegawai per tanggal, termasuk tanggal tanpa event absensi. Periksa kembali rentang sebelum melanjutkan.')"
+                    :sheets="['RekapHarian']"
                     modal-id="admin-daily-attendance-export-dialog"
                     :label="__('Export')"
+                    :allow-photo-toggle="false"
+                    :allow-async="true"
                 />
             </div>
         </x-admin.page-header>
@@ -248,12 +277,12 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             @foreach ([
-                ['label' => 'Total pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users', 'hint' => 'Pegawai dalam cakupan rekap ini'],
-                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle', 'hint' => 'Berstatus hadir pada tanggal terpilih'],
-                ['label' => 'Perlu perhatian', 'value' => $this->report['metrics']['needs_attention'], 'tone' => 'warning', 'icon' => 'exclamation-triangle', 'hint' => 'Temuan dan anomali pada tanggal ini'],
-                ['label' => 'Belum hadir', 'value' => $this->report['metrics']['no_record'], 'tone' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand', 'icon' => 'clock', 'hint' => 'Belum ada catatan absensi pada tanggal ini'],
+                ['label' => 'Total pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users'],
+                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle'],
+                ['label' => 'Perlu perhatian', 'value' => $this->report['metrics']['needs_attention'], 'tone' => 'warning', 'icon' => 'exclamation-triangle'],
+                ['label' => 'Belum hadir', 'value' => $this->report['metrics']['no_record'], 'tone' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand', 'icon' => 'clock'],
             ] as $metric)
-                <x-ui.metric :label="__($metric['label'])" :value="number_format($metric['value'])" :icon="$metric['icon']" :tone="$metric['tone']" :hint="$metric['hint']" />
+                <x-ui.metric :label="__($metric['label'])" :value="number_format($metric['value'])" :icon="$metric['icon']" :tone="$metric['tone']" />
             @endforeach
         </section>
 
@@ -414,6 +443,8 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                         square
                                         size="sm"
                                         icon="chevron-down"
+                                        class="[&_svg]:transition-transform [&_svg]:duration-200 motion-reduce:[&_svg]:transition-none"
+                                        x-bind:class="expanded ? '[&_svg]:rotate-180' : ''"
                                         :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
                                         x-on:click="expanded = ! expanded"
                                         x-bind:aria-expanded="expanded"

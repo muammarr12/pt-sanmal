@@ -2,7 +2,6 @@
 
 use App\Enums\AttendanceType;
 use App\Enums\DriveBackupStatus;
-use App\Enums\SelfieSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
@@ -35,7 +34,6 @@ function driveBackupRecord(string $content = 'private attendance photo'): Attend
         'timezone' => 'Asia/Makassar',
         'attendance_date' => now('Asia/Makassar')->toDateString(),
         'selfie_path' => $path,
-        'selfie_source' => SelfieSource::Camera,
     ]);
 }
 

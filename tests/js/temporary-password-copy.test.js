@@ -22,16 +22,23 @@ function replaceGlobal(name, value) {
     };
 }
 
-test('keeps the temporary password empty until the admin explicitly reveals it', () => {
+test('starts with empty copy state', () => {
     const state = temporaryPasswordCopy({ url: '/admin/pegawai/1/password-sementara', csrf: 'csrf-token' });
 
-    assert.equal(state.manualPassword, '');
-    assert.equal(state.revealed, false);
-    assert.equal(state.passwordVisible, false);
+    assert.equal(state.copying, false);
+    assert.equal(state.copied, false);
+    assert.equal(state.fallbackPassword, '');
+    assert.equal(state.message, '');
 });
 
-test('retrieves the password on demand with the protected POST request contract', async () => {
+test('fetches the temporary password on demand with the protected POST contract', async () => {
     const originalFetch = globalThis.fetch;
+    const restoreNavigator = replaceGlobal('navigator', {
+        clipboard: {
+            writeText: async () => {},
+        },
+    });
+    const restoreWindow = replaceGlobal('window', { isSecureContext: true });
     let request;
 
     globalThis.fetch = async (url, options) => {
@@ -46,7 +53,7 @@ test('retrieves the password on demand with the protected POST request contract'
     try {
         const state = temporaryPasswordCopy({ url: '/admin/pegawai/1/password-sementara', csrf: 'csrf-token' });
 
-        await state.revealTemporaryPassword();
+        await state.copyTemporaryPassword();
 
         assert.equal(request.url, '/admin/pegawai/1/password-sementara');
         assert.equal(request.options.method, 'POST');
@@ -54,37 +61,57 @@ test('retrieves the password on demand with the protected POST request contract'
         assert.equal(request.options.cache, 'no-store');
         assert.equal(request.options.headers['X-CSRF-TOKEN'], 'csrf-token');
         assert.equal(request.options.headers.Accept, 'application/json');
-        assert.equal(state.manualPassword, 'temporary-password-value');
-        assert.equal(state.revealed, true);
-        assert.equal(state.passwordVisible, false);
+        assert.equal(state.fallbackPassword, '');
+        assert.equal(state.copied, true);
+        assert.match(state.message, /berhasil disalin/);
+    } finally {
+        globalThis.fetch = originalFetch;
+        restoreWindow();
+        restoreNavigator();
+    }
+});
+
+test('reports expired temporary password (410) as a message instead of copying', async () => {
+    const originalFetch = globalThis.fetch;
+
+    globalThis.fetch = async () => {
+        return {
+            status: 410,
+            ok: false,
+        };
+    };
+
+    try {
+        const state = temporaryPasswordCopy({ url: '/admin/pegawai/1/password-sementara', csrf: 'csrf-token' });
+
+        await state.copyTemporaryPassword();
+
+        assert.equal(state.copied, false);
+        assert.match(state.message, /sudah kedaluwarsa/);
     } finally {
         globalThis.fetch = originalFetch;
     }
 });
 
-test('copies the revealed password without clearing the manual fallback field', async () => {
-    let copiedValue;
-    const restoreNavigator = replaceGlobal('navigator', {
-        clipboard: {
-            writeText: async value => {
-                copiedValue = value;
-            },
-        },
-    });
-    const restoreWindow = replaceGlobal('window', { isSecureContext: true });
+test('reports server errors as a message instead of copying', async () => {
+    const originalFetch = globalThis.fetch;
+
+    globalThis.fetch = async () => {
+        return {
+            status: 500,
+            ok: false,
+        };
+    };
 
     try {
-        const state = temporaryPasswordCopy({ url: '/unused', csrf: 'csrf-token' });
-        state.manualPassword = 'temporary-password-value';
+        const state = temporaryPasswordCopy({ url: '/admin/pegawai/1/password-sementara', csrf: 'csrf-token' });
 
-        await state.copyManualPassword();
+        await state.copyTemporaryPassword();
 
-        assert.equal(copiedValue, 'temporary-password-value');
-        assert.equal(state.manualPassword, 'temporary-password-value');
-        assert.match(state.message, /berhasil disalin/);
+        assert.equal(state.copied, false);
+        assert.match(state.message, /belum dapat dimuat/);
     } finally {
-        restoreWindow();
-        restoreNavigator();
+        globalThis.fetch = originalFetch;
     }
 });
 
@@ -108,57 +135,23 @@ test('keeps a visible manual-copy fallback when clipboard writing is unavailable
 
     try {
         const state = temporaryPasswordCopy({ url: '/unused', csrf: 'csrf-token' });
-        state.manualPassword = 'temporary-password-value';
-        state.$refs = {
-            manualPasswordInput: {
-                focus() {},
-                select() {},
-            },
-        };
+        state.$refs = {};
         state.$nextTick = callback => callback();
 
-        await state.copyManualPassword();
+        globalThis.fetch = async () => ({
+            ok: true,
+            json: async () => ({ password: 'fallback-password-value' }),
+        });
 
-        assert.equal(state.passwordVisible, true);
-        assert.equal(state.manualPassword, 'temporary-password-value');
+        await state.copyTemporaryPassword();
+
+        assert.equal(state.fallbackPassword, 'fallback-password-value');
+        assert.equal(state.copied, false);
         assert.match(state.message, /Clipboard tidak tersedia/);
     } finally {
+        globalThis.fetch = undefined;
         restoreDocument();
         restoreWindow();
         restoreNavigator();
     }
 });
-
-test('fetches and copies temporary password in a single streamlined action', async () => {
-    let copiedValue;
-    const originalFetch = globalThis.fetch;
-    const restoreNavigator = replaceGlobal('navigator', {
-        clipboard: {
-            writeText: async value => {
-                copiedValue = value;
-            },
-        },
-    });
-    const restoreWindow = replaceGlobal('window', { isSecureContext: true });
-
-    globalThis.fetch = async (url, options) => {
-        return {
-            ok: true,
-            json: async () => ({ password: 'streamlined-pass-123' }),
-        };
-    };
-
-    try {
-        const state = temporaryPasswordCopy({ url: '/admin/pegawai/1/password-sementara', csrf: 'csrf-token' });
-        await state.copyTemporaryPassword();
-
-        assert.equal(copiedValue, 'streamlined-pass-123');
-        assert.equal(state.copied, true);
-        assert.match(state.message, /berhasil disalin/);
-    } finally {
-        globalThis.fetch = originalFetch;
-        restoreWindow();
-        restoreNavigator();
-    }
-});
-

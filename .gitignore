@@ -48,3 +48,5 @@ node_modules/
 /playwright/.auth/
 .superpowers/
 /e2e/baseline-shots/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

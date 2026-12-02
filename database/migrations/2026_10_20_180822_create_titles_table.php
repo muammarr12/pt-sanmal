@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('titles', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
+            $table->string('code', 50)->nullable()->unique();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

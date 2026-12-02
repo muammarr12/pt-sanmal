@@ -21,10 +21,10 @@ test('reset approved password page renders on brand panel', function () {
     $response = $this->get(route('password-reset.show', ['token' => $token]));
 
     $response->assertOk()
-        ->assertSee('Buat password baru', false)
+        ->assertSee('Buat kata sandi baru', false)
         ->assertSee('name="password"', false)
         ->assertSee('name="password_confirmation"', false)
-        ->assertSee('Simpan password', false)
+        ->assertSee('Simpan kata sandi', false)
         ->assertSee('bg-sanmal-brand-blue-deep', false);
 });
 

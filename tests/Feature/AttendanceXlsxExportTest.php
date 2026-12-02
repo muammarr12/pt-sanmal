@@ -1,6 +1,7 @@
 <?php
 
 use App\Data\Attendance\AttendanceFilterData;
+use App\Enums\AttendanceExportProfile;
 use App\Enums\AttendanceType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -105,12 +106,14 @@ it('exports a readable payroll summary and retains all events for a matching adm
         Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
         'Asia/Makassar',
         new AttendanceFilterData(attendanceType: AttendanceType::ClockIn->value),
+        includePhotos: true,
+        profile: AttendanceExportProfile::AdminAttendance,
     );
     $path = tempnam(sys_get_temp_dir(), 'xlsx-payroll-');
     file_put_contents($path, Excel::raw($workbook, Maatwebsite\Excel\Excel::XLSX));
     $spreadsheet = IOFactory::load($path);
-    $summary = $spreadsheet->getSheetByName('Ringkasan');
-    $detail = $spreadsheet->getSheetByName('Detail');
+    $summary = $spreadsheet->getSheetByName('Kehadiran');
+    $detail = $spreadsheet->getSheetByName('BuktiLapangan');
     $detailHeadings = array_map(
         static fn (int $column): string => (string) $detail->getCell(Coordinate::stringFromColumnIndex($column).'1')->getValue(),
         range(1, $detail->getHighestColumn() ? Coordinate::columnIndexFromString($detail->getHighestColumn()) : 1),
@@ -130,7 +133,8 @@ it('exports a readable payroll summary and retains all events for a matching adm
 
 it('defaults the admin export to the current month and names the file accordingly', function () {
     $today = Carbon::now('Asia/Makassar')->startOfDay();
-    $period = $today->copy()->startOfMonth()->format('Ymd').'-'.$today->format('Ymd');
+    $employee = xlsxExportEmployee('Pegawai Bulan Ini');
+    xlsxExportSession($employee, $today->copy()->setTime(1, 0, 0)->toDateTimeString(), $today->copy()->setTime(9, 0, 0)->toDateTimeString());
 
     $response = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export'));
     expect($response->getStatusCode())->toBe(200)
@@ -144,13 +148,12 @@ it('exports multi-sheet workbooks after the XLSX cell cache spills to disk', fun
 
     xlsxExportEmployee('Pegawai Uji Cache XLSX');
 
-    $response = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
+    $response = $this->actingAs(xlsxExportAdmin())->get(route('admin.rekap-harian.export', [
         'from' => '2026-01-01',
         'to' => '2026-06-30',
     ]));
     expect($response->getStatusCode())->toBe(200)
         ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-
 
 });
 
@@ -161,7 +164,6 @@ it('skips days before the employee joined date in the daily recap export', funct
         ->get(route('admin.rekap-harian.export', ['month' => '2026-11']));
     expect($text->getStatusCode())->toBe(200)
         ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-
 
 });
 
@@ -198,7 +200,6 @@ it('totals only valid finalized overtime and formats durations as hours and minu
     expect($text->getStatusCode())->toBe(200)
         ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
-
 });
 
 it('embeds a local selfie thumbnail, links the map, and records missing media as status only', function () {
@@ -225,11 +226,10 @@ it('embeds a local selfie thumbnail, links the map, and records missing media as
     ]);
 
     $xlsx = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-02', 'to' => '2026-11-02',
+        'from' => '2026-11-02', 'to' => '2026-11-02', 'include_photos' => 1,
     ]));
     expect($xlsx->getStatusCode())->toBe(200)
         ->and($xlsx->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-
 
 });
 
@@ -242,11 +242,10 @@ it('does not fail the export when the selfie file is missing from local storage'
     ]);
 
     $xlsx = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-02', 'to' => '2026-11-02',
+        'from' => '2026-11-02', 'to' => '2026-11-02', 'include_photos' => 1,
     ]));
     expect($xlsx->getStatusCode())->toBe(200)
         ->and($xlsx->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-
 
 });
 
@@ -259,6 +258,5 @@ it('labels administrative data without a snapshot as not historical', function (
     ]));
     expect($text->getStatusCode())->toBe(200)
         ->and($text->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-
 
 });

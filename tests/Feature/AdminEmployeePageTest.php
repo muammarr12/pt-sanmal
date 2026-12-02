@@ -540,3 +540,42 @@ it('denies non-admin access to employee show page', function () {
         ->get(route('admin.pegawai.show', $employee))
         ->assertStatus(403);
 });
+
+it('links index and edit views to employee show page and renders sanmal directory metrics', function () {
+    $employee = employeePageRecord('Pegawai Terhubung', 'EMP-LINK');
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.pegawai.index'))
+        ->assertOk()
+        ->assertSee('Direktori Pegawai')
+        ->assertSee('Total akun')
+        ->assertSee('Menunggu aktivasi')
+        ->assertDontSee('Akun sesuai filter aktif')
+        ->assertDontSee('Dapat login & absensi')
+        ->assertSee(route('admin.pegawai.show', $employee), false);
+
+    $this->get(route('admin.pegawai.edit', $employee))
+        ->assertOk()
+        ->assertSee('Detail akun')
+        ->assertSee(route('admin.pegawai.show', $employee), false);
+});
+
+it('renders working temporary password copy and rotation controls on employee show page', function () {
+    $employee = employeePageRecord('Pegawai Pending Show', 'EMP-PENDING-SHOW');
+    $employee->user->forceFill(['must_change_password' => true])->save();
+    EmployeeAccountCredential::create([
+        'user_id' => $employee->user_id,
+        'temporary_password_encrypted' => Crypt::encryptString('temp-secret-8'),
+        'temporary_password_expires_at' => now()->addHours(12),
+    ]);
+
+    $this->actingAs(employeePageAdmin())
+        ->get(route('admin.pegawai.show', $employee))
+        ->assertOk()
+        ->assertSee('Tindakan Aktivasi & Password')
+        ->assertSee('copyTemporaryPassword()', false)
+        ->assertSee('rotateConfirmOpen = true', false)
+        ->assertSee('id="rotate-temporary-password-dialog"', false)
+        ->assertDontSee('revealTemporaryPassword()', false)
+        ->assertDontSee('temp-secret-8');
+});

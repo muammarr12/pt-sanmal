@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="id">
     <head>
         @include('partials.head')
     </head>
     @php
     $employeeDialect = ($isEmployee ?? false) || request()->routeIs('my-dashboard', 'absensi', 'riwayat-absensi.*', 'permohonan.*', 'lembur.*', 'koreksi-absensi.*', 'profile.edit');
+    $hasMobileDock = ($sidebarEmployee ?? null) !== null || $employeeDialect;
 @endphp
-    <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $employeeDialect ? 'pb-28 lg:pb-0' : '' }}">
+    <body class="min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark dialect-{{ $employeeDialect ? 'employee' : 'admin' }} {{ $hasMobileDock ? 'pb-28 lg:pb-0' : '' }}">
         <flux:sidebar
             sticky
             collapsible
@@ -59,7 +60,7 @@
                                 {{ __('Riwayat') }}
                             </flux:sidebar.item>
                             <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('permohonan.*') ? 'sanmal-sidebar-active' : '' }}"
-                                icon="clipboard-document-list"
+                                icon="document-text"
                                 :href="route('permohonan.index')"
                                 :current="request()->routeIs('permohonan.*')"
                                 :badge="$unseenRequestDecisions > 0 ? $unseenRequestDecisions : null"
@@ -67,29 +68,27 @@
                             >
                                 {{ __('Permohonan Saya') }}
                             </flux:sidebar.item>
-                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('lembur.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('lembur.index') . '#riwayat-lembur'" :current="request()->routeIs('lembur.*')" wire:navigate>
+                            <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('lembur.*') ? 'sanmal-sidebar-active' : '' }}" icon="bolt" :href="route('lembur.index') . '#riwayat-lembur'" :current="request()->routeIs('lembur.*')" wire:navigate>
                                 {{ __('Lembur Saya') }}
                             </flux:sidebar.item>
                         </x-ui.sidebar-section>
                     @endif
 
-                    <x-ui.sidebar-section :heading="__('Operasional')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.kehadiran') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
-                            {{ __('Kehadiran') }}
-                        </flux:sidebar.item>
+                    <x-ui.sidebar-section :heading="__('Administrasi')">
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.rekap-harian*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar-days" :href="route('admin.rekap-harian')" :current="request()->routeIs('admin.rekap-harian*')" wire:navigate>
                             {{ __('Rekap Harian') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.kehadiran') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-check" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
+                            {{ __('Kehadiran') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.proyek.*') ? 'sanmal-sidebar-active' : '' }}" icon="briefcase" :href="route('admin.proyek.index')" :current="request()->routeIs('admin.proyek.*')" wire:navigate>
                             {{ __('Proyek') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
-                    <x-ui.sidebar-section :heading="__('Persetujuan')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pengajuan', 'admin.pengajuan.*') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.pengajuan')" :current="request()->routeIs('admin.pengajuan', 'admin.pengajuan.*')" wire:navigate>
-                            {{ __('Pengajuan') }}
-                        </flux:sidebar.item>
-                    </x-ui.sidebar-section>
+                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pengajuan', 'admin.pengajuan.*') ? 'sanmal-sidebar-active' : '' }}" icon="inbox-stack" :href="route('admin.pengajuan')" :current="request()->routeIs('admin.pengajuan', 'admin.pengajuan.*')" wire:navigate>
+                        {{ __('Pengajuan') }}
+                    </flux:sidebar.item>
 
                     <x-ui.sidebar-section :heading="__('Data Master')">
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.klien.*', 'admin.lokasi.*') ? 'sanmal-sidebar-active' : '' }}" icon="building-office-2" :href="route('admin.klien.index')" :current="request()->routeIs('admin.klien.*', 'admin.lokasi.*')" wire:navigate>
@@ -100,20 +99,11 @@
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
-                    <details
-                        class="group flex flex-col gap-0.5"
-                        aria-label="{{ __('Sistem') }}"
-                        @if (request()->routeIs('admin.audit-log.*')) open @endif
-                    >
-                        <summary aria-label="{{ __('Sistem') }}" class="flex min-h-11 list-none cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-sanmal-text-sidebar-muted hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:hover:bg-white/10 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:px-0 [&::-webkit-details-marker]:hidden">
-                            <span class="in-data-flux-sidebar-collapsed-desktop:hidden">{{ __('Sistem') }}</span>
-                            <flux:icon name="cog-6-tooth" class="hidden size-4 in-data-flux-sidebar-collapsed-desktop:block" aria-hidden="true" />
-                            <flux:icon name="chevron-down" class="size-4 shrink-0 transition-transform group-open:rotate-180 in-data-flux-sidebar-collapsed-desktop:hidden" aria-hidden="true" />
-                        </summary>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.audit-log.*') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-list" :href="route('admin.audit-log.index')" :current="request()->routeIs('admin.audit-log.*')" wire:navigate>
+                    <x-ui.sidebar-section :heading="__('Sistem')">
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.audit-log.*') ? 'sanmal-sidebar-active' : '' }}" icon="document-magnifying-glass" :href="route('admin.audit-log.index')" :current="request()->routeIs('admin.audit-log.*')" wire:navigate>
                             {{ __('Audit Log') }}
                         </flux:sidebar.item>
-                    </details>
+                    </x-ui.sidebar-section>
                 @elseif ($sidebarEmployee)
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('absensi') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('absensi')" :current="request()->routeIs('absensi')" wire:navigate>
                         {{ __('Absensi') }}
@@ -122,7 +112,7 @@
                         {{ __('Riwayat') }}
                     </flux:sidebar.item>
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('permohonan.*') ? 'sanmal-sidebar-active' : '' }}"
-                        icon="clipboard-document-list"
+                        icon="document-text"
                         :href="route('permohonan.index')"
                         :current="request()->routeIs('permohonan.*')"
                         :badge="$unseenRequestDecisions > 0 ? $unseenRequestDecisions : null"
@@ -130,7 +120,7 @@
                     >
                         {{ __('Permohonan') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('lembur.*') ? 'sanmal-sidebar-active' : '' }}" icon="clock" :href="route('lembur.index') . '#riwayat-lembur'" :current="request()->routeIs('lembur.*')" wire:navigate>
+                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('lembur.*') ? 'sanmal-sidebar-active' : '' }}" icon="bolt" :href="route('lembur.index') . '#riwayat-lembur'" :current="request()->routeIs('lembur.*')" wire:navigate>
                         {{ __('Lembur') }}
                     </flux:sidebar.item>
                 @endif
@@ -179,6 +169,7 @@
                                 <flux:menu.separator />
                             @endif
                             <flux:menu.item :href="route('profile.edit')" icon="user-circle" wire:navigate>{{ __('Profil') }}</flux:menu.item>
+                            <flux:menu.item :href="route('ekspor.index')" icon="arrow-down-tray" wire:navigate>{{ __('Pusat Unduhan') }}</flux:menu.item>
                             <flux:menu.item :href="route('security.edit')" icon="shield-check" wire:navigate>{{ __('Keamanan Akun') }}</flux:menu.item>
                             <flux:menu.separator />
                             <form method="POST" action="{{ route('logout') }}" class="w-full">
@@ -200,7 +191,7 @@
 
         {{ $slot }}
 
-        @if ($sidebarEmployee || $employeeDialect)
+        @if ($hasMobileDock)
             <x-ui.mobile-nav :unread-decisions="$unseenRequestDecisions ?? 0" />
         @endif
 

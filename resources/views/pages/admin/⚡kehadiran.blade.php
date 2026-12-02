@@ -623,8 +623,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         }
 
         return $active
-            ? 'Filter tambahan aktif: '.implode(' · ', $active)
-            : 'Filter tambahan: tidak ada; seluruh pegawai masuk dalam cakupan laporan.';
+            ? implode(' · ', $active)
+            : 'Tidak ada filter tambahan (seluruh pegawai dalam cakupan).';
     }
 }; ?>
 
@@ -737,6 +737,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             </div>
         @enderror
 
+        <x-admin.flash-message />
+
         @php
             $records = $this->records;
             $notYetPresent = $this->notYetPresent;
@@ -751,10 +753,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         @endphp
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Pegawai')" :value="number_format($employeeCount)" icon="users" tone="brand" hint="{{ __('Pegawai dalam cakupan filter') }}" />
-            <x-ui.metric :label="__('Hadir')" :value="number_format($presentEmployeeCount)" icon="check-circle" tone="brand" data-present-employee-count="{{ $presentEmployeeCount }}" hint="{{ __('Hadir pada tanggal terpilih') }}" />
-            <x-ui.metric :label="__('Perlu ditinjau')" :value="$findingWorkspace['failed'] ? '—' : number_format($activeFindingCount)" icon="exclamation-triangle" tone="warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}" hint="{{ __('Temuan aktif yang perlu diperiksa') }}" />
-            <x-ui.metric :label="__('Belum ada')" :value="$notYetPresent === null ? '—' : number_format($notYetPresent->count())" icon="clock" :tone="$notYetPresent === null || $notYetPresent->isEmpty() ? 'brand' : 'warning'" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}" hint="{{ __('Belum ada catatan pada tanggal terpilih') }}" />
+            <x-ui.metric :label="__('Pegawai')" :value="number_format($employeeCount)" icon="users" tone="brand" />
+            <x-ui.metric :label="__('Hadir')" :value="number_format($presentEmployeeCount)" icon="check-circle" tone="brand" data-present-employee-count="{{ $presentEmployeeCount }}" />
+            <x-ui.metric :label="__('Perlu ditinjau')" :value="$findingWorkspace['failed'] ? '—' : number_format($activeFindingCount)" icon="exclamation-triangle" tone="warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}" />
+            <x-ui.metric :label="__('Belum ada')" :value="$notYetPresent === null ? '—' : number_format($notYetPresent->count())" icon="clock" :tone="$notYetPresent === null || $notYetPresent->isEmpty() ? 'brand' : 'warning'" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}" />
         </section>
 
         @php
@@ -771,9 +773,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 <x-ui.export-button
                     :options="$this->exportOptions"
                     :summary="$this->exportFilterSummary"
-                    :confirm-title="__('Konfirmasi export rekap absensi')"
-                    :warning="__('Export menggunakan satu baris per pegawai per tanggal. Tanggal tanpa event absensi tetap disertakan. Periksa kembali cakupan sebelum melanjutkan.')"
+                    :confirm-title="__('Konfirmasi export log kehadiran')"
+                    :sheets="['Kehadiran']"
+                    evidence-sheet="BuktiLapangan"
+                    :sheet-note="__('Hanya memuat tanggal yang memiliki catatan absensi; hari tanpa catatan dilewati.')"
                     modal-id="attendance-export-mobile"
+                    :allow-photo-toggle="true"
+                    :allow-async="true"
+                    :default-include-photos="false"
                     class="!w-auto shrink-0"
                 />
             </x-slot:mobile-actions>
@@ -963,9 +970,14 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 <x-ui.export-button
                     :options="$this->exportOptions"
                     :summary="$this->exportFilterSummary"
-                    :confirm-title="__('Konfirmasi export rekap absensi')"
-                    :warning="__('Export menggunakan satu baris per pegawai per tanggal. Tanggal tanpa event absensi tetap disertakan. Periksa kembali cakupan sebelum melanjutkan.')"
+                    :confirm-title="__('Konfirmasi export log kehadiran')"
+                    :sheets="['Kehadiran']"
+                    evidence-sheet="BuktiLapangan"
+                    :sheet-note="__('Hanya memuat tanggal yang memiliki catatan absensi; hari tanpa catatan dilewati.')"
                     modal-id="attendance-export-desktop"
+                    :allow-photo-toggle="true"
+                    :allow-async="true"
+                    :default-include-photos="false"
                     class="hidden md:block"
                 />
             </div>
@@ -1022,7 +1034,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
                                     <div class="col-span-2 w-full self-start">
                                         <flux:modal.trigger :name="'attendance-correction-'.$record->id">
-                                            <x-ui.button size="xs" variant="outline" class="min-h-10 w-full justify-center px-2.5 text-xs">
+                                            <x-ui.button size="sm" variant="outline" icon="clock" class="min-h-10 w-full justify-center whitespace-nowrap">
                                                 {{ __('Koreksi waktu') }}
                                             </x-ui.button>
                                         </flux:modal.trigger>
@@ -1034,7 +1046,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                         href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex min-h-10 w-full self-start items-center justify-center rounded-md border border-sanmal-border bg-sanmal-surface-primary px-2.5 text-xs font-medium text-sanmal-link transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                                        class="inline-flex min-h-11 w-full self-start items-center justify-center rounded-md border border-sanmal-control-border bg-sanmal-surface-primary px-3 text-sm font-semibold text-sanmal-link transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                                     >
                                         {{ __('Peta') }}
                                     </a>
@@ -1042,7 +1054,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
 
                                 <div class="w-full self-start {{ $record->latitude !== null && $record->longitude !== null ? '' : 'col-span-2' }}">
                                     <flux:modal.trigger :name="'attendance-detail-'.$record->id">
-                                        <x-ui.button size="xs" variant="outline" icon="eye" class="min-h-10 w-full justify-center px-2.5 text-xs">
+                                        <x-ui.button size="sm" variant="outline" icon="eye" class="w-full justify-center">
                                             {{ __('Detail') }}
                                         </x-ui.button>
                                     </flux:modal.trigger>
@@ -1067,7 +1079,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             </div>
                             <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
                                 <p class="min-w-0 break-words text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $employee->user->name }}</p>
-                                <x-ui.badge color="neutral" icon="calendar">{{ __('Belum ada absensi') }}</x-ui.badge>
+                                <x-ui.badge color="neutral" icon="calendar">{{ __('Belum absen') }}</x-ui.badge>
                             </div>
                         </x-ui.card>
                     @endforeach
@@ -1089,12 +1101,12 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                     </flux:table.columns>
                     <flux:table.rows>
                         @forelse ($records as $record)
-                            <flux:table.row :key="$record->id">
+                            <flux:table.row :key="$record->id" class="transition-colors duration-150 hover:bg-sanmal-surface-secondary/60 dark:hover:bg-sanmal-surface-elevated-dark/60">
                                 <flux:table.cell data-label="Waktu" class="whitespace-normal px-3 py-3 sm:py-2">
-                                    <p class="font-medium text-[var(--sanmal-text-primary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y') }}</p>
-                                    <p class="text-xs text-[var(--sanmal-text-secondary)]">{{ $record->effectiveRecordedAtLocal()->format('H:i T') }}</p>
+                                    <p class="font-medium text-[var(--sanmal-text-primary)] sanmal-numeric">{{ $record->effectiveRecordedAtLocal()->format('d M Y') }}</p>
+                                    <p class="text-xs text-[var(--sanmal-text-secondary)] sanmal-numeric">{{ $record->effectiveRecordedAtLocal()->format('H:i T') }}</p>
                                     @if ($record->approvedCorrection)
-                                        <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('Asli:') }} {{ $record->recordedAtLocal()->format('d M, H:i T') }}</p>
+                                        <p class="mt-1 text-xs text-[var(--sanmal-text-muted)] sanmal-numeric">{{ __('Sebelumnya:') }} {{ $record->recordedAtLocal()->format('d M, H:i T') }}</p>
                                     @endif
                                 </flux:table.cell>
                                 <flux:table.cell data-label="Pegawai" class="px-3 py-3 sm:py-2" title="{{ $record->employee->user->name }}">
@@ -1150,7 +1162,15 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 <flux:table.cell data-label="Koreksi" class="px-3 py-3 sm:py-2" align="start">
                                     @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
                                         <flux:modal.trigger :name="'attendance-correction-'.$record->id">
-                                            <x-ui.button type="button" size="sm" variant="outline">{{ __('Koreksi waktu') }}</x-ui.button>
+                                            <x-ui.button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                icon="clock"
+                                                class="whitespace-nowrap"
+                                            >
+                                                {{ __('Koreksi waktu') }}
+                                            </x-ui.button>
                                         </flux:modal.trigger>
                                     @else
                                         —
@@ -1168,11 +1188,11 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                         @endforelse
 
                         @foreach (($notYetPresent ?? collect()) as $employee)
-                            <flux:table.row :key="'not-present-'.$employee->id">
+                            <flux:table.row :key="'not-present-'.$employee->id" class="transition-colors duration-150 hover:bg-sanmal-surface-secondary/60 dark:hover:bg-sanmal-surface-elevated-dark/60">
                                 <flux:table.cell data-label="Waktu" class="whitespace-nowrap px-3 py-3 sm:py-2">—</flux:table.cell>
-                                <flux:table.cell data-label="Pegawai" class="px-3 py-3 sm:py-2">{{ $employee->user->name }}</flux:table.cell>
+                                <flux:table.cell data-label="Pegawai" class="px-3 py-3 sm:py-2 font-medium text-[var(--sanmal-text-primary)]">{{ $employee->user->name }}</flux:table.cell>
                                 <flux:table.cell data-label="Jenis" class="px-3 py-3 sm:py-2">
-                                    <x-ui.badge color="neutral" icon="calendar">{{ __('Belum ada absensi') }}</x-ui.badge>
+                                    <x-ui.badge color="neutral" icon="calendar">{{ __('Belum absen') }}</x-ui.badge>
                                 </flux:table.cell>
                                 <flux:table.cell class="px-3 py-3 sm:py-2">—</flux:table.cell>
                                 <flux:table.cell class="px-3 py-3 sm:py-2">—</flux:table.cell>
@@ -1195,8 +1215,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                         </div>
                         <dl class="grid gap-3 rounded-lg bg-sanmal-surface-secondary p-4 text-sm">
                             <div>
-                                <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Waktu efektif') }}</dt>
-                                <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}</dd>
+                                <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Waktu tercatat') }}</dt>
+                                <dd class="mt-1 font-medium sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $record->effectiveRecordedAtLocal()->format('d M Y, H:i T') }}</dd>
                             </div>
                             <div>
                                 <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Jenis kerja') }}</dt>
@@ -1229,8 +1249,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             @endif
                             @if ($record->approvedCorrection)
                                 <div>
-                                    <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Waktu asli') }}</dt>
-                                    <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->recordedAtLocal()->format('d M Y · H:i T') }}</dd>
+                                    <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Waktu sebelumnya') }}</dt>
+                                    <dd class="mt-1 font-medium sanmal-numeric text-[var(--sanmal-text-primary)]">{{ $record->recordedAtLocal()->format('d M Y, H:i T') }}</dd>
                                 </div>
                             @endif
                         </dl>
@@ -1240,37 +1260,68 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                     </div>
                 </flux:modal>
                 @if (in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true) && $record->employee->user_id !== auth()->id())
-                    <flux:modal :name="'attendance-correction-'.$record->id" class="max-w-md">
-                        <form method="POST" action="{{ route('admin.kehadiran.correct-timestamp', $record) }}" class="grid gap-4">
+                    <flux:modal :name="'attendance-correction-'.$record->id" class="max-w-lg">
+                        <form method="POST" action="{{ route('admin.kehadiran.correct-timestamp', $record) }}" class="space-y-5">
                             @csrf
-                            <div>
-                                <flux:heading size="lg">{{ __('Koreksi timestamp') }}</flux:heading>
-                                <flux:text class="mt-1">{{ $record->employee->user->name }} · {{ $record->type->label() }}</flux:text>
+                            <div class="space-y-3 border-b border-sanmal-border pb-4 dark:border-sanmal-border-dark/60">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <flux:heading size="lg">{{ __('Ubah waktu absensi') }}</flux:heading>
+                                        <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
+                                            {{ __('Sesuaikan jam atau tanggal apabila terjadi kekeliruan pencatatan.') }}
+                                        </p>
+                                    </div>
+                                    <x-ui.badge color="neutral" :icon="$record->type === AttendanceType::ClockIn ? 'arrow-right' : 'arrow-left'">
+                                        {{ $record->type->label() }}
+                                    </x-ui.badge>
+                                </div>
+
+                                <div class="grid grid-cols-1 gap-3 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60 sm:grid-cols-2">
+                                    <div>
+                                        <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Pegawai') }}</p>
+                                        <p class="mt-0.5 font-semibold text-[var(--sanmal-text-primary)]">{{ $record->employee->user->name }}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Waktu saat ini') }}</p>
+                                        <p class="mt-0.5 font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">
+                                            {{ $record->effectiveRecordedAtLocal()->format('d M Y, H:i T') }}
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
-                            <x-ui.input
-                                type="datetime-local"
-                                name="recorded_at_local"
-                                :id="'recorded_at_local_'.$record->id"
-                                :label="__('Waktu efektif')"
-                                :value="$record->effectiveRecordedAtLocal()->format('Y-m-d\TH:i')"
-                                required
-                            />
-                            <x-ui.textarea
-                                name="reason"
-                                :id="'reason_'.$record->id"
-                                :label="__('Alasan wajib')"
-                                required
-                                minlength="5"
-                                maxlength="2000"
-                                rows="3"
-                            />
-                            <div class="grid gap-1 rounded-lg border border-sanmal-warning/25 bg-sanmal-warning/5 p-3">
-                                <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Koreksi akan langsung diterapkan setelah disimpan.') }}</p>
-                                <p class="text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Timestamp asli tetap tersimpan dan perubahan tercatat dalam audit log.') }}</p>
+
+                            <div class="space-y-4">
+                                <x-ui.input
+                                    type="datetime-local"
+                                    name="recorded_at_local"
+                                    :id="'recorded_at_local_'.$record->id"
+                                    :label="__('Jam & tanggal yang benar')"
+                                    :value="$record->effectiveRecordedAtLocal()->format('Y-m-d\TH:i')"
+                                    required
+                                />
+
+                                <x-ui.textarea
+                                    name="reason"
+                                    :id="'reason_'.$record->id"
+                                    :label="__('Alasan perubahan')"
+                                    :placeholder="__('Contoh: Pegawai lupa melakukan absen pulang karena kendala jaringan...')"
+                                    required
+                                    minlength="5"
+                                    maxlength="2000"
+                                    rows="3"
+                                />
                             </div>
-                            <div class="flex justify-end gap-2">
-                                <flux:modal.close><x-ui.button type="button" variant="outline">{{ __('Batal') }}</x-ui.button></flux:modal.close>
-                                <x-ui.button type="submit" variant="primary">{{ __('Simpan koreksi') }}</x-ui.button>
+
+                            <div class="flex items-start gap-2.5 rounded-xl border border-sanmal-warning/30 bg-sanmal-warning/10 p-3.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
+                                <flux:icon name="information-circle" class="mt-0.5 size-4 shrink-0 text-[var(--sanmal-warning-text)]" />
+                                <p>{{ __('Waktu absensi akan langsung diperbarui setelah disimpan, sementara riwayat waktu sebelumnya tetap tercatat.') }}</p>
+                            </div>
+
+                            <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                                <flux:modal.close>
+                                    <x-ui.button type="button" variant="outline" class="w-full sm:w-auto">{{ __('Batal') }}</x-ui.button>
+                                </flux:modal.close>
+                                <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">{{ __('Simpan koreksi') }}</x-ui.button>
                             </div>
                         </form>
                     </flux:modal>

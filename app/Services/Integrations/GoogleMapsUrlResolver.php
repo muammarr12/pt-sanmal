@@ -9,6 +9,25 @@ class GoogleMapsUrlResolver
     private const MAX_REDIRECTS = 6;
 
     /**
+     * Build a canonical Google Maps destination URL from a stored URL or coordinate pair.
+     */
+    public static function destinationUrl(?string $googleMapsUrl, string|float|int|null $latitude, string|float|int|null $longitude): ?string
+    {
+        if (filled($googleMapsUrl)) {
+            return trim((string) $googleMapsUrl);
+        }
+
+        if ($latitude === null || $latitude === '' || $longitude === null || $longitude === '') {
+            return null;
+        }
+
+        return 'https://www.google.com/maps/search/?'.http_build_query([
+            'api' => 1,
+            'query' => number_format((float) $latitude, 6, '.', '').','.number_format((float) $longitude, 6, '.', ''),
+        ]);
+    }
+
+    /**
      * @return list<array{latitude:float,longitude:float,label:string,source_label:string}>|null
      */
     public function resolve(string $url): ?array

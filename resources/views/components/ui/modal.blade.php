@@ -39,15 +39,15 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
     >
-        <header class="flex shrink-0 items-start justify-between gap-4">
-            <h2 id="{{ $id }}-title" class="text-lg font-semibold">{{ $title }}</h2>
+        <header class="flex shrink-0 items-start justify-between gap-4 border-b border-sanmal-border/70 pb-3.5">
+            <h2 id="{{ $id }}-title" class="text-lg font-semibold text-sanmal-ink">{{ $title }}</h2>
             <x-ui.button type="button" variant="ghost" icon="x-mark" square aria-label="{{ __('Tutup') }}" x-on:click="{{ $model }} = false" />
         </header>
 
         <div class="min-h-0 min-w-0 overflow-y-auto">{{ $slot }}</div>
 
         @isset($actions)
-            <footer class="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
+            <footer class="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2 border-t border-sanmal-border/70 pt-3.5">
                 {{ $actions }}
             </footer>
         @endisset

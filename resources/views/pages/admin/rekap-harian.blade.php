@@ -16,8 +16,8 @@
         <x-admin.flash-message />
 
         <section aria-label="{{ __('Ringkasan rekap harian') }}" class="grid grid-cols-2 gap-2 sm:gap-3">
-            <x-ui.metric :label="__('Pegawai')" :value="number_format($rows->total())" icon="users" tone="brand" hint="{{ __('Satu baris untuk setiap pegawai') }}" />
-            <x-ui.metric :label="__('Tanggal')" :value="\Illuminate\Support\Carbon::parse($date)->format('d M Y')" icon="calendar" tone="neutral" hint="{{ __('Kalender perusahaan (WITA)') }}" />
+            <x-ui.metric :label="__('Pegawai')" :value="number_format($rows->total())" icon="users" tone="brand" />
+            <x-ui.metric :label="__('Tanggal')" :value="\Illuminate\Support\Carbon::parse($date)->format('d M Y')" icon="calendar" tone="neutral" />
         </section>
 
         <x-admin.filter-panel collapsible class="w-full min-w-0">

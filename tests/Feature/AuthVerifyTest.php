@@ -10,9 +10,9 @@ test('verify email page renders on brand panel', function () {
     $response = $this->actingAs($user)->get(route('verification.notice'));
 
     $response->assertOk()
-        ->assertSee('Verifikasi email Anda', false)
-        ->assertSee('Kirim tautan verifikasi ke alamat email Anda, lalu buka tautan tersebut untuk melanjutkan.', false)
-        ->assertSee('Kirim ulang email verifikasi', false)
+        ->assertSee('Verifikasi alamat email', false)
+        ->assertSee('Kirim tautan verifikasi, lalu buka tautan yang kami kirim ke email Anda.', false)
+        ->assertSee('Kirim ulang tautan verifikasi', false)
         ->assertSee('Keluar', false)
         ->assertSee('bg-sanmal-brand-blue-deep', false);
 });

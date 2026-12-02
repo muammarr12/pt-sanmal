@@ -48,9 +48,55 @@ export default function locationAddressPicker(config) {
         candidates: [],
         resolvingUrl: false,
         reverseGeocoding: false,
+        copiedLink: false,
         error: '',
         status: '',
         addressRevision: 0,
+
+        previewMapsUrl() {
+            const rawUrl = String(this.googleMapsUrl ?? '').trim();
+
+            if (rawUrl && /^https:\/\//i.test(rawUrl)) {
+                return rawUrl;
+            }
+
+            if (this.hasCoordinates()) {
+                const lat = Number(this.latitude).toFixed(6);
+                const lng = Number(this.longitude).toFixed(6);
+
+                return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
+            }
+
+            return '';
+        },
+
+        async copyPreviewMapsUrl() {
+            const url = this.previewMapsUrl();
+            if (!url) return;
+
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(url);
+                } else {
+                    const helper = document.createElement('textarea');
+                    helper.value = url;
+                    helper.setAttribute('readonly', '');
+                    helper.style.position = 'fixed';
+                    helper.style.opacity = '0';
+                    document.body.appendChild(helper);
+                    helper.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(helper);
+                }
+
+                this.copiedLink = true;
+                setTimeout(() => {
+                    this.copiedLink = false;
+                }, 2000);
+            } catch {
+                this.error = 'Gagal menyalin link Maps. Salin langsung dari kolom Google Maps URL.';
+            }
+        },
 
         hasCoordinates() {
             if (this.latitude === '' || this.longitude === '') return false;
@@ -72,6 +118,10 @@ export default function locationAddressPicker(config) {
                 const point = parseCoordinateInput(this.coordinateInput);
                 this.setCoordinates(point.latitude, point.longitude);
                 this.status = 'Koordinat berhasil dikonversi ke Decimal Degrees.';
+
+                if (!String(this.address ?? '').trim() && this.reverseUrl) {
+                    this.reverseGeocode();
+                }
             } catch (error) {
                 this.error = error.message || 'Format koordinat tidak dikenali.';
             }
@@ -134,6 +184,10 @@ export default function locationAddressPicker(config) {
         chooseCandidate(candidate) {
             this.setCoordinates(candidate.latitude, candidate.longitude);
             this.status = `Menggunakan ${candidate.source_label}. Pastikan titik ini adalah lokasi yang benar.`;
+
+            if (!String(this.address ?? '').trim() && this.reverseUrl) {
+                this.reverseGeocode();
+            }
         },
 
         async reverseGeocode() {

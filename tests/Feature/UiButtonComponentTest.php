@@ -120,3 +120,24 @@ it('forwards interactive attributes exactly once to the rendered control', funct
         ->and(substr_count($rendered, 'data-test="save"'))->toBe(1)
         ->and(substr_count($rendered, 'w-full'))->toBe(1);
 });
+
+it('gives both sm and base non-square buttons the 44px touch-target class', function () {
+    $sm = (string) $this->blade('<x-ui.button size="sm">Simpan</x-ui.button>');
+    $base = (string) $this->blade('<x-ui.button size="base">Simpan</x-ui.button>');
+
+    expect($sm)->toContain('sanmal-button-default');
+    expect($base)->toContain('sanmal-button-default');
+});
+
+it('applies dedicated destructive styling classes for red ghost and outline buttons', function () {
+    $ghostDanger = (string) $this->blade('<x-ui.button variant="ghost" color="red">Batalkan</x-ui.button>');
+    $outlineDanger = (string) $this->blade('<x-ui.button variant="outline" color="red">Batalkan</x-ui.button>');
+
+    expect($ghostDanger)
+        ->toContain('sanmal-button-ghost-danger')
+        ->not->toContain('sanmal-button-ghost ');
+
+    expect($outlineDanger)
+        ->toContain('sanmal-button-outline-danger')
+        ->not->toContain('sanmal-button-secondary');
+});

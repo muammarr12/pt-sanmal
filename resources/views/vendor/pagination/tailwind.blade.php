@@ -37,9 +37,9 @@
     };
 
     $containerClass = match ($variant) {
-        'integrated' => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 w-full',
-        'minimal' => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1 py-1 w-full',
-        default => 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border-0 bg-transparent shadow-none px-1 py-1 sm:border sm:border-sanmal-border sm:bg-sanmal-surface-card sm:px-3 sm:py-2 sm:shadow-[var(--shadow-sanmal-card)] dark:sm:border-sanmal-border-dark/60 dark:sm:bg-sanmal-surface-card-dark '.($isCompact ? '' : 'sm:px-4 sm:py-3'),
+        'integrated' => 'flex flex-col items-stretch gap-x-4 gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between w-full',
+        'minimal' => 'flex flex-col items-stretch gap-x-4 gap-y-2 px-1 py-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between w-full',
+        default => 'flex flex-col items-stretch gap-x-4 gap-y-2 rounded-lg border-0 bg-transparent shadow-none px-1 py-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:border sm:border-sanmal-border sm:bg-sanmal-surface-card sm:px-3 sm:py-2 sm:shadow-[var(--shadow-sanmal-card)] dark:sm:border-sanmal-border-dark/60 dark:sm:bg-sanmal-surface-card-dark '.($isCompact ? '' : 'sm:px-4 sm:py-3'),
     };
 @endphp
 
@@ -51,7 +51,7 @@
             <p class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Tidak ada data') }}</p>
         @endif
 
-        <ul class="flex flex-wrap items-center justify-end gap-1">
+        <ul class="flex flex-wrap items-center justify-center gap-1 sm:justify-end">
             {{-- Halaman Pertama --}}
             @if ($onFirstPage)
                 <li>

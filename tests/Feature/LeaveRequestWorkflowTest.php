@@ -132,7 +132,7 @@ it('sorts the employee request list through a Flux Livewire table and resets pag
         ->assertSee('Permohonan')
         ->assertSee('Tanggal pengajuan')
         ->assertSee('overflow-x-auto', false)
-        ->assertSee('min-w-[76rem]', false)
+        ->assertDontSee('min-w-[76rem]', false)
         ->assertSee('wire:click="sort(\'reference\')"', false)
         ->call('setPage', 2)
         ->assertSet('paginators.page', 2)

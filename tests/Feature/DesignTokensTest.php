@@ -192,3 +192,35 @@ test('attendance action buttons keep readable contrast in both themes', function
 
     expect($contrast)->toBeGreaterThanOrEqual(4.5);
 });
+
+test('badges are styled as compact non-interactive pills distinct from tactile buttons', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)
+        ->toContain('.sanmal-badge-dialect {')
+        ->toContain('cursor: default;')
+        ->toContain('border-radius: 9999px !important;')
+        ->toContain('font-size: 0.75rem !important;')
+        ->toContain('.dialect-admin .sanmal-badge-dialect.sanmal-badge-success')
+        ->toContain('background-color: var(--sanmal-success-surface) !important;')
+        ->toContain('[data-flux-button]:not(:disabled, [disabled])')
+        ->toContain('cursor: pointer;');
+
+    expect($css)->not->toContain('.dialect-admin .sanmal-badge-success { background-color: transparent !important;');
+});
+
+test('buttons keep crisp dark-mode states, tactile press, and clean desktop table proportions', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+    $pressedSection = str($css)->between('/* Pressed feedback uses an inset surface', '/* Filter pill status')->toString();
+
+    expect($css)
+        ->toContain(':is(table, [data-flux-table]) .sanmal-button-default')
+        ->toContain('.sanmal-button-ghost-danger')
+        ->toContain('.sanmal-button-outline-danger')
+        ->toContain('transform: scale(0.985);')
+        ->toContain('[data-flux-button][data-loading]')
+        ->not->toContain('.dark .sanmal-button-secondary :where(*)');
+
+    expect($pressedSection)
+        ->not->toContain('--color-sanmal-brand-yellow-dark-hover');
+});

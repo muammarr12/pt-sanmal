@@ -9,24 +9,34 @@ use App\Actions\Employee\Administration\RotateTemporaryPassword;
 use App\Actions\Employee\Administration\UpdateEmployee;
 use App\Enums\AdminPosition;
 use App\Enums\EmployeePosition;
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
+use App\Exports\EmployeeDirectoryExport;
+use App\Models\AuditLog;
 use App\Models\Employee;
+use App\Models\PasswordResetRequest;
 use App\Notifications\AccountSecurityNotification;
 use App\Services\Employee\EmployeeNumberGenerator;
+use App\Support\Reporting\EmptyExportGuard;
+use App\Support\Reporting\ReportFileName;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 
 class AdminEmployeeController extends Controller
 {
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Employee::class);
         $sortColumns = [
             'account' => 'users.name',
             'number' => 'employees.employee_number',
@@ -68,12 +78,73 @@ class AdminEmployeeController extends Controller
             ->orderBy('employees.employee_number')
             ->paginate(20)->withQueryString();
 
-        return view('pages::admin.pegawai.index', compact('employees', 'sort', 'direction', 'metrics'));
+        $pendingResetCount = PasswordResetRequest::query()
+            ->when(
+                auth()->user()?->isAdmin(),
+                fn ($q) => $q->whereHas('user', fn ($u) => $u->where('role', UserRole::Employee->value)),
+            )
+            ->where('status', PasswordResetRequestStatus::Pending)
+            ->count();
+
+        return view('pages::admin.pegawai.index', compact('employees', 'sort', 'direction', 'metrics', 'pendingResetCount'));
+    }
+
+    public function export(Request $request): BinaryFileResponse|RedirectResponse
+    {
+        $this->authorize('viewAny', Employee::class);
+
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'string', Rule::in(['active', 'pending', 'inactive'])],
+        ]);
+
+        $term = trim((string) ($validated['q'] ?? ''));
+        $status = (string) ($validated['status'] ?? '');
+
+        $employees = Employee::query()
+            ->select('employees.*')
+            ->join('users', 'users.id', '=', 'employees.user_id')
+            ->with(['user', 'title'])
+            ->when(auth()->user()?->isAdmin(), fn ($query) => $query->where('users.role', UserRole::Employee->value))
+            ->when($term !== '', function ($query) use ($term): void {
+                $query->where(fn ($q) => $q
+                    ->where('employees.employee_number', 'like', "%{$term}%")
+                    ->orWhere('users.name', 'like', "%{$term}%")
+                    ->orWhere('users.email', 'like', "%{$term}%"));
+            })
+            ->when($status === 'active', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', false))
+            ->when($status === 'pending', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', true))
+            ->when($status === 'inactive', fn ($query) => $query->where('users.is_active', false))
+            ->orderBy('employees.employee_number')
+            ->get();
+
+        if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($employees->count())) {
+            return $emptyRedirect;
+        }
+
+        AuditLog::record(
+            auditable: $request->user(),
+            action: 'employee.directory_exported',
+            newValues: [
+                'count' => $employees->count(),
+                'status' => $status !== '' ? $status : 'all',
+                'search' => $term !== '' ? $term : null,
+            ],
+            userId: $request->user()->id,
+        );
+
+        $response = Excel::download(
+            EmployeeDirectoryExport::workbook($employees),
+            ReportFileName::admin('daftar-pegawai', 'terkini'),
+        );
+        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+
+        return $response;
     }
 
     public function create(EmployeeNumberGenerator $employeeNumberGenerator): View
     {
-        abort_unless(auth()->user()?->isSuperadmin(), 403);
+        $this->authorize('create', Employee::class);
 
         return view('pages::admin.pegawai.create', [
             'employeePositions' => EmployeePosition::cases(),
@@ -84,7 +155,7 @@ class AdminEmployeeController extends Controller
 
     public function store(Request $request, CreateEmployee $createEmployee, IssueEmployeeActivation $issueActivation): RedirectResponse
     {
-        abort_unless(auth()->user()?->isSuperadmin(), 403);
+        $this->authorize('create', Employee::class);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -101,19 +172,19 @@ class AdminEmployeeController extends Controller
 
         if (! $sent) {
             return redirect()->route('admin.pegawai.edit', $employee)
-                ->withErrors(['email' => 'Akun berhasil dibuat, tetapi tautan aktivasi belum terkirim. Salin password sementara di bawah dan sampaikan melalui saluran yang aman.']);
+                ->withErrors(['email' => 'Akun berhasil dibuat, tetapi tautan aktivasi belum terkirim. Gunakan kartu Kredensial awal pegawai untuk mengirim ulang tautan atau menyalin password sementara.']);
         }
 
         return redirect()->route('admin.pegawai.edit', $employee)
-            ->with('status', 'Akun berhasil dibuat. Tautan aktivasi telah dikirim ke email pegawai. Jika pegawai belum menerimanya, salin password sementara di bawah dan sampaikan melalui saluran yang aman.');
+            ->with('status', 'Akun berhasil dibuat. Tautan aktivasi telah dikirim ke email pegawai.');
     }
 
     public function edit(Employee $employee): View
     {
-        $this->authorizeAccountManagement($employee);
-        $employee->load(['user.accountCredential', 'user.accountActivation']);
+        $this->authorize('manage', $employee);
+        $employee->load(['user.accountCredential', 'user.accountActivation', 'title']);
 
-        $canManageRole = $this->canManageRole($employee);
+        $canManageRole = Gate::allows('manageRole', $employee);
 
         return view('pages::admin.pegawai.edit', [
             'employee' => $employee,
@@ -125,8 +196,9 @@ class AdminEmployeeController extends Controller
 
     public function show(Employee $employee): View
     {
-        $this->authorizeAccountManagement($employee);
-        $employee->load(['user.accountCredential', 'user.accountActivation']);
+        $this->authorize('manage', $employee);
+        $employee->load(['user.accountCredential', 'user.accountActivation', 'title']);
+        $employee->loadCount(['attendanceRecords', 'leaveRequests', 'overtimeRequests']);
 
         return view('pages::admin.pegawai.show', [
             'employee' => $employee,
@@ -139,9 +211,9 @@ class AdminEmployeeController extends Controller
         UpdateEmployee $updateEmployee,
         IssueEmployeeActivation $issueActivation,
     ): RedirectResponse {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $oldEmail = $employee->user->email;
-        $canManageRole = $this->canManageRole($employee);
+        $canManageRole = Gate::allows('manageRole', $employee);
         $roleRules = $canManageRole
             ? ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])]
             : ['prohibited'];
@@ -189,7 +261,7 @@ class AdminEmployeeController extends Controller
 
             if (! $sent) {
                 return redirect()->route('admin.pegawai.edit', $employee)
-                    ->withErrors(['email' => 'Perubahan akun tersimpan, tetapi tautan aktivasi belum terkirim. Salin password sementara di bawah dan sampaikan melalui saluran yang aman.']);
+                    ->withErrors(['email' => 'Perubahan akun tersimpan, tetapi tautan aktivasi belum terkirim. Gunakan kartu Kredensial awal pegawai untuk mengirim ulang tautan atau menyalin password sementara.']);
             }
 
             return redirect()->route('admin.pegawai.edit', $employee)
@@ -205,27 +277,6 @@ class AdminEmployeeController extends Controller
         }
 
         return redirect()->route('admin.pegawai.edit', $employee)->with('status', 'Data akun diperbarui.');
-    }
-
-    private function canManageRole(Employee $employee): bool
-    {
-        $actor = auth()->user();
-
-        return $actor !== null
-            && $actor->isSuperadmin()
-            && ! $employee->user->isSuperadmin()
-            && $actor->id !== $employee->user_id;
-    }
-
-    private function authorizeAccountManagement(Employee $employee): void
-    {
-        $actor = auth()->user();
-
-        abort_unless(
-            $actor?->isSuperadmin()
-                || ($actor?->isAdmin() && $employee->user->role === UserRole::Employee),
-            403,
-        );
     }
 
     private function notifyOldEmail(string $oldEmail, string $newEmail, int $userId): void
@@ -254,22 +305,22 @@ class AdminEmployeeController extends Controller
 
     public function revealTemporaryPassword(Employee $employee, RevealTemporaryPassword $revealPassword): JsonResponse
     {
-        $this->authorizeAccountManagement($employee);
-        $password = $revealPassword->handle($employee);
+        $this->authorize('manage', $employee);
+        $data = $revealPassword->handle($employee);
 
-        return response()->json(['password' => $password])
+        return response()->json($data)
             ->header('Cache-Control', 'no-store, private')
             ->header('Pragma', 'no-cache');
     }
 
     public function rotateTemporaryPassword(Employee $employee, RotateTemporaryPassword $rotatePassword, IssueEmployeeActivation $issueActivation): RedirectResponse
     {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $rotatePassword->handle($employee);
         $sent = $issueActivation->handle($employee->user);
 
         if (! $sent) {
-            return back()->withErrors(['email' => 'Password sementara berhasil diganti, tetapi tautan aktivasi belum terkirim. Salin password baru di bawah dan sampaikan melalui saluran yang aman.']);
+            return back()->withErrors(['email' => 'Password sementara berhasil diganti, tetapi tautan aktivasi belum terkirim. Gunakan kartu Kredensial awal pegawai untuk mengirim ulang tautan atau menyalin password baru.']);
         }
 
         return back()->with('status', 'Password sementara dirotasi dan tautan aktivasi baru dikirim.');
@@ -277,11 +328,11 @@ class AdminEmployeeController extends Controller
 
     public function resendActivation(Employee $employee, IssueEmployeeActivation $issueActivation): RedirectResponse
     {
-        $this->authorizeAccountManagement($employee);
+        $this->authorize('manage', $employee);
         $sent = $issueActivation->handle($employee->user);
 
         if (! $sent) {
-            return back()->withErrors(['email' => 'Email aktivasi gagal dikirim. Password sementara tetap dapat disalin oleh admin.']);
+            return back()->withErrors(['email' => 'Email aktivasi gagal dikirim. Coba kirim ulang. Jika password sementara masih berlaku, Anda dapat menyalinnya dari kartu Kredensial awal pegawai.']);
         }
 
         return back()->with('status', 'Tautan aktivasi baru telah dikirim. Tautan sebelumnya tidak lagi berlaku.');

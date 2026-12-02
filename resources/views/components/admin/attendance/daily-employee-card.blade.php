@@ -94,7 +94,7 @@
 
     <div class="mt-3 border-t border-sanmal-border pt-2">
         <flux:modal.trigger :name="$modalName">
-            <x-ui.button variant="ghost" icon="pencil-square" class="-ms-2 min-h-11 sm:min-h-9">
+            <x-ui.button variant="ghost" icon="pencil-square" class="-ms-2">
                 {{ __('Koreksi status harian') }}
             </x-ui.button>
         </flux:modal.trigger>

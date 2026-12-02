@@ -39,7 +39,7 @@
                 x-bind:aria-labelledby="isDesktop ? null : '{{ $id }}-title'"
                 tabindex="-1"
                 x-trap.noscroll="{{ $model }} && !isDesktop"
-                class="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-xl bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark md:my-0 md:max-h-none md:max-w-none md:gap-4 md:overflow-visible md:rounded-lg md:border-0 md:bg-sanmal-surface-card md:p-5 md:shadow-[var(--shadow-sanmal-card)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none"
+                class="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-xl border border-sanmal-border bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-[var(--shadow-sanmal-card)] dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark dark:shadow-none md:my-0 md:max-h-none md:max-w-none md:gap-4 md:overflow-visible md:rounded-lg md:border border-sanmal-border md:bg-sanmal-surface-card md:p-5 md:shadow-[var(--shadow-sanmal-card)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none"
             >
                 <header class="flex shrink-0 items-center justify-between gap-3">
                     <div class="min-w-0">

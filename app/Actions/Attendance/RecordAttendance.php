@@ -6,7 +6,6 @@ use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
-use App\Enums\SelfieSource;
 use App\Enums\SnapshotSource;
 use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
@@ -46,14 +45,9 @@ class RecordAttendance
         ?float $longitude,
         ?float $accuracy,
         UploadedFile $selfie,
-        SelfieSource $selfieSource,
         ?string $addressSnapshot = null,
         ?CarbonInterface $capturedAt = null,
     ): AttendanceRecord {
-        if ($selfieSource !== SelfieSource::Camera) {
-            $this->fail('selfieSource', 'Foto absensi harus diambil langsung dari kamera.');
-        }
-
         // Validasi ulang agar koordinat yang dikirim tetap lengkap dan memenuhi
         // batas akurasi. Seluruh bukti lokasi boleh kosong jika GPS gagal.
         AttendanceEvidence::validate([
@@ -67,7 +61,7 @@ class RecordAttendance
         try {
             return DB::transaction(function () use (
                 $employee, $type, $workType, $locationId, $projectId,
-                $latitude, $longitude, $accuracy, $selfie, $selfieSource, $addressSnapshot, $capturedAt, &$storedPath
+                $latitude, $longitude, $accuracy, $selfie, $addressSnapshot, $capturedAt, &$storedPath
             ) {
                 Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
 
@@ -165,7 +159,6 @@ class RecordAttendance
                     'location_status' => $latitude !== null && $longitude !== null && $accuracy !== null ? GeoLocationStatus::Captured : GeoLocationStatus::Unavailable,
                     'address_snapshot' => $addressSnapshot,
                     'selfie_path' => $storedPath,
-                    'selfie_source' => $selfieSource,
                 ]);
 
                 if ($type === AttendanceType::ClockIn) {

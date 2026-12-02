@@ -43,7 +43,6 @@ return new class extends Migration
             $table->string('location_status', 20)->default('captured');
             $table->string('address_snapshot', 500)->nullable();
             $table->string('selfie_path')->nullable();
-            $table->string('selfie_source', 10)->nullable();
 
             $table->string('drive_backup_status', 20)->default('pending');
             $table->string('drive_file_id')->nullable();

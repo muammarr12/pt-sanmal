@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 
 class RevealTemporaryPassword
 {
-    public function handle(Employee $employee): string
+    public function handle(Employee $employee): array
     {
-        return DB::transaction(function () use ($employee): string {
+        return DB::transaction(function () use ($employee): array {
             $user = User::query()->lockForUpdate()->findOrFail($employee->user_id);
             abort_unless($user->is_active && $user->must_change_password, 404);
 
@@ -22,13 +22,16 @@ class RevealTemporaryPassword
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            // Password kedaluwarsa tidak boleh dikirim ke browser dan tidak dicatat sebagai "revealed".
+            abort_if($credential->isExpired(), 410, 'Password sementara sudah kedaluwarsa.');
+
             $password = Crypt::decryptString($credential->temporary_password_encrypted);
 
             AuditLog::record($user, 'account.temporary_password.revealed', null, [
                 'revealed_to_user_id' => auth()->id(),
             ]);
 
-            return $password;
+            return ['password' => $password];
         });
     }
 }

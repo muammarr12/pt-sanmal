@@ -8,6 +8,7 @@ use App\Enums\OvertimeState;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -23,7 +24,7 @@ class CreateOvertimeRequest
             Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
 
             // Jadwal hanya menyimpan waktu mulai. Waktu selesai berasal dari clock-out aktual.
-            $openSession = app(\App\Queries\Attendance\AttendanceSessionQuery::class)->openSession($employee);
+            $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
             $timezone = $openSession?->timezone ?: RecordAttendance::DEFAULT_TIMEZONE;
 
             try {
@@ -38,7 +39,7 @@ class CreateOvertimeRequest
 
             if (
                 ! $openSession
-                && app(\App\Queries\Attendance\AttendanceSessionQuery::class)->hasClockInOnDate($employee, $scheduledStart->toDateString())
+                && app(AttendanceSessionQuery::class)->hasClockInOnDate($employee, $scheduledStart->toDateString())
             ) {
                 $this->fail('form', 'Sesi absensi pada tanggal tersebut sudah digunakan dan ditutup. Pengajuan lembur harus dibuat sebelum sesi berakhir.');
             }

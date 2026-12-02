@@ -58,6 +58,7 @@ class CreateEmployee
             EmployeeAccountCredential::create([
                 'user_id' => $user->id,
                 'temporary_password_encrypted' => Crypt::encryptString($temporaryPassword),
+                'temporary_password_expires_at' => now()->addHours(EmployeeAccountCredential::TEMPORARY_PASSWORD_TTL_HOURS),
             ]);
 
             return $employee->load('user');

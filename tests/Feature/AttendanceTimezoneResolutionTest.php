@@ -5,7 +5,6 @@ use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
-use App\Enums\SelfieSource;
 use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -138,7 +137,6 @@ it('stores the GPS-resolved session timezone and makes clock out inherit its anc
         longitude: 106.8456,
         accuracy: 15,
         selfie: timezoneResolutionPhoto(),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($clockIn->timezone)->toBe('Asia/Jakarta')
@@ -157,7 +155,6 @@ it('stores the GPS-resolved session timezone and makes clock out inherit its anc
         longitude: 140.6690,
         accuracy: 15,
         selfie: timezoneResolutionPhoto(),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($clockOut->timezone)->toBe('Asia/Jakarta')
@@ -188,7 +185,6 @@ it('ignores an office location timezone and derives its attendance date in WITA'
         longitude: 106.8456,
         accuracy: 15,
         selfie: timezoneResolutionPhoto(),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($record->timezone)->toBe('Asia/Makassar')
@@ -212,7 +208,6 @@ it('flags an onsite session for admin review when it uses the WITA fallback', fu
         longitude: null,
         accuracy: null,
         selfie: timezoneResolutionPhoto(),
-        selfieSource: SelfieSource::Camera,
     );
 
     $status = app(DailyAttendanceStatusService::class)->forEmployeeDate(
@@ -247,7 +242,6 @@ it('flags office attendance for review when GPS evidence is unavailable even tho
         longitude: null,
         accuracy: null,
         selfie: timezoneResolutionPhoto(),
-        selfieSource: SelfieSource::Camera,
     );
 
     $status = app(DailyAttendanceStatusService::class)->forEmployeeDate(

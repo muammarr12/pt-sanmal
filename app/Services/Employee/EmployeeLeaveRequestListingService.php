@@ -9,6 +9,7 @@ use App\Enums\OvertimeState;
 use App\Models\AttendanceCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use Illuminate\Support\Collection;
 
@@ -36,23 +37,25 @@ class EmployeeLeaveRequestListingService
             ->with(['leaveType', 'decidedBy'])
             ->get()
             ->each(function (LeaveRequest $item) use ($rows): void {
-                $code = $item->leaveType?->code ?? 'izin';
                 $rows->push((object) [
                     'source' => 'leave',
                     'source_id' => $item->id,
                     'reference' => 'IZ-'.str_pad((string) $item->id, 5, '0', STR_PAD_LEFT),
-                    'type' => in_array($code, ['izin', 'sakit', 'cuti'], true) ? $code : 'izin',
+                    'type' => $this->resolveLeaveCategory($item->leaveType),
                     'type_label' => $item->leaveType?->name ?? 'Jenis tidak tersedia',
                     'submitted_at' => $item->created_at,
                     'period_start' => $item->start_date?->toDateString(),
                     'period_end' => $item->end_date?->toDateString(),
                     'summary' => $item->reason,
+                    'meta_label' => null,
                     'status' => $item->status->value,
                     'status_label' => $item->status->label(),
                     'operational_status' => null,
                     'reviewer' => $item->decidedBy?->name,
                     'decided_at' => $item->decided_at,
                     'decision_note' => $item->decision_note,
+                    'attachment_url' => filled($item->attachment_path) ? route('permohonan.attachment', $item) : null,
+                    'attachment_name' => filled($item->attachment_path) ? basename($item->attachment_path) : null,
                     'cancelable' => $item->isPending(),
                     'cancel_route' => route('permohonan.cancel', $item),
                 ]);
@@ -73,12 +76,15 @@ class EmployeeLeaveRequestListingService
                     'period_start' => $start->toDateString(),
                     'period_end' => $start->toDateString(),
                     'summary' => $item->reason,
+                    'meta_label' => $start->format('H:i').($item->scheduledEndLocal() ? '–'.$item->scheduledEndLocal()->format('H:i') : ''),
                     'status' => $item->approval_status->value,
                     'status_label' => $item->approval_status->label(),
                     'operational_status' => $item->state->label(),
                     'reviewer' => $item->decidedBy?->name,
                     'decided_at' => $item->decided_at,
                     'decision_note' => $item->decision_note,
+                    'attachment_url' => null,
+                    'attachment_name' => null,
                     'cancelable' => in_array($item->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
                         && $item->start_record_id === null,
                     'cancel_route' => route('lembur.cancel', $item),
@@ -94,6 +100,7 @@ class EmployeeLeaveRequestListingService
                 $typeLabel = $item->requested_type instanceof AttendanceType
                     ? $item->requested_type->label()
                     : strtoupper(str_replace('_', ' ', (string) $item->requested_type));
+                $requestedTime = $item->requested_recorded_at?->format('d/m/Y H:i');
 
                 $rows->push((object) [
                     'source' => 'correction',
@@ -104,14 +111,16 @@ class EmployeeLeaveRequestListingService
                     'submitted_at' => $item->created_at,
                     'period_start' => $item->attendance_date?->toDateString(),
                     'period_end' => $item->attendance_date?->toDateString(),
-                    'summary' => $typeLabel.' · '
-                        .$item->requested_recorded_at?->format('d/m/Y H:i').' — '.$item->reason,
+                    'summary' => $item->reason,
+                    'meta_label' => trim($typeLabel.($requestedTime ? ' ('.$requestedTime.')' : '')),
                     'status' => $status,
                     'status_label' => $statusLabel,
                     'operational_status' => null,
                     'reviewer' => $item->reviewedBy?->name,
                     'decided_at' => $item->reviewed_at,
                     'decision_note' => $item->review_note,
+                    'attachment_url' => null,
+                    'attachment_name' => null,
                     'cancelable' => $item->status === AttendanceCorrectionStatus::Pending,
                     'cancel_route' => route('koreksi-absensi.cancel', $item),
                 ]);
@@ -182,9 +191,29 @@ class EmployeeLeaveRequestListingService
     {
         return [
             'total' => $rows->count(),
-            'pending' => $rows->where('status', LeaveRequestStatus::Pending)->count(),
-            'approved' => $rows->where('status', LeaveRequestStatus::Approved)->count(),
-            'rejected' => $rows->where('status', LeaveRequestStatus::Rejected)->count(),
+            'pending' => $rows->where('status', LeaveRequestStatus::Pending->value)->count(),
+            'approved' => $rows->where('status', LeaveRequestStatus::Approved->value)->count(),
+            'rejected' => $rows->where('status', LeaveRequestStatus::Rejected->value)->count(),
         ];
+    }
+
+    private function resolveLeaveCategory(?LeaveType $leaveType): string
+    {
+        if (! $leaveType) {
+            return 'izin';
+        }
+
+        $code = mb_strtolower((string) $leaveType->code);
+        $name = mb_strtolower((string) $leaveType->name);
+
+        if (str_contains($code, 'cuti') || str_starts_with($code, 'ct') || str_contains($name, 'cuti')) {
+            return 'cuti';
+        }
+
+        if (str_contains($code, 'sakit') || str_starts_with($code, 'sak') || str_contains($name, 'sakit')) {
+            return 'sakit';
+        }
+
+        return 'izin';
     }
 }

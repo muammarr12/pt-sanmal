@@ -153,11 +153,11 @@ it('shows employees without attendance only for a single-day unfiltered view', f
         ->test('pages::admin.kehadiran')
         ->set('dateFrom', '2026-11-02')
         ->set('dateTo', '2026-11-02')
-        ->assertSee('Belum ada absensi')
+        ->assertSee('Belum absen')
         ->assertSee('Pegawai Alpha')
         ->assertSee('Pegawai Beta')
         ->set('dateTo', '2026-11-03')
-        ->assertDontSee('Belum ada absensi');
+        ->assertDontSee('Belum absen');
 });
 
 it('hides the not-yet-present list when an employee filter is selected', function () {
@@ -170,7 +170,7 @@ it('hides the not-yet-present list when an employee filter is selected', functio
         ->set('dateFrom', '2026-11-02')
         ->set('dateTo', '2026-11-02')
         ->set('employeeId', (string) $employee->id)
-        ->assertDontSee('Belum ada absensi');
+        ->assertDontSee('Belum absen');
 });
 
 it('rejects non-manager access during Livewire requests', function () {
@@ -655,7 +655,7 @@ it('renders mobile attendance cards with a photo column, compact actions, and a 
         ->assertSee('Alamat GPS')
         ->assertSee('Koordinat GPS')
         ->assertSee('Jl. Kalibrasi No. 1, Makassar')
-        ->assertSee('Koreksi timestamp')
+        ->assertSee('Ubah waktu absensi')
         ->assertSee('attendance-correction-'.$record->id, false)
         ->assertSee(route('admin.kehadiran.correct-timestamp', $record), false);
 });
@@ -922,7 +922,7 @@ it('keeps the informational not-yet-present state separate from persisted findin
 
     Livewire::actingAs($admin)
         ->test('pages::admin.kehadiran')
-        ->assertSee('Belum ada absensi')
+        ->assertSee('Belum absen')
         ->assertDontSee('data-attendance-findings-section', false)
         ->assertDontSee('attendance-finding-cards', false);
 });
@@ -1102,9 +1102,8 @@ it('explains the immediate effect of direct timestamp corrections in the correct
     Livewire::actingAs(attendancePageAdmin())
         ->test('pages::admin.kehadiran')
         ->assertSee('Koreksi waktu')
-        ->assertSee('Koreksi timestamp')
-        ->assertSee('Koreksi akan langsung diterapkan setelah disimpan.')
-        ->assertSee('Timestamp asli tetap tersimpan dan perubahan tercatat dalam audit log.');
+        ->assertSee('Ubah waktu absensi')
+        ->assertSee('Waktu absensi akan langsung diperbarui setelah disimpan, sementara riwayat waktu sebelumnya tetap tercatat.');
 });
 
 it('keeps attendance activity headings readable and table rows compact', function () {

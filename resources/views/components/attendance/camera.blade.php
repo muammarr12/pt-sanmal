@@ -16,7 +16,7 @@
                 @if ($selfie && $selfie->isPreviewable())
                     <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau foto absensi" class="w-full max-w-xs rounded-lg object-cover" />
                     <div>
-                        <flux:button type="button" size="sm" icon="arrow-path" wire:click="retakeSelfie">{{ __('Foto ulang') }}</flux:button>
+                        <x-ui.button type="button" variant="outline" size="sm" icon="arrow-path" wire:click="retakeSelfie">{{ __('Foto ulang') }}</x-ui.button>
                     </div>
                 @endif
 
@@ -83,7 +83,7 @@
                                 class="max-w-full text-center text-xs text-white/80"
                                 :class="locationSnapshotFailed ? 'text-sanmal-danger-text' : 'text-white/80'"
                             ></p>
-                            <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                            <div class="flex shrink-0 items-center gap-6 sm:gap-8">
                                 <button
                                     type="button"
                                     x-show="! capturedUrl"

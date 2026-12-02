@@ -1,9 +1,18 @@
 <x-layouts::auth :title="__('Verifikasi email')">
-    <div class="flex flex-col gap-8">
+    <div class="flex flex-col gap-6">
         <x-auth-header
             :title="__('Verifikasi alamat email')"
-            :description="__('Konfirmasi alamat email yang terhubung ke akun pegawai Anda.')"
+            :description="__('Konfirmasi alamat email yang terhubung ke akun SanMal Anda.')"
         />
+
+        @if (auth()->check())
+            <x-auth.identity-badge
+                :name="auth()->user()->name"
+                :email="auth()->user()->email"
+                :code="auth()->user()->employee?->employee_number"
+                :avatar="auth()->user()->profilePhotoUrl()"
+            />
+        @endif
 
         @if (session('status') == 'verification-link-sent')
             <flux:callout variant="success" icon="check-circle">
@@ -17,11 +26,22 @@
             </flux:callout>
         @endif
 
-        <div class="flex flex-col gap-3">
-            <form method="POST" action="{{ route('verification.send') }}">
+        <x-auth.card class="space-y-3">
+            <form
+                method="POST"
+                action="{{ route('verification.send') }}"
+                x-data="authForm()"
+                x-on:submit="handleSubmit()"
+            >
                 @csrf
-                <x-ui.button type="submit" variant="primary" class="w-full min-h-12 text-base font-semibold">
-                    {{ __('Kirim ulang tautan verifikasi') }}
+                <x-ui.button
+                    type="submit"
+                    variant="primary"
+                    class="w-full min-h-12 text-base font-semibold"
+                    x-bind:disabled="submitting"
+                >
+                    <span x-show="!submitting">{{ __('Kirim ulang tautan verifikasi') }}</span>
+                    <span x-show="submitting" x-cloak>{{ __('Mengirim tautan…') }}</span>
                 </x-ui.button>
             </form>
 
@@ -31,6 +51,6 @@
                     {{ __('Keluar') }}
                 </x-ui.button>
             </form>
-        </div>
+        </x-auth.card>
     </div>
 </x-layouts::auth>

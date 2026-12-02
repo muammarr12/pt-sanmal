@@ -8,6 +8,7 @@ use App\Enums\PasswordResetRequestStatus;
 use App\Models\PasswordResetRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -29,6 +30,7 @@ class EmployeePasswordResetController extends Controller
     public function show(string $token): View
     {
         $resetRequest = PasswordResetRequest::query()
+            ->with('user')
             ->where('token_hash', hash('sha256', $token))
             ->first();
 
@@ -41,7 +43,17 @@ class EmployeePasswordResetController extends Controller
             404,
         );
 
-        return view('pages::auth.reset-approved-password', compact('token'));
+        $email = $resetRequest->user?->email ?? '';
+        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+        $maskedEmail = $local !== '' && $domain !== ''
+            ? Str::mask($local, '*', 2).' @'.$domain
+            : '';
+        $maskedEmail = str_replace(' @', '@', $maskedEmail);
+
+        return view('pages::auth.reset-approved-password', [
+            'token' => $token,
+            'maskedEmail' => $maskedEmail,
+        ]);
     }
 
     public function store(string $token, Request $request, CompleteEmployeePasswordReset $completePasswordReset): RedirectResponse

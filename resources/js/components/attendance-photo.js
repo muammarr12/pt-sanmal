@@ -94,8 +94,9 @@ function formatCaptureTimestamp(date) {
  * - watermarkWidth: batas lebar keseluruhan area watermark.
  * - timeSize: ukuran jam utama (font DIN Condensed jika tersedia).
  * - dateSize: ukuran tanggal dan hari.
- * - rowGap: jarak baris jam/tanggal ke nama pegawai.
- * - dateWeekdayGap: jarak vertikal tanggal ke hari.
+ * - rowGap: jarak blok jam/tanggal/hari ke nama pegawai.
+ * - getDateTimeBlockLayout(): jam + tanggal + hari adalah SATU blok. Tinggi blok dan posisi
+ *   tiap kolom di dalamnya dihitung di fungsi itu (lineGap = jarak tanggal ke hari).
  * - separatorGap: jarak nama dan event dari titik separator (kedua sisi sama).
  * - addressWidth: lebar maksimum alamat; teks akan wrap ke baris berikutnya.
  * - addressFooterGap: jarak alamat ke footer logo/nama perusahaan.
@@ -106,7 +107,7 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
     const watermarkWidth = Math.round(width * 0.72);
     const bottom = Math.max(8, Math.round(height * 0.025));
     // Logo ditempatkan pada footer agar tidak bersaing dengan informasi waktu.
-    const footerLogoWidth = Math.max(18, Math.round(width * 0.088));
+    const footerLogoWidth = Math.max(32, Math.round(Math.min(width, height) * 0.16));
     const footerLogoHeight = logo ? footerLogoWidth * (logo.height / logo.width) : footerLogoWidth * 0.40;
     const footerFontSize = Math.max(8, Math.round(Math.max(width, height) * 0.014));
     const footerGap = Math.max(4, Math.round(width * 0.008));
@@ -118,9 +119,10 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
     // - Jam memakai DIN Condensed jika font tersedia pada perangkat; fallback dipakai jika tidak.
     const timeSize = Math.max(19, Math.round(width * 0.064));
     const dateSize = Math.max(13, Math.round(width * 0.021));
-    const nameSize = Math.max(10, Math.round(width * 0.022));
     // Gunakan sisi terpanjang agar ukuran teks alamat konsisten pada foto portrait dan landscape.
     const addressSize = Math.max(11, Math.round(Math.max(width, height) * 0.018));
+    // Nama dan event selalu sedikit lebih besar dari alamat di semua orientasi.
+    const nameSize = Math.max(12, Math.round(addressSize * 1.15));
     const lineHeight = Math.ceil(addressSize * 1.18);
     const rightEdge = Math.min(width - marginX, marginX + watermarkWidth);
     const textWidth = rightEdge - marginX;
@@ -171,48 +173,36 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
     const nameBaseline = addressFirstBaseline - addressTopBaselineGap - addressSize;
 
     // TUNING WATERMARK:
-    // - rowGap mengatur jarak vertikal antara baris jam/tanggal dan nama pegawai.
-    //   Naikkan nilainya jika baris waktu masih terlalu dekat dengan nama.
+    // - rowGap mengatur jarak vertikal antara blok jam/tanggal/hari dan nama pegawai.
+    //   Naikkan nilainya jika blok waktu masih terlalu dekat dengan nama.
     const rowGap = Math.max(9, Math.round(nameSize * 0.75));
 
-    // - dateWeekdayGap mengatur jarak tanggal ke hari.
-    //   Nilai lebih besar menurunkan posisi hari; gunakan proporsi dateSize agar responsif.
-    const dateWeekdayGap = Math.max(10, Math.round(dateSize * 1.6));
-    const dateWeekdayHeight = dateSize * 2 + dateWeekdayGap;
-    const topRowHeight = Math.max(timeSize, dateWeekdayHeight);
-    const topRowY = nameBaseline - nameSize - rowGap - topRowHeight;
+    // Jam + tanggal + hari diperlakukan sebagai SATU blok. Tinggi blok dihitung sekali,
+    // lalu seluruh isinya digambar relatif terhadap sisi atas blok. Dengan begitu,
+    // perubahan ukuran font atau jarak internal tidak menggeser blok terhadap elemen lain.
+    const dateTimeLayout = getDateTimeBlockLayout({ timeSize, dateSize });
+    const dateTimeTop = nameBaseline - nameSize - rowGap - dateTimeLayout.height;
 
-    context.fillStyle = '#ffffff';
-    // DIN Condensed memberi angka yang lebih tinggi dan ramping untuk penanda waktu.
-    // Agar konsisten di semua perangkat, sediakan font DIN berlisensi sebagai webfont bila diperlukan.
-    context.font = '800 ' + timeSize + 'px "DIN Condensed", DIN, "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif';
-    const timeWidth = context.measureText(time).width;
-    context.fillText(time, textX, topRowY + timeSize);
-
-    const dividerX = textX + timeWidth + gap * 0.7;
-    context.shadowBlur = 0;
     const brandYellow = getComputedStyle(document.documentElement)
         .getPropertyValue('--color-sanmal-brand-yellow')
         .trim();
 
     if (!brandYellow) throw new Error('attendance-watermark-brand-color-unavailable');
 
-    context.fillStyle = brandYellow;
-    context.fillRect(
-        dividerX,
-        topRowY + Math.max(1, dateSize * 0.1),
-        Math.max(2, width * 0.003),
-        timeSize + dateSize * 0.48,
-    );
-
-    const dateX = dividerX + gap * 0.9;
-    context.shadowBlur = Math.max(2, width * 0.0025);
-    context.fillStyle = '#ffffff';
-    context.font = '600 ' + dateSize + 'px "Roboto Condensed", "Arial Narrow", Roboto, sans-serif';
-    const dateMaxWidth = Math.max(0, rightEdge - dateX);
-    context.fillText(dateParts, dateX, topRowY + dateSize, dateMaxWidth);
-    context.font = '400 ' + dateSize + 'px "Roboto Condensed", "Arial Narrow", Roboto, sans-serif';
-    context.fillText(weekday, dateX, topRowY + dateSize * 2 + dateWeekdayGap, dateMaxWidth);
+    drawDateTimeBlock(context, {
+        x: textX,
+        top: dateTimeTop,
+        maxRight: rightEdge,
+        layout: dateTimeLayout,
+        width,
+        gap,
+        time,
+        date: dateParts,
+        weekday,
+        timeSize,
+        dateSize,
+        brandYellow,
+    });
 
     context.font = '600 ' + nameSize + 'px "Roboto Condensed", "Arial Narrow", Roboto, sans-serif';
     context.fillStyle = '#ffffff';
@@ -273,6 +263,80 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
 
     context.restore();
 }
+
+/**
+ * Layout blok waktu: [ jam | tanggal ]
+ *                         [ hari    ]
+ *
+ * Mengembalikan tinggi total blok dan offset vertikal tiap kolom (relatif ke sisi atas blok).
+ * Kolom yang lebih pendek di-center di dalam blok, jadi jam dan kolom tanggal/hari
+ * selalu sejajar walau ukuran font atau lineGap diubah.
+ */
+function getDateTimeBlockLayout({ timeSize, dateSize }) {
+    // Jarak antara baris tanggal dan baris hari.
+    const lineGap = Math.max(10, Math.round(dateSize * 1.6));
+    const dateColumnHeight = dateSize * 2 + lineGap;
+    const height = Math.max(timeSize, dateColumnHeight);
+
+    return {
+        lineGap,
+        height,
+        timeTop: (height - timeSize) / 2,
+        dateTop: (height - dateColumnHeight) / 2,
+    };
+}
+
+/**
+ * Menggambar blok waktu dengan sisi atas di `top`. Tidak mengubah state canvas pemanggil.
+ * Divider kuning setinggi blok penuh, sehingga ikut menyesuaikan otomatis.
+ */
+function drawDateTimeBlock(context, {
+    x,
+    top,
+    maxRight,
+    layout,
+    width,
+    gap,
+    time,
+    date,
+    weekday,
+    timeSize,
+    dateSize,
+    brandYellow,
+}) {
+    const shadowBlur = Math.max(2, width * 0.0025);
+
+    context.save();
+
+    // Jam. DIN Condensed memberi angka yang lebih tinggi dan ramping untuk penanda waktu.
+    // Agar konsisten di semua perangkat, sediakan font DIN berlisensi sebagai webfont bila diperlukan.
+    context.fillStyle = '#ffffff';
+    context.shadowBlur = shadowBlur;
+    context.font = '800 ' + timeSize + 'px "DIN Condensed", DIN, "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif';
+    context.fillText(time, x, top + layout.timeTop + timeSize);
+    const timeWidth = context.measureText(time).width;
+
+    // Divider kuning setinggi seluruh blok.
+    const dividerX = x + timeWidth + gap * 0.7;
+    context.shadowBlur = 0;
+    context.fillStyle = brandYellow;
+    context.fillRect(dividerX, top, Math.max(2, width * 0.003), layout.height);
+
+    // Kolom tanggal (baris atas) dan hari (baris bawah).
+    const dateX = dividerX + gap * 0.9;
+    const dateMaxWidth = Math.max(0, maxRight - dateX);
+    const dateBaseline = top + layout.dateTop + dateSize;
+
+    context.shadowBlur = shadowBlur;
+    context.fillStyle = '#ffffff';
+    context.font = '600 ' + dateSize + 'px "Roboto Condensed", "Arial Narrow", Roboto, sans-serif';
+    context.fillText(date, dateX, dateBaseline, dateMaxWidth);
+    context.font = '400 ' + dateSize + 'px "Roboto Condensed", "Arial Narrow", Roboto, sans-serif';
+    context.fillText(weekday, dateX, dateBaseline + dateSize + layout.lineGap, dateMaxWidth);
+
+    context.restore();
+}
+
 function wrapText(context, text, maxWidth) {
     const words = String(text || '').split(/\s+/);
     const lines = [];

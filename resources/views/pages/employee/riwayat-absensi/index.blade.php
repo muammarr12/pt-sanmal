@@ -4,10 +4,13 @@
         gap="5"
         x-data="{
             detailOpen: false,
+            photoOpen: false,
             filterOpen: false,
             filterDesktopOpen: false,
             selectedEvent: null,
+            selectedPhoto: null,
             lastTrigger: null,
+            photoTrigger: null,
             openEvent(event, trigger) {
                 this.selectedEvent = event;
                 this.lastTrigger = trigger;
@@ -17,8 +20,17 @@
             closeEvent() {
                 this.detailOpen = false;
                 this.$nextTick(() => this.lastTrigger?.focus());
+            },
+            openPhoto(photo, trigger) {
+                this.selectedPhoto = photo;
+                this.photoTrigger = trigger;
+                this.photoOpen = true;
+            },
+            closePhoto() {
+                this.photoOpen = false;
             }
         }"
+        x-effect="if (!photoOpen && photoTrigger) { const trigger = photoTrigger; photoTrigger = null; $nextTick(() => trigger.focus()); }"
         x-on:keydown.escape.window="if (detailOpen) closeEvent()"
     >
         <x-ui.page-header
@@ -27,11 +39,13 @@
         >
         </x-ui.page-header>
 
+        <x-ui.flash-message />
+
         <div class="flex flex-col gap-3 sm:gap-5">
-        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-3 gap-2 sm:gap-3">
-            <x-ui.metric :label="__('Hari hadir')" :value="number_format($summary['present_days'])" icon="calendar" tone="brand" hint="{{ __('Hari berstatus hadir pada rentang tanggal') }}" />
-            <x-ui.metric :label="__('Absensi lengkap')" :value="number_format($summary['complete_days'])" icon="check-circle" tone="success" hint="{{ __('Masuk dan pulang tercatat') }}" />
-            <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($summary['needs_review_days'])" icon="exclamation-triangle" tone="warning" hint="{{ __('Hari dengan data yang perlu diperiksa') }}" />
+        <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+            <x-ui.metric :label="__('Hari hadir')" :value="number_format($summary['present_days'])" icon="calendar" tone="brand" class="col-span-2 sm:col-span-1" />
+            <x-ui.metric :label="__('Absensi lengkap')" :value="number_format($summary['complete_days'])" icon="check-circle" tone="success" />
+            <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($summary['needs_review_days'])" icon="exclamation-triangle" tone="warning" />
         </section>
 
         <x-ui.filter-panel
@@ -83,12 +97,27 @@
                     />
                 </div>
                 <div class="w-28 shrink-0 sm:w-auto">
+                    @php
+                        $historySummaryParts = array_filter([
+                            request('attendance_type') ? __('Jenis absensi').': '.request('attendance_type') : null,
+                            request('work_type') ? __('Jenis kerja').': '.request('work_type') : null,
+                        ]);
+                        $historySummary = $historySummaryParts !== []
+                            ? implode(' · ', $historySummaryParts)
+                            : __('Tidak ada filter tambahan.');
+                    @endphp
                     <x-ui.export-button
                         :options="$exportOptions"
+                        :summary="$historySummary"
                         :label="__('Ekspor')"
                         :confirm-label="__('Konfirmasi dan ekspor')"
                         :confirm-title="__('Konfirmasi ekspor riwayat absensi')"
-                        :warning="__('Ekspor memuat satu baris per tanggal yang memiliki catatan absensi. Periksa kembali rentang tanggal sebelum melanjutkan.')"
+                        :sheets="['RingkasanSaya', 'RiwayatHarian']"
+                        evidence-sheet="BuktiKehadiran"
+                        :sheet-note="__('RingkasanSaya merangkum total hari hadir, jam kerja, dan lembur; RiwayatHarian hanya memuat tanggal yang memiliki catatan absensi.')"
+                        :allow-photo-toggle="true"
+                        :allow-async="true"
+                        :default-include-photos="false"
                         class="w-full whitespace-nowrap sm:w-auto"
                     />
                 </div>
@@ -172,24 +201,43 @@
                                             'project' => $record->project_name_snapshot ? trim(($record->project_code_snapshot ? $record->project_code_snapshot.' · ' : '').$record->project_name_snapshot) : null,
                                             'address' => $record->address_snapshot ?: __('Alamat lokasi tidak tersedia'),
                                             'mapUrl' => $hasLocationCoordinates ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($record->latitude.','.$record->longitude) : null,
-                                            'photoUrl' => $record->selfie_path && ! $record->local_deleted_at ? route('riwayat-absensi.selfie', $record) : null,
-                                            'photoDownloadUrl' => $record->selfie_path ? route('riwayat-absensi.selfie.download', $record) : null,
-                                            'photoInDrive' => (bool) ($record->selfie_path && $record->local_deleted_at),
                                             'notes' => $record->notes,
                                             'hasCorrection' => $record->approvedCorrection !== null,
                                         ];
+                                        $photoPayload = $record->selfie_path ? [
+                                            'type' => $record->type->label(),
+                                            'recordedAt' => $record->effectiveRecordedAtLocal()->translatedFormat('d M Y, H:i'),
+                                            'url' => route('riwayat-absensi.selfie', $record),
+                                            'downloadUrl' => route('riwayat-absensi.selfie.download', $record),
+                                        ] : null;
                                     @endphp
                                     <li class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                                         <div class="flex min-w-0 items-start gap-3">
-                                            <span class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sanmal-surface-secondary text-sanmal-text-secondary">
-                                                @if ($record->type->value === 'clock_in')
-                                                    <flux:icon name="clock" class="size-4" />
-                                                @elseif ($record->type->value === 'clock_out')
-                                                    <flux:icon name="clock" class="size-4" />
-                                                @else
-                                                    <flux:icon name="clock" class="size-4" />
-                                                @endif
-                                            </span>
+                                            @if ($photoPayload)
+                                                <button
+                                                    type="button"
+                                                    data-photo="{{ base64_encode(json_encode($photoPayload, JSON_THROW_ON_ERROR)) }}"
+                                                    x-on:click="openPhoto(JSON.parse(atob($el.dataset.photo)), $el)"
+                                                    aria-haspopup="dialog"
+                                                    aria-controls="attendance-photo-preview-dialog"
+                                                    aria-label="{{ __('Lihat foto absensi :type', ['type' => $record->type->label()]) }}"
+                                                    class="group relative mt-0.5 flex size-11 shrink-0 overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary transition hover:border-sanmal-brand-blue focus-visible:outline-2 focus-visible:outline-sanmal-focus dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark"
+                                                >
+                                                    <img
+                                                        src="{{ $photoPayload['url'] }}"
+                                                        alt="{{ __('Foto absensi :type', ['type' => $record->type->label()]) }}"
+                                                        loading="lazy"
+                                                        class="size-full object-cover transition-transform duration-150 group-hover:scale-105"
+                                                    />
+                                                </button>
+                                            @else
+                                                <span
+                                                    aria-hidden="true"
+                                                    class="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-[var(--sanmal-dialect-radius)] border border-dashed border-sanmal-border bg-sanmal-surface-secondary/60 text-sanmal-text-muted dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/40"
+                                                >
+                                                    <flux:icon name="camera" class="size-4" />
+                                                </span>
+                                            @endif
                                             <div class="min-w-0">
                                                 <div class="flex flex-wrap items-center gap-2">
                                                     <p class="font-medium text-sanmal-text-primary">{{ $record->type->label() }}</p>
@@ -206,18 +254,12 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <div class="flex items-center justify-between gap-3 sm:justify-end">
-                                            @if ($record->selfie_path)
-                                                <span class="inline-flex items-center gap-1.5 text-xs text-sanmal-text-muted">
-                                                    <flux:icon name="{{ $record->local_deleted_at ? 'cloud' : 'camera' }}" class="size-4" />
-                                                    {{ $record->local_deleted_at ? __('Foto tersimpan di Drive') : __('Foto tersimpan') }}
-                                                </span>
-                                            @endif
+                                        <div class="flex items-center justify-end gap-3">
                                             <button
                                                 type="button"
                                                 data-event="{{ base64_encode(json_encode($eventPayload, JSON_THROW_ON_ERROR)) }}"
                                                 x-on:click="openEvent(JSON.parse(atob($el.dataset.event)), $el)"
-                                                class="inline-flex min-h-11 items-center gap-2 rounded-[var(--sanmal-dialect-radius)] px-3 text-sm font-medium text-sanmal-link transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-sanmal-focus"
+                                                class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--sanmal-dialect-radius)] px-3 text-sm font-medium text-sanmal-link transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-sanmal-focus"
                                                 aria-haspopup="dialog"
                                                 aria-controls="attendance-event-detail-dialog"
                                             >
@@ -335,28 +377,45 @@
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Catatan') }}</h3>
                         <p class="whitespace-pre-line break-words text-sm text-sanmal-text-secondary" x-text="selectedEvent?.notes"></p>
                     </section>
-
-                    <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
-                        <div class="mb-2 flex items-center justify-between gap-3">
-                            <h3 class="text-sm font-semibold">{{ __('Foto absensi') }}</h3>
-                            <span class="text-xs text-sanmal-text-muted" x-show="selectedEvent?.photoInDrive">{{ __('Foto tersimpan di Drive') }}</span>
-                        </div>
-                        <template x-if="selectedEvent?.photoUrl">
-                            <img x-bind:src="selectedEvent.photoUrl" alt="{{ __('Foto bukti absensi') }}" class="max-h-80 w-full rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-secondary object-contain" />
-                        </template>
-                        <p x-show="!selectedEvent?.photoUrl && !selectedEvent?.photoInDrive" class="text-sm text-sanmal-text-muted">{{ __('Tidak ada foto bukti untuk absensi ini.') }}</p>
-                        <a
-                            x-show="selectedEvent?.photoDownloadUrl"
-                            x-bind:href="selectedEvent?.photoDownloadUrl"
-                            class="mt-3 inline-flex items-center gap-2 rounded-xl bg-sanmal-surface-secondary px-3.5 py-2 text-sm font-semibold text-[var(--sanmal-text-primary)] transition hover:bg-sanmal-surface-secondary/80 focus-visible:outline-2 focus-visible:outline-sanmal-brand-blue dark:bg-sanmal-surface-secondary-dark"
-                        >
-                            <flux:icon name="arrow-down-tray" class="size-4" />
-                            {{ __('Unduh foto') }}
-                        </a>
-                    </section>
-
                 </div>
             </section>
         </div>
+
+        <x-ui.modal
+            id="attendance-photo-preview-dialog"
+            :title="__('Foto absensi')"
+            model="photoOpen"
+            max-width="max-w-xl"
+        >
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-sanmal-text-secondary">
+                    <span class="font-medium text-sanmal-text-primary" x-text="selectedPhoto?.type"></span>
+                    <span class="sanmal-numeric text-xs text-sanmal-text-muted" x-text="selectedPhoto?.recordedAt"></span>
+                </div>
+
+                <template x-if="selectedPhoto?.url">
+                    <img
+                        x-bind:src="selectedPhoto.url"
+                        alt="{{ __('Foto bukti absensi') }}"
+                        class="max-h-[65dvh] w-full rounded-[var(--sanmal-dialect-radius-lg)] bg-sanmal-surface-secondary object-contain dark:bg-sanmal-surface-secondary-dark"
+                    />
+                </template>
+            </div>
+
+            <x-slot:actions>
+                <x-ui.button type="button" variant="outline" x-on:click="closePhoto()">
+                    {{ __('Tutup') }}
+                </x-ui.button>
+                <x-ui.button
+                    href="#"
+                    x-show="selectedPhoto?.downloadUrl"
+                    x-bind:href="selectedPhoto?.downloadUrl"
+                    variant="primary"
+                    icon="arrow-down-tray"
+                >
+                    {{ __('Unduh foto') }}
+                </x-ui.button>
+            </x-slot:actions>
+        </x-ui.modal>
     </x-ui.page>
 </x-layouts::app>

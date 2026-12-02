@@ -4,16 +4,16 @@
     'mobileContext' => null,
 ])
 
-<div class="flex flex-col items-start gap-3 text-start">
-    <flux:heading size="xl" level="1" class="text-3xl font-semibold leading-tight tracking-tight text-sanmal-text-primary dark:text-sanmal-text-primary-dark">
+<div class="flex flex-col items-start gap-2.5 text-start">
+    <flux:heading size="xl" level="1" class="text-2xl font-bold leading-tight tracking-tight text-[var(--sanmal-text-primary)] sm:text-3xl">
         {{ $title }}
     </flux:heading>
     @if (filled($mobileContext))
-        <p class="max-w-[38rem] text-sm leading-relaxed text-sanmal-text-secondary dark:text-sanmal-text-secondary-dark lg:hidden">
+        <p class="max-w-[38rem] text-sm leading-relaxed text-[var(--sanmal-text-secondary)] lg:hidden">
             {{ $mobileContext }}
         </p>
     @endif
-    <flux:subheading class="max-w-[38rem] text-base leading-relaxed text-sanmal-text-secondary dark:text-sanmal-text-secondary-dark">
+    <flux:subheading class="max-w-[38rem] text-sm leading-relaxed text-[var(--sanmal-text-secondary)] sm:text-base">
         {{ $description }}
     </flux:subheading>
 </div>

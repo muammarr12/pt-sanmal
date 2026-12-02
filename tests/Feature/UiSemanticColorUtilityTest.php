@@ -9,7 +9,7 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         'resources/views/pages/auth/forgot-password.blade.php',
         'resources/views/layouts/app/sidebar.blade.php',
         'resources/views/layouts/app.blade.php',
-        'resources/views/pages/admin/lembur/show.blade.php',
+        'resources/views/pages/admin/pengajuan/show/lembur.blade.php',
         'resources/views/pages/employee/riwayat-absensi/index.blade.php',
         'resources/views/pages/employee/permohonan/index.blade.php',
         'resources/views/pages/employee/lembur/index.blade.php',

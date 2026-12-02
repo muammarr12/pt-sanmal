@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AttendanceExportProfile;
 use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
 use App\Models\AttendanceRecord;
@@ -10,9 +11,12 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Services\Reporting\AttendanceReportBuilder;
+use App\Support\Reporting\AsyncExportDispatcher;
+use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ExportRangeOptions;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -110,7 +114,7 @@ class AttendanceHistoryController extends Controller
         ]);
     }
 
-    public function export(Request $request): BinaryFileResponse
+    public function export(Request $request): BinaryFileResponse|RedirectResponse
     {
         $user = $request->user();
         $employee = $user->employee;
@@ -121,20 +125,44 @@ class AttendanceHistoryController extends Controller
         $filters = $this->completeHistoryRange($this->validatedFilters($request, useCurrentMonthDefault: true), $employee);
         $start = Carbon::parse($filters['from'], config('sanmal.reporting_timezone'))->startOfDay();
         $end = Carbon::parse($filters['to'], config('sanmal.reporting_timezone'))->startOfDay();
+        $includePhotos = $request->boolean('include_photos', false);
+
+        if ($request->boolean('async')) {
+            return AsyncExportDispatcher::dispatch(
+                $user,
+                'attendance_employee',
+                'Riwayat Absensi Saya ('.$start->format('d/m/Y').' – '.$end->format('d/m/Y').')',
+                [
+                    'from' => $start->toDateString(),
+                    'to' => $end->toDateString(),
+                    'include_photos' => $includePhotos,
+                ],
+            );
+        }
 
         $builder = app(AttendanceReportBuilder::class);
         $employeeQuery = Employee::query()
             ->where('id', $employee->id)
-            ->with('user');
+            ->with(['user', 'title']);
 
         $workbook = $builder->build(
             $employeeQuery,
             $start,
             $end,
             config('sanmal.reporting_timezone'),
+            includePhotos: $includePhotos,
+            profile: AttendanceExportProfile::EmployeeHistory,
         );
 
-        $fileName = ReportFileName::admin('riwayat-absensi', ReportFileName::period($start, $end));
+        if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($builder->primaryRowCount())) {
+            return $emptyRedirect;
+        }
+
+        $fileName = ReportFileName::employee(
+            'riwayat-absensi',
+            $employee->loadMissing('user'),
+            ReportFileName::period($start, $end),
+        );
 
         $response = Excel::download(
             $workbook,

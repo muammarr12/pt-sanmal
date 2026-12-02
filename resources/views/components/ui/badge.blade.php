@@ -21,11 +21,15 @@
         'sanmal-badge-info' => in_array($color, ['info', 'blue', 'sky', 'cyan'], true),
         'sanmal-badge-neutral' => in_array($color, ['neutral', 'zinc', 'gray', 'slate', 'stone'], true),
     ];
+    $sizeClasses = [
+        'sanmal-badge-sm' => $size === 'sm',
+        'sanmal-badge-lg' => $size === 'lg',
+    ];
 @endphp
 
-<flux:badge :color="$fluxColor" :size="$size" {{ $attributes->class(['max-w-full', 'sanmal-badge-dialect', ...array_keys(array_filter($semanticBadgeClasses))]) }}>
+<flux:badge :color="$fluxColor" :size="$size" {{ $attributes->class(['max-w-full', 'sanmal-badge-dialect', ...array_keys(array_filter($sizeClasses)), ...array_keys(array_filter($semanticBadgeClasses))]) }}>
     @if ($icon)
-        <flux:icon :name="$icon" class="mr-1.5 inline size-3.5 shrink-0 align-[-0.125em]" aria-hidden="true" />
+        <flux:icon :name="$icon" class="mr-1 inline size-3 shrink-0 align-[-0.125em]" aria-hidden="true" />
     @endif
     {{ $slot }}
 </flux:badge>

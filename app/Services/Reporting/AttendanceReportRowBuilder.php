@@ -44,8 +44,12 @@ final class AttendanceReportRowBuilder
 
     private float $photoProcessingDurationMs = 0;
 
+    private bool $includePhotos = true;
+
+    private bool $collectDetail = true;
+
     /** @param list<string> $detailHeadings */
-    public function begin(array $detailHeadings): void
+    public function begin(array $detailHeadings, bool $includePhotos = true, bool $collectDetail = true): void
     {
         $this->summaryRows = [];
         $this->detailRows = [];
@@ -54,6 +58,8 @@ final class AttendanceReportRowBuilder
         $this->photoCount = 0;
         $this->photoAttempts = 0;
         $this->photoProcessingDurationMs = 0;
+        $this->includePhotos = $includePhotos;
+        $this->collectDetail = $collectDetail;
     }
 
     /** @return list<list<string|ReportDateCell>> */
@@ -93,9 +99,9 @@ final class AttendanceReportRowBuilder
      * @param  array{status:string,label:string,events:Collection<int, AttendanceRecord>,leaveRequests:Collection<int, LeaveRequest>,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}  $daily
      * @param  list<string>  $summaryHeadings
      */
-    public function appendDay(Employee $employee, string $date, array $daily, ?int $overtimeMinutes, bool $includeOvertime, array $summaryHeadings): void
+    public function appendDay(Employee $employee, string $date, array $daily, ?int $overtimeMinutes, bool $includeOvertime, array $summaryHeadings): ?int
     {
-        if (count($this->detailRows) >= self::MAX_ROWS) {
+        if (count($this->summaryRows) >= self::MAX_ROWS) {
             abort(422, 'Ekspor melebihi '.number_format(self::MAX_ROWS, 0, ',', '.').' baris. Persempit rentang tanggal atau filter lalu coba lagi.');
         }
 
@@ -197,6 +203,9 @@ final class AttendanceReportRowBuilder
         $firstOut = $allEvents->first(fn (AttendanceRecord $event) => $event->type === AttendanceType::ClockOut);
         $row = count($this->detailRows) + 2;
 
+        $inMapUrl = $firstIn !== null ? Cell::mapUrl($firstIn->latitude, $firstIn->longitude) : null;
+        $outMapUrl = $firstOut !== null ? Cell::mapUrl($firstOut->latitude, $firstOut->longitude) : null;
+
         $values = [
             'ID Pegawai' => (string) $employee->id,
             'Nomor Pegawai' => Cell::text($employee->employee_number),
@@ -211,23 +220,30 @@ final class AttendanceReportRowBuilder
             'Total Lembur Final' => Cell::duration($includeOvertime ? $overtimeMinutes : null),
             'Jenis Kerja' => Cell::joined($allEvents->map(fn (AttendanceRecord $event) => $event->work_type->label())),
             'Status Koreksi' => Cell::joined($correctionStatuses),
+            'Peta Clock In' => $inMapUrl ?? Cell::BLANK,
+            'Peta Clock Out' => $outMapUrl ?? Cell::BLANK,
             'Waktu Asli Clock In (WITA)' => Cell::joined($originalIns),
             'Waktu Asli Clock Out (WITA)' => Cell::joined($originalOuts),
             'Detail Sesi (WITA)' => Cell::joined($sessionDetails),
             'Event Lain (efektif / asli, WITA)' => Cell::joined($otherEvents),
             'Catatan Absensi / Koreksi / Status' => Cell::text($notes),
             ...$this->administrativeContext($allEvents),
-            ...$this->eventValues($firstIn, 'Clock In', $row),
-            ...$this->eventValues($firstOut, 'Clock Out', $row),
+            ...($this->collectDetail ? $this->eventValues($firstIn, 'Clock In', $row) : []),
+            ...($this->collectDetail ? $this->eventValues($firstOut, 'Clock Out', $row) : []),
         ];
 
         $pick = fn (array $headings): array => array_map(
-            fn (string $heading): string => $values[$heading] ?? Cell::BLANK,
+            fn (string $heading): mixed => $values[$heading] ?? Cell::BLANK,
             $headings,
         );
 
         $this->summaryRows[] = array_values($pick($summaryHeadings));
-        $this->detailRows[] = array_values($pick($this->detailHeadings));
+
+        if ($this->collectDetail) {
+            $this->detailRows[] = array_values($pick($this->detailHeadings));
+        }
+
+        return $totalMinutes;
     }
 
     /**
@@ -318,6 +334,10 @@ final class AttendanceReportRowBuilder
 
         if (blank($event->selfie_path)) {
             return ['Tidak ada foto', false];
+        }
+
+        if (! $this->includePhotos) {
+            return ['Tidak disertakan (opsi cepat)', false];
         }
 
         $this->photoAttempts++;

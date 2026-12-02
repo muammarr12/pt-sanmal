@@ -22,7 +22,7 @@ final class ExportRangeOptions
      * @param  ?string  $customFrom  Awal rentang filter halaman; bersama $customTo membentuk opsi kustom.
      * @param  ?string  $customFallback  Deskripsi opsi tanpa rentang; null berarti opsi kustom tidak ditampilkan.
      * @param  ?string  $customDescription  Menggantikan deskripsi bawaan opsi kustom berentang.
-     * @return list<array{label: string, href: string, description: string, icon: string, divider_before?: bool}>
+     * @return list<array{label: string, period: string, href: string, description: string, icon: string, divider_before?: bool}>
      */
     public static function make(
         string $route,
@@ -50,8 +50,12 @@ final class ExportRangeOptions
 
         foreach ($ranges as [$label, $from, $to, $icon, $kind]) {
             $seen[] = $from->toDateString().'|'.$to->toDateString();
+            $period = $kind === 'tanggal'
+                ? $from->translatedFormat('d M Y')
+                : $from->translatedFormat('d M Y').' – '.$to->translatedFormat('d M Y');
             $options[] = [
                 'label' => $label,
+                'period' => $period,
                 'href' => route($route, [...$params, 'from' => $from->toDateString(), 'to' => $to->toDateString()]),
                 'description' => $kind === 'tanggal'
                     ? "Laporan {$subject} {$relation} tanggal ".$from->translatedFormat('d M Y').'. Seluruh filter aktif tetap diterapkan.'
@@ -63,8 +67,11 @@ final class ExportRangeOptions
         if (filled($customFrom) && filled($customTo)) {
             // Rentang yang sama dengan opsi di atas tidak ditampilkan dua kali.
             if (! in_array($customFrom.'|'.$customTo, $seen, true)) {
+                $customPeriod = Carbon::parse($customFrom)->translatedFormat('d M Y')
+                    .' – '.Carbon::parse($customTo)->translatedFormat('d M Y');
                 $options[] = [
                     'label' => $customLabel,
+                    'period' => $customPeriod,
                     'href' => route($route, [...$params, 'from' => $customFrom, 'to' => $customTo]),
                     'description' => $customDescription
                         ?? 'Rentang tanggal mengikuti filter aktif: '.Carbon::parse($customFrom)->translatedFormat('d M Y')
@@ -76,6 +83,7 @@ final class ExportRangeOptions
         } elseif ($customFallback !== null) {
             $options[] = [
                 'label' => $customLabel,
+                'period' => 'Semua periode',
                 'href' => route($route, $params),
                 'description' => $customFallback,
                 'icon' => 'arrow-down-tray',

@@ -8,7 +8,6 @@ use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
-use App\Enums\SelfieSource;
 use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -72,9 +71,7 @@ it('renders the admin overtime queue as mobile cards and a desktop table', funct
 
     $this->actingAs($admin)
         ->get(route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']))
-        ->assertSee('Filter cepat status persetujuan', false)
         ->assertDontSee('name="status"', false)
-        ->assertSee('Status operasional')
         ->assertSee($employee->user->name)
         ->assertSee($request->reason)
         ->assertSee($request->approval_status->label())
@@ -97,7 +94,6 @@ it('records clock out when GPS is unavailable and flags location for review', fu
         longitude: null,
         accuracy: null,
         selfie: UploadedFile::fake()->image('clock-out-without-gps.jpg'),
-        selfieSource: SelfieSource::Camera,
         capturedAt: now()->subMinute(),
     );
 
@@ -126,7 +122,6 @@ it('requires overtime start photo before clock out after the scheduled start', f
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out.jpg'),
-        selfieSource: SelfieSource::Camera,
     ))->toThrow(ValidationException::class);
 });
 
@@ -202,7 +197,6 @@ it('completes a confirmed overtime session when the employee clocks out', functi
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out.jpg'),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($clockOut->type)->toBe(AttendanceType::ClockOut)
@@ -227,7 +221,6 @@ it('blocks clock out before a future scheduled overtime until the request is can
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out.jpg'),
-        selfieSource: SelfieSource::Camera,
     ))->toThrow(ValidationException::class);
 
     expect($overtime->fresh()->state)->toBe(OvertimeState::Scheduled)
@@ -241,9 +234,10 @@ it('allows clock out after cancelling a future scheduled overtime request', func
     $overtime = overtimeRequest($employee, $clockIn, now()->addHour()->toDateTimeString());
     $overtime->update(['state' => OvertimeState::Scheduled]);
 
-    $this->actingAs($employee->user)
-        ->patch(route('lembur.cancel', $overtime))
-        ->assertRedirect(route('lembur.index'));
+    Livewire::actingAs($employee->user)
+        ->test('pages::employee.lembur')
+        ->call('cancel', $overtime->id)
+        ->assertHasNoErrors();
 
     expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)
         ->and($overtime->fresh()->cancelled_at)->not->toBeNull();
@@ -258,7 +252,6 @@ it('allows clock out after cancelling a future scheduled overtime request', func
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out-after-cancellation.jpg'),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($clockOut->type)->toBe(AttendanceType::ClockOut)
@@ -320,9 +313,10 @@ it('keeps system notification timestamps and resolves overtime prompts when canc
         $notification->id => $notification->created_at->toISOString(),
     ]);
 
-    $response = $this->actingAs($employee->user)->patch(route('lembur.cancel', $overtime));
-
-    $response->assertRedirect(route('lembur.index'));
+    Livewire::actingAs($employee->user)
+        ->test('pages::employee.lembur')
+        ->call('cancel', $overtime->id)
+        ->assertHasNoErrors();
 
     $resolved = $employee->user->notifications()
         ->whereIn('id', $originalNotifications->pluck('id'))
@@ -374,9 +368,11 @@ it('allows cancellation after the scheduled start while actual start is not conf
     $overtime = overtimeRequest($employee, $clockIn, now()->subMinute()->toDateTimeString());
     $overtime->update(['state' => OvertimeState::AwaitingPhoto]);
 
-    $response = $this->actingAs($employee->user)->patch(route('lembur.cancel', $overtime));
+    Livewire::actingAs($employee->user)
+        ->test('pages::employee.lembur')
+        ->call('cancel', $overtime->id)
+        ->assertHasNoErrors();
 
-    $response->assertRedirect(route('lembur.index'));
     expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)
         ->and($overtime->fresh()->cancelled_at)->not->toBeNull();
 });
@@ -417,7 +413,6 @@ it('anchors a clock-out after midnight to the original clock-in attendance date'
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('clock-out-midnight.jpg'),
-        selfieSource: SelfieSource::Camera,
     );
 
     expect($clockOut->attendance_date->toDateString())->toBe($sessionDate);
@@ -455,11 +450,12 @@ it('allows an overtime request without a reason through the employee form', func
     $employee = overtimeEmployee();
     $scheduledStart = now('Asia/Makassar')->addDay()->setTime(17, 0);
 
-    $response = $this->actingAs($employee->user)->post(route('lembur.store'), [
-        'scheduled_start_at' => $scheduledStart->format('Y-m-d\\TH:i'),
-    ]);
+    Livewire::actingAs($employee->user)
+        ->test('pages::employee.lembur')
+        ->set('overtimeStartAt', $scheduledStart->format('Y-m-d\\TH:i'))
+        ->call('requestOvertime')
+        ->assertHasNoErrors();
 
-    $response->assertRedirect(route('lembur.index'));
     expect(OvertimeRequest::query()->where('employee_id', $employee->id)->first()?->reason)->toBeNull();
 });
 
@@ -684,7 +680,6 @@ it('rejects a second clock-in after clock-out on the same local calendar date', 
         longitude: 119.41,
         accuracy: 25,
         selfie: UploadedFile::fake()->image('second-clock-in.jpg'),
-        selfieSource: SelfieSource::Camera,
     ))->toThrow(ValidationException::class);
 
     expect(AttendanceRecord::query()

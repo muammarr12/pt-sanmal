@@ -40,6 +40,10 @@ class AttendanceSelfieController extends Controller
         AttendanceRecord $record,
         AttendanceSelfieDriveBackup $driveBackup,
     ): StreamedResponse {
+        $user = auth()->user();
+
+        abort_unless($user->isManager(), 403, 'Anda tidak memiliki akses ke foto absensi ini.');
+
         return $this->streamSelfie($record, $driveBackup);
     }
 
@@ -70,6 +74,10 @@ class AttendanceSelfieController extends Controller
         AttendanceRecord $record,
         AttendanceSelfieDriveBackup $driveBackup,
     ): StreamedResponse {
+        $user = auth()->user();
+
+        abort_unless($user->isManager(), 403, 'Anda tidak memiliki akses ke foto absensi ini.');
+
         return $this->downloadSelfie($record, $driveBackup);
     }
 
