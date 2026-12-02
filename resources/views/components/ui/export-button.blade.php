@@ -234,7 +234,7 @@
         </x-ui.modal>
     </div>
 @elseif ($href !== null && $confirmDescription !== null)
-    <div x-data="{ exportConfirmOpen: false }" class="inline-flex">
+    <div x-data="{ exportConfirmOpen: false }" class="flex w-full sm:inline-flex sm:w-auto">
         <x-ui.button
             type="button"
             variant="outline"

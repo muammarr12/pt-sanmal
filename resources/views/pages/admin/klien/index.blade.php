@@ -47,7 +47,6 @@
                 :value="number_format($metrics['clients'])"
                 icon="building-office"
                 tone="brand"
-                hint="{{ __('Client terdaftar') }}"
                 class="col-span-2 sm:col-span-1"
             />
             <x-ui.metric
@@ -55,14 +54,12 @@
                 :value="number_format($metrics['sites'])"
                 icon="map-pin"
                 tone="info"
-                hint="{{ __('Lokasi site terdaftar') }}"
             />
             <x-ui.metric
                 :label="__('Office internal')"
                 :value="number_format($metrics['offices'])"
                 icon="building-office-2"
                 tone="neutral"
-                hint="{{ __('Kantor internal SanMal') }}"
             />
         </section>
 
@@ -132,7 +129,7 @@
                     />
                 </div>
                 <div class="flex shrink-0 items-center gap-2 pb-px sm:justify-end">
-                    <x-ui.button type="submit" size="base" icon="magnifying-glass" aria-label="{{ __('Cari') }}" class="min-w-11 md:min-w-9">
+                    <x-ui.button type="submit" size="base" icon="magnifying-glass" aria-label="{{ __('Cari') }}" class="min-w-11">
                         <span class="hidden sm:inline">{{ __('Cari') }}</span>
                     </x-ui.button>
                     @if ($term !== '')
@@ -140,7 +137,6 @@
                             href="{{ route('admin.klien.index', $tab === 'office' ? ['tab' => 'office'] : []) }}"
                             variant="outline"
                             size="base"
-                            class="md:!h-9 md:!min-h-9"
                         >
                             {{ __('Reset') }}
                         </x-ui.button>
@@ -220,8 +216,8 @@
                                                 <x-ui.button
                                                     size="sm"
                                                     variant="ghost"
+                                                    icon="pencil-square"
                                                     href="{{ route('admin.lokasi.edit', $office) }}"
-                                                    class="transition-colors duration-150 group-hover/row:bg-sanmal-surface-secondary dark:group-hover/row:bg-sanmal-surface-elevated-dark"
                                                     :aria-label="__('Edit :name', ['name' => $office->name])"
                                                 >
                                                     {{ __('Edit') }}
@@ -406,8 +402,8 @@
                                                     <x-ui.button
                                                         size="sm"
                                                         variant="outline"
+                                                        icon-trailing="chevron-right"
                                                         href="{{ route('admin.klien.show', $client) }}"
-                                                        class="transition-colors duration-150 group-hover/row:border-sanmal-brand-blue/50 group-hover/row:bg-sanmal-surface-secondary dark:group-hover/row:bg-sanmal-surface-elevated-dark"
                                                     >
                                                         {{ __('Detail') }}
                                                     </x-ui.button>

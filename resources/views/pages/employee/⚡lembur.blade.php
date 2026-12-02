@@ -238,10 +238,10 @@ new #[Title('Pengajuan Lembur')] class extends Component {
 
     {{-- Metrics strip --}}
     <section aria-label="{{ __('Ringkasan pengajuan lembur') }}" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-        <x-ui.metric :label="__('Total pengajuan')" icon="document-text" tone="brand" hint="{{ __('Sesuai filter aktif') }}" :value="number_format($this->metrics['total'])" />
-        <x-ui.metric :label="__('Menunggu')" icon="clock" tone="pending" hint="{{ __('Menunggu keputusan') }}" :value="number_format($this->metrics['pending'])" />
-        <x-ui.metric :label="__('Disetujui')" icon="check-circle" tone="success" hint="{{ __('Sesuai filter aktif') }}" :value="number_format($this->metrics['approved'])" />
-        <x-ui.metric :label="__('Ditolak')" icon="x-circle" tone="danger" hint="{{ __('Sesuai filter aktif') }}" :value="number_format($this->metrics['rejected'])" />
+        <x-ui.metric :label="__('Total pengajuan')" icon="document-text" tone="brand" :value="number_format($this->metrics['total'])" />
+        <x-ui.metric :label="__('Menunggu')" icon="clock" tone="pending" :value="number_format($this->metrics['pending'])" />
+        <x-ui.metric :label="__('Disetujui')" icon="check-circle" tone="success" :value="number_format($this->metrics['approved'])" />
+        <x-ui.metric :label="__('Ditolak')" icon="x-circle" tone="danger" :value="number_format($this->metrics['rejected'])" />
     </section>
 
     {{-- Filter panel --}}
@@ -332,9 +332,9 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                                     <x-ui.button
                                         type="button"
                                         variant="ghost"
+                                        color="red"
                                         size="sm"
                                         icon="x-circle"
-                                        class="min-h-11 text-sanmal-danger-text hover:bg-sanmal-danger-surface hover:text-sanmal-danger-text"
                                         wire:click="cancel({{ $request->id }})"
                                         wire:confirm="{{ __('Batalkan jadwal lembur ini?') }}"
                                     >{{ __('Batalkan Lembur') }}</x-ui.button>
@@ -422,8 +422,8 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                                             <x-ui.button
                                                 type="button"
                                                 variant="ghost"
+                                                color="red"
                                                 size="sm"
-                                                class="text-sanmal-danger-text hover:bg-sanmal-danger-surface hover:text-sanmal-danger-text"
                                                 wire:click="cancel({{ $request->id }})"
                                                 wire:confirm="{{ __('Batalkan jadwal lembur ini?') }}"
                                             >

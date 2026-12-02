@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GeoLocationStatus;
 use App\Enums\LocationType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
+use App\Models\AttendanceRecord;
 use App\Models\Client;
 use App\Models\Location;
 use App\Models\Project;
@@ -54,11 +56,30 @@ class AdminProjectController extends Controller
 
     public function show(Project $project): View
     {
-        $project->load(['client', 'location', 'attendanceRecords' => fn ($query) => $query->latest('recorded_at')->limit(10)])
-            ->loadCount('attendanceRecords');
+        $project->load([
+            'client',
+            'location',
+            'attendanceRecords' => fn ($query) => $query
+                ->with(['employee.user', 'location', 'approvedCorrection'])
+                ->latest('recorded_at')
+                ->limit(10),
+        ])->loadCount('attendanceRecords');
+
+        $techniciansCount = AttendanceRecord::query()
+            ->where('project_id', $project->id)
+            ->distinct('employee_id')
+            ->count('employee_id');
+
+        $verifiedAttendanceCount = AttendanceRecord::query()
+            ->where('project_id', $project->id)
+            ->where('location_status', GeoLocationStatus::Captured)
+            ->count();
 
         return view('pages::admin.proyek.show', [
             'project' => $project,
+            'techniciansCount' => $techniciansCount,
+            'verifiedAttendanceCount' => $verifiedAttendanceCount,
+            'statuses' => ProjectStatus::cases(),
         ]);
     }
 
@@ -81,6 +102,10 @@ class AdminProjectController extends Controller
         }
 
         $project->update(['status' => ProjectStatus::from($request->status)]);
+
+        if ($request->input('redirect') === 'show') {
+            return redirect()->route('admin.proyek.show', $project)->with('status', 'Status proyek berhasil diperbarui.');
+        }
 
         return redirect()->route('admin.proyek.index')->with('status', 'Status proyek berhasil diperbarui.');
     }

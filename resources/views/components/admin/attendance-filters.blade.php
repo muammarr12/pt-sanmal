@@ -29,6 +29,7 @@
             :end-value="$draftDateTo"
             start-model="filterDateFrom"
             end-model="filterDateTo"
+            compact
             class="w-full min-w-0"
         />
     @endif

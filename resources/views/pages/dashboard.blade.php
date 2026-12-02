@@ -275,7 +275,7 @@
                                     {{ __('Absensi hari ini') }}
                                 </h2>
                             </div>
-                            <x-ui.badge :color="$statusColor" :data-status-token="$todayStatusEnum?->presentationToken()" class="shrink-0 px-3.5 py-1 text-xs font-semibold rounded-full">{{ $todayStatus['label'] }}</x-ui.badge>
+                            <x-ui.badge :color="$statusColor" :data-status-token="$todayStatusEnum?->presentationToken()" class="shrink-0">{{ $todayStatus['label'] }}</x-ui.badge>
                         </div>
 
                         <div class="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
@@ -291,7 +291,7 @@
                                     </div>
                                     <a
                                         href="{{ route('absensi') }}"
-                                        class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-sanmal-brand-blue px-6 text-sm font-semibold text-white shadow-md transition-all sanmal-press hover:bg-sanmal-brand-blue-dark hover:shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue focus-visible:ring-offset-2 motion-reduce:transition-none"
+                                        class="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-sanmal-brand-blue px-6 text-sm font-semibold text-white shadow-md transition-all sanmal-press hover:bg-sanmal-brand-blue-dark hover:shadow-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-sanmal-surface-card-dark motion-reduce:transition-none"
                                     >
                                         <flux:icon name="clock" class="size-5" />
                                         <span>{{ __('Buka Absensi') }}</span>
@@ -372,7 +372,7 @@
                                         <h2 class="font-semibold">{{ __('Pengajuan Saya') }}</h2>
                                     </div>
                                 </div>
-                                <x-ui.badge :color="$pending['total'] > 0 ? 'amber' : 'zinc'" class="shrink-0 px-3 py-1 text-xs font-semibold">{{ $pending['total'] }}</x-ui.badge>
+                                <x-ui.badge :color="$pending['total'] > 0 ? 'amber' : 'zinc'" class="shrink-0 sanmal-numeric">{{ $pending['total'] }}</x-ui.badge>
                             </div>
 
                             <div class="mt-5 grid grid-cols-3 gap-2">
@@ -395,7 +395,7 @@
                                     <p class="mb-2 text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Rincian') }}</p>
                                     <ul class="flex flex-wrap gap-2 text-xs">
                                         @foreach ($pending['leaveBreakdown'] as $type => $count)
-                                            <li class="rounded-full bg-sanmal-surface-inset px-3 py-1.5 text-[var(--sanmal-text-secondary)]">
+                                            <li class="rounded-full bg-sanmal-surface-inset px-2.5 py-0.5 text-xs text-[var(--sanmal-text-secondary)]">
                                                 {{ $type }}: <span class="font-semibold sanmal-numeric">{{ $count }}</span>
                                             </li>
                                         @endforeach
@@ -456,7 +456,7 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <x-ui.badge class="shrink-0 whitespace-nowrap px-1.5 py-0.5 text-xs leading-4 sm:px-2 sm:py-1">{{ $record->work_type->label() }}</x-ui.badge>
+                                        <x-ui.badge size="sm" class="shrink-0">{{ $record->work_type->label() }}</x-ui.badge>
                                     </div>
                                 @empty
                                     <div class="flex flex-col items-center justify-center py-10 text-center">

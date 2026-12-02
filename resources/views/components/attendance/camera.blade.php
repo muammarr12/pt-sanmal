@@ -16,7 +16,7 @@
                 @if ($selfie && $selfie->isPreviewable())
                     <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau foto absensi" class="w-full max-w-xs rounded-lg object-cover" />
                     <div>
-                        <flux:button type="button" size="sm" icon="arrow-path" wire:click="retakeSelfie">{{ __('Foto ulang') }}</flux:button>
+                        <x-ui.button type="button" variant="outline" size="sm" icon="arrow-path" wire:click="retakeSelfie">{{ __('Foto ulang') }}</x-ui.button>
                     </div>
                 @endif
 

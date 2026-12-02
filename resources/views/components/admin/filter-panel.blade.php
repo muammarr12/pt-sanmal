@@ -5,6 +5,7 @@
     'summary' => null,
     'open' => null,
     'hideMobileTrigger' => false,
+    'bordered' => true,
 ])
 
 @php
@@ -35,6 +36,7 @@
         "
         {{ $attributes->class([
             'min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-lg md:bg-sanmal-surface-card md:p-5 md:shadow-[var(--shadow-sanmal-card)] md:text-[var(--sanmal-text-primary)] dark:md:bg-sanmal-surface-card-dark dark:md:shadow-none',
+            'md:border md:border-sanmal-border dark:md:border-sanmal-border-dark/60' => $bordered,
         ]) }}
     >
         @if (! $hideMobileTrigger)

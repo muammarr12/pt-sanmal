@@ -6,6 +6,7 @@ import attendanceDatePicker from './components/attendance-date-picker.js';
 import datePicker from './components/date-picker.js';
 import submitGuard from './components/submit-guard.js';
 import temporaryPasswordCopy from './components/temporary-password-copy.js';
+import { authClock, authForm } from './components/auth-bench.js';
 
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) {
@@ -60,6 +61,8 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('datePicker', datePicker);
     window.Alpine.data('submitGuard', submitGuard);
     window.Alpine.data('temporaryPasswordCopy', temporaryPasswordCopy);
+    window.Alpine.data('authClock', authClock);
+    window.Alpine.data('authForm', authForm);
 });
 
 

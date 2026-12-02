@@ -91,12 +91,14 @@ use Illuminate\Support\Carbon;
                         @if ($this->latestOvertimeForHeader)
                             <div class="ml-auto flex shrink-0 items-center gap-1">
                                 <x-ui.badge
+                                    size="sm"
                                     :color="$this->latestOvertimeForHeader->state->badgeColor()"
-                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-xs leading-4 md:px-2"
+                                    class="shrink-0"
                                 >{{ $this->overtimeHeaderStateLabel }}</x-ui.badge>
                                 <x-ui.badge
+                                    size="sm"
                                     :color="$this->latestOvertimeForHeader->approval_status->badgeColor()"
-                                    class="shrink-0 whitespace-nowrap px-1 py-0.5 text-xs leading-4 md:px-2"
+                                    class="shrink-0"
                                 >{{ $this->latestOvertimeForHeader->approval_status->label() }}</x-ui.badge>
                             </div>
                         @endif
@@ -381,7 +383,7 @@ use Illuminate\Support\Carbon;
                             @if ($selfie)
                                 <button
                                         type="submit"
-                                        class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $this->btnTheme }}"
+                                        class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 {{ $this->btnTheme }}"
                                         wire:loading.attr="disabled"
                                         wire:target="confirm,submit,selfie"
                                 >
@@ -390,7 +392,7 @@ use Illuminate\Support\Carbon;
                             @else
                                 <button
                                         type="button"
-                                        class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 {{ $this->btnTheme }}"
+                                        class="sanmal-press inline-flex min-h-14 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold shadow-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 {{ $this->btnTheme }}"
                                         wire:loading.attr="disabled"
                                         wire:target="confirm,submit,selfie"
                                         x-bind:disabled="cameraStarting"

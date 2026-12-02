@@ -80,28 +80,24 @@
             :value="number_format($this->metrics['pending_global'] ?? 0)"
             icon="clock"
             tone="pending"
-            :hint="__('Semua antrean menunggu pada tab aktif')"
         />
         <x-ui.metric
             :label="__('Ditampilkan')"
             :value="number_format($this->metrics['total'] ?? 0)"
             icon="clipboard-document-list"
             tone="brand"
-            :hint="__('Jumlah sesuai filter dan periode')"
         />
         <x-ui.metric
             :label="__('Disetujui')"
             :value="number_format($this->metrics['approved'] ?? 0)"
             icon="check-circle"
             tone="success"
-            :hint="__('Jumlah sesuai filter dan periode')"
         />
         <x-ui.metric
             :label="__('Ditolak')"
             :value="number_format($this->metrics['rejected'] ?? 0)"
             icon="x-circle"
             tone="danger"
-            :hint="__('Jumlah sesuai filter dan periode')"
         />
     </section>
 
@@ -127,7 +123,7 @@
 
     {{-- Mobile: Filter Drawer --}}
     <div class="md:hidden">
-        <x-admin.filter-panel :collapsible="true" :summary="$this->activeFilterSummary()" padding="p-4">
+        <x-admin.filter-panel :collapsible="true" :bordered="false" :summary="$this->activeFilterSummary()" padding="p-4">
             <form wire:submit.prevent="applyFilters" class="mt-3 space-y-3 border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
                 <x-ui.input
                     name="search_mobile"
@@ -172,9 +168,9 @@
                         wire:click="setStatus('{{ $statusValue }}')"
                         aria-pressed="{{ $isActive ? 'true' : 'false' }}"
                         class="{{ $isActive
-                            ? 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold'
-                            : 'border-sanmal-border bg-sanmal-surface-card text-sanmal-text-secondary hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark' }}
-                            min-h-9 rounded-md border px-3 text-xs transition-colors duration-150"
+                            ? 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold shadow-xs'
+                            : 'border-sanmal-control-border bg-sanmal-surface-card text-sanmal-text-secondary hover:border-sanmal-brand-blue hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-control-border dark:bg-sanmal-surface-card-dark' }}
+                            min-h-11 cursor-pointer rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                     >
                         {{ $statusLabel }}
                     </button>
@@ -275,7 +271,7 @@
                                 size="sm"
                                 variant="ghost"
                                 icon-trailing="chevron-right"
-                                class="!min-h-8 shrink-0 px-2.5 text-xs font-medium"
+                                class="shrink-0"
                             >
                                 {{ __('Buka detail') }}
                             </x-ui.button>
@@ -326,6 +322,7 @@
                             :label="$dateFilterLabel"
                             start-model="draftFrom"
                             end-model="draftTo"
+                            compact
                         />
                     </div>
 
@@ -358,8 +355,8 @@
                                 aria-pressed="{{ $isActive ? 'true' : 'false' }}"
                                 class="{{ $isActive
                                     ? 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold shadow-xs'
-                                    : 'border-sanmal-border bg-transparent text-sanmal-text-secondary hover:border-sanmal-brand-blue/50 hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-border-dark' }}
-                                    h-8 rounded-md border px-3 text-xs inline-flex items-center whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                                    : 'border-sanmal-control-border bg-sanmal-surface-primary text-sanmal-text-secondary hover:border-sanmal-brand-blue hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-control-border dark:bg-transparent' }}
+                                    min-h-9 cursor-pointer rounded-lg border px-3 text-xs sm:text-sm font-medium inline-flex items-center whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                             >
                                 {{ $statusLabel }}
                             </button>
@@ -568,7 +565,7 @@
                                         href="{{ route('admin.pengajuan.show', ['type' => $this->tab, 'model' => $item->getKey()]) }}"
                                         size="sm"
                                         variant="ghost"
-                                        class="transition-colors duration-150 group-hover/row:bg-sanmal-surface-secondary group-hover/row:text-[var(--sanmal-text-primary)] dark:group-hover/row:bg-sanmal-surface-elevated-dark"
+                                        icon-trailing="chevron-right"
                                     >
                                         {{ __('Buka') }}
                                     </x-ui.button>

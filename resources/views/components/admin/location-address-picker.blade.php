@@ -90,7 +90,7 @@
                 type="button"
                 x-on:click="resolveGoogleMapsUrl()"
                 x-bind:disabled="resolvingUrl || !googleMapsUrl.trim()"
-                class="inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-control-border px-3 py-2 text-sm font-medium text-sanmal-text-primary transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-sanmal-surface-secondary-dark"
+                class="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-control-border bg-sanmal-surface-primary px-3.5 py-2 text-sm font-semibold text-sanmal-link shadow-xs transition duration-150 hover:border-sanmal-brand-blue hover:bg-sanmal-surface-secondary active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sanmal-focus)] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-transparent dark:text-sanmal-text-primary dark:hover:bg-sanmal-surface-elevated-dark motion-reduce:transition-none"
             >
                 <span x-show="!resolvingUrl">{{ __('Baca koordinat dari URL') }}</span>
                 <span x-cloak x-show="resolvingUrl">{{ __('Memeriksa URL…') }}</span>
@@ -115,7 +115,7 @@
             <button
                 type="button"
                 x-on:click="parseCoordinates()"
-                class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[var(--sanmal-dialect-radius)] border border-sanmal-control-border px-3 py-2 text-sm font-medium text-sanmal-text-primary transition hover:bg-sanmal-surface-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue dark:hover:bg-sanmal-surface-secondary-dark"
+                class="inline-flex min-h-11 sm:min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--sanmal-dialect-radius)] border border-sanmal-control-border bg-sanmal-surface-primary px-3.5 py-2 text-sm font-semibold text-sanmal-link shadow-xs transition duration-150 hover:border-sanmal-brand-blue hover:bg-sanmal-surface-secondary active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sanmal-focus)] dark:bg-transparent dark:text-sanmal-text-primary dark:hover:bg-sanmal-surface-elevated-dark motion-reduce:transition-none"
             >
                 {{ __('Konversi koordinat') }}
             </button>
@@ -186,7 +186,7 @@
             type="button"
             x-on:click="reverseGeocode()"
             x-bind:disabled="reverseGeocoding || !hasCoordinates()"
-            class="inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-brand-blue px-3 py-2 text-sm font-medium text-white transition hover:bg-sanmal-brand-blue-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-brand-blue px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition duration-150 hover:bg-sanmal-brand-blue-dark active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sanmal-focus)] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
         >
             <span x-show="!reverseGeocoding">{{ __('Ambil alamat dari koordinat') }}</span>
             <span x-cloak x-show="reverseGeocoding">{{ __('Mencari alamat…') }}</span>

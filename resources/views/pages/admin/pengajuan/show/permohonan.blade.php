@@ -4,7 +4,7 @@
             :title="__('Detail Permohonan')"
             :description="__('Tinjau rincian pengajuan dan tentukan keputusan.')"
         >
-            <x-ui.status-badge :status="$leaveRequest->status" size="lg" />
+            <x-ui.status-badge :status="$leaveRequest->status" />
             <x-ui.button href="{{ route('admin.pengajuan', ['tab' => 'permohonan']) }}" variant="outline" icon="arrow-left">
                 {{ __('Kembali ke daftar') }}
             </x-ui.button>

@@ -15,6 +15,8 @@
     'endModel' => null,
     'rangeAction' => null,
     'clearable' => true,
+    'compact' => false,
+    'showTodayButton' => true,
     'required' => false,
     'disabled' => false,
     'showError' => true,
@@ -66,6 +68,10 @@
         'calendarLabel' => $calendarLabel ?? $label ?? __('Pilih tanggal'),
         'calendarId' => $controlId.'-calendar',
         'serverInvalid' => $hasError,
+        'compact' => (bool) $compact,
+        'clearable' => (bool) $clearable,
+        'required' => (bool) $required,
+        'showTodayButton' => (bool) $showTodayButton,
     ];
 @endphp
 

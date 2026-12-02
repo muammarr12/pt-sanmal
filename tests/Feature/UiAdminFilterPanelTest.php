@@ -24,3 +24,16 @@ it('keeps non-collapsible admin filter panels free of disclosure controls', func
         ->assertDontSee('aria-expanded', false)
         ->assertSee('Filter content');
 });
+
+it('renders a desktop border on collapsible admin filter panels unless explicitly disabled', function () {
+    $this->blade(
+        '<x-admin.filter-panel collapsible title="Filter berborder"><span>Filter content</span></x-admin.filter-panel>'
+    )
+        ->assertSee('md:border', false)
+        ->assertSee('md:border-sanmal-border', false);
+
+    $this->blade(
+        '<x-admin.filter-panel collapsible :bordered="false" title="Filter tanpa border"><span>Filter content</span></x-admin.filter-panel>'
+    )
+        ->assertDontSee('md:border-sanmal-border', false);
+});

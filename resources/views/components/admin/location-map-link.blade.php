@@ -57,7 +57,7 @@
                     }"
                     x-on:click="copyLink(@js($destinationUrl))"
                     data-copy-maps-url="{{ $destinationUrl }}"
-                    class="inline-flex min-h-7 shrink-0 items-center gap-1 rounded-md border border-sanmal-border bg-sanmal-surface-secondary/70 px-2 py-0.5 text-xs font-medium text-sanmal-text-secondary transition-colors hover:border-sanmal-brand-blue/40 hover:text-sanmal-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark dark:hover:text-[var(--color-sanmal-brand-blue-light)]"
+                    class="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-sanmal-control-border bg-sanmal-surface-primary px-2.5 py-1 text-xs font-semibold text-sanmal-link shadow-xs transition-colors hover:border-sanmal-brand-blue hover:bg-sanmal-surface-secondary hover:text-sanmal-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)] dark:border-sanmal-control-border dark:bg-transparent dark:text-sanmal-text-primary dark:hover:bg-sanmal-surface-inset-dark"
                     title="{{ __('Salin link Google Maps untuk dibagikan') }}"
                 >
                     <flux:icon name="clipboard-document" variant="micro" class="size-3.5 shrink-0" />

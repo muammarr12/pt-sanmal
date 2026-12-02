@@ -1,8 +1,10 @@
 import flatpickr from 'flatpickr';
 import { Indonesian } from 'flatpickr/dist/l10n/id.js';
 
-const DISPLAY_FORMAT = 'j F Y';
-const RANGE_SEPARATOR = ' sampai ';
+const FULL_DISPLAY_FORMAT = 'j F Y';
+const COMPACT_DISPLAY_FORMAT = 'j M Y';
+const FULL_RANGE_SEPARATOR = ' sampai ';
+const COMPACT_RANGE_SEPARATOR = ' – ';
 
 export function parseDateOnly(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -68,6 +70,31 @@ function isOutsideConstraints(date, minDate, maxDate) {
     );
 }
 
+function normalizeLocalDate(date) {
+    const normalized = new Date(date.getTime());
+    normalized.setHours(0, 0, 0, 0);
+
+    return normalized;
+}
+
+function addDays(date, days) {
+    const next = normalizeLocalDate(date);
+    next.setDate(next.getDate() + days);
+
+    return next;
+}
+
+function addMonthsClamped(date, months) {
+    const next = normalizeLocalDate(date);
+    const targetDay = next.getDate();
+    next.setDate(1);
+    next.setMonth(next.getMonth() + months);
+    const lastDayOfTargetMonth = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+    next.setDate(Math.min(targetDay, lastDayOfTargetMonth));
+
+    return next;
+}
+
 function valuesFromDates(dates, mode) {
     const selected = (dates ?? []).map(formatDateOnly);
 
@@ -77,10 +104,82 @@ function valuesFromDates(dates, mode) {
     };
 }
 
+function datesMatchValues(selectedDates, startValue, endValue, mode) {
+    const current = valuesFromDates(selectedDates, mode);
+
+    return current.start === startValue && (mode === 'single' || current.end === endValue);
+}
+
+function formatReadableDate(value, monthFormat = 'long') {
+    const date = parseOptionalDate(value);
+
+    return date
+        ? new Intl.DateTimeFormat('id-ID', {
+            day: 'numeric',
+            month: monthFormat,
+            year: 'numeric',
+        }).format(date)
+        : value;
+}
+
+function buildDisplayText(startValue, endValue, mode, { compact = false, endOnly = false } = {}) {
+    const monthFormat = compact ? 'short' : 'long';
+    const separator = compact ? COMPACT_RANGE_SEPARATOR : FULL_RANGE_SEPARATOR;
+
+    if (mode === 'single') {
+        return startValue ? formatReadableDate(startValue, monthFormat) : '';
+    }
+
+    if (startValue && endValue) {
+        return formatReadableDate(startValue, monthFormat)
+            + separator
+            + formatReadableDate(endValue, monthFormat);
+    }
+
+    if (endOnly && endValue) {
+        return 'Sampai ' + formatReadableDate(endValue, monthFormat);
+    }
+
+    return startValue ? formatReadableDate(startValue, monthFormat) : '';
+}
+
+function getFocusableElements(container) {
+    if (typeof container?.querySelectorAll !== 'function') {
+        return [];
+    }
+
+    const candidates = Array.from(container.querySelectorAll(
+        '.flatpickr-prev-month:not(.flatpickr-disabled), '
+        + '.flatpickr-monthDropdown-months:not(:disabled), '
+        + '.numInput.cur-year:not(:disabled), '
+        + '.flatpickr-next-month:not(.flatpickr-disabled), '
+        + '.flatpickr-day[tabindex="0"]:not(.flatpickr-disabled), '
+        + '.sanmal-date-picker__footer button:not(:disabled)',
+    ));
+
+    return candidates.filter((element) => {
+        if (typeof element?.focus !== 'function') {
+            return false;
+        }
+
+        if (element.offsetParent === null && element.getClientRects?.().length === 0) {
+            return false;
+        }
+
+        return true;
+    });
+}
+
 export function createDatePicker(config = {}, dependencies = {}) {
     const flatpickrFactory = dependencies.flatpickrFactory ?? flatpickr;
     const locale = dependencies.locale ?? Indonesian;
+    const nowProvider = dependencies.now ?? (() => new Date());
     const mode = config.mode ?? 'single';
+    const compact = Boolean(config.compact);
+    const displayFormat = compact ? COMPACT_DISPLAY_FORMAT : FULL_DISPLAY_FORMAT;
+    const rangeSeparator = compact ? COMPACT_RANGE_SEPARATOR : FULL_RANGE_SEPARATOR;
+    const canClearInFooter = config.clearable !== false && !config.required;
+    const showTodayButton = config.showTodayButton !== false;
 
     if (!['single', 'range'].includes(mode)) {
         throw new TypeError('Date picker mode must be single or range.');
@@ -93,11 +192,15 @@ export function createDatePicker(config = {}, dependencies = {}) {
         hasInvalidInitialValue: false,
         hasEndOnlyInitialValue: false,
         isOpen: false,
+        openedByKeyboard: false,
         livewireCleanups: [],
         livewireBound: false,
         livewire: null,
         escapeHandler: null,
         inputKeydownHandler: null,
+        calendarKeydownHandler: null,
+        todayButton: null,
+        clearFooterButton: null,
         restoreFocusOnClose: false,
 
         get hasValue() {
@@ -151,6 +254,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
             const initialDates = this.initialDates;
             const minDate = parseConstraintDate(config.minDate, 'minDate');
             const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
+            const dialogHost = this.$refs.input.closest?.('dialog') ?? undefined;
 
             this.escapeHandler = (event) => {
                 const calendar = this.instance?.calendarContainer;
@@ -164,19 +268,22 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 }
             };
             this.inputKeydownHandler = (event) => {
-                if ((event.key === 'Enter' || event.key === ' ') && !this.isOpen) {
+                if ((event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') && !this.isOpen) {
                     event.preventDefault();
+                    this.openedByKeyboard = true;
                     this.instance?.open();
                 }
             };
+            this.calendarKeydownHandler = (event) => this.handleCalendarKeydown(event);
 
             this.instance = flatpickrFactory(this.$refs.input, {
                 mode,
-                dateFormat: DISPLAY_FORMAT,
-                rangeSeparator: RANGE_SEPARATOR,
+                dateFormat: displayFormat,
+                rangeSeparator,
                 defaultDate: initialDates,
                 minDate: minDate ?? undefined,
                 maxDate: maxDate ?? undefined,
+                appendTo: dialogHost,
                 allowInput: false,
                 disableMobile: true,
                 clickOpens: true,
@@ -184,16 +291,18 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 locale: {
                     ...locale,
                     firstDayOfWeek: 1,
-                    rangeSeparator: RANGE_SEPARATOR,
+                    rangeSeparator,
                 },
                 onReady: (_selectedDates, _dateString, instance) => {
-                    instance.calendarContainer?.classList.add('sanmal-date-picker__calendar');
-                    instance.calendarContainer?.setAttribute(
+                    const calendar = instance.calendarContainer;
+
+                    calendar?.classList.add('sanmal-date-picker__calendar');
+                    calendar?.setAttribute(
                         'id',
                         config.calendarId ?? 'sanmal-date-picker-calendar',
                     );
-                    instance.calendarContainer?.setAttribute('role', 'dialog');
-                    instance.calendarContainer?.setAttribute(
+                    calendar?.setAttribute('role', 'dialog');
+                    calendar?.setAttribute(
                         'aria-label',
                         config.calendarLabel ?? 'Pilih tanggal',
                     );
@@ -204,13 +313,32 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     } else if (this.hasEndOnlyInitialValue) {
                         instance.input.value = this.initialDisplayValue();
                     }
+
+                    this.enhanceCalendarDom(calendar);
+                    this.syncInputTitle(instance);
+                    this.syncDayTabIndexes();
+                    this.syncFooterState();
                 },
                 onOpen: () => {
                     this.isOpen = true;
                     this.restoreFocusOnClose = false;
+                    this.syncDayTabIndexes();
+                    this.syncFooterState();
+
+                    if (this.openedByKeyboard) {
+                        this.openedByKeyboard = false;
+                        this.focusInitialDay();
+                    }
+                },
+                onMonthChange: () => {
+                    this.syncDayTabIndexes();
+                },
+                onYearChange: () => {
+                    this.syncDayTabIndexes();
                 },
                 onClose: (_selectedDates, _dateString, instance) => {
                     this.isOpen = false;
+                    this.openedByKeyboard = false;
 
                     if (this.restoreFocusOnClose) {
                         instance.input.focus();
@@ -244,6 +372,9 @@ export function createDatePicker(config = {}, dependencies = {}) {
                             this.syncSelection(selectedDates, !config.rangeAction);
                         }
 
+                        this.syncDayTabIndexes();
+                        this.syncFooterState();
+
                         return;
                     }
 
@@ -252,6 +383,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
                         : selectedDates.length === 2;
 
                     this.syncSelection(selectedDates, true);
+                    this.syncDayTabIndexes();
+                    this.syncFooterState();
                 },
             });
 
@@ -261,32 +394,339 @@ export function createDatePicker(config = {}, dependencies = {}) {
             return this.instance;
         },
 
+        enhanceCalendarDom(calendar) {
+            if (!calendar) {
+                return;
+            }
+
+            if (typeof calendar.addEventListener === 'function' && this.calendarKeydownHandler) {
+                calendar.addEventListener('keydown', this.calendarKeydownHandler);
+            }
+
+            if (typeof calendar.querySelector === 'function') {
+                const enhanceArrow = (selector, label) => {
+                    const arrow = calendar.querySelector(selector);
+                    if (!arrow) return;
+
+                    arrow.setAttribute('role', 'button');
+                    arrow.setAttribute('tabindex', '0');
+                    arrow.setAttribute('aria-label', label);
+                    arrow.addEventListener?.('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            arrow.click?.();
+                        }
+                    });
+                };
+
+                enhanceArrow('.flatpickr-prev-month', 'Bulan sebelumnya');
+                enhanceArrow('.flatpickr-next-month', 'Bulan berikutnya');
+
+                calendar.querySelector('.flatpickr-monthDropdown-months')
+                    ?.setAttribute('aria-label', 'Pilih bulan');
+                calendar.querySelector('.numInput.cur-year')
+                    ?.setAttribute('aria-label', 'Tahun');
+            }
+
+            if (
+                (!showTodayButton && !canClearInFooter)
+                || typeof calendar.ownerDocument?.createElement !== 'function'
+                || typeof calendar.appendChild !== 'function'
+                || calendar.querySelector?.('.sanmal-date-picker__footer')
+            ) {
+                return;
+            }
+
+            const doc = calendar.ownerDocument;
+            const footer = doc.createElement('div');
+            footer.className = 'sanmal-date-picker__footer';
+
+            if (showTodayButton) {
+                const todayBtn = doc.createElement('button');
+                todayBtn.type = 'button';
+                todayBtn.className = 'sanmal-date-picker__footer-btn is-today';
+                todayBtn.textContent = 'Hari ini';
+                todayBtn.addEventListener('click', () => this.goToToday());
+                footer.appendChild(todayBtn);
+                this.todayButton = todayBtn;
+            }
+
+            if (canClearInFooter) {
+                const clearBtn = doc.createElement('button');
+                clearBtn.type = 'button';
+                clearBtn.className = 'sanmal-date-picker__footer-btn is-clear';
+                clearBtn.textContent = 'Bersihkan';
+                clearBtn.addEventListener('click', () => {
+                    this.restoreFocusOnClose = true;
+                    this.clear();
+                    this.instance?.close();
+                });
+                footer.appendChild(clearBtn);
+                this.clearFooterButton = clearBtn;
+            }
+
+            calendar.appendChild(footer);
+        },
+
+        goToToday() {
+            if (!this.instance) {
+                return;
+            }
+
+            const today = normalizeLocalDate(nowProvider());
+            const minDate = parseConstraintDate(config.minDate, 'minDate');
+            const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
+
+            if (isOutsideConstraints(today, minDate, maxDate)) {
+                return;
+            }
+
+            if (mode === 'single') {
+                this.restoreFocusOnClose = true;
+                this.instance.setDate(today, true);
+                this.instance.close();
+
+                return;
+            }
+
+            this.instance.jumpToDate?.(today, true);
+            this.syncDayTabIndexes();
+            this.focusDayForDate(today);
+        },
+
+        syncFooterState() {
+            if (this.todayButton) {
+                const today = normalizeLocalDate(nowProvider());
+                const minDate = parseConstraintDate(config.minDate, 'minDate');
+                const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
+                const outOfBounds = isOutsideConstraints(today, minDate, maxDate);
+
+                this.todayButton.disabled = outOfBounds;
+                this.todayButton.setAttribute('aria-disabled', outOfBounds ? 'true' : 'false');
+            }
+
+            if (this.clearFooterButton) {
+                const isEmpty = !this.hasValue;
+                this.clearFooterButton.disabled = isEmpty;
+                this.clearFooterButton.setAttribute('aria-disabled', isEmpty ? 'true' : 'false');
+            }
+        },
+
+        syncDayTabIndexes() {
+            const calendar = this.instance?.calendarContainer;
+            if (typeof calendar?.querySelectorAll !== 'function') {
+                return;
+            }
+
+            const days = Array.from(calendar.querySelectorAll('.flatpickr-day'));
+            if (days.length === 0) {
+                return;
+            }
+
+            days.forEach((day) => day.setAttribute('tabindex', '-1'));
+
+            const preferred = calendar.querySelector('.flatpickr-day.selected:not(.prevMonthDay):not(.nextMonthDay):not(.flatpickr-disabled)')
+                ?? calendar.querySelector('.flatpickr-day.startRange:not(.prevMonthDay):not(.nextMonthDay):not(.flatpickr-disabled)')
+                ?? calendar.querySelector('.flatpickr-day.today:not(.prevMonthDay):not(.nextMonthDay):not(.flatpickr-disabled)')
+                ?? calendar.querySelector('.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay):not(.flatpickr-disabled)')
+                ?? calendar.querySelector('.flatpickr-day:not(.flatpickr-disabled)');
+
+            preferred?.setAttribute('tabindex', '0');
+        },
+
+        focusInitialDay() {
+            const calendar = this.instance?.calendarContainer;
+            if (typeof calendar?.querySelector !== 'function') {
+                return;
+            }
+
+            const target = calendar.querySelector('.flatpickr-day[tabindex="0"]')
+                ?? calendar.querySelector('.flatpickr-day:not(.flatpickr-disabled)');
+            target?.focus?.();
+        },
+
+        focusDayForDate(targetDate) {
+            const calendar = this.instance?.calendarContainer;
+            if (typeof calendar?.querySelectorAll !== 'function') {
+                return;
+            }
+
+            const targetKey = formatDateOnly(targetDate);
+            const days = Array.from(calendar.querySelectorAll('.flatpickr-day'));
+            const match = days.find((day) => (
+                day.dateObj instanceof Date
+                && !day.classList?.contains('prevMonthDay')
+                && !day.classList?.contains('nextMonthDay')
+                && !day.classList?.contains('flatpickr-disabled')
+                && formatDateOnly(day.dateObj) === targetKey
+            )) ?? days.find((day) => (
+                day.dateObj instanceof Date
+                && !day.classList?.contains('flatpickr-disabled')
+                && formatDateOnly(day.dateObj) === targetKey
+            ));
+
+            if (match) {
+                days.forEach((day) => day.setAttribute('tabindex', '-1'));
+                match.setAttribute('tabindex', '0');
+                match.focus?.();
+            }
+        },
+
+        handleCalendarKeydown(event) {
+            const calendar = this.instance?.calendarContainer;
+            if (!calendar || !this.isOpen) {
+                return;
+            }
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation?.();
+                this.restoreFocusOnClose = true;
+                this.instance?.close();
+
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                const focusables = getFocusableElements(calendar);
+                if (focusables.length === 0) {
+                    return;
+                }
+
+                const activeIndex = focusables.indexOf(event.target);
+                event.preventDefault();
+
+                if (event.shiftKey) {
+                    const prevIndex = activeIndex <= 0 ? focusables.length - 1 : activeIndex - 1;
+                    focusables[prevIndex]?.focus?.();
+                } else {
+                    const nextIndex = activeIndex === -1 || activeIndex >= focusables.length - 1
+                        ? 0
+                        : activeIndex + 1;
+                    focusables[nextIndex]?.focus?.();
+                }
+
+                return;
+            }
+
+            const dayTarget = event.target?.closest?.('.flatpickr-day')
+                ?? (event.target?.classList?.contains?.('flatpickr-day') ? event.target : null);
+
+            if (!dayTarget || !(dayTarget.dateObj instanceof Date)) {
+                return;
+            }
+
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                if (!dayTarget.classList?.contains('flatpickr-disabled')) {
+                    dayTarget.click?.();
+                }
+
+                return;
+            }
+
+            let nextDate = null;
+            const currentDate = dayTarget.dateObj;
+
+            switch (event.key) {
+                case 'ArrowLeft':
+                    nextDate = addDays(currentDate, -1);
+                    break;
+                case 'ArrowRight':
+                    nextDate = addDays(currentDate, 1);
+                    break;
+                case 'ArrowUp':
+                    nextDate = addDays(currentDate, -7);
+                    break;
+                case 'ArrowDown':
+                    nextDate = addDays(currentDate, 7);
+                    break;
+                case 'Home': {
+                    const mondayOffset = (currentDate.getDay() + 6) % 7;
+                    nextDate = addDays(currentDate, -mondayOffset);
+                    break;
+                }
+                case 'End': {
+                    const mondayOffset = (currentDate.getDay() + 6) % 7;
+                    nextDate = addDays(currentDate, 6 - mondayOffset);
+                    break;
+                }
+                case 'PageUp':
+                    nextDate = addMonthsClamped(currentDate, event.shiftKey ? -12 : -1);
+                    break;
+                case 'PageDown':
+                    nextDate = addMonthsClamped(currentDate, event.shiftKey ? 12 : 1);
+                    break;
+                default:
+                    return;
+            }
+
+            event.preventDefault();
+
+            const minDate = parseConstraintDate(config.minDate, 'minDate');
+            const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
+
+            if (isOutsideConstraints(nextDate, minDate, maxDate)) {
+                return;
+            }
+
+            if (
+                nextDate.getMonth() !== this.instance.currentMonth
+                || nextDate.getFullYear() !== this.instance.currentYear
+            ) {
+                this.instance.jumpToDate?.(nextDate, true);
+                this.syncDayTabIndexes();
+            }
+
+            this.focusDayForDate(nextDate);
+        },
+
         initialDisplayValue() {
             if (mode === 'single') {
                 return this.startValue;
             }
 
-            const formatDisplayDate = (value) => {
-                const date = parseOptionalDate(value);
-
-                return date
-                    ? new Intl.DateTimeFormat('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                    }).format(date)
-                    : value;
-            };
-
             if (this.startValue && this.endValue) {
-                return formatDisplayDate(this.startValue) + RANGE_SEPARATOR + formatDisplayDate(this.endValue);
+                return buildDisplayText(this.startValue, this.endValue, 'range', { compact });
             }
 
             if (this.endValue) {
-                return 'Sampai ' + formatDisplayDate(this.endValue);
+                return buildDisplayText('', this.endValue, 'range', { compact, endOnly: true });
             }
 
             return this.startValue;
+        },
+
+        syncInputTitle(instance = this.instance) {
+            const input = instance?.input ?? this.$refs?.input;
+            if (!input) {
+                return;
+            }
+
+            if (this.hasInvalidInitialValue) {
+                const rawTitle = mode === 'range' && this.startValue && this.endValue
+                    ? `${this.startValue} – ${this.endValue}`
+                    : (this.startValue || this.endValue);
+
+                if (rawTitle) {
+                    input.setAttribute('title', rawTitle);
+                } else {
+                    input.removeAttribute('title');
+                }
+
+                return;
+            }
+
+            const title = buildDisplayText(this.startValue, this.endValue, mode, {
+                compact: false,
+                endOnly: this.hasEndOnlyInitialValue,
+            });
+
+            if (title) {
+                input.setAttribute('title', title);
+            } else {
+                input.removeAttribute('title');
+            }
         },
 
         syncSelection(selectedDates, notify = false) {
@@ -303,8 +743,13 @@ export function createDatePicker(config = {}, dependencies = {}) {
             this.hasInvalidInitialValue = false;
             this.hasEndOnlyInitialValue = false;
 
-            if (hadInvalidInitialValue && !config.serverInvalid) {
+            const isSelectionComplete = mode === 'single'
+                ? selectedDates.length === 1
+                : selectedDates.length === 2;
+
+            if ((hadInvalidInitialValue && !config.serverInvalid) || (config.serverInvalid && isSelectionComplete)) {
                 instance.input.removeAttribute('aria-invalid');
+                instance.input.removeAttribute('data-invalid');
             }
 
             const canApplyRangeAtomically = notify
@@ -322,6 +767,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 }
             }
 
+            this.syncInputTitle(instance);
             config.onChange?.(mode === 'range' ? values : values.start);
         },
 
@@ -352,7 +798,16 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
             if (config.startModel) {
                 const cleanup = wire.$watch(config.startModel, (value) => {
-                    this.startValue = String(value ?? '');
+                    const nextValue = String(value ?? '');
+                    if (
+                        nextValue === this.startValue
+                        && !this.hasInvalidInitialValue
+                        && (!this.instance || datesMatchValues(this.instance.selectedDates, this.startValue, this.endValue, mode))
+                    ) {
+                        return;
+                    }
+
+                    this.startValue = nextValue;
                     this.syncFromLivewire();
                 });
 
@@ -363,7 +818,16 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
             if (mode === 'range' && config.endModel) {
                 const cleanup = wire.$watch(config.endModel, (value) => {
-                    this.endValue = String(value ?? '');
+                    const nextValue = String(value ?? '');
+                    if (
+                        nextValue === this.endValue
+                        && !this.hasInvalidInitialValue
+                        && (!this.instance || datesMatchValues(this.instance.selectedDates, this.startValue, this.endValue, mode))
+                    ) {
+                        return;
+                    }
+
+                    this.endValue = nextValue;
                     this.syncFromLivewire();
                 });
 
@@ -400,16 +864,23 @@ export function createDatePicker(config = {}, dependencies = {}) {
             } else if (hadInvalidInitialValue && !config.serverInvalid) {
                 this.instance.input.removeAttribute('aria-invalid');
             }
+
+            this.syncInputTitle(this.instance);
+            this.syncDayTabIndexes();
+            this.syncFooterState();
         },
 
         clear() {
             if (this.instance) {
                 this.instance.clear();
 
-                if (this.startValue || this.endValue) {
+                if (this.startValue || this.endValue || this.hasInvalidInitialValue || this.hasEndOnlyInitialValue) {
                     this.syncSelection([], true);
                 }
 
+                this.syncInputTitle(this.instance);
+                this.syncDayTabIndexes();
+                this.syncFooterState();
                 this.instance.input.focus();
 
                 return;
@@ -417,12 +888,15 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
             this.startValue = '';
             this.endValue = '';
+            this.hasInvalidInitialValue = false;
+            this.hasEndOnlyInitialValue = false;
             this.writeHiddenValue(this.$refs?.start, '', true);
 
             if (mode === 'range') {
                 this.writeHiddenValue(this.$refs?.end, '', true);
             }
 
+            this.syncInputTitle(null);
             this.$refs?.input?.focus();
         },
 
@@ -437,14 +911,22 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 this.inputKeydownHandler = null;
             }
 
+            if (this.calendarKeydownHandler) {
+                this.instance?.calendarContainer?.removeEventListener?.('keydown', this.calendarKeydownHandler);
+                this.calendarKeydownHandler = null;
+            }
+
             this.livewireCleanups.forEach((cleanup) => cleanup());
             this.livewireCleanups = [];
             this.livewireBound = false;
+            this.todayButton = null;
+            this.clearFooterButton = null;
 
             const instance = this.instance;
             this.instance = null;
             instance?.destroy();
             this.isOpen = false;
+            this.openedByKeyboard = false;
         },
     };
 }

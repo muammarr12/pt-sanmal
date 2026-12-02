@@ -34,9 +34,9 @@
             @if ($interaction === 'livewire')
                 <x-ui.button size="sm" variant="ghost" wire:click="selectDate('{{ $todayDate }}')">{{ __('Hari ini') }}</x-ui.button>
             @else
-                <button type="button" x-on:click="$dispatch('admin-calendar-week', { direction: -1 })" aria-label="{{ __('Minggu sebelumnya') }}" class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary"><flux:icon name="chevron-left" variant="micro" /></button>
-                <button type="button" x-on:click="$dispatch('admin-calendar-week', { direction: 1 })" aria-label="{{ __('Minggu berikutnya') }}" class="flex size-8 items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary"><flux:icon name="chevron-right" variant="micro" /></button>
-                <button type="button" x-on:click="$dispatch('admin-calendar-select', { date: '{{ $todayDate }}' })" class="rounded-lg px-2 py-1.5 text-xs font-medium text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary">{{ __('Hari ini') }}</button>
+                <button type="button" x-on:click="$dispatch('admin-calendar-week', { direction: -1 })" aria-label="{{ __('Minggu sebelumnya') }}" class="flex size-11 cursor-pointer items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary md:size-9"><flux:icon name="chevron-left" variant="micro" /></button>
+                <button type="button" x-on:click="$dispatch('admin-calendar-week', { direction: 1 })" aria-label="{{ __('Minggu berikutnya') }}" class="flex size-11 cursor-pointer items-center justify-center rounded-lg text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary md:size-9"><flux:icon name="chevron-right" variant="micro" /></button>
+                <button type="button" x-on:click="$dispatch('admin-calendar-select', { date: '{{ $todayDate }}' })" class="min-h-11 cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--sanmal-text-secondary)] hover:bg-sanmal-surface-secondary md:min-h-9">{{ __('Hari ini') }}</button>
             @endif
             @isset($actions)
                 {{ $actions }}

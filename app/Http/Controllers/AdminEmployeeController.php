@@ -9,10 +9,12 @@ use App\Actions\Employee\Administration\RotateTemporaryPassword;
 use App\Actions\Employee\Administration\UpdateEmployee;
 use App\Enums\AdminPosition;
 use App\Enums\EmployeePosition;
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Exports\EmployeeDirectoryExport;
 use App\Models\AuditLog;
 use App\Models\Employee;
+use App\Models\PasswordResetRequest;
 use App\Notifications\AccountSecurityNotification;
 use App\Services\Employee\EmployeeNumberGenerator;
 use App\Support\Reporting\EmptyExportGuard;
@@ -76,7 +78,15 @@ class AdminEmployeeController extends Controller
             ->orderBy('employees.employee_number')
             ->paginate(20)->withQueryString();
 
-        return view('pages::admin.pegawai.index', compact('employees', 'sort', 'direction', 'metrics'));
+        $pendingResetCount = PasswordResetRequest::query()
+            ->when(
+                auth()->user()?->isAdmin(),
+                fn ($q) => $q->whereHas('user', fn ($u) => $u->where('role', UserRole::Employee->value)),
+            )
+            ->where('status', PasswordResetRequestStatus::Pending)
+            ->count();
+
+        return view('pages::admin.pegawai.index', compact('employees', 'sort', 'direction', 'metrics', 'pendingResetCount'));
     }
 
     public function export(Request $request): BinaryFileResponse|RedirectResponse
@@ -172,7 +182,7 @@ class AdminEmployeeController extends Controller
     public function edit(Employee $employee): View
     {
         $this->authorize('manage', $employee);
-        $employee->load(['user.accountCredential', 'user.accountActivation']);
+        $employee->load(['user.accountCredential', 'user.accountActivation', 'title']);
 
         $canManageRole = Gate::allows('manageRole', $employee);
 
@@ -187,7 +197,8 @@ class AdminEmployeeController extends Controller
     public function show(Employee $employee): View
     {
         $this->authorize('manage', $employee);
-        $employee->load(['user.accountCredential', 'user.accountActivation']);
+        $employee->load(['user.accountCredential', 'user.accountActivation', 'title']);
+        $employee->loadCount(['attendanceRecords', 'leaveRequests', 'overtimeRequests']);
 
         return view('pages::admin.pegawai.show', [
             'employee' => $employee,

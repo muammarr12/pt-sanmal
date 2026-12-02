@@ -10,7 +10,7 @@
             {{ $header }}
         @else
             <flux:text class="min-w-0 text-sm">{{ $title }}</flux:text>
-            <x-ui.badge :color="$statusColor" class="shrink-0 px-2 py-0.5 text-xs leading-4">{{ $status }}</x-ui.badge>
+            <x-ui.badge :color="$statusColor" size="sm" class="shrink-0">{{ $status }}</x-ui.badge>
         @endif
     </div>
 

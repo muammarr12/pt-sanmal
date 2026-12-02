@@ -753,10 +753,10 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         @endphp
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Pegawai')" :value="number_format($employeeCount)" icon="users" tone="brand" hint="{{ __('Pegawai dalam cakupan filter') }}" />
-            <x-ui.metric :label="__('Hadir')" :value="number_format($presentEmployeeCount)" icon="check-circle" tone="brand" data-present-employee-count="{{ $presentEmployeeCount }}" hint="{{ __('Hadir pada tanggal terpilih') }}" />
-            <x-ui.metric :label="__('Perlu ditinjau')" :value="$findingWorkspace['failed'] ? '—' : number_format($activeFindingCount)" icon="exclamation-triangle" tone="warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}" hint="{{ __('Temuan aktif yang perlu diperiksa') }}" />
-            <x-ui.metric :label="__('Belum ada')" :value="$notYetPresent === null ? '—' : number_format($notYetPresent->count())" icon="clock" :tone="$notYetPresent === null || $notYetPresent->isEmpty() ? 'brand' : 'warning'" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}" hint="{{ __('Belum ada catatan pada tanggal terpilih') }}" />
+            <x-ui.metric :label="__('Pegawai')" :value="number_format($employeeCount)" icon="users" tone="brand" />
+            <x-ui.metric :label="__('Hadir')" :value="number_format($presentEmployeeCount)" icon="check-circle" tone="brand" data-present-employee-count="{{ $presentEmployeeCount }}" />
+            <x-ui.metric :label="__('Perlu ditinjau')" :value="$findingWorkspace['failed'] ? '—' : number_format($activeFindingCount)" icon="exclamation-triangle" tone="warning" data-active-findings="{{ $findingWorkspace['failed'] ? 'unknown' : $activeFindingCount }}" />
+            <x-ui.metric :label="__('Belum ada')" :value="$notYetPresent === null ? '—' : number_format($notYetPresent->count())" icon="clock" :tone="$notYetPresent === null || $notYetPresent->isEmpty() ? 'brand' : 'warning'" data-not-yet-present-count="{{ $notYetPresent === null ? 'unavailable' : $notYetPresent->count() }}" />
         </section>
 
         @php
@@ -1046,7 +1046,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                         href="https://www.google.com/maps?q={{ $record->latitude }},{{ $record->longitude }}"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex min-h-10 w-full self-start items-center justify-center rounded-md border border-sanmal-border bg-sanmal-surface-primary px-2.5 text-xs font-medium text-sanmal-link transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
+                                        class="inline-flex min-h-11 w-full self-start items-center justify-center rounded-md border border-sanmal-control-border bg-sanmal-surface-primary px-3 text-sm font-semibold text-sanmal-link transition-colors hover:bg-sanmal-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
                                     >
                                         {{ __('Peta') }}
                                     </a>
@@ -1054,7 +1054,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
 
                                 <div class="w-full self-start {{ $record->latitude !== null && $record->longitude !== null ? '' : 'col-span-2' }}">
                                     <flux:modal.trigger :name="'attendance-detail-'.$record->id">
-                                        <x-ui.button size="xs" variant="outline" icon="eye" class="min-h-10 w-full justify-center px-2.5 text-xs">
+                                        <x-ui.button size="sm" variant="outline" icon="eye" class="w-full justify-center">
                                             {{ __('Detail') }}
                                         </x-ui.button>
                                     </flux:modal.trigger>
@@ -1167,7 +1167,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                                 size="sm"
                                                 variant="outline"
                                                 icon="clock"
-                                                class="whitespace-nowrap transition-colors duration-150 hover:border-sanmal-brand-blue hover:bg-sanmal-surface-secondary/70 dark:hover:bg-sanmal-surface-elevated-dark"
+                                                class="whitespace-nowrap"
                                             >
                                                 {{ __('Koreksi waktu') }}
                                             </x-ui.button>

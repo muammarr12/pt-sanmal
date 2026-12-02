@@ -35,16 +35,16 @@
         <x-ui.flash-message />
 
         <section aria-label="{{ __('Ringkasan permohonan') }}" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-            <x-ui.metric :label="__('Total permohonan')" icon="document-text" tone="brand" hint="{{ __('Sesuai filter aktif') }}">
+            <x-ui.metric :label="__('Total permohonan')" icon="document-text" tone="brand">
                 <span data-status-count="total">{{ number_format($statusCounts['total']) }}</span>
             </x-ui.metric>
-            <x-ui.metric :label="__('Menunggu')" icon="pause-circle" tone="pending" hint="{{ __('Menunggu keputusan') }}">
+            <x-ui.metric :label="__('Menunggu')" icon="pause-circle" tone="pending">
                 <span data-status-count="pending">{{ number_format($statusCounts['pending']) }}</span>
             </x-ui.metric>
-            <x-ui.metric :label="__('Disetujui')" icon="check-circle" tone="success" hint="{{ __('Sesuai filter aktif') }}">
+            <x-ui.metric :label="__('Disetujui')" icon="check-circle" tone="success">
                 <span data-status-count="approved">{{ number_format($statusCounts['approved']) }}</span>
             </x-ui.metric>
-            <x-ui.metric :label="__('Ditolak')" icon="x-circle" tone="danger" hint="{{ __('Sesuai filter aktif') }}">
+            <x-ui.metric :label="__('Ditolak')" icon="x-circle" tone="danger">
                 <span data-status-count="rejected">{{ number_format($statusCounts['rejected']) }}</span>
             </x-ui.metric>
         </section>

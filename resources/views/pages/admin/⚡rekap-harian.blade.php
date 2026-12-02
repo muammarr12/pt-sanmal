@@ -277,12 +277,12 @@ new #[Title('Rekap Absensi Harian')] class extends Component
 
         <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             @foreach ([
-                ['label' => 'Total pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users', 'hint' => 'Pegawai dalam cakupan rekap ini'],
-                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle', 'hint' => 'Berstatus hadir pada tanggal terpilih'],
-                ['label' => 'Perlu perhatian', 'value' => $this->report['metrics']['needs_attention'], 'tone' => 'warning', 'icon' => 'exclamation-triangle', 'hint' => 'Temuan dan anomali pada tanggal ini'],
-                ['label' => 'Belum hadir', 'value' => $this->report['metrics']['no_record'], 'tone' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand', 'icon' => 'clock', 'hint' => 'Belum ada catatan absensi pada tanggal ini'],
+                ['label' => 'Total pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users'],
+                ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle'],
+                ['label' => 'Perlu perhatian', 'value' => $this->report['metrics']['needs_attention'], 'tone' => 'warning', 'icon' => 'exclamation-triangle'],
+                ['label' => 'Belum hadir', 'value' => $this->report['metrics']['no_record'], 'tone' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand', 'icon' => 'clock'],
             ] as $metric)
-                <x-ui.metric :label="__($metric['label'])" :value="number_format($metric['value'])" :icon="$metric['icon']" :tone="$metric['tone']" :hint="$metric['hint']" />
+                <x-ui.metric :label="__($metric['label'])" :value="number_format($metric['value'])" :icon="$metric['icon']" :tone="$metric['tone']" />
             @endforeach
         </section>
 
@@ -443,6 +443,8 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                         square
                                         size="sm"
                                         icon="chevron-down"
+                                        class="[&_svg]:transition-transform [&_svg]:duration-200 motion-reduce:[&_svg]:transition-none"
+                                        x-bind:class="expanded ? '[&_svg]:rotate-180' : ''"
                                         :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
                                         x-on:click="expanded = ! expanded"
                                         x-bind:aria-expanded="expanded"

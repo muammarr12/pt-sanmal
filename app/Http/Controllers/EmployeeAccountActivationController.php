@@ -14,7 +14,7 @@ class EmployeeAccountActivationController extends Controller
     public function show(string $token): View
     {
         $activation = EmployeeAccountActivation::query()
-            ->with('user')
+            ->with('user.employee')
             ->where('token_hash', hash('sha256', $token))
             ->first();
 
@@ -24,7 +24,12 @@ class EmployeeAccountActivationController extends Controller
             404,
         );
 
-        return view('pages::auth.activate-account', compact('token'));
+        return view('pages::auth.activate-account', [
+            'token' => $token,
+            'accountName' => $activation->user->name,
+            'accountEmail' => $activation->user->email,
+            'employeeNumber' => $activation->user->employee?->employee_number,
+        ]);
     }
 
     public function store(Request $request, string $token, CompleteEmployeeActivation $completeActivation): RedirectResponse

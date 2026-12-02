@@ -53,6 +53,7 @@
                         :label="__('Rentang tanggal')"
                         :value="request('from')"
                         :end-value="request('to')"
+                        compact
                         class="w-full min-w-0"
                     />
                 </div>

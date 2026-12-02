@@ -81,7 +81,7 @@
                                     <form method="POST" action="{{ route('ekspor.destroy', $export) }}" onsubmit="return confirm('Hapus riwayat ekspor ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <x-ui.button type="submit" variant="ghost" size="sm" icon="trash" class="text-sanmal-danger-text">
+                                        <x-ui.button type="submit" variant="ghost" color="red" size="sm" icon="trash">
                                             {{ __('Hapus') }}
                                         </x-ui.button>
                                     </form>

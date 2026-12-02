@@ -164,9 +164,9 @@
                                 <x-ui.button
                                     type="button"
                                     variant="ghost"
+                                    color="red"
                                     size="sm"
                                     icon="x-circle"
-                                    class="min-h-11 text-sanmal-danger-text hover:bg-sanmal-danger-surface hover:text-sanmal-danger-text"
                                     data-cancel="{{ base64_encode(json_encode(['route' => $item->cancel_route, 'reference' => $item->reference, 'typeLabel' => $item->type_label], JSON_THROW_ON_ERROR)) }}"
                                     x-on:click="openCancel(JSON.parse(atob($el.dataset.cancel)), $el)"
                                     aria-haspopup="dialog"
@@ -396,7 +396,7 @@
                                             type="button"
                                             variant="ghost"
                                             size="sm"
-                                            class="transition-colors duration-150 group-hover/row:bg-sanmal-surface-secondary dark:group-hover/row:bg-sanmal-surface-elevated-dark"
+                                            icon-trailing="chevron-right"
                                             data-detail="{{ base64_encode(json_encode($detailPayload, JSON_THROW_ON_ERROR)) }}"
                                             x-on:click="openDetail(JSON.parse(atob($el.dataset.detail)), $el)"
                                             aria-haspopup="dialog"
@@ -409,8 +409,8 @@
                                             <x-ui.button
                                                 type="button"
                                                 variant="ghost"
+                                                color="red"
                                                 size="sm"
-                                                class="text-sanmal-danger-text hover:bg-sanmal-danger-surface hover:text-sanmal-danger-text"
                                                 data-cancel="{{ base64_encode(json_encode(['route' => $item->cancel_route, 'reference' => $item->reference, 'typeLabel' => $item->type_label], JSON_THROW_ON_ERROR)) }}"
                                                 x-on:click="openCancel(JSON.parse(atob($el.dataset.cancel)), $el)"
                                                 aria-haspopup="dialog"
@@ -448,7 +448,7 @@
                     <h3 class="mt-0.5 text-base font-semibold text-sanmal-text-primary" x-text="selectedItem?.typeLabel"></h3>
                 </div>
                 <span
-                    class="inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold"
+                    class="sanmal-badge-dialect sanmal-badge-sm inline-flex shrink-0 items-center"
                     x-bind:class="{
                         'sanmal-badge-warning': selectedItem?.status === 'pending',
                         'sanmal-badge-success': selectedItem?.status === 'approved',

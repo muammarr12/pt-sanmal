@@ -8,12 +8,10 @@ use App\Enums\ProjectType;
 use App\Models\Client;
 use App\Models\Location;
 use App\Models\Project;
-use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
@@ -46,15 +44,10 @@ class ProjectDirectory extends Component
     public bool $overdue = false;
 
     #[Url(as: 'sort', except: 'created_at')]
-    public string $sortBy = 'created_at';
+    public string $sort_by = 'created_at';
 
     #[Url(as: 'direction', except: 'desc')]
     public string $sortDirection = 'desc';
-
-    /**
-     * @var array<int, string>
-     */
-    public array $projectStatuses = [];
 
     public function boot(): void
     {
@@ -98,8 +91,8 @@ class ProjectDirectory extends Component
 
     public function updating(string $property, mixed $value): void
     {
-        if ($property === 'sortBy' && ! in_array($value, self::SORTABLE_COLUMNS, true)) {
-            $this->sortBy = 'created_at';
+        if ($property === 'sort_by' && ! in_array($value, self::SORTABLE_COLUMNS, true)) {
+            $this->sort_by = 'created_at';
         }
 
         if ($property === 'sortDirection' && ! in_array($value, ['asc', 'desc'], true)) {
@@ -202,10 +195,10 @@ class ProjectDirectory extends Component
             return;
         }
 
-        if ($this->sortBy === $column) {
+        if ($this->sort_by === $column) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
-            $this->sortBy = $column;
+            $this->sort_by = $column;
             $this->sortDirection = 'asc';
         }
 
@@ -216,7 +209,7 @@ class ProjectDirectory extends Component
     public function setSortOption(string $option): void
     {
         if ($option === 'created_at:desc') {
-            $this->sortBy = 'created_at';
+            $this->sort_by = 'created_at';
             $this->sortDirection = 'desc';
             unset($this->projects);
             $this->resetPage();
@@ -230,70 +223,11 @@ class ProjectDirectory extends Component
             return;
         }
 
-        $this->sortBy = $column;
+        $this->sort_by = $column;
         $this->sortDirection = $direction;
 
         unset($this->projects);
         $this->resetPage();
-    }
-
-    public function updatedProjectStatuses(mixed $value, string $key): void
-    {
-        if (! ctype_digit($key)) {
-            return;
-        }
-
-        $projectId = (int) $key;
-        $project = Project::query()->with('location')->find($projectId);
-
-        if ($project === null) {
-            return;
-        }
-
-        $newStatus = ProjectStatus::tryFrom((string) $value);
-
-        if ($newStatus === null) {
-            $this->projectStatuses[$projectId] = $project->status->value;
-            $this->addError("projectStatuses.{$projectId}", __('Status proyek tidak valid.'));
-            Flux::toast(variant: 'danger', text: __('Status proyek tidak valid.'));
-
-            return;
-        }
-
-        if ($project->status === $newStatus) {
-            return;
-        }
-
-        if ($newStatus === ProjectStatus::Active && ! $project->location?->is_active) {
-            $this->projectStatuses[$projectId] = $project->status->value;
-            $this->addError("projectStatuses.{$projectId}", __('Proyek hanya dapat diaktifkan jika lokasi Site aktif.'));
-            Flux::toast(variant: 'danger', text: __('Proyek hanya dapat diaktifkan jika lokasi Site aktif.'));
-
-            return;
-        }
-
-        try {
-            $project->update(['status' => $newStatus]);
-        } catch (ValidationException $exception) {
-            $message = collect($exception->errors())->flatten()->first()
-                ?? __('Status proyek gagal diperbarui.');
-            $this->projectStatuses[$projectId] = $project->status->value;
-            $this->addError("projectStatuses.{$projectId}", (string) $message);
-            Flux::toast(variant: 'danger', text: (string) $message);
-
-            return;
-        }
-
-        $this->resetErrorBag("projectStatuses.{$projectId}");
-        unset($this->projects, $this->metrics, $this->overdueCount);
-
-        $projects = $this->projects;
-        if ($projects->isEmpty() && $projects->currentPage() > 1) {
-            $this->setPage(max(1, $projects->lastPage()));
-            unset($this->projects);
-        }
-
-        Flux::toast(variant: 'success', text: __('Status proyek berhasil diperbarui.'));
     }
 
     #[Computed]
@@ -404,10 +338,10 @@ class ProjectDirectory extends Component
         if (trim($this->q) !== '') {
             $parts[] = __('Pencarian').': '.trim($this->q);
         }
-        if ($this->client_id !== '') {
+        if ($this->client_id !== null) {
             $parts[] = __('Client dipilih');
         }
-        if ($this->location_id !== '') {
+        if ($this->location_id !== null) {
             $parts[] = __('Site dipilih');
         }
         if ($this->project_type !== '') {
@@ -440,8 +374,6 @@ class ProjectDirectory extends Component
 
     public function render(): View
     {
-        $this->syncProjectStatuses();
-
         return view('livewire.admin.project-directory');
     }
 
@@ -466,8 +398,8 @@ class ProjectDirectory extends Component
 
     private function normalizeSortState(): void
     {
-        if (! in_array($this->sortBy, self::SORTABLE_COLUMNS, true)) {
-            $this->sortBy = 'created_at';
+        if (! in_array($this->sort_by, self::SORTABLE_COLUMNS, true)) {
+            $this->sort_by = 'created_at';
         }
 
         if (! in_array($this->sortDirection, ['asc', 'desc'], true)) {
@@ -475,22 +407,11 @@ class ProjectDirectory extends Component
         }
     }
 
-    private function syncProjectStatuses(): void
-    {
-        $synced = [];
-
-        foreach ($this->projects as $project) {
-            $synced[$project->id] = $project->status->value;
-        }
-
-        $this->projectStatuses = $synced;
-    }
-
     private function applySorting(Builder $query): Builder
     {
         $direction = $this->sortDirection === 'asc' ? 'asc' : 'desc';
 
-        return match ($this->sortBy) {
+        return match ($this->sort_by) {
             'name' => $query
                 ->orderBy('projects.name', $direction)
                 ->orderByDesc('projects.created_at')

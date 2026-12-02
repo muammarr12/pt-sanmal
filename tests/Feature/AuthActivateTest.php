@@ -5,10 +5,10 @@ use App\Models\Employee;
 use App\Models\EmployeeAccountActivation;
 use App\Models\User;
 
-test('activate account page renders on navy backdrop', function () {
-    $user = User::factory()->create();
+test('activate account page renders personal identity badge and password checklist', function () {
+    $user = User::factory()->create(['name' => 'Budi Kalibrasi', 'email' => 'budi@sanmal.test']);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true, 'must_change_password' => true])->save();
-    Employee::create(['user_id' => $user->id]);
+    Employee::create(['user_id' => $user->id, 'employee_number' => 'EMP-09']);
 
     $token = 'test-activation-token-'.uniqid();
     EmployeeAccountActivation::query()->create([
@@ -21,6 +21,10 @@ test('activate account page renders on navy backdrop', function () {
 
     $response->assertOk()
         ->assertSee('Aktivasi akun pegawai', false)
+        ->assertSee('Budi Kalibrasi')
+        ->assertSee('budi@sanmal.test')
+        ->assertSee('EMP-09')
+        ->assertSee('Minimal 8 karakter')
         ->assertSee('name="password"', false)
         ->assertSee('name="password_confirmation"', false)
         ->assertSee('Aktifkan akun', false)
@@ -35,10 +39,11 @@ test('first password change page follows the shared auth shell', function () {
     $response = $this->actingAs($user)->get(route('account.password.first-change'));
 
     $response->assertOk()
-        ->assertSee('Buat Password Pribadi', false)
+        ->assertSee('Ganti kata sandi sementara', false)
+        ->assertSee('Minimal 8 karakter', false)
         ->assertSee('name="password"', false)
         ->assertSee('name="password_confirmation"', false)
-        ->assertSee('Simpan password', false)
+        ->assertSee('Simpan kata sandi', false)
         ->assertSee('dialect-admin', false)
         ->assertSee('bg-sanmal-brand-blue-deep', false);
 });

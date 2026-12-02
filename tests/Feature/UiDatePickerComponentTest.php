@@ -130,3 +130,18 @@ it('marks the date picker disabled and required', function () {
         ->assertSee('readonly', false)
         ->assertSee('aria-required="true"', false);
 });
+
+it('supports compact range formatting and hiding the today button in config', function () {
+    $this->blade('
+        <x-ui.date-picker
+            mode="range"
+            name="from"
+            end-name="to"
+            label="Periode"
+            compact
+            :show-today-button="false"
+        />
+    ')
+        ->assertSee('\u0022compact\u0022:true', false)
+        ->assertSee('\u0022showTodayButton\u0022:false', false);
+});

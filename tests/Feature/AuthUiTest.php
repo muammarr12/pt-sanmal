@@ -8,23 +8,24 @@ use Illuminate\Support\Str;
 test('login page is fully localized to indonesian and uses modern card shell', function () {
     $response = $this->get(route('login'));
     $response->assertOk();
-    $response->assertSee('Masuk ke akun Anda');
+    $response->assertSee('Masuk ke portal SanMal');
     $response->assertSee('Ingat saya');
     $response->assertSee('Masuk');
     $response->assertDontSee('Log in to your account');
     $response->assertDontSee('Enter your email and password below to log in');
 });
 
-test('forgot password page is fully localized to indonesian', function () {
+test('forgot password request page is fully localized to indonesian and uses auth card', function () {
     $this->get(route('password-reset.request.create'))
         ->assertOk()
-        ->assertSee('Ajukan reset password')
-        ->assertSee('Kirim permintaan')
+        ->assertSee('Ajukan reset kata sandi')
+        ->assertSee('Kirim permintaan reset')
+        ->assertSee('bg-sanmal-surface-card', false)
         ->assertDontSee('Forgot your password');
 });
 
-test('approved reset password page is fully localized to indonesian', function () {
-    $user = User::factory()->create();
+test('approved reset password page is fully localized to indonesian with live checklist', function () {
+    $user = User::factory()->create(['email' => 'teknisi@sanmal.co.id']);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
     $token = Str::random(48);
@@ -37,17 +38,21 @@ test('approved reset password page is fully localized to indonesian', function (
 
     $this->get(route('password-reset.show', $token))
         ->assertOk()
-        ->assertSee('Buat password baru')
-        ->assertSee('Simpan password')
+        ->assertSee('Buat kata sandi baru')
+        ->assertSee('Simpan kata sandi')
+        ->assertSee('Minimal 8 karakter')
+        ->assertSee('te*****@sanmal.co.id')
         ->assertDontSee('Reset your password');
 });
 
-test('auth layout is a non-scrolling split shell with brand panel', function () {
+test('auth layout uses asymmetric metrology split shell with framed brand logo', function () {
     $layout = file_get_contents(resource_path('views/layouts/auth/simple.blade.php'));
 
     expect($layout)
-        ->toContain('h-dvh overflow-hidden')
-        ->toContain('lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]')
+        ->toContain('min-h-dvh')
+        ->toContain('lg:grid-cols-[minmax(22rem,0.92fr)_minmax(0,1.08fr)]')
         ->toContain('bg-sanmal-brand-blue-deep')
-        ->toContain('h-10 w-auto object-contain');
+        ->toContain('sanmal-metrology-dial.svg')
+        ->toContain('authClock()')
+        ->toContain('h-9 w-auto object-contain');
 });

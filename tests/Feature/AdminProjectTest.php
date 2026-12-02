@@ -120,7 +120,7 @@ it('allows admins and superadmins to manage project master data', function () {
     }
 });
 
-it('renders project table with columns, table padding, no desktop horizontal scroll, ghost detail button with trailing chevron, edit button inside modal, and compact livewire status dropdown without submit button', function () {
+it('renders project table with unified filter toolbar, read-only status badge inside project cell, direct full detail link, and no status dropdown column', function () {
     $client = projectClient('CL-CARD');
     $site = projectSite($client, 'Site Card Test');
     $project = Project::query()->create([
@@ -144,23 +144,29 @@ it('renders project table with columns, table padding, no desktop horizontal scr
         ->assertSee('Site Card Test')
         ->assertSee('01 Nov 2026')
         ->assertSee('30 Nov 2026')
-        ->assertSee('Edit proyek')
         ->assertSee('Detail')
         ->assertSee('Sedang Dikerjakan')
         ->assertDontSee('>Simpan<', false)
         ->assertDontSee('min-w-[1120px]')
-        ->assertSee('grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden', false)
-        ->assertSee('hidden overflow-hidden lg:block', false)
-        ->assertSee('p-4 sm:p-6')
-        ->assertSee('wire:model.live="projectStatuses.'.$project->id.'"', false)
-        ->assertSee('w-[calc(100%-2rem)] max-w-md sm:w-full sm:max-w-lg', false)
-        ->assertDontSee('>Tutup<', false)
-        ->assertSee('Lihat Detail Penuh')
-        ->assertDontSee('xl:grid-cols-4')
-        ->assertDontSee('grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4')
-        ->assertDontSee('<details class="group">')
-        ->assertSee(route('admin.proyek.edit', $project), false)
+        ->assertSee('space-y-3 md:hidden', false)
+        ->assertSee('hidden overflow-hidden md:block', false)
+        ->assertDontSee('projectStatuses.')
+        ->assertDontSee('Lihat Detail Penuh')
+        ->assertDontSee('project-detail-modal-')
+        ->assertSee(route('admin.proyek.show', $project), false)
         ->getContent();
+
+    preg_match('/<thead\b[^>]*>.*?<\/thead>/s', $html, $theadMatch);
+    $thead = $theadMatch[0] ?? '';
+
+    expect($thead)
+        ->not->toBeEmpty()
+        ->toContain('Nama Proyek')
+        ->toContain('Client')
+        ->toContain('Lokasi Site')
+        ->toContain('Periode')
+        ->toContain('Status')
+        ->toContain('Aksi');
 
     preg_match('/<tbody\b[^>]*>.*?<\/tbody>/s', $html, $tbodyMatch);
     $tbody = $tbodyMatch[0] ?? '';
@@ -168,35 +174,36 @@ it('renders project table with columns, table padding, no desktop horizontal scr
     expect($tbody)
         ->not->toBeEmpty()
         ->not->toContain('Edit proyek')
-        ->not->toContain(route('admin.proyek.edit', $project))
+        ->not->toContain('<select')
         ->not->toContain('sanmal-button-secondary')
         ->toContain('sanmal-button-ghost')
-        ->toContain('max-w-[162px]')
-        ->toContain('h-8 py-1.5')
+        ->toContain('Sedang Dikerjakan')
+        ->toContain('href="'.route('admin.proyek.show', $project).'"')
         ->toContain('<span class="whitespace-nowrap">01 Nov 2026 -</span>')
         ->toContain('<span class="whitespace-nowrap">30 Nov 2026</span>')
         ->toContain('Detail');
 
-    preg_match('/<button[^>]*sanmal-button-ghost[^>]*>.*?<\/button>/s', $tbody, $detailButtonMatch);
-    $detailButton = $detailButtonMatch[0] ?? '';
+    preg_match('/<a[^>]*sanmal-button-ghost[^>]*>.*?<\/a>/s', $tbody, $detailLinkMatch);
+    $detailLink = $detailLinkMatch[0] ?? '';
 
-    expect($detailButton)
+    expect($detailLink)
         ->not->toBeEmpty()
+        ->toContain('href="'.route('admin.proyek.show', $project).'"')
         ->toContain('Detail')
         ->toContain('<svg');
 
-    expect(strpos($detailButton, 'Detail'))
-        ->toBeLessThan(strpos($detailButton, '<svg'));
+    expect(strpos($detailLink, 'Detail'))
+        ->toBeLessThan(strpos($detailLink, '<svg'));
 });
 
-it('updates project status immediately via livewire without a submit button and updates metrics', function () {
+it('keeps project directory read-only for status so status updates happen on project detail page', function () {
     $admin = projectAdminUser();
-    $client = projectClient('CL-LW-STATUS');
-    $site = projectSite($client, 'Site LW Status');
+    $client = projectClient('CL-READONLY-STATUS');
+    $site = projectSite($client, 'Site Readonly Status');
     $project = Project::query()->create([
         'client_id' => $client->id,
-        'code' => 'PRJ-LW-001',
-        'name' => 'Proyek Livewire Status',
+        'code' => 'PRJ-RO-001',
+        'name' => 'Proyek Status Detail Only',
         'project_type' => ProjectType::Service,
         'location_id' => $site->id,
         'start_date' => '2026-10-01',
@@ -206,39 +213,9 @@ it('updates project status immediately via livewire without a submit button and 
 
     Livewire::actingAs($admin)
         ->test(ProjectDirectory::class)
-        ->assertSet("projectStatuses.{$project->id}", ProjectStatus::Active->value)
+        ->assertSee('Sedang Dikerjakan')
         ->assertSee('Terlambat')
-        ->set("projectStatuses.{$project->id}", ProjectStatus::Completed->value)
-        ->assertHasNoErrors()
-        ->assertSet("projectStatuses.{$project->id}", ProjectStatus::Completed->value)
-        ->assertDontSee('Terlambat');
-
-    expect($project->fresh()->status)->toBe(ProjectStatus::Completed);
-});
-
-it('prevents activating a project with an inactive site via livewire and reverts the selected status', function () {
-    $admin = projectAdminUser();
-    $client = projectClient('CL-LW-INACTIVE');
-    $site = projectSite($client, 'Site LW Inactive');
-    $project = Project::query()->create([
-        'client_id' => $client->id,
-        'code' => 'PRJ-LW-INACTIVE',
-        'name' => 'Proyek Site Nonaktif',
-        'project_type' => ProjectType::Service,
-        'location_id' => $site->id,
-        'status' => ProjectStatus::Pending,
-    ]);
-
-    $site->update(['is_active' => false]);
-
-    Livewire::actingAs($admin)
-        ->test(ProjectDirectory::class)
-        ->assertSet("projectStatuses.{$project->id}", ProjectStatus::Pending->value)
-        ->set("projectStatuses.{$project->id}", ProjectStatus::Active->value)
-        ->assertHasErrors(["projectStatuses.{$project->id}"])
-        ->assertSet("projectStatuses.{$project->id}", ProjectStatus::Pending->value);
-
-    expect($project->fresh()->status)->toBe(ProjectStatus::Pending);
+        ->assertDontSee('projectStatuses.');
 });
 
 it('denies non-admin access to the project directory livewire component', function () {
@@ -290,30 +267,30 @@ it('sorts project directory by name, client, location, period, and status while 
 
     $component
         ->call('sortBy', 'name')
-        ->assertSet('sortBy', 'name')
+        ->assertSet('sort_by', 'name')
         ->assertSet('sortDirection', 'asc')
         ->assertSeeInOrder(['Alpha Project', 'Beta Project'])
         ->call('sortBy', 'name')
         ->assertSet('sortDirection', 'desc')
         ->assertSeeInOrder(['Beta Project', 'Alpha Project'])
         ->call('sortBy', 'client')
-        ->assertSet('sortBy', 'client')
+        ->assertSet('sort_by', 'client')
         ->assertSet('sortDirection', 'asc')
         ->assertSeeInOrder(['Client CL-SORT-A', 'Client CL-SORT-B'])
         ->call('sortBy', 'location')
-        ->assertSet('sortBy', 'location')
+        ->assertSet('sort_by', 'location')
         ->assertSet('sortDirection', 'asc')
         ->assertSeeInOrder(['Alpha Site', 'Zulu Site'])
         ->call('sortBy', 'start_date')
-        ->assertSet('sortBy', 'start_date')
+        ->assertSet('sort_by', 'start_date')
         ->assertSet('sortDirection', 'asc')
         ->assertSeeInOrder(['01 Oct 2026', '01 Dec 2026'])
         ->call('sortBy', 'status')
-        ->assertSet('sortBy', 'status')
+        ->assertSet('sort_by', 'status')
         ->assertSet('sortDirection', 'asc')
         ->assertSeeInOrder(['PRJ-SORT-1', 'PRJ-SORT-2'])
         ->call('sortBy', 'aksi')
-        ->assertSet('sortBy', 'status');
+        ->assertSet('sort_by', 'status');
 });
 
 it('renders mobile card overdue badge beside project type badge below the header row', function () {
@@ -404,7 +381,7 @@ it('cascades client to site options, filters overdue projects, and resets reacti
         ->assertSee('Proyek Terlambat A')
         ->assertDontSee('Proyek Aman B')
         ->call('setSortOption', 'name:desc')
-        ->assertSet('sortBy', 'name')
+        ->assertSet('sort_by', 'name')
         ->assertSet('sortDirection', 'desc')
         ->set('q', 'Tidak Ada Proyek Sama Sekali')
         ->assertSee('Tidak ada proyek yang sesuai filter.')
@@ -592,7 +569,7 @@ it('renders project filters in one responsive Admin panel with the existing GET 
         ->assertSee('name="location_id"', false)
         ->assertSee('name="project_type"', false)
         ->assertSee('name="status"', false)
-        ->assertSee('md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5', false)
+        ->assertSee('md:grid-cols-2 lg:grid-cols-4 xl:flex xl:flex-wrap xl:items-end', false)
         ->getContent();
 
     foreach (['q', 'client_id', 'location_id', 'project_type', 'status'] as $field) {
@@ -614,11 +591,11 @@ it('renders project filters in one responsive Admin panel with the existing GET 
 
     expect($html)
         ->toContain('value="Proyek"')
+        ->toContain('name="status" value="'.ProjectStatus::Active->value.'"')
         ->and($selectedValues)
         ->toContain((string) $client->id)
         ->toContain((string) $site->id)
-        ->toContain(ProjectType::Service->value)
-        ->toContain(ProjectStatus::Active->value);
+        ->toContain(ProjectType::Service->value);
 
     preg_match_all('/<form\b[^>]*>.*?<\/form>/s', $html, $formMatches);
 
@@ -630,7 +607,7 @@ it('renders project filters in one responsive Admin panel with the existing GET 
     $normalizedForm = preg_replace('/\s+/', ' ', $form);
 
     expect($form)
-        ->toContain('col-span-full flex justify-end gap-2')
+        ->toContain('col-span-full flex shrink-0 items-center justify-end gap-2 xl:col-span-1 xl:w-auto')
         ->toContain('href="'.route('admin.proyek.index').'"')
         ->toContain('type="submit"');
 
@@ -745,4 +722,53 @@ it('supports cascading client-site options and derives client automatically from
         ->assertSee('https://maps.app.goo.gl/5hBQQPrUEbqBeLgRA', false)
         ->assertSee('Salin Link')
         ->assertSee('1');
+});
+
+it('supports inline status updates on project show page and guards inactive site activation', function () {
+    $admin = projectAdminUser();
+    $client = projectClient('CL-SHOW-STATUS');
+    $site = projectSite($client, 'Site Show Status');
+    $project = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-SHOW-STATUS',
+        'name' => 'Proyek Status Detail',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'start_date' => '2026-10-01',
+        'end_date' => '2026-10-15',
+        'status' => ProjectStatus::Pending,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.proyek.show', $project))
+        ->assertOk()
+        ->assertSee('Ubah Status Proyek')
+        ->assertSee('Terlambat')
+        ->assertSee('15 hari')
+        ->assertSee('Belum ada catatan absensi')
+        ->assertSee(route('admin.proyek.status', $project), false);
+
+    $this->actingAs($admin)
+        ->from(route('admin.proyek.show', $project))
+        ->patch(route('admin.proyek.status', $project), [
+            'status' => ProjectStatus::Completed->value,
+            'redirect' => 'show',
+        ])
+        ->assertRedirect(route('admin.proyek.show', $project))
+        ->assertSessionHas('status', 'Status proyek berhasil diperbarui.');
+
+    expect($project->fresh()->status)->toBe(ProjectStatus::Completed);
+
+    $site->update(['is_active' => false]);
+
+    $this->actingAs($admin)
+        ->from(route('admin.proyek.show', $project))
+        ->patch(route('admin.proyek.status', $project), [
+            'status' => ProjectStatus::Active->value,
+            'redirect' => 'show',
+        ])
+        ->assertRedirect(route('admin.proyek.show', $project))
+        ->assertSessionHasErrors('status');
+
+    expect($project->fresh()->status)->toBe(ProjectStatus::Completed);
 });

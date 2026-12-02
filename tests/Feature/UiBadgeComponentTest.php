@@ -62,3 +62,18 @@ it('translates semantic tones to Flux colors while retaining semantic badge clas
     'info' => ['info', 'blue', 'sanmal-badge-info'],
     'neutral' => ['neutral', 'zinc', 'sanmal-badge-neutral'],
 ]);
+
+it('marks badge size variants and compact icon sizing so badges stay smaller than buttons', function () {
+    $default = (string) $this->blade('<x-ui.badge icon="bell">Baru</x-ui.badge>');
+    $small = (string) $this->blade('<x-ui.badge size="sm">Kecil</x-ui.badge>');
+    $large = (string) $this->blade('<x-ui.badge size="lg">Besar</x-ui.badge>');
+
+    expect($default)
+        ->toContain('sanmal-badge-dialect')
+        ->toContain('size-3')
+        ->not->toContain('sanmal-badge-sm')
+        ->not->toContain('sanmal-badge-lg');
+
+    expect($small)->toContain('sanmal-badge-sm');
+    expect($large)->toContain('sanmal-badge-lg');
+});

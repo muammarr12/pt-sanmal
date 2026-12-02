@@ -1,34 +1,58 @@
 <x-layouts::auth :title="__('Lupa kata sandi')">
-    <div class="flex flex-col gap-8 max-w-md mx-auto">
-        <x-auth-header :title="__('Kirim tautan reset')" :description="__('Masukkan email akun. Jika cocok, kami akan mengirim tautan untuk membuat kata sandi baru.')" />
+    <div class="flex flex-col gap-6">
+        <x-auth-header
+            :title="__('Kirim tautan reset')"
+            :description="__('Masukkan email akun. Jika cocok, kami akan mengirim tautan untuk membuat kata sandi baru.')"
+        />
 
-        <!-- Session Status -->
         <x-auth-session-status :status="session('status')" />
 
-        <div class="bg-sanmal-surface-card border border-sanmal-border rounded-lg p-6 shadow-sm w-full">
-            <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-5">
+        <x-auth.card>
+            <form
+                method="POST"
+                action="{{ route('password.email') }}"
+                class="flex flex-col gap-5"
+                x-data="authForm()"
+                x-on:submit="handleSubmit()"
+            >
                 @csrf
 
-                <!-- Email Address -->
+                <x-auth.error-summary />
+
                 <x-ui.input
                     name="email"
                     :label="__('Alamat email')"
+                    :value="old('email')"
                     type="email"
                     required
                     autofocus
+                    autocomplete="email"
                     placeholder="nama@sanmal.co.id"
                     class:input="!h-12"
                 />
 
-                <x-ui.button variant="primary" type="submit" class="w-full min-h-12 text-base font-semibold" data-test="email-password-reset-link-button">
-                    {{ __('Kirim tautan reset') }}
+                <x-ui.button
+                    variant="primary"
+                    type="submit"
+                    class="w-full min-h-12 text-base font-semibold"
+                    data-test="email-password-reset-link-button"
+                    x-bind:disabled="submitting"
+                >
+                    <span x-show="!submitting">{{ __('Kirim tautan reset') }}</span>
+                    <span x-show="submitting" x-cloak>{{ __('Mengirim tautan…') }}</span>
                 </x-ui.button>
             </form>
-        </div>
+        </x-auth.card>
 
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-sanmal-text-muted">
-            <span>{{ __('Kembali ke') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('halaman masuk') }}</flux:link>
+        <div class="text-center text-sm text-[var(--sanmal-text-muted)]">
+            <flux:link
+                class="inline-flex min-h-11 items-center gap-1.5 font-medium text-sanmal-link hover:text-sanmal-link-hover focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sanmal-focus)]"
+                :href="route('login')"
+                wire:navigate
+            >
+                <flux:icon name="arrow-left" class="size-4" aria-hidden="true" />
+                <span>{{ __('Kembali ke halaman masuk') }}</span>
+            </flux:link>
         </div>
     </div>
 </x-layouts::auth>
