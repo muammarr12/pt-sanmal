@@ -33,7 +33,22 @@ class AttendanceCorrectionController extends Controller
 
         $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
 
-        return view('pages::employee.koreksi-absensi.create', compact('records', 'openSession'));
+        $selectedRecord = null;
+        $forgotSession = null;
+
+        if ($request->filled('record')) {
+            // Mode koreksi waktu event: event harus milik pegawai ini dan berjenis Clock In/Out.
+            $selectedRecord = $employee->attendanceRecords()
+                ->whereKey((int) $request->query('record'))
+                ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::ClockOut])
+                ->firstOrFail();
+        } elseif ($request->filled('session')) {
+            // Mode lupa Clock Out: hanya untuk sesi yang saat ini masih terbuka.
+            abort_unless($openSession !== null && $openSession->id === (int) $request->query('session'), 404);
+            $forgotSession = $openSession;
+        }
+
+        return view('pages::employee.koreksi-absensi.create', compact('records', 'openSession', 'selectedRecord', 'forgotSession'));
     }
 
     public function store(Request $request): RedirectResponse
