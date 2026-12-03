@@ -41,7 +41,9 @@
                 </dl>
             </section>
 
-            @php($snapshotRecord = $correction->sessionAnchor ?? $correction->attendanceRecord)
+            @php
+                $snapshotRecord = $correction->sessionAnchor ?? $correction->attendanceRecord;
+@endphp
             @if ($snapshotRecord)
                 <section aria-labelledby="correction-snapshot-heading" class="space-y-3 rounded-lg bg-sanmal-surface-secondary/70 p-4 dark:bg-sanmal-surface-secondary-dark/60 sm:p-5">
                     <h3 id="correction-snapshot-heading" class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Identitas pekerjaan saat Clock In') }}</h3>
@@ -84,11 +86,14 @@
                 </section>
             @endif
 
-            @if ($correction->generatedAttendanceRecord)
+            @php
+                $generated = $correction->generatedAttendanceRecords->first();
+            @endphp
+            @if ($generated)
                 <flux:callout variant="success" icon="check-circle">
                     <flux:callout.text>
-                        {{ __('Event Clock Out baru #') }}{{ $correction->generatedAttendanceRecord->id }}{{ __(' dibuat dan ditautkan ke sesi asli.') }}
-                        {{ __('Waktu efektif event:') }} <span class="sanmal-numeric">{{ $correction->generatedAttendanceRecord->effectiveRecordedAtLocal()->format('d M Y H:i T') }}</span>
+                        {{ __('Event Clock Out baru #') }}{{ $generated->id }}{{ __(' dibuat dan ditautkan ke sesi asli.') }}
+                        {{ __('Waktu efektif event:') }} <span class="sanmal-numeric">{{ $generated->effectiveRecordedAtLocal()->format('d M Y H:i T') }}</span>
                     </flux:callout.text>
                 </flux:callout>
             @endif

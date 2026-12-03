@@ -15,7 +15,7 @@ class AdminAttendanceCorrectionController extends Controller
 {
     public function show(AttendanceCorrection $attendanceCorrection): View
     {
-        $attendanceCorrection->load(['employee.user', 'attendanceRecord.approvedCorrection', 'sessionAnchor', 'generatedAttendanceRecord', 'reviewedBy']);
+        $attendanceCorrection->load(['employee.user', 'attendanceRecord.approvedCorrection', 'sessionAnchor', 'generatedAttendanceRecords', 'reviewedBy']);
 
         return view('pages::admin.pengajuan.show.koreksi-absensi', ['correction' => $attendanceCorrection]);
     }

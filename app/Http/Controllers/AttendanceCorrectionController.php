@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Models\AttendanceCorrection;
@@ -124,6 +125,7 @@ class AttendanceCorrectionController extends Controller
                     'employee_id' => $employee->id,
                     'attendance_record_id' => $record?->id,
                     'session_anchor_id' => $anchor->id,
+                    'kind' => $record !== null ? AttendanceCorrectionKind::TimeCorrection : AttendanceCorrectionKind::ForgotClockOut,
                     'requested_type' => AttendanceType::from($data['requested_type']),
                     'requested_recorded_at' => $requestedAt->copy()->utc(),
                     'attendance_date' => $requestedAt->toDateString(),

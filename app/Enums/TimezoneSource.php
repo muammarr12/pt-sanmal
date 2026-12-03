@@ -9,6 +9,7 @@ enum TimezoneSource: string
     case GpsResolved = 'gps_resolved';
     case SessionAnchor = 'session_anchor';
     case Fallback = 'fallback';
+    case Correction = 'correction';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum TimezoneSource: string
             self::GpsResolved => 'Resolusi GPS',
             self::SessionAnchor => 'Sesi utama',
             self::Fallback => 'Fallback',
+            self::Correction => 'Koreksi absensi',
         };
     }
 }

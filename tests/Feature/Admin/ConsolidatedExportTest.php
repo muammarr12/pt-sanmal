@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\PasswordResetRequestStatus;
@@ -19,6 +20,7 @@ it('attendance correction export produces one focused sheet with complete column
 
     $correction = AttendanceCorrection::create([
         'employee_id' => $employee->id,
+        'kind' => AttendanceCorrectionKind::ForgotClockOut,
         'status' => AttendanceCorrectionStatus::Pending,
         'type' => 'clock_in',
         'requested_type' => 'clock_in',

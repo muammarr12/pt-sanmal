@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
@@ -391,6 +392,7 @@ it('cancels a forgotten clock-out request when an administrator directly correct
     ]);
     $pending = AttendanceCorrection::create([
         'employee_id' => $employee->id,
+        'kind' => AttendanceCorrectionKind::ForgotClockOut,
         'attendance_record_id' => null,
         'session_anchor_id' => $clockIn->id,
         'requested_type' => AttendanceType::ClockOut->value,
