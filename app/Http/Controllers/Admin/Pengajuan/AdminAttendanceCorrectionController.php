@@ -38,14 +38,28 @@ class AdminAttendanceCorrectionController extends Controller
             'review_note' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $approveCorrection->handle(
+        $summary = $approveCorrection->handle(
             correction: $attendanceCorrection,
             reviewer: $request->user(),
             decision: $data['decision'],
             reviewNote: $data['review_note'] ?? null,
         );
 
+        $message = 'Keputusan koreksi absensi berhasil disimpan.';
+        if ($summary['overtime_linked']) {
+            $message .= ' Pengajuan lembur pada sesi ini ikut ditautkan ke Clock Out.';
+        }
+        if ($summary['finding_closed']) {
+            $message .= ' Temuan sesi terbuka ditutup otomatis.';
+        }
+        if ($summary['session_date_moved']) {
+            $message .= ' Tanggal sesi pada pengajuan lembur dipindahkan mengikuti koreksi.';
+        }
+        if ($summary['overtime_refinalized']) {
+            $message .= ' Jam final lembur dihitung ulang mengikuti koreksi ini.';
+        }
+
         return redirect()->route('admin.koreksi-absensi.show', $attendanceCorrection)
-            ->with('status', 'Keputusan koreksi absensi berhasil disimpan.');
+            ->with('status', $message);
     }
 }
