@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -74,10 +75,30 @@ class AttendanceCorrectionController extends Controller
             ]);
         }
 
+        $kind = $isFullDay
+            ? AttendanceCorrectionKind::ForgotFullDay
+            : match ($data['requested_type']) {
+                AttendanceType::OvertimeStart->value => AttendanceCorrectionKind::ForgotOvertimeStart,
+                default => empty($data['attendance_record_id'])
+                    ? AttendanceCorrectionKind::ForgotClockOut
+                    : AttendanceCorrectionKind::TimeCorrection,
+            };
+
+        if ($kind === AttendanceCorrectionKind::ForgotClockOut
+            && ! config('attendance.allow_forgot_clock_out_when_active')
+            && app(AttendanceSessionQuery::class)->hasActiveSession(
+                $employee,
+                Str::before($data['requested_recorded_at_local'], 'T'),
+            )) {
+            throw ValidationException::withMessages([
+                'kind' => __('Sesi absen masih aktif. Silakan absen pulang normal.'),
+            ]);
+        }
+
         $attachmentPath = $request->file('attachment')?->store('attendance-corrections', 'local');
 
         try {
-            DB::transaction(function () use ($request, $employee, $data, $attachmentPath, $isFullDay): void {
+            DB::transaction(function () use ($request, $employee, $data, $attachmentPath, $isFullDay, $kind): void {
                 Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
 
                 if ($isFullDay) {
@@ -170,10 +191,7 @@ class AttendanceCorrectionController extends Controller
                         'employee_id' => $employee->id,
                         'attendance_record_id' => $record?->id,
                         'session_anchor_id' => $anchor->id,
-                        'kind' => match ($data['requested_type']) {
-                            AttendanceType::OvertimeStart->value => AttendanceCorrectionKind::ForgotOvertimeStart,
-                            default => $record !== null ? AttendanceCorrectionKind::TimeCorrection : AttendanceCorrectionKind::ForgotClockOut,
-                        },
+                        'kind' => $kind,
                         'requested_type' => AttendanceType::from($data['requested_type']),
                         'requested_recorded_at' => $requestedAt->copy()->utc(),
                         'attendance_date' => $requestedAt->toDateString(),

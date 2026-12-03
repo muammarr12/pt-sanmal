@@ -37,6 +37,10 @@
         :type="$type"
         :value="$value"
         :aria-describedby="$describedBy !== '' ? $describedBy : null"
-        {{ $attributes->except('aria-describedby')->class(['w-full']) }}
+        {{ $attributes->except('aria-describedby')->class([
+            'w-full',
+            'pointer-events-none' => $type === 'file',
+            '[&>[data-flux-button]]:pointer-events-auto' => $type === 'file',
+        ]) }}
     />
 </x-ui.field>

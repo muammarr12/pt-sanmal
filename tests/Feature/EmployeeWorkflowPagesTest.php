@@ -20,6 +20,21 @@ test('employee workflow pages render with polished card surfaces', function () {
     $this->get(route('koreksi-absensi.create'))->assertOk();
 });
 
+test('file uploads use a visually hidden input opened by a button', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $this->actingAs($user);
+
+    $this->get(route('permohonan.create'))
+        ->assertOk()
+        ->assertSee('type="file"', false)
+        ->assertSee('data-flux-input-file', false)
+        ->assertSee('pointer-events-none', false)
+        ->assertSee('data-flux-button', false);
+});
+
 test('employee core navigation keeps dashboard and attendance routes aligned', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Employee])->save();

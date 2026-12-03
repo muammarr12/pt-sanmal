@@ -65,7 +65,7 @@ it('T1: pegawai kirim koreksi Clock In untuk record miliknya', function () {
     ]);
 });
 
-it('T2: pegawai kirim koreksi Clock Out untuk sesi terbuka', function () {
+it('T2: pegawai tidak dapat kirim koreksi Clock Out saat sesi masih aktif', function () {
     [$user, $employee] = prefillEmployeeUser();
     $clockIn = prefillClockIn($employee);
     $requestedLocal = now('Asia/Makassar')->subMinutes(20);
@@ -76,14 +76,9 @@ it('T2: pegawai kirim koreksi Clock Out untuk sesi terbuka', function () {
         'session_anchor_id' => $clockIn->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\TH:i'),
         'reason' => 'Saya lupa melakukan Clock Out setelah pekerjaan selesai.',
-    ])->assertRedirect(route('permohonan.index'));
+    ])->assertSessionHasErrors(['kind' => 'Sesi absen masih aktif. Silakan absen pulang normal.']);
 
-    $correction = AttendanceCorrection::query()->firstOrFail();
-
-    expect($correction->attendance_record_id)->toBeNull()
-        ->and($correction->session_anchor_id)->toBe($clockIn->id)
-        ->and($correction->requested_type)->toBe(AttendanceType::ClockOut)
-        ->and($correction->status)->toBe(AttendanceCorrectionStatus::Pending);
+    expect(AttendanceCorrection::query()->count())->toBe(0);
 
     $this->assertDatabaseMissing('attendance_records', [
         'employee_id' => $employee->id,
@@ -166,7 +161,11 @@ it('T7: payload Clock In dari riwayat diisi ke form create', function () {
 
     $this->actingAs($user)->get(route('koreksi-absensi.create', ['record' => $record->id]))
         ->assertOk()
-        ->assertViewHas('selectedRecord', fn ($selected) => $selected->id === $record->id);
+        ->assertViewHas('selectedRecord', fn ($selected) => $selected->id === $record->id)
+        ->assertSee('type="file"', false)
+        ->assertSee('data-flux-input-file', false)
+        ->assertSee('pointer-events-none', false)
+        ->assertSee('data-flux-button', false);
 });
 
 it('T8: payload Clock Out dari riwayat diisi ke form create', function () {

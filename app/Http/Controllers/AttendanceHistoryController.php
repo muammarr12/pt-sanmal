@@ -123,7 +123,12 @@ class AttendanceHistoryController extends Controller
             ->values()
             ->all();
 
-        $openSessionId = app(AttendanceSessionQuery::class)->openSession($employee)?->id;
+        $sessionQuery = app(AttendanceSessionQuery::class);
+        $openSession = $sessionQuery->openSession($employee);
+        $openSessionId = $openSession?->id;
+        $canRequestForgotClockOut = config('attendance.allow_forgot_clock_out_when_active')
+            || ($openSession !== null
+                && ! $sessionQuery->hasActiveSession($employee, $openSession->effectiveAttendanceDate()));
 
         return view('pages::employee.riwayat-absensi.index', [
             'records' => $legacyRecordsPaginator,
@@ -132,6 +137,7 @@ class AttendanceHistoryController extends Controller
             'pendingRecordIds' => $pendingRecordIds,
             'pendingForgotSessionIds' => $pendingForgotSessionIds,
             'openSessionId' => $openSessionId,
+            'canRequestForgotClockOut' => $canRequestForgotClockOut,
             'filters' => $filters,
             'activeFilterCount' => ($request->query->has('from') || $request->query->has('to') ? 1 : 0)
                 + ($filters['direction'] !== 'desc' ? 1 : 0),

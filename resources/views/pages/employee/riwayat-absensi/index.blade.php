@@ -209,6 +209,7 @@
                                             'hasPendingCorrection' => in_array($record->id, $pendingRecordIds, true),
                                             'forgotClockOutUrl' => ($record->type === \App\Enums\AttendanceType::ClockIn
                                                 && $record->id === $openSessionId
+                                                && $canRequestForgotClockOut
                                                 && ! in_array($record->id, $pendingForgotSessionIds, true))
                                                 ? route('koreksi-absensi.create', ['session' => $record->id])
                                                 : null,

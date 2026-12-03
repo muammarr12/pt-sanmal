@@ -12,19 +12,39 @@ use Illuminate\Database\Eloquent\Builder;
 
 class AttendanceSessionQuery
 {
-    /** Sesi kerja terakhir yang belum ditutup clock-out. Event mulai lembur tidak menutup sesi. */
-    public function openSession(Employee $employee): ?AttendanceRecord
+    /** Sesi kerja yang belum ditutup clock-out. Event mulai lembur tidak menutup sesi. */
+    private function activeSessions(Employee $employee): Builder
     {
         return AttendanceRecord::query()
             ->where('employee_id', $employee->id)
             ->where('type', AttendanceType::ClockIn)
             ->whereColumn('session_anchor_id', 'id')
             ->whereDoesntHave('sessionEvents', fn (Builder $query) => $query
-                ->where('type', AttendanceType::ClockOut))
+                ->where('type', AttendanceType::ClockOut));
+    }
+
+    /** Sesi kerja terakhir yang masih aktif. */
+    public function openSession(Employee $employee): ?AttendanceRecord
+    {
+        return $this->activeSessions($employee)
             ->with(['location', 'project.client', 'approvedCorrection'])
             ->orderByDesc('recorded_at')
             ->orderByDesc('id')
             ->first();
+    }
+
+    /** Whether the employee has an active session on the given local attendance date. */
+    public function hasActiveSession(Employee $employee, string $date): bool
+    {
+        return $this->activeSessions($employee)
+            ->where(function (Builder $query) use ($date): void {
+                $query->where(function (Builder $original) use ($date): void {
+                    $original->whereDate('attendance_date', $date)
+                        ->whereDoesntHave('approvedCorrection');
+                })->orWhereHas('approvedCorrection', fn (Builder $correction) => $correction
+                    ->whereDate('attendance_date', $date));
+            })
+            ->exists();
     }
 
     /** Whether this employee already started a session on the given local attendance date. */

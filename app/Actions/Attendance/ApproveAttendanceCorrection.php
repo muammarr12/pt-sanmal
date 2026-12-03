@@ -9,12 +9,17 @@ use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
 use App\Notifications\AttendanceCorrectedNotification;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\AttendanceCorrectionSideEffects;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ApproveAttendanceCorrection
 {
-    public function __construct(private readonly AttendanceCorrectionSideEffects $sideEffects) {}
+    public function __construct(
+        private readonly AttendanceCorrectionSideEffects $sideEffects,
+        private readonly AttendanceSessionQuery $sessionQuery,
+    ) {}
 
     /**
      * @return array<string, bool>
@@ -28,6 +33,15 @@ class ApproveAttendanceCorrection
             abort_if($employee->user_id === $reviewer->id, 403, 'Anda tidak dapat memproses koreksi absensi milik sendiri.');
             abort_unless($locked->status === AttendanceCorrectionStatus::Pending, 422, 'Permohonan koreksi sudah diproses.');
             abort_unless(in_array($decision, [AttendanceCorrectionStatus::Approved->value, AttendanceCorrectionStatus::Rejected->value], true), 422, 'Keputusan koreksi tidak valid.');
+
+            if ($locked->kind === AttendanceCorrectionKind::ForgotClockOut
+                && $decision === AttendanceCorrectionStatus::Approved->value
+                && ! config('attendance.allow_forgot_clock_out_when_active')
+                && $this->sessionQuery->hasActiveSession($employee, $locked->attendance_date->toDateString())) {
+                throw ValidationException::withMessages([
+                    'decision' => __('Koreksi tidak dapat diproses: sesi absen masih aktif.'),
+                ]);
+            }
 
             $old = [
                 'status' => $locked->status,

@@ -115,7 +115,7 @@ it('rejects a second pending correction for the same attendance event', function
     expect(AttendanceCorrection::query()->count())->toBe(1);
 });
 
-it('allows an employee to submit a forgotten clock-out correction for their open session', function () {
+it('blocks an employee from submitting a forgotten clock-out correction while their session is open', function () {
     [$user, $employee] = correctionEmployeeUser();
     $clockIn = correctionClockIn($employee);
     $requestedLocal = now('Asia/Makassar')->subMinutes(20);
@@ -126,14 +126,9 @@ it('allows an employee to submit a forgotten clock-out correction for their open
         'session_anchor_id' => $clockIn->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
         'reason' => 'Saya lupa melakukan Clock Out setelah pekerjaan selesai.',
-    ])->assertRedirect(route('permohonan.index'));
+    ])->assertSessionHasErrors(['kind' => 'Sesi absen masih aktif. Silakan absen pulang normal.']);
 
-    $correction = AttendanceCorrection::query()->firstOrFail();
-
-    expect($correction->attendance_record_id)->toBeNull()
-        ->and($correction->session_anchor_id)->toBe($clockIn->id)
-        ->and($correction->requested_type)->toBe(AttendanceType::ClockOut)
-        ->and($correction->status)->toBe(AttendanceCorrectionStatus::Pending);
+    expect(AttendanceCorrection::query()->count())->toBe(0);
 
     $this->assertDatabaseMissing('attendance_records', [
         'employee_id' => $employee->id,

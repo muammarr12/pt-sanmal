@@ -2,7 +2,6 @@
 
 use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
-use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -140,20 +139,20 @@ it('corrects a clock-out timestamp without changing its original event time', fu
         ->and($freshRecord->effectiveRecordedAt()->format('Y-m-d H:i:s'))->toBe($correctedLocal->copy()->utc()->format('Y-m-d H:i:s'));
 });
 
-it('creates a new clock-out event linked to the original session when a forgotten clock-out correction is approved', function () {
+it('blocks approval of a forgotten clock-out correction while its attendance session is still active', function () {
     $employeeUser = User::factory()->create();
     $employee = Employee::create(['user_id' => $employeeUser->id]);
-    $clockInAt = now()->subHours(5);
+    $clockInAt = now('Asia/Makassar')->subHours(5)->setTime(8, 0);
     $clockIn = AttendanceRecord::create([
         'employee_id' => $employee->id,
         'type' => AttendanceType::ClockIn,
         'work_type' => WorkType::Office,
         'recorded_at' => $clockInAt,
         'timezone' => 'Asia/Makassar',
-        'attendance_date' => $clockInAt->copy()->setTimezone('Asia/Makassar')->toDateString(),
+        'attendance_date' => $clockInAt->toDateString(),
     ]);
 
-    $requestedAt = now()->subMinutes(20);
+    $requestedAt = $clockInAt->copy()->addHours(3);
     $correction = AttendanceCorrection::create([
         'employee_id' => $employee->id,
         'attendance_record_id' => null,
@@ -161,7 +160,7 @@ it('creates a new clock-out event linked to the original session when a forgotte
         'kind' => AttendanceCorrectionKind::ForgotClockOut,
         'requested_type' => AttendanceType::ClockOut->value,
         'requested_recorded_at' => $requestedAt,
-        'attendance_date' => $requestedAt->copy()->setTimezone('Asia/Makassar')->toDateString(),
+        'attendance_date' => $requestedAt->toDateString(),
         'reason' => 'Lupa melakukan Clock Out setelah menyelesaikan pekerjaan.',
         'status' => 'pending',
     ]);
@@ -172,15 +171,10 @@ it('creates a new clock-out event linked to the original session when a forgotte
     $this->actingAs($admin)->post(route('admin.koreksi-absensi.decide', $correction), [
         'decision' => 'approved',
         'review_note' => 'Waktu diperiksa dan disetujui.',
-    ])->assertRedirect(route('admin.koreksi-absensi.show', $correction));
+    ])->assertSessionHasErrors(['decision' => 'Koreksi tidak dapat diproses: sesi absen masih aktif.']);
 
-    $generated = AttendanceRecord::query()->where('attendance_correction_id', $correction->id)->firstOrFail();
-
-    expect($generated->type)->toBe(AttendanceType::ClockOut)
-        ->and($generated->source)->toBe(AttendanceRecordSource::Correction)
-        ->and($generated->session_anchor_id)->toBe($clockIn->id)
-        ->and($generated->recorded_at->format('Y-m-d H:i:s'))->toBe($requestedAt->format('Y-m-d H:i:s'))
-        ->and($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Approved);
+    expect($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Pending)
+        ->and(AttendanceRecord::query()->where('attendance_correction_id', $correction->id)->exists())->toBeFalse();
 });
 
 it('rejects an approved clock-out correction that overlaps the next session', function () {
