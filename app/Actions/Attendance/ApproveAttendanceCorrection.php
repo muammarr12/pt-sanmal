@@ -86,6 +86,7 @@ class ApproveAttendanceCorrection
         return match ($kind) {
             AttendanceCorrectionKind::TimeCorrection => app(ApproveTimeCorrection::class),
             AttendanceCorrectionKind::ForgotClockOut => app(ApproveForgotClockOut::class),
+            AttendanceCorrectionKind::ForgotOvertimeStart => app(ApproveTimeCorrection::class),
             default => abort(422, 'Jenis koreksi absensi tidak didukung.'),
         };
     }

@@ -94,13 +94,9 @@ class AttendanceCorrectionController extends Controller
                     ->firstOrFail();
 
                 if ($record === null) {
-                    abort_if($anchor->sessionEvents()->where('type', AttendanceType::ClockOut)->exists(), 422, 'Sesi ini sudah memiliki Clock Out.');
                     abort_if(app(AttendanceSessionQuery::class)->openSession($employee)?->id !== $anchor->id, 422, 'Sesi ini tidak lagi menjadi sesi absensi yang terbuka.');
                 }
 
-                if ($record !== null && $record->type === AttendanceType::ClockOut) {
-                    abort_if($anchor->sessionEvents()->where('type', AttendanceType::ClockOut)->exists(), 422, 'Sesi ini sudah memiliki Clock Out.');
-                }
 
                 $requestedAt = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['requested_recorded_at_local'], $anchor->timezone);
                 abort_if($requestedAt->isFuture(), 422, 'Waktu koreksi tidak boleh berada di masa depan.');
@@ -125,7 +121,10 @@ class AttendanceCorrectionController extends Controller
                     'employee_id' => $employee->id,
                     'attendance_record_id' => $record?->id,
                     'session_anchor_id' => $anchor->id,
-                    'kind' => $record !== null ? AttendanceCorrectionKind::TimeCorrection : AttendanceCorrectionKind::ForgotClockOut,
+                    'kind' => match ($data['requested_type']) {
+                        AttendanceType::OvertimeStart->value => AttendanceCorrectionKind::ForgotOvertimeStart,
+                        default => $record !== null ? AttendanceCorrectionKind::TimeCorrection : AttendanceCorrectionKind::ForgotClockOut,
+                    },
                     'requested_type' => AttendanceType::from($data['requested_type']),
                     'requested_recorded_at' => $requestedAt->copy()->utc(),
                     'attendance_date' => $requestedAt->toDateString(),

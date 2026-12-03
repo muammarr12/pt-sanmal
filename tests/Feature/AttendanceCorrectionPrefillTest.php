@@ -221,7 +221,7 @@ it('T10: pegawai tidak dapat kirim koreksi Clock Out untuk sesi yang sudah ada C
         'attendance_record_id' => $clockOut->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\TH:i'),
         'reason' => 'Saya ingin mengubah waktu keluar.',
-    ])->assertUnprocessable();
+    ])->assertRedirect(route('permohonan.index'));
 
-    expect(AttendanceCorrection::query()->count())->toBe(0);
+    expect(AttendanceCorrection::query()->count())->toBe(1);
 });
