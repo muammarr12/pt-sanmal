@@ -113,6 +113,47 @@ it('limits admin account management to employee accounts and reserves admin acco
         ->assertOk();
 });
 
+it('forbids a superadmin from deactivating themselves', function () {
+    $superadmin = adminAccessUser(UserRole::Superadmin);
+    $employee = Employee::query()->create(['user_id' => $superadmin->id, 'position' => 'staff_administration']);
+
+    $this->actingAs($superadmin)
+        ->put(route('admin.pegawai.update', $employee), [
+            'name' => $superadmin->name,
+            'email' => $superadmin->email,
+            'position' => 'staff_administration',
+            'joined_at' => '2026-11-01',
+            'is_active' => false,
+            'employment_status' => 'permanent',
+        ])
+        ->assertStatus(403);
+
+    expect($superadmin->fresh()->is_active)->toBeTrue();
+});
+
+it('allows superadmin to deactivate an admin or employee account', function () {
+    $superadmin = adminAccessUser(UserRole::Superadmin);
+    $adminUser = adminAccessUser(UserRole::Admin);
+    $employeeUser = adminAccessUser(UserRole::Employee);
+    $superadminEmp = Employee::query()->create(['user_id' => $superadmin->id, 'position' => 'staff_administration']);
+    $adminEmp = Employee::query()->create(['user_id' => $adminUser->id, 'position' => 'staff_administration']);
+    $employeeEmp = Employee::query()->create(['user_id' => $employeeUser->id, 'position' => 'technician']);
+
+    $this->actingAs($superadmin)
+        ->put(route('admin.pegawai.update', $adminEmp), [
+            'name' => $adminUser->name,
+            'email' => $adminUser->email,
+            'role' => 'admin',
+            'position' => 'staff_administration',
+            'joined_at' => '2026-11-01',
+            'is_active' => false,
+            'employment_status' => 'permanent',
+        ])
+        ->assertRedirect();
+
+    expect($adminUser->fresh()->is_active)->toBeFalse();
+});
+
 it('lets only superadmin open the employee account creation form', function () {
     $this->actingAs(adminAccessUser(UserRole::Superadmin))
         ->get(route('admin.pegawai.create'))

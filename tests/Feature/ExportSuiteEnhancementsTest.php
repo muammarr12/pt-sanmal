@@ -19,6 +19,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\ExportRequest;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
@@ -49,6 +50,13 @@ function createExportTestUser(UserRole $role, string $name = 'Pengguna Uji', ?st
         'employee_number' => $empNo ?? 'SM-'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT),
         'employment_status' => EmploymentStatus::Permanent,
         'joined_at' => '2026-01-01',
+    ]);
+
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-01-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
     ]);
 
     return [$user, $employee];

@@ -86,4 +86,9 @@ class Employee extends Model
     {
         return $this->hasMany(DailyStatusCorrection::class);
     }
+
+    public function employmentPeriods(): HasMany
+    {
+        return $this->hasMany(EmploymentPeriod::class);
+    }
 }

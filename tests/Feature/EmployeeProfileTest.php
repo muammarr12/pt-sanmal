@@ -136,3 +136,19 @@ test('employee profile renders the saved photo as a modal preview trigger in a f
         ->assertSee($user->profilePhotoUrl(), false)
         ->assertSee('role="dialog"', false);
 });
+
+test('profil menampilkan label status kepegawaian bukan nilai enum mentah', function () {
+    $user = User::factory()->create();
+    Employee::query()->create([
+        'user_id' => $user->id,
+        'employee_number' => 'SM-001',
+        'position' => 'technician',
+        'employment_status' => EmploymentStatus::Permanent,
+    ]);
+
+    $this->actingAs($user)
+        ->get('/profil')
+        ->assertSee('Teknisi')
+        ->assertSee('Tetap (PKWTT)')
+        ->assertDontSee('permanent');
+});

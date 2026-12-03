@@ -16,6 +16,7 @@ use App\Exports\EmployeeDirectoryExport;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\PasswordResetRequest;
+use App\Models\User;
 use App\Notifications\AccountSecurityNotification;
 use App\Services\Employee\EmployeeNumberGenerator;
 use App\Support\Reporting\EmptyExportGuard;
@@ -150,6 +151,7 @@ class AdminEmployeeController extends Controller
         return view('pages::admin.pegawai.create', [
             'employeePositions' => EmployeePosition::cases(),
             'adminPositions' => AdminPosition::cases(),
+            'employmentStatuses' => EmploymentStatus::cases(),
             'employeeNumberPreview' => $employeeNumberGenerator->preview(),
         ]);
     }
@@ -191,6 +193,7 @@ class AdminEmployeeController extends Controller
         return view('pages::admin.pegawai.edit', [
             'employee' => $employee,
             'canManageRole' => $canManageRole,
+            'employmentStatuses' => EmploymentStatus::cases(),
             'employeePositions' => EmployeePosition::cases(),
             'adminPositions' => AdminPosition::cases(),
         ]);
@@ -214,6 +217,29 @@ class AdminEmployeeController extends Controller
         IssueEmployeeActivation $issueActivation,
     ): RedirectResponse {
         $this->authorize('manage', $employee);
+
+        $requestingUser = $request->user();
+        $deactivating = $request->boolean('is_active') === false && $employee->user->is_active;
+
+        if ($requestingUser->isSuperadmin() && $deactivating) {
+            // Superadmin tidak dapat menonaktifkan akunnya sendiri.
+            if ($employee->user_id === $requestingUser->id) {
+                abort(403, 'Anda tidak dapat menonaktifkan akun superadmin Anda sendiri.');
+            }
+
+            // Superadmin tidak dapat menonaktifkan superadmin terakhir yang masih aktif.
+            if ($employee->user->isSuperadmin()) {
+                $activeSuperadminCount = User::query()
+                    ->where('role', UserRole::Superadmin->value)
+                    ->where('is_active', true)
+                    ->count();
+
+                if ($activeSuperadminCount <= 1) {
+                    abort(403, 'Tidak dapat menonaktifkan superadmin terakhir yang masih aktif.');
+                }
+            }
+        }
+
         $oldEmail = $employee->user->email;
         $canManageRole = Gate::allows('manageRole', $employee);
         $roleRules = $canManageRole

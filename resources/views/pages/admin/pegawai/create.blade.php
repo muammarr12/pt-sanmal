@@ -64,7 +64,7 @@
                         required
                     />
 
-                    <div class="sm:col-span-2 sm:max-w-sm">
+                    <div>
                         <x-ui.select
                             name="role"
                             :label="__('Jenis akun')"
@@ -149,6 +149,19 @@
                         :value="old('joined_at')"
                         required
                     />
+
+                    <x-ui.select
+                        name="employment_status"
+                        :label="__('Status kepegawaian')"
+                        required
+                    >
+                        @foreach ($employmentStatuses as $status)
+                            <flux:select.option value="{{ $status->value }}"
+                                :selected="old('employment_status') === $status->value">
+                                {{ $status->label() }}
+                            </flux:select.option>
+                        @endforeach
+                    </x-ui.select>
                 </fieldset>
 
                 <div class="flex flex-col-reverse gap-2.5 border-t border-sanmal-border pt-5 dark:border-sanmal-border-dark/60 sm:flex-row sm:items-center sm:justify-end">

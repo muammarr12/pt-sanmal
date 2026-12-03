@@ -103,6 +103,68 @@ test('superadmin can create an admin account with an admin-only position', funct
     Notification::assertSentTo($user, EmployeeAccountActivationNotification::class);
 });
 
+test('superadmin creates an employee account and audit log records employment_status, joined_at, and phone', function () {
+    Notification::fake();
+
+    $this->actingAs(accountManagementSuperadmin())
+        ->post(route('admin.pegawai.store'), [
+            'name' => 'Pegawai Baru Audit',
+            'email' => 'pegawai.baru.audit@example.test',
+            'role' => 'employee',
+            'position' => 'technician',
+            'phone' => '081234567890',
+            'joined_at' => '2026-11-01',
+            'employment_status' => 'permanent',
+        ])
+        ->assertRedirect();
+
+    $user = User::query()->where('email', 'pegawai.baru.audit@example.test')->firstOrFail();
+    $employee = Employee::query()->where('user_id', $user->id)->firstOrFail();
+
+    $audit = AuditLog::query()
+        ->where('auditable_type', $user->getMorphClass())
+        ->where('auditable_id', $user->id)
+        ->where('action', 'employee.created')
+        ->latest('id')
+        ->firstOrFail();
+
+    expect($audit->new_values['employment_status'])->toBe('permanent')
+        ->and($audit->new_values['joined_at'])->toBe('2026-11-01')
+        ->and($audit->new_values['phone'])->toBe('081234567890')
+        ->and($audit->new_values['name'])->toBe('Pegawai Baru Audit')
+        ->and($audit->new_values['email'])->toBe('pegawai.baru.audit@example.test');
+});
+
+test('superadmin updates an employee account and audit log records employment_status, joined_at, and phone', function () {
+    $employee = pendingAccountEmployee();
+
+    $this->actingAs(accountManagementSuperadmin())
+        ->put(route('admin.pegawai.update', $employee), [
+            'name' => $employee->user->name,
+            'email' => $employee->user->email,
+            'role' => $employee->user->role->value,
+            'position' => $employee->position,
+            'phone' => '081234567891',
+            'joined_at' => '2026-10-15',
+            'is_active' => true,
+            'employment_status' => 'contract',
+        ])
+        ->assertRedirect();
+
+    $audit = AuditLog::query()
+        ->where('auditable_type', $employee->user->getMorphClass())
+        ->where('auditable_id', $employee->user_id)
+        ->latest('id')
+        ->firstOrFail();
+
+    expect($audit->old_values['employment_status'])->toBe('permanent')
+        ->and($audit->old_values['joined_at'])->toBe($employee->joined_at?->toDateString())
+        ->and($audit->old_values['phone'])->toBe($employee->phone)
+        ->and($audit->new_values['employment_status'])->toBe('contract')
+        ->and($audit->new_values['joined_at'])->toBe('2026-10-15')
+        ->and($audit->new_values['phone'])->toBe('081234567891');
+});
+
 test('superadmin cannot assign an employee position to an admin account', function () {
     $this->actingAs(accountManagementSuperadmin())
         ->from(route('admin.pegawai.create'))

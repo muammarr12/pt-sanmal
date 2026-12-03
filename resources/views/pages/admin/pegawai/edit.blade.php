@@ -256,6 +256,19 @@
                                 :value="old('joined_at', $employee->joined_at?->format('Y-m-d'))"
                                 required
                             />
+
+                            <x-ui.select
+                                name="employment_status"
+                                :label="__('Status kepegawaian')"
+                                required
+                            >
+                                @foreach ($employmentStatuses as $status)
+                                    <flux:select.option value="{{ $status->value }}"
+                                        :selected="old('employment_status', $employee->employment_status?->value) === $status->value">
+                                        {{ $status->label() }}
+                                    </flux:select.option>
+                                @endforeach
+                            </x-ui.select>
                         </div>
                     </section>
 

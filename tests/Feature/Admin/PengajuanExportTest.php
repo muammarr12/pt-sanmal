@@ -9,6 +9,7 @@ use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AttendanceCorrection;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
@@ -22,7 +23,17 @@ function pengajuanExportActors(): array
 
     $employeeUser = User::factory()->create();
     $employeeUser->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
-    $employee = Employee::query()->create(['user_id' => $employeeUser->id]);
+    $employee = Employee::query()->create([
+        'user_id' => $employeeUser->id,
+        'joined_at' => '2026-01-01',
+    ]);
+
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-01-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
 
     return [$admin, $employeeUser, $employee];
 }

@@ -13,6 +13,7 @@ use App\Services\Employee\EmployeeActivePeriodService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use LogicException;
 
@@ -146,15 +147,23 @@ class DailyAttendanceReportQueryService
      *
      * When EmployeeActivePeriodService throws HistoricalEmployeeRosterDataGap
      * (e.g. an employee has null joined_at or inconsistent audit trail),
-     * fall back to including all candidate employee IDs so the report
-     * still renders instead of crashing.
+     * logs a warning with the affected employee IDs and excludes only those
+     * employees from the active list so the report still renders for the rest.
      */
     private function resolveActiveEmployeeIds(Collection $candidates, Carbon|string $reportDate): array
     {
         try {
             return $this->employeeActivePeriodService->activeEmployeeIdsForDate($candidates, $reportDate);
         } catch (HistoricalEmployeeRosterDataGap $e) {
-            return $candidates->pluck('id')->map(fn (int $id): int => $id)->all();
+            Log::warning('HistoricalEmployeeRosterDataGap during roster resolution; excluding affected employees from active list.', [
+                'employee_ids' => $e->employeeIds,
+                'report_date' => $reportDate,
+            ]);
+
+            return $candidates
+                ->reject(fn (Employee $employee) => in_array($employee->id, $e->employeeIds, true))
+                ->pluck('id')
+                ->all();
         }
     }
 

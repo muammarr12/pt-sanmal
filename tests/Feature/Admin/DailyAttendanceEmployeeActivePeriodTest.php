@@ -1,9 +1,10 @@
 <?php
 
+use App\Actions\Employee\Administration\UpdateEmployee;
 use App\Enums\UserRole;
-use App\Exceptions\HistoricalEmployeeRosterDataGap;
 use App\Models\AuditLog;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\User;
 use App\Services\Employee\EmployeeActivePeriodService;
 use Carbon\Carbon;
@@ -22,16 +23,23 @@ function historicalRosterEmployee(string $name = 'Pegawai Historis', UserRole $r
     $user = User::factory()->create(['name' => $name]);
     $user->forceFill(['role' => $role, 'is_active' => true])->save();
 
-    return Employee::query()->create([
+    $employee = Employee::query()->create([
         'user_id' => $user->id,
         'joined_at' => '2026-11-01',
     ]);
+
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-11-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
+
+    return $employee;
 }
 
 function recordActiveTransition(User $user, bool $old, bool $new, string $at): void
 {
-    Carbon::setTestNow(Carbon::parse($at, 'Asia/Makassar'));
-
     AuditLog::record(
         auditable: $user,
         action: $user->role === UserRole::Admin ? 'admin.updated' : 'employee.updated',
@@ -40,6 +48,32 @@ function recordActiveTransition(User $user, bool $old, bool $new, string $at): v
     );
 
     $user->forceFill(['is_active' => $new])->save();
+
+    $employee = $user->employee;
+
+    // Strings without an explicit timezone (e.g. '2026-11-05 15:00:00') are WITA;
+    // strings with 'UTC' suffix are parsed as UTC.
+    $transitionAt = str_ends_with($at, 'UTC')
+        ? Carbon::parse($at)
+        : Carbon::parse($at, 'Asia/Makassar');
+    Carbon::setTestNow($transitionAt);
+    $today = $transitionAt->copy()->setTimezone(config('sanmal.reporting_timezone'))->toDateString();
+
+    if ($old && ! $new) {
+        // Deactivation: close the open period.
+        EmploymentPeriod::query()
+            ->where('employee_id', $employee->id)
+            ->whereNull('ended_at')
+            ->update(['ended_at' => $today, 'reason' => 'account_deactivated']);
+    } elseif (! $old && $new) {
+        // Reactivation: open a new period.
+        EmploymentPeriod::create([
+            'employee_id' => $employee->id,
+            'started_at' => $today,
+            'ended_at' => null,
+            'reason' => 'account_reactivated',
+        ]);
+    }
 }
 
 it('includes an employee on the deactivation date but excludes them from the following day', function () {
@@ -119,7 +153,17 @@ it('does not include an employee before the joined date', function () {
 
 it('uses the joined date when the account was created later', function () {
     $employee = historicalRosterEmployee();
-    $employee->update(['joined_at' => '2026-10-20']);
+
+    app(UpdateEmployee::class)->handle($employee, [
+        'name' => $employee->user->name,
+        'email' => $employee->user->email,
+        'role' => $employee->user->role,
+        'position' => $employee->position,
+        'phone' => $employee->phone,
+        'joined_at' => '2026-10-20',
+        'is_active' => true,
+        'employment_status' => $employee->employment_status,
+    ]);
 
     $service = app(EmployeeActivePeriodService::class);
 
@@ -171,14 +215,20 @@ it('accepts immutable audit timestamps when reconstructing the historical roster
         ->and($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))->toBe([]);
 });
 
-it('reports a data gap for an inactive account without transition history', function () {
+it('excludes an inactive account without an employment period from the roster', function () {
     $employee = historicalRosterEmployee();
     $employee->user->forceFill(['is_active' => false])->save();
 
+    // Close the employment period to simulate deactivation.
+    EmploymentPeriod::query()
+        ->where('employee_id', $employee->id)
+        ->whereNull('ended_at')
+        ->update(['ended_at' => now()->toDateString(), 'reason' => 'account_deactivated']);
+
     $service = app(EmployeeActivePeriodService::class);
 
-    expect(fn () => $service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))
-        ->toThrow(HistoricalEmployeeRosterDataGap::class);
+    expect($service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06'))
+        ->toBe([]);
 });
 
 it('does not modify audit history while resolving an employee roster', function () {

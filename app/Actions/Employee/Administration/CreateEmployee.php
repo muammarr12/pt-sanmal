@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\EmployeeAccountCredential;
+use App\Models\EmploymentPeriod;
 use App\Models\User;
 use App\Services\Employee\EmployeeNumberGenerator;
 use Illuminate\Support\Facades\Crypt;
@@ -51,10 +52,22 @@ class CreateEmployee
                 'employment_status' => $data['employment_status'],
             ]);
 
+            EmploymentPeriod::create([
+                'employee_id' => $employee->id,
+                'started_at' => $data['joined_at'] ?? now()->toDateString(),
+                'ended_at' => null,
+                'reason' => 'account_created',
+            ]);
+
             AuditLog::record($user, $data['role'] === UserRole::Admin ? 'admin.created' : 'employee.created', null, [
+                'name' => $user->name,
+                'email' => $user->email,
                 'employee_number' => $employee->employee_number,
                 'role' => $data['role']->value,
                 'position' => $employee->position,
+                'employment_status' => $employee->employment_status?->value,
+                'joined_at' => $employee->joined_at?->toDateString(),
+                'phone' => $employee->phone,
             ]);
 
             EmployeeAccountCredential::create([

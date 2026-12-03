@@ -14,6 +14,7 @@ use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
@@ -21,20 +22,35 @@ use App\Models\User;
 use App\Services\Attendance\DailyAttendanceAttentionService;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
 
 afterEach(function (): void {
     Carbon::setTestNow();
 });
 
-function dailyReportEmployee(string $name): Employee
+function dailyReportEmployee(string $name, ?string $joinedAt = '2026-11-01'): Employee
 {
     Carbon::setTestNow(Carbon::parse('2026-11-01 08:00:00', 'Asia/Makassar'));
 
     $user = User::factory()->create(['name' => $name]);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
-    return Employee::query()->create(['user_id' => $user->id]);
+    $employee = Employee::query()->create([
+        'user_id' => $user->id,
+        'joined_at' => $joinedAt,
+    ]);
+
+    if ($joinedAt !== null) {
+        EmploymentPeriod::create([
+            'employee_id' => $employee->id,
+            'started_at' => $joinedAt,
+            'ended_at' => null,
+            'reason' => 'account_created',
+        ]);
+    }
+
+    return $employee;
 }
 
 function dailyReportAdmin(): User
@@ -324,4 +340,27 @@ it('filters the employee set to actionable activity without changing the attenda
         ->and($report['rows']->first()['employee']->id)->toBe($employee->id)
         ->and($report['rows']->first()['daily']['status'])->toBe(DailyAttendanceStatus::Present->value)
         ->and($report['metrics']['needs_attention'])->toBe(1);
+});
+
+it('excludes employees with roster data gap from the active list and logs a warning', function () {
+    $admin = dailyReportAdmin();
+    $gapEmployee = dailyReportEmployee('Pegawai Data Gap', null);
+    $validEmployee = dailyReportEmployee('Pegawai Valid');
+
+    Log::shouldReceive('warning')->once()->withArgs(function ($message, $context) use ($gapEmployee): bool {
+        return str_contains($message, 'roster data gap')
+            && isset($context['employee_ids'])
+            && in_array($gapEmployee->id, $context['employee_ids'], true);
+    });
+
+    $report = app(DailyAttendanceReportQueryService::class)->build(
+        date: '2026-11-10',
+        search: null,
+        status: null,
+        activity: 'all',
+    );
+
+    expect($report['rows'])->toHaveCount(1)
+        ->and($report['rows']->first()['employee']->id)->toBe($validEmployee->id)
+        ->and($report['metrics']['total'])->toBe(1);
 });

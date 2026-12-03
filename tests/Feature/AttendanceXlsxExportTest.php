@@ -146,7 +146,7 @@ it('defaults the admin export to the current month and names the file accordingl
 it('exports multi-sheet workbooks after the XLSX cell cache spills to disk', function () {
     config(['excel.cache.batch.memory_limit' => 20]);
 
-    xlsxExportEmployee('Pegawai Uji Cache XLSX');
+    xlsxExportEmployee('Pegawai Uji Cache XLSX', '2026-01-01');
 
     $response = $this->actingAs(xlsxExportAdmin())->get(route('admin.rekap-harian.export', [
         'from' => '2026-01-01',
