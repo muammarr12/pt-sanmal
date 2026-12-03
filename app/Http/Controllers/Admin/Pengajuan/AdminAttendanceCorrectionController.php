@@ -33,10 +33,17 @@ class AdminAttendanceCorrectionController extends Controller
 
     public function decide(Request $request, AttendanceCorrection $attendanceCorrection, ApproveAttendanceCorrection $approveCorrection): RedirectResponse
     {
-        $data = $request->validate([
+        $rules = [
             'decision' => ['required', 'in:approved,rejected'],
             'review_note' => ['nullable', 'string', 'max:2000'],
-        ]);
+        ];
+
+        if ($request->input('decision') === 'rejected') {
+            $rules['review_note'][] = 'required';
+            $rules['review_note'][] = 'min:5';
+        }
+
+        $data = $request->validate($rules);
 
         $summary = $approveCorrection->handle(
             correction: $attendanceCorrection,

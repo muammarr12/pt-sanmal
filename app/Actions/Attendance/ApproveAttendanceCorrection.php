@@ -87,6 +87,7 @@ class ApproveAttendanceCorrection
             AttendanceCorrectionKind::TimeCorrection => app(ApproveTimeCorrection::class),
             AttendanceCorrectionKind::ForgotClockOut => app(ApproveForgotClockOut::class),
             AttendanceCorrectionKind::ForgotOvertimeStart => app(ApproveTimeCorrection::class),
+            AttendanceCorrectionKind::ForgotFullDay => app(ApproveForgotFullDay::class),
             default => abort(422, 'Jenis koreksi absensi tidak didukung.'),
         };
     }

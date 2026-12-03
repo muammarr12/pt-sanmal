@@ -123,7 +123,7 @@
             <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
                 <div>
                     <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Keputusan peninjau') }}</h2>
-                    <p class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Pilih keputusan dan tambahkan catatan bila perlu. Keputusan langsung tersimpan setelah formulir dikirim.') }}</p>
+                    <p class="mt-1 text-sm leading-relaxed text-[var(--sanmal-text-secondary)]">{{ __('Pilih keputusan dan tambahkan catatan. Catatan wajib diisi saat keputusan ditolak (minimal 5 karakter). Keputusan langsung tersimpan setelah formulir dikirim.') }}</p>
                 </div>
 
                 <form method="POST" action="{{ route('admin.koreksi-absensi.decide', $correction) }}" class="space-y-4">
@@ -135,7 +135,8 @@
 
                     <x-ui.textarea
                         name="review_note"
-                        :label="__('Catatan (opsional)')"
+                        :label="__('Catatan peninjau')"
+                        :description="__('Wajib diisi saat keputusan ditolak, minimal 5 karakter.')"
                         :rows="3"
                     >{{ old('review_note') }}</x-ui.textarea>
 
