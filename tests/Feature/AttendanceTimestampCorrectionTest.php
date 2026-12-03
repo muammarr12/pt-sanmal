@@ -158,6 +158,7 @@ it('creates a new clock-out event linked to the original session when a forgotte
         'employee_id' => $employee->id,
         'attendance_record_id' => null,
         'session_anchor_id' => $clockIn->id,
+        'kind' => AttendanceCorrectionKind::ForgotClockOut,
         'requested_type' => AttendanceType::ClockOut->value,
         'requested_recorded_at' => $requestedAt,
         'attendance_date' => $requestedAt->copy()->setTimezone('Asia/Makassar')->toDateString(),
