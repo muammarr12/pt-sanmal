@@ -52,7 +52,6 @@
                                             as="article"
                                             padding="p-4 sm:p-5"
                                             class="relative overflow-hidden border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark">
-                    >
                         <div class="flex min-w-0 items-start gap-3 sm:gap-4">
                             <span
                                 class="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-sanmal-surface-inset text-sanmal-brand-blue"
@@ -109,7 +108,6 @@
                                     @class([
                                         'relative overflow-hidden before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark' => ! $notification->read_at,
                                     ])>
-                >
                     <div class="flex min-w-0 items-start gap-3 sm:gap-4">
                         <span @class([
                             'mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full',

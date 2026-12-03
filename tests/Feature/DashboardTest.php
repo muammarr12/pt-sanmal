@@ -134,7 +134,7 @@ test('employee dashboard presents a clear no-record state without fabricated att
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Belum ada absensi hari ini')
-        ->assertSee('Belum ada data')
+        ->assertSee('Belum absen')
         ->assertDontSee('Jam masuk hari ini')
         ->assertDontSee('Durasi kerja hari ini');
 });

@@ -339,6 +339,6 @@ class DailyAttendanceStatusService
             return $status->label();
         }
 
-        return DailyAttendanceStatus::tryFrom($status)?->label() ?? 'Belum ada data';
+        return DailyAttendanceStatus::tryFrom($status)?->label() ?? 'Belum absen';
     }
 }

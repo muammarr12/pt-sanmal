@@ -26,7 +26,7 @@ enum DailyAttendanceStatus: string implements StatusBadgePresentation
             self::Leave => 'Cuti',
             self::Absent => 'Tidak hadir',
             self::NeedsReview => 'Perlu ditinjau',
-            self::NoRecord => 'Belum ada data',
+            self::NoRecord => 'Belum absen',
         };
     }
 
