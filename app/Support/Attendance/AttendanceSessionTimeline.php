@@ -45,6 +45,13 @@ class AttendanceSessionTimeline
             'Waktu Clock In harus lebih awal daripada Clock Out pada sesi yang sama.'
         );
 
+        $overtimeStart = $this->firstOvertimeStart($anchor);
+        abort_if(
+            $overtimeStart && $correctedAt->gte($overtimeStart),
+            422,
+            'Waktu Clock In harus lebih awal daripada Mulai lembur pada sesi yang sama.'
+        );
+
         abort_if(
             $nextSession && $ownClockOut === null,
             422,
@@ -69,6 +76,13 @@ class AttendanceSessionTimeline
             $correctedAt->lte($anchorStart),
             422,
             'Waktu Clock Out harus lebih akhir daripada Clock In pada sesi yang sama.'
+        );
+
+        $overtimeStart = $this->firstOvertimeStart($anchor);
+        abort_if(
+            $overtimeStart && $correctedAt->lte($overtimeStart),
+            422,
+            'Waktu Clock Out harus lebih akhir daripada Mulai lembur pada sesi yang sama.'
         );
 
         $sessions = collect($this->sessionsFor($anchor));
@@ -103,6 +117,25 @@ class AttendanceSessionTimeline
     }
 
     /**
+     * Pastikan Mulai lembur berada di antara Clock In dan Clock Out sesi yang sama.
+     */
+    public function assertOvertimeStart(AttendanceRecord $anchor, CarbonInterface $correctedAt): void
+    {
+        abort_if(
+            $correctedAt->lte($this->effectiveTimestamp($anchor)),
+            422,
+            'Waktu Mulai lembur harus lebih akhir daripada Clock In pada sesi yang sama.'
+        );
+
+        $clockOut = $this->firstClockOut($anchor);
+        abort_if(
+            $clockOut && $correctedAt->gte($clockOut),
+            422,
+            'Waktu Mulai lembur harus lebih awal daripada Clock Out pada sesi yang sama.'
+        );
+    }
+
+    /**
      * @return array<int, array{id: int, start: CarbonInterface, clock_out: ?CarbonInterface}>
      */
     private function sessionsFor(AttendanceRecord $anchor): array
@@ -133,6 +166,18 @@ class AttendanceSessionTimeline
     {
         $event = $anchor->sessionEvents()
             ->where('type', AttendanceType::ClockOut)
+            ->with('approvedCorrection')
+            ->get()
+            ->sortBy(fn (AttendanceRecord $record): int => $this->effectiveTimestamp($record)->getTimestamp())
+            ->first();
+
+        return $event ? $this->effectiveTimestamp($event) : null;
+    }
+
+    private function firstOvertimeStart(AttendanceRecord $anchor): ?CarbonInterface
+    {
+        $event = $anchor->sessionEvents()
+            ->where('type', AttendanceType::OvertimeStart)
             ->with('approvedCorrection')
             ->get()
             ->sortBy(fn (AttendanceRecord $record): int => $this->effectiveTimestamp($record)->getTimestamp())
