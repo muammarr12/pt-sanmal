@@ -12,6 +12,7 @@ use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Notifications\AttendanceCorrectedNotification;
+use App\Services\Attendance\AttendanceCorrectionSideEffects;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use App\Support\Attendance\AttendanceSessionTimeline;
@@ -242,9 +243,9 @@ class AdminDailyAttendanceController extends Controller
             'reason' => ['required', 'string', 'min:5', 'max:2000'],
         ]);
 
-        abort_unless(in_array($record->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true), 422);
+        abort_unless(in_array($record->type, [AttendanceType::ClockIn, AttendanceType::OvertimeStart, AttendanceType::ClockOut], true), 422);
 
-        DB::transaction(function () use ($request, $record, $validated): void {
+        $summary = DB::transaction(function () use ($request, $record, $validated): array {
             Employee::query()->whereKey($record->employee_id)->lockForUpdate()->firstOrFail();
 
             $locked = AttendanceRecord::query()
@@ -284,6 +285,8 @@ class AdminDailyAttendanceController extends Controller
 
                 abort_if($conflict, 422, 'Koreksi ditolak karena tanggal lokal tersebut sudah memiliki sesi absensi lain.');
                 $timeline->assertClockIn($anchor, $correctedAt);
+            } elseif ($locked->type === AttendanceType::OvertimeStart) {
+                $timeline->assertOvertimeStart($anchor, $correctedAt);
             } else {
                 $otherClockOut = $anchor->sessionEvents()
                     ->where('type', AttendanceType::ClockOut)
@@ -367,9 +370,20 @@ class AdminDailyAttendanceController extends Controller
             );
 
             $locked->employee->user?->notify(new AttendanceCorrectedNotification($correction));
+
+            return app(AttendanceCorrectionSideEffects::class)
+                ->afterTimestampCorrected($locked, $correction, $request->user()->id);
         });
 
-        return back()->with('status', 'Timestamp efektif berhasil dikoreksi. Bukti waktu asli tetap tersimpan.');
+        $message = 'Timestamp efektif berhasil dikoreksi. Bukti waktu asli tetap tersimpan.';
+        if ($summary['overtime_refinalized']) {
+            $message .= ' Jam final lembur dihitung ulang mengikuti koreksi ini.';
+        }
+        if ($summary['session_date_moved']) {
+            $message .= ' Tanggal sesi pada pengajuan lembur dipindahkan mengikuti koreksi.';
+        }
+
+        return back()->with('status', $message);
     }
 
     private function enumValue(mixed $value): string
