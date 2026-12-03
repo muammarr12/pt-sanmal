@@ -2,6 +2,7 @@
 
 namespace App\Actions\Employee\Administration;
 
+use App\Enums\EmploymentStatus;
 use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class UpdateEmployee
 {
     /**
-     * @param  array{name: string, email: string, position: string, role?: UserRole, phone?: string|null, joined_at?: string|null, is_active: bool}  $data
+     * @param  array{name: string, email: string, position: string, role?: UserRole, phone?: string|null, joined_at?: string|null, is_active: bool, employment_status: EmploymentStatus::*}  $data
      */
     public function handle(Employee $employee, array $data): Employee
     {
@@ -65,6 +66,7 @@ class UpdateEmployee
                 'phone' => $data['phone'] ?? null,
                 'position' => $data['position'],
                 'joined_at' => $data['joined_at'] ?? null,
+                'employment_status' => $data['employment_status'],
             ]);
 
             AuditLog::record($user, $user->role === UserRole::Admin ? 'admin.updated' : 'employee.updated', $oldValues, [

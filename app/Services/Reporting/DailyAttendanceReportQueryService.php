@@ -4,6 +4,7 @@ namespace App\Services\Reporting;
 
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
+use App\Exceptions\HistoricalEmployeeRosterDataGap;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
@@ -70,8 +71,7 @@ class DailyAttendanceReportQueryService
             ->orderBy('id')
             ->get();
 
-        $activeEmployeeIds = $this->employeeActivePeriodService
-            ->activeEmployeeIdsForDate($candidates, $reportDate);
+        $activeEmployeeIds = $this->resolveActiveEmployeeIds($candidates, $reportDate);
 
         $activeIdSet = array_fill_keys($activeEmployeeIds, true);
 
@@ -139,6 +139,23 @@ class DailyAttendanceReportQueryService
             'rows' => $rows,
             'metrics' => $metrics,
         ];
+    }
+
+    /**
+     * Resolve active employee IDs, gracefully handling roster data gaps.
+     *
+     * When EmployeeActivePeriodService throws HistoricalEmployeeRosterDataGap
+     * (e.g. an employee has null joined_at or inconsistent audit trail),
+     * fall back to including all candidate employee IDs so the report
+     * still renders instead of crashing.
+     */
+    private function resolveActiveEmployeeIds(Collection $candidates, Carbon|string $reportDate): array
+    {
+        try {
+            return $this->employeeActivePeriodService->activeEmployeeIdsForDate($candidates, $reportDate);
+        } catch (HistoricalEmployeeRosterDataGap $e) {
+            return $candidates->pluck('id')->map(fn (int $id): int => $id)->all();
+        }
     }
 
     /**

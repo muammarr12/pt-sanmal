@@ -9,6 +9,7 @@ use App\Actions\Employee\Administration\RotateTemporaryPassword;
 use App\Actions\Employee\Administration\UpdateEmployee;
 use App\Enums\AdminPosition;
 use App\Enums\EmployeePosition;
+use App\Enums\EmploymentStatus;
 use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Exports\EmployeeDirectoryExport;
@@ -164,6 +165,7 @@ class AdminEmployeeController extends Controller
             'position' => ['required', 'string', Rule::enum($this->positionEnumForRole(UserRole::tryFrom((string) $request->input('role'))))],
             'role' => ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])],
             'joined_at' => ['required', 'date'],
+            'employment_status' => ['required', Rule::enum(EmploymentStatus::class)],
         ]);
 
         $data['role'] = UserRole::from($data['role']);
@@ -243,6 +245,7 @@ class AdminEmployeeController extends Controller
             'position' => $positionRules,
             'joined_at' => ['required', 'date'],
             'is_active' => ['required', 'boolean'],
+            'employment_status' => ['required', Rule::enum(EmploymentStatus::class)],
         ]);
 
         if (isset($data['role'])) {

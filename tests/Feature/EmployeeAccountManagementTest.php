@@ -41,7 +41,7 @@ function pendingAccountEmployee(): Employee
     ]);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true, 'must_change_password' => true])->save();
 
-    return Employee::query()->create(['user_id' => $user->id, 'position' => 'technician']);
+    return Employee::query()->create(['user_id' => $user->id, 'position' => 'technician', 'employment_status' => 'permanent']);
 }
 
 test('superadmin creates employee account and profile atomically with encrypted temporary credential', function () {
@@ -56,6 +56,7 @@ test('superadmin creates employee account and profile atomically with encrypted 
             'employee_number' => 'EMP-TAMPERED',
             'phone' => '081234567890',
             'joined_at' => '2026-11-05',
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -64,7 +65,7 @@ test('superadmin creates employee account and profile atomically with encrypted 
 
     $temporaryPassword = Crypt::decryptString($user->accountCredential->temporary_password_encrypted);
 
-    expect($temporaryPassword)->toMatch('/\\A(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}\\z/')
+    expect($temporaryPassword)->toMatch('/\A(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}\z/')
         ->and($user->role)->toBe(UserRole::Employee)
         ->and($user->is_active)->toBeTrue()
         ->and($user->must_change_password)->toBeTrue()
@@ -85,6 +86,7 @@ test('superadmin can create an admin account with an admin-only position', funct
             'email' => 'admin.baru@example.test',
             'role' => 'admin',
             'position' => 'staff_administration',
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -109,6 +111,7 @@ test('superadmin cannot assign an employee position to an admin account', functi
             'email' => 'invalid.admin@example.test',
             'role' => 'admin',
             'position' => 'technician',
+            'employment_status' => 'permanent',
         ])
         ->assertSessionHasErrors('position');
 
@@ -284,6 +287,7 @@ test('email change clears previous email verification and notifies the old addre
             'position' => 'technician',
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -310,6 +314,7 @@ test('superadmin can change an employee account role and role-specific position'
             'phone' => $employee->phone,
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -340,6 +345,7 @@ test('superadmin can change an admin account back to employee with an employee p
             'phone' => $employee->phone,
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -360,6 +366,7 @@ test('superadmin cannot save a position that belongs to a different role', funct
             'phone' => $employee->phone,
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertSessionHasErrors('position');
 
@@ -380,6 +387,7 @@ test('admin cannot change account role even when role is submitted directly', fu
             'phone' => $employee->phone,
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertSessionHasErrors('role');
 
@@ -392,6 +400,7 @@ test('superadmin cannot change their own role through employee management', func
         'user_id' => $superadmin->id,
         'position' => 'technician',
         'employee_number' => 'EMP-SELF-ROLE',
+        'employment_status' => 'permanent',
     ]);
 
     $this->actingAs($superadmin)
@@ -404,6 +413,7 @@ test('superadmin cannot change their own role through employee management', func
             'phone' => null,
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertSessionHasErrors('role');
 
@@ -423,6 +433,7 @@ test('superadmin cannot promote an account to the reserved superadmin role throu
             'phone' => $employee->phone,
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertSessionHasErrors('role');
 
@@ -453,7 +464,7 @@ test('admin can rotate a temporary password and invalidate the previous activati
     $user = $employee->user->fresh();
     $newPassword = Crypt::decryptString($user->accountCredential->temporary_password_encrypted);
 
-    expect($newPassword)->toMatch('/\\A(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}\\z/')
+    expect($newPassword)->toMatch('/\A(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}\z/')
         ->and($newPassword)->not->toBe($oldPassword)
         ->and(Hash::check($newPassword, $user->password))->toBeTrue()
         ->and($user->must_change_password)->toBeTrue()
@@ -484,6 +495,7 @@ test('deactivation revokes activation and password reset tokens without deleting
             'position' => 'technician',
             'joined_at' => null,
             'is_active' => false,
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -519,6 +531,7 @@ test('changing the email of a pending employee issues a new activation link to t
             'position' => 'technician',
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -655,6 +668,7 @@ test('employee number generation continues from EMP-99 to EMP-100', function () 
         Employee::query()->create([
             'user_id' => $user->id,
             'employee_number' => 'EMP-'.str_pad((string) $number, 2, '0', STR_PAD_LEFT),
+            'employment_status' => 'permanent',
         ]);
     }
 
@@ -666,6 +680,7 @@ test('employee number generation continues from EMP-99 to EMP-100', function () 
             'email' => 'employee.99@example.test',
             'role' => 'employee',
             'position' => 'technician',
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -681,6 +696,7 @@ test('employee number generation continues from EMP-99 to EMP-100', function () 
             'email' => 'employee.100@example.test',
             'role' => 'employee',
             'position' => 'technician',
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
@@ -716,6 +732,7 @@ test('employee number cannot be changed through the employee update request', fu
             'position' => 'technician',
             'joined_at' => null,
             'is_active' => true,
+            'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
