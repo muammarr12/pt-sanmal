@@ -2,15 +2,40 @@
 
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
+use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
+use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
+function prefillEmployeeUser(): array
+{
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    return [$user, Employee::create(['user_id' => $user->id])];
+}
+
+function prefillClockIn(Employee $employee): AttendanceRecord
+{
+    $recordedAt = now()->subHours(3);
+
+    return AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $recordedAt,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $recordedAt->copy()->setTimezone('Asia/Makassar')->toDateString(),
+    ]);
+}
+
 it('T1: pegawai kirim koreksi Clock In untuk record miliknya', function () {
-    [$user, $employee] = correctionEmployeeUser();
-    $record = correctionClockIn($employee);
+    [$user, $employee] = prefillEmployeeUser();
+    $record = prefillClockIn($employee);
     $requestedLocal = $record->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(15)->startOfMinute();
 
     $response = $this->actingAs($user)->post(route('koreksi-absensi.store'), [
@@ -41,8 +66,8 @@ it('T1: pegawai kirim koreksi Clock In untuk record miliknya', function () {
 });
 
 it('T2: pegawai kirim koreksi Clock Out untuk sesi terbuka', function () {
-    [$user, $employee] = correctionEmployeeUser();
-    $clockIn = correctionClockIn($employee);
+    [$user, $employee] = prefillEmployeeUser();
+    $clockIn = prefillClockIn($employee);
     $requestedLocal = now('Asia/Makassar')->subMinutes(20);
 
     $this->actingAs($user)->post(route('koreksi-absensi.store'), [
@@ -67,8 +92,8 @@ it('T2: pegawai kirim koreksi Clock Out untuk sesi terbuka', function () {
 });
 
 it('T3: pegawai kirim koreksi tipe yang salah untuk record', function () {
-    [$user, $employee] = correctionEmployeeUser();
-    $record = correctionClockIn($employee);
+    [$user, $employee] = prefillEmployeeUser();
+    $record = prefillClockIn($employee);
     $requestedLocal = $record->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(10);
 
     $this->actingAs($user)->post(route('koreksi-absensi.store'), [
@@ -82,9 +107,9 @@ it('T3: pegawai kirim koreksi tipe yang salah untuk record', function () {
 });
 
 it('T4: pegawai kirim koreksi untuk record milik pegawai lain', function () {
-    [$user] = correctionEmployeeUser();
-    [, $otherEmployee] = correctionEmployeeUser();
-    $record = correctionClockIn($otherEmployee);
+    [$user] = prefillEmployeeUser();
+    [, $otherEmployee] = prefillEmployeeUser();
+    $record = prefillClockIn($otherEmployee);
     $requestedLocal = $record->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(10);
 
     $this->actingAs($user)->post(route('koreksi-absensi.store'), [
@@ -98,8 +123,8 @@ it('T4: pegawai kirim koreksi untuk record milik pegawai lain', function () {
 });
 
 it('T5: pegawai kirim koreksi dengan lampiran', function () {
-    [$user, $employee] = correctionEmployeeUser();
-    $record = correctionClockIn($employee);
+    [$user, $employee] = prefillEmployeeUser();
+    $record = prefillClockIn($employee);
     $requestedLocal = $record->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(10);
 
     Storage::fake('local');
@@ -119,8 +144,8 @@ it('T5: pegawai kirim koreksi dengan lampiran', function () {
 });
 
 it('T6: pegawai kirim koreksi tanpa lampiran', function () {
-    [$user, $employee] = correctionEmployeeUser();
-    $record = correctionClockIn($employee);
+    [$user, $employee] = prefillEmployeeUser();
+    $record = prefillClockIn($employee);
     $requestedLocal = $record->recorded_at->copy()->setTimezone('Asia/Makassar')->subMinutes(10);
 
     $this->actingAs($user)->post(route('koreksi-absensi.store'), [
@@ -136,8 +161,8 @@ it('T6: pegawai kirim koreksi tanpa lampiran', function () {
 });
 
 it('T7: payload Clock In dari riwayat diisi ke form create', function () {
-    [$user, $employee] = correctionEmployeeUser();
-    $record = correctionClockIn($employee);
+    [$user, $employee] = prefillEmployeeUser();
+    $record = prefillClockIn($employee);
 
     $this->actingAs($user)->get(route('koreksi-absensi.create', ['record' => $record->id]))
         ->assertOk()
@@ -145,8 +170,8 @@ it('T7: payload Clock In dari riwayat diisi ke form create', function () {
 });
 
 it('T8: payload Clock Out dari riwayat diisi ke form create', function () {
-    [$user, $employee] = correctionEmployeeUser();
-    $clockIn = correctionClockIn($employee);
+    [$user, $employee] = prefillEmployeeUser();
+    $clockIn = prefillClockIn($employee);
     $clockOut = AttendanceRecord::create([
         'employee_id' => $employee->id,
         'session_anchor_id' => $clockIn->id,
@@ -163,7 +188,7 @@ it('T8: payload Clock Out dari riwayat diisi ke form create', function () {
 });
 
 it('T9: event overtime_start tidak boleh diakses dari form create', function () {
-    [$user, $employee] = correctionEmployeeUser();
+    [$user, $employee] = prefillEmployeeUser();
     $overtime = AttendanceRecord::create([
         'employee_id' => $employee->id,
         'type' => AttendanceType::OvertimeStart,
@@ -178,8 +203,8 @@ it('T9: event overtime_start tidak boleh diakses dari form create', function () 
 });
 
 it('T10: pegawai tidak dapat kirim koreksi Clock Out untuk sesi yang sudah ada Clock Out', function () {
-    [$user, $employee] = correctionEmployeeUser();
-    $clockIn = correctionClockIn($employee);
+    [$user, $employee] = prefillEmployeeUser();
+    $clockIn = prefillClockIn($employee);
     $clockOut = AttendanceRecord::create([
         'employee_id' => $employee->id,
         'session_anchor_id' => $clockIn->id,

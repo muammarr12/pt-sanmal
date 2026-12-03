@@ -7,6 +7,7 @@ use App\Exports\ReportDateCell;
 use App\Exports\ReportSheet;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
+use App\Support\Reporting\OvertimeActualColumns;
 use Illuminate\Support\Carbon;
 
 final class AttendanceReportSupplementarySheets
@@ -28,7 +29,7 @@ final class AttendanceReportSupplementarySheets
     private function overtimeRows(array $employeeIds, Carbon $start, Carbon $end): array
     {
         return array_values(OvertimeRequest::query()
-            ->with('employee.user')
+            ->with(['employee.user', 'startRecord.approvedCorrection', 'clockOutRecord.approvedCorrection'])
             ->whereIn('employee_id', $employeeIds)
             ->whereDate('session_date', '>=', $start->toDateString())
             ->whereDate('session_date', '<=', $end->toDateString())
@@ -47,6 +48,7 @@ final class AttendanceReportSupplementarySheets
                     $request->final_end_at->copy()->setTimezone($request->timezone)->format('H:i:s'),
                     (string) $request->final_start_at->diffInMinutes($request->final_end_at, true).' menit',
                     $request->state->label(), $request->approval_status->label(), $request->reason ?? '-',
+                    ...OvertimeActualColumns::cells($request),
                 ];
             })->values()->all());
     }
@@ -80,7 +82,7 @@ final class AttendanceReportSupplementarySheets
     /** @return list<string> */
     private function overtimeHeadings(): array
     {
-        return ['ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Sesi', 'Mulai Lembur (WITA)', 'Selesai Lembur (WITA)', 'Durasi', 'Status Operasional', 'Status Persetujuan', 'Alasan'];
+        return ['ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Sesi', 'Mulai Lembur (WITA)', 'Selesai Lembur (WITA)', 'Durasi', 'Status Operasional', 'Status Persetujuan', 'Alasan', 'Sumber Finalisasi', 'Mulai Aktual (WITA)', 'Selesai Aktual (WITA)', 'Dikoreksi (Ya/Tidak)'];
     }
 
     /** @return list<string> */

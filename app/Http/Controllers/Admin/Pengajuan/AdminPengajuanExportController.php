@@ -71,7 +71,7 @@ class AdminPengajuanExportController extends Controller
     /** @return array{0: ReportWorkbook, 1: int} */
     private function exportKoreksiAbsensi(string $status, string $from, string $to, string $search): array
     {
-        $query = AttendanceCorrection::query()->with(['employee.user', 'reviewedBy']);
+        $query = AttendanceCorrection::query()->with(['employee.user', 'reviewedBy', 'attendanceRecord']);
 
         if ($status !== '') {
             $query->where('status', $status);
@@ -92,7 +92,7 @@ class AdminPengajuanExportController extends Controller
     /** @return array{0: ReportWorkbook, 1: int} */
     private function exportLembur(string $status, string $from, string $to, string $search): array
     {
-        $query = OvertimeRequest::query()->with(['employee.user', 'decidedBy']);
+        $query = OvertimeRequest::query()->with(['employee.user', 'decidedBy', 'startRecord.approvedCorrection', 'clockOutRecord.approvedCorrection']);
 
         if ($status !== '') {
             $query->where('approval_status', $status);

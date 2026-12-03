@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\OvertimeRequest;
+use App\Support\Reporting\OvertimeActualColumns;
 use App\Support\Reporting\ReportCell;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -29,6 +30,10 @@ class OvertimeRequestExport
         'Pemroses',
         'Waktu Keputusan (WITA)',
         'Catatan Keputusan',
+        'Sumber Finalisasi',
+        'Mulai Aktual (WITA)',
+        'Selesai Aktual (WITA)',
+        'Dikoreksi (Ya/Tidak)',
     ];
 
     /** @param Collection<int, OvertimeRequest> $rows */
@@ -67,6 +72,7 @@ class OvertimeRequestExport
                 ReportCell::text($row->decidedBy?->name),
                 self::dateTime($row->decided_at, $reportingTimezone),
                 ReportCell::text($row->decision_note),
+                ...OvertimeActualColumns::cells($row),
             ];
         }
 

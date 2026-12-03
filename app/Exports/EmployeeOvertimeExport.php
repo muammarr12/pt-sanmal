@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Enums\OvertimeApprovalStatus;
 use App\Models\OvertimeRequest;
+use App\Support\Reporting\OvertimeActualColumns;
 use App\Support\Reporting\ReportCell;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -28,6 +29,10 @@ class EmployeeOvertimeExport
         'Pemroses',
         'Waktu Keputusan (WITA)',
         'Catatan Admin',
+        'Sumber Finalisasi',
+        'Mulai Aktual (WITA)',
+        'Selesai Aktual (WITA)',
+        'Dikoreksi (Ya/Tidak)',
     ];
 
     /** @param Collection<int, OvertimeRequest> $requests */
@@ -69,6 +74,7 @@ class EmployeeOvertimeExport
                 ReportCell::text($item->decidedBy?->name),
                 self::dateTime($item->decided_at, $reportingTimezone),
                 ReportCell::text($item->decision_note),
+                ...OvertimeActualColumns::cells($item),
             ];
         }
 

@@ -24,6 +24,9 @@ class AttendanceCorrectionExport
         'Pemroses',
         'Waktu Keputusan (WITA)',
         'Catatan Peninjau',
+        'Jenis Pengajuan',
+        'Waktu Asli Event (WITA)',
+        'Ada Lampiran',
     ];
 
     /** @param Collection<int, AttendanceCorrection> $rows */
@@ -51,6 +54,9 @@ class AttendanceCorrectionExport
                 ReportCell::text($row->reviewedBy?->name),
                 self::dateTime($row->reviewed_at, $timezone),
                 ReportCell::text($row->review_note),
+                $row->attendance_record_id === null ? 'Lupa absen pulang' : 'Koreksi waktu event',
+                self::dateTime($row->attendanceRecord?->recorded_at, $timezone),
+                $row->attachment_path !== null ? 'Ya' : 'Tidak',
             ];
         }
 

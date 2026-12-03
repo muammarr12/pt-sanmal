@@ -34,7 +34,7 @@ class EmployeeOvertimeExportController extends Controller
         $to = (string) ($validated['to'] ?? '');
 
         $query = $employee->overtimeRequests()
-            ->with(['decidedBy'])
+            ->with(['decidedBy', 'startRecord.approvedCorrection', 'clockOutRecord.approvedCorrection'])
             ->when($status !== '', fn ($q) => $q->where('approval_status', $status))
             ->when($from !== '', fn ($q) => $q->whereDate('scheduled_start_at', '>=', $from))
             ->when($to !== '', fn ($q) => $q->whereDate('scheduled_start_at', '<=', $to))

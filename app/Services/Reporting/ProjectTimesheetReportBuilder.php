@@ -2,6 +2,7 @@
 
 namespace App\Services\Reporting;
 
+use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
 use App\Exports\ReportDateCell;
 use App\Exports\ReportNumberCell;
@@ -149,6 +150,9 @@ final class ProjectTimesheetReportBuilder
             }
 
             $notes = $sessionEvents->pluck('notes')->filter()->unique()->implode(' | ');
+            if ($sessionEvents->contains(fn (AttendanceRecord $event): bool => $event->approvedCorrection !== null || $event->source === AttendanceRecordSource::Correction)) {
+                $notes = $notes === '' ? 'Jam dikoreksi' : $notes.' | Jam dikoreksi';
+            }
             $inMapUrl = $in !== null ? ReportCell::mapUrl($in->latitude, $in->longitude) : null;
             $outMapUrl = $out !== null ? ReportCell::mapUrl($out->latitude, $out->longitude) : null;
 

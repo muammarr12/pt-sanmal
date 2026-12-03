@@ -161,8 +161,14 @@ final class AttendanceReportRowBuilder
 
         foreach ($allEvents as $event) {
             if (! in_array($event->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true)) {
-                $otherEvents[] = $event->type->label().': '.$this->wita($event->effectiveRecordedAt())->format('d/m/Y H:i:s')
-                    .' (asli: '.$this->wita($event->recorded_at)->format('d/m/Y H:i:s').')';
+                $correctionId = filled($event->attendance_correction_id) ? $event->attendance_correction_id : ($event->approvedCorrection?->id ?? null);
+                if ($correctionId !== null) {
+                    $otherEvents[] = $event->type->label().': '.$this->wita($event->effectiveRecordedAt())->format('d/m/Y H:i:s')
+                        .' (Dibuat melalui koreksi #'.$correctionId.')';
+                } else {
+                    $otherEvents[] = $event->type->label().': '.$this->wita($event->effectiveRecordedAt())->format('d/m/Y H:i:s')
+                        .' (asli: '.$this->wita($event->recorded_at)->format('d/m/Y H:i:s').')';
+                }
             }
 
             if ($event->notes) {

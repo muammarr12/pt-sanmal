@@ -36,6 +36,7 @@ it('attendance correction export produces one focused sheet with complete column
         ->and($sheets[0]->headings())->toEqual([
             'ID', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Absensi', 'Tipe Koreksi',
             'Waktu Diminta (WITA)', 'Status', 'Alasan', 'Pemroses', 'Waktu Keputusan (WITA)', 'Catatan Peninjau',
+            'Jenis Pengajuan', 'Waktu Asli Event (WITA)', 'Ada Lampiran',
         ]);
 });
 
@@ -63,6 +64,7 @@ it('overtime request export produces one focused sheet with complete columns', f
             'Jadwal Selesai (WITA)', 'Final Mulai (WITA)', 'Final Selesai (WITA)',
             'Durasi Final', 'Jam Final (Desimal)', 'Status Persetujuan', 'Status Operasional',
             'Alasan', 'Pemroses', 'Waktu Keputusan (WITA)', 'Catatan Keputusan',
+            'Sumber Finalisasi', 'Mulai Aktual (WITA)', 'Selesai Aktual (WITA)', 'Dikoreksi (Ya/Tidak)',
         ]);
 });
 
