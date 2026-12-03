@@ -187,7 +187,7 @@
                                             && (float) $record->latitude <= 90
                                             && (float) $record->longitude >= -180
                                             && (float) $record->longitude <= 180;
-                                        $canRequestCorrection = in_array($record->type, [\App\Enums\AttendanceType::ClockIn, \App\Enums\AttendanceType::ClockOut], true);
+                                        $canRequestCorrection = in_array($record->type, [\App\Enums\AttendanceType::ClockIn, \App\Enums\AttendanceType::OvertimeStart, \App\Enums\AttendanceType::ClockOut], true);
 
                                         $eventPayload = [
                                             'type' => $record->type->label(),

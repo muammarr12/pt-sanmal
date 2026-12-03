@@ -9,6 +9,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Queries\Attendance\AttendanceSessionQuery;
+use App\Support\Attendance\AttendanceSessionTimeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,30 +26,21 @@ class AttendanceCorrectionController extends Controller
         $employee = $request->user()->employee;
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
 
-        $records = $employee->attendanceRecords()
-            ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::ClockOut])
-            ->latest('recorded_at')
-            ->limit(30)
-            ->get();
-
-        $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
-
         $selectedRecord = null;
         $forgotSession = null;
 
         if ($request->filled('record')) {
-            // Mode koreksi waktu event: event harus milik pegawai ini dan berjenis Clock In/Out.
             $selectedRecord = $employee->attendanceRecords()
                 ->whereKey((int) $request->query('record'))
-                ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::ClockOut])
+                ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::OvertimeStart, AttendanceType::ClockOut])
                 ->firstOrFail();
         } elseif ($request->filled('session')) {
-            // Mode lupa Clock Out: hanya untuk sesi yang saat ini masih terbuka.
+            $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
             abort_unless($openSession !== null && $openSession->id === (int) $request->query('session'), 404);
             $forgotSession = $openSession;
         }
 
-        return view('pages::employee.koreksi-absensi.create', compact('records', 'openSession', 'selectedRecord', 'forgotSession'));
+        return view('pages::employee.koreksi-absensi.create', compact('selectedRecord', 'forgotSession'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -57,7 +49,7 @@ class AttendanceCorrectionController extends Controller
         abort_unless($request->user()->is_active && $employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
 
         $data = $request->validate([
-            'requested_type' => ['required', Rule::in([AttendanceType::ClockIn->value, AttendanceType::ClockOut->value])],
+            'requested_type' => ['required', Rule::in([AttendanceType::ClockIn->value, AttendanceType::OvertimeStart->value, AttendanceType::ClockOut->value])],
             'attendance_record_id' => ['nullable', 'integer', 'exists:attendance_records,id'],
             'session_anchor_id' => ['nullable', 'integer', 'exists:attendance_records,id'],
             'requested_recorded_at_local' => ['required', 'date_format:Y-m-d\\TH:i'],
@@ -103,15 +95,16 @@ class AttendanceCorrectionController extends Controller
                 if ($record === null) {
                     abort_if($anchor->sessionEvents()->where('type', AttendanceType::ClockOut)->exists(), 422, 'Sesi ini sudah memiliki Clock Out.');
                     abort_if(app(AttendanceSessionQuery::class)->openSession($employee)?->id !== $anchor->id, 422, 'Sesi ini tidak lagi menjadi sesi absensi yang terbuka.');
-                } elseif ($record->type === AttendanceType::ClockOut) {
-                    abort_if($anchor->sessionEvents()->where('type', AttendanceType::ClockOut)->exists(), 422, 'Sesi ini sudah memiliki Clock Out.');
                 }
 
                 $requestedAt = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['requested_recorded_at_local'], $anchor->timezone);
                 abort_if($requestedAt->isFuture(), 422, 'Waktu koreksi tidak boleh berada di masa depan.');
-                if ($data['requested_type'] === AttendanceType::ClockOut->value) {
-                    abort_if($requestedAt->lte($anchor->effectiveRecordedAt()), 422, 'Waktu Clock Out harus setelah Clock In.');
-                }
+                $timeline = new AttendanceSessionTimeline;
+                match ($data['requested_type']) {
+                    AttendanceType::ClockIn->value => $timeline->assertClockIn($anchor, $requestedAt),
+                    AttendanceType::OvertimeStart->value => $timeline->assertOvertimeStart($anchor, $requestedAt),
+                    default => $timeline->assertClockOut($anchor, $requestedAt),
+                };
 
                 $pendingQuery = AttendanceCorrection::query()
                     ->where('employee_id', $employee->id)
