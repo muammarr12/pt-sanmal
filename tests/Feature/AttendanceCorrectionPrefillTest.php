@@ -186,7 +186,7 @@ it('T8: payload Clock Out dari riwayat diisi ke form create', function () {
         ->assertViewHas('selectedRecord', fn ($selected) => $selected->id === $clockOut->id);
 });
 
-it('T9: event overtime_start tidak boleh diakses dari form create', function () {
+it('T9: event overtime_start boleh diakses dari form create', function () {
     [$user, $employee] = prefillEmployeeUser();
     $overtime = AttendanceRecord::create([
         'employee_id' => $employee->id,
@@ -198,7 +198,8 @@ it('T9: event overtime_start tidak boleh diakses dari form create', function () 
     ]);
 
     $this->actingAs($user)->get(route('koreksi-absensi.create', ['record' => $overtime->id]))
-        ->assertNotFound();
+        ->assertOk()
+        ->assertSee('data-testid="correction-target"', false);
 });
 
 it('T10: pegawai tidak dapat kirim koreksi Clock Out untuk sesi yang sudah ada Clock Out', function () {

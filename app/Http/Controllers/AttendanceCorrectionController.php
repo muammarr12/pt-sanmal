@@ -35,7 +35,7 @@ class AttendanceCorrectionController extends Controller
         if ($request->filled('record')) {
             $selectedRecord = $employee->attendanceRecords()
                 ->whereKey((int) $request->query('record'))
-                ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::ClockOut])
+                ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::OvertimeStart, AttendanceType::ClockOut])
                 ->firstOrFail();
         } elseif ($request->filled('session')) {
             $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
