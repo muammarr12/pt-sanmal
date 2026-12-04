@@ -3,16 +3,16 @@
 namespace App\Services\Attendance;
 
 use Aldesrahim\TimezoneIndonesia\TimezoneIndonesia;
+use App\Enums\AppTimezone;
 use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
 use App\Support\Attendance\AttendanceLocation;
-use DateTimeZone;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 final class AttendanceTimezoneResolver
 {
-    public const COMPANY_TIMEZONE = 'Asia/Makassar';
+    public const COMPANY_TIMEZONE = AppTimezone::Wita->value;
 
     public function __construct(
         private readonly TimezoneIndonesia $indonesiaTimezone,
@@ -48,9 +48,12 @@ final class AttendanceTimezoneResolver
         try {
             $timezone = $this->indonesiaTimezone->at($latitude, $longitude);
 
+            // Sistem hanya mengizinkan WIB, WITA, atau WIT. Ini juga
+            // menolak identifier legacy (BC) seperti Asia/Ujung_Pandang.
             if (
                 ! is_string($timezone)
-                || ! in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)
+                || ($resolved = AppTimezone::tryFromString($timezone)) === null
+                || $resolved === AppTimezone::Utc
             ) {
                 return $this->fallback();
             }

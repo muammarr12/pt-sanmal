@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
@@ -53,7 +54,7 @@ class AdminDashboardController extends Controller
             ]);
         }
 
-        $reportingTimezone = (string) config('sanmal.reporting_timezone', 'Asia/Makassar');
+        $reportingTimezone = (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
         $today = now($reportingTimezone)->toDateString();
         $employees = Employee::query()
             ->whereHas('user', fn ($query) => $query->where('is_active', true))
@@ -107,12 +108,7 @@ class AdminDashboardController extends Controller
             ->limit(8)
             ->get();
 
-        $timezoneLabel = match ($reportingTimezone) {
-            'Asia/Jakarta' => 'WIB',
-            'Asia/Makassar' => 'WITA',
-            'Asia/Jayapura' => 'WIT',
-            default => $reportingTimezone,
-        };
+        $timezoneLabel = AppTimezone::tryFromString($reportingTimezone)?->abbreviation() ?? $reportingTimezone;
 
         return view('pages::dashboard', [
             'isManager' => true,

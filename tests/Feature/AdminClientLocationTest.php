@@ -249,6 +249,24 @@ it('requires location coordinates to be provided as a pair and validates IANA ti
     $this->assertDatabaseMissing('locations', ['name' => 'Lokasi Tidak Valid']);
 });
 
+it('rejects location timezones outside the allowed WIB, WITA, and WIT list', function () {
+    $admin = clientLocationAdminUser();
+
+    $this->actingAs($admin)
+        ->from(route('admin.lokasi.create'))
+        ->post(route('admin.lokasi.store'), [
+            'client_id' => '',
+            'name' => 'Lokasi Timezone Tokyo',
+            'type' => 'site',
+            'timezone' => 'Asia/Tokyo',
+            'is_active' => '1',
+        ])
+        ->assertRedirect(route('admin.lokasi.create'))
+        ->assertSessionHasErrors('timezone');
+
+    $this->assertDatabaseMissing('locations', ['name' => 'Lokasi Timezone Tokyo']);
+});
+
 it('denies employees access to client and location master data', function () {
     $employee = tap(User::factory()->create(), fn (User $user) => $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save());
 

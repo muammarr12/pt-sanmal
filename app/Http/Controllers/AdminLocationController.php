@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppTimezone;
 use App\Enums\LocationType;
 use App\Models\Client;
 use App\Models\Location;
 use App\Services\Integrations\GoogleMapsUrlResolver;
 use App\Services\Integrations\LocationAddressGeocoder;
-use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -88,7 +88,7 @@ class AdminLocationController extends Controller
                 'google_maps_url' => ['nullable', 'string', 'max:2048', 'url'],
                 'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
                 'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
-                'timezone' => ['required', 'string', 'max:50', Rule::in(DateTimeZone::listIdentifiers())],
+                'timezone' => ['required', 'string', Rule::in(AppTimezone::indonesianValues())],
                 'is_active' => ['required', 'boolean'],
             ],
             [
@@ -103,8 +103,8 @@ class AdminLocationController extends Controller
                 'longitude.numeric' => 'Longitude harus berupa angka desimal yang valid.',
                 'longitude.between' => 'Longitude harus berada di antara -180 dan 180.',
                 'longitude.required_with' => 'Latitude dan longitude harus diisi berpasangan.',
-                'timezone.required' => 'Timezone lokasi wajib diisi.',
-                'timezone.in' => 'Timezone lokasi harus menggunakan identifier zona waktu IANA yang valid.',
+                'timezone.required' => 'Timezone lokasi wajib dipilih.',
+                'timezone.in' => 'Timezone lokasi harus dipilih dari daftar: WIB, WITA, atau WIT.',
             ],
         );
 

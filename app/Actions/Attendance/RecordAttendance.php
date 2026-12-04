@@ -2,6 +2,7 @@
 
 namespace App\Actions\Attendance;
 
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
@@ -27,7 +28,7 @@ use Illuminate\Validation\ValidationException;
 
 class RecordAttendance
 {
-    public const DEFAULT_TIMEZONE = 'Asia/Makassar';
+    public const DEFAULT_TIMEZONE = AppTimezone::Wita->value;
 
     public function __construct(
         private readonly AttendanceTimezoneResolver $timezoneResolver,

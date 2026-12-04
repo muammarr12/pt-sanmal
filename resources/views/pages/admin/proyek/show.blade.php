@@ -446,7 +446,7 @@
 
                         <p class="flex items-center gap-1.5 text-xs sanmal-numeric text-sanmal-text-muted">
                             <flux:icon name="globe-alt" class="size-3.5 shrink-0" aria-hidden="true" />
-                            <span>{{ $project->location->timezone }}</span>
+                            <span title="{{ $project->location->timezone }}">{{ \App\Enums\AppTimezone::abbreviationFor($project->location->timezone) }}</span>
                         </p>
 
                         <div class="text-sm leading-relaxed text-sanmal-text-secondary">

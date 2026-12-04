@@ -6,7 +6,7 @@
     'needsReviewToday' => 0,
     'noRecordToday' => 0,
     'onLeaveToday' => 0,
-    'reportingTimezone' => 'Asia/Makassar',
+    'reportingTimezone' => \App\Enums\AppTimezone::Wita->value,
     'timezoneLabel' => 'WITA',
 ])
 

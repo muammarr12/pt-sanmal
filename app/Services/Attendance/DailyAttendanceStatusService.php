@@ -2,6 +2,7 @@
 
 namespace App\Services\Attendance;
 
+use App\Enums\AppTimezone;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\GeoLocationStatus;
 use App\Enums\LeaveRequestStatus;
@@ -267,7 +268,7 @@ class DailyAttendanceStatusService
                         : (string) $clockInRecord->recorded_at;
                 }
             }
-            $reportingTimezone = config('sanmal.reporting_timezone', 'Asia/Makassar');
+            $reportingTimezone = config('sanmal.reporting_timezone', AppTimezone::Wita->value);
             $currentDay = ($asOf ? Carbon::parse($asOf)->setTimezone($reportingTimezone) : now($reportingTimezone))->toDateString();
             $isToday = $date !== null ? $date === $currentDay : ($eventDate !== null && $eventDate === $currentDay);
 

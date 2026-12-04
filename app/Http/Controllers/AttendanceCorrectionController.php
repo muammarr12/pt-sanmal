@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
@@ -58,7 +59,7 @@ class AttendanceCorrectionController extends Controller
             'session_anchor_id' => ['nullable', 'integer', 'exists:attendance_records,id'],
             'requested_recorded_at_local' => ['required', 'date_format:Y-m-d\\TH:i'],
             'requested_clock_out_at_local' => ['nullable', 'date_format:Y-m-d\\TH:i'],
-            'timezone' => ['nullable', 'string'],
+            'timezone' => ['nullable', 'string', Rule::in(AppTimezone::indonesianValues())],
             'reason' => ['required', 'string', 'min:5', 'max:2000'],
             'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:1024'],
         ]);
@@ -78,7 +79,7 @@ class AttendanceCorrectionController extends Controller
             }
             if (empty($data['timezone'])) {
                 throw ValidationException::withMessages([
-                    'timezone' => 'Zona waktu wajib diisi untuk pengajuan lupa absen satu hari.',
+                    'timezone' => 'Zona waktu wajib dipilih untuk pengajuan lupa absen satu hari.',
                 ]);
             }
         } elseif (empty($data['attendance_record_id']) && ($data['requested_type'] !== AttendanceType::ClockOut->value || empty($data['session_anchor_id']))) {

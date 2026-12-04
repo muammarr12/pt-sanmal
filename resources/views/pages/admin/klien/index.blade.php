@@ -207,7 +207,7 @@
                                                     text-class="line-clamp-2 break-words leading-relaxed"
                                                 />
                                             </td>
-                                            <td class="break-words px-4 py-3.5 text-sm sanmal-numeric text-sanmal-text-secondary">{{ $office->timezone }}</td>
+                                            <td class="break-words px-4 py-3.5 text-sm sanmal-numeric text-sanmal-text-secondary">{{ \App\Enums\AppTimezone::abbreviationFor($office->timezone) }}</td>
                                             <td class="px-4 py-3.5 text-right font-medium sanmal-numeric tabular-nums text-sanmal-text-primary">{{ number_format($office->attendance_records_count) }}</td>
                                             <td class="px-4 py-3.5">
                                                 <x-ui.badge :color="$office->is_active ? 'green' : 'neutral'">{{ $office->is_active ? __('Aktif') : __('Nonaktif') }}</x-ui.badge>
@@ -274,7 +274,7 @@
                                     @endif
 
                                     <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-sanmal-text-muted">
-                                        <span class="sanmal-numeric">{{ $office->timezone }}</span>
+                                        <span class="sanmal-numeric" title="{{ $office->timezone }}">{{ \App\Enums\AppTimezone::abbreviationFor($office->timezone) }}</span>
                                         <span><span class="font-medium sanmal-numeric tabular-nums text-sanmal-text-secondary">{{ number_format($office->attendance_records_count) }}</span> {{ __('rekaman absensi') }}</span>
                                     </div>
                                 </div>

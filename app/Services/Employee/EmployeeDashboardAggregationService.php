@@ -2,6 +2,7 @@
 
 namespace App\Services\Employee;
 
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
@@ -343,12 +344,7 @@ class EmployeeDashboardAggregationService
 
     private function timezoneLabel(string $timezone): string
     {
-        return match ($timezone) {
-            'Asia/Jakarta' => 'WIB',
-            'Asia/Makassar' => 'WITA',
-            'Asia/Jayapura' => 'WIT',
-            default => $timezone,
-        };
+        return AppTimezone::tryFromString($timezone)?->abbreviation() ?? $timezone;
     }
 
     /**
@@ -379,7 +375,7 @@ class EmployeeDashboardAggregationService
             ->latest('recorded_at')
             ->value('timezone');
 
-        return $timezone ?: config('sanmal.reporting_timezone', 'Asia/Makassar');
+        return $timezone ?: config('sanmal.reporting_timezone', AppTimezone::Wita->value);
     }
 
     /**

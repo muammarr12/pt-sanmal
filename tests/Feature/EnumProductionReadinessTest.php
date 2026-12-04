@@ -22,7 +22,9 @@ it('restores the selected enum values on editable forms', function (): void {
     $this->actingAs($admin)
         ->get(route('admin.lokasi.edit', $location))
         ->assertOk()
-        ->assertSee('value="site" selected', false);
+        ->assertSee('value="site" selected')
+        ->assertSee('value="Asia/Makassar" selected')
+        ->assertSee('WITA (Asia/Makassar)');
 
     expect(OvertimeFinalizationSource::Actual->value)->toBe('actual');
 });

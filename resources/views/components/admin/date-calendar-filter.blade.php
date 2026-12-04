@@ -9,7 +9,7 @@
 @php
     $selected = \Illuminate\Support\Carbon::parse($date);
     $weekStart = $selected->copy()->startOfWeek(\Illuminate\Support\Carbon::MONDAY);
-    $today = now('Asia/Makassar')->toDateString();
+    $today = now(\App\Enums\AppTimezone::Wita->value)->toDateString();
     $weekDays = collect(range(0, 6))->map(fn (int $offset) => [
         'date' => $weekStart->copy()->addDays($offset)->toDateString(),
         'label' => $weekStart->copy()->addDays($offset)->translatedFormat('D'),

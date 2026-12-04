@@ -177,7 +177,7 @@
                                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-sanmal-text-muted">
                                         <span class="inline-flex items-center gap-1.5 sanmal-numeric">
                                             <flux:icon name="globe-alt" class="size-3.5 shrink-0" aria-hidden="true" />
-                                            <span>{{ $location->timezone }}</span>
+                                            <span title="{{ $location->timezone }}">{{ \App\Enums\AppTimezone::abbreviationFor($location->timezone) }}</span>
                                         </span>
                                         <span class="inline-flex items-center gap-1.5 sanmal-numeric tabular-nums">
                                             <flux:icon name="briefcase" class="size-3.5 shrink-0" aria-hidden="true" />

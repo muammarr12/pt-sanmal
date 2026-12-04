@@ -130,14 +130,31 @@
                         <flux:heading id="location-settings-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Pengaturan lokasi') }}</flux:heading>
                         <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Atur zona waktu yang digunakan untuk pencatatan absensi.') }}</flux:text>
                     </div>
-                    <x-ui.input
+                    @php
+                        $timezoneOptions = \App\Enums\AppTimezone::selectOptions();
+                        $selectedTimezone = old('timezone', \App\Enums\AppTimezone::Wita->value);
+
+                        if (is_string($selectedTimezone) && $selectedTimezone !== '' && ! array_key_exists($selectedTimezone, $timezoneOptions)) {
+                            // Nilai lama yang tidak valid (hasil redirect validasi)
+                            // tetap ditampilkan agar tidak berubah diam-dimal.
+                            $timezoneOptions[$selectedTimezone] = $selectedTimezone;
+                        }
+                    @endphp
+                    <x-ui.select
                         name="timezone"
                         :label="__('Timezone lokasi')"
-                        :value="old('timezone', 'Asia/Makassar')"
-                        placeholder="Asia/Makassar"
                         required
-                        :description="__('Gunakan identifier zona waktu IANA, misalnya Asia/Makassar atau Asia/Jakarta.')"
-                    />
+                        :description="__('Pilih zona waktu untuk pencatatan absensi di lokasi ini: WIB, WITA, atau WIT.')"
+                    >
+                        @foreach ($timezoneOptions as $timezoneValue => $timezoneLabel)
+                            <flux:select.option
+                                value="{{ $timezoneValue }}"
+                                :selected="(string) $selectedTimezone === (string) $timezoneValue"
+                            >
+                                {{ $timezoneLabel }}
+                            </flux:select.option>
+                        @endforeach
+                    </x-ui.select>
 
                     <input type="hidden" name="is_active" value="1">
                 </section>

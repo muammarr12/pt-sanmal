@@ -2,6 +2,7 @@
 
 namespace App\Services\Attendance;
 
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceFindingPriority;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
@@ -50,7 +51,7 @@ final class AttendanceFindingDetector
                         }
 
                         $effectiveClockIn = $anchor->effectiveRecordedAt();
-                        $timezone = $anchor->timezone ?: config('sanmal.reporting_timezone', 'Asia/Makassar');
+                        $timezone = $anchor->timezone ?: config('sanmal.reporting_timezone', AppTimezone::Wita->value);
                         $effectiveLocal = $effectiveClockIn->copy()->setTimezone($timezone);
                         $nowLocal = $now->copy()->setTimezone($timezone);
                         $durationSeconds = $nowLocal->getTimestamp() - $effectiveLocal->getTimestamp();

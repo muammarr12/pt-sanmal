@@ -8,7 +8,7 @@
     'todayIsRunning' => false,
     'todayPlace' => null,
     'todayWorkType' => null,
-    'timezone' => 'Asia/Makassar',
+    'timezone' => \App\Enums\AppTimezone::Wita->value,
     'timezoneLabel' => 'WITA',
     'showTimeDetails' => false,
 ])

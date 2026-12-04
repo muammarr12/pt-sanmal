@@ -350,3 +350,38 @@ it('rejects correction attachments larger than 1 MB', function () {
 
     expect(AttendanceCorrection::query()->count())->toBe(0);
 });
+
+it('rejects a full day correction whose timezone is outside WIB, WITA, or WIT', function () {
+    [$user, $employee] = correctionEmployeeUser();
+    $requestedLocal = now()->subDays(2)->setTimezone('Asia/Makassar')->startOfDay()->addHours(8);
+
+    $this->actingAs($user)->from(route('koreksi-absensi.create'))->post(route('koreksi-absensi.store'), [
+        'requested_type' => 'clock_in',
+        'is_full_day' => '1',
+        'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
+        'requested_clock_out_at_local' => $requestedLocal->copy()->addHours(9)->format('Y-m-d\\TH:i'),
+        'timezone' => 'Asia/Tokyo',
+        'reason' => 'Lupa absen satu hari penuh di site klien.',
+    ])->assertRedirect(route('koreksi-absensi.create'))
+        ->assertSessionHasErrors('timezone');
+
+    expect(AttendanceCorrection::query()->count())->toBe(0)
+        ->and(AttendanceRecord::query()->where('employee_id', $employee->id)->count())->toBe(0);
+});
+
+it('rejects a full day correction with an unknown timezone string instead of crashing', function () {
+    [$user] = correctionEmployeeUser();
+    $requestedLocal = now()->subDays(2)->setTimezone('Asia/Makassar')->startOfDay()->addHours(8);
+
+    $this->actingAs($user)->from(route('koreksi-absensi.create'))->post(route('koreksi-absensi.store'), [
+        'requested_type' => 'clock_in',
+        'is_full_day' => '1',
+        'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
+        'requested_clock_out_at_local' => $requestedLocal->copy()->addHours(9)->format('Y-m-d\\TH:i'),
+        'timezone' => 'Foo/Bar',
+        'reason' => 'Lupa absen satu hari penuh di site klien.',
+    ])->assertRedirect(route('koreksi-absensi.create'))
+        ->assertSessionHasErrors('timezone');
+
+    expect(AttendanceCorrection::query()->count())->toBe(0);
+});
