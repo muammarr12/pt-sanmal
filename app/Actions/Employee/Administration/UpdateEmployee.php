@@ -91,23 +91,25 @@ class UpdateEmployee
             }
 
             // Record explicit employment period transitions when is_active changes.
-            if ($wasActive && ! $data['is_active']) {
-                // Deactivation: close the currently open period.
+            if ($wasActive !== $data['is_active']) {
                 $reportingTimezone = (string) config('sanmal.reporting_timezone');
                 $today = Carbon::now($reportingTimezone)->toDateString();
 
-                EmploymentPeriod::query()
-                    ->where('employee_id', $employee->id)
-                    ->whereNull('ended_at')
-                    ->update(['ended_at' => $today, 'reason' => 'account_deactivated']);
-            } elseif (! $wasActive && $data['is_active']) {
-                // Reactivation: open a new period starting today.
-                EmploymentPeriod::create([
-                    'employee_id' => $employee->id,
-                    'started_at' => $today,
-                    'ended_at' => null,
-                    'reason' => 'account_reactivated',
-                ]);
+                if ($wasActive && ! $data['is_active']) {
+                    // Deactivation: close the currently open period.
+                    EmploymentPeriod::query()
+                        ->where('employee_id', $employee->id)
+                        ->whereNull('ended_at')
+                        ->update(['ended_at' => $today, 'reason' => 'account_deactivated']);
+                } else {
+                    // Reactivation: open a new period starting today.
+                    EmploymentPeriod::create([
+                        'employee_id' => $employee->id,
+                        'started_at' => $today,
+                        'ended_at' => null,
+                        'reason' => 'account_reactivated',
+                    ]);
+                }
             }
 
             AuditLog::record($user, $user->role === UserRole::Admin ? 'admin.updated' : 'employee.updated', $oldValues, [

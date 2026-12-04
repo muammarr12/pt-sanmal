@@ -6,6 +6,7 @@ use App\Actions\Attendance\RecordAttendance;
 use App\Actions\Overtime\ConfirmOvertimeStart;
 use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\AttendanceType;
+use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
@@ -364,7 +365,8 @@ use Livewire\WithFileUploads;
         $sessionOvertime = $this->overtimeRequest;
         $waitingForOvertimeStart = $sessionOvertime
             && in_array($sessionOvertime->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
-            && $sessionOvertime->start_record_id === null;
+            && $sessionOvertime->start_record_id === null
+            && $sessionOvertime->approval_status !== OvertimeApprovalStatus::Rejected;
 
         return $session
             ? ($waitingForOvertimeStart

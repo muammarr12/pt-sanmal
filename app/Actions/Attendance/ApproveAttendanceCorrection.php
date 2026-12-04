@@ -51,7 +51,7 @@ class ApproveAttendanceCorrection
 
             $outcome = null;
             if ($decision === AttendanceCorrectionStatus::Approved->value) {
-                $outcome = $this->handlerFor($locked->kind)->approve($locked, $reviewer);
+                $outcome = $this->handlerFor($locked)->approve($locked, $reviewer);
             }
 
             $locked->update([
@@ -95,12 +95,14 @@ class ApproveAttendanceCorrection
         });
     }
 
-    private function handlerFor(?AttendanceCorrectionKind $kind): AttendanceCorrectionHandler
+    private function handlerFor(AttendanceCorrection $correction): AttendanceCorrectionHandler
     {
-        return match ($kind) {
+        return match ($correction->kind) {
             AttendanceCorrectionKind::TimeCorrection => app(ApproveTimeCorrection::class),
             AttendanceCorrectionKind::ForgotClockOut => app(ApproveForgotClockOut::class),
-            AttendanceCorrectionKind::ForgotOvertimeStart => app(ApproveTimeCorrection::class),
+            AttendanceCorrectionKind::ForgotOvertimeStart => $correction->attendance_record_id === null
+                ? app(ApproveForgotOvertimeStart::class)
+                : app(ApproveTimeCorrection::class),
             AttendanceCorrectionKind::ForgotFullDay => app(ApproveForgotFullDay::class),
             default => abort(422, 'Jenis koreksi absensi tidak didukung.'),
         };

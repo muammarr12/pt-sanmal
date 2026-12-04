@@ -167,7 +167,7 @@ class DailyAttendanceStatusService
         );
         $hasUnverifiedGps = $events->contains(
             fn (AttendanceRecord $event): bool => $event->timezone_source !== null
-                && $event->timezone_source !== TimezoneSource::Legacy
+                && ! in_array($event->timezone_source, [TimezoneSource::Legacy, TimezoneSource::Correction], true)
                 && $event->location_status !== GeoLocationStatus::Captured,
         );
 

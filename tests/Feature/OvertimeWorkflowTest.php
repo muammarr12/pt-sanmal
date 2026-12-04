@@ -894,3 +894,64 @@ it('inherits the session anchor timezone for overtime confirmation despite later
         ->and($record->timezone_source)->toBe(TimezoneSource::SessionAnchor)
         ->and($record->attendance_date->toDateString())->toBe($clockIn->attendance_date->toDateString());
 });
+
+it('allows clock-out and skips reminder notifications when an overtime request was rejected before starting', function () {
+    Storage::fake('local');
+    Notification::fake();
+
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $overtime = overtimeRequest($employee, $clockIn, now()->addMinutes(10)->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::Scheduled,
+        'approval_status' => OvertimeApprovalStatus::Rejected,
+    ]);
+
+    $this->artisan('overtime:refresh-states')->assertSuccessful();
+
+    Notification::assertNothingSent();
+    expect($overtime->fresh()->reminder_sent_at)->toBeNull()
+        ->and($overtime->fresh()->state)->toBe(OvertimeState::Scheduled);
+
+    $clockOut = app(RecordAttendance::class)->handle(
+        employee: $employee,
+        type: AttendanceType::ClockOut,
+        workType: null,
+        locationId: null,
+        projectId: null,
+        latitude: -5.14,
+        longitude: 119.41,
+        accuracy: 15,
+        selfie: UploadedFile::fake()->image('clock-out-after-rejected-overtime.jpg'),
+    );
+
+    expect($clockOut->type)->toBe(AttendanceType::ClockOut)
+        ->and($clockOut->session_anchor_id)->toBe($clockIn->id)
+        ->and($overtime->fresh()->clock_out_record_id)->toBeNull();
+});
+
+it('throws a validation error instead of 404 when confirming overtime start before clocking in', function () {
+    Storage::fake('local');
+
+    $employee = overtimeEmployee();
+    $overtime = OvertimeRequest::create([
+        'employee_id' => $employee->id,
+        'session_date' => now('Asia/Makassar')->toDateString(),
+        'clock_in_record_id' => null,
+        'reason' => 'Lembur terencana sebelum clock-in.',
+        'scheduled_start_at' => now()->subMinute(),
+        'timezone' => 'Asia/Makassar',
+        'state' => OvertimeState::AwaitingPhoto,
+        'approval_status' => OvertimeApprovalStatus::Approved,
+    ]);
+
+    expect(fn () => app(ConfirmOvertimeStart::class)->handle(
+        employee: $employee,
+        overtime: $overtime,
+        latitude: -5.14,
+        longitude: 119.41,
+        accuracy: 25,
+        addressSnapshot: 'Makassar',
+        selfie: UploadedFile::fake()->image('pre-clock-in-overtime.jpg'),
+    ))->toThrow(ValidationException::class);
+});

@@ -67,7 +67,14 @@ class ConfirmOvertimeStart
                     $this->fail('form', 'Waktu lembur belum tiba. Foto konfirmasi belum dapat dikirim.');
                 }
 
-                $clockIn = $locked->clockInRecord()->with(['location', 'project'])->firstOrFail();
+                if ($locked->clock_in_record_id === null) {
+                    $this->fail('form', 'Anda belum melakukan clock-in untuk sesi lembur ini. Lakukan clock-in terlebih dahulu.');
+                }
+
+                $clockIn = $locked->clockInRecord()->with(['location', 'project'])->first();
+                if ($clockIn === null) {
+                    $this->fail('form', 'Sesi clock-in untuk pengajuan lembur ini tidak ditemukan. Hubungi admin untuk peninjauan.');
+                }
 
                 $open = app(AttendanceSessionQuery::class)->openSession($employee);
                 if ($open === null || $open->id !== $clockIn->id) {

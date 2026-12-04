@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Models\AuditLog;
 use App\Models\OvertimeRequest;
@@ -21,6 +22,7 @@ class RefreshOvertimeStates extends Command
 
         OvertimeRequest::query()
             ->where('state', OvertimeState::Scheduled)
+            ->where('approval_status', '!=', OvertimeApprovalStatus::Rejected)
             ->where('scheduled_start_at', '>', $now)
             ->where('scheduled_start_at', '<=', $now->copy()->addMinutes(15))
             ->whereNull('reminder_sent_at')
@@ -35,6 +37,7 @@ class RefreshOvertimeStates extends Command
 
                         if (! $locked
                             || $locked->state !== OvertimeState::Scheduled
+                            || $locked->approval_status === OvertimeApprovalStatus::Rejected
                             || $locked->reminder_sent_at !== null
                             || $locked->scheduled_start_at->lte(now())
                             || $locked->scheduled_start_at->gt(now()->addMinutes(15))) {
@@ -56,6 +59,7 @@ class RefreshOvertimeStates extends Command
 
         OvertimeRequest::query()
             ->whereIn('state', [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto])
+            ->where('approval_status', '!=', OvertimeApprovalStatus::Rejected)
             ->where('scheduled_start_at', '<=', now())
             ->whereNull('start_due_notified_at')
             ->whereNull('start_record_id')
@@ -70,6 +74,7 @@ class RefreshOvertimeStates extends Command
 
                         if (! $locked
                             || ! in_array($locked->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
+                            || $locked->approval_status === OvertimeApprovalStatus::Rejected
                             || $locked->scheduled_start_at->isFuture()
                             || $locked->start_due_notified_at !== null
                             || $locked->start_record_id !== null) {

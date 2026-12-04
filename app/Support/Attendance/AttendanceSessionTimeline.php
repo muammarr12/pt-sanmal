@@ -136,12 +136,40 @@ class AttendanceSessionTimeline
     }
 
     /**
+     * Cek apakah rentang waktu bertumpuk dengan sesi absensi yang ada.
+     * Sesi terbuka (Clock In tanpa Clock Out) dianggap berlangsung sampai sekarang.
+     */
+    public function overlapsExistingSession(int $employeeId, CarbonInterface $start, CarbonInterface $end): bool
+    {
+        $now = now();
+
+        foreach ($this->sessionsForEmployee($employeeId) as $session) {
+            $sessionStart = $session['start'];
+            $sessionEnd = $session['clock_out'] ?? $now;
+
+            if ($start->lt($sessionEnd) && $end->gt($sessionStart)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @return array<int, array{id: int, start: CarbonInterface, clock_out: ?CarbonInterface}>
      */
     private function sessionsFor(AttendanceRecord $anchor): array
     {
+        return $this->sessionsForEmployee($anchor->employee_id);
+    }
+
+    /**
+     * @return array<int, array{id: int, start: CarbonInterface, clock_out: ?CarbonInterface}>
+     */
+    private function sessionsForEmployee(int $employeeId): array
+    {
         return AttendanceRecord::query()
-            ->where('employee_id', $anchor->employee_id)
+            ->where('employee_id', $employeeId)
             ->where('type', AttendanceType::ClockIn)
             ->whereColumn('session_anchor_id', 'id')
             ->with(['approvedCorrection', 'sessionEvents' => fn ($query) => $query

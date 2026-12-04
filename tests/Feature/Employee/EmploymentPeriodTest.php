@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Employee\Administration\CreateEmployee;
+use App\Actions\Employee\Administration\UpdateEmployee;
 use App\Enums\EmploymentStatus;
 use App\Enums\UserRole;
 use App\Models\Employee;
@@ -159,4 +160,55 @@ it('does not throw HistoricalEmployeeRosterDataGap when using employment_periods
     $result = $service->activeEmployeeIdsForDate(collect([$employee]), '2026-11-06');
 
     expect($result)->toBe([$employee->id]);
+});
+
+it('closes and reopens employment periods when UpdateEmployee deactivates and reactivates an employee', function () {
+    $employee = periodEmployee('Pegawai Transisi');
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-11-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
+
+    $updateEmployee = app(UpdateEmployee::class);
+
+    Carbon::setTestNow(Carbon::parse('2026-11-05 15:00:00', 'Asia/Makassar'));
+
+    $updateEmployee->handle($employee, [
+        'name' => $employee->user->name,
+        'email' => $employee->user->email,
+        'position' => 'technician',
+        'phone' => null,
+        'joined_at' => '2026-11-01',
+        'is_active' => false,
+        'employment_status' => EmploymentStatus::Permanent,
+    ]);
+
+    $closedPeriod = EmploymentPeriod::query()->where('employee_id', $employee->id)->firstOrFail();
+    expect($closedPeriod->ended_at?->toDateString())->toBe('2026-11-05')
+        ->and($closedPeriod->reason)->toBe('account_deactivated');
+
+    Carbon::setTestNow(Carbon::parse('2026-11-10 09:00:00', 'Asia/Makassar'));
+
+    $updateEmployee->handle($employee->fresh(), [
+        'name' => $employee->user->name,
+        'email' => $employee->user->email,
+        'position' => 'technician',
+        'phone' => null,
+        'joined_at' => '2026-11-01',
+        'is_active' => true,
+        'employment_status' => EmploymentStatus::Permanent,
+    ]);
+
+    $periods = EmploymentPeriod::query()
+        ->where('employee_id', $employee->id)
+        ->orderBy('id')
+        ->get();
+
+    expect($periods)->toHaveCount(2)
+        ->and($periods->first()->ended_at?->toDateString())->toBe('2026-11-05')
+        ->and($periods->last()->started_at?->toDateString())->toBe('2026-11-10')
+        ->and($periods->last()->ended_at)->toBeNull()
+        ->and($periods->last()->reason)->toBe('account_reactivated');
 });

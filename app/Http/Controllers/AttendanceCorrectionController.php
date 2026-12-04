@@ -6,6 +6,7 @@ use App\Enums\AppTimezone;
 use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
+use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
@@ -60,11 +61,17 @@ class AttendanceCorrectionController extends Controller
             'requested_recorded_at_local' => ['required', 'date_format:Y-m-d\\TH:i'],
             'requested_clock_out_at_local' => ['nullable', 'date_format:Y-m-d\\TH:i'],
             'timezone' => ['nullable', 'string', Rule::in(AppTimezone::indonesianValues())],
+            'work_type' => ['nullable', Rule::enum(WorkType::class)],
+            'location_id' => ['nullable', 'integer', 'exists:locations,id'],
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'reason' => ['required', 'string', 'min:5', 'max:2000'],
             'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:1024'],
         ]);
 
         $isFullDay = (bool) ($data['is_full_day'] ?? false);
+        $resolvedWorkType = null;
+        $resolvedLocationId = null;
+        $resolvedProjectId = null;
 
         if ($isFullDay) {
             if ($data['requested_type'] !== AttendanceType::ClockIn->value) {
@@ -82,20 +89,51 @@ class AttendanceCorrectionController extends Controller
                     'timezone' => 'Zona waktu wajib dipilih untuk pengajuan lupa absen satu hari.',
                 ]);
             }
-        } elseif (empty($data['attendance_record_id']) && ($data['requested_type'] !== AttendanceType::ClockOut->value || empty($data['session_anchor_id']))) {
+            if (empty($data['work_type'])) {
+                throw ValidationException::withMessages([
+                    'work_type' => 'Jenis lokasi kerja wajib dipilih untuk pengajuan lupa absen satu hari.',
+                ]);
+            }
+
+            $resolvedWorkType = WorkType::from($data['work_type']);
+            $sessionQuery = app(AttendanceSessionQuery::class);
+
+            if ($resolvedWorkType === WorkType::Office) {
+                $location = $sessionQuery->officeLocations()->whereKey($data['location_id'] ?? null)->first();
+                if ($location === null) {
+                    throw ValidationException::withMessages([
+                        'location_id' => 'Lokasi kantor tidak valid.',
+                    ]);
+                }
+                $resolvedLocationId = $location->id;
+            } else {
+                $project = $sessionQuery->availableProjects()->whereKey($data['project_id'] ?? null)->first();
+                if ($project === null) {
+                    throw ValidationException::withMessages([
+                        'project_id' => 'Proyek tidak valid atau tidak tersedia untuk absensi.',
+                    ]);
+                }
+                $resolvedProjectId = $project->id;
+                $resolvedLocationId = $project->location_id;
+            }
+        } elseif (
+            empty($data['attendance_record_id'])
+            && (! in_array($data['requested_type'], [AttendanceType::ClockOut->value, AttendanceType::OvertimeStart->value], true)
+                || empty($data['session_anchor_id']))
+        ) {
             throw ValidationException::withMessages([
-                'attendance_record_id' => 'Pilih event absensi yang ingin dikoreksi atau sesi Clock In yang lupa Clock Out.',
+                'attendance_record_id' => 'Pilih event absensi yang ingin dikoreksi atau sesi Clock In yang lupa Clock Out / Mulai lembur.',
             ]);
         }
 
         $kind = $isFullDay
             ? AttendanceCorrectionKind::ForgotFullDay
-            : match ($data['requested_type']) {
-                AttendanceType::OvertimeStart->value => AttendanceCorrectionKind::ForgotOvertimeStart,
-                default => empty($data['attendance_record_id'])
-                    ? AttendanceCorrectionKind::ForgotClockOut
-                    : AttendanceCorrectionKind::TimeCorrection,
-            };
+            : (empty($data['attendance_record_id'])
+                ? match ($data['requested_type']) {
+                    AttendanceType::OvertimeStart->value => AttendanceCorrectionKind::ForgotOvertimeStart,
+                    default => AttendanceCorrectionKind::ForgotClockOut,
+                }
+                : AttendanceCorrectionKind::TimeCorrection);
 
         if ($kind === AttendanceCorrectionKind::ForgotClockOut
             && ! config('attendance.allow_forgot_clock_out_when_active')
@@ -111,7 +149,7 @@ class AttendanceCorrectionController extends Controller
         $attachmentPath = $request->file('attachment')?->store('attendance-corrections', 'local');
 
         try {
-            DB::transaction(function () use ($request, $employee, $data, $attachmentPath, $isFullDay, $kind): void {
+            DB::transaction(function () use ($request, $employee, $data, $attachmentPath, $isFullDay, $kind, $resolvedWorkType, $resolvedLocationId, $resolvedProjectId): void {
                 Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
 
                 if ($isFullDay) {
@@ -184,7 +222,7 @@ class AttendanceCorrectionController extends Controller
                         ->lockForUpdate()
                         ->firstOrFail();
 
-                    if ($record === null) {
+                    if ($record === null && $kind === AttendanceCorrectionKind::ForgotClockOut) {
                         if (app(AttendanceSessionQuery::class)->openSession($employee)?->id !== $anchor->id) {
                             throw ValidationException::withMessages([
                                 'session_anchor_id' => 'Sesi ini tidak lagi menjadi sesi absensi yang terbuka.',
@@ -198,12 +236,17 @@ class AttendanceCorrectionController extends Controller
                             'requested_recorded_at_local' => 'Waktu koreksi tidak boleh berada di masa depan.',
                         ]);
                     }
-                    $timeline = new AttendanceSessionTimeline;
-                    match ($data['requested_type']) {
-                        AttendanceType::ClockIn->value => $timeline->assertClockIn($anchor, $requestedAt),
-                        AttendanceType::OvertimeStart->value => $timeline->assertOvertimeStart($anchor, $requestedAt),
-                        default => $timeline->assertClockOut($anchor, $requestedAt),
-                    };
+
+                    if ($kind === AttendanceCorrectionKind::ForgotOvertimeStart) {
+                        app(ForgottenAttendanceRules::class)->assertOvertimeStart($employee, $anchor, $requestedAt);
+                    } else {
+                        $timeline = new AttendanceSessionTimeline;
+                        match ($data['requested_type']) {
+                            AttendanceType::ClockIn->value => $timeline->assertClockIn($anchor, $requestedAt),
+                            AttendanceType::OvertimeStart->value => $timeline->assertOvertimeStart($anchor, $requestedAt),
+                            default => $timeline->assertClockOut($anchor, $requestedAt),
+                        };
+                    }
 
                     $pendingQuery = AttendanceCorrection::query()
                         ->where('employee_id', $employee->id)
@@ -211,7 +254,9 @@ class AttendanceCorrectionController extends Controller
                     if ($record) {
                         $pendingQuery->where('attendance_record_id', $record->id);
                     } else {
-                        $pendingQuery->where('session_anchor_id', $anchor->id)->whereNull('attendance_record_id');
+                        $pendingQuery->where('session_anchor_id', $anchor->id)
+                            ->whereNull('attendance_record_id')
+                            ->where('kind', $kind);
                     }
                     if ($pendingQuery->exists()) {
                         throw ValidationException::withMessages([
@@ -230,6 +275,9 @@ class AttendanceCorrectionController extends Controller
                         'requested_recorded_at' => $requestedAt->copy()->utc(),
                         'requested_clock_out_at' => $requestedOut->copy()->utc(),
                         'timezone' => $data['timezone'],
+                        'work_type' => $resolvedWorkType,
+                        'location_id' => $resolvedLocationId,
+                        'project_id' => $resolvedProjectId,
                         'attendance_date' => $attendanceDate,
                         'reason' => $data['reason'],
                         'attachment_path' => $attachmentPath,
