@@ -24,7 +24,9 @@ new #[Title('Profil Pegawai')] class extends Component {
     public function saveContactDetails(): void
     {
         $validated = $this->validate([
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'regex:/^(\+?[0-9\s\-()]{8,30})?$/'],
+        ], [
+            'phone.regex' => __('Nomor telepon harus 8–30 karakter dan hanya berisi angka, spasi, tanda +, -, atau kurung.'),
         ]);
 
         $employee = auth()->user()->employee;
@@ -34,7 +36,7 @@ new #[Title('Profil Pegawai')] class extends Component {
         $employee->phone = $validated['phone'] ?: null;
         $employee->save();
 
-        Flux::toast(variant: 'success', text: 'Nomor telepon berhasil diperbarui.');
+        Flux::toast(variant: 'success', text: __('Nomor telepon berhasil diperbarui.'));
     }
 
     public function saveProfilePhoto(): void
@@ -58,7 +60,13 @@ new #[Title('Profil Pegawai')] class extends Component {
 
         $this->reset('photo');
 
-        Flux::toast(variant: 'success', text: 'Foto profil berhasil diperbarui.');
+        Flux::toast(variant: 'success', text: __('Foto profil berhasil diperbarui.'));
+    }
+
+    public function cancelPhotoSelection(): void
+    {
+        $this->reset('photo');
+        $this->resetValidation('photo');
     }
 
     public function removeProfilePhoto(): void
@@ -75,23 +83,29 @@ new #[Title('Profil Pegawai')] class extends Component {
 
         $this->reset('photo');
 
-        Flux::toast(variant: 'success', text: 'Foto profil berhasil dihapus.');
+        Flux::toast(variant: 'success', text: __('Foto profil berhasil dihapus.'));
     }
 }; ?>
 
-<x-ui.page max-width="3xl" gap="6">
+<x-ui.page max-width="3xl" gap="6" x-data="{ removePhotoOpen: false }">
     <x-ui.page-header
         :title="__('Profil Pegawai')"
         :description="__('Kelola foto profil dan informasi kontak Anda. Data identitas dan kepegawaian dikelola oleh admin.')"
     />
 
     @php
+        $user = auth()->user();
+        $employee = $user->employee;
+        $notSet = __('Belum diatur');
+
         $profilePhotoSrc = $photo?->isPreviewable()
             ? $photo->temporaryUrl()
-            : auth()->user()->profilePhotoUrl();
+            : $user->profilePhotoUrl();
     @endphp
 
-    <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
+    <x-ui.card as="section" aria-labelledby="profile-photo-heading" padding="p-5 sm:p-6" class="space-y-5">
+        <flux:heading level="2" id="profile-photo-heading">{{ __('Foto profil') }}</flux:heading>
+
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
             @if ($profilePhotoSrc)
                 <x-ui.photo-preview
@@ -103,29 +117,34 @@ new #[Title('Profil Pegawai')] class extends Component {
                 >
                     <x-ui.avatar
                         :src="$profilePhotoSrc"
-                        :name="auth()->user()->name"
-                        :initials="auth()->user()->initials()"
+                        :name="$user->name"
+                        :initials="$user->initials()"
                         size="xl"
                         class="cursor-zoom-in"
                     />
                 </x-ui.photo-preview>
             @else
                 <x-ui.avatar
-                    :name="auth()->user()->name"
-                    :initials="auth()->user()->initials()"
+                    :name="$user->name"
+                    :initials="$user->initials()"
                     size="xl"
                 />
             @endif
 
             <div class="min-w-0 flex-1">
-                <flux:heading>{{ auth()->user()->name }}</flux:heading>
-                <flux:text class="mt-1">{{ auth()->user()->email }}</flux:text>
+                <flux:heading level="3">{{ $user->name }}</flux:heading>
+                <flux:text class="mt-1">{{ $user->email }}</flux:text>
             </div>
         </div>
 
         <form wire:submit="saveProfilePhoto" class="space-y-4">
-            <x-ui.field name="photo" id="photo" :label="__('Foto profil')">
-                <div x-data class="flex items-center gap-3">
+            <x-ui.field
+                name="photo"
+                id="photo"
+                :label="__('Foto profil')"
+                :description="__('JPG, PNG, atau WEBP, maksimal 2 MB.')"
+            >
+                <div x-data class="flex flex-wrap items-center gap-3">
                     <input
                         x-ref="photoInput"
                         id="photo"
@@ -133,67 +152,106 @@ new #[Title('Profil Pegawai')] class extends Component {
                         type="file"
                         wire:model="photo"
                         accept="image/jpeg,image/png,image/webp"
+                        tabindex="-1"
                         class="sr-only"
                     />
 
                     <x-ui.button
                         type="button"
                         variant="outline"
-                        size="xs"
+                        size="sm"
                         x-on:click="$refs.photoInput.click()"
                     >
-                        Pilih file
+                        {{ __('Pilih file') }}
                     </x-ui.button>
+
+                    @if ($photo)
+                        <span class="min-w-0 truncate text-sm text-[var(--sanmal-text-secondary)]">
+                            {{ $photo->getClientOriginalName() }}
+                        </span>
+                    @endif
                 </div>
             </x-ui.field>
 
             <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:flex-wrap">
-                <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto" wire:loading.attr="disabled" wire:target="photo,saveProfilePhoto">
-                    Simpan foto
-                </x-ui.button>
+                @if ($photo)
+                    <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto" wire:loading.attr="disabled" wire:target="photo,saveProfilePhoto">
+                        {{ __('Simpan foto') }}
+                    </x-ui.button>
 
-                @if (auth()->user()->profile_photo_path)
-                    <x-ui.button type="button" variant="ghost" class="w-full sm:w-auto" wire:click="removeProfilePhoto" wire:confirm="Hapus foto profil Anda?">
-                        Hapus foto
+                    <x-ui.button type="button" variant="outline" class="w-full sm:w-auto" wire:click="cancelPhotoSelection">
+                        {{ __('Batal') }}
+                    </x-ui.button>
+                @endif
+
+                @if ($user->profile_photo_path)
+                    <x-ui.button type="button" variant="ghost" class="w-full sm:w-auto" x-on:click="removePhotoOpen = true">
+                        {{ __('Hapus foto') }}
                     </x-ui.button>
                 @endif
             </div>
 
-            <flux:text wire:loading wire:target="photo,saveProfilePhoto" class="text-sm text-[var(--sanmal-text-muted)]">Mengunggah foto...</flux:text>
+            <flux:text wire:loading wire:target="photo" class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Mengunggah foto...') }}</flux:text>
+            <flux:text wire:loading wire:target="saveProfilePhoto" class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Menyimpan foto...') }}</flux:text>
         </form>
     </x-ui.card>
 
-    <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
-        <flux:heading size="lg">Informasi pribadi</flux:heading>
-        <form wire:submit="saveContactDetails" class="space-y-5">
-            <x-ui.input
-                name="phone"
-                :label="__('Nomor telepon')"
-                wire:model="phone"
-                type="tel"
-                autocomplete="tel"
-                placeholder="Contoh: 081234567890"
-                maxlength="30"
-            />
+    <x-ui.card as="section" aria-labelledby="personal-information-heading" padding="p-5 sm:p-6" class="space-y-5">
+        <flux:heading level="2" id="personal-information-heading" size="lg">{{ __('Informasi pribadi') }}</flux:heading>
 
-            @if (auth()->user()->employee)
+        @if ($employee)
+            <form wire:submit="saveContactDetails" class="space-y-5">
+                <x-ui.input
+                    name="phone"
+                    :label="__('Nomor telepon')"
+                    wire:model="phone"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    :placeholder="__('Contoh: 081234567890')"
+                    maxlength="30"
+                    class:input="sanmal-control-text"
+                />
+
                 <dl class="grid gap-4 rounded-lg bg-sanmal-surface-secondary/50 p-4 dark:bg-sanmal-surface-secondary-dark/40 sm:grid-cols-2 sm:gap-5">
-                    <x-ui.metadata-item label="Nomor pegawai">{{ auth()->user()->employee->employee_number ?: 'Belum diatur' }}</x-ui.metadata-item>
-                    <x-ui.metadata-item label="Jabatan">{{ auth()->user()->employee->positionLabel() ?? auth()->user()->employee->title?->name ?? 'Belum diatur' }}</x-ui.metadata-item>
-                    <x-ui.metadata-item label="Status kepegawaian">{{ auth()->user()->employee->employment_status?->label() ?: 'Belum diatur' }}</x-ui.metadata-item>
-                    <x-ui.metadata-item label="Tanggal bergabung">{{ auth()->user()->employee->joined_at?->format('d M Y') ?? 'Belum diatur' }}</x-ui.metadata-item>
+                    <x-ui.metadata-item :label="__('Nomor pegawai')">{{ $employee->employee_number ?: $notSet }}</x-ui.metadata-item>
+                    <x-ui.metadata-item :label="__('Jabatan')">{{ $employee->positionLabel() ?? $employee->title?->name ?? $notSet }}</x-ui.metadata-item>
+                    <x-ui.metadata-item :label="__('Status kepegawaian')">{{ $employee->employment_status?->label() ?: $notSet }}</x-ui.metadata-item>
+                    <x-ui.metadata-item :label="__('Tanggal bergabung')">{{ $employee->joined_at?->format('d M Y') ?? $notSet }}</x-ui.metadata-item>
                 </dl>
-            @else
-                <flux:callout icon="information-circle" variant="warning">
-                    Data profil kepegawaian belum terhubung ke akun ini. Hubungi admin jika Anda memerlukan data tersebut.
-                </flux:callout>
-            @endif
 
-            <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-                <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto" :disabled="! auth()->user()->employee">
-                    Simpan perubahan
-                </x-ui.button>
-            </div>
-        </form>
+                <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                    <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto" wire:loading.attr="disabled" wire:target="saveContactDetails">
+                        {{ __('Simpan perubahan') }}
+                    </x-ui.button>
+                </div>
+            </form>
+        @else
+            <flux:callout icon="information-circle" variant="info">
+                {{ __('Akun ini belum terhubung dengan data kepegawaian. Data identitas dan kontak resmi dikelola admin; hubungi admin jika Anda perlu melengkapinya.') }}
+            </flux:callout>
+        @endif
     </x-ui.card>
+
+    @if ($user->profile_photo_path)
+        <x-ui.modal
+            id="remove-profile-photo-dialog"
+            :title="__('Hapus foto profil?')"
+            model="removePhotoOpen"
+            max-width="max-w-md"
+        >
+            <p class="text-sm text-[var(--sanmal-text-secondary)]">
+                {{ __('Foto profil Anda akan dihapus dan tidak dapat dikembalikan.') }}
+            </p>
+
+            <x-slot:actions>
+                <x-ui.button type="button" variant="outline" x-on:click="removePhotoOpen = false">
+                    {{ __('Batal') }}
+                </x-ui.button>
+                <x-ui.button type="button" variant="danger" wire:click="removeProfilePhoto" x-on:click="removePhotoOpen = false">
+                    {{ __('Hapus foto') }}
+                </x-ui.button>
+            </x-slot:actions>
+        </x-ui.modal>
+    @endif
 </x-ui.page>

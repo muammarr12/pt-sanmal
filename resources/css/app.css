@@ -337,6 +337,11 @@
     color: var(--sanmal-text-primary);
 }
 
+/* Kontrol form memakai token teks utama, bukan warna sekunder dari pemetaan dialect. */
+html [data-flux-control].sanmal-control-text {
+    color: var(--sanmal-text-primary) !important;
+}
+
 
 /* Theme colors switch atomically; only focus elevation animates on shared controls. */
 /* data-flux-control is verified against the locked Flux 2.20.1 source. */

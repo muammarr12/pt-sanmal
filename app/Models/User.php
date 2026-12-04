@@ -56,7 +56,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function profilePhotoUrl(): ?string
     {
         return $this->profile_photo_path
-            ? route('profile-photo.show', ['user' => $this->getKey()])
+            ? route('profile-photo.show', [
+                'user' => $this->getKey(),
+                'v' => substr(md5($this->profile_photo_path), 0, 8),
+            ])
             : null;
     }
 
