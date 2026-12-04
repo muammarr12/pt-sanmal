@@ -10,16 +10,26 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 {{-- Prevent dark-mode FOUC: apply appearance class + critical dark tokens before any paint.
-     In Vite dev mode CSS is injected via JS (non-blocking), so without these inline
-     rules the browser paints light-coloured surfaces for a single frame on first visit. --}}
+     Primary mechanism: server renders <html class="dark"> from the sanmal-appearance
+     cookie (see partials/html-attributes). This inline script is the fallback for the
+     very first visit (no cookie yet) and mirrors the resolved theme into the cookie.
+     In Vite dev mode CSS is injected via JS (non-blocking), hence the critical tokens. --}}
 <script>
     (function() {
         var d = document.documentElement;
-        try { var p = localStorage.getItem('flux.appearance'); } catch(e) { var p = null; }
-        if (p === 'dark' || (!p && matchMedia('(prefers-color-scheme:dark)').matches)) {
+        var stored = null;
+        try { stored = localStorage.getItem('flux.appearance'); } catch (e) { stored = null; }
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = stored === 'dark' || (!stored && prefersDark);
+        if (isDark) {
             d.classList.add('dark');
             d.style.colorScheme = 'dark';
         }
+        /* Cerminkan tema ke cookie agar server merender <html class="dark">
+           pada muat berikutnya dan agar Livewire v4 (replaceHtmlAttributes)
+           menyalin — bukan menghapus — class saat navigasi wire:navigate. */
+        var resolved = (stored === 'dark' || stored === 'light') ? stored : (isDark ? 'dark' : 'light');
+        document.cookie = 'sanmal-appearance=' + resolved + ';path=/;max-age=31536000;samesite=lax';
     })();
 </script>
 <style>
