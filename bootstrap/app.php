@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Cookie tema ditulis plaintext oleh JS (pre-script di head.blade.php dan
+        // window.sanmalTheme di app.js), jadi harus dikecualikan dari enkripsi
+        // agar server bisa membacanya saat merender <html class="dark">.
+        $middleware->encryptCookies(except: ['sanmal-appearance']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

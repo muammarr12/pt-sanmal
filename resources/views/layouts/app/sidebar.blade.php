@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" @include('partials.html-attributes')>
     <head>
         @include('partials.head')
     </head>
@@ -23,7 +23,7 @@
                         square
                         class="size-8 shrink-0 rounded-lg text-sanmal-text-sidebar transition-all duration-150 hover:bg-black/5 hover:text-sanmal-text-primary dark:text-sanmal-text-sidebar dark:hover:bg-white/10 dark:hover:text-white in-data-flux-sidebar-collapsed-desktop:hidden"
                         data-test="sidebar-theme-toggle"
-                        x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
+                        x-on:click="window.sanmalTheme ? window.sanmalTheme.toggle() : ($flux.appearance = $flux.dark ? 'light' : 'dark')"
                         x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
                         aria-label="{{ __('Ganti tema') }}"
                     >
@@ -143,7 +143,7 @@
                         square
                         class="shrink-0"
                         data-test="mobile-theme-toggle"
-                        x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
+                        x-on:click="window.sanmalTheme ? window.sanmalTheme.toggle() : ($flux.appearance = $flux.dark ? 'light' : 'dark')"
                         x-bind:aria-label="$flux.dark ? '{{ __('Ganti ke tema terang') }}' : '{{ __('Ganti ke tema gelap') }}'"
                         aria-label="{{ __('Ganti tema') }}"
                     >
