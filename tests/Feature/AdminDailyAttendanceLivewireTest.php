@@ -9,6 +9,7 @@ use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
@@ -31,7 +32,15 @@ function dailyAttendancePageEmployee(string $name): Employee
     ]);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
-    return Employee::query()->create(['user_id' => $user->id]);
+    $employee = Employee::query()->create(['user_id' => $user->id]);
+    EmploymentPeriod::query()->create([
+        'employee_id' => $employee->id,
+        'started_at' => Carbon::parse('2026-11-01 00:00:00', 'Asia/Makassar'),
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
+
+    return $employee;
 }
 
 afterEach(function (): void {
@@ -400,4 +409,35 @@ it('renders one responsive adaptive filter form without changing Livewire bindin
         ->and(substr_count($html, 'name="daily-attendance-status"'))->toBe(1)
         ->and(substr_count($html, 'name="daily-attendance-activity"'))->toBe(1)
         ->and($html)->not->toContain('aria-label="Navigasi tanggal rekap"');
+});
+
+it('shows the daily status correction trigger and form target on the Livewire page', function () {
+    $admin = dailyAttendancePageAdmin();
+    dailyAttendancePageEmployee('Pegawai Tombol Koreksi');
+
+    Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.rekap-harian')
+        ->assertSee('Koreksi status harian')
+        ->assertSee(route('admin.rekap-harian.correct'), false)
+        ->assertSee('daily-correction-desktop-', false)
+        ->assertSee('daily-correction-mobile-', false);
+});
+
+it('shows the admin correction reason in the daily recap row', function () {
+    $admin = dailyAttendancePageAdmin();
+    $employee = dailyAttendancePageEmployee('Pegawai Alasan Koreksi');
+
+    DailyStatusCorrection::query()->create([
+        'employee_id' => $employee->id,
+        'attendance_date' => '2026-11-10',
+        'status' => DailyAttendanceStatus::Sick,
+        'reason' => 'Surat dokter diterima admin.',
+        'created_by' => $admin->id,
+    ]);
+
+    Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.rekap-harian')
+        ->assertSee('Surat dokter diterima admin.');
 });

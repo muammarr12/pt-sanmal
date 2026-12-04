@@ -407,6 +407,16 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                 </th>
                                 <td class="px-4 py-3">
                                     <x-ui.status-badge :status="$dailyStatus" fallback-label="{{ $daily['label'] }}" />
+                                    @if (filled($daily['reason'] ?? null))
+                                        <p class="mt-1 max-w-xs text-xs text-sanmal-text-secondary" title="{{ $daily['reason'] }}">
+                                            {{ \Illuminate\Support\Str::limit($daily['reason'], 90) }}
+                                        </p>
+                                    @endif
+                                    @if ($daily['needs_review'] ?? false)
+                                        <p role="note" class="mt-1 text-xs text-sanmal-warning-text">
+                                            {{ __('Perlu koreksi eksplisit oleh admin untuk menyelesaikan konflik.') }}
+                                        </p>
+                                    @endif
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-mono tabular-nums text-sanmal-text-primary">
                                     @if ($clockIn)
@@ -437,20 +447,23 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <x-ui.button
-                                        type="button"
-                                        variant="ghost"
-                                        square
-                                        size="sm"
-                                        icon="chevron-down"
-                                        class="[&_svg]:transition-transform [&_svg]:duration-200 motion-reduce:[&_svg]:transition-none"
-                                        x-bind:class="expanded ? '[&_svg]:rotate-180' : ''"
-                                        :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
-                                        x-on:click="expanded = ! expanded"
-                                        x-bind:aria-expanded="expanded"
-                                        x-bind:aria-label="expanded ? '{{ __('Tutup aktivitas :name', ['name' => $employeeName]) }}' : '{{ __('Lihat aktivitas :name', ['name' => $employeeName]) }}'"
-                                        aria-controls="daily-attendance-detail-{{ $employee->id }}"
-                                    />
+                                    <div class="flex items-center justify-end gap-1">
+                                        <x-admin.attendance.daily-correction-modal :employee="$employee" :daily="$daily" :date="$date" variant="desktop" />
+                                        <x-ui.button
+                                            type="button"
+                                            variant="ghost"
+                                            square
+                                            size="sm"
+                                            icon="chevron-down"
+                                            class="[&_svg]:transition-transform [&_svg]:duration-200 motion-reduce:[&_svg]:transition-none"
+                                            x-bind:class="expanded ? '[&_svg]:rotate-180' : ''"
+                                            :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
+                                            x-on:click="expanded = ! expanded"
+                                            x-bind:aria-expanded="expanded"
+                                            x-bind:aria-label="expanded ? '{{ __('Tutup aktivitas :name', ['name' => $employeeName]) }}' : '{{ __('Lihat aktivitas :name', ['name' => $employeeName]) }}'"
+                                            aria-controls="daily-attendance-detail-{{ $employee->id }}"
+                                        />
+                                    </div>
                                 </td>
                             </tr>
                             <tr
@@ -540,6 +553,16 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                 @endif
                             </div>
                         </div>
+                        @if (filled($daily['reason'] ?? null))
+                            <p class="mt-1 max-w-xs text-xs text-sanmal-text-secondary" title="{{ $daily['reason'] }}">
+                                {{ \Illuminate\Support\Str::limit($daily['reason'], 90) }}
+                            </p>
+                        @endif
+                        @if ($daily['needs_review'] ?? false)
+                            <p role="note" class="mt-1 text-xs text-sanmal-warning-text">
+                                {{ __('Perlu koreksi eksplisit oleh admin untuk menyelesaikan konflik.') }}
+                            </p>
+                        @endif
 
                         <dl class="mt-4 grid grid-cols-2 gap-3">
                             <div class="min-w-0 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-secondary px-3 py-2">
@@ -565,20 +588,23 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                     </strong>
                                 </span>
                             </div>
-                            <x-ui.button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                icon-trailing="chevron-down"
-                                :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
-                                x-on:click="expanded = ! expanded"
-                                x-bind:aria-expanded="expanded"
-                                x-bind:aria-label="expanded ? '{{ __('Tutup aktivitas :name', ['name' => $employeeName]) }}' : '{{ __('Lihat aktivitas :name', ['name' => $employeeName]) }}'"
-                                aria-controls="daily-attendance-mobile-detail-{{ $employee->id }}"
-                            >
-                                <span x-show="! expanded">{{ __('Lihat aktivitas') }}</span>
-                                <span x-cloak x-show="expanded">{{ __('Tutup aktivitas') }}</span>
-                            </x-ui.button>
+                            <div class="flex items-center gap-1">
+                                <x-ui.button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    icon-trailing="chevron-down"
+                                    :aria-label="__('Lihat aktivitas :name', ['name' => $employeeName])"
+                                    x-on:click="expanded = ! expanded"
+                                    x-bind:aria-expanded="expanded"
+                                    x-bind:aria-label="expanded ? '{{ __('Tutup aktivitas :name', ['name' => $employeeName]) }}' : '{{ __('Lihat aktivitas :name', ['name' => $employeeName]) }}'"
+                                    aria-controls="daily-attendance-mobile-detail-{{ $employee->id }}"
+                                >
+                                    <span x-show="! expanded">{{ __('Lihat aktivitas') }}</span>
+                                    <span x-cloak x-show="expanded">{{ __('Tutup aktivitas') }}</span>
+                                </x-ui.button>
+                                <x-admin.attendance.daily-correction-modal :employee="$employee" :daily="$daily" :date="$date" variant="mobile" />
+                            </div>
                         </div>
 
                         <section
