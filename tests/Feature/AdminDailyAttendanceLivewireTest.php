@@ -424,6 +424,17 @@ it('shows the daily status correction trigger and form target on the Livewire pa
         ->assertSee('daily-correction-mobile-', false);
 });
 
+it('refreshes the daily recap with visible-only polling instead of a dead Echo listener', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    $html = Livewire::actingAs($admin)
+        ->test('pages::admin.rekap-harian')
+        ->html();
+
+    expect($html)->toContain('wire:poll.visible.60s')
+        ->and($html)->not->toContain("window.Echo.private('attendance.*')");
+});
+
 it('shows the admin correction reason in the daily recap row', function () {
     $admin = dailyAttendancePageAdmin();
     $employee = dailyAttendancePageEmployee('Pegawai Alasan Koreksi');
