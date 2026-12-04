@@ -227,6 +227,25 @@ it('blocks clock out before a future scheduled overtime until the request is can
         ->and($overtime->fresh()->cancelled_at)->toBeNull();
 });
 
+it('asks for confirmation in a modal before cancelling an overtime request', function () {
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $overtime = overtimeRequest($employee, $clockIn, now()->addHour()->toDateTimeString());
+    $overtime->update(['state' => OvertimeState::Scheduled]);
+
+    Livewire::actingAs($employee->user)
+        ->test('pages::employee.lembur')
+        ->assertSee('Batalkan pengajuan lembur?')
+        ->assertSee('Ya, batalkan')
+        ->assertSee('cancel-overtime-'.$overtime->id, false)
+        ->assertDontSee('wire:confirm', false)
+        ->call('cancel', $overtime->id)
+        ->assertHasNoErrors();
+
+    expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)
+        ->and($overtime->fresh()->cancelled_at)->not->toBeNull();
+});
+
 it('allows clock out after cancelling a future scheduled overtime request', function () {
     Storage::fake('local');
     $employee = overtimeEmployee();

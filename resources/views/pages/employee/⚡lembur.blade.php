@@ -122,6 +122,7 @@ new #[Title('Pengajuan Lembur')] class extends Component {
         });
 
         unset($this->requests);
+        Flux::modal('cancel-overtime-'.$overtimeId)->close();
         Flux::toast(variant: 'success', text: 'Pengajuan lembur dibatalkan.');
     }
 
@@ -329,15 +330,15 @@ new #[Title('Pengajuan Lembur')] class extends Component {
 
                             @if (in_array($request->state->value, ['scheduled', 'awaiting_photo'], true) && $request->start_record_id === null)
                                 <div class="pt-1">
-                                    <x-ui.button
-                                        type="button"
-                                        variant="ghost"
-                                        color="red"
-                                        size="sm"
-                                        icon="x-circle"
-                                        wire:click="cancel({{ $request->id }})"
-                                        wire:confirm="{{ __('Batalkan jadwal lembur ini?') }}"
-                                    >{{ __('Batalkan Lembur') }}</x-ui.button>
+                                    <flux:modal.trigger :name="'cancel-overtime-'.$request->id">
+                                        <x-ui.button
+                                            type="button"
+                                            variant="ghost"
+                                            color="red"
+                                            size="sm"
+                                            icon="x-circle"
+                                        >{{ __('Batalkan Lembur') }}</x-ui.button>
+                                    </flux:modal.trigger>
                                 </div>
                             @endif
                         </article>
@@ -419,16 +420,16 @@ new #[Title('Pengajuan Lembur')] class extends Component {
 
                                     <flux:table.cell align="end" class="whitespace-nowrap px-4 last:!pe-6 py-4">
                                         @if (in_array($request->state->value, ['scheduled', 'awaiting_photo'], true) && $request->start_record_id === null)
-                                            <x-ui.button
-                                                type="button"
-                                                variant="ghost"
-                                                color="red"
-                                                size="sm"
-                                                wire:click="cancel({{ $request->id }})"
-                                                wire:confirm="{{ __('Batalkan jadwal lembur ini?') }}"
-                                            >
-                                                {{ __('Batalkan') }}
-                                            </x-ui.button>
+                                            <flux:modal.trigger :name="'cancel-overtime-'.$request->id">
+                                                <x-ui.button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    color="red"
+                                                    size="sm"
+                                                >
+                                                    {{ __('Batalkan') }}
+                                                </x-ui.button>
+                                            </flux:modal.trigger>
                                         @else
                                             <span class="text-sm text-sanmal-text-muted">—</span>
                                         @endif
@@ -445,6 +446,26 @@ new #[Title('Pengajuan Lembur')] class extends Component {
             </x-ui.card>
         @endif
     </x-ui.section>
+
+    {{-- Modal konfirmasi pembatalan lembur --}}
+    @foreach ($this->requests as $request)
+        @if (in_array($request->state->value, ['scheduled', 'awaiting_photo'], true) && $request->start_record_id === null)
+            <flux:modal :name="'cancel-overtime-'.$request->id" class="max-w-md">
+                <div class="space-y-4">
+                    <flux:heading size="lg">{{ __('Batalkan pengajuan lembur?') }}</flux:heading>
+                    <flux:text>{{ __('Jadwal lembur ini akan dibatalkan dan tidak dapat dikembalikan. Lanjutkan?') }}</flux:text>
+                    <div class="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row">
+                        <flux:modal.close>
+                            <x-ui.button variant="outline" class="w-full sm:w-auto">{{ __('Batal') }}</x-ui.button>
+                        </flux:modal.close>
+                        <x-ui.button variant="danger" class="w-full sm:w-auto" wire:click="cancel({{ $request->id }})">
+                            {{ __('Ya, batalkan') }}
+                        </x-ui.button>
+                    </div>
+                </div>
+            </flux:modal>
+        @endif
+    @endforeach
 
     {{-- Modal: Ajukan Lembur (identik dengan absensi) --}}
     <flux:modal name="request-overtime" class="max-w-lg">
