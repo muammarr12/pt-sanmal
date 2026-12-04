@@ -91,7 +91,6 @@ git ls-files -z -- \
     ':!.impeccable' \
     ':!mockups' \
     ':!install-arch.sh' \
-    ':!architecture-review-report.html' \
     ':!storage/framework/cache' \
     ':!storage/framework/testing' \
     ':!storage/framework/views' \

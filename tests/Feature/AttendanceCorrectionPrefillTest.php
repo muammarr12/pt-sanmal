@@ -96,7 +96,8 @@ it('T3: pegawai kirim koreksi tipe yang salah untuk record', function () {
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\TH:i'),
         'reason' => 'Saya ingin mengubah waktu absensi.',
-    ])->assertUnprocessable();
+    ])->assertStatus(302)
+        ->assertSessionHasErrors('attendance_record_id');
 
     expect(AttendanceCorrection::query()->count())->toBe(0);
 });
