@@ -364,3 +364,33 @@ it('excludes employees with roster data gap from the active list and logs a warn
         ->and($report['rows']->first()['employee']->id)->toBe($validEmployee->id)
         ->and($report['metrics']['total'])->toBe(1);
 });
+
+it('counts needs_review rows as needing attention', function () {
+    $employee = dailyReportEmployee('Pegawai Perlu Ditinjau');
+
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 08:00:00',
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    Carbon::setTestNow(Carbon::parse('2026-11-11 08:00:00', 'Asia/Makassar'));
+
+    $report = app(DailyAttendanceReportQueryService::class)->build(
+        date: '2026-11-10',
+        search: null,
+        status: null,
+        activity: 'needs_attention',
+    );
+
+    $row = $report['rows']->firstWhere('employee.id', $employee->id);
+
+    expect($row)->not->toBeNull()
+        ->and($row['daily']['status'])->toBe(DailyAttendanceStatus::NeedsReview->value)
+        ->and($row['needs_attention'])->toBeTrue()
+        ->and($row['attention_count'])->toBe(1)
+        ->and($report['metrics']['needs_attention'])->toBe(1);
+});

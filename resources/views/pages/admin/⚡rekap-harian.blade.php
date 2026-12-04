@@ -441,7 +441,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                 </td>
                                 <td class="px-4 py-3">
                                     @if ($row['needs_attention'])
-                                        <x-ui.badge color="warning" icon="exclamation-triangle">{{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
+                                        <x-ui.badge color="warning" icon="exclamation-triangle">{{ number_format($row['attention_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
                                     @else
                                         <span class="text-sanmal-text-muted">&mdash;</span>
                                     @endif
@@ -548,7 +548,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                 <x-ui.status-badge size="sm" :status="$dailyStatus" fallback-label="{{ $daily['label'] }}" />
                                 @if ($row['needs_attention'])
                                     <x-ui.badge size="sm" color="warning" icon="exclamation-triangle" data-testid="daily-attendance-mobile-attention">
-                                        {{ number_format($row['activity']['actionable_count']) }} {{ __('perlu perhatian') }}
+                                        {{ number_format($row['attention_count']) }} {{ __('perlu perhatian') }}
                                     </x-ui.badge>
                                 @endif
                             </div>
