@@ -16,8 +16,8 @@
     $resolvedDescription = $description ?? __('Simpan alamat yang mudah dikenali dan koordinat untuk kebutuhan geofence absensi.');
     $resolvedAddressLabel = $addressLabel ?? __('Alamat lengkap');
     $resolvedAddressPlaceholder = $addressPlaceholder ?? __('Masukkan alamat lengkap lokasi');
-    $resolvedAddressHelp = $addressHelp ?? __('Alamat dapat diisi manual atau diambil otomatis dari koordinat (Geoapify / OpenStreetMap). Periksa kembali hasilnya sebelum menyimpan.');
-    $resolvedCoordinateHelp = $coordinateHelp ?? __('Koordinat boleh kosong, tetapi latitude dan longitude harus diisi berpasangan untuk geofence absensi.');
+    $resolvedAddressHelp = $addressHelp ?? __('alamat bisa diisi otomatis dari koordinat. Periksa kembali hasilnya sebelum menyimpan')
+    $resolvedCoordinateHelp = $coordinateHelp ?? __('Koordinat boleh kosong, tetapi latitude dan longitude harus diisi berpasangan');
 @endphp
 
 <div
@@ -121,7 +121,6 @@
             </button>
         </div>
         <p class="text-xs leading-relaxed text-sanmal-text-muted">
-            {{ __('Mendukung DMS dari Google Maps dan Decimal Degrees. Contoh DMS: 5°12\'47.4&quot;S 119°33\'28.5&quot;E. Koordinat tersimpan sebagai Decimal Degrees.') }}
         </p>
 
         <div x-cloak x-show="candidates.length > 0" class="space-y-2 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border p-3 dark:border-sanmal-border-dark">

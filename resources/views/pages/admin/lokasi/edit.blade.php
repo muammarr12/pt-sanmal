@@ -13,7 +13,7 @@
     <x-ui.page max-width="2xl" class="pb-[env(safe-area-inset-bottom,0px)] lg:pb-0">
         <x-admin.page-header
             :title="$pageTitle"
-            :description="__('Perbarui data lokasi. Perubahan timezone hanya berlaku untuk sesi yang dibuat setelah perubahan.')"
+            :description="__('Perbarui data lokasi. Perubahan zona waktu hanya berlaku untuk absensi berikutnya — riwayat lama tetap memakai zona waktu saat absensi tercatat.')"
         >
             <x-ui.button
                 :href="$backUrl"
@@ -70,7 +70,7 @@
                                 <p class="text-xs font-semibold text-sanmal-text-muted">{{ __('Jenis lokasi') }}</p>
                                 <p class="text-sm font-medium text-sanmal-text-primary">{{ $isOffice ? __('Office Internal') : __('Site / lapangan') }}</p>
                             </div>
-                            <p class="text-xs leading-relaxed text-sanmal-text-secondary">{{ __('Pemilik dan jenis lokasi dikunci karena lokasi ini sudah memiliki riwayat Project atau absensi. Data historis harus tetap terhubung dengan lokasi yang sama.') }}</p>
+                            <p class="text-xs leading-relaxed text-sanmal-text-secondary">{{ __('Pemilik dan jenis lokasi tidak bisa diubah karena sudah ada riwayat project atau absensi yang terhubung ke lokasi ini.') }}</p>
                         </div>
                     @else
                         <div
@@ -132,8 +132,8 @@
 
                 <section aria-labelledby="location-settings-heading" class="space-y-5">
                     <div>
-                        <flux:heading id="location-settings-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Pengaturan lokasi') }}</flux:heading>
-                        <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Atur zona waktu dan status operasional lokasi.') }}</flux:text>
+                        <flux:heading id="location-settings-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Zona waktu & status') }}</flux:heading>
+                        <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Perbarui zona waktu lokasi atau aktif/nonaktif lokasi dipakai.') }}</flux:text>
                     </div>
                     @php
                         $timezoneOptions = \App\Enums\AppTimezone::selectOptions();
@@ -147,9 +147,9 @@
                     @endphp
                     <x-ui.select
                         name="timezone"
-                        :label="__('Timezone lokasi')"
+                        :label="__('Zona waktu lokasi')"
                         required
-                        :description="__('Pilih zona waktu untuk pencatatan absensi di lokasi ini: WIB, WITA, atau WIT. Timezone baru hanya digunakan oleh sesi absensi berikutnya.')"
+                        :description="__('Zona waktu tempat lokasi ini berada. Perubahan hanya berlaku untuk absensi berikutnya.')"
                     >
                         @foreach ($timezoneOptions as $timezoneValue => $timezoneLabel)
                             <flux:select.option

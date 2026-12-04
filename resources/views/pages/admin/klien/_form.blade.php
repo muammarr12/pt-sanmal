@@ -38,7 +38,6 @@
                     name="code"
                     :label="__('Kode client')"
                     :value="old('code', $client?->code)"
-                    :description="__('Kode unik singkat, otomatis huruf kapital (maks. 50 karakter).')"
                     placeholder="CL-001"
                     autocomplete="off"
                     maxlength="50"
@@ -52,7 +51,6 @@
                     name="name"
                     :label="__('Nama client')"
                     :value="old('name', $client?->name)"
-                    :description="__('Nama resmi perusahaan atau instansi sesuai dokumen kerja sama.')"
                     placeholder="Contoh: PT Sanmal Indonesia"
                     autocomplete="organization"
                     maxlength="255"
@@ -69,9 +67,6 @@
             <flux:heading id="client-contact-heading" level="2" size="lg" class="text-sanmal-text-primary">
                 {{ __('Informasi Kontak') }}
             </flux:heading>
-            <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">
-                {{ __('Kontak utama dan alamat korespondensi client (opsional).') }}
-            </flux:text>
         </div>
 
         <div class="min-w-0 sm:max-w-sm">
@@ -96,7 +91,6 @@
             name="address"
             :label="__('Alamat (opsional)')"
             :rows="3"
-            :description="__('Alamat singkat kantor pusat/korespondensi Client (teks saja; titik koordinat dikelola di masing-masing Site).')"
             placeholder="Contoh: Jl. AP Pettarani No. 10, Makassar"
             maxlength="2000"
         >{{ old('address', $client?->address) }}</x-ui.textarea>

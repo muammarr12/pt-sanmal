@@ -113,7 +113,6 @@
                         name="name"
                         :label="__('Nama Lokasi')"
                         :value="old('name')"
-                        placeholder="Contoh: Site Pabrik Maros"
                         maxlength="255"
                         required
                     />
@@ -127,8 +126,8 @@
 
                 <section aria-labelledby="location-settings-heading" class="space-y-5">
                     <div>
-                        <flux:heading id="location-settings-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Pengaturan lokasi') }}</flux:heading>
-                        <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Atur zona waktu yang digunakan untuk pencatatan absensi.') }}</flux:text>
+                        <flux:heading id="location-settings-heading" level="2" size="lg" class="text-sanmal-text-primary">{{ __('Zona waktu') }}</flux:heading>
+                        <flux:text class="mt-1 text-sm leading-relaxed text-sanmal-text-secondary">{{ __('Absensi di lokasi ini akan dicatat mengikuti zona waktu yang dipilih di bawah.') }}</flux:text>
                     </div>
                     @php
                         $timezoneOptions = \App\Enums\AppTimezone::selectOptions();
@@ -142,9 +141,8 @@
                     @endphp
                     <x-ui.select
                         name="timezone"
-                        :label="__('Timezone lokasi')"
+                        :label="__('Zona waktu lokasi')"
                         required
-                        :description="__('Pilih zona waktu untuk pencatatan absensi di lokasi ini: WIB, WITA, atau WIT.')"
                     >
                         @foreach ($timezoneOptions as $timezoneValue => $timezoneLabel)
                             <flux:select.option
