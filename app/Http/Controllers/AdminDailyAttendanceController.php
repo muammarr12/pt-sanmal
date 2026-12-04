@@ -16,6 +16,7 @@ use App\Services\Attendance\AttendanceCorrectionSideEffects;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use App\Support\Attendance\AttendanceSessionTimeline;
+use App\Support\Attendance\TimestampCorrectionRules;
 use App\Support\Reporting\AsyncExportDispatcher;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ExportRangeOptions;
@@ -260,40 +261,17 @@ class AdminDailyAttendanceController extends Controller
             abort_if($correctedAt->isFuture(), 422, 'Timestamp koreksi tidak boleh berada di masa depan.');
 
             $previousEffectiveAt = $locked->effectiveRecordedAt();
-            $anchorId = $locked->session_anchor_id ?? ($locked->type === AttendanceType::ClockIn ? $locked->id : null);
-            abort_if($anchorId === null, 422, 'Event belum memiliki relasi sesi yang dapat diverifikasi.');
-
-            $anchor = AttendanceRecord::query()
-                ->whereKey($anchorId)
-                ->where('employee_id', $locked->employee_id)
-                ->where('type', AttendanceType::ClockIn)
-                ->whereColumn('session_anchor_id', 'id')
-                ->with('approvedCorrection')
-                ->lockForUpdate()
-                ->firstOrFail();
+            $anchor = app(TimestampCorrectionRules::class)->resolveSessionAnchor($locked->employee_id, $locked);
 
             $timeline = new AttendanceSessionTimeline;
 
             if ($locked->type === AttendanceType::ClockIn) {
-                $conflict = AttendanceRecord::query()
-                    ->where('employee_id', $locked->employee_id)
-                    ->where('type', AttendanceType::ClockIn)
-                    ->where('id', '!=', $locked->id)
-                    ->with('approvedCorrection')
-                    ->get()
-                    ->contains(fn (AttendanceRecord $other) => $other->effectiveAttendanceDate() === $correctedAt->toDateString());
-
-                abort_if($conflict, 422, 'Koreksi ditolak karena tanggal lokal tersebut sudah memiliki sesi absensi lain.');
+                app(TimestampCorrectionRules::class)->assertNoClockInDateConflict($locked->employee_id, $locked->id, $correctedAt);
                 $timeline->assertClockIn($anchor, $correctedAt);
             } elseif ($locked->type === AttendanceType::OvertimeStart) {
                 $timeline->assertOvertimeStart($anchor, $correctedAt);
             } else {
-                $otherClockOut = $anchor->sessionEvents()
-                    ->where('type', AttendanceType::ClockOut)
-                    ->where('id', '!=', $locked->id)
-                    ->exists();
-
-                abort_if($otherClockOut, 422, 'Sesi sudah memiliki event Clock Out lain.');
+                app(TimestampCorrectionRules::class)->assertNoOtherClockOut($anchor, $locked->id);
                 $timeline->assertClockOut($anchor, $correctedAt);
             }
 
