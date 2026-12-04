@@ -16,7 +16,7 @@
     $resolvedDescription = $description ?? __('Simpan alamat yang mudah dikenali dan koordinat untuk kebutuhan geofence absensi.');
     $resolvedAddressLabel = $addressLabel ?? __('Alamat lengkap');
     $resolvedAddressPlaceholder = $addressPlaceholder ?? __('Masukkan alamat lengkap lokasi');
-    $resolvedAddressHelp = $addressHelp ?? __('alamat bisa diisi otomatis dari koordinat. Periksa kembali hasilnya sebelum menyimpan')
+    $resolvedAddressHelp = $addressHelp ?? __('alamat bisa diisi otomatis dari koordinat. Periksa kembali hasilnya sebelum menyimpan');
     $resolvedCoordinateHelp = $coordinateHelp ?? __('Koordinat boleh kosong, tetapi latitude dan longitude harus diisi berpasangan');
 @endphp
 
