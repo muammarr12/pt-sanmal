@@ -29,7 +29,7 @@ class DailyAttendanceReportQueryService
      * Build the complete filtered employee set and KPI values before pagination.
      *
      * @return array{
-     *     rows: Collection<int, array{employee: Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int, needs_attention: bool}, needs_attention: bool}>,
+     *     rows: Collection<int, array{employee: Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int, needs_attention: bool}, needs_attention: bool, attention_count: int}>,
      *     metrics: array{total: int, present: int, needs_attention: int, no_record: int}
      * }
      */
@@ -113,11 +113,14 @@ class DailyAttendanceReportQueryService
                     ? null
                     : $this->formatDuration($durationMinutes);
 
+                $attentionCount = (int) $activity['actionable_count'] + (($daily['needs_review'] ?? false) ? 1 : 0);
+
                 return [
                     'employee' => $employee,
                     'daily' => $daily,
                     'activity' => $activity,
-                    'needs_attention' => $activity['needs_attention'],
+                    'needs_attention' => $attentionCount > 0,
+                    'attention_count' => $attentionCount,
                 ];
             })
             ->filter(function (array $row) use ($status, $activity): bool {

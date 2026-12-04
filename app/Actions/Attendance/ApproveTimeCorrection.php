@@ -7,6 +7,7 @@ use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use App\Support\Attendance\AttendanceSessionTimeline;
+use App\Support\Attendance\TimestampCorrectionRules;
 use Carbon\CarbonInterface;
 
 class ApproveTimeCorrection implements AttendanceCorrectionHandler
@@ -34,14 +35,7 @@ class ApproveTimeCorrection implements AttendanceCorrectionHandler
         abort_unless($correction->attendance_record_id === $anchor->id, 422, 'Koreksi Clock In harus merujuk pada anchor sesi.');
 
         $requestedLocal = $requestedAt->copy()->setTimezone($anchor->timezone);
-        $conflict = AttendanceRecord::query()
-            ->where('employee_id', $correction->employee_id)
-            ->where('type', AttendanceType::ClockIn)
-            ->where('id', '!=', $anchor->id)
-            ->with('approvedCorrection')
-            ->get()
-            ->contains(fn (AttendanceRecord $other) => $other->effectiveAttendanceDate() === $requestedLocal->toDateString());
-        abort_if($conflict, 422, 'Koreksi ditolak karena tanggal lokal tersebut sudah memiliki sesi absensi lain.');
+        app(TimestampCorrectionRules::class)->assertNoClockInDateConflict($correction->employee_id, $anchor->id, $requestedLocal);
 
         $timeline->assertClockIn($anchor, $requestedAt);
 
@@ -77,11 +71,7 @@ class ApproveTimeCorrection implements AttendanceCorrectionHandler
             ->lockForUpdate()
             ->firstOrFail();
 
-        $otherOut = $anchor->sessionEvents()
-            ->where('type', AttendanceType::ClockOut)
-            ->where('id', '!=', $record->id)
-            ->exists();
-        abort_if($otherOut, 422, 'Sesi sudah memiliki event Clock Out lain.');
+        app(TimestampCorrectionRules::class)->assertNoOtherClockOut($anchor, $record->id);
 
         return $record;
     }

@@ -35,7 +35,7 @@ class AttendanceCorrectionController extends Controller
         if ($request->filled('record')) {
             $selectedRecord = $employee->attendanceRecords()
                 ->whereKey((int) $request->query('record'))
-                ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::ClockOut])
+                ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::OvertimeStart, AttendanceType::ClockOut])
                 ->firstOrFail();
         } elseif ($request->filled('session')) {
             $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
@@ -66,9 +66,21 @@ class AttendanceCorrectionController extends Controller
         $isFullDay = (bool) ($data['is_full_day'] ?? false);
 
         if ($isFullDay) {
-            abort_unless($data['requested_type'] === AttendanceType::ClockIn->value, 422, 'Pengajuan lupa absen satu hari harus dimulai dari tipe Clock In.');
-            abort_if(empty($data['requested_clock_out_at_local']), 422, 'Waktu Clock Out wajib diisi untuk pengajuan lupa absen satu hari.');
-            abort_if(empty($data['timezone']), 422, 'Zona waktu wajib diisi untuk pengajuan lupa absen satu hari.');
+            if ($data['requested_type'] !== AttendanceType::ClockIn->value) {
+                throw ValidationException::withMessages([
+                    'requested_type' => 'Pengajuan lupa absen satu hari harus dimulai dari tipe Clock In.',
+                ]);
+            }
+            if (empty($data['requested_clock_out_at_local'])) {
+                throw ValidationException::withMessages([
+                    'requested_clock_out_at_local' => 'Waktu Clock Out wajib diisi untuk pengajuan lupa absen satu hari.',
+                ]);
+            }
+            if (empty($data['timezone'])) {
+                throw ValidationException::withMessages([
+                    'timezone' => 'Zona waktu wajib diisi untuk pengajuan lupa absen satu hari.',
+                ]);
+            }
         } elseif (empty($data['attendance_record_id']) && ($data['requested_type'] !== AttendanceType::ClockOut->value || empty($data['session_anchor_id']))) {
             throw ValidationException::withMessages([
                 'attendance_record_id' => 'Pilih event absensi yang ingin dikoreksi atau sesi Clock In yang lupa Clock Out.',
@@ -103,10 +115,22 @@ class AttendanceCorrectionController extends Controller
 
                 if ($isFullDay) {
                     $requestedAt = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['requested_recorded_at_local'], $data['timezone']);
-                    abort_if($requestedAt->isFuture(), 422, 'Waktu masuk yang diminta tidak boleh berada di masa depan.');
+                    if ($requestedAt->isFuture()) {
+                        throw ValidationException::withMessages([
+                            'requested_recorded_at_local' => 'Waktu masuk yang diminta tidak boleh berada di masa depan.',
+                        ]);
+                    }
                     $requestedOut = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['requested_clock_out_at_local'], $data['timezone']);
-                    abort_if($requestedOut->isFuture(), 422, 'Waktu pulang yang diminta tidak boleh berada di masa depan.');
-                    abort_if($requestedOut <= $requestedAt, 422, 'Waktu pulang harus setelah waktu masuk.');
+                    if ($requestedOut->isFuture()) {
+                        throw ValidationException::withMessages([
+                            'requested_clock_out_at_local' => 'Waktu pulang yang diminta tidak boleh berada di masa depan.',
+                        ]);
+                    }
+                    if ($requestedOut <= $requestedAt) {
+                        throw ValidationException::withMessages([
+                            'requested_clock_out_at_local' => 'Waktu pulang harus setelah waktu masuk.',
+                        ]);
+                    }
 
                     $attendanceDate = $requestedAt->setTimezone($data['timezone'])->toDateString();
 
@@ -122,7 +146,11 @@ class AttendanceCorrectionController extends Controller
                         ->where('kind', AttendanceCorrectionKind::ForgotFullDay)
                         ->where('status', AttendanceCorrectionStatus::Pending)
                         ->whereDate('attendance_date', $attendanceDate);
-                    abort_if($pendingQuery->exists(), 422, 'Masih ada permohonan lupa absen satu hari yang menunggu pada tanggal ini.');
+                    if ($pendingQuery->exists()) {
+                        throw ValidationException::withMessages([
+                            'requested_recorded_at_local' => 'Masih ada permohonan lupa absen satu hari yang menunggu pada tanggal ini.',
+                        ]);
+                    }
                 } else {
                     $record = null;
                     if (! empty($data['attendance_record_id'])) {
@@ -132,9 +160,17 @@ class AttendanceCorrectionController extends Controller
                             ->lockForUpdate()
                             ->firstOrFail();
 
-                        abort_unless($record->type->value === $data['requested_type'], 422, 'Jenis event tidak sesuai dengan permohonan koreksi.');
+                        if ($record->type->value !== $data['requested_type']) {
+                            throw ValidationException::withMessages([
+                                'attendance_record_id' => 'Jenis event tidak sesuai dengan permohonan koreksi.',
+                            ]);
+                        }
                         $anchorId = $record->session_anchor_id ?? ($record->type === AttendanceType::ClockIn ? $record->id : null);
-                        abort_if($anchorId === null, 422, 'Event belum memiliki relasi sesi yang dapat diverifikasi.');
+                        if ($anchorId === null) {
+                            throw ValidationException::withMessages([
+                                'attendance_record_id' => 'Event belum memiliki relasi sesi yang dapat diverifikasi.',
+                            ]);
+                        }
                     } else {
                         $anchorId = (int) $data['session_anchor_id'];
                     }
@@ -148,11 +184,19 @@ class AttendanceCorrectionController extends Controller
                         ->firstOrFail();
 
                     if ($record === null) {
-                        abort_if(app(AttendanceSessionQuery::class)->openSession($employee)?->id !== $anchor->id, 422, 'Sesi ini tidak lagi menjadi sesi absensi yang terbuka.');
+                        if (app(AttendanceSessionQuery::class)->openSession($employee)?->id !== $anchor->id) {
+                            throw ValidationException::withMessages([
+                                'session_anchor_id' => 'Sesi ini tidak lagi menjadi sesi absensi yang terbuka.',
+                            ]);
+                        }
                     }
 
                     $requestedAt = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['requested_recorded_at_local'], $anchor->timezone);
-                    abort_if($requestedAt->isFuture(), 422, 'Waktu koreksi tidak boleh berada di masa depan.');
+                    if ($requestedAt->isFuture()) {
+                        throw ValidationException::withMessages([
+                            'requested_recorded_at_local' => 'Waktu koreksi tidak boleh berada di masa depan.',
+                        ]);
+                    }
                     $timeline = new AttendanceSessionTimeline;
                     match ($data['requested_type']) {
                         AttendanceType::ClockIn->value => $timeline->assertClockIn($anchor, $requestedAt),
@@ -168,7 +212,11 @@ class AttendanceCorrectionController extends Controller
                     } else {
                         $pendingQuery->where('session_anchor_id', $anchor->id)->whereNull('attendance_record_id');
                     }
-                    abort_if($pendingQuery->exists(), 422, 'Masih ada permohonan koreksi yang menunggu untuk event atau sesi ini.');
+                    if ($pendingQuery->exists()) {
+                        throw ValidationException::withMessages([
+                            'requested_recorded_at_local' => 'Masih ada permohonan koreksi yang menunggu untuk event atau sesi ini.',
+                        ]);
+                    }
                 }
 
                 if ($isFullDay) {
@@ -230,6 +278,8 @@ class AttendanceCorrectionController extends Controller
     {
         $employee = $request->user()->employee;
         abort_unless($employee && $attendanceCorrection->employee_id === $employee->id, 404);
+
+        $this->authorize('cancel', $attendanceCorrection);
 
         DB::transaction(function () use ($request, $attendanceCorrection): void {
             $locked = AttendanceCorrection::query()->whereKey($attendanceCorrection->id)->lockForUpdate()->firstOrFail();

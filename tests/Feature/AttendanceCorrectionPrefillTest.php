@@ -96,7 +96,8 @@ it('T3: pegawai kirim koreksi tipe yang salah untuk record', function () {
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\TH:i'),
         'reason' => 'Saya ingin mengubah waktu absensi.',
-    ])->assertUnprocessable();
+    ])->assertStatus(302)
+        ->assertSessionHasErrors('attendance_record_id');
 
     expect(AttendanceCorrection::query()->count())->toBe(0);
 });
@@ -186,7 +187,7 @@ it('T8: payload Clock Out dari riwayat diisi ke form create', function () {
         ->assertViewHas('selectedRecord', fn ($selected) => $selected->id === $clockOut->id);
 });
 
-it('T9: event overtime_start tidak boleh diakses dari form create', function () {
+it('T9: event overtime_start boleh diakses dari form create', function () {
     [$user, $employee] = prefillEmployeeUser();
     $overtime = AttendanceRecord::create([
         'employee_id' => $employee->id,
@@ -198,7 +199,8 @@ it('T9: event overtime_start tidak boleh diakses dari form create', function () 
     ]);
 
     $this->actingAs($user)->get(route('koreksi-absensi.create', ['record' => $overtime->id]))
-        ->assertNotFound();
+        ->assertOk()
+        ->assertSee('data-testid="correction-target"', false);
 });
 
 it('T10: pegawai tidak dapat kirim koreksi Clock Out untuk sesi yang sudah ada Clock Out', function () {

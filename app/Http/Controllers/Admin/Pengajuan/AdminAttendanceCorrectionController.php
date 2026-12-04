@@ -15,6 +15,8 @@ class AdminAttendanceCorrectionController extends Controller
 {
     public function show(AttendanceCorrection $attendanceCorrection): View
     {
+        $this->authorize('view', $attendanceCorrection);
+
         $attendanceCorrection->load(['employee.user', 'attendanceRecord.approvedCorrection', 'sessionAnchor', 'generatedAttendanceRecords', 'reviewedBy']);
 
         return view('pages::admin.pengajuan.show.koreksi-absensi', ['correction' => $attendanceCorrection]);
@@ -22,9 +24,7 @@ class AdminAttendanceCorrectionController extends Controller
 
     public function attachment(AttendanceCorrection $attendanceCorrection): StreamedResponse
     {
-        $user = auth()->user();
-
-        abort_unless($user->isManager(), 403, 'Anda tidak diizinkan mengakses lampiran koreksi absensi ini.');
+        $this->authorize('viewAttachment', $attendanceCorrection);
 
         abort_unless($attendanceCorrection->attachment_path && Storage::disk('local')->exists($attendanceCorrection->attachment_path), 404);
 
@@ -33,6 +33,8 @@ class AdminAttendanceCorrectionController extends Controller
 
     public function decide(Request $request, AttendanceCorrection $attendanceCorrection, ApproveAttendanceCorrection $approveCorrection): RedirectResponse
     {
+        $this->authorize('decide', $attendanceCorrection);
+
         $rules = [
             'decision' => ['required', 'in:approved,rejected'],
             'review_note' => ['nullable', 'string', 'max:2000'],

@@ -110,7 +110,8 @@ it('rejects a second pending correction for the same attendance event', function
         'attendance_record_id' => $record->id,
         'requested_recorded_at_local' => $requestedLocal->copy()->subMinutes(5)->format('Y-m-d\\TH:i'),
         'reason' => 'Mengirim permohonan koreksi yang kedua.',
-    ])->assertUnprocessable();
+    ])->assertStatus(302)
+        ->assertSessionHasErrors('requested_recorded_at_local');
 
     expect(AttendanceCorrection::query()->count())->toBe(1);
 });
