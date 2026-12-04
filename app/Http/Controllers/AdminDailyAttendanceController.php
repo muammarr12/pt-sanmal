@@ -239,6 +239,8 @@ class AdminDailyAttendanceController extends Controller
 
     public function correctTimestamp(Request $request, AttendanceRecord $record): RedirectResponse
     {
+        $this->authorize('correctTimestamp', $record);
+
         $validated = $request->validate([
             'recorded_at_local' => ['required', 'date_format:Y-m-d\\TH:i'],
             'reason' => ['required', 'string', 'min:5', 'max:2000'],

@@ -279,6 +279,8 @@ class AttendanceCorrectionController extends Controller
         $employee = $request->user()->employee;
         abort_unless($employee && $attendanceCorrection->employee_id === $employee->id, 404);
 
+        $this->authorize('cancel', $attendanceCorrection);
+
         DB::transaction(function () use ($request, $attendanceCorrection): void {
             $locked = AttendanceCorrection::query()->whereKey($attendanceCorrection->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === AttendanceCorrectionStatus::Pending, 422, 'Hanya koreksi yang masih menunggu yang dapat dibatalkan.');
