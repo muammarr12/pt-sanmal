@@ -5,6 +5,7 @@
             presentToday: {{ $presentToday ?? 0 }},
             activeEmployees: {{ $activeEmployees ?? 0 }},
             incompleteToday: {{ $incompleteToday ?? 0 }},
+            needsReviewToday: {{ $needsReviewToday ?? 0 }},
             noRecordToday: {{ $noRecordToday ?? 0 }},
             onLeaveToday: {{ $onLeaveToday ?? 0 }},
             pendingLeave: {{ $pendingLeave ?? 0 }},
@@ -63,6 +64,8 @@
             }
         "
     >
+        <x-ui.flash-message />
+
         @if ($isManager)
             <x-ui.page-header :title="__('Dashboard Administrasi')" :description="$today">
                 <x-ui.button

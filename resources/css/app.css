@@ -328,12 +328,17 @@
 [data-flux-control] {
     background-color: var(--color-sanmal-surface-primary);
     border-color: var(--sanmal-control-border) !important;
-    color: var(--sanmal-text-primary);
+    color: var(--sanmal-text-primary) !important;
 }
 
 .dark [data-flux-control] {
     background-color: var(--color-sanmal-surface-inset-dark);
     border-color: var(--sanmal-control-border) !important;
+    color: var(--sanmal-text-primary) !important;
+}
+
+/* Semua kontrol teks form (Flux maupun native) memakai token teks utama. */
+:is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]) {
     color: var(--sanmal-text-primary);
 }
 
@@ -760,14 +765,14 @@ select:focus[data-flux-control] {
 .dialect-employee .text-zinc-900,
 .dialect-admin .text-zinc-800,
 .dialect-employee .text-zinc-800 { color: var(--sanmal-text-primary) !important; }
-.dialect-admin .text-zinc-700,
-.dialect-employee .text-zinc-700 { color: var(--sanmal-text-secondary) !important; }
-.dialect-admin .text-zinc-600,
-.dialect-employee .text-zinc-600 { color: var(--sanmal-text-secondary) !important; }
-.dialect-admin .text-zinc-500,
-.dialect-employee .text-zinc-500,
-.dialect-admin .text-zinc-400,
-.dialect-employee .text-zinc-400 { color: var(--sanmal-text-muted) !important; }
+.dialect-admin .text-zinc-700:not([data-flux-control]),
+.dialect-employee .text-zinc-700:not([data-flux-control]) { color: var(--sanmal-text-secondary) !important; }
+.dialect-admin .text-zinc-600:not([data-flux-control]),
+.dialect-employee .text-zinc-600:not([data-flux-control]) { color: var(--sanmal-text-secondary) !important; }
+.dialect-admin .text-zinc-500:not([data-flux-control]),
+.dialect-employee .text-zinc-500:not([data-flux-control]),
+.dialect-admin .text-zinc-400:not([data-flux-control]),
+.dialect-employee .text-zinc-400:not([data-flux-control]) { color: var(--sanmal-text-muted) !important; }
 
 .dialect-admin .bg-zinc-50,
 .dialect-employee .bg-zinc-50,
@@ -1562,6 +1567,16 @@ input[data-date-picker-input][readonly]:hover:not(:disabled) {
     overflow: hidden;
 }
 
+.flatpickr-calendar.sanmal-date-picker__calendar[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar[popover]:not(:popover-open) {
+    display: none;
+}
+
 .flatpickr-calendar.sanmal-date-picker__calendar::before,
 .flatpickr-calendar.sanmal-date-picker__calendar::after {
     display: none;
@@ -1771,6 +1786,56 @@ input[data-date-picker-input][readonly]:hover:not(:disabled) {
     color: var(--sanmal-text-secondary);
 }
 
+.sanmal-date-picker__footer-btn.is-done {
+    margin-inline-start: auto;
+    color: var(--color-accent);
+}
+
+.sanmal-date-picker__footer-btn.is-clear + .sanmal-date-picker__footer-btn.is-done {
+    margin-inline-start: 0.25rem;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time {
+    border-top: 1px solid var(--sanmal-border);
+    background: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+    height: 44px;
+    max-height: 44px;
+    line-height: 44px;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time input.flatpickr-hour,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time input.flatpickr-minute {
+    background: transparent;
+    color: var(--sanmal-text-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .numInputWrapper:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time input:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time input:focus {
+    background: var(--sanmal-surface-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .flatpickr-time-separator {
+    color: var(--sanmal-text-secondary);
+    font-weight: 600;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .numInputWrapper span.arrowUp::after {
+    border-bottom-color: var(--sanmal-text-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .numInputWrapper span.arrowDown::after {
+    border-top-color: var(--sanmal-text-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .numInputWrapper span:hover {
+    background: var(--sanmal-surface-secondary);
+}
+
 .sanmal-date-picker__footer-btn:hover:not(:disabled) {
     background: var(--sanmal-surface-secondary);
 }
@@ -1791,6 +1856,7 @@ input[data-date-picker-input][readonly]:hover:not(:disabled) {
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-weekdays,
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months,
 .dark .flatpickr-calendar.sanmal-date-picker__calendar .numInput,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time,
 .dark .sanmal-date-picker__footer {
     background: var(--sanmal-surface-card);
     color: var(--sanmal-text-primary);

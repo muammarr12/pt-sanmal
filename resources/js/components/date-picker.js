@@ -3,6 +3,8 @@ import { Indonesian } from 'flatpickr/dist/l10n/id.js';
 
 const FULL_DISPLAY_FORMAT = 'j F Y';
 const COMPACT_DISPLAY_FORMAT = 'j M Y';
+const FULL_DATETIME_DISPLAY_FORMAT = 'j F Y, H:i';
+const COMPACT_DATETIME_DISPLAY_FORMAT = 'j M Y, H:i';
 const FULL_RANGE_SEPARATOR = ' sampai ';
 const COMPACT_RANGE_SEPARATOR = ' – ';
 
@@ -39,13 +41,57 @@ export function formatDateOnly(date) {
     ].join('-');
 }
 
-function parseOptionalDate(value) {
+export function parseDateTimeLocal(value) {
+    if (typeof value !== 'string') {
+        throw new TypeError('Datetime must use YYYY-MM-DDTHH:MM format.');
+    }
+
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2})?$/);
+    if (!match) {
+        throw new TypeError('Datetime must use YYYY-MM-DDTHH:MM format.');
+    }
+
+    const [, year, month, day, hours, minutes] = match.map(Number);
+    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+        throw new RangeError('Datetime must have a valid 24-hour time.');
+    }
+
+    const date = new Date(0);
+    date.setFullYear(year, month - 1, day);
+    date.setHours(hours, minutes, 0, 0);
+
+    if (
+        date.getFullYear() !== year
+        || date.getMonth() !== month - 1
+        || date.getDate() !== day
+        || date.getHours() !== hours
+        || date.getMinutes() !== minutes
+    ) {
+        throw new RangeError('Datetime must be a valid calendar date and time.');
+    }
+
+    return date;
+}
+
+export function formatDateTimeLocal(date) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+        throw new TypeError('A valid Date instance is required.');
+    }
+
+    const datePart = formatDateOnly(date);
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+
+    return `${datePart}T${hours}:${minutes}`;
+}
+
+function parseOptionalDate(value, mode = 'single') {
     if (value === null || value === undefined || value === '') {
         return null;
     }
 
     try {
-        return parseDateOnly(value);
+        return mode === 'datetime' ? parseDateTimeLocal(value) : parseDateOnly(value);
     } catch {
         return null;
     }
@@ -96,7 +142,8 @@ function addMonthsClamped(date, months) {
 }
 
 function valuesFromDates(dates, mode) {
-    const selected = (dates ?? []).map(formatDateOnly);
+    const formatter = mode === 'datetime' ? formatDateTimeLocal : formatDateOnly;
+    const selected = (dates ?? []).map(formatter);
 
     return {
         start: selected[0] ?? '',
@@ -107,11 +154,11 @@ function valuesFromDates(dates, mode) {
 function datesMatchValues(selectedDates, startValue, endValue, mode) {
     const current = valuesFromDates(selectedDates, mode);
 
-    return current.start === startValue && (mode === 'single' || current.end === endValue);
+    return current.start === startValue && (mode !== 'range' || current.end === endValue);
 }
 
 function formatReadableDate(value, monthFormat = 'long') {
-    const date = parseOptionalDate(value);
+    const date = parseOptionalDate(value, 'single');
 
     return date
         ? new Intl.DateTimeFormat('id-ID', {
@@ -122,9 +169,30 @@ function formatReadableDate(value, monthFormat = 'long') {
         : value;
 }
 
+function formatReadableDateTime(value, monthFormat = 'long') {
+    const date = parseOptionalDate(value, 'datetime');
+    if (!date) {
+        return value;
+    }
+
+    const dateText = new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: monthFormat,
+        year: 'numeric',
+    }).format(date);
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+
+    return `${dateText}, ${hours}:${minutes}`;
+}
+
 function buildDisplayText(startValue, endValue, mode, { compact = false, endOnly = false } = {}) {
     const monthFormat = compact ? 'short' : 'long';
     const separator = compact ? COMPACT_RANGE_SEPARATOR : FULL_RANGE_SEPARATOR;
+
+    if (mode === 'datetime') {
+        return startValue ? formatReadableDateTime(startValue, monthFormat) : '';
+    }
 
     if (mode === 'single') {
         return startValue ? formatReadableDate(startValue, monthFormat) : '';
@@ -154,6 +222,7 @@ function getFocusableElements(container) {
         + '.numInput.cur-year:not(:disabled), '
         + '.flatpickr-next-month:not(.flatpickr-disabled), '
         + '.flatpickr-day[tabindex="0"]:not(.flatpickr-disabled), '
+        + '.flatpickr-time .numInput:not(:disabled), '
         + '.sanmal-date-picker__footer button:not(:disabled)',
     ));
 
@@ -175,14 +244,17 @@ export function createDatePicker(config = {}, dependencies = {}) {
     const locale = dependencies.locale ?? Indonesian;
     const nowProvider = dependencies.now ?? (() => new Date());
     const mode = config.mode ?? 'single';
+    const isDateTime = mode === 'datetime';
     const compact = Boolean(config.compact);
-    const displayFormat = compact ? COMPACT_DISPLAY_FORMAT : FULL_DISPLAY_FORMAT;
+    const displayFormat = isDateTime
+        ? (compact ? COMPACT_DATETIME_DISPLAY_FORMAT : FULL_DATETIME_DISPLAY_FORMAT)
+        : (compact ? COMPACT_DISPLAY_FORMAT : FULL_DISPLAY_FORMAT);
     const rangeSeparator = compact ? COMPACT_RANGE_SEPARATOR : FULL_RANGE_SEPARATOR;
     const canClearInFooter = config.clearable !== false && !config.required;
     const showTodayButton = config.showTodayButton !== false;
 
-    if (!['single', 'range'].includes(mode)) {
-        throw new TypeError('Date picker mode must be single or range.');
+    if (!['single', 'range', 'datetime'].includes(mode)) {
+        throw new TypeError('Date picker mode must be single, range, or datetime.');
     }
 
     return {
@@ -196,6 +268,8 @@ export function createDatePicker(config = {}, dependencies = {}) {
         livewireCleanups: [],
         livewireBound: false,
         livewire: null,
+        modalHost: null,
+        repositionHandler: null,
         escapeHandler: null,
         inputKeydownHandler: null,
         calendarKeydownHandler: null,
@@ -208,16 +282,17 @@ export function createDatePicker(config = {}, dependencies = {}) {
         },
 
         get initialDates() {
-            const start = parseOptionalDate(this.startValue);
-            const end = parseOptionalDate(this.endValue);
+            const start = parseOptionalDate(this.startValue, mode);
+            const end = parseOptionalDate(this.endValue, 'single');
             const hasInvalidStart = Boolean(this.startValue) && !start;
             const hasInvalidEnd = Boolean(this.endValue) && !end;
             const minDate = parseConstraintDate(config.minDate, 'minDate');
             const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
 
-            if (mode === 'single') {
+            if (mode === 'single' || mode === 'datetime') {
+                const compareDate = start ? normalizeLocalDate(start) : null;
                 this.hasInvalidInitialValue = hasInvalidStart
-                    || Boolean(start && isOutsideConstraints(start, minDate, maxDate));
+                    || Boolean(compareDate && isOutsideConstraints(compareDate, minDate, maxDate));
 
                 return start && !this.hasInvalidInitialValue ? start : null;
             }
@@ -254,7 +329,10 @@ export function createDatePicker(config = {}, dependencies = {}) {
             const initialDates = this.initialDates;
             const minDate = parseConstraintDate(config.minDate, 'minDate');
             const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
-            const dialogHost = this.$refs.input.closest?.('dialog') ?? undefined;
+            const dialogHost = this.$refs.input.closest?.('dialog')
+                ?? this.$refs.input.closest?.('[role="dialog"]')
+                ?? undefined;
+            this.modalHost = dialogHost ?? null;
 
             this.escapeHandler = (event) => {
                 const calendar = this.instance?.calendarContainer;
@@ -263,8 +341,14 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
                 if (event.key === 'Escape' && this.isOpen && targetIsInsidePicker) {
                     event.preventDefault();
+                    event.stopPropagation?.();
                     this.restoreFocusOnClose = true;
                     this.instance?.close();
+                }
+            };
+            this.repositionHandler = () => {
+                if (this.isOpen && this.modalHost) {
+                    this.positionInModal(this.instance);
                 }
             };
             this.inputKeydownHandler = (event) => {
@@ -277,7 +361,10 @@ export function createDatePicker(config = {}, dependencies = {}) {
             this.calendarKeydownHandler = (event) => this.handleCalendarKeydown(event);
 
             this.instance = flatpickrFactory(this.$refs.input, {
-                mode,
+                mode: isDateTime ? 'single' : mode,
+                enableTime: isDateTime,
+                time_24hr: isDateTime,
+                minuteIncrement: 1,
                 dateFormat: displayFormat,
                 rangeSeparator,
                 defaultDate: initialDates,
@@ -297,6 +384,9 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     const calendar = instance.calendarContainer;
 
                     calendar?.classList.add('sanmal-date-picker__calendar');
+                    if (this.modalHost && calendar && typeof calendar.showPopover === 'function') {
+                        calendar.setAttribute('popover', 'manual');
+                    }
                     calendar?.setAttribute(
                         'id',
                         config.calendarId ?? 'sanmal-date-picker-calendar',
@@ -319,9 +409,27 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     this.syncDayTabIndexes();
                     this.syncFooterState();
                 },
-                onOpen: () => {
+                onOpen: (_selectedDates, _dateString, instance) => {
                     this.isOpen = true;
                     this.restoreFocusOnClose = false;
+
+                    if (this.modalHost) {
+                        const calendar = instance?.calendarContainer;
+                        if (calendar && typeof calendar.showPopover === 'function') {
+                            try {
+                                if (!calendar.matches?.(':popover-open')) {
+                                    calendar.showPopover();
+                                }
+                            } catch {
+                                // Ignore if popover is already open or unsupported in test DOM.
+                            }
+                        }
+                        this.positionInModal(instance);
+                        if (typeof requestAnimationFrame === 'function') {
+                            requestAnimationFrame(() => this.positionInModal(instance));
+                        }
+                    }
+
                     this.syncDayTabIndexes();
                     this.syncFooterState();
 
@@ -332,13 +440,32 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 },
                 onMonthChange: () => {
                     this.syncDayTabIndexes();
+                    if (this.isOpen && this.modalHost) {
+                        this.positionInModal(this.instance);
+                    }
                 },
                 onYearChange: () => {
                     this.syncDayTabIndexes();
+                    if (this.isOpen && this.modalHost) {
+                        this.positionInModal(this.instance);
+                    }
                 },
                 onClose: (_selectedDates, _dateString, instance) => {
                     this.isOpen = false;
                     this.openedByKeyboard = false;
+
+                    if (this.modalHost) {
+                        const calendar = instance?.calendarContainer;
+                        if (calendar && typeof calendar.hidePopover === 'function') {
+                            try {
+                                if (calendar.matches?.(':popover-open')) {
+                                    calendar.hidePopover();
+                                }
+                            } catch {
+                                // Ignore if popover is already closed.
+                            }
+                        }
+                    }
 
                     if (this.restoreFocusOnClose) {
                         instance.input.focus();
@@ -380,7 +507,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
                     this.restoreFocusOnClose = mode === 'single'
                         ? selectedDates.length === 1
-                        : selectedDates.length === 2;
+                        : (mode === 'range' ? selectedDates.length === 2 : false);
 
                     this.syncSelection(selectedDates, true);
                     this.syncDayTabIndexes();
@@ -390,8 +517,56 @@ export function createDatePicker(config = {}, dependencies = {}) {
 
             this.$refs.input.ownerDocument?.addEventListener('keydown', this.escapeHandler, true);
             this.$refs.input.addEventListener('keydown', this.inputKeydownHandler);
+            if (this.modalHost && typeof window !== 'undefined') {
+                window.addEventListener('resize', this.repositionHandler, { passive: true });
+                window.addEventListener('scroll', this.repositionHandler, { capture: true, passive: true });
+            }
 
             return this.instance;
+        },
+
+        positionInModal(instance = this.instance) {
+            const calendar = instance?.calendarContainer;
+            const input = instance?.input ?? this.$refs?.input;
+            if (
+                !this.modalHost
+                || !calendar?.style
+                || typeof input?.getBoundingClientRect !== 'function'
+                || typeof calendar?.getBoundingClientRect !== 'function'
+                || typeof window === 'undefined'
+            ) {
+                return;
+            }
+
+            const margin = 8;
+            const gap = 6;
+            const inputRect = input.getBoundingClientRect();
+            const calRect = calendar.getBoundingClientRect();
+            const calWidth = calRect.width || calendar.offsetWidth || 308;
+            const calHeight = calRect.height || calendar.offsetHeight || 360;
+            const viewportWidth = window.innerWidth || 1024;
+            const viewportHeight = window.innerHeight || 768;
+
+            const maxLeft = Math.max(margin, viewportWidth - calWidth - margin);
+            const left = Math.min(Math.max(margin, inputRect.left), maxLeft);
+
+            const spaceBelow = viewportHeight - inputRect.bottom - margin;
+            const spaceAbove = inputRect.top - margin;
+            let top = inputRect.bottom + gap;
+
+            if (spaceBelow < calHeight + gap && spaceAbove > spaceBelow) {
+                top = Math.max(margin, inputRect.top - calHeight - gap);
+            } else if (top + calHeight > viewportHeight - margin) {
+                top = Math.max(margin, viewportHeight - calHeight - margin);
+            }
+
+            calendar.style.position = 'fixed';
+            calendar.style.inset = 'auto';
+            calendar.style.margin = '0';
+            calendar.style.right = 'auto';
+            calendar.style.bottom = 'auto';
+            calendar.style.left = `${Math.round(left)}px`;
+            calendar.style.top = `${Math.round(top)}px`;
         },
 
         enhanceCalendarDom(calendar) {
@@ -426,10 +601,14 @@ export function createDatePicker(config = {}, dependencies = {}) {
                     ?.setAttribute('aria-label', 'Pilih bulan');
                 calendar.querySelector('.numInput.cur-year')
                     ?.setAttribute('aria-label', 'Tahun');
+                calendar.querySelector('.numInput.flatpickr-hour')
+                    ?.setAttribute('aria-label', 'Jam');
+                calendar.querySelector('.numInput.flatpickr-minute')
+                    ?.setAttribute('aria-label', 'Menit');
             }
 
             if (
-                (!showTodayButton && !canClearInFooter)
+                (!showTodayButton && !canClearInFooter && !isDateTime)
                 || typeof calendar.ownerDocument?.createElement !== 'function'
                 || typeof calendar.appendChild !== 'function'
                 || calendar.querySelector?.('.sanmal-date-picker__footer')
@@ -445,7 +624,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 const todayBtn = doc.createElement('button');
                 todayBtn.type = 'button';
                 todayBtn.className = 'sanmal-date-picker__footer-btn is-today';
-                todayBtn.textContent = 'Hari ini';
+                todayBtn.textContent = isDateTime ? 'Sekarang' : 'Hari ini';
                 todayBtn.addEventListener('click', () => this.goToToday());
                 footer.appendChild(todayBtn);
                 this.todayButton = todayBtn;
@@ -465,6 +644,18 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 this.clearFooterButton = clearBtn;
             }
 
+            if (isDateTime) {
+                const doneBtn = doc.createElement('button');
+                doneBtn.type = 'button';
+                doneBtn.className = 'sanmal-date-picker__footer-btn is-done';
+                doneBtn.textContent = 'Selesai';
+                doneBtn.addEventListener('click', () => {
+                    this.restoreFocusOnClose = true;
+                    this.instance?.close();
+                });
+                footer.appendChild(doneBtn);
+            }
+
             calendar.appendChild(footer);
         },
 
@@ -473,11 +664,20 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 return;
             }
 
-            const today = normalizeLocalDate(nowProvider());
+            const now = nowProvider();
+            const today = normalizeLocalDate(now);
             const minDate = parseConstraintDate(config.minDate, 'minDate');
             const maxDate = parseConstraintDate(config.maxDate, 'maxDate');
 
             if (isOutsideConstraints(today, minDate, maxDate)) {
+                return;
+            }
+
+            if (mode === 'datetime') {
+                const currentMinute = new Date(now.getTime());
+                currentMinute.setSeconds(0, 0);
+                this.instance.setDate(currentMinute, true);
+
                 return;
             }
 
@@ -682,7 +882,7 @@ export function createDatePicker(config = {}, dependencies = {}) {
         },
 
         initialDisplayValue() {
-            if (mode === 'single') {
+            if (mode === 'single' || mode === 'datetime') {
                 return this.startValue;
             }
 
@@ -743,9 +943,9 @@ export function createDatePicker(config = {}, dependencies = {}) {
             this.hasInvalidInitialValue = false;
             this.hasEndOnlyInitialValue = false;
 
-            const isSelectionComplete = mode === 'single'
-                ? selectedDates.length === 1
-                : selectedDates.length === 2;
+            const isSelectionComplete = mode === 'range'
+                ? selectedDates.length === 2
+                : selectedDates.length === 1;
 
             if ((hadInvalidInitialValue && !config.serverInvalid) || (config.serverInvalid && isSelectionComplete)) {
                 instance.input.removeAttribute('aria-invalid');
@@ -915,6 +1115,14 @@ export function createDatePicker(config = {}, dependencies = {}) {
                 this.instance?.calendarContainer?.removeEventListener?.('keydown', this.calendarKeydownHandler);
                 this.calendarKeydownHandler = null;
             }
+
+            if (this.repositionHandler && typeof window !== 'undefined') {
+                window.removeEventListener('resize', this.repositionHandler);
+                window.removeEventListener('scroll', this.repositionHandler, true);
+                this.repositionHandler = null;
+            }
+
+            this.modalHost = null;
 
             this.livewireCleanups.forEach((cleanup) => cleanup());
             this.livewireCleanups = [];

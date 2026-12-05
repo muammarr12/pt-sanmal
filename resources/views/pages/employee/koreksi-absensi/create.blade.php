@@ -72,10 +72,10 @@
                         </div>
                     @endif
 
-                    <x-ui.input
+                    <x-ui.date-picker
+                        mode="datetime"
                         name="requested_recorded_at_local"
                         :label="$isForgotMode ? __('Waktu pulang yang benar (waktu lokal sesi)') : __('Waktu yang benar (waktu lokal sesi)')"
-                        type="datetime-local"
                         :value="old('requested_recorded_at_local', $prefillLocal)"
                         required
                     />

@@ -8,20 +8,6 @@
         @method('PUT')
     @endif
 
-    @if ($errors->any())
-        <div
-            role="alert"
-            class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger-surface px-4 py-3 text-sm text-[var(--sanmal-danger-text)]"
-        >
-            <p class="font-semibold">{{ __('Periksa kembali isian berikut sebelum menyimpan:') }}</p>
-            <ul class="mt-1.5 list-disc space-y-0.5 ps-5 text-xs leading-relaxed">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <section aria-labelledby="client-identity-heading" class="space-y-4">
         <div>
             <flux:heading id="client-identity-heading" level="2" size="lg" class="text-sanmal-text-primary">

@@ -4,7 +4,9 @@ import test from 'node:test';
 import {
     createDatePicker,
     formatDateOnly,
+    formatDateTimeLocal,
     parseDateOnly,
+    parseDateTimeLocal,
 } from '../../resources/js/components/date-picker.js';
 
 function dateFromYmd(value) {
@@ -970,4 +972,28 @@ test('clears client aria-invalid once a complete valid selection replaces a serv
 
     assert.equal('aria-invalid' in harness.input.attributes, false);
     assert.equal('data-invalid' in harness.input.attributes, false);
+});
+
+test('datetime mode configures 24-hour Flatpickr and serializes YYYY-MM-DDTHH:MM values', () => {
+    const parsed = parseDateTimeLocal('2026-12-05T19:45');
+    assert.equal(formatDateTimeLocal(parsed), '2026-12-05T19:45');
+    assert.throws(() => parseDateTimeLocal('2026-12-05T25:00'), RangeError);
+
+    const harness = createInteractiveDomHarness({
+        mode: 'datetime',
+        startValue: '2026-12-05T17:30',
+    });
+
+    harness.component.init();
+
+    assert.equal(harness.options.mode, 'single');
+    assert.equal(harness.options.enableTime, true);
+    assert.equal(harness.options.time_24hr, true);
+    assert.equal(harness.options.dateFormat, 'j F Y, H:i');
+
+    const nextDate = parseDateTimeLocal('2026-12-06T21:15');
+    harness.options.onChange([nextDate], '', harness.instance);
+
+    assert.equal(harness.start.value, '2026-12-06T21:15');
+    assert.equal(harness.component.startValue, '2026-12-06T21:15');
 });

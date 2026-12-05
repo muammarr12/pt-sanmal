@@ -726,16 +726,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             :title="__('Kehadiran Pegawai')"
             :description="__('Pantau aktivitas absensi pegawai, periksa temuan yang memerlukan peninjauan, dan kelola koreksi waktu kehadiran.')"
         />
-        @if (session('status'))
-            <div role="status" class="rounded-lg border border-sanmal-success/30 bg-sanmal-success/10 px-4 py-3 text-sm text-sanmal-success">
-                {{ session('status') }}
-            </div>
-        @endif
-        @error('drive_backup')
-            <div role="alert" class="rounded-lg border border-sanmal-danger/30 bg-sanmal-danger/10 px-4 py-3 text-sm text-sanmal-danger">
-                {{ $message }}
-            </div>
-        @enderror
 
         <x-admin.flash-message />
 
@@ -1291,8 +1281,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                             </div>
 
                             <div class="space-y-4">
-                                <x-ui.input
-                                    type="datetime-local"
+                                <x-ui.date-picker
+                                    mode="datetime"
                                     name="recorded_at_local"
                                     :id="'recorded_at_local_'.$record->id"
                                     :label="__('Jam & tanggal yang benar')"

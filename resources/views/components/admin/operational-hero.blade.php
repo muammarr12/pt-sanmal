@@ -98,7 +98,7 @@
                 </dt>
                 <div>
                     <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-warning" x-text="incompleteToday">{{ $incompleteToday }}</dd>
-                    <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Sedang bekerja / belum pulang') }}</p>
+                    <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Sedang bekerja') }}</p>
                 </div>
             </a>
 
@@ -112,8 +112,8 @@
                     <span>{{ __('Perlu ditinjau') }}</span>
                 </dt>
                 <div>
-                    <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-danger" x-text="needsReviewToday">{{ $needsReviewToday }}</dd>
-                    <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Anomali / perlu verifikasi') }}</p>
+                    <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-danger" x-text="needsReviewToday ?? {{ (int) $needsReviewToday }}">{{ $needsReviewToday }}</dd>
+                    <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Perlu verifikasi') }}</p>
                 </div>
             </a>
 
