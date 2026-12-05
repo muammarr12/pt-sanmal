@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
             $table->text('temporary_password_encrypted');
+            $table->timestamp('temporary_password_expires_at')->nullable();
             $table->timestamps();
         });
     }

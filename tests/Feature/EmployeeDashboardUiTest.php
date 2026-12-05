@@ -94,5 +94,6 @@ test('employee dashboard highlights incomplete days and pending requests with ac
         ->assertSee('SM-014')
         ->assertSee('Buka Absensi')
         ->assertSee('sanmal-week-rhythm-dot', false)
-        ->assertSee('Perlu ditindaklanjuti');
+        ->assertSee('Perlu ditindaklanjuti')
+        ->assertDontSee(route('koreksi-absensi.create'), false);
 });

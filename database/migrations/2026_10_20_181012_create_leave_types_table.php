@@ -13,6 +13,7 @@ return new class extends Migration
             $table->id();
             $table->string('code', 30)->unique();
             $table->string('name');
+            $table->string('daily_status', 20)->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

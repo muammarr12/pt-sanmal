@@ -66,4 +66,10 @@ test('admin action queue lists four request types without the duplicate needs-re
     $xpath = new DOMXPath($document);
 
     expect($xpath->query('//nav[@aria-label="Antrean tindakan"]/a')->length)->toBe(4);
+
+    $response
+        ->assertSee(route('admin.pengajuan', ['tab' => 'permohonan', 'status' => 'pending']))
+        ->assertSee(route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']))
+        ->assertSee(route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending']))
+        ->assertSee(route('admin.pengajuan', ['tab' => 'reset-password', 'status' => 'pending']));
 });

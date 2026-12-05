@@ -74,8 +74,14 @@ return new class extends Migration
             $table->foreignId('session_anchor_id')->nullable()
                 ->constrained('attendance_records')->restrictOnDelete();
 
+            $table->string('kind', 30)->default('time_correction')->index();
             $table->string('requested_type', 20);
             $table->timestamp('requested_recorded_at');
+            $table->timestamp('requested_clock_out_at')->nullable();
+            $table->string('work_type', 20)->nullable();
+            $table->foreignId('location_id')->nullable()->constrained('locations')->restrictOnDelete();
+            $table->foreignId('project_id')->nullable()->constrained('projects')->restrictOnDelete();
+            $table->string('timezone', 50)->nullable();
             $table->date('attendance_date');
             $table->text('reason');
             $table->string('attachment_path')->nullable();

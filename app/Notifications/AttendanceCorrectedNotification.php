@@ -23,14 +23,21 @@ class AttendanceCorrectedNotification extends Notification
         $isDaily = $this->correction instanceof DailyStatusCorrection;
         $correction = $this->correction ?? new DailyStatusCorrection(['reason' => $this->reason]);
 
+        $date = $correction->attendance_date instanceof \DateTimeInterface
+            ? $correction->attendance_date->format('Y-m-d')
+            : ($correction->attendance_date !== null ? (string) $correction->attendance_date : null);
+
         return [
             'title' => 'Absensi Anda dikoreksi administrator',
             'message' => $this->message($isDaily, $correction),
             'type' => 'attendance_corrected',
             'correction_type' => $isDaily ? 'status_harian' : 'stempel_absensi',
+            'attendance_date' => $date,
             'corrected_at' => ($correction->reviewed_at ?? $correction->created_at)?->toISOString(),
             'reason' => $correction->reason ?? $this->reason,
-            'url' => route('absensi'),
+            'url' => $date !== null
+                ? route('riwayat-absensi.index', ['from' => $date, 'to' => $date])
+                : route('riwayat-absensi.index'),
         ];
     }
 

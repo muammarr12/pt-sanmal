@@ -112,7 +112,7 @@
                                 <h2 id="recent-attendance-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">{{ __('Aktivitas absensi terbaru') }}</h2>
                                 <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Catatan masuk, lembur, dan pulang yang tercatat hari ini') }}</p>
                             </div>
-                            <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" wire:navigate class="sanmal-link shrink-0 text-sm font-semibold">
+                            <a href="{{ route('admin.kehadiran', ['dateFrom' => $todayDate, 'dateTo' => $todayDate]) }}" wire:navigate class="sanmal-link shrink-0 text-sm font-semibold">
                                 {{ __('Buka daftar') }}
                             </a>
                         </div>
@@ -206,7 +206,7 @@
                                 <span class="sanmal-numeric text-[var(--sanmal-text-muted)]">
                                     {{ __('Menampilkan :shown dari :total pegawai', ['shown' => ($attentionEmployees ?? collect())->count(), 'total' => $attentionTotal ?? 0]) }}
                                 </span>
-                                <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" wire:navigate class="sanmal-link font-semibold">
+                                <a href="{{ route('admin.rekap-harian', ['date' => $todayDate, 'activity' => 'needs_attention']) }}" wire:navigate class="sanmal-link font-semibold">
                                     {{ __('Lihat rekap') }}
                                 </a>
                             </div>
@@ -418,7 +418,7 @@
 
                             <div class="mt-4 grid grid-cols-3 gap-2.5">
                                 <a
-                                    href="{{ route('koreksi-absensi.create') }}"
+                                    href="{{ route('riwayat-absensi.index') }}"
                                     wire:navigate
                                     @class([
                                         'sanmal-employee-interactive-tile flex min-w-0 flex-col items-center justify-center rounded-xl px-2.5 py-3 text-center',
@@ -446,7 +446,7 @@
                                 </a>
 
                                 <a
-                                    href="{{ route('permohonan.index') }}"
+                                    href="{{ $pending['leave'] > 0 ? route('permohonan.index', ['status' => 'pending']) : route('permohonan.index') }}"
                                     wire:navigate
                                     @class([
                                         'sanmal-employee-interactive-tile flex min-w-0 flex-col items-center justify-center rounded-xl px-2.5 py-3 text-center',

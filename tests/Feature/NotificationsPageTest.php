@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\DailyAttendanceStatus;
 use App\Enums\UserRole;
+use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\User;
+use App\Notifications\AttendanceCorrectedNotification;
 use Illuminate\Support\Str;
 
 test('notifications page renders employee dialect', function () {
@@ -115,4 +118,78 @@ test('notification pagination appears when the inbox spans multiple pages', func
         ->get(route('notifikasi.index'))
         ->assertOk()
         ->assertSee('aria-label="Navigasi halaman"', false);
+});
+
+test('attendance corrected notification redirects to attendance history on the corrected date', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $employee = Employee::create(['user_id' => $user->id]);
+
+    $correction = DailyStatusCorrection::create([
+        'employee_id' => $employee->id,
+        'attendance_date' => '2026-12-02',
+        'status' => DailyAttendanceStatus::Present,
+        'reason' => 'Dikonfirmasi supervisor.',
+        'created_by' => $user->id,
+    ]);
+
+    $user->notify(new AttendanceCorrectedNotification($correction));
+    $notification = $user->notifications()->firstOrFail();
+
+    $this->actingAs($user)
+        ->patch(route('notifikasi.read', $notification))
+        ->assertRedirect(route('riwayat-absensi.index', ['from' => '2026-12-02', 'to' => '2026-12-02']));
+});
+
+test('opening a notification without an explicit url redirects based on notification context and role', function () {
+    $employeeUser = User::factory()->create();
+    $employeeUser->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    Employee::create(['user_id' => $employeeUser->id]);
+
+    $leaveNotif = $employeeUser->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'leave.approved',
+        'data' => ['title' => 'Pengajuan cuti disetujui'],
+        'read_at' => null,
+    ]);
+
+    $this->actingAs($employeeUser)
+        ->patch(route('notifikasi.read', $leaveNotif))
+        ->assertRedirect(route('permohonan.index'));
+
+    $findingNotif = $employeeUser->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'attendance.finding',
+        'data' => ['title' => 'Absensi perlu klarifikasi', 'attendance_date' => '2026-10-14'],
+        'read_at' => null,
+    ]);
+
+    $this->actingAs($employeeUser)
+        ->patch(route('notifikasi.read', $findingNotif))
+        ->assertRedirect(route('riwayat-absensi.index', ['from' => '2026-10-14', 'to' => '2026-10-14']));
+
+    $adminUser = User::factory()->create();
+    $adminUser->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $overtimeNotif = $adminUser->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'overtime.pending',
+        'data' => ['title' => 'Pengajuan lembur baru'],
+        'read_at' => null,
+    ]);
+
+    $this->actingAs($adminUser)
+        ->patch(route('notifikasi.read', $overtimeNotif))
+        ->assertRedirect(route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']));
+
+    $correctionNotif = $adminUser->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'attendance_correction.pending',
+        'data' => ['title' => 'Koreksi absensi menunggu'],
+        'read_at' => null,
+    ]);
+
+    $this->actingAs($adminUser)
+        ->patch(route('notifikasi.read', $correctionNotif))
+        ->assertRedirect(route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending']));
 });

@@ -28,7 +28,7 @@
         </div>
         <nav aria-label="{{ __('Antrean tindakan') }}" class="flex-1 divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
             <a
-                href="{{ route('admin.permohonan.index', ['status' => 'pending']) }}"
+                href="{{ route('admin.pengajuan', ['tab' => 'permohonan', 'status' => 'pending']) }}"
                 wire:navigate
                 class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
                 x-bind:class="pendingLeave === 0 ? 'opacity-75 hover:opacity-100' : ''"
@@ -54,7 +54,7 @@
             </a>
 
             <a
-                href="{{ route('admin.lembur.index', ['status' => 'pending']) }}"
+                href="{{ route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']) }}"
                 wire:navigate
                 class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
                 x-bind:class="pendingOvertime === 0 ? 'opacity-75 hover:opacity-100' : ''"
@@ -80,7 +80,7 @@
             </a>
 
             <a
-                href="{{ route('admin.koreksi-absensi.index') }}"
+                href="{{ route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending']) }}"
                 wire:navigate
                 class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
                 x-bind:class="pendingCorrections === 0 ? 'opacity-75 hover:opacity-100' : ''"
@@ -106,7 +106,7 @@
             </a>
 
             <a
-                href="{{ route('admin.permintaan-reset-password.index') }}"
+                href="{{ route('admin.pengajuan', ['tab' => 'reset-password', 'status' => 'pending']) }}"
                 wire:navigate
                 class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
                 x-bind:class="pendingPasswordResets === 0 ? 'opacity-75 hover:opacity-100' : ''"
