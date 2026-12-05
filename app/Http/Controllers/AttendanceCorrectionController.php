@@ -26,6 +26,11 @@ use Illuminate\View\View;
 
 class AttendanceCorrectionController extends Controller
 {
+    public function __construct(
+        private readonly AttendanceSessionQuery $attendanceSessionQuery,
+        private readonly ForgottenAttendanceRules $forgottenAttendanceRules,
+    ) {}
+
     public function create(Request $request): View
     {
         $employee = $request->user()->employee;
@@ -40,7 +45,7 @@ class AttendanceCorrectionController extends Controller
                 ->whereIn('type', [AttendanceType::ClockIn, AttendanceType::OvertimeStart, AttendanceType::ClockOut])
                 ->firstOrFail();
         } elseif ($request->filled('session')) {
-            $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
+            $openSession = $this->attendanceSessionQuery->openSession($employee);
             abort_unless($openSession !== null && $openSession->id === (int) $request->query('session'), 404);
             $forgotSession = $openSession;
         }
@@ -96,10 +101,9 @@ class AttendanceCorrectionController extends Controller
             }
 
             $resolvedWorkType = WorkType::from($data['work_type']);
-            $sessionQuery = app(AttendanceSessionQuery::class);
 
             if ($resolvedWorkType === WorkType::Office) {
-                $location = $sessionQuery->officeLocations()->whereKey($data['location_id'] ?? null)->first();
+                $location = $this->attendanceSessionQuery->officeLocations()->whereKey($data['location_id'] ?? null)->first();
                 if ($location === null) {
                     throw ValidationException::withMessages([
                         'location_id' => 'Lokasi kantor tidak valid.',
@@ -107,7 +111,7 @@ class AttendanceCorrectionController extends Controller
                 }
                 $resolvedLocationId = $location->id;
             } else {
-                $project = $sessionQuery->availableProjects()->whereKey($data['project_id'] ?? null)->first();
+                $project = $this->attendanceSessionQuery->availableProjects()->whereKey($data['project_id'] ?? null)->first();
                 if ($project === null) {
                     throw ValidationException::withMessages([
                         'project_id' => 'Proyek tidak valid atau tidak tersedia untuk absensi.',
@@ -137,7 +141,7 @@ class AttendanceCorrectionController extends Controller
 
         if ($kind === AttendanceCorrectionKind::ForgotClockOut
             && ! config('attendance.allow_forgot_clock_out_when_active')
-            && app(AttendanceSessionQuery::class)->hasActiveSession(
+            && $this->attendanceSessionQuery->hasActiveSession(
                 $employee,
                 Str::before($data['requested_recorded_at_local'], 'T'),
             )) {
@@ -173,7 +177,7 @@ class AttendanceCorrectionController extends Controller
 
                     $attendanceDate = $requestedAt->setTimezone($data['timezone'])->toDateString();
 
-                    app(ForgottenAttendanceRules::class)->assertFullDay(
+                    $this->forgottenAttendanceRules->assertFullDay(
                         $employee,
                         $requestedAt,
                         $requestedOut,
@@ -223,7 +227,7 @@ class AttendanceCorrectionController extends Controller
                         ->firstOrFail();
 
                     if ($record === null && $kind === AttendanceCorrectionKind::ForgotClockOut) {
-                        if (app(AttendanceSessionQuery::class)->openSession($employee)?->id !== $anchor->id) {
+                        if ($this->attendanceSessionQuery->openSession($employee)?->id !== $anchor->id) {
                             throw ValidationException::withMessages([
                                 'session_anchor_id' => 'Sesi ini tidak lagi menjadi sesi absensi yang terbuka.',
                             ]);
@@ -238,7 +242,7 @@ class AttendanceCorrectionController extends Controller
                     }
 
                     if ($kind === AttendanceCorrectionKind::ForgotOvertimeStart) {
-                        app(ForgottenAttendanceRules::class)->assertOvertimeStart($employee, $anchor, $requestedAt);
+                        $this->forgottenAttendanceRules->assertOvertimeStart($employee, $anchor, $requestedAt);
                     } else {
                         $timeline = new AttendanceSessionTimeline;
                         match ($data['requested_type']) {

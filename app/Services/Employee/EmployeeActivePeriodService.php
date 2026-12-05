@@ -67,10 +67,10 @@ class EmployeeActivePeriodService
 
         $activeIds = [];
         foreach ($allPeriods as $period) {
-            $startedAt = $period->started_at?->toDateString();
+            $startedAt = $period->started_at->toDateString();
             $endedAt = $period->ended_at?->toDateString();
 
-            if ($startedAt === null || $startedAt > $rangeEnd) {
+            if ($startedAt > $rangeEnd) {
                 continue;
             }
 

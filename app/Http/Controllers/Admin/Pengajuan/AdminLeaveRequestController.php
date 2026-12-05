@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers\Admin\Pengajuan;
 
+use App\Actions\Leave\DecideLeaveRequest;
 use App\Enums\LeaveRequestStatus;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\LeaveRequest;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -40,68 +38,21 @@ class AdminLeaveRequestController extends Controller
         return Storage::disk('local')->download($leaveRequest->attachment_path);
     }
 
-    public function decide(Request $request, LeaveRequest $leaveRequest): RedirectResponse
+    public function decide(Request $request, LeaveRequest $leaveRequest, DecideLeaveRequest $action): RedirectResponse
     {
         $validated = $request->validate([
             'decision' => ['required', 'in:approved,rejected'],
             'decision_note' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $decision = LeaveRequestStatus::from($validated['decision']);
-
-        DB::transaction(function () use ($request, $leaveRequest, $decision, $validated): void {
-            $locked = LeaveRequest::query()->with('employee.user')->whereKey($leaveRequest->id)->lockForUpdate()->firstOrFail();
-
-            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat memproses permohonan milik sendiri.');
-
-            if (! $locked->isPending()) {
-                abort(422, 'Permohonan sudah diproses dan tidak dapat diputuskan kembali.');
-            }
-
-            $old = [
-                'status' => $this->enumValue($locked->status),
-                'decided_by' => $locked->decided_by,
-                'decided_at' => $locked->decided_at
-                    ? Carbon::parse($locked->decided_at)->toISOString()
-                    : null,
-                'decision_note' => $locked->decision_note,
-            ];
-
-            $locked->update([
-                'status' => $decision,
-                'decided_by' => $request->user()->id,
-                'decided_at' => now(),
-                'decision_seen_at' => null,
-                'decision_note' => $validated['decision_note'] ?? null,
-            ]);
-
-            AuditLog::record(
-                auditable: $locked,
-                action: 'leave.'.$decision->value,
-                oldValues: $old,
-                newValues: [
-                    'status' => $this->enumValue($locked->status),
-                    'decided_by' => $locked->decided_by,
-                    'decided_at' => $locked->decided_at
-                        ? Carbon::parse($locked->decided_at)->toISOString()
-                        : null,
-                    'decision_note' => $locked->decision_note,
-                ],
-                userId: $request->user()->id,
-            );
-        });
+        $action->handle(
+            leaveRequest: $leaveRequest,
+            reviewer: $request->user(),
+            decision: LeaveRequestStatus::from($validated['decision']),
+            decisionNote: $validated['decision_note'] ?? null,
+        );
 
         return redirect()->route('admin.permohonan.show', $leaveRequest)
             ->with('status', 'Keputusan permohonan berhasil disimpan.');
-    }
-
-    /**
-     * Return the scalar value for enum-cast attributes used in audit snapshots.
-     */
-    private function enumValue(mixed $value): string
-    {
-        return $value instanceof \BackedEnum
-            ? (string) $value->value
-            : (string) $value;
     }
 }

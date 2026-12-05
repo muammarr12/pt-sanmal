@@ -18,13 +18,17 @@ class CreateOvertimeRequest
     /** Maximum delay for linking a planned overtime request to an open attendance session. */
     private const SESSION_LINK_WINDOW_HOURS = 24;
 
+    public function __construct(
+        private readonly AttendanceSessionQuery $attendanceSessionQuery,
+    ) {}
+
     public function handle(Employee $employee, ?string $reason, string $scheduledStartLocal): OvertimeRequest
     {
         return DB::transaction(function () use ($employee, $reason, $scheduledStartLocal) {
             Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
 
             // Jadwal hanya menyimpan waktu mulai. Waktu selesai berasal dari clock-out aktual.
-            $openSession = app(AttendanceSessionQuery::class)->openSession($employee);
+            $openSession = $this->attendanceSessionQuery->openSession($employee);
             $timezone = $openSession?->timezone ?: RecordAttendance::DEFAULT_TIMEZONE;
 
             try {
@@ -39,7 +43,7 @@ class CreateOvertimeRequest
 
             if (
                 ! $openSession
-                && app(AttendanceSessionQuery::class)->hasClockInOnDate($employee, $scheduledStart->toDateString())
+                && $this->attendanceSessionQuery->hasClockInOnDate($employee, $scheduledStart->toDateString())
             ) {
                 $this->fail('form', 'Sesi absensi pada tanggal tersebut sudah digunakan dan ditutup. Pengajuan lembur harus dibuat sebelum sesi berakhir.');
             }

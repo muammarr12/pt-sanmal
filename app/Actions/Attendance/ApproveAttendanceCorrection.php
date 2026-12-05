@@ -26,7 +26,7 @@ class ApproveAttendanceCorrection
      */
     public function handle(AttendanceCorrection $correction, User $reviewer, string $decision, ?string $reviewNote = null): array
     {
-        return DB::transaction(function () use ($correction, $reviewer, $decision, $reviewNote): array {
+        [$summary, $employee, $locked] = DB::transaction(function () use ($correction, $reviewer, $decision, $reviewNote): array {
             $employee = Employee::query()->whereKey($correction->employee_id)->lockForUpdate()->firstOrFail();
             $locked = AttendanceCorrection::query()->whereKey($correction->id)->lockForUpdate()->firstOrFail();
 
@@ -74,8 +74,6 @@ class ApproveAttendanceCorrection
                 $summary = array_merge($summary, $outcome->summary ?? []);
             }
 
-            $employee->user?->notify(new AttendanceCorrectedNotification($locked));
-
             AuditLog::record(
                 auditable: $locked,
                 action: 'attendance_correction.'.$decision,
@@ -91,8 +89,12 @@ class ApproveAttendanceCorrection
                 userId: $reviewer->id,
             );
 
-            return $summary;
+            return [$summary, $employee, $locked];
         });
+
+        $employee->user?->notify(new AttendanceCorrectedNotification($locked));
+
+        return $summary;
     }
 
     private function handlerFor(AttendanceCorrection $correction): AttendanceCorrectionHandler

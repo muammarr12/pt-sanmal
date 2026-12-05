@@ -29,7 +29,7 @@ class RefreshOvertimeStates extends Command
             ->orderBy('id')
             ->chunkById(100, function ($requests): void {
                 foreach ($requests as $request) {
-                    DB::transaction(function () use ($request): void {
+                    $notifiable = DB::transaction(function () use ($request): ?OvertimeRequest {
                         $locked = OvertimeRequest::query()
                             ->whereKey($request->id)
                             ->lockForUpdate()
@@ -41,11 +41,9 @@ class RefreshOvertimeStates extends Command
                             || $locked->reminder_sent_at !== null
                             || $locked->scheduled_start_at->lte(now())
                             || $locked->scheduled_start_at->gt(now()->addMinutes(15))) {
-                            return;
+                            return null;
                         }
 
-                        $locked->loadMissing('employee.user');
-                        $locked->employee?->user?->notify(new OvertimeScheduleNotification($locked, 'reminder'));
                         $locked->update(['reminder_sent_at' => now()]);
 
                         AuditLog::record(
@@ -53,7 +51,11 @@ class RefreshOvertimeStates extends Command
                             action: 'overtime.reminder_sent',
                             newValues: ['reminder_sent_at' => $locked->reminder_sent_at?->toISOString()],
                         );
+
+                        return $locked->loadMissing('employee.user');
                     });
+
+                    $notifiable?->employee?->user?->notify(new OvertimeScheduleNotification($notifiable, 'reminder'));
                 }
             });
 
@@ -66,7 +68,7 @@ class RefreshOvertimeStates extends Command
             ->orderBy('id')
             ->chunkById(100, function ($requests): void {
                 foreach ($requests as $request) {
-                    DB::transaction(function () use ($request): void {
+                    $notifiable = DB::transaction(function () use ($request): ?OvertimeRequest {
                         $locked = OvertimeRequest::query()
                             ->whereKey($request->id)
                             ->lockForUpdate()
@@ -78,7 +80,7 @@ class RefreshOvertimeStates extends Command
                             || $locked->scheduled_start_at->isFuture()
                             || $locked->start_due_notified_at !== null
                             || $locked->start_record_id !== null) {
-                            return;
+                            return null;
                         }
 
                         $oldState = $locked->state->value;
@@ -86,9 +88,6 @@ class RefreshOvertimeStates extends Command
                             'state' => OvertimeState::AwaitingPhoto,
                             'start_due_notified_at' => now(),
                         ]);
-
-                        $locked->loadMissing('employee.user');
-                        $locked->employee?->user?->notify(new OvertimeScheduleNotification($locked, 'due'));
 
                         AuditLog::record(
                             auditable: $locked,
@@ -99,7 +98,11 @@ class RefreshOvertimeStates extends Command
                                 'start_due_notified_at' => $locked->start_due_notified_at?->toISOString(),
                             ],
                         );
+
+                        return $locked->loadMissing('employee.user');
                     });
+
+                    $notifiable?->employee?->user?->notify(new OvertimeScheduleNotification($notifiable, 'due'));
                 }
             });
 

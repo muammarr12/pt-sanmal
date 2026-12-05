@@ -19,74 +19,22 @@ use App\Support\Attendance\AttendanceSessionTimeline;
 use App\Support\Attendance\TimestampCorrectionRules;
 use App\Support\Reporting\AsyncExportDispatcher;
 use App\Support\Reporting\EmptyExportGuard;
-use App\Support\Reporting\ExportRangeOptions;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminDailyAttendanceController extends Controller
 {
-    public function daily(Request $request, DailyAttendanceReportQueryService $reportQuery): View
-    {
-        $validated = validator([
-            'date' => $request->query('date', now(config('sanmal.reporting_timezone'))->toDateString()),
-            'q' => $request->query('q'),
-            'status' => $request->query('status'),
-            'activity' => $request->query('activity'),
-        ], [
-            'date' => ['required', 'date_format:Y-m-d'],
-            'q' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(DailyAttendanceStatus::class)],
-            'activity' => ['nullable', Rule::in(['all', 'needs_attention'])],
-        ])->validate();
-
-        $date = (string) $validated['date'];
-        $search = trim((string) ($validated['q'] ?? ''));
-        $search = $search !== '' ? $search : null;
-        $status = isset($validated['status']) ? (string) $validated['status'] : null;
-        $activity = (string) ($validated['activity'] ?? 'all');
-
-        $report = $reportQuery->build($date, $search, $status, $activity);
-
-        $perPage = 50;
-        $page = LengthAwarePaginator::resolveCurrentPage();
-        $rows = new LengthAwarePaginator(
-            $report['rows']->forPage($page, $perPage)->values(),
-            $report['rows']->count(),
-            $perPage,
-            $page,
-            [
-                'path' => LengthAwarePaginator::resolveCurrentPath(),
-                'query' => array_merge($request->query(), ['date' => $date]),
-            ],
-        );
-
-        $selected = Carbon::parse($date, config('sanmal.reporting_timezone'));
-        $exportOptions = ExportRangeOptions::make(
-            'admin.rekap-harian.export',
-            subject: 'rekap absensi harian seluruh pegawai',
-            customFrom: $selected->copy()->startOfMonth()->toDateString(),
-            customTo: $selected->copy()->endOfMonth()->toDateString(),
-            customLabel: __('Bulan dari tanggal terpilih'),
-            customDescription: 'Rekap harian seluruh pegawai untuk '.$selected->translatedFormat('F Y').'.',
-        );
-
-        $metrics = $report['metrics'];
-        $filters = [
-            'q' => $search,
-            'status' => $status,
-            'activity' => $activity,
-        ];
-
-        return view('pages::admin.rekap-harian', compact('date', 'rows', 'exportOptions', 'metrics', 'filters'));
-    }
+    public function __construct(
+        private readonly AttendanceReportBuilder $attendanceReportBuilder,
+        private readonly TimestampCorrectionRules $timestampCorrectionRules,
+        private readonly AttendanceCorrectionSideEffects $correctionSideEffects,
+    ) {}
 
     public function correctDailyStatus(Request $request): RedirectResponse
     {
@@ -99,8 +47,8 @@ class AdminDailyAttendanceController extends Controller
 
         $status = DailyAttendanceStatus::from($validated['status']);
 
-        DB::transaction(function () use ($request, $validated, $status): void {
-            $employee = Employee::query()->findOrFail((int) $validated['employee_id']);
+        [$employee, $correction] = DB::transaction(function () use ($request, $validated, $status): array {
+            $employee = Employee::query()->with('user')->findOrFail((int) $validated['employee_id']);
             abort_if($employee->user_id === $request->user()->id, 403, 'Anda tidak dapat mengoreksi status kehadiran milik sendiri.');
             $date = $validated['attendance_date'];
 
@@ -140,8 +88,10 @@ class AdminDailyAttendanceController extends Controller
                 userId: $request->user()->id,
             );
 
-            $employee->user->notify(new AttendanceCorrectedNotification($correction));
+            return [$employee, $correction];
         });
+
+        $employee->user?->notify(new AttendanceCorrectedNotification($correction));
 
         return redirect()->route('admin.rekap-harian', ['date' => $validated['attendance_date']])
             ->with('status', 'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.');
@@ -211,7 +161,7 @@ class AdminDailyAttendanceController extends Controller
             ->whereIn('id', $employeeIds)
             ->with(['user', 'title']);
 
-        $builder = app(AttendanceReportBuilder::class);
+        $builder = $this->attendanceReportBuilder;
 
         $workbook = $builder->build(
             $employeeQuery,
@@ -248,7 +198,7 @@ class AdminDailyAttendanceController extends Controller
 
         abort_unless(in_array($record->type, [AttendanceType::ClockIn, AttendanceType::OvertimeStart, AttendanceType::ClockOut], true), 422);
 
-        $summary = DB::transaction(function () use ($request, $record, $validated): array {
+        [$summary, $locked, $correction] = DB::transaction(function () use ($request, $record, $validated): array {
             Employee::query()->whereKey($record->employee_id)->lockForUpdate()->firstOrFail();
 
             $locked = AttendanceRecord::query()
@@ -263,17 +213,17 @@ class AdminDailyAttendanceController extends Controller
             abort_if($correctedAt->isFuture(), 422, 'Timestamp koreksi tidak boleh berada di masa depan.');
 
             $previousEffectiveAt = $locked->effectiveRecordedAt();
-            $anchor = app(TimestampCorrectionRules::class)->resolveSessionAnchor($locked->employee_id, $locked);
+            $anchor = $this->timestampCorrectionRules->resolveSessionAnchor($locked->employee_id, $locked);
 
             $timeline = new AttendanceSessionTimeline;
 
             if ($locked->type === AttendanceType::ClockIn) {
-                app(TimestampCorrectionRules::class)->assertNoClockInDateConflict($locked->employee_id, $locked->id, $correctedAt);
+                $this->timestampCorrectionRules->assertNoClockInDateConflict($locked->employee_id, $locked->id, $correctedAt);
                 $timeline->assertClockIn($anchor, $correctedAt);
             } elseif ($locked->type === AttendanceType::OvertimeStart) {
                 $timeline->assertOvertimeStart($anchor, $correctedAt);
             } else {
-                app(TimestampCorrectionRules::class)->assertNoOtherClockOut($anchor, $locked->id);
+                $this->timestampCorrectionRules->assertNoOtherClockOut($anchor, $locked->id);
                 $timeline->assertClockOut($anchor, $correctedAt);
             }
 
@@ -349,11 +299,12 @@ class AdminDailyAttendanceController extends Controller
                 userId: $request->user()->id,
             );
 
-            $locked->employee->user?->notify(new AttendanceCorrectedNotification($correction));
+            $summary = $this->correctionSideEffects->afterTimestampCorrected($locked, $correction, $request->user()->id);
 
-            return app(AttendanceCorrectionSideEffects::class)
-                ->afterTimestampCorrected($locked, $correction, $request->user()->id);
+            return [$summary, $locked, $correction];
         });
+
+        $locked->employee->user?->notify(new AttendanceCorrectedNotification($correction));
 
         $message = 'Timestamp efektif berhasil dikoreksi. Bukti waktu asli tetap tersimpan.';
         if ($summary['overtime_refinalized']) {
