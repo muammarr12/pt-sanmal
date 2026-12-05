@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\User;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use Carbon\Carbon;
@@ -23,7 +24,15 @@ function validEmployee(string $name): Employee
     $user = User::factory()->create(['name' => $name]);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
-    return Employee::query()->create(['user_id' => $user->id, 'joined_at' => '2026-10-01']);
+    $employee = Employee::query()->create(['user_id' => $user->id, 'joined_at' => '2026-10-01']);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-10-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
+
+    return $employee;
 }
 
 it('rekap harian tidak gagal ketika satu pegawai joined_at kosong', function () {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
@@ -51,7 +52,7 @@ it('recovers the existing superadmin without creating a second account and requi
         ->and($superadmin->email_verified_at)->toBeNull()
         ->and(Hash::check('RecoveredPassword123', $superadmin->password))->toBeTrue()
         ->and(User::query()->where('role', UserRole::Superadmin)->count())->toBe(1)
-        ->and($pendingReset->fresh()->status)->toBe('expired')
+        ->and($pendingReset->fresh()->status)->toBe(PasswordResetRequestStatus::Expired)
         ->and($pendingReset->fresh()->token_hash)->toBeNull();
 
     $this->assertDatabaseMissing('sessions', ['id' => 'superadmin-recovery-session']);

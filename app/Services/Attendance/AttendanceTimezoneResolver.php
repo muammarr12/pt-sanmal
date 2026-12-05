@@ -14,6 +14,19 @@ final class AttendanceTimezoneResolver
 {
     public const COMPANY_TIMEZONE = AppTimezone::Wita->value;
 
+    /**
+     * Empat zona waktu IANA kanonik Indonesia (termasuk Asia/Pontianak untuk WIB Kalimantan Barat/Tengah).
+     * Menolak identifier legacy (BC) seperti Asia/Ujung_Pandang.
+     *
+     * @var list<string>
+     */
+    private const CANONICAL_INDONESIAN_TIMEZONES = [
+        AppTimezone::Wib->value,
+        'Asia/Pontianak',
+        AppTimezone::Wita->value,
+        AppTimezone::Wit->value,
+    ];
+
     public function __construct(
         private readonly TimezoneIndonesia $indonesiaTimezone,
     ) {}
@@ -48,12 +61,11 @@ final class AttendanceTimezoneResolver
         try {
             $timezone = $this->indonesiaTimezone->at($latitude, $longitude);
 
-            // Sistem hanya mengizinkan WIB, WITA, atau WIT. Ini juga
-            // menolak identifier legacy (BC) seperti Asia/Ujung_Pandang.
+            // Sistem hanya mengizinkan zona waktu IANA kanonik Indonesia (WIB/WITA/WIT).
+            // Ini juga menolak identifier legacy (BC) seperti Asia/Ujung_Pandang.
             if (
                 ! is_string($timezone)
-                || ($resolved = AppTimezone::tryFromString($timezone)) === null
-                || $resolved === AppTimezone::Utc
+                || ! in_array($timezone, self::CANONICAL_INDONESIAN_TIMEZONES, true)
             ) {
                 return $this->fallback();
             }

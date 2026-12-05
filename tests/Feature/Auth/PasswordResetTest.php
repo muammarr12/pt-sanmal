@@ -219,7 +219,7 @@ test('employee request page and approved reset form are available in the account
 
     $this->get(route('password-reset.request.create'))
         ->assertOk()
-        ->assertSee('Ajukan reset password');
+        ->assertSee('Ajukan reset kata sandi');
 
     $user = passwordResetEmployee();
     $this->post(route('password-reset.request.store'), ['email' => $user->email]);
@@ -235,7 +235,7 @@ test('employee request page and approved reset form are available in the account
 
     $this->get(route('password-reset.show', ['token' => $token]))
         ->assertOk()
-        ->assertSee('Buat password baru');
+        ->assertSee('Buat kata sandi baru');
 });
 
 test('admin reset queue displays pending requests and decision controls', function () {
@@ -249,8 +249,8 @@ test('admin reset queue displays pending requests and decision controls', functi
         ->get(route('admin.pengajuan', ['tab' => 'reset-password']))
         ->assertOk()
         ->assertSee($user->email)
-        ->assertSee('Setujui & kirim tautan')
-        ->assertSee('Tolak permintaan');
+        ->assertSee('Menunggu')
+        ->assertSee('Buka detail');
 });
 
 test('password reset requests are additionally throttled per normalized email and IP', function () {

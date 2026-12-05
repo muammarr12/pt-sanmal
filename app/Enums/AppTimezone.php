@@ -106,6 +106,10 @@ enum AppTimezone: string
      */
     public static function abbreviationFor(?string $value): string
     {
+        if (trim((string) $value) === 'Asia/Pontianak') {
+            return 'WIB';
+        }
+
         $timezone = self::tryFromString($value);
 
         if ($timezone !== null) {
@@ -122,6 +126,10 @@ enum AppTimezone: string
      */
     public static function labelFor(?string $value): string
     {
+        if (trim((string) $value) === 'Asia/Pontianak') {
+            return 'WIB (Asia/Pontianak)';
+        }
+
         $timezone = self::tryFromString($value);
 
         if ($timezone !== null) {

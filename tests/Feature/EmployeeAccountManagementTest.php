@@ -86,6 +86,7 @@ test('superadmin can create an admin account with an admin-only position', funct
             'email' => 'admin.baru@example.test',
             'role' => 'admin',
             'position' => 'staff_administration',
+            'joined_at' => '2026-10-01',
             'employment_status' => 'permanent',
         ])
         ->assertRedirect();
@@ -347,7 +348,7 @@ test('email change clears previous email verification and notifies the old addre
             'employee_number' => $employee->employee_number,
             'phone' => $employee->phone,
             'position' => 'technician',
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])
@@ -374,7 +375,7 @@ test('superadmin can change an employee account role and role-specific position'
             'role' => 'admin',
             'position' => 'supervisor',
             'phone' => $employee->phone,
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])
@@ -405,7 +406,7 @@ test('superadmin can change an admin account back to employee with an employee p
             'role' => 'employee',
             'position' => 'project_coordinator',
             'phone' => $employee->phone,
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])
@@ -426,7 +427,7 @@ test('superadmin cannot save a position that belongs to a different role', funct
             'role' => 'admin',
             'position' => 'technician',
             'phone' => $employee->phone,
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])
@@ -447,7 +448,7 @@ test('admin cannot change account role even when role is submitted directly', fu
             'role' => 'admin',
             'position' => 'technician',
             'phone' => $employee->phone,
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])
@@ -473,7 +474,7 @@ test('superadmin cannot change their own role through employee management', func
             'role' => 'employee',
             'position' => 'technician',
             'phone' => null,
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])
@@ -493,7 +494,7 @@ test('superadmin cannot promote an account to the reserved superadmin role throu
             'role' => 'superadmin',
             'position' => 'technician',
             'phone' => $employee->phone,
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])
@@ -555,7 +556,7 @@ test('deactivation revokes activation and password reset tokens without deleting
             'employee_number' => $employee->employee_number,
             'phone' => $employee->phone,
             'position' => 'technician',
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => false,
             'employment_status' => 'permanent',
         ])
@@ -591,7 +592,7 @@ test('changing the email of a pending employee issues a new activation link to t
             'employee_number' => $employee->employee_number,
             'phone' => $employee->phone,
             'position' => 'technician',
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])
@@ -712,12 +713,12 @@ test('activation and first password change views render independently from email
 
     $this->get(route('employee-activation.show', ['token' => $token]))
         ->assertOk()
-        ->assertSee('Verifikasi email merupakan proses terpisah');
+        ->assertSee('Verifikasi email dilakukan setelah masuk');
 
     $this->actingAs($employee->user)
         ->get(route('account.password.first-change'))
         ->assertOk()
-        ->assertSee('Verifikasi email dilakukan terpisah');
+        ->assertSee('Verifikasi email dapat dilakukan setelah masuk');
 });
 
 test('employee number generation continues from EMP-99 to EMP-100', function () {
@@ -742,6 +743,7 @@ test('employee number generation continues from EMP-99 to EMP-100', function () 
             'email' => 'employee.99@example.test',
             'role' => 'employee',
             'position' => 'technician',
+            'joined_at' => '2026-10-01',
             'employment_status' => 'permanent',
         ])
         ->assertRedirect();
@@ -758,6 +760,7 @@ test('employee number generation continues from EMP-99 to EMP-100', function () 
             'email' => 'employee.100@example.test',
             'role' => 'employee',
             'position' => 'technician',
+            'joined_at' => '2026-10-01',
             'employment_status' => 'permanent',
         ])
         ->assertRedirect();
@@ -792,7 +795,7 @@ test('employee number cannot be changed through the employee update request', fu
             'employee_number' => 'EMP-88',
             'phone' => $employee->phone,
             'position' => 'technician',
-            'joined_at' => null,
+            'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
         ])

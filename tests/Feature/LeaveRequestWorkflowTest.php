@@ -49,7 +49,8 @@ it('renders responsive admin leave-request cards and status quick filters', func
         ->assertSee('Filter cepat status')
         ->assertSee('md:hidden', false)
         ->assertSee('hidden overflow-hidden md:block', false)
-        ->assertSee('Daftar permohonan; geser horizontal untuk melihat seluruh kolom', false)
+        ->assertSee('aria-labelledby="admin-pengajuan-table-caption"', false)
+        ->assertSee('Daftar pengajuan')
         ->assertSee('Buka detail')
         ->assertSee('Menunggu');
 });
@@ -166,11 +167,12 @@ it('lets an employee submit a leave request for their own profile', function () 
     $user = createUserWithRole(UserRole::Employee);
     createEmployeeFor($user);
     $type = LeaveType::create(['code' => 'izin', 'name' => 'Izin', 'is_active' => true]);
+    $today = now(config('sanmal.reporting_timezone'))->startOfMonth()->addDay();
 
     $response = $this->actingAs($user)->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,
-        'start_date' => '2026-11-02',
-        'end_date' => '2026-11-03',
+        'start_date' => $today->toDateString(),
+        'end_date' => $today->copy()->addDay()->toDateString(),
         'reason' => 'Keperluan keluarga.',
     ]);
 
@@ -378,10 +380,12 @@ it('accepts an optional leave attachment up to 1 MB and stores it on the local d
     Storage::fake('s3');
     config(['filesystems.default' => 's3']);
 
+    $requestDate = now(config('sanmal.reporting_timezone'))->startOfMonth()->addDays(10)->toDateString();
+
     $this->actingAs($user)->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,
-        'start_date' => '2026-11-20',
-        'end_date' => '2026-11-20',
+        'start_date' => $requestDate,
+        'end_date' => $requestDate,
         'reason' => 'Keperluan keluarga dengan bukti pendukung.',
         'attachment' => UploadedFile::fake()->create('bukti.pdf', 1024, 'application/pdf'),
     ])->assertRedirect(route('permohonan.index'));
