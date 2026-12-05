@@ -17,7 +17,7 @@
 <section
     aria-labelledby="attendance-overview-heading"
     data-test="admin-operational-hero"
-    class="xl:h-full"
+    class="min-w-0 xl:h-full"
     x-data="employeeDashboardClock({ timezone: @js($reportingTimezone) })"
 >
     <div class="flex h-full flex-col overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-card dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">

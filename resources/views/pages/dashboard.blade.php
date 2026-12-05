@@ -72,6 +72,7 @@
                     :href="route('admin.pengajuan')"
                     variant="outline"
                     icon="inbox-stack"
+                    class="w-full justify-center sm:flex-1 md:w-auto md:flex-none"
                     wire:navigate
                 >
                     {{ __('Pusat Pengajuan') }}
@@ -80,13 +81,14 @@
                     :href="route('admin.rekap-harian', ['date' => $todayDate])"
                     variant="primary"
                     icon="calendar"
+                    class="w-full justify-center sm:flex-1 md:w-auto md:flex-none"
                     wire:navigate
                 >
                     {{ __('Lihat kehadiran hari ini') }}
                 </x-ui.button>
             </x-ui.page-header>
 
-            <div class="grid gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.45fr)_minmax(20rem,0.9fr)]">
+            <div class="grid min-w-0 grid-cols-1 gap-4 xl:items-stretch xl:grid-cols-[minmax(0,1.45fr)_minmax(20rem,0.9fr)]">
                 <x-admin.operational-hero
                     :today-date="$todayDate"
                     :active-employees="$activeEmployees"
@@ -107,7 +109,7 @@
                 />
             </div>
 
-            <div class="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(19rem,0.85fr)]">
+            <div class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(19rem,0.85fr)]">
                 <section aria-labelledby="recent-attendance-heading" class="min-w-0">
                     <x-ui.card padding="p-0" class="overflow-hidden rounded-xl border border-sanmal-border dark:border-sanmal-border-dark">
                         <div class="flex flex-col gap-2 border-b border-sanmal-border px-5 py-4 dark:border-sanmal-border-dark sm:flex-row sm:items-center sm:justify-between">

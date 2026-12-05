@@ -5,9 +5,9 @@
     'pendingPasswordResets' => 0,
 ])
 
-<section aria-labelledby="admin-queue-heading" class="xl:h-full">
-    <div class="flex h-full flex-col overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-card dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
-        <div class="flex items-center justify-between gap-3 border-b border-sanmal-border px-5 py-4 dark:border-sanmal-border-dark">
+<section aria-labelledby="admin-queue-heading" class="min-w-0 xl:h-full">
+    <div class="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-card dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-sanmal-border px-4 py-4 dark:border-sanmal-border-dark sm:px-5">
             <div class="min-w-0">
                 <h2 id="admin-queue-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">{{ __('Antrean tindakan') }}</h2>
                 <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Butuh keputusan') }}</p>
@@ -30,7 +30,7 @@
             <a
                 href="{{ route('admin.pengajuan', ['tab' => 'permohonan', 'status' => 'pending']) }}"
                 wire:navigate
-                class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
+                class="group flex min-w-0 items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none sm:px-5"
                 x-bind:class="pendingLeave === 0 ? 'opacity-75 hover:opacity-100' : ''"
             >
                 <span
@@ -56,7 +56,7 @@
             <a
                 href="{{ route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']) }}"
                 wire:navigate
-                class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
+                class="group flex min-w-0 items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none sm:px-5"
                 x-bind:class="pendingOvertime === 0 ? 'opacity-75 hover:opacity-100' : ''"
             >
                 <span
@@ -82,7 +82,7 @@
             <a
                 href="{{ route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending']) }}"
                 wire:navigate
-                class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
+                class="group flex min-w-0 items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none sm:px-5"
                 x-bind:class="pendingCorrections === 0 ? 'opacity-75 hover:opacity-100' : ''"
             >
                 <span
@@ -108,7 +108,7 @@
             <a
                 href="{{ route('admin.pengajuan', ['tab' => 'reset-password', 'status' => 'pending']) }}"
                 wire:navigate
-                class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
+                class="group flex min-w-0 items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none sm:px-5"
                 x-bind:class="pendingPasswordResets === 0 ? 'opacity-75 hover:opacity-100' : ''"
             >
                 <span
@@ -132,7 +132,7 @@
             </a>
         </nav>
 
-        <div class="flex items-center justify-between gap-2 border-t border-sanmal-border bg-sanmal-surface-primary px-5 py-3 text-xs dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border bg-sanmal-surface-primary px-4 py-3 text-xs dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60 sm:px-5">
             <span class="text-[var(--sanmal-text-muted)]">{{ __('Semua jenis pengajuan') }}</span>
             <a href="{{ route('admin.pengajuan') }}" wire:navigate class="sanmal-link font-semibold">{{ __('Buka pusat pengajuan') }}</a>
         </div>

@@ -26,7 +26,7 @@
 
 <div
     {{ $attributes->class([
-        "mx-auto flex w-full {$maxWidthClass} flex-col {$gapClass}",
+        "mx-auto flex w-full min-w-0 {$maxWidthClass} flex-col {$gapClass}",
     ]) }}
 >
     {{ $slot }}
