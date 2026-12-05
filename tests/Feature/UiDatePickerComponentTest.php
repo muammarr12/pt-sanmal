@@ -145,3 +145,23 @@ it('supports compact range formatting and hiding the today button in config', fu
         ->assertSee('\u0022compact\u0022:true', false)
         ->assertSee('\u0022showTodayButton\u0022:false', false);
 });
+
+it('renders a 24-hour datetime picker with deferred Livewire binding and preserves datetime-local format', function () {
+    $this->blade('
+        <x-ui.date-picker
+            mode="datetime"
+            name="overtimeStartAt"
+            start-model="overtimeStartAt"
+            label="Waktu mulai lembur"
+            value="2026-12-05T17:30"
+            required
+        />
+    ')
+        ->assertSee('Waktu mulai lembur')
+        ->assertSee('data-date-picker-mode="datetime"', false)
+        ->assertSee('name="overtimeStartAt"', false)
+        ->assertSee('value="2026-12-05T17:30"', false)
+        ->assertSee('wire:model="overtimeStartAt"', false)
+        ->assertDontSee('wire:model.live', false)
+        ->assertDontSee('type="datetime-local"', false);
+});

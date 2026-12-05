@@ -23,8 +23,8 @@
 ])
 
 @php
-    if (! in_array($mode, ['single', 'range'], true)) {
-        throw new \InvalidArgumentException('The date picker mode must be single or range.');
+    if (! in_array($mode, ['single', 'range', 'datetime'], true)) {
+        throw new \InvalidArgumentException('The date picker mode must be single, range, or datetime.');
     }
 
     if (blank($label)) {
@@ -39,8 +39,8 @@
         throw new \InvalidArgumentException('The range date picker requires distinct endpoint names.');
     }
 
-    if ($mode === 'single' && (filled($endName) || filled($endValue) || filled($endModel))) {
-        throw new \InvalidArgumentException('The single date picker does not accept range endpoint props.');
+    if ($mode !== 'range' && (filled($endName) || filled($endValue) || filled($endModel))) {
+        throw new \InvalidArgumentException('Only the range date picker accepts range endpoint props.');
     }
 
     if ($mode === 'range' && filled($startModel) && $startModel === $endModel) {
@@ -55,7 +55,11 @@
     $endValue = $mode === 'range' ? old($endName, $endValue ?? '') : '';
     $errorBag = $errors ?? null;
     $hasError = $showError && (($errorBag?->has($name) ?? false) || ($mode === 'range' && filled($endName) && ($errorBag?->has($endName) ?? false)));
-    $resolvedPlaceholder = $placeholder ?? ($mode === 'range' ? __('Pilih rentang tanggal') : __('Pilih tanggal'));
+    $resolvedPlaceholder = $placeholder ?? match ($mode) {
+        'range' => __('Pilih rentang tanggal'),
+        'datetime' => __('Pilih tanggal & jam'),
+        default => __('Pilih tanggal'),
+    };
     $pickerConfig = [
         'mode' => $mode,
         'startValue' => (string) $startValue,
@@ -65,7 +69,7 @@
         'startModel' => $startModel,
         'endModel' => $endModel,
         'rangeAction' => $rangeAction,
-        'calendarLabel' => $calendarLabel ?? $label ?? __('Pilih tanggal'),
+        'calendarLabel' => $calendarLabel ?? $label ?? ($mode === 'datetime' ? __('Pilih tanggal dan jam') : __('Pilih tanggal')),
         'calendarId' => $controlId.'-calendar',
         'serverInvalid' => $hasError,
         'compact' => (bool) $compact,
@@ -133,7 +137,7 @@
             name="{{ $name }}"
             value="{{ $startValue }}"
             @if (filled($startModel) && ! ($mode === 'range' && filled($rangeAction)))
-                @if ($mode === 'range')
+                @if ($mode === 'range' || $mode === 'datetime')
                     wire:model="{{ $startModel }}"
                 @else
                     wire:model.live="{{ $startModel }}"

@@ -15,27 +15,27 @@
         {{-- Header Identitas Pegawai --}}
         <x-ui.card as="header" padding="p-5 sm:p-6">
             <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex min-w-0 items-start gap-4">
+                <div class="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 sm:gap-y-2">
                     <x-ui.avatar
                         :name="$employee->user->name"
                         :initials="$employee->user->initials()"
                         :src="$employee->user->profilePhotoUrl()"
                         size="lg"
-                        class="shrink-0 ring-2 ring-sanmal-border dark:ring-sanmal-border-dark"
+                        class="shrink-0 ring-2 ring-sanmal-border dark:ring-sanmal-border-dark sm:row-span-2 sm:self-center"
                     />
 
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <x-ui.badge size="sm" color="neutral" class="sanmal-numeric">
-                                {{ $employee->employee_number ?: __('Belum ada nomor pegawai') }}
-                            </x-ui.badge>
-                            <x-ui.badge size="sm" :color="$employee->user->isAdmin() ? 'info' : 'neutral'">
-                                {{ $employee->user->role->label() }}
-                            </x-ui.badge>
-                            <x-admin.employee-status-badge :user="$employee->user" long />
-                        </div>
+                    <div class="flex min-w-0 flex-wrap items-center gap-2">
+                        <x-ui.badge size="sm" color="neutral" class="sanmal-numeric">
+                            {{ $employee->employee_number ?: __('Belum ada nomor pegawai') }}
+                        </x-ui.badge>
+                        <x-ui.badge size="sm" :color="$employee->user->isAdmin() ? 'info' : 'neutral'">
+                            {{ $employee->user->role->label() }}
+                        </x-ui.badge>
+                        <x-admin.employee-status-badge :user="$employee->user" long />
+                    </div>
 
-                        <flux:heading level="1" size="2xl" class="mt-2 break-words text-[var(--sanmal-text-primary)]">
+                    <div class="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
+                        <flux:heading level="1" size="2xl" class="break-words text-[var(--sanmal-text-primary)]">
                             {{ $employee->user->name }}
                         </flux:heading>
 

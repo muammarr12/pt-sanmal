@@ -282,31 +282,31 @@
             </div>
         </div>
 
-        {{-- Desktop: Tabel Flux 6 kolom tanpa kolom Ringkasan agar jarak proporsional --}}
+        {{-- Desktop: Tabel Flux 6 kolom tanpa horizontal scroll --}}
         <x-ui.card padding="p-0" class="hidden min-w-0 overflow-hidden lg:block">
             <div class="min-w-0 overflow-x-auto" role="region" aria-label="{{ __('Tabel permohonan') }}" tabindex="0">
                 <flux:table class="w-full table-fixed text-sm">
                     <flux:table.columns>
                         @php
-                            $colHeaderClass = 'bg-sanmal-surface-secondary/50 dark:bg-sanmal-surface-secondary-dark/50 px-4 first:!ps-6 last:!pe-6 py-3 text-xs font-semibold text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/60';
+                            $colHeaderClass = 'bg-sanmal-surface-secondary/50 dark:bg-sanmal-surface-secondary-dark/50 whitespace-normal px-3 first:!ps-5 last:!pe-5 py-3 text-xs font-semibold text-sanmal-text-muted border-b border-sanmal-border dark:border-sanmal-border-dark/60';
                         @endphp
 
-                        <flux:table.column sortable :sorted="$sortBy === 'reference'" :direction="$sortDirection" wire:click="sort('reference')" align="start" class="w-[18%] {{ $colHeaderClass }}">
+                        <flux:table.column sortable :sorted="$sortBy === 'reference'" :direction="$sortDirection" wire:click="sort('reference')" align="start" class="w-[20%] {{ $colHeaderClass }}">
                             {{ __('Permohonan') }}
                         </flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'submitted'" :direction="$sortDirection" wire:click="sort('submitted')" align="start" class="w-[15%] {{ $colHeaderClass }}">
+                        <flux:table.column sortable :sorted="$sortBy === 'submitted'" :direction="$sortDirection" wire:click="sort('submitted')" align="start" class="w-[16%] {{ $colHeaderClass }}">
                             {{ __('Tanggal pengajuan') }}
                         </flux:table.column>
-                        <flux:table.column sortable :sorted="$sortBy === 'period'" :direction="$sortDirection" wire:click="sort('period')" align="start" class="w-[24%] {{ $colHeaderClass }}">
+                        <flux:table.column sortable :sorted="$sortBy === 'period'" :direction="$sortDirection" wire:click="sort('period')" align="start" class="w-[16%] {{ $colHeaderClass }}">
                             {{ __('Periode') }}
                         </flux:table.column>
                         <flux:table.column sortable :sorted="$sortBy === 'status'" :direction="$sortDirection" wire:click="sort('status')" align="start" class="w-[14%] {{ $colHeaderClass }}">
                             {{ __('Status') }}
                         </flux:table.column>
-                        <flux:table.column align="start" class="w-[15%] {{ $colHeaderClass }}">
+                        <flux:table.column align="start" class="w-[14%] {{ $colHeaderClass }}">
                             {{ __('Keputusan') }}
                         </flux:table.column>
-                        <flux:table.column align="end" class="w-[14%] {{ $colHeaderClass }}">
+                        <flux:table.column align="end" class="w-[20%] {{ $colHeaderClass }}">
                             {{ __('Aksi') }}
                         </flux:table.column>
                     </flux:table.columns>
@@ -343,7 +343,7 @@
                                 :key="$item->source.'-'.$item->source_id"
                                 class="group/row border-b border-sanmal-border/60 align-top transition-colors duration-150 hover:bg-sanmal-surface-secondary/60 dark:border-sanmal-border-dark/40 dark:hover:bg-sanmal-surface-elevated-dark/60 last:border-b-0"
                             >
-                                <flux:table.cell class="whitespace-normal px-4 first:!ps-6 py-4">
+                                <flux:table.cell class="whitespace-normal px-3 first:!ps-5 py-4">
                                     <div class="min-w-0">
                                         <p class="truncate text-sm font-semibold text-sanmal-text-primary">{{ $item->type_label }}</p>
                                         <p class="mt-0.5 text-xs font-medium sanmal-numeric text-sanmal-text-muted">{{ $item->reference }}</p>
@@ -355,25 +355,25 @@
                                     </div>
                                 </flux:table.cell>
 
-                                <flux:table.cell class="whitespace-nowrap px-4 py-4 sanmal-numeric">
+                                <flux:table.cell class="whitespace-nowrap px-3 py-4 sanmal-numeric">
                                     <div class="text-sm text-sanmal-text-primary">{{ $item->submitted_at?->format('d/m/Y') ?? '—' }}</div>
                                     @if ($item->submitted_at)
                                         <div class="mt-0.5 text-xs text-sanmal-text-muted">{{ $item->submitted_at->format('H:i') }}</div>
                                     @endif
                                 </flux:table.cell>
 
-                                <flux:table.cell class="whitespace-normal px-4 py-4 sanmal-numeric">
+                                <flux:table.cell class="whitespace-normal px-3 py-4 sanmal-numeric">
                                     <div class="text-sm font-medium text-sanmal-text-primary">{{ $periodText }}</div>
                                     @if ($daysCount !== null)
                                         <div class="mt-0.5 text-xs text-sanmal-text-muted">{{ $daysCount }} {{ __('hari') }}</div>
                                     @endif
                                 </flux:table.cell>
 
-                                <flux:table.cell class="whitespace-nowrap px-4 py-4">
+                                <flux:table.cell class="whitespace-normal px-3 py-4">
                                     <x-ui.status-badge size="sm" :status="\App\Enums\LeaveRequestStatus::tryFrom($item->status)" :fallback-label="$item->status_label" />
                                 </flux:table.cell>
 
-                                <flux:table.cell class="whitespace-normal px-4 py-4">
+                                <flux:table.cell class="whitespace-normal px-3 py-4">
                                     <div class="min-w-0">
                                         @if ($item->reviewer)
                                             <p class="truncate text-sm font-medium text-sanmal-text-primary">{{ $item->reviewer }}</p>
@@ -390,13 +390,14 @@
                                     </div>
                                 </flux:table.cell>
 
-                                <flux:table.cell align="end" class="whitespace-nowrap px-4 last:!pe-6 py-4">
-                                    <div class="inline-flex items-center justify-end gap-1">
+                                <flux:table.cell align="end" class="whitespace-normal px-3 last:!pe-5 py-4">
+                                    <div class="flex flex-wrap items-center justify-end gap-1">
                                         <x-ui.button
                                             type="button"
                                             variant="ghost"
                                             size="sm"
                                             icon-trailing="chevron-right"
+                                            class="!px-2"
                                             data-detail="{{ base64_encode(json_encode($detailPayload, JSON_THROW_ON_ERROR)) }}"
                                             x-on:click="openDetail(JSON.parse(atob($el.dataset.detail)), $el)"
                                             aria-haspopup="dialog"
@@ -411,6 +412,7 @@
                                                 variant="ghost"
                                                 color="red"
                                                 size="sm"
+                                                class="!px-2"
                                                 data-cancel="{{ base64_encode(json_encode(['route' => $item->cancel_route, 'reference' => $item->reference, 'typeLabel' => $item->type_label], JSON_THROW_ON_ERROR)) }}"
                                                 x-on:click="openCancel(JSON.parse(atob($el.dataset.cancel)), $el)"
                                                 aria-haspopup="dialog"

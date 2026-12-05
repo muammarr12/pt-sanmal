@@ -132,7 +132,34 @@
         </flux:sidebar>
 
         @if ($sidebarUser)
-            <flux:header class="border-b border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden">
+            <flux:header
+                x-data="{
+                    visible: true,
+                    lastY: 0,
+                    init() {
+                        this.lastY = window.scrollY || 0;
+                    },
+                    onScroll() {
+                        const y = Math.max(0, window.scrollY || 0);
+                        if (y <= 16) {
+                            this.visible = true;
+                            this.lastY = y;
+                            return;
+                        }
+                        const delta = y - this.lastY;
+                        if (delta < -6) {
+                            this.visible = true;
+                            this.lastY = y;
+                        } else if (delta > 10) {
+                            this.visible = false;
+                            this.lastY = y;
+                        }
+                    },
+                }"
+                x-on:scroll.window.passive="onScroll()"
+                x-bind:class="visible ? 'translate-y-0' : '-translate-y-full'"
+                class="sticky top-0 z-30 border-b border-sanmal-border bg-sanmal-surface-primary transition-transform duration-200 ease-out motion-reduce:transition-none dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark lg:hidden"
+            >
                 <flux:sidebar.toggle class="lg:hidden min-h-11" icon="bars-2" inset="left" />
                 <x-app-logo href="{{ route('dashboard') }}" wire:navigate />
                 <flux:spacer />
@@ -150,12 +177,17 @@
                         <flux:icon name="sun" class="size-5" x-show="!$flux.dark" x-cloak />
                         <flux:icon name="moon" class="size-5" x-show="$flux.dark" x-cloak />
                     </x-ui.button>
-                    <flux:dropdown position="bottom" align="start">
+                    <x-ui.notification-dropdown
+                        :notifications="$latestSystemNotifications"
+                        :unread-count="$unreadSystemNotifications"
+                        :total-count="$totalSystemNotifications"
+                    />
+                    <flux:dropdown position="bottom" align="end">
                         <flux:profile
+                            circle
                             :initials="$sidebarUser->initials()"
                             :avatar="$sidebarUser->profilePhotoUrl()"
                             :chevron="false"
-                            class="rounded-full [&_img]:rounded-full"
                         />
                         <flux:menu>
                             @if ($isManager)
@@ -180,11 +212,6 @@
                             </form>
                         </flux:menu>
                     </flux:dropdown>
-                    <x-ui.notification-dropdown
-                        :notifications="$latestSystemNotifications"
-                        :unread-count="$unreadSystemNotifications"
-                        :total-count="$totalSystemNotifications"
-                    />
                 </div>
             </flux:header>
         @endif

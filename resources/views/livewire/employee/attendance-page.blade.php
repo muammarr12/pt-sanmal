@@ -224,9 +224,9 @@ use Illuminate\Support\Carbon;
                     && ($this->openSession || ! app(\App\Queries\Attendance\AttendanceSessionQuery::class)->hasClockInOnDate($this->employee, $selectedDate))
                 )
                     <flux:modal.trigger name="request-overtime">
-                        <button type="button" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-sanmal-link underline underline-offset-4 hover:text-sanmal-link-hover  ">
-                            {{ __('Ajukan lembur') }} <span aria-hidden="true">↗</span>
-                        </button>
+                        <x-ui.button type="button" variant="outline" size="sm" icon="plus" class="mt-3">
+                            {{ __('Ajukan lembur') }}
+                        </x-ui.button>
                     </flux:modal.trigger>
                 @endif
             </x-attendance.info-card>
@@ -484,11 +484,12 @@ use Illuminate\Support\Carbon;
                     <flux:heading size="lg">{{ __('Ajukan lembur') }}</flux:heading>
                     <flux:subheading>{{ __('Pengajuan dapat dibuat sebelum clock-in. Tentukan waktu mulai; alasan bersifat opsional. Waktu selesai dicatat dari clock-out aktual. Jika jadwal tiba sebelum admin menyetujui, Anda tetap harus mengambil foto konfirmasi lembur.') }}</flux:subheading>
                 </div>
-                <x-ui.input
+                <x-ui.date-picker
+                    mode="datetime"
                     name="overtimeStartAt"
-                    wire:model="overtimeStartAt"
+                    start-model="overtimeStartAt"
+                    :value="$overtimeStartAt"
                     :label="__('Waktu mulai lembur')"
-                    type="datetime-local"
                     required
                 />
                 <x-ui.textarea

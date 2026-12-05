@@ -256,11 +256,25 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                     <flux:select.option value="rejected">{{ __('Ditolak') }}</flux:select.option>
                 </x-ui.select>
             </div>
-            <div class="flex-1">
-                <x-ui.input name="from" wire:model.live="from" type="date" :label="__('Dari tanggal')" />
+            <div class="min-w-0 flex-1">
+                <x-ui.date-picker
+                    mode="single"
+                    name="from"
+                    start-model="from"
+                    :value="$from"
+                    :label="__('Dari tanggal')"
+                    class="w-full"
+                />
             </div>
-            <div class="flex-1">
-                <x-ui.input name="to" wire:model.live="to" type="date" :label="__('Sampai tanggal')" />
+            <div class="min-w-0 flex-1">
+                <x-ui.date-picker
+                    mode="single"
+                    name="to"
+                    start-model="to"
+                    :value="$to"
+                    :label="__('Sampai tanggal')"
+                    class="w-full"
+                />
             </div>
             <div class="shrink-0">
                 <x-ui.button variant="ghost" wire:click="resetFilters" icon="x-mark">{{ __('Reset') }}</x-ui.button>
@@ -474,11 +488,12 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                 <flux:heading size="lg">{{ __('Ajukan lembur') }}</flux:heading>
                 <flux:subheading>{{ __('Pengajuan dapat dibuat sebelum clock-in. Tentukan waktu mulai; alasan bersifat opsional. Waktu selesai dicatat dari clock-out aktual. Jika jadwal tiba sebelum admin menyetujui, Anda tetap harus mengambil foto konfirmasi lembur.') }}</flux:subheading>
             </div>
-            <x-ui.input
+            <x-ui.date-picker
+                mode="datetime"
                 name="overtimeStartAt"
-                wire:model="overtimeStartAt"
+                start-model="overtimeStartAt"
+                :value="$overtimeStartAt"
                 :label="__('Waktu mulai lembur')"
-                type="datetime-local"
                 :description="__('Gunakan waktu lokal sesuai zona waktu pegawai.')"
                 required
             />
@@ -491,7 +506,6 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                 :placeholder="__('Jika diperlukan, jelaskan pekerjaan yang perlu diselesaikan...')"
             />
             @error('form') <flux:text class="text-sm text-sanmal-danger-text">{{ $message }}</flux:text> @enderror
-            @error('overtimeStartAt') <flux:text class="text-sm text-sanmal-danger-text">{{ $message }}</flux:text> @enderror
             <div class="flex justify-end gap-2">
                 <flux:modal.close><x-ui.button variant="ghost">{{ __('Batal') }}</x-ui.button></flux:modal.close>
                 <x-ui.button type="submit" variant="primary" class="min-h-12" wire:loading.attr="disabled" wire:target="requestOvertime">{{ __('Kirim pengajuan') }}</x-ui.button>
