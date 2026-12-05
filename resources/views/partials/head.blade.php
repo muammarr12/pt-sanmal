@@ -6,7 +6,7 @@
 </title>
 
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/logo-only-sanmal.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 {{-- Prevent dark-mode FOUC: apply appearance class + critical dark tokens before any paint.
