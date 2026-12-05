@@ -11,6 +11,7 @@ use App\Services\Employee\EmployeeActivePeriodService;
 use App\Services\Employee\EmployeeNumberGenerator;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Log;
 
 afterEach(function (): void {
     Carbon::setTestNow();
@@ -211,4 +212,54 @@ it('closes and reopens employment periods when UpdateEmployee deactivates and re
         ->and($periods->last()->started_at?->toDateString())->toBe('2026-11-10')
         ->and($periods->last()->ended_at)->toBeNull()
         ->and($periods->last()->reason)->toBe('account_reactivated');
+});
+
+it('does not log a roster data gap warning for employees who have periods outside the report date', function () {
+    Log::spy();
+
+    $inactiveEmployee = periodEmployee('Pegawai Nonaktif');
+    EmploymentPeriod::create([
+        'employee_id' => $inactiveEmployee->id,
+        'started_at' => '2026-10-01',
+        'ended_at' => '2026-10-15',
+        'reason' => 'account_deactivated',
+    ]);
+
+    $service = app(EmployeeActivePeriodService::class);
+    $result = $service->activeEmployeeIdsForDate(collect([$inactiveEmployee]), '2026-11-06');
+
+    expect($result)->toBe([]);
+    Log::shouldNotHaveReceived('warning');
+});
+
+it('returns employees active on any day within a date range including mid-range reactivations', function () {
+    $reactivated = periodEmployee('Pegawai Reaktivasi');
+    EmploymentPeriod::create([
+        'employee_id' => $reactivated->id,
+        'started_at' => '2026-09-01',
+        'ended_at' => '2026-10-15',
+        'reason' => 'account_deactivated',
+    ]);
+    EmploymentPeriod::create([
+        'employee_id' => $reactivated->id,
+        'started_at' => '2026-11-20',
+        'ended_at' => null,
+        'reason' => 'account_reactivated',
+    ]);
+
+    $inactive = periodEmployee('Pegawai Lama');
+    EmploymentPeriod::create([
+        'employee_id' => $inactive->id,
+        'started_at' => '2026-09-01',
+        'ended_at' => '2026-10-31',
+        'reason' => 'account_deactivated',
+    ]);
+
+    $service = app(EmployeeActivePeriodService::class);
+
+    expect($service->activeEmployeeIdsForDateRange(
+        collect([$reactivated, $inactive]),
+        '2026-11-01',
+        '2026-11-30',
+    ))->toBe([$reactivated->id]);
 });

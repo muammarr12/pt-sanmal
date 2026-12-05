@@ -24,50 +24,72 @@ class EmployeeActivePeriodService
         Carbon|string $date,
         ?string $timezone = null,
     ): array {
+        return $this->activeEmployeeIdsForDateRange($employees, $date, $date, $timezone);
+    }
+
+    /**
+     * Return employee IDs whose active employment period overlaps the given inclusive date range.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @return list<int>
+     */
+    public function activeEmployeeIdsForDateRange(
+        Collection $employees,
+        Carbon|string $startDate,
+        Carbon|string $endDate,
+        ?string $timezone = null,
+    ): array {
         $timezone ??= (string) config('sanmal.reporting_timezone');
 
         if ($employees->isEmpty()) {
             return [];
         }
 
-        $reportDate = $date instanceof Carbon
-            ? $date->copy()->setTimezone($timezone)->toDateString()
-            : Carbon::parse($date, $timezone)->toDateString();
+        $rangeStart = $startDate instanceof Carbon
+            ? $startDate->copy()->setTimezone($timezone)->toDateString()
+            : Carbon::parse($startDate, $timezone)->toDateString();
 
-        $employeeIds = $employees->pluck('id')->values()->all();
+        $rangeEnd = $endDate instanceof Carbon
+            ? $endDate->copy()->setTimezone($timezone)->toDateString()
+            : Carbon::parse($endDate, $timezone)->toDateString();
+
+        $employeeIds = $employees->pluck('id')->map(fn ($id): int => (int) $id)->values()->all();
 
         $allPeriods = EmploymentPeriod::query()
             ->whereIn('employee_id', $employeeIds)
             ->get();
 
+        $employeesWithAnyPeriod = $allPeriods
+            ->pluck('employee_id')
+            ->map(fn ($id): int => (int) $id)
+            ->unique()
+            ->all();
+
         $activeIds = [];
-        $periodEmployeeIds = [];
         foreach ($allPeriods as $period) {
             $startedAt = $period->started_at?->toDateString();
             $endedAt = $period->ended_at?->toDateString();
 
-            if ($startedAt === null || $startedAt > $reportDate) {
+            if ($startedAt === null || $startedAt > $rangeEnd) {
                 continue;
             }
 
-            if ($endedAt !== null && $endedAt < $reportDate) {
+            if ($endedAt !== null && $endedAt < $rangeStart) {
                 continue;
             }
 
             $activeIds[] = (int) $period->employee_id;
-            $periodEmployeeIds[] = (int) $period->employee_id;
         }
 
-        // Log employees without any employment period as a roster data gap,
-        // so they are excluded from the report instead of silently included.
-        $employeesWithoutPeriod = array_values(array_diff($employeeIds, $periodEmployeeIds));
+        // Log only employees with zero employment period records as a roster data gap.
+        $employeesWithoutPeriod = array_values(array_diff($employeeIds, $employeesWithAnyPeriod));
         if (! empty($employeesWithoutPeriod)) {
             Log::warning('Employee roster data gap: employees have no employment period on report date', [
                 'employee_ids' => $employeesWithoutPeriod,
-                'report_date' => $reportDate,
+                'report_date' => $rangeStart === $rangeEnd ? $rangeStart : $rangeStart.'..'.$rangeEnd,
             ]);
         }
 
-        return array_unique($activeIds);
+        return array_values(array_unique($activeIds));
     }
 }

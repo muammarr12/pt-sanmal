@@ -175,12 +175,12 @@ class AdminDailyAttendanceController extends Controller
         } elseif (filled($validated['from'] ?? null)) {
             $start = Carbon::parse($validated['from'], $timezone)->startOfDay();
             $end = Carbon::parse($validated['to'] ?? $validated['from'], $timezone)->startOfDay();
-            $employeeIds = $this->activeEmployeeIdsForRange($reportQuery, $start, $end);
+            $employeeIds = $reportQuery->activeEmployeeIdsForRange($start, $end);
         } else {
             $month = $validated['month'] ?? now($timezone)->format('Y-m');
             $start = Carbon::parse($month.'-01', $timezone)->startOfMonth();
             $end = $start->copy()->endOfMonth();
-            $employeeIds = $this->activeEmployeeIdsForRange($reportQuery, $start, $end);
+            $employeeIds = $reportQuery->activeEmployeeIdsForRange($start, $end);
         }
 
         $includePhotos = $request->boolean('include_photos', false);
@@ -369,35 +369,5 @@ class AdminDailyAttendanceController extends Controller
     private function enumValue(mixed $value): string
     {
         return $value instanceof \BackedEnum ? (string) $value->value : (string) $value;
-    }
-
-    /**
-     * Kembalikan ID employee yang aktif pada setidaknya satu hari dalam rentang.
-     *
-     * Digunakan agar ekspor bulan/rentang pakai definisi "aktif" yang sama
-     * dengan rekap harian (periode aktif historis), bukan semua employee.
-     *
-     * Employee dianggap aktif dalam rentang jika:
-     * - aktif pada tanggal awal (lewat resolveActiveEmployeeIds), atau
-     * - bergabung (joined_at) di tengah rentang.
-     *
-     * Employee dengan data gap (joined_at null, atau audit trail rusak)
-     * dieksklusi karena periode aktif mereka tidak dapat ditentukan.
-     */
-    private function activeEmployeeIdsForRange(
-        DailyAttendanceReportQueryService $reportQuery,
-        Carbon $start,
-        Carbon $end,
-    ): array {
-        $report = $reportQuery->build($start->toDateString(), null, null, 'all');
-        $employeeIds = $report['rows']->pluck('employee.id')->all();
-
-        $joiningDuringRange = Employee::query()
-            ->whereNotNull('joined_at')
-            ->whereBetween('joined_at', [$start->toDateString(), $end->toDateString()])
-            ->pluck('id')
-            ->all();
-
-        return array_unique(array_merge($employeeIds, $joiningDuringRange));
     }
 }

@@ -11,6 +11,7 @@ use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Support\Attendance\AttendanceDateFilter;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -183,7 +184,7 @@ class DailyAttendanceStatusService
         }
 
         $leaveStatuses = $leaveRequests->map(
-            fn (LeaveRequest $request) => $this->statusFromLeaveType($request->leaveType?->code, $request->leaveType?->name),
+            fn (LeaveRequest $request) => $this->statusFromLeaveType($request->leaveType),
         )->unique();
 
         if ($leaveStatuses->count() > 1) {
@@ -196,7 +197,7 @@ class DailyAttendanceStatusService
 
         if ($leaveRequests->isNotEmpty()) {
             $request = $leaveRequests->first();
-            $status = $this->statusFromLeaveType($request->leaveType?->code, $request->leaveType?->name);
+            $status = $this->statusFromLeaveType($request->leaveType);
 
             return [
                 'status' => $status->value,
@@ -323,9 +324,13 @@ class DailyAttendanceStatusService
         ];
     }
 
-    private function statusFromLeaveType(?string $code, ?string $name): DailyAttendanceStatus
+    private function statusFromLeaveType(?LeaveType $leaveType): DailyAttendanceStatus
     {
-        $value = mb_strtolower($code ?: $name ?: '');
+        if ($leaveType?->daily_status instanceof DailyAttendanceStatus) {
+            return $leaveType->daily_status;
+        }
+
+        $value = mb_strtolower($leaveType?->code ?: $leaveType?->name ?: '');
 
         return match (true) {
             str_contains($value, 'sakit'), str_contains($value, 'sick') => DailyAttendanceStatus::Sick,

@@ -5,16 +5,22 @@ use App\Actions\Overtime\ConfirmOvertimeStart;
 use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
+use App\Enums\LocationType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
+use App\Enums\ProjectStatus;
+use App\Enums\ProjectType;
 use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Livewire\Employee\AttendancePage;
 use App\Models\AttendanceRecord;
+use App\Models\Client;
 use App\Models\Employee;
+use App\Models\Location;
 use App\Models\OvertimeRequest;
+use App\Models\Project;
 use App\Models\User;
 use App\Notifications\OvertimeScheduleNotification;
 use App\Queries\Attendance\AttendanceSessionQuery;
@@ -954,4 +960,49 @@ it('throws a validation error instead of 404 when confirming overtime start befo
         addressSnapshot: 'Makassar',
         selfie: UploadedFile::fake()->image('pre-clock-in-overtime.jpg'),
     ))->toThrow(ValidationException::class);
+});
+
+it('syncs pre-clock-in overtime timezone to the resolved clock-in session timezone', function () {
+    Storage::fake('local');
+
+    $employee = overtimeEmployee();
+    $client = Client::query()->create(['code' => 'CL-WIB', 'name' => 'Klien Jakarta']);
+    $site = Location::query()->create([
+        'client_id' => $client->id,
+        'name' => 'Site Jakarta',
+        'type' => LocationType::Site,
+        'is_active' => true,
+    ]);
+    $project = Project::query()->create([
+        'client_id' => $client->id,
+        'code' => 'PRJ-WIB',
+        'name' => 'Proyek Jakarta',
+        'project_type' => ProjectType::Service,
+        'location_id' => $site->id,
+        'status' => ProjectStatus::Active,
+    ]);
+
+    $overtime = app(CreateOvertimeRequest::class)->handle(
+        employee: $employee,
+        reason: 'Lembur onsite Jakarta.',
+        scheduledStartLocal: now('Asia/Makassar')->addHours(2)->format('Y-m-d\\TH:i'),
+    );
+
+    expect($overtime->timezone)->toBe('Asia/Makassar');
+
+    $clockIn = app(RecordAttendance::class)->handle(
+        employee: $employee,
+        type: AttendanceType::ClockIn,
+        workType: WorkType::Onsite,
+        locationId: null,
+        projectId: $project->id,
+        latitude: -6.2088,
+        longitude: 106.8456,
+        accuracy: 15,
+        selfie: UploadedFile::fake()->image('clock-in-jakarta.jpg'),
+    );
+
+    expect($clockIn->timezone)->toBe('Asia/Jakarta')
+        ->and($overtime->fresh()->clock_in_record_id)->toBe($clockIn->id)
+        ->and($overtime->fresh()->timezone)->toBe('Asia/Jakarta');
 });

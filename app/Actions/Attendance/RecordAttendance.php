@@ -198,6 +198,7 @@ class RecordAttendance
                     $scheduledOvertime?->update([
                         'clock_in_record_id' => $record->id,
                         'session_date' => $sessionDate,
+                        'timezone' => $timezone,
                     ]);
                 }
 

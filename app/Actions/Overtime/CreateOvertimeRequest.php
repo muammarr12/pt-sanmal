@@ -66,7 +66,7 @@ class CreateOvertimeRequest
             // Jika jadwal berada dalam jendela sesi aktif, gunakan tanggal sesi Clock In.
             // Jadwal yang lebih jauh menjadi sesi terencana pada tanggal lokal jadwalnya.
             $sessionDate = $clockIn
-                ? $clockIn->attendance_date->toDateString()
+                ? $clockIn->effectiveAttendanceDate()
                 : $scheduledStart->toDateString();
 
             // Kunci satu pengajuan per sesi/tanggal target. Semua status tetap dihitung,

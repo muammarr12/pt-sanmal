@@ -156,3 +156,20 @@ it('marks correction-generated events without GPS as present rather than needs r
     expect($result['status'])->toBe(DailyAttendanceStatus::Present->value)
         ->and($result['needs_review'])->toBeFalse();
 });
+
+it('uses explicit leave type daily_status before falling back to text matching', function () {
+    $leave = new LeaveRequest;
+    $leave->setRelation('leaveType', new LeaveType([
+        'code' => 'melahirkan',
+        'name' => 'Melahirkan',
+        'daily_status' => DailyAttendanceStatus::Leave,
+    ]));
+
+    $result = (new DailyAttendanceStatusService)->resolveStatus(
+        collect(),
+        collect([$leave]),
+        null,
+    );
+
+    expect($result['status'])->toBe(DailyAttendanceStatus::Leave->value);
+});

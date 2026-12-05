@@ -86,13 +86,17 @@ class DemoDataSeeder extends Seeder
     private function seedLeaveTypes(): void
     {
         foreach ([
-            ['code' => 'izin', 'name' => 'Izin'],
-            ['code' => 'sakit', 'name' => 'Sakit'],
-            ['code' => 'cuti', 'name' => 'Cuti'],
+            ['code' => 'izin', 'name' => 'Izin', 'daily_status' => DailyAttendanceStatus::Permission],
+            ['code' => 'sakit', 'name' => 'Sakit', 'daily_status' => DailyAttendanceStatus::Sick],
+            ['code' => 'cuti', 'name' => 'Cuti', 'daily_status' => DailyAttendanceStatus::Leave],
         ] as $definition) {
             LeaveType::query()->updateOrCreate(
                 ['code' => $definition['code']],
-                ['name' => $definition['name'], 'is_active' => true],
+                [
+                    'name' => $definition['name'],
+                    'daily_status' => $definition['daily_status'],
+                    'is_active' => true,
+                ],
             );
         }
     }
