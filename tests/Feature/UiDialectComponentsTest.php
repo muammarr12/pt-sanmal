@@ -2,9 +2,9 @@
 
 it('renders card with the canonical radius and shadow token', function () {
     $this->blade('<x-ui.card><p>Konten</p></x-ui.card>')
-        ->assertSee('rounded-lg', false)
+        ->assertSee('rounded-xl', false)
         ->assertSee('border-sanmal-border', false)
-        ->assertSee('shadow-[var(--shadow-sanmal-card)]', false);
+        ->assertSee('bg-sanmal-surface-card', false);
 });
 
 it('keeps the dialect radius token for domain surfaces that opt into it', function () {

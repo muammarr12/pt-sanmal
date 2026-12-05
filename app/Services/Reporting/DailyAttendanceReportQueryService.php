@@ -146,6 +146,18 @@ class DailyAttendanceReportQueryService
     }
 
     /**
+     * Return employee IDs whose active employment period overlaps the given inclusive range.
+     *
+     * @return list<int>
+     */
+    public function activeEmployeeIdsForRange(Carbon|string $start, Carbon|string $end): array
+    {
+        $candidates = Employee::query()->orderBy('id')->get();
+
+        return $this->employeeActivePeriodService->activeEmployeeIdsForDateRange($candidates, $start, $end);
+    }
+
+    /**
      * Resolve active employee IDs, gracefully handling roster data gaps.
      *
      * When EmployeeActivePeriodService throws HistoricalEmployeeRosterDataGap

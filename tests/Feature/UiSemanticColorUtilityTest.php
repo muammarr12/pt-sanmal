@@ -12,7 +12,7 @@ it('uses semantic color utilities for audited shared and workflow views', functi
         'resources/views/pages/admin/pengajuan/show/lembur.blade.php',
         'resources/views/pages/employee/riwayat-absensi/index.blade.php',
         'resources/views/pages/employee/permohonan/index.blade.php',
-        'resources/views/pages/employee/lembur/index.blade.php',
+        'resources/views/pages/employee/⚡lembur.blade.php',
         'resources/views/livewire/employee/attendance-page.blade.php',
         'resources/views/pages/settings/⚡security.blade.php',
     ];

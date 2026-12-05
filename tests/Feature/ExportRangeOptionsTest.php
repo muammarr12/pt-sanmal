@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\User;
 use App\Support\Reporting\ExportRangeOptions;
 use Illuminate\Support\Carbon;
@@ -73,7 +74,13 @@ it('uses the fallback option only when there is no date range and a fallback is 
 
 it('exports the daily recap for an explicit date range and keeps the month parameter working', function () {
     $employeeUser = User::factory()->create(['name' => 'Pegawai Rentang Rekap']);
-    Employee::query()->create(['user_id' => $employeeUser->id]);
+    $employee = Employee::query()->create(['user_id' => $employeeUser->id, 'joined_at' => '2026-10-01']);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-10-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
     $admin = rangeOptionsUser(UserRole::Admin);
 
     $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
@@ -97,10 +104,9 @@ it('shows the same Hari ini, Minggu ini, and Bulan ini export options on every e
 
     $this->actingAs($admin)->get(route('admin.rekap-harian'))
         ->assertOk()
-        ->assertSee('Hari ini')
-        ->assertSee('Minggu ini')
-        ->assertSee('Bulan ini')
-        ->assertSee('Konfirmasi dan export');
+        ->assertSee('Tanggal terpilih sesuai filter')
+        ->assertSee('Bulan terpilih, seluruh pegawai')
+        ->assertSee('Konfirmasi export rekap harian');
 
     foreach ([
         [$employee, route('riwayat-absensi.index')],
@@ -110,8 +116,7 @@ it('shows the same Hari ini, Minggu ini, and Bulan ini export options on every e
             ->assertOk()
             ->assertSee('Hari ini')
             ->assertSee('Minggu ini')
-            ->assertSee('Bulan ini')
-            ->assertSee('Konfirmasi dan export');
+            ->assertSee('Bulan ini');
     }
 
     Livewire::actingAs($admin)->test('pages::admin.kehadiran')

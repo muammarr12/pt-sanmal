@@ -104,6 +104,7 @@ it('exports lembur with session_date range filter without SQL error', function (
 
 it('exports reset-password with status and date filters', function () {
     [$admin, $employeeUser] = pengajuanExportActors();
+    $today = now(config('sanmal.reporting_timezone'));
 
     PasswordResetRequest::query()->create([
         'user_id' => $employeeUser->id,
@@ -114,8 +115,8 @@ it('exports reset-password with status and date filters', function () {
         ->get(route('admin.pengajuan.export', [
             'type' => 'reset-password',
             'status' => 'pending',
-            'from' => '2026-11-01',
-            'to' => '2026-11-30',
+            'from' => $today->copy()->startOfMonth()->toDateString(),
+            'to' => $today->copy()->endOfMonth()->toDateString(),
         ]));
 
     $response->assertStatus(200);

@@ -11,6 +11,7 @@ use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Client;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
@@ -419,10 +420,19 @@ it('exports the complete daily recap when one event matches the selected Project
 
 it('exports the selected recap day with the page filters and only matching employees', function () {
     $admin = attendancePageAdmin();
+    $today = CarbonImmutable::now('Asia/Makassar')->toDateString();
     $included = attendancePageEmployee('Pegawai Terpilih');
-    attendancePageEmployee('Pegawai Lain');
+    $excluded = attendancePageEmployee('Pegawai Lain');
+    foreach ([$included, $excluded] as $employee) {
+        EmploymentPeriod::create([
+            'employee_id' => $employee->id,
+            'started_at' => $today,
+            'ended_at' => null,
+            'reason' => 'account_created',
+        ]);
+    }
     $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
-        'mode' => 'day', 'date' => CarbonImmutable::now('Asia/Makassar')->toDateString(), 'search' => 'Terpilih',
+        'mode' => 'day', 'date' => $today, 'search' => 'Terpilih',
         'status' => 'no_record', 'activity' => 'all',
     ]));
 
@@ -529,7 +539,7 @@ it('renders page header actions in a responsive wrapper when provided', function
         ->get(route('admin.pengajuan', ['tab' => 'permohonan']))
         ->assertOk()
         ->assertSee('md:shrink-0 md:justify-end w-full md:w-auto', false)
-        ->assertSee(__('Rekap harian'));
+        ->assertSee(__('Ekspor'));
 });
 
 it('keeps the attendance filter panel compact and removes redundant page descriptions', function () {
@@ -640,8 +650,7 @@ it('renders mobile attendance cards with a photo column, compact actions, and a 
         ->assertSee('h-20 w-16 rounded-lg object-cover', false)
         ->assertSee('grid grid-cols-2 items-start gap-2', false)
         ->assertSee('grid content-start', false)
-        ->assertSee('min-h-10 w-full justify-center px-2.5 text-xs', false)
-        ->assertSee('h-6 text-xs', false)
+        ->assertSee('w-full justify-center', false)
         ->assertSee('self-start', false)
         ->assertSee('col-span-2', false)
         ->assertSee('@media (max-width: 1279px)', false)

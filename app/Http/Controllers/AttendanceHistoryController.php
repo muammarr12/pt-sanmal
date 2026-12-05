@@ -32,6 +32,10 @@ class AttendanceHistoryController extends Controller
 {
     private const HISTORY_GROUPS_PER_PAGE = 10;
 
+    public function __construct(
+        private readonly AttendanceSessionQuery $attendanceSessionQuery,
+    ) {}
+
     public function index(Request $request, DailyAttendanceStatusService $statusService): View
     {
         $user = $request->user();
@@ -72,23 +76,6 @@ class AttendanceHistoryController extends Controller
             'page',
         );
 
-        // Keep the existing event paginator available during Batch 1 so the
-        // current Blade view remains functional until Batch 2 consumes dateGroups.
-        $allEvents = collect($dailyStatuses)
-            ->flatMap(fn (array $daily) => $daily['events'])
-            ->sort(function (AttendanceRecord $left, AttendanceRecord $right) use ($filters): int {
-                $timeOrder = $left->effectiveRecordedAt() <=> $right->effectiveRecordedAt();
-
-                if ($timeOrder === 0) {
-                    $timeOrder = $left->id <=> $right->id;
-                }
-
-                return $filters['direction'] === 'desc' ? -$timeOrder : $timeOrder;
-            })
-            ->values();
-
-        $legacyRecordsPaginator = $this->paginateCollection($allEvents, $request, 20, 'page');
-
         $statusCollection = collect($dailyStatuses);
         $summary = [
             // Follow the canonical employee dashboard contract: an explicit
@@ -123,15 +110,13 @@ class AttendanceHistoryController extends Controller
             ->values()
             ->all();
 
-        $sessionQuery = app(AttendanceSessionQuery::class);
-        $openSession = $sessionQuery->openSession($employee);
+        $openSession = $this->attendanceSessionQuery->openSession($employee);
         $openSessionId = $openSession?->id;
         $canRequestForgotClockOut = config('attendance.allow_forgot_clock_out_when_active')
             || ($openSession !== null
-                && ! $sessionQuery->hasActiveSession($employee, $openSession->effectiveAttendanceDate()));
+                && ! $this->attendanceSessionQuery->hasActiveSession($employee, $openSession->effectiveAttendanceDate()));
 
         return view('pages::employee.riwayat-absensi.index', [
-            'records' => $legacyRecordsPaginator,
             'dateGroups' => $groupsPaginator,
             'summary' => $summary,
             'pendingRecordIds' => $pendingRecordIds,

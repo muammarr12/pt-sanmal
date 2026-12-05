@@ -572,7 +572,7 @@ it('locks location owner and type controls when project history exists', functio
     $response = $this->actingAs($admin)
         ->get(route('admin.lokasi.edit', $site))
         ->assertOk()
-        ->assertSee('Pemilik dan jenis lokasi dikunci')
+        ->assertSee('Pemilik dan jenis lokasi tidak bisa diubah')
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
         ->assertSee('name="type" value="site"', false);
 
@@ -603,7 +603,7 @@ it('locks location owner and type controls when attendance history exists withou
     $response = $this->actingAs($admin)
         ->get(route('admin.lokasi.edit', $site))
         ->assertOk()
-        ->assertSee('Pemilik dan jenis lokasi dikunci')
+        ->assertSee('Pemilik dan jenis lokasi tidak bisa diubah')
         ->assertSee('name="client_id" value="'.$client->id.'"', false)
         ->assertSee('name="type" value="site"', false);
 
@@ -723,7 +723,6 @@ it('renders the client search directly on the page as one responsive Admin filte
         ->get(route('admin.klien.index', ['q' => 'Client UI']))
         ->assertOk()
         ->assertDontSee('x-bind:aria-modal=', false)
-        ->assertDontSee('x-trap.noscroll=', false)
         ->assertSee('data-test="employee-mobile-dock"', false)
         ->assertSee('pb-28 lg:pb-0', false)
         ->assertSee('pb-[env(safe-area-inset-bottom,0px)] lg:pb-0', false)

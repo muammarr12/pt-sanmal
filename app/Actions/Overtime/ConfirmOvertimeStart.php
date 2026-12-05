@@ -21,6 +21,10 @@ use Illuminate\Validation\ValidationException;
 
 class ConfirmOvertimeStart
 {
+    public function __construct(
+        private readonly AttendanceSessionQuery $attendanceSessionQuery,
+    ) {}
+
     public function handle(
         Employee $employee,
         OvertimeRequest $overtime,
@@ -67,9 +71,16 @@ class ConfirmOvertimeStart
                     $this->fail('form', 'Waktu lembur belum tiba. Foto konfirmasi belum dapat dikirim.');
                 }
 
-                $clockIn = $locked->clockInRecord()->with(['location', 'project'])->firstOrFail();
+                if ($locked->clock_in_record_id === null) {
+                    $this->fail('form', 'Anda belum melakukan clock-in untuk sesi lembur ini. Lakukan clock-in terlebih dahulu.');
+                }
 
-                $open = app(AttendanceSessionQuery::class)->openSession($employee);
+                $clockIn = $locked->clockInRecord()->with(['location', 'project'])->first();
+                if ($clockIn === null) {
+                    $this->fail('form', 'Sesi clock-in untuk pengajuan lembur ini tidak ditemukan. Hubungi admin untuk peninjauan.');
+                }
+
+                $open = $this->attendanceSessionQuery->openSession($employee);
                 if ($open === null || $open->id !== $clockIn->id) {
                     $this->fail('form', 'Sesi kerja sudah tidak aktif. Hubungi admin untuk peninjauan.');
                 }

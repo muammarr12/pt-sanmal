@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Pengajuan;
 
+use App\Actions\Overtime\DecideOvertimeRequest;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
@@ -24,60 +25,19 @@ class AdminOvertimeRequestController extends Controller
         return view('pages::admin.pengajuan.show.lembur', compact('overtimeRequest'));
     }
 
-    public function decide(Request $request, OvertimeRequest $overtimeRequest): RedirectResponse
+    public function decide(Request $request, OvertimeRequest $overtimeRequest, DecideOvertimeRequest $action): RedirectResponse
     {
         $validated = $request->validate([
             'decision' => ['required', 'in:approved,rejected'],
             'decision_note' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $decision = OvertimeApprovalStatus::from($validated['decision']);
-
-        DB::transaction(function () use ($request, $overtimeRequest, $decision, $validated): void {
-            $locked = OvertimeRequest::query()->with('employee.user')->whereKey($overtimeRequest->id)->lockForUpdate()->firstOrFail();
-
-            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat memutuskan pengajuan lembur milik sendiri.');
-
-            if ($locked->approval_status !== OvertimeApprovalStatus::Pending) {
-                abort(422, 'Pengajuan lembur sudah diputuskan dan tidak dapat diputuskan kembali.');
-            }
-
-            $old = [
-                'approval_status' => $locked->approval_status->value,
-                'decided_by' => $locked->decided_by,
-                'decided_at' => $locked->decided_at?->toISOString(),
-                'decision_note' => $locked->decision_note,
-            ];
-
-            $oldState = $locked->state->value;
-            $newState = $decision === OvertimeApprovalStatus::Rejected && $locked->start_record_id !== null
-                ? OvertimeState::NeedsReview
-                : $locked->state;
-
-            $locked->update([
-                'approval_status' => $decision,
-                'state' => $newState,
-                'decided_by' => $request->user()->id,
-                'decided_at' => now(),
-                'decision_seen_at' => null,
-                'decision_note' => $validated['decision_note'] ?? null,
-            ]);
-
-            AuditLog::record(
-                auditable: $locked,
-                action: 'overtime.'.$decision->value,
-                oldValues: $old,
-                newValues: [
-                    'approval_status' => $locked->approval_status->value,
-                    'previous_state' => $oldState,
-                    'state' => $locked->state->value,
-                    'decided_by' => $locked->decided_by,
-                    'decided_at' => $locked->decided_at?->toISOString(),
-                    'decision_note' => $locked->decision_note,
-                ],
-                userId: $request->user()->id,
-            );
-        });
+        $action->handle(
+            overtimeRequest: $overtimeRequest,
+            reviewer: $request->user(),
+            decision: OvertimeApprovalStatus::from($validated['decision']),
+            decisionNote: $validated['decision_note'] ?? null,
+        );
 
         return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Keputusan pengajuan lembur berhasil disimpan.');

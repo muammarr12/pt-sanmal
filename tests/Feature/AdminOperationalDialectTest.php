@@ -9,6 +9,7 @@ use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
@@ -116,7 +117,13 @@ test('admin password reset requests index emits dialect badge marker', function 
 
 test('admin daily attendance (rekap harian) emits dialect badge marker', function () {
     $admin = opCreateUserWithRole(UserRole::Admin);
-    opCreateEmployeeFor($admin);
+    $employee = opCreateEmployeeFor($admin);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => now('Asia/Makassar')->subDay()->toDateString(),
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
 
     $response = $this->actingAs($admin)
         ->get(route('admin.rekap-harian', ['date' => now('Asia/Makassar')->toDateString()]))

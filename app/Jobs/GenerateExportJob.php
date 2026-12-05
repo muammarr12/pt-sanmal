@@ -191,12 +191,18 @@ class GenerateExportJob implements ShouldQueue
         } elseif (filled($filters['from'] ?? null)) {
             $start = Carbon::parse((string) $filters['from'], $timezone)->startOfDay();
             $end = Carbon::parse((string) ($filters['to'] ?? $filters['from']), $timezone)->startOfDay();
-            $employeeQuery = Employee::query()->with(['user', 'title']);
+            $employeeIds = $reportQuery->activeEmployeeIdsForRange($start, $end);
+            $employeeQuery = empty($employeeIds)
+                ? Employee::query()->whereRaw('1 = 0')
+                : Employee::query()->whereIn('id', $employeeIds)->with(['user', 'title']);
         } else {
             $month = (string) ($filters['month'] ?? now($timezone)->format('Y-m'));
             $start = Carbon::parse($month.'-01', $timezone)->startOfMonth();
             $end = $start->copy()->endOfMonth();
-            $employeeQuery = Employee::query()->with(['user', 'title']);
+            $employeeIds = $reportQuery->activeEmployeeIdsForRange($start, $end);
+            $employeeQuery = empty($employeeIds)
+                ? Employee::query()->whereRaw('1 = 0')
+                : Employee::query()->whereIn('id', $employeeIds)->with(['user', 'title']);
         }
 
         $workbook = $builder->build(

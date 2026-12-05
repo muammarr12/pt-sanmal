@@ -26,14 +26,14 @@ class ApproveForgotFullDay implements AttendanceCorrectionHandler
         $requestedOut = $correction->requested_clock_out_at;
         $timezone = $correction->timezone;
 
-        abort_if($requestedIn === null || $requestedOut === null || $timezone === null, 422, 'Data pengajuan lupa absen satu hari tidak lengkap.');
+        abort_if($requestedIn === null || $requestedOut === null || $timezone === null || $correction->work_type === null, 422, 'Data pengajuan lupa absen satu hari tidak lengkap.');
 
         $this->rules->assertFullDay($employee, $requestedIn, $requestedOut, $timezone, $correction->id);
 
         $attendanceDate = $requestedIn->copy()->setTimezone($timezone)->toDateString();
 
         $location = $correction->location_id ? Location::query()->find($correction->location_id) : null;
-        $project = $correction->project_id ? Project::query()->find($correction->project_id) : null;
+        $project = $correction->project_id ? Project::query()->with('client')->find($correction->project_id) : null;
 
         $identitySnapshot = [
             'client_code_snapshot' => $project?->client?->code,

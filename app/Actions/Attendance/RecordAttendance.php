@@ -110,7 +110,12 @@ class RecordAttendance
                         ->lockForUpdate()
                         ->first();
 
-                    if ($overtime && $overtime->start_record_id === null && $overtime->state !== OvertimeState::NeedsReview) {
+                    if (
+                        $overtime
+                        && $overtime->start_record_id === null
+                        && $overtime->state !== OvertimeState::NeedsReview
+                        && $overtime->approval_status !== OvertimeApprovalStatus::Rejected
+                    ) {
                         // Pilihan C: clock-out ditolak sejak jadwal masih aktif, termasuk sebelum
                         // waktu mulai. Pegawai harus membatalkan pengajuan secara eksplisit.
                         $this->fail(
@@ -193,6 +198,7 @@ class RecordAttendance
                     $scheduledOvertime?->update([
                         'clock_in_record_id' => $record->id,
                         'session_date' => $sessionDate,
+                        'timezone' => $timezone,
                     ]);
                 }
 

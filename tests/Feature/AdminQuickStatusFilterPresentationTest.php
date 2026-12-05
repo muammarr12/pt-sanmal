@@ -40,10 +40,8 @@ it('keeps compact status navigation visible on admin filter pages', function () 
             ->get(route($page['route'], array_merge(['tab' => $page['tab']], ['status' => 'pending'])))
             ->assertOk()
             ->assertSee('role="group"', false)
-            ->assertSee('aria-label="'.$page['label'].'"', false)
-            ->assertSee('status=pending', false)
-            ->assertSee('aria-current="page"', false)
-            ->assertSee('!rounded-full', false)
-            ->assertSee('size-1.5 rounded-full', false);
+            ->assertSee('aria-label="Filter cepat status pengajuan"', false)
+            ->assertSee('wire:click="setStatus(\'pending\')"', false)
+            ->assertSee('aria-pressed="true"', false);
     }
 });

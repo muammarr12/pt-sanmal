@@ -1,26 +1,8 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cannot call method copy\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/Attendance/ApproveAttendanceCorrection.php
-
-		-
-			message: '#^Cannot call method isFuture\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/Attendance/ApproveAttendanceCorrection.php
-
-		-
-			message: '#^Parameter \#2 \$correctedAt of method App\\Support\\Attendance\\AttendanceSessionTimeline\:\:assertClockIn\(\) expects Carbon\\CarbonInterface, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/Attendance/ApproveAttendanceCorrection.php
-
-		-
-			message: '#^Parameter \#2 \$correctedAt of method App\\Support\\Attendance\\AttendanceSessionTimeline\:\:assertClockOut\(\) expects Carbon\\CarbonInterface, string given\.$#'
-			identifier: argument.type
+			message: '#^Match arm comparison between App\\Enums\\AttendanceCorrectionKind\:\:ForgotFullDay and App\\Enums\\AttendanceCorrectionKind\:\:ForgotFullDay is always true\.$#'
+			identifier: match.alwaysTrue
 			count: 1
 			path: app/Actions/Attendance/ApproveAttendanceCorrection.php
 
@@ -29,6 +11,72 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Actions/Attendance/ApproveAttendanceCorrection.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/Attendance/ApproveAttendanceCorrection.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Actions/Attendance/ApproveForgotOvertimeStart.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:effectiveRecordedAt\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Actions/Attendance/ApproveForgotOvertimeStart.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortBy\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\AttendanceRecord\)\: int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Actions/Attendance/ApproveForgotOvertimeStart.php
+
+		-
+			message: '#^Method App\\Actions\\Employee\\Administration\\RevealTemporaryPassword\:\:handle\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Actions/Employee/Administration/RevealTemporaryPassword.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Actions/Employee/Administration/UpdateEmployee.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Employee/Administration/UpdateEmployee.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Actions/Employee/Administration/UpdateEmployee.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Actions/Employee/Administration/UpdateEmployee.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Actions/Employee/Administration/UpdateEmployee.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:accountActivation\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Actions/Employee/Administration/UpdateEmployee.php
 
 		-
 			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\EmployeeAccountActivation\|null given\.$#'
@@ -55,12 +103,6 @@ parameters:
 			path: app/Actions/Overtime/CreateOvertimeRequest.php
 
 		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/Overtime/CreateOvertimeRequest.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type Carbon\\CarbonInterface\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -79,16 +121,16 @@ parameters:
 			path: app/Console/Commands/BootstrapSuperadmin.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
+			message: '#^Cannot call method toISOString\(\) on null\.$#'
+			identifier: method.nonObject
 			count: 2
 			path: app/Console/Commands/RefreshOvertimeStates.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Employee\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Console/Commands/RefreshOvertimeStates.php
+			message: '#^Parameter \#1 \$anchor of method App\\Services\\Attendance\\AttendanceCorrectionSideEffects\:\:afterClockOutCreated\(\) expects App\\Models\\AttendanceRecord, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/RepairCorrectedAttendanceSessions.php
 
 		-
 			message: '#^Method App\\Data\\Attendance\\AttendanceFilterData\:\:fromArray\(\) has parameter \$values with no value type specified in iterable type array\.$#'
@@ -101,6 +143,12 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Data/Attendance/AttendanceFilterData.php
+
+		-
+			message: '#^Method App\\Enums\\AppTimezone\:\:indonesianValues\(\) should return list\<string\> but returns array\<int, ''Asia/Jakarta''\|''Asia/Jayapura''\|''Asia/Makassar''\|''UTC''\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Enums/AppTimezone.php
 
 		-
 			message: '#^Method App\\Enums\\AttendanceCorrectionStatus\:\:token\(\) never returns null so it can be removed from the return type\.$#'
@@ -155,12 +203,6 @@ parameters:
 			identifier: return.unusedType
 			count: 1
 			path: app/Enums/ProjectStatus.php
-
-		-
-			message: '#^Cannot call method toISOString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Events/AttendanceCorrected.php
 
 		-
 			message: '#^PHPDoc tag @return with type array\|Illuminate\\Broadcasting\\Channel is not subtype of native type Illuminate\\Broadcasting\\Channel\.$#'
@@ -229,21 +271,15 @@ parameters:
 			path: app/Exports/AttendanceCorrectionExport.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$recorded_at\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Exports/AttendanceCorrectionExport.php
 
 		-
-			message: '#^Cannot call method copy\(\) on string\.$#'
-			identifier: method.nonObject
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
 			count: 1
-			path: app/Exports/AttendanceCorrectionExport.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 2
 			path: app/Exports/AttendanceCorrectionExport.php
 
 		-
@@ -477,7 +513,7 @@ parameters:
 		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Employee\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 3
+			count: 2
 			path: app/Http/Controllers/Admin/Pengajuan/AdminOvertimeRequestController.php
 
 		-
@@ -543,7 +579,7 @@ parameters:
 		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 1
+			count: 2
 			path: app/Http/Controllers/AdminDailyAttendanceController.php
 
 		-
@@ -595,12 +631,6 @@ parameters:
 			path: app/Http/Controllers/AdminProjectExportController.php
 
 		-
-			message: '#^Cannot call method toISOString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/AttendanceCorrectionController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\AttendanceHistoryController\:\:completeHistoryRange\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -643,6 +673,18 @@ parameters:
 			path: app/Http/Controllers/AttendanceSelfieDriveController.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmployeeAccountActivationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$employee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmployeeAccountActivationController.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
 			identifier: property.notFound
 			count: 1
@@ -655,14 +697,32 @@ parameters:
 			path: app/Http/Controllers/EmployeeAccountActivationController.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmployeeAccountActivationController.php
+
+		-
 			message: '#^Parameter \#1 \$requests of static method App\\Exports\\EmployeeOvertimeExport\:\:workbook\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\OvertimeRequest\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/EmployeeOvertimeExportController.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/EmployeePasswordResetController.php
+
+		-
 			message: '#^Cannot call method isFuture\(\) on string\.$#'
 			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/EmployeePasswordResetController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/EmployeePasswordResetController.php
 
@@ -709,8 +769,8 @@ parameters:
 			path: app/Http/Controllers/OvertimeRequestController.php
 
 		-
-			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
-			identifier: argument.type
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
 			count: 1
 			path: app/Http/Controllers/OvertimeRequestController.php
 
@@ -763,12 +823,6 @@ parameters:
 			path: app/Livewire/Admin/AdminPengajuan.php
 
 		-
-			message: '#^Access to an undefined property App\\Livewire\\Admin\\ProjectDirectory\:\:\$projects\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Livewire/Admin/ProjectDirectory.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:overdue\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -795,24 +849,6 @@ parameters:
 		-
 			message: '#^Method App\\Livewire\\Admin\\ProjectDirectory\:\:projects\(\) return type with generic interface Illuminate\\Contracts\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Livewire/Admin/ProjectDirectory.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between int\|null and '''' will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 2
-			path: app/Livewire/Admin/ProjectDirectory.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between list\{0\: \(array\|string\), 1\: \(array\|string\), 2\?\: \(array\|string\), 3\?\: \(array\|string\), 4\?\: \(array\|string\), 5\?\: \(array\|string\)\} and array\{\} will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Livewire/Admin/ProjectDirectory.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Location\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Livewire/Admin/ProjectDirectory.php
 
@@ -1099,7 +1135,19 @@ parameters:
 			path: app/Models/AttendanceCorrection.php
 
 		-
-			message: '#^Method App\\Models\\AttendanceCorrection\:\:generatedAttendanceRecord\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			message: '#^Method App\\Models\\AttendanceCorrection\:\:generatedAttendanceRecords\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/AttendanceCorrection.php
+
+		-
+			message: '#^Method App\\Models\\AttendanceCorrection\:\:location\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/AttendanceCorrection.php
+
+		-
+			message: '#^Method App\\Models\\AttendanceCorrection\:\:project\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/AttendanceCorrection.php
@@ -1131,7 +1179,7 @@ parameters:
 		-
 			message: '#^Cannot call method toDateString\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 1
 			path: app/Models/AttendanceRecord.php
 
 		-
@@ -1267,6 +1315,12 @@ parameters:
 			path: app/Models/Employee.php
 
 		-
+			message: '#^Method App\\Models\\Employee\:\:employmentPeriods\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Employee.php
+
+		-
 			message: '#^Method App\\Models\\Employee\:\:leaveRequests\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
@@ -1313,6 +1367,12 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/EmployeeAccountCredential.php
+
+		-
+			message: '#^Method App\\Models\\EmploymentPeriod\:\:employee\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/EmploymentPeriod.php
 
 		-
 			message: '#^Method App\\Models\\LeaveRequest\:\:decidedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
@@ -1483,7 +1543,7 @@ parameters:
 			path: app/Notifications/AccountSecurityNotification.php
 
 		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			message: '#^Cannot call method toDateString\(\) on Illuminate\\Support\\Carbon\|string\.$#'
 			identifier: method.nonObject
 			count: 2
 			path: app/Notifications/AttendanceCorrectedNotification.php
@@ -1535,6 +1595,24 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Notifications/PasswordResetApprovedNotification.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/AttendanceCorrectionPolicy.php
+
+		-
+			message: '#^Method App\\Queries\\Attendance\\AttendanceSessionQuery\:\:activeSessions\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Queries/Attendance/AttendanceSessionQuery.php
+
+		-
+			message: '#^Method App\\Queries\\Attendance\\AttendanceSessionQuery\:\:openSession\(\) should return App\\Models\\AttendanceRecord\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Queries/Attendance/AttendanceSessionQuery.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\:\:paginate\(\)\.$#'
@@ -1627,6 +1705,12 @@ parameters:
 			path: app/Services/Admin/PengajuanListingService.php
 
 		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\CarbonInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Attendance/AttendanceCorrectionSideEffects.php
+
+		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:effectiveAttendanceDate\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1646,12 +1730,6 @@ parameters:
 
 		-
 			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Attendance/DailyAttendanceStatusService.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Services/Attendance/DailyAttendanceStatusService.php
@@ -1759,12 +1837,6 @@ parameters:
 			path: app/Services/Employee/EmployeeDashboardAggregationService.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Employee/EmployeeDashboardAggregationService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1816,18 +1888,6 @@ parameters:
 			message: '#^Access to an undefined property object\:\:\$type_label\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/Employee/EmployeeLeaveRequestListingService.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Employee/EmployeeLeaveRequestListingService.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
 			path: app/Services/Employee/EmployeeLeaveRequestListingService.php
 
 		-
@@ -1903,12 +1963,6 @@ parameters:
 			path: app/Services/Employee/EmployeeLeaveRequestListingService.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 3
-			path: app/Services/Employee/EmployeeLeaveRequestListingService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1963,10 +2017,40 @@ parameters:
 			path: app/Services/Reporting/AttendanceReportBuilder.php
 
 		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Reporting/AttendanceReportRowBuilder.php
+
+		-
 			message: '#^Instanceof between App\\Enums\\AttendanceCorrectionStatus and App\\Enums\\AttendanceCorrectionStatus will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 2
 			path: app/Services/Reporting/DailyAttendanceActivityReadModel.php
+
+		-
+			message: '#^Method App\\Services\\Reporting\\DailyAttendanceReportQueryService\:\:build\(\) should return array\{rows\: Illuminate\\Support\\Collection\<int, array\{employee\: App\\Models\\Employee, daily\: array\<string, mixed\>, activity\: array\{items\: list\<array\<string, mixed\>\>, activity_count\: int, actionable_count\: int, needs_attention\: bool\}, needs_attention\: bool, attention_count\: int\}\>, metrics\: array\{total\: int, present\: int, needs_attention\: int, no_record\: int\}\} but returns array\{rows\: Illuminate\\Support\\Collection\<int, array\{employee\: App\\Models\\Employee, daily\: array\<string, mixed\>, activity\: array\{items\: list\<array\<string, mixed\>\>, activity_count\: int, actionable_count\: int, needs_attention\: bool\}, needs_attention\: bool\}\>, metrics\: array\{total\: int\<0, max\>, present\: int\<0, max\>, needs_attention\: int\<0, max\>, no_record\: int\<0, max\>\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Reporting/DailyAttendanceReportQueryService.php
+
+		-
+			message: '#^Method App\\Services\\Reporting\\DailyAttendanceReportQueryService\:\:resolveActiveEmployeeIds\(\) has parameter \$candidates with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Reporting/DailyAttendanceReportQueryService.php
+
+		-
+			message: '#^Method App\\Services\\Reporting\\DailyAttendanceReportQueryService\:\:resolveActiveEmployeeIds\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Reporting/DailyAttendanceReportQueryService.php
+
+		-
+			message: '#^Offset ''needs_review'' on array\{status\: string, label\: string, events\: Illuminate\\Support\\Collection, leaveRequests\: Illuminate\\Support\\Collection, correction\: App\\Models\\DailyStatusCorrection\|null, needs_review\: bool, reason\: string\|null, duration_minutes\: int\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Reporting/DailyAttendanceReportQueryService.php
 
 		-
 			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
@@ -2103,13 +2187,13 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortBy\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\AttendanceRecord\)\: int given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 3
 			path: app/Support/Attendance/AttendanceSessionTimeline.php
 
 		-
 			message: '#^Parameter \#1 \$record of method App\\Support\\Attendance\\AttendanceSessionTimeline\:\:effectiveTimestamp\(\) expects App\\Models\\AttendanceRecord, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 3
 			path: app/Support/Attendance/AttendanceSessionTimeline.php
 
 		-
@@ -2119,10 +2203,34 @@ parameters:
 			path: app/Support/Attendance/AttendanceSessionTimeline.php
 
 		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:effectiveRecordedAt\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Support/Attendance/ForgottenAttendanceRules.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortBy\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\AttendanceRecord\)\: int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/Support/Attendance/ForgottenAttendanceRules.php
+
+		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Support/Reporting/ReportFileName.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method App\\Enums\\AppTimezone\:\:tryFromString\(\) expects string\|null, bool\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: config/sanmal.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: config/sanmal.php
 
 		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'

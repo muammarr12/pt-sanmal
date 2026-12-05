@@ -26,7 +26,7 @@ class ApproveAttendanceCorrection
      */
     public function handle(AttendanceCorrection $correction, User $reviewer, string $decision, ?string $reviewNote = null): array
     {
-        return DB::transaction(function () use ($correction, $reviewer, $decision, $reviewNote): array {
+        [$summary, $employee, $locked] = DB::transaction(function () use ($correction, $reviewer, $decision, $reviewNote): array {
             $employee = Employee::query()->whereKey($correction->employee_id)->lockForUpdate()->firstOrFail();
             $locked = AttendanceCorrection::query()->whereKey($correction->id)->lockForUpdate()->firstOrFail();
 
@@ -51,7 +51,7 @@ class ApproveAttendanceCorrection
 
             $outcome = null;
             if ($decision === AttendanceCorrectionStatus::Approved->value) {
-                $outcome = $this->handlerFor($locked->kind)->approve($locked, $reviewer);
+                $outcome = $this->handlerFor($locked)->approve($locked, $reviewer);
             }
 
             $locked->update([
@@ -74,8 +74,6 @@ class ApproveAttendanceCorrection
                 $summary = array_merge($summary, $outcome->summary ?? []);
             }
 
-            $employee->user?->notify(new AttendanceCorrectedNotification($locked));
-
             AuditLog::record(
                 auditable: $locked,
                 action: 'attendance_correction.'.$decision,
@@ -91,16 +89,22 @@ class ApproveAttendanceCorrection
                 userId: $reviewer->id,
             );
 
-            return $summary;
+            return [$summary, $employee, $locked];
         });
+
+        $employee->user?->notify(new AttendanceCorrectedNotification($locked));
+
+        return $summary;
     }
 
-    private function handlerFor(?AttendanceCorrectionKind $kind): AttendanceCorrectionHandler
+    private function handlerFor(AttendanceCorrection $correction): AttendanceCorrectionHandler
     {
-        return match ($kind) {
+        return match ($correction->kind) {
             AttendanceCorrectionKind::TimeCorrection => app(ApproveTimeCorrection::class),
             AttendanceCorrectionKind::ForgotClockOut => app(ApproveForgotClockOut::class),
-            AttendanceCorrectionKind::ForgotOvertimeStart => app(ApproveTimeCorrection::class),
+            AttendanceCorrectionKind::ForgotOvertimeStart => $correction->attendance_record_id === null
+                ? app(ApproveForgotOvertimeStart::class)
+                : app(ApproveTimeCorrection::class),
             AttendanceCorrectionKind::ForgotFullDay => app(ApproveForgotFullDay::class),
             default => abort(422, 'Jenis koreksi absensi tidak didukung.'),
         };

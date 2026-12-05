@@ -108,9 +108,7 @@ class ApproveForgotOvertimeStart implements AttendanceCorrectionHandler
                 'start_record_id' => $overtime->start_record_id ?? $overtimeStart->id,
                 'clock_out_record_id' => $overtime->clock_out_record_id ?? $clockOut->id,
                 'state' => OvertimeState::Completed,
-                'approval_status' => $isAlreadyApproved
-                    ? OvertimeApprovalStatus::Approved
-                    : OvertimeApprovalStatus::Approved,
+                'approval_status' => OvertimeApprovalStatus::Approved,
                 'decided_by' => $isAlreadyApproved ? $overtime->decided_by : $reviewer->id,
                 'decided_at' => $isAlreadyApproved ? $overtime->decided_at : $now,
                 'decision_note' => $decisionNote,

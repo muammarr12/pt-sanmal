@@ -2,13 +2,18 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsurePasswordIsChanged;
+use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Services\Employee\EmployeeLeaveRequestListingService;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,6 +31,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        Livewire::addPersistentMiddleware([
+            EnsureUserIsActive::class,
+            EnsurePasswordIsChanged::class,
+            EnsureUserHasRole::class,
+            AuthenticateSession::class,
+        ]);
     }
 
     /**

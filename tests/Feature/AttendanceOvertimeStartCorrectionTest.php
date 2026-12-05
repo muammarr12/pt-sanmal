@@ -3,12 +3,17 @@
 use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
+use App\Enums\DailyAttendanceStatus;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
+use App\Models\OvertimeRequest;
 use App\Models\User;
+use App\Services\Attendance\DailyAttendanceStatusService;
 
 function overtimeStartCorrectionEmployeeUser(): array
 {
@@ -53,7 +58,7 @@ function overtimeStartCorrectionOvertimeStart(Employee $employee, AttendanceReco
     ]);
 }
 
-it('lets an employee submit a correction for their own overtime start and stores ForgotOvertimeStart kind', function () {
+it('lets an employee submit a correction for their own overtime start and stores TimeCorrection kind', function () {
     [$user, $employee] = overtimeStartCorrectionEmployeeUser();
     $clockIn = overtimeStartCorrectionClockIn($employee);
     $overtimeStart = overtimeStartCorrectionOvertimeStart($employee, $clockIn);
@@ -73,7 +78,7 @@ it('lets an employee submit a correction for their own overtime start and stores
     expect($correction->employee_id)->toBe($employee->id)
         ->and($correction->attendance_record_id)->toBe($overtimeStart->id)
         ->and($correction->session_anchor_id)->toBe($clockIn->id)
-        ->and($correction->kind)->toBe(AttendanceCorrectionKind::ForgotOvertimeStart)
+        ->and($correction->kind)->toBe(AttendanceCorrectionKind::TimeCorrection)
         ->and($correction->requested_type)->toBe(AttendanceType::OvertimeStart)
         ->and($correction->status)->toBe(AttendanceCorrectionStatus::Pending)
         ->and($correction->requested_recorded_at->equalTo($requestedLocal->copy()->utc()))->toBeTrue();
@@ -150,4 +155,66 @@ it('lets an administrator approve an overtime start correction without mutating 
         ->and($freshRecord->effectiveRecordedAt()->format('Y-m-d H:i:s'))->toBe($correctedLocal->copy()->utc()->format('Y-m-d H:i:s'))
         ->and($freshRecord->approvedCorrection)->not->toBeNull()
         ->and($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Approved);
+});
+
+it('lets an employee submit and admin approve a forgotten overtime start correction on a closed session', function () {
+    [$user, $employee] = overtimeStartCorrectionEmployeeUser();
+    $clockIn = overtimeStartCorrectionClockIn($employee);
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $clockIn->recorded_at->copy()->addHours(3),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date->toDateString(),
+    ]);
+
+    $requestedLocal = $clockIn->recorded_at->copy()->addHours(2)->setTimezone('Asia/Makassar')->startOfMinute();
+
+    $this->actingAs($user)->post(route('koreksi-absensi.store'), [
+        'requested_type' => 'overtime_start',
+        'session_anchor_id' => $clockIn->id,
+        'requested_recorded_at_local' => $requestedLocal->format('Y-m-d\\TH:i'),
+        'reason' => 'Lupa foto mulai lembur saat pengerjaan darurat.',
+    ])->assertRedirect(route('permohonan.index'));
+
+    $correction = AttendanceCorrection::query()->firstOrFail();
+
+    expect($correction->kind)->toBe(AttendanceCorrectionKind::ForgotOvertimeStart)
+        ->and($correction->attendance_record_id)->toBeNull()
+        ->and($correction->session_anchor_id)->toBe($clockIn->id);
+
+    $admin = overtimeStartCorrectionAdminUser();
+
+    $this->actingAs($admin)->post(route('admin.koreksi-absensi.decide', $correction), [
+        'decision' => 'approved',
+        'review_note' => 'Disetujui sesuai laporan lembur.',
+    ])->assertRedirect(route('admin.koreksi-absensi.show', $correction));
+
+    $generatedOvertimeStart = AttendanceRecord::query()
+        ->where('employee_id', $employee->id)
+        ->where('session_anchor_id', $clockIn->id)
+        ->where('type', AttendanceType::OvertimeStart)
+        ->first();
+
+    expect($generatedOvertimeStart)->not->toBeNull()
+        ->and($generatedOvertimeStart->attendance_correction_id)->toBe($correction->id)
+        ->and($correction->fresh()->status)->toBe(AttendanceCorrectionStatus::Approved);
+
+    $overtime = OvertimeRequest::query()
+        ->where('clock_in_record_id', $clockIn->id)
+        ->first();
+
+    expect($overtime)->not->toBeNull()
+        ->and($overtime->start_record_id)->toBe($generatedOvertimeStart->id)
+        ->and($overtime->clock_out_record_id)->toBe($clockOut->id)
+        ->and($overtime->state)->toBe(OvertimeState::Completed)
+        ->and($overtime->approval_status)->toBe(OvertimeApprovalStatus::Approved);
+
+    $daily = app(DailyAttendanceStatusService::class)
+        ->forEmployeeDate($employee, $clockIn->attendance_date->toDateString());
+
+    expect($daily['status'])->toBe(DailyAttendanceStatus::Present->value)
+        ->and($daily['needs_review'])->toBeFalse();
 });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
@@ -203,9 +204,9 @@ test('changing account email expires outstanding password reset requests', funct
         ->call('updateEmail')
         ->assertHasNoErrors();
 
-    expect($pending->fresh()->status)->toBe('expired')
+    expect($pending->fresh()->status)->toBe(PasswordResetRequestStatus::Expired)
         ->and($pending->fresh()->token_hash)->toBeNull()
-        ->and($approved->fresh()->status)->toBe('expired')
+        ->and($approved->fresh()->status)->toBe(PasswordResetRequestStatus::Expired)
         ->and($approved->fresh()->token_hash)->toBeNull();
 
     $this->get(route('password-reset.show', ['token' => 'approved-reset-token']))

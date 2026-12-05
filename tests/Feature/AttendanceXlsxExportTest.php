@@ -10,6 +10,7 @@ use App\Exports\ReportSheet;
 use App\Exports\ReportWorkbook;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Services\Reporting\AttendanceReportBuilder;
@@ -34,7 +35,18 @@ function xlsxExportEmployee(string $name, ?string $joinedAt = null): Employee
 {
     $user = User::factory()->create(['name' => $name]);
 
-    return Employee::query()->create(['user_id' => $user->id, 'joined_at' => $joinedAt]);
+    $employee = Employee::query()->create(['user_id' => $user->id, 'joined_at' => $joinedAt]);
+
+    if ($joinedAt !== null) {
+        EmploymentPeriod::create([
+            'employee_id' => $employee->id,
+            'started_at' => $joinedAt,
+            'ended_at' => null,
+            'reason' => 'account_created',
+        ]);
+    }
+
+    return $employee;
 }
 
 /** @return array{0: AttendanceRecord, 1: AttendanceRecord} */

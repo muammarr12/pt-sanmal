@@ -5,6 +5,7 @@ use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\User;
 use Carbon\Carbon;
 
@@ -103,6 +104,13 @@ it('exports daily attendance XLSX without executable formulas', function () {
     $employee = Employee::query()->create([
         'user_id' => $employeeUser->id,
         'employee_number' => '@SUM(1+1)',
+        'joined_at' => '2026-10-01',
+    ]);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-10-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
     ]);
 
     DailyStatusCorrection::query()->create([
@@ -126,7 +134,13 @@ it('renders the daily attendance report with responsive employee presentation', 
 
     $admin = reportingUser(UserRole::Admin);
     $employeeUser = User::factory()->create(['name' => 'Pegawai Uji']);
-    Employee::query()->create(['user_id' => $employeeUser->id]);
+    $employee = Employee::query()->create(['user_id' => $employeeUser->id, 'joined_at' => '2026-10-01']);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-10-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
 
     $this->actingAs($admin)
         ->get(route('admin.rekap-harian', ['date' => '2026-11-02']))
@@ -169,7 +183,13 @@ it('paginates daily attendance employees before calculating their status', funct
             'name' => 'Pegawai nomor '.$number,
         ]);
 
-        Employee::query()->create(['user_id' => $user->id]);
+        $employee = Employee::query()->create(['user_id' => $user->id, 'joined_at' => '2026-10-01']);
+        EmploymentPeriod::create([
+            'employee_id' => $employee->id,
+            'started_at' => '2026-10-01',
+            'ended_at' => null,
+            'reason' => 'account_created',
+        ]);
     }
 
     $this->actingAs($admin)

@@ -9,7 +9,7 @@ test('forgot password page renders on brand panel with email input', function ()
     $response = $this->get(route('password-reset.request.create'));
 
     $response->assertOk()
-        ->assertSee('Ajukan reset password', false)
+        ->assertSee('Ajukan reset kata sandi', false)
         ->assertSee('name="email"', false)
         ->assertSee('Kirim permintaan', false)
         ->assertSee('bg-sanmal-brand-blue-deep', false);
@@ -33,6 +33,6 @@ test('reset approved password page renders on brand panel', function () {
     $response->assertOk()
         ->assertSee('name="password"', false)
         ->assertSee('name="password_confirmation"', false)
-        ->assertSee('Simpan password', false)
+        ->assertSee('Simpan kata sandi', false)
         ->assertSee('bg-sanmal-brand-blue-deep', false);
 });

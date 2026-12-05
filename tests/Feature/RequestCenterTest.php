@@ -150,10 +150,12 @@ it('renders the request center UI foundation elements, filter disclosure, and st
     $employee = requestCenterEmployee($user);
     $type = LeaveType::create(['code' => 'cuti', 'name' => 'Cuti Tahunan', 'is_active' => true]);
 
+    $startDate = now(config('sanmal.reporting_timezone'))->startOfMonth()->addDays(10);
+
     $employee->leaveRequests()->create([
         'leave_type_id' => $type->id,
-        'start_date' => '2026-11-15',
-        'end_date' => '2026-11-17',
+        'start_date' => $startDate->toDateString(),
+        'end_date' => $startDate->copy()->addDays(2)->toDateString(),
         'reason' => 'Liburan akhir tahun.',
         'status' => 'pending',
     ]);
