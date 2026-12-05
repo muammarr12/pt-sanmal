@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AttendanceType;
+use App\Enums\DailyAttendanceStatus;
 use App\Enums\UserRole;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceFinding;
@@ -10,6 +11,7 @@ use App\Models\EmployeeAccountActivation;
 use App\Models\EmployeeAccountCredential;
 use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
@@ -77,4 +79,17 @@ it('does not create demo employees outside the local environment', function () {
     $this->seed(DemoDataSeeder::class);
 
     expect(User::query()->where('role', UserRole::Employee)->count())->toBe(0);
+});
+
+it('seeds default leave types idempotently via DatabaseSeeder in production without demo users', function () {
+    app()->instance('env', 'production');
+
+    $this->artisan('db:seed', ['--force' => true])->assertSuccessful();
+    $this->artisan('db:seed', ['--force' => true])->assertSuccessful();
+
+    expect(User::query()->count())->toBe(0)
+        ->and(LeaveType::query()->count())->toBe(3)
+        ->and(LeaveType::query()->where('code', 'izin')->first()?->daily_status)->toBe(DailyAttendanceStatus::Permission)
+        ->and(LeaveType::query()->where('code', 'sakit')->first()?->daily_status)->toBe(DailyAttendanceStatus::Sick)
+        ->and(LeaveType::query()->where('code', 'cuti')->first()?->daily_status)->toBe(DailyAttendanceStatus::Leave);
 });
