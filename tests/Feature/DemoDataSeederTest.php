@@ -40,7 +40,7 @@ it('seeds twenty five employees, three admins, and realistic linked demo data id
         ->and(AttendanceFinding::query()->count())->toBe(4)
         ->and(EmployeeAccountActivation::query()->count())->toBe(1)
         ->and(EmployeeAccountCredential::query()->count())->toBe(1)
-        ->and(AttendanceCorrection::query()->count())->toBe(7)
+        ->and(AttendanceCorrection::query()->count())->toBe(2)
         ->and(LeaveRequest::query()->count())->toBe(14)
         ->and(OvertimeRequest::query()->count())->toBe(12);
 

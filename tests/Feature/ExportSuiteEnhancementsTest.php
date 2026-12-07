@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\EmploymentStatus;
 use App\Enums\ExportRequestStatus;
@@ -11,7 +10,6 @@ use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Events\NotificationCreated;
 use App\Jobs\GenerateExportJob;
-use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
@@ -67,7 +65,7 @@ it('uses Excel-safe empty strings for null optional dates and numbers', function
         ->and(ReportCell::text(null))->toBe('-');
 });
 
-it('exports admin pengajuan permohonan, lembur, and koreksi-absensi as single focused sheets', function () {
+it('exports admin pengajuan permohonan and lembur as single focused sheets', function () {
     [$admin] = createExportTestUser(UserRole::Admin, 'Admin Pengajuan');
     [, $employee] = createExportTestUser(UserRole::Employee, 'Teknisi Lapangan', 'SM-0099');
     $leaveType = LeaveType::query()->create(['code' => 'cuti', 'name' => 'Cuti Tahunan', 'is_active' => true]);
@@ -100,15 +98,6 @@ it('exports admin pengajuan permohonan, lembur, and koreksi-absensi as single fo
         'reason' => 'Kalibrasi darurat',
     ]);
 
-    AttendanceCorrection::query()->create([
-        'employee_id' => $employee->id,
-        'requested_type' => AttendanceType::ClockOut,
-        'requested_recorded_at' => '2026-11-16 09:00:00',
-        'attendance_date' => '2026-11-16',
-        'reason' => 'Lupa absen pulang',
-        'status' => AttendanceCorrectionStatus::Pending,
-    ]);
-
     /** @var BinaryFileResponse $permohonanResp */
     $permohonanResp = $this->actingAs($admin)->get(route('admin.pengajuan.export', ['type' => 'permohonan']))->baseResponse;
     $permohonanXlsx = loadXlsxFromResponse($permohonanResp);
@@ -128,14 +117,6 @@ it('exports admin pengajuan permohonan, lembur, and koreksi-absensi as single fo
         ->and($lemburXlsx->getSheetByName('Lembur')->getCell('D2')->getFormattedValue())->toBe('15/11/2026')
         ->and($lemburXlsx->getSheetByName('Lembur')->getCell('I2')->getValue())->toBe('2j 30m')
         ->and($lemburXlsx->getSheetByName('Lembur')->getCell('K2')->getValue())->toBe('Disetujui');
-
-    /** @var BinaryFileResponse $koreksiResp */
-    $koreksiResp = $this->actingAs($admin)->get(route('admin.pengajuan.export', ['type' => 'koreksi-absensi']))->baseResponse;
-    $koreksiXlsx = loadXlsxFromResponse($koreksiResp);
-    expect($koreksiXlsx->getSheetNames())->toBe(['KoreksiAbsensi'])
-        ->and($koreksiXlsx->getSheetByName('KoreksiAbsensi')->getCell('D2')->getFormattedValue())->toBe('16/11/2026')
-        ->and($koreksiXlsx->getSheetByName('KoreksiAbsensi')->getCell('E2')->getValue())->toBe('Pulang')
-        ->and($koreksiXlsx->getSheetByName('KoreksiAbsensi')->getCell('G2')->getValue())->toBe('Menunggu persetujuan');
 });
 
 it('redirects back with warning instead of downloading empty XLSX when daily recap filter matches zero rows', function () {

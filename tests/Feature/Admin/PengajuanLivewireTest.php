@@ -1,11 +1,9 @@
 <?php
 
-use App\Enums\AttendanceType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Livewire\Admin\AdminPengajuan;
-use App\Models\AttendanceCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
@@ -34,7 +32,7 @@ it('mounts with default tab permohonan and loads items', function () {
     $response->assertSee('Permohonan Cuti/Izin/Sakit');
 });
 
-it('renders all four tabs', function () {
+it('renders all three tabs', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
     Employee::create(['user_id' => $admin->id]);
@@ -44,7 +42,7 @@ it('renders all four tabs', function () {
     $response->assertOk();
     $response->assertSee('Permohonan Cuti/Izin/Sakit');
     $response->assertSee('Lembur');
-    $response->assertSee('Koreksi Absensi');
+    $response->assertDontSee('Koreksi Absensi');
     $response->assertSee('Permintaan Reset Kata Sandi');
 });
 
@@ -323,47 +321,6 @@ it('filters lembur tab by session_date range without error', function () {
     $component->assertSee('10/11/2026');
 });
 
-it('filters koreksi-absensi tab by attendance_date range and search', function () {
-    $admin = User::factory()->create();
-    $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
-
-    $budiUser = User::factory()->create(['name' => 'Budi Santoso', 'is_active' => true]);
-    $budi = Employee::create(['user_id' => $budiUser->id, 'employee_number' => 'EMP-101']);
-
-    $sitiUser = User::factory()->create(['name' => 'Siti Aminah', 'is_active' => true]);
-    $siti = Employee::create(['user_id' => $sitiUser->id, 'employee_number' => 'EMP-202']);
-
-    AttendanceCorrection::query()->create([
-        'employee_id' => $budi->id,
-        'requested_type' => AttendanceType::ClockIn,
-        'requested_recorded_at' => '2026-11-05 08:00:00',
-        'attendance_date' => '2026-11-05',
-        'reason' => 'Lupa absen masuk',
-        'status' => 'pending',
-    ]);
-
-    AttendanceCorrection::query()->create([
-        'employee_id' => $siti->id,
-        'requested_type' => AttendanceType::ClockOut,
-        'requested_recorded_at' => '2026-11-05 17:00:00',
-        'attendance_date' => '2026-11-05',
-        'reason' => 'Lupa absen pulang',
-        'status' => 'cancelled',
-    ]);
-
-    $this->actingAs($admin);
-
-    $component = Livewire::test(AdminPengajuan::class, [
-        'tab' => 'koreksi-absensi',
-        'from' => '2026-11-01',
-        'to' => '2026-11-10',
-        'search' => 'EMP-101',
-    ]);
-
-    expect($component->instance()->items)->toHaveCount(1)
-        ->and($component->instance()->items->first()->employee_id)->toBe($budi->id);
-});
-
 it('sorts by employee_name even when created_at timestamps differ', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
@@ -419,7 +376,7 @@ it('switches tab reactively via setTab and resets incompatible sort column', fun
         ->assertHasNoErrors();
 });
 
-it('provides pending tabCounts across all four tabs', function () {
+it('provides pending tabCounts across all three tabs', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin->value, 'is_active' => true])->save();
     $empUser = User::factory()->create(['role' => UserRole::Employee->value, 'is_active' => true]);
@@ -444,7 +401,6 @@ it('provides pending tabCounts across all four tabs', function () {
     expect($component->instance()->tabCounts)->toBe([
         'permohonan' => 1,
         'lembur' => 0,
-        'koreksi-absensi' => 0,
         'reset-password' => 1,
     ]);
 });

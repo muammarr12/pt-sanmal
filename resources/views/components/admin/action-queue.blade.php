@@ -1,7 +1,6 @@
 @props([
     'pendingLeave' => 0,
     'pendingOvertime' => 0,
-    'pendingCorrections' => 0,
     'pendingPasswordResets' => 0,
 ])
 
@@ -20,8 +19,8 @@
             >
                 <span class="size-1.5 rounded-full" x-bind:class="totalPending() > 0 ? 'bg-sanmal-warning' : 'bg-[var(--sanmal-text-muted)]'" aria-hidden="true"></span>
                 <span x-text="totalPending() > 0 ? totalPending() + ' {{ __('item aktif') }}' : '{{ __('Semua tertangani') }}'">
-                    {{ $pendingLeave + $pendingOvertime + $pendingCorrections + $pendingPasswordResets > 0
-                        ? ($pendingLeave + $pendingOvertime + $pendingCorrections + $pendingPasswordResets).' '.__('item aktif')
+                    {{ $pendingLeave + $pendingOvertime + $pendingPasswordResets > 0
+                        ? ($pendingLeave + $pendingOvertime + $pendingPasswordResets).' '.__('item aktif')
                         : __('Semua tertangani') }}
                 </span>
             </span>
@@ -76,32 +75,6 @@
                     x-bind:class="pendingOvertime > 0 ? 'text-sanmal-warning' : 'text-[var(--sanmal-text-muted)]'"
                     x-text="pendingOvertime"
                 >{{ $pendingOvertime }}</span>
-                <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" aria-hidden="true" />
-            </a>
-
-            <a
-                href="{{ route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending']) }}"
-                wire:navigate
-                class="group flex min-w-0 items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none sm:px-5"
-                x-bind:class="pendingCorrections === 0 ? 'opacity-75 hover:opacity-100' : ''"
-            >
-                <span
-                    class="flex size-9 shrink-0 items-center justify-center rounded-lg"
-                    x-bind:class="pendingCorrections > 0 ? 'bg-sanmal-info-surface text-sanmal-info-text' : 'bg-sanmal-surface-secondary text-[var(--sanmal-text-muted)]'"
-                >
-                    <flux:icon name="pencil-square" class="size-4.5" aria-hidden="true" />
-                </span>
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Koreksi absensi menunggu') }}</span>
-                    <span class="block text-xs text-[var(--sanmal-text-muted)]" x-text="pendingCorrections > 0 ? '{{ __('Perubahan jam perlu verifikasi') }}' : '{{ __('Tidak ada antrean') }}'">
-                        {{ $pendingCorrections > 0 ? __('Perubahan jam perlu verifikasi') : __('Tidak ada antrean') }}
-                    </span>
-                </span>
-                <span
-                    class="text-lg font-semibold sanmal-numeric"
-                    x-bind:class="pendingCorrections > 0 ? 'text-sanmal-info-text' : 'text-[var(--sanmal-text-muted)]'"
-                    x-text="pendingCorrections"
-                >{{ $pendingCorrections }}</span>
                 <flux:icon name="chevron-right" class="size-4 shrink-0 text-[var(--sanmal-text-muted)] transition-transform motion-reduce:transition-none group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
 

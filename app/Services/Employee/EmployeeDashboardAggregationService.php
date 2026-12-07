@@ -3,14 +3,12 @@
 namespace App\Services\Employee;
 
 use App\Enums\AppTimezone;
-use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
-use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -179,11 +177,6 @@ class EmployeeDashboardAggregationService
             $runningOvertime = $runningOvertime || $interval['provisional'];
         }
 
-        $pendingCorrections = AttendanceCorrection::query()
-            ->where('employee_id', $employee->id)
-            ->where('status', AttendanceCorrectionStatus::Pending)
-            ->count();
-
         $pendingOvertime = OvertimeRequest::query()
             ->where('employee_id', $employee->id)
             ->where('approval_status', OvertimeApprovalStatus::Pending)
@@ -254,8 +247,7 @@ class EmployeeDashboardAggregationService
                 'overtimeNeedsReview' => $overtimeNeedsReview,
             ],
             'pending' => [
-                'total' => $pendingCorrections + $pendingOvertime + $pendingLeave->count(),
-                'corrections' => $pendingCorrections,
+                'total' => $pendingOvertime + $pendingLeave->count(),
                 'overtime' => $pendingOvertime,
                 'leave' => $pendingLeave->count(),
                 'leaveBreakdown' => $pendingLeave

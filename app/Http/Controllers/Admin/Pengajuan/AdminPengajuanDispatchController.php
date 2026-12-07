@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Pengajuan;
 
 use App\Http\Controllers\Controller;
-use App\Models\AttendanceCorrection;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
@@ -38,12 +37,6 @@ class AdminPengajuanDispatchController extends Controller
             'parameter' => 'overtimeRequest',
             'controller' => AdminOvertimeRequestController::class,
             'has_attachment' => false,
-        ],
-        'koreksi-absensi' => [
-            'model' => AttendanceCorrection::class,
-            'parameter' => 'attendanceCorrection',
-            'controller' => AdminAttendanceCorrectionController::class,
-            'has_attachment' => true,
         ],
         'reset-password' => [
             'model' => PasswordResetRequest::class,

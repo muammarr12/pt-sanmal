@@ -55,7 +55,8 @@ test('employee dashboard uses concise copy and a compact responsive attendance s
         ->assertSee('Riwayat')
         ->assertSee('Pengajuan')
         ->assertSee('Profil')
-        ->assertSee('grid-cols-3', false)
+        ->assertSee('grid-cols-2', false)
+        ->assertDontSee('Koreksi')
         ->assertSee('aria-label="Buka riwayat absensi"', false)
         ->assertSee('aria-label="Buka profil pegawai"', false)
         ->assertSee('aria-label="Lihat semua pengajuan"', false)
@@ -95,5 +96,5 @@ test('employee dashboard highlights incomplete days and pending requests with ac
         ->assertSee('Buka Absensi')
         ->assertSee('sanmal-week-rhythm-dot', false)
         ->assertSee('Perlu ditindaklanjuti')
-        ->assertDontSee(route('koreksi-absensi.create'), false);
+        ->assertDontSee('/koreksi-absensi', false);
 });

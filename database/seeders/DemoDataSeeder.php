@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Enums\AdminPosition;
 use App\Enums\AppTimezone;
-use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceFindingPriority;
 use App\Enums\AttendanceFindingStatus;
@@ -421,56 +420,40 @@ class DemoDataSeeder extends Seeder
     private function seedAttendanceCorrections(array $employees, array $users): void
     {
         $definitions = [
-            ['employee' => 'pegawai2@sanmal.test', 'date' => '2026-08-18', 'kind' => AttendanceCorrectionKind::TimeCorrection, 'type' => AttendanceType::ClockIn, 'requested' => '08:02', 'requested_out' => null, 'status' => AttendanceCorrectionStatus::Approved, 'reason' => 'Clock-in tercatat terlambat karena sinkronisasi jaringan perangkat.', 'reviewer' => 'admin1@sanmal.test', 'note' => 'Disetujui setelah mencocokkan log akses kantor.'],
-            ['employee' => 'pegawai9@sanmal.test', 'date' => '2026-11-26', 'kind' => AttendanceCorrectionKind::TimeCorrection, 'type' => AttendanceType::ClockOut, 'requested' => '17:45', 'requested_out' => null, 'status' => AttendanceCorrectionStatus::Approved, 'reason' => 'Jam pulang tercatat lebih awal saat sinyal terputus di lapangan.', 'reviewer' => 'admin2@sanmal.test', 'note' => 'Disetujui sesuai laporan harian koordinator.'],
-            ['employee' => 'pegawai10@sanmal.test', 'date' => '2026-10-20', 'kind' => AttendanceCorrectionKind::TimeCorrection, 'type' => AttendanceType::ClockIn, 'requested' => '07:45', 'requested_out' => null, 'status' => AttendanceCorrectionStatus::Rejected, 'reason' => 'Meminta perubahan waktu masuk tanpa bukti tambahan.', 'reviewer' => 'admin3@sanmal.test', 'note' => 'Ditolak karena tidak ada log perangkat atau konfirmasi supervisor.'],
-            ['employee' => 'pegawai24@sanmal.test', 'date' => '2026-11-06', 'kind' => AttendanceCorrectionKind::TimeCorrection, 'type' => AttendanceType::ClockOut, 'requested' => '18:05', 'requested_out' => null, 'status' => AttendanceCorrectionStatus::Cancelled, 'reason' => 'Pengajuan dikirim ulang dengan waktu yang benar.', 'reviewer' => null, 'note' => null],
-            ['employee' => 'pegawai4@sanmal.test', 'date' => '2026-12-03', 'kind' => AttendanceCorrectionKind::ForgotClockOut, 'type' => AttendanceType::ClockOut, 'requested' => '17:20', 'requested_out' => null, 'status' => AttendanceCorrectionStatus::Pending, 'reason' => 'Lupa melakukan clock-out setelah menyelesaikan kalibrasi alat di kantor.', 'reviewer' => null, 'note' => null],
-            ['employee' => 'pegawai15@sanmal.test', 'date' => '2026-12-02', 'kind' => AttendanceCorrectionKind::ForgotFullDay, 'type' => AttendanceType::ClockIn, 'requested' => '08:05', 'requested_out' => '17:15', 'status' => AttendanceCorrectionStatus::Pending, 'reason' => 'Perangkat ponsel sedang diservis sehingga lupa absen masuk dan pulang.', 'reviewer' => null, 'note' => null],
-            ['employee' => 'pegawai11@sanmal.test', 'date' => '2026-12-04', 'kind' => AttendanceCorrectionKind::ForgotOvertimeStart, 'type' => AttendanceType::OvertimeStart, 'requested' => '17:30', 'requested_out' => null, 'status' => AttendanceCorrectionStatus::Pending, 'reason' => 'Lupa mengambil foto mulai lembur saat pengerjaan darurat sebelum pulang.', 'reviewer' => null, 'note' => null],
+            ['employee' => 'pegawai2@sanmal.test', 'date' => '2026-08-18', 'type' => AttendanceType::ClockIn, 'requested' => '08:02', 'reason' => 'Clock-in tercatat terlambat karena sinkronisasi jaringan perangkat.', 'reviewer' => 'admin1@sanmal.test', 'note' => 'Koreksi timestamp langsung oleh administrator sesuai log akses kantor.'],
+            ['employee' => 'pegawai9@sanmal.test', 'date' => '2026-11-26', 'type' => AttendanceType::ClockOut, 'requested' => '17:45', 'reason' => 'Jam pulang tercatat lebih awal saat sinyal terputus di lapangan.', 'reviewer' => 'admin2@sanmal.test', 'note' => 'Koreksi timestamp langsung oleh administrator sesuai laporan harian koordinator.'],
         ];
 
         foreach ($definitions as $definition) {
             $employee = $employees[$definition['employee']];
-            $isForgotFullDay = $definition['kind'] === AttendanceCorrectionKind::ForgotFullDay;
-            $isMissingEvent = in_array($definition['kind'], [AttendanceCorrectionKind::ForgotClockOut, AttendanceCorrectionKind::ForgotOvertimeStart], true);
-
-            $record = ($isForgotFullDay || $isMissingEvent)
-                ? null
-                : $this->attendanceRecord($employee, $definition['date'], $definition['type']);
-
-            $anchor = $isForgotFullDay
-                ? null
-                : ($record?->session_anchor_id !== null
-                    ? AttendanceRecord::query()->find($record->session_anchor_id)
-                    : $this->attendanceRecord($employee, $definition['date'], AttendanceType::ClockIn));
+            $record = $this->attendanceRecord($employee, $definition['date'], $definition['type']);
+            $anchor = $record?->session_anchor_id !== null
+                ? AttendanceRecord::query()->find($record->session_anchor_id)
+                : $this->attendanceRecord($employee, $definition['date'], AttendanceType::ClockIn);
 
             $correction = AttendanceCorrection::query()
                 ->where('employee_id', $employee->id)
                 ->whereDate('attendance_date', $definition['date'])
-                ->where('kind', $definition['kind'])
+                ->where('requested_type', $definition['type'])
                 ->first() ?? new AttendanceCorrection([
                     'employee_id' => $employee->id,
                     'attendance_date' => $definition['date'],
-                    'kind' => $definition['kind'],
+                    'requested_type' => $definition['type'],
                 ]);
 
             $correction->fill([
                 'attendance_record_id' => $record?->id,
                 'session_anchor_id' => $anchor?->id,
-                'requested_type' => $definition['type'],
                 'requested_recorded_at' => CarbonImmutable::parse($definition['date'].' '.$definition['requested'], self::TIMEZONE)->utc(),
-                'requested_clock_out_at' => $definition['requested_out'] !== null
-                    ? CarbonImmutable::parse($definition['date'].' '.$definition['requested_out'], self::TIMEZONE)->utc()
-                    : null,
-                'work_type' => $isForgotFullDay ? WorkType::Office : null,
-                'timezone' => $isForgotFullDay ? self::TIMEZONE : null,
+                'requested_clock_out_at' => null,
+                'work_type' => null,
+                'timezone' => null,
                 'reason' => $definition['reason'],
-                'attachment_path' => $definition['status'] === AttendanceCorrectionStatus::Pending ? 'demo/attachments/koreksi-'.$employee->employee_number.'.pdf' : null,
-                'status' => $definition['status'],
-                'reviewed_by' => $definition['reviewer'] !== null ? $users[$definition['reviewer']]->id : null,
-                'reviewed_at' => $definition['reviewer'] !== null ? CarbonImmutable::parse($definition['date'].' 18:30', self::TIMEZONE)->utc() : null,
-                'decision_seen_at' => $definition['status'] === AttendanceCorrectionStatus::Pending ? null : CarbonImmutable::parse('2026-12-01 09:00', self::TIMEZONE)->utc(),
+                'attachment_path' => null,
+                'status' => AttendanceCorrectionStatus::Approved,
+                'reviewed_by' => $users[$definition['reviewer']]->id,
+                'reviewed_at' => CarbonImmutable::parse($definition['date'].' 18:30', self::TIMEZONE)->utc(),
+                'decision_seen_at' => CarbonImmutable::parse('2026-12-01 09:00', self::TIMEZONE)->utc(),
                 'review_note' => $definition['note'],
             ])->save();
         }
@@ -801,7 +784,6 @@ class DemoDataSeeder extends Seeder
             ['id' => '00000000-0000-4000-8000-000000000002', 'email' => 'pegawai6@sanmal.test', 'type' => 'password_reset.pending', 'data' => ['title' => 'Reset kata sandi sedang ditinjau', 'message' => 'Permintaan reset kata sandi menunggu verifikasi admin.', 'url' => route('security.edit')], 'read_at' => null],
             ['id' => '00000000-0000-4000-8000-000000000003', 'email' => 'pegawai7@sanmal.test', 'type' => 'attendance.finding', 'data' => ['title' => 'Absensi perlu klarifikasi', 'message' => 'Admin sedang meninjau anomali GPS pada 14 Oktober 2026.', 'attendance_date' => '2026-10-14', 'url' => route('riwayat-absensi.index', ['from' => '2026-10-14', 'to' => '2026-10-14'])], 'read_at' => '2026-11-15 08:00:00'],
             ['id' => '00000000-0000-4000-8000-000000000004', 'email' => 'admin2@sanmal.test', 'type' => 'overtime.pending', 'data' => ['title' => 'Pengajuan lembur baru', 'message' => 'Terdapat 3 pengajuan lembur awal Desember yang menunggu persetujuan.', 'url' => route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending'])], 'read_at' => null],
-            ['id' => '00000000-0000-4000-8000-000000000005', 'email' => 'admin1@sanmal.test', 'type' => 'attendance_correction.pending', 'data' => ['title' => 'Koreksi absensi menunggu tinjauan', 'message' => 'Ada 3 pengajuan koreksi absensi periode 2–4 Desember 2026.', 'url' => route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending'])], 'read_at' => null],
         ] as $notification) {
             DB::table('notifications')->updateOrInsert(
                 ['id' => $notification['id']],

@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\Admin\Pengajuan;
 
 use App\Enums\UserRole;
-use App\Exports\AttendanceCorrectionExport;
 use App\Exports\LeaveRequestReport;
 use App\Exports\OvertimeRequestExport;
 use App\Exports\PasswordResetRequestExport;
 use App\Exports\ReportWorkbook;
 use App\Http\Controllers\Controller;
-use App\Models\AttendanceCorrection;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
@@ -31,7 +29,7 @@ class AdminPengajuanExportController extends Controller
     public function __invoke(Request $request): BinaryFileResponse|RedirectResponse
     {
         $validated = $request->validate([
-            'type' => ['required', 'string', Rule::in(['koreksi-absensi', 'lembur', 'permohonan', 'reset-password'])],
+            'type' => ['required', 'string', Rule::in(['lembur', 'permohonan', 'reset-password'])],
             'status' => ['nullable', 'string', 'max:50'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
@@ -52,7 +50,6 @@ class AdminPengajuanExportController extends Controller
         $filename = ReportFileName::admin('pengajuan-'.$type, $period);
 
         [$workbook, $rowCount] = match ($type) {
-            'koreksi-absensi' => $this->exportKoreksiAbsensi($status, $from, $to, $search),
             'lembur' => $this->exportLembur($status, $from, $to, $search),
             'permohonan' => $this->exportPermohonan($status, $from, $to, $leaveTypeId, $search),
             'reset-password' => $this->exportResetPassword($request, $status, $from, $to, $search),
@@ -66,27 +63,6 @@ class AdminPengajuanExportController extends Controller
         $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
 
         return $response;
-    }
-
-    /** @return array{0: ReportWorkbook, 1: int} */
-    private function exportKoreksiAbsensi(string $status, string $from, string $to, string $search): array
-    {
-        $query = AttendanceCorrection::query()->with(['employee.user', 'reviewedBy', 'attendanceRecord']);
-
-        if ($status !== '') {
-            $query->where('status', $status);
-        }
-        if ($from !== '') {
-            $query->whereDate('attendance_date', '>=', $from);
-        }
-        if ($to !== '') {
-            $query->whereDate('attendance_date', '<=', $to);
-        }
-
-        $this->applyEmployeeSearch($query, $search);
-        $rows = $query->latest()->get();
-
-        return [AttendanceCorrectionExport::workbook($rows), $rows->count()];
     }
 
     /** @return array{0: ReportWorkbook, 1: int} */

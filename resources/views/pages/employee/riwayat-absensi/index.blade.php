@@ -187,7 +187,6 @@
                                             && (float) $record->latitude <= 90
                                             && (float) $record->longitude >= -180
                                             && (float) $record->longitude <= 180;
-                                        $canRequestCorrection = in_array($record->type, [\App\Enums\AttendanceType::ClockIn, \App\Enums\AttendanceType::OvertimeStart, \App\Enums\AttendanceType::ClockOut], true);
 
                                         $eventPayload = [
                                             'type' => $record->type->label(),
@@ -202,14 +201,6 @@
                                             'mapUrl' => $hasLocationCoordinates ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($record->latitude.','.$record->longitude) : null,
                                             'notes' => $record->notes,
                                             'hasCorrection' => $record->approvedCorrection !== null,
-                                            'correctionUrl' => $canRequestCorrection ? route('koreksi-absensi.create', ['record' => $record->id]) : null,
-                                            'hasPendingCorrection' => in_array($record->id, $pendingRecordIds, true),
-                                            'forgotClockOutUrl' => ($record->type === \App\Enums\AttendanceType::ClockIn
-                                                && $record->id === $openSessionId
-                                                && $canRequestForgotClockOut
-                                                && ! in_array($record->id, $pendingForgotSessionIds, true))
-                                                ? route('koreksi-absensi.create', ['session' => $record->id])
-                                                : null,
                                         ];
                                         $photoPayload = $record->selfie_path ? [
                                             'type' => $record->type->label(),
@@ -367,43 +358,6 @@
                         <p class="whitespace-pre-line break-words text-sm text-sanmal-text-secondary" x-text="selectedEvent?.notes"></p>
                     </section>
                 </div>
-
-                <footer
-                    x-show="selectedEvent?.correctionUrl"
-                    x-cloak
-                    data-testid="event-correction-footer"
-                    class="shrink-0 border-t border-sanmal-border px-4 py-3 sm:px-5"
-                >
-                    <p
-                        x-show="selectedEvent?.hasPendingCorrection"
-                        class="rounded-[var(--sanmal-dialect-radius)] bg-sanmal-info-surface px-3 py-2 text-sm text-[var(--sanmal-info-text)]"
-                    >
-                        {{ __('Sudah ada pengajuan koreksi untuk event ini yang menunggu keputusan admin. Pantau statusnya di menu Permohonan.') }}
-                    </p>
-                    <div
-                        x-show="!selectedEvent?.hasPendingCorrection"
-                        class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
-                    >
-                        <x-ui.button
-                            href="#"
-                            x-show="selectedEvent?.forgotClockOutUrl"
-                            x-bind:href="selectedEvent?.forgotClockOutUrl"
-                            variant="outline"
-                            class="w-full justify-center sm:w-auto"
-                        >
-                            {{ __('Lupa absen pulang') }}
-                        </x-ui.button>
-                        <x-ui.button
-                            href="#"
-                            x-bind:href="selectedEvent?.correctionUrl"
-                            variant="primary"
-                            icon="pencil-square"
-                            class="w-full justify-center sm:w-auto"
-                        >
-                            {{ __('Ajukan koreksi absensi') }}
-                        </x-ui.button>
-                    </div>
-                </footer>
             </section>
         </div>
 

@@ -86,7 +86,6 @@
                     <flux:select.option value="sakit" :selected="$filters['type'] === 'sakit'">{{ __('Sakit') }}</flux:select.option>
                     <flux:select.option value="cuti" :selected="$filters['type'] === 'cuti'">{{ __('Cuti') }}</flux:select.option>
                     <flux:select.option value="lembur" :selected="$filters['type'] === 'lembur'">{{ __('Lembur') }}</flux:select.option>
-                    <flux:select.option value="koreksi_absensi" :selected="$filters['type'] === 'koreksi_absensi'">{{ __('Koreksi absensi') }}</flux:select.option>
                 </x-ui.select>
                 <x-ui.select name="status" label="{{ __('Status') }}">
                     <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>

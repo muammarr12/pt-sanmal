@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\WorkType;
@@ -14,7 +13,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property AttendanceType $requested_type
  * @property AttendanceCorrectionStatus $status
- * @property AttendanceCorrectionKind $kind
+ * @property string|null $kind
  * @property WorkType|null $work_type
  * @property string $reason
  * @property string|null $review_note
@@ -53,7 +52,6 @@ class AttendanceCorrection extends Model
         return [
             'requested_type' => AttendanceType::class,
             'status' => AttendanceCorrectionStatus::class,
-            'kind' => AttendanceCorrectionKind::class,
             'work_type' => WorkType::class,
             'requested_recorded_at' => 'datetime',
             'requested_clock_out_at' => 'datetime',

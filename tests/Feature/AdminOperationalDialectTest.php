@@ -6,7 +6,6 @@ use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
-use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\EmploymentPeriod;
@@ -17,7 +16,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 // Catatan cakupan: guard ini mencakup halaman operasional yang merender <x-ui.badge>
-// dengan data (badge otomatis muncul): leave, koreksi, overtime, reset-password,
+// dengan data (badge otomatis muncul): leave, overtime, reset-password,
 // rekap harian, dan kehadiran. Halaman dashboard admin (angka polos, tidak ada badge)
 // dan audit-log (teks, tidak ada badge) sengaja tidak termasuk — keduanya tidak
 // memakai x-ui.badge, oleh karena marker sanmal-badge-dialect tidak relevan di sana.
@@ -53,26 +52,6 @@ test('admin leave requests index emits dialect badge marker', function () {
 
     $response = $this->actingAs($admin)
         ->get(route('admin.pengajuan', ['tab' => 'permohonan']))
-        ->assertOk();
-
-    $response->assertSee('sanmal-badge-dialect');
-});
-
-test('admin attendance corrections index emits dialect badge marker', function () {
-    $admin = opCreateUserWithRole(UserRole::Admin);
-    $employee = opCreateEmployeeFor(opCreateUserWithRole(UserRole::Employee));
-
-    AttendanceCorrection::query()->create([
-        'employee_id' => $employee->id,
-        'requested_type' => 'clock_in',
-        'requested_recorded_at' => now('Asia/Makassar'),
-        'attendance_date' => '2026-11-06',
-        'reason' => 'Perlu koreksi.',
-        'status' => 'pending',
-    ]);
-
-    $response = $this->actingAs($admin)
-        ->get(route('admin.pengajuan', ['tab' => 'koreksi-absensi']))
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');

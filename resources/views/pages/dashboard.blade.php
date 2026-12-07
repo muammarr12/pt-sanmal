@@ -10,7 +10,6 @@
             onLeaveToday: {{ $onLeaveToday ?? 0 }},
             pendingLeave: {{ $pendingLeave ?? 0 }},
             pendingOvertime: {{ $pendingOvertime ?? 0 }},
-            pendingCorrections: {{ $pendingCorrections ?? 0 }},
             pendingPasswordResets: {{ $pendingPasswordResets ?? 0 }},
             attendancePercent() {
                 return this.activeEmployees > 0
@@ -18,7 +17,7 @@
                     : 0;
             },
             totalPending() {
-                return this.pendingLeave + this.pendingOvertime + this.pendingCorrections + this.pendingPasswordResets;
+                return this.pendingLeave + this.pendingOvertime + this.pendingPasswordResets;
             },
         }"
         x-init="
@@ -35,11 +34,6 @@
                     .listen('.AttendanceRecorded', () => {
                         this.presentToday = this.presentToday + 1;
                         this.incompleteToday = Math.max(0, this.incompleteToday - 1);
-                    })
-                    .listen('.AttendanceCorrected', (e) => {
-                        if (e.status === 'approved') {
-                            this.pendingCorrections = Math.max(0, this.pendingCorrections - 1);
-                        }
                     });
 
                 window.Echo.private('overtime.*')
@@ -104,7 +98,6 @@
                 <x-admin.action-queue
                     :pending-leave="$pendingLeave"
                     :pending-overtime="$pendingOvertime"
-                    :pending-corrections="$pendingCorrections ?? 0"
                     :pending-password-resets="$pendingPasswordResets ?? 0"
                 />
             </div>
@@ -420,21 +413,7 @@
                                 </x-ui.badge>
                             </div>
 
-                            <div class="mt-4 grid grid-cols-3 gap-2.5">
-                                <a
-                                    href="{{ route('riwayat-absensi.index') }}"
-                                    wire:navigate
-                                    @class([
-                                        'sanmal-employee-interactive-tile flex min-w-0 flex-col items-center justify-center rounded-xl px-2.5 py-3 text-center',
-                                        'border-sanmal-warning/35 bg-sanmal-warning-surface/55' => $pending['corrections'] > 0,
-                                    ])
-                                >
-                                    <span class="text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ __('Koreksi') }}</span>
-                                    <span class="mt-1 text-xl font-semibold sanmal-numeric {{ $pending['corrections'] > 0 ? 'text-sanmal-warning-text' : 'text-[var(--sanmal-text-primary)]' }}">
-                                        {{ $pending['corrections'] }}
-                                    </span>
-                                </a>
-
+                            <div class="mt-4 grid grid-cols-2 gap-2.5">
                                 <a
                                     href="{{ route('lembur.index') }}"
                                     wire:navigate

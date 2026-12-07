@@ -26,7 +26,7 @@ test('admin dashboard renders operational overview and triage queue', function (
     $response->assertSee(__('Antrean tindakan'));
     $response->assertSee(__('Kehadiran hari ini'));
     $response->assertSee(__('Permohonan menunggu'));
-    $response->assertSee(__('Koreksi absensi menunggu'));
+    $response->assertDontSee(__('Koreksi absensi menunggu'));
     $response->assertSee(__('Reset kata sandi menunggu'));
     $response->assertSee(__('Izin / Cuti / Sakit'));
     $response->assertSee(__('Perlu perhatian hari ini'));
@@ -53,7 +53,7 @@ test('admin action queue heading is rendered inside its card container', functio
         ->and($card->getAttribute('class'))->toContain('rounded-xl')->toContain('border');
 });
 
-test('admin action queue lists four request types without the duplicate needs-review row', function () {
+test('admin action queue lists three request types without the duplicate needs-review row', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin])->save();
 
@@ -65,11 +65,11 @@ test('admin action queue lists four request types without the duplicate needs-re
     @$document->loadHTML($response->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->query('//nav[@aria-label="Antrean tindakan"]/a')->length)->toBe(4);
+    expect($xpath->query('//nav[@aria-label="Antrean tindakan"]/a')->length)->toBe(3);
 
     $response
         ->assertSee(route('admin.pengajuan', ['tab' => 'permohonan', 'status' => 'pending']))
         ->assertSee(route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']))
-        ->assertSee(route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending']))
+        ->assertDontSee('koreksi-absensi')
         ->assertSee(route('admin.pengajuan', ['tab' => 'reset-password', 'status' => 'pending']));
 });

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Exports\LeaveRequestReport;
@@ -28,7 +27,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeaveRequestController extends Controller
 {
-    private const TYPES = ['izin', 'sakit', 'cuti', 'lembur', 'koreksi_absensi'];
+    private const TYPES = ['izin', 'sakit', 'cuti', 'lembur'];
 
     public function index(Request $request, EmployeeLeaveRequestListingService $listing): View
     {
@@ -38,7 +37,6 @@ class LeaveRequestController extends Controller
         $filters = $this->validatedFilters($request, useCurrentMonthDefault: true);
         $employee->leaveRequests()->whereIn('status', [LeaveRequestStatus::Approved, LeaveRequestStatus::Rejected])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
         $employee->overtimeRequests()->whereIn('approval_status', [OvertimeApprovalStatus::Approved, OvertimeApprovalStatus::Rejected])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
-        $employee->attendanceCorrections()->whereIn('status', [AttendanceCorrectionStatus::Approved, AttendanceCorrectionStatus::Rejected])->whereNull('decision_seen_at')->update(['decision_seen_at' => now()]);
 
         $rows = $listing->filteredRows($employee, $filters);
         $statusCounts = $listing->statusCounts($rows);

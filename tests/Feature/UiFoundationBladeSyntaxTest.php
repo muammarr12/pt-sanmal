@@ -22,7 +22,6 @@ it('compiles every blade view changed by ui foundation standardization into vali
         'pages/admin/pegawai/index.blade.php',
         'pages/admin/pengajuan/show/permohonan.blade.php',
         'pages/admin/pengajuan/show/lembur.blade.php',
-        'pages/admin/pengajuan/show/koreksi-absensi.blade.php',
         'pages/admin/pengajuan/show/reset-password.blade.php',
         'pages/admin/⚡kehadiran.blade.php',
         'pages/dashboard.blade.php',

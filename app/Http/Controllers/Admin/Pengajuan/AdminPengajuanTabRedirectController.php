@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 class AdminPengajuanTabRedirectController extends Controller
 {
     /**
-     * @param  'koreksi-absensi'|'lembur'|'permohonan'|'reset-password'  $tab
+     * @param  'lembur'|'permohonan'|'reset-password'  $tab
      */
     public function __invoke(Request $request, string $tab): RedirectResponse
     {

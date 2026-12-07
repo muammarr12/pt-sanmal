@@ -6,7 +6,7 @@ use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
 
-it('shows all four tabs on admin pengajuan page', function () {
+it('shows all three tabs on admin pengajuan page', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
 
@@ -15,7 +15,7 @@ it('shows all four tabs on admin pengajuan page', function () {
     $response->assertStatus(200);
     $response->assertSee('Permohonan Cuti/Izin/Sakit');
     $response->assertSee('Lembur');
-    $response->assertSee('Koreksi Absensi');
+    $response->assertDontSee('Koreksi Absensi');
     $response->assertSee('Permintaan Reset Kata Sandi');
     $response->assertSee('flex-nowrap', false);
     $response->assertSee('overflow-x-auto', false);

@@ -1,13 +1,10 @@
 <?php
 
-use App\Enums\AttendanceCorrectionStatus;
-use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\PasswordResetRequestStatus;
 use App\Enums\UserRole;
-use App\Models\AttendanceCorrection;
 use App\Models\Employee;
 use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
@@ -38,23 +35,12 @@ function pengajuanExportActors(): array
     return [$admin, $employeeUser, $employee];
 }
 
-it('exports koreksi-absensi via centralized export route', function () {
-    [$admin, , $employee] = pengajuanExportActors();
+it('rejects koreksi-absensi export type via centralized export route', function () {
+    [$admin] = pengajuanExportActors();
 
-    AttendanceCorrection::query()->create([
-        'employee_id' => $employee->id,
-        'requested_type' => AttendanceType::ClockIn,
-        'requested_recorded_at' => '2026-11-01 08:00:00',
-        'attendance_date' => '2026-11-01',
-        'reason' => 'Koreksi uji',
-        'status' => AttendanceCorrectionStatus::Pending,
-    ]);
-
-    $response = $this->actingAs($admin)
-        ->get(route('admin.pengajuan.export', ['type' => 'koreksi-absensi']));
-
-    $response->assertStatus(200);
-    $response->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    $this->actingAs($admin)
+        ->get(route('admin.pengajuan.export', ['type' => 'koreksi-absensi']))
+        ->assertSessionHasErrors('type');
 });
 
 it('exports permohonan without leave_type_id filter', function () {
@@ -150,7 +136,7 @@ it('redirects back with warning when pengajuan export has zero matching rows', f
     [$admin] = pengajuanExportActors();
 
     $response = $this->actingAs($admin)
-        ->get(route('admin.pengajuan.export', ['type' => 'koreksi-absensi']));
+        ->get(route('admin.pengajuan.export', ['type' => 'permohonan']));
 
     $response->assertRedirect();
     $response->assertSessionHas('warning');

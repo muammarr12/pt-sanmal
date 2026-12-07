@@ -111,12 +111,25 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'requested_type' => AttendanceType::ClockOut->value,
         'requested_recorded_at' => Carbon::parse('2026-11-10 10:00:00', 'UTC'),
         'attendance_date' => $date,
-        'reason' => 'Lupa melakukan clock-out',
-        'status' => 'pending',
+        'reason' => 'Koreksi waktu pulang oleh admin',
+        'status' => 'approved',
     ]);
     $correction->forceFill([
         'created_at' => Carbon::parse('2026-11-10 03:00:00', 'UTC'),
         'updated_at' => Carbon::parse('2026-11-10 03:00:00', 'UTC'),
+    ])->saveQuietly();
+
+    $pendingCorrection = AttendanceCorrection::query()->create([
+        'employee_id' => $employee->id,
+        'requested_type' => AttendanceType::ClockOut->value,
+        'requested_recorded_at' => Carbon::parse('2026-11-10 10:15:00', 'UTC'),
+        'attendance_date' => $date,
+        'reason' => 'Pengajuan koreksi menunggu',
+        'status' => 'pending',
+    ]);
+    $pendingCorrection->forceFill([
+        'created_at' => Carbon::parse('2026-11-10 03:30:00', 'UTC'),
+        'updated_at' => Carbon::parse('2026-11-10 03:30:00', 'UTC'),
     ])->saveQuietly();
 
     $dailyStatuses = [
@@ -134,7 +147,7 @@ it('builds a chronological daily activity timeline from batched attendance and r
 
     expect($readModel[$employee->id]['activity_count'])->toBe(5)
         ->and(count($readModel[$employee->id]['items']))->toBe(6)
-        ->and($readModel[$employee->id]['actionable_count'])->toBe(4)
+        ->and($readModel[$employee->id]['actionable_count'])->toBe(3)
         ->and($readModel[$employee->id]['needs_attention'])->toBeTrue()
         ->and(collect($readModel[$employee->id]['items'])->pluck('kind')->all())
         ->toBe(['leave_request', 'attendance', 'daily_status_correction', 'attendance_finding', 'attendance_correction', 'overtime'])
@@ -148,8 +161,9 @@ it('builds a chronological daily activity timeline from batched attendance and r
         ->toBe('Perlu ditinjau')
         ->and($readModel[$employee->id]['items'][3]['description'])->toBe('open_session_threshold')
         ->and($readModel[$employee->id]['items'][3]['action_url'])->toBeNull()
-        ->and($readModel[$employee->id]['items'][4]['action_url'])
-        ->toBe(route('admin.koreksi-absensi.show', $correction))
+        ->and($readModel[$employee->id]['items'][4]['label'])->toBe('Koreksi waktu absensi')
+        ->and($readModel[$employee->id]['items'][4]['action_url'])->toBeNull()
+        ->and($readModel[$employee->id]['items'][4]['is_actionable'])->toBeFalse()
         ->and($readModel[$employee->id]['items'][5]['action_url'])
         ->toBe(route('admin.lembur.show', $overtime))
         ->and($dailyStatuses[$employee->id][$date]['status'])->toBe(DailyAttendanceStatus::Present->value);

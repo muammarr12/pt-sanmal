@@ -24,7 +24,7 @@ test('admin can access master data and management resource pages', function (str
     'admin.audit-log.index',
     ['admin.pengajuan', ['tab' => 'permohonan']],
     ['admin.pengajuan', ['tab' => 'lembur']],
-    ['admin.pengajuan', ['tab' => 'koreksi-absensi']],
+    ['admin.pengajuan', ['tab' => 'reset-password']],
 ]);
 
 test('resource page pagination renders touch friendly controls with soft shadow styling', function () {

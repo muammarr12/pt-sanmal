@@ -227,46 +227,6 @@ class AdminDailyAttendanceController extends Controller
                 $timeline->assertClockOut($anchor, $correctedAt);
             }
 
-            $pendingQuery = AttendanceCorrection::query()
-                ->where('employee_id', $locked->employee_id)
-                ->where('status', AttendanceCorrectionStatus::Pending)
-                ->where(function ($query) use ($locked, $anchor): void {
-                    $query->where('attendance_record_id', $locked->id);
-
-                    if ($locked->type === AttendanceType::ClockOut) {
-                        $query->orWhere(function ($forgottenClockOut) use ($anchor): void {
-                            $forgottenClockOut->where('session_anchor_id', $anchor->id)
-                                ->where('requested_type', AttendanceType::ClockOut);
-                        });
-                    }
-                })
-                ->lockForUpdate();
-
-            foreach ($pendingQuery->get() as $pendingCorrection) {
-                $oldStatus = $pendingCorrection->status?->value ?? $pendingCorrection->status;
-                $reviewNote = 'Dibatalkan otomatis karena administrator melakukan koreksi langsung pada sesi ini.';
-
-                $pendingCorrection->update([
-                    'status' => AttendanceCorrectionStatus::Cancelled,
-                    'reviewed_by' => $request->user()->id,
-                    'reviewed_at' => now(),
-                    'review_note' => $reviewNote,
-                    'decision_seen_at' => null,
-                ]);
-
-                AuditLog::record(
-                    auditable: $pendingCorrection,
-                    action: 'attendance_correction.cancelled_by_admin_direct_correction',
-                    oldValues: ['status' => $oldStatus],
-                    newValues: [
-                        'status' => $pendingCorrection->status?->value ?? $pendingCorrection->status,
-                        'review_note' => $reviewNote,
-                        'directly_corrected_record_id' => $locked->id,
-                    ],
-                    userId: $request->user()->id,
-                );
-            }
-
             $correctedAtUtc = $correctedAt->copy()->utc();
             $correction = AttendanceCorrection::create([
                 'employee_id' => $locked->employee_id,

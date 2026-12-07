@@ -9,7 +9,6 @@ use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
-use App\Models\AttendanceCorrection;
 use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
@@ -93,7 +92,7 @@ it('defaults the report date in WITA and restores filters from the query string'
         ->assertSet('activity', 'needs_attention');
 });
 
-it('returns unique employee IDs across pending leave, overtime, correction, and finding activities', function () {
+it('returns unique employee IDs across pending leave, overtime, and finding activities', function () {
     $employee = dailyReportEmployee('Pegawai Dengan Banyak Aktivitas');
     $otherEmployee = dailyReportEmployee('Pegawai Aktivitas Tunggal');
     $leaveType = LeaveType::query()->create([
@@ -112,15 +111,6 @@ it('returns unique employee IDs across pending leave, overtime, correction, and 
         'timezone' => 'Asia/Makassar',
         'state' => OvertimeState::Scheduled,
         'approval_status' => OvertimeApprovalStatus::Pending,
-    ]);
-
-    AttendanceCorrection::query()->create([
-        'employee_id' => $employee->id,
-        'requested_type' => 'clock_out',
-        'requested_recorded_at' => '2026-11-10 17:00:00',
-        'attendance_date' => '2026-11-10',
-        'reason' => 'Lupa melakukan clock-out.',
-        'status' => 'pending',
     ]);
 
     $anchor = AttendanceRecord::query()->create([

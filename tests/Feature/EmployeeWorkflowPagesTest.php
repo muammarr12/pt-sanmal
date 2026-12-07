@@ -17,7 +17,7 @@ test('employee workflow pages render with polished card surfaces', function () {
     $this->get(route('riwayat-absensi.index'))->assertOk();
     $this->get(route('permohonan.index'))->assertOk();
     $this->get(route('lembur.index'))->assertOk();
-    $this->get(route('koreksi-absensi.create'))->assertOk();
+    $this->get('/koreksi-absensi/buat')->assertNotFound();
 });
 
 test('file uploads use a visually hidden input opened by a button', function () {

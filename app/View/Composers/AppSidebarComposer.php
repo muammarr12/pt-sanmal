@@ -2,7 +2,6 @@
 
 namespace App\View\Composers;
 
-use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use Illuminate\Support\Collection;
@@ -23,10 +22,6 @@ final class AppSidebarComposer
                 ->count()
                 + $employee->overtimeRequests()
                     ->whereIn('approval_status', [OvertimeApprovalStatus::Approved, OvertimeApprovalStatus::Rejected])
-                    ->whereNull('decision_seen_at')
-                    ->count()
-                + $employee->attendanceCorrections()
-                    ->whereIn('status', [AttendanceCorrectionStatus::Approved, AttendanceCorrectionStatus::Rejected])
                     ->whereNull('decision_seen_at')
                     ->count()
             : 0;

@@ -39,7 +39,6 @@
             $tabs = [
                 'permohonan' => __('Permohonan Cuti/Izin/Sakit'),
                 'lembur' => __('Lembur'),
-                'koreksi-absensi' => __('Koreksi Absensi'),
                 'reset-password' => __('Permintaan Reset Kata Sandi'),
             ];
         @endphp
@@ -104,7 +103,6 @@
     @php
         $dateFilterLabel = match ($this->tab) {
             'lembur' => __('Rentang tanggal sesi'),
-            'koreksi-absensi' => __('Rentang tanggal absensi'),
             'reset-password' => __('Rentang tanggal pengajuan'),
             default => __('Rentang tanggal periode'),
         };
@@ -112,7 +110,6 @@
         $statusCases = match ($this->tab) {
             'permohonan' => \App\Enums\LeaveRequestStatus::cases(),
             'lembur' => \App\Enums\OvertimeApprovalStatus::cases(),
-            'koreksi-absensi' => \App\Enums\AttendanceCorrectionStatus::cases(),
             'reset-password' => \App\Enums\PasswordResetRequestStatus::cases(),
         };
 
@@ -221,8 +218,6 @@
                                         @if ($item->state)
                                             <span class="text-xs font-medium text-[var(--sanmal-text-secondary)]">({{ $item->state->label() }})</span>
                                         @endif
-                                    @elseif ($this->tab === 'koreksi-absensi')
-                                        {{ $item->requested_type?->label() ?? __('Koreksi absensi') }}
                                     @else
                                         {{ __('Reset kata sandi') }}
                                     @endif
@@ -244,16 +239,6 @@
                                             {{ $item->session_date?->format('d/m/Y') ?? '—' }}
                                             @if ($item->scheduled_start_at)
                                                 <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ $item->scheduledStartLocal()->format('H:i') }}@if ($item->scheduled_end_at)–{{ $item->scheduledEndLocal()?->format('H:i') }}@endif)</span>
-                                            @endif
-                                        </span>
-                                    @elseif ($this->tab === 'koreksi-absensi')
-                                        <span>
-                                            {{ $item->attendance_date?->format('d/m/Y') ?? '—' }}
-                                            @if ($item->requested_recorded_at)
-                                                @php
-                                                    $correctionTimezone = $item->sessionAnchor?->timezone ?? $item->attendanceRecord?->timezone ?? $item->timezone;
-                                                @endphp
-                                                <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ \App\Support\DisplayDateTime::timeOnly($item->requested_recorded_at, $correctionTimezone) }})</span>
                                             @endif
                                         </span>
                                     @endif
@@ -504,15 +489,6 @@
                                                     {{ $item->reason }}
                                                 </div>
                                             @endif
-                                        @elseif ($this->tab === 'koreksi-absensi')
-                                            <div class="truncate font-medium text-[var(--sanmal-text-primary)]">
-                                                {{ $item->requested_type?->label() ?? __('Koreksi absensi') }}
-                                            </div>
-                                            @if (filled($item->reason))
-                                                <div class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]" title="{{ $item->reason }}">
-                                                    {{ $item->reason }}
-                                                </div>
-                                            @endif
                                         @else
                                             <div class="truncate font-medium text-[var(--sanmal-text-primary)]">{{ __('Reset kata sandi') }}</div>
                                             @if ($item->expires_at)
@@ -538,16 +514,6 @@
                                         @if ($item->scheduled_start_at)
                                             <div class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">
                                                 {{ $item->scheduledStartLocal()->format('H:i') }}@if ($item->scheduled_end_at) – {{ $item->scheduledEndLocal()?->format('H:i') }}@endif
-                                            </div>
-                                        @endif
-                                    @elseif ($this->tab === 'koreksi-absensi')
-                                        <div>{{ $item->attendance_date?->format('d/m/Y') ?? '—' }}</div>
-                                        @if ($item->requested_recorded_at)
-                                            @php
-                                                $correctionTimezone = $item->sessionAnchor?->timezone ?? $item->attendanceRecord?->timezone ?? $item->timezone;
-                                            @endphp
-                                            <div class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">
-                                                {{ __('Pukul') }} {{ \App\Support\DisplayDateTime::timeOnly($item->requested_recorded_at, $correctionTimezone) }}
                                             </div>
                                         @endif
                                     @else

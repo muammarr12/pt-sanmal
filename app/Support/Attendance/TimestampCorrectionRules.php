@@ -7,9 +7,7 @@ use App\Models\AttendanceRecord;
 use Carbon\CarbonInterface;
 
 /**
- * Aturan validasi duplikat untuk koreksi timestamp absensi.
- * Diekstrak dari ApproveTimeCorrection dan AdminDailyAttendanceController
- * agar pemeriksaan yang sama tidak ditulis dua kali.
+ * Aturan validasi duplikat untuk koreksi timestamp absensi oleh AdminDailyAttendanceController.
  */
 final class TimestampCorrectionRules
 {

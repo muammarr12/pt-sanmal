@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\UserRole;
-use App\Http\Controllers\Admin\Pengajuan\AdminAttendanceCorrectionController;
 use App\Http\Controllers\Admin\Pengajuan\AdminLeaveRequestController;
 use App\Http\Controllers\Admin\Pengajuan\AdminOvertimeRequestController;
 use App\Http\Controllers\Admin\Pengajuan\AdminPasswordResetRequestController;
@@ -13,7 +12,6 @@ use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminDailyAttendanceController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmployeeController;
-use App\Http\Controllers\AttendanceCorrectionController;
 use App\Http\Controllers\AttendanceHistoryController;
 use App\Http\Controllers\AttendanceReverseGeocodeController;
 use App\Http\Controllers\AttendanceSelfieController;
@@ -80,10 +78,6 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
     Route::get('riwayat-absensi/{record}/foto', [AttendanceSelfieController::class, 'showForEmployee'])->name('riwayat-absensi.selfie');
     Route::get('riwayat-absensi/{record}/foto/download', [AttendanceSelfieController::class, 'downloadForEmployee'])->name('riwayat-absensi.selfie.download');
 
-    Route::get('koreksi-absensi/buat', [AttendanceCorrectionController::class, 'create'])->name('koreksi-absensi.create');
-    Route::post('koreksi-absensi', [AttendanceCorrectionController::class, 'store'])->name('koreksi-absensi.store');
-    Route::patch('koreksi-absensi/{attendanceCorrection}/batalkan', [AttendanceCorrectionController::class, 'cancel'])->name('koreksi-absensi.cancel');
-
     Route::get('permohonan', [LeaveRequestController::class, 'index'])->name('permohonan.index');
     Route::get('permohonan/ekspor', [LeaveRequestController::class, 'export'])->name('permohonan.export');
     Route::get('permohonan/buat', [LeaveRequestController::class, 'create'])->name('permohonan.create');
@@ -137,16 +131,6 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('pengajuan/{type}/{model}/keputusan', [AdminPengajuanDispatchController::class, 'decide'])->name('pengajuan.decide');
             Route::get('pengajuan/{type}/{model}/attachment', [AdminPengajuanDispatchController::class, 'attachment'])->name('pengajuan.attachment');
 
-            Route::get('koreksi-absensi', AdminPengajuanTabRedirectController::class)
-                ->name('koreksi-absensi.index')
-                ->defaults('tab', 'koreksi-absensi');
-            Route::get('koreksi-absensi/{attendanceCorrection}', [AdminAttendanceCorrectionController::class, 'show'])
-                ->name('koreksi-absensi.show');
-            Route::get('koreksi-absensi/{attendanceCorrection}/lampiran', [AdminAttendanceCorrectionController::class, 'attachment'])
-                ->name('koreksi-absensi.attachment');
-            Route::post('koreksi-absensi/{attendanceCorrection}/keputusan', [AdminAttendanceCorrectionController::class, 'decide'])
-                ->name('koreksi-absensi.decide');
-
             Route::get('permintaan-reset-password', AdminPengajuanTabRedirectController::class)
                 ->name('permintaan-reset-password.index')
                 ->defaults('tab', 'reset-password');
@@ -179,6 +163,9 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::get('rekap-harian/export', [AdminDailyAttendanceController::class, 'exportMonth'])->name('rekap-harian.export');
         });
 });
+
+Route::any('koreksi-absensi/{path?}', static fn () => abort(404))->where('path', '.*');
+Route::any('admin/koreksi-absensi/{path?}', static fn () => abort(404))->where('path', '.*');
 
 Route::fallback(function (Request $request) {
     if ($request->is(

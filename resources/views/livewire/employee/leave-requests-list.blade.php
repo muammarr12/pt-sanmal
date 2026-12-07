@@ -49,7 +49,7 @@
                 @if ($activeFilterCount > 0)
                     {{ __('Coba ubah filter untuk menemukan permohonan yang dicari.') }}
                 @else
-                    {{ __('Anda belum memiliki pengajuan izin, sakit, cuti, lembur, atau koreksi absensi.') }}
+                    {{ __('Anda belum memiliki pengajuan izin, sakit, cuti, atau lembur.') }}
                 @endif
             </flux:text>
             <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
@@ -69,7 +69,6 @@
                         'cuti' => 'calendar-days',
                         'sakit' => 'heart',
                         'lembur' => 'clock',
-                        'koreksi_absensi' => 'pencil-square',
                         default => 'document-text',
                     };
                     $periodText = $item->period_start ? \Illuminate\Support\Carbon::parse($item->period_start)->format('d/m/Y') : '—';

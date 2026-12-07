@@ -20,7 +20,7 @@ it('keeps compact status navigation visible on admin filter pages', function () 
     $pages = [
         [
             'route' => 'admin.pengajuan',
-            'tab' => 'koreksi-absensi',
+            'tab' => 'reset-password',
             'label' => 'Filter cepat status',
         ],
         [

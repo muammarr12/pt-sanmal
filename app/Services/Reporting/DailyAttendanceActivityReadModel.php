@@ -217,6 +217,7 @@ class DailyAttendanceActivityReadModel
 
         $attendanceCorrections = AttendanceCorrection::query()
             ->whereIn('employee_id', $employeeIds)
+            ->where('status', AttendanceCorrectionStatus::Approved)
             ->whereDate('attendance_date', $reportDate)
             ->orderBy('created_at')
             ->orderBy('id')
@@ -227,21 +228,16 @@ class DailyAttendanceActivityReadModel
                 continue;
             }
 
-            $status = $correction->status instanceof AttendanceCorrectionStatus
-                ? $correction->status->value
-                : (string) $correction->status;
             $itemsByEmployee[(int) $correction->employee_id][] = $this->item(
                 kind: 'attendance_correction',
-                label: 'Permintaan koreksi absensi',
+                label: 'Koreksi waktu absensi',
                 occurredAt: $correction->created_at,
-                status: $correction->status instanceof AttendanceCorrectionStatus
-                    ? $correction->status->label()
-                    : $this->correctionStatusLabel($status),
+                status: AttendanceCorrectionStatus::Approved->label(),
                 description: $correction->reason,
                 sourceType: AttendanceCorrection::class,
                 sourceId: (int) $correction->id,
-                actionUrl: route('admin.koreksi-absensi.show', $correction),
-                isActionable: $status === AttendanceCorrectionStatus::Pending->value,
+                actionUrl: null,
+                isActionable: false,
             );
         }
 
@@ -347,16 +343,5 @@ class DailyAttendanceActivityReadModel
             'action_url' => $actionUrl,
             'is_actionable' => $isActionable,
         ];
-    }
-
-    private function correctionStatusLabel(string $status): string
-    {
-        return match ($status) {
-            'pending' => 'Menunggu peninjauan',
-            'approved' => 'Disetujui',
-            'rejected' => 'Ditolak',
-            'cancelled' => 'Dibatalkan',
-            default => $status,
-        };
     }
 }

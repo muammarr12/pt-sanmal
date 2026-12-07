@@ -182,14 +182,14 @@ test('opening a notification without an explicit url redirects based on notifica
         ->patch(route('notifikasi.read', $overtimeNotif))
         ->assertRedirect(route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']));
 
-    $correctionNotif = $adminUser->notifications()->create([
+    $passwordResetNotif = $adminUser->notifications()->create([
         'id' => (string) Str::uuid(),
-        'type' => 'attendance_correction.pending',
-        'data' => ['title' => 'Koreksi absensi menunggu'],
+        'type' => 'password_reset.pending',
+        'data' => ['title' => 'Permintaan reset password menunggu'],
         'read_at' => null,
     ]);
 
     $this->actingAs($adminUser)
-        ->patch(route('notifikasi.read', $correctionNotif))
-        ->assertRedirect(route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending']));
+        ->patch(route('notifikasi.read', $passwordResetNotif))
+        ->assertRedirect(route('admin.pengajuan', ['tab' => 'reset-password', 'status' => 'pending']));
 });

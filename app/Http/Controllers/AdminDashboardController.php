@@ -3,12 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AppTimezone;
-use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\PasswordResetRequestStatus;
-use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -120,7 +118,6 @@ class AdminDashboardController extends Controller
             'onLeaveToday' => $counts->get('leave', 0) + $counts->get('permission', 0) + $counts->get('sick', 0),
             'pendingLeave' => LeaveRequest::query()->where('status', LeaveRequestStatus::Pending)->count(),
             'pendingOvertime' => OvertimeRequest::query()->where('approval_status', OvertimeApprovalStatus::Pending)->count(),
-            'pendingCorrections' => AttendanceCorrection::query()->where('status', AttendanceCorrectionStatus::Pending)->count(),
             'pendingPasswordResets' => PasswordResetRequest::query()->where('status', PasswordResetRequestStatus::Pending)->count(),
             'attentionEmployees' => $allAttention->take(6)->values(),
             'attentionTotal' => $allAttention->count(),

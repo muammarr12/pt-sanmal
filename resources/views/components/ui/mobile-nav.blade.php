@@ -43,7 +43,7 @@
         <a
             href="{{ route('permohonan.index') }}"
             wire:navigate
-            class="relative flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('permohonan.*', 'lembur.*', 'koreksi-absensi.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
+            class="relative flex flex-col items-center justify-center min-w-[3.5rem] py-1 text-xs transition-colors rounded-full sanmal-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanmal-brand-blue {{ request()->routeIs('permohonan.*', 'lembur.*') ? 'text-sanmal-brand-blue dark:text-sanmal-brand-yellow font-semibold' : 'text-sanmal-text-secondary hover:text-sanmal-text-primary' }}"
         >
             <flux:icon name="clipboard-document-list" class="size-5" />
             <span class="text-xs mt-0.5 leading-tight">{{ __('Pengajuan') }}</span>

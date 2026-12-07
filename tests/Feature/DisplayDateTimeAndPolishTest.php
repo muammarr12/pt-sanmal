@@ -1,15 +1,9 @@
 <?php
 
 use App\Enums\AppTimezone;
-use App\Enums\AttendanceCorrectionKind;
-use App\Enums\AttendanceCorrectionStatus;
-use App\Enums\AttendanceType;
 use App\Enums\ExportRequestStatus;
 use App\Enums\UserRole;
-use App\Enums\WorkType;
-use App\Models\AttendanceCorrection;
 use App\Models\AuditLog;
-use App\Models\Employee;
 use App\Models\ExportRequest;
 use App\Models\User;
 use App\Support\DisplayDateTime;
@@ -56,42 +50,6 @@ test('audit log page displays timestamps converted to reporting timezone instead
         ->assertOk()
         ->assertSee('07 Des 2026, 00:45:30 WITA')
         ->assertDontSee('06 Dec 2026 16:45:30');
-});
-
-test('forgot full day attendance correction detail uses correction timezone instead of UTC fallback', function () {
-    $admin = User::factory()->create(['name' => 'Admin Peninjau']);
-    $admin->forceFill([
-        'role' => UserRole::Admin,
-        'is_active' => true,
-        'must_change_password' => false,
-    ])->save();
-
-    $employeeUser = User::factory()->create(['name' => 'Teknisi Jakarta']);
-    $employee = Employee::create([
-        'user_id' => $employeeUser->id,
-        'employee_number' => 'EMP-JKT-01',
-    ]);
-
-    $correction = AttendanceCorrection::query()->create([
-        'employee_id' => $employee->id,
-        'attendance_record_id' => null,
-        'session_anchor_id' => null,
-        'requested_type' => AttendanceType::ClockIn,
-        'requested_recorded_at' => CarbonImmutable::parse('2026-12-06 01:30:00', 'UTC'),
-        'requested_clock_out_at' => CarbonImmutable::parse('2026-12-06 10:00:00', 'UTC'),
-        'attendance_date' => '2026-12-06',
-        'work_type' => WorkType::Office,
-        'timezone' => AppTimezone::Wib->value,
-        'reason' => 'Lupa melakukan absensi saat di site Jakarta.',
-        'kind' => AttendanceCorrectionKind::ForgotFullDay,
-        'status' => AttendanceCorrectionStatus::Pending,
-    ]);
-
-    $this->actingAs($admin->fresh())
-        ->get(route('admin.pengajuan.show', ['type' => 'koreksi-absensi', 'model' => $correction->id]))
-        ->assertOk()
-        ->assertSee('06 Des 2026, 08:30 WIB')
-        ->assertDontSee('06 Dec 2026 01:30 UTC');
 });
 
 test('export center page renders custom delete modal instead of native browser confirm', function () {

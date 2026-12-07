@@ -2,11 +2,8 @@
 
 namespace App\Services\Employee;
 
-use App\Enums\AttendanceCorrectionStatus;
-use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeState;
-use App\Models\AttendanceCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
@@ -88,41 +85,6 @@ class EmployeeLeaveRequestListingService
                     'cancelable' => in_array($item->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
                         && $item->start_record_id === null,
                     'cancel_route' => route('lembur.cancel', $item),
-                ]);
-            });
-
-        $employee->attendanceCorrections()
-            ->with(['reviewedBy'])
-            ->get()
-            ->each(function (AttendanceCorrection $item) use ($rows): void {
-                $status = $item->status instanceof AttendanceCorrectionStatus ? $item->status->value : (string) $item->status;
-                $statusLabel = $item->status instanceof AttendanceCorrectionStatus ? $item->status->label() : ucfirst(str_replace('_', ' ', $status));
-                $typeLabel = $item->requested_type instanceof AttendanceType
-                    ? $item->requested_type->label()
-                    : strtoupper(str_replace('_', ' ', (string) $item->requested_type));
-                $requestedTime = $item->requested_recorded_at?->format('d/m/Y H:i');
-
-                $rows->push((object) [
-                    'source' => 'correction',
-                    'source_id' => $item->id,
-                    'reference' => 'KA-'.str_pad((string) $item->id, 5, '0', STR_PAD_LEFT),
-                    'type' => 'koreksi_absensi',
-                    'type_label' => 'Koreksi Absensi',
-                    'submitted_at' => $item->created_at,
-                    'period_start' => $item->attendance_date?->toDateString(),
-                    'period_end' => $item->attendance_date?->toDateString(),
-                    'summary' => $item->reason,
-                    'meta_label' => trim($typeLabel.($requestedTime ? ' ('.$requestedTime.')' : '')),
-                    'status' => $status,
-                    'status_label' => $statusLabel,
-                    'operational_status' => null,
-                    'reviewer' => $item->reviewedBy?->name,
-                    'decided_at' => $item->reviewed_at,
-                    'decision_note' => $item->review_note,
-                    'attachment_url' => null,
-                    'attachment_name' => null,
-                    'cancelable' => $item->status === AttendanceCorrectionStatus::Pending,
-                    'cancel_route' => route('koreksi-absensi.cancel', $item),
                 ]);
             });
 

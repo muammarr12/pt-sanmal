@@ -73,7 +73,7 @@ class NotificationController extends Controller
 
         if (str_starts_with($notificationType, 'attendance_correction.') || str_starts_with($dataType, 'attendance_correction.')) {
             return $isManager
-                ? route('admin.pengajuan', ['tab' => 'koreksi-absensi', 'status' => 'pending'])
+                ? route('admin.kehadiran')
                 : route('riwayat-absensi.index');
         }
 

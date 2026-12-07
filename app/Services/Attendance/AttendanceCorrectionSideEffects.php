@@ -12,8 +12,8 @@ use App\Models\AuditLog;
 use App\Models\OvertimeRequest;
 
 /**
- * Efek samping pasca-persetujuan koreksi absensi. Dipakai bersama oleh
- * ApproveAttendanceCorrection dan AdminDailyAttendanceController::correctTimestamp.
+ * Efek samping pasca-persetujuan koreksi absensi. Dipakai oleh
+ * AdminDailyAttendanceController::correctTimestamp (serta perbaikan sesi historis).
  * Wajib dipanggil di dalam DB::transaction milik pemanggil.
  */
 class AttendanceCorrectionSideEffects

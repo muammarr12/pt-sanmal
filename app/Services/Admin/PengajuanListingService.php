@@ -3,7 +3,6 @@
 namespace App\Services\Admin;
 
 use App\Enums\UserRole;
-use App\Models\AttendanceCorrection;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
@@ -16,20 +15,19 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Logika list dan metrik untuk halaman pengajuan admin (permohonan, lembur,
- * koreksi absensi, dan reset password).
+ * dan reset password).
  *
  * Kelas ini sengaja stateless: setiap metode menerima parameter filter
  * secara eksplisit sehingga mudah diuji terpisah dari komponen Livewire.
  */
 class PengajuanListingService
 {
-    public const VALID_TABS = ['permohonan', 'lembur', 'koreksi-absensi', 'reset-password'];
+    public const VALID_TABS = ['permohonan', 'lembur', 'reset-password'];
 
     /** @var array<string, list<string>> */
     public const TAB_SORTABLE_COLUMNS = [
         'permohonan' => ['employee_name', 'leave_type_id', 'start_date', 'created_at', 'status'],
         'lembur' => ['employee_name', 'start_date', 'created_at', 'status'],
-        'koreksi-absensi' => ['employee_name', 'leave_type_id', 'start_date', 'created_at', 'status'],
         'reset-password' => ['employee_name', 'created_at', 'status'],
     ];
 
@@ -55,11 +53,6 @@ class PengajuanListingService
                 OvertimeRequest::query(),
                 'approval_status',
             ),
-            'koreksi-absensi' => $this->computeStatusMetrics(
-                $this->koreksiAbsensiQuery($status, $from, $to, $search),
-                AttendanceCorrection::query(),
-                'status',
-            ),
             'reset-password' => $this->computeStatusMetrics(
                 $this->resetPasswordQuery($status, $from, $to, $search),
                 PasswordResetRequest::query()
@@ -70,7 +63,7 @@ class PengajuanListingService
         };
     }
 
-    /** @return list<string> */
+    /** @return array<string, int> */
     public function tabCounts(): array
     {
         $actor = Auth::user();
@@ -78,7 +71,6 @@ class PengajuanListingService
         return [
             'permohonan' => LeaveRequest::query()->where('status', 'pending')->count(),
             'lembur' => OvertimeRequest::query()->where('approval_status', 'pending')->count(),
-            'koreksi-absensi' => AttendanceCorrection::query()->where('status', 'pending')->count(),
             'reset-password' => PasswordResetRequest::query()
                 ->when($actor?->isAdmin(), fn (Builder $q) => $q->whereHas('user', fn (Builder $u) => $u->where('role', UserRole::Employee->value)))
                 ->where('status', 'pending')
@@ -124,13 +116,6 @@ class PengajuanListingService
                 $sort_direction,
                 $tab,
             )->paginate(20),
-            'koreksi-absensi' => $this->applySorting(
-                $this->koreksiAbsensiQuery($status, $from, $to, $search)->with(['employee.user', 'sessionAnchor', 'attendanceRecord']),
-                'attendance_corrections',
-                $sort_by,
-                $sort_direction,
-                $tab,
-            )->paginate(20),
             'reset-password' => $this->applySorting(
                 $this->resetPasswordQuery($status, $from, $to, $search)->with(['user']),
                 'password_reset_requests',
@@ -157,7 +142,6 @@ class PengajuanListingService
         [$subject, $relation] = match ($tab) {
             'permohonan' => ['permohonan cuti/izin/sakit', 'yang periodenya beririsan dengan'],
             'lembur' => ['pengajuan lembur', 'pada'],
-            'koreksi-absensi' => ['koreksi absensi', 'pada'],
             'reset-password' => ['permintaan reset password', 'pada'],
             default => ['pengajuan', 'pada'],
         };
@@ -184,7 +168,6 @@ class PengajuanListingService
         return match ($tab) {
             'permohonan' => ['Permohonan'],
             'lembur' => ['Lembur'],
-            'koreksi-absensi' => ['KoreksiAbsensi'],
             'reset-password' => ['ResetPassword'],
             default => [],
         };
@@ -279,23 +262,6 @@ class PengajuanListingService
         return $this->applyEmployeeSearch($query, $search);
     }
 
-    private function koreksiAbsensiQuery(string $status, string $from, string $to, string $search): Builder
-    {
-        $query = AttendanceCorrection::query();
-
-        if ($status !== '') {
-            $query->where('status', $status);
-        }
-        if ($from !== '') {
-            $query->whereDate('attendance_date', '>=', $from);
-        }
-        if ($to !== '') {
-            $query->whereDate('attendance_date', '<=', $to);
-        }
-
-        return $this->applyEmployeeSearch($query, $search);
-    }
-
     private function resetPasswordQuery(string $status, string $from, string $to, string $search): Builder
     {
         $actor = Auth::user();
@@ -334,7 +300,7 @@ class PengajuanListingService
     /**
      * Urutkan daftar berdasarkan kolom yang dipilih secara aman per tab.
      *
-     * @param  'leave_requests'|'overtime_requests'|'attendance_corrections'|'password_reset_requests'  $table
+     * @param  'leave_requests'|'overtime_requests'|'password_reset_requests'  $table
      */
     private function applySorting(
         Builder $query,
@@ -362,29 +328,19 @@ class PengajuanListingService
                 ->orderByDesc($table.'.id');
         }
 
-        if ($sortBy === 'leave_type_id') {
-            if ($table === 'leave_requests') {
-                return $query
-                    ->select('leave_requests.*')
-                    ->leftJoin('leave_types', 'leave_types.id', '=', 'leave_requests.leave_type_id')
-                    ->orderBy('leave_types.name', $direction)
-                    ->orderByDesc('leave_requests.created_at')
-                    ->orderByDesc('leave_requests.id');
-            }
-
-            if ($table === 'attendance_corrections') {
-                return $query
-                    ->orderBy('attendance_corrections.requested_type', $direction)
-                    ->orderByDesc('attendance_corrections.created_at')
-                    ->orderByDesc('attendance_corrections.id');
-            }
+        if ($sortBy === 'leave_type_id' && $table === 'leave_requests') {
+            return $query
+                ->select('leave_requests.*')
+                ->leftJoin('leave_types', 'leave_types.id', '=', 'leave_requests.leave_type_id')
+                ->orderBy('leave_types.name', $direction)
+                ->orderByDesc('leave_requests.created_at')
+                ->orderByDesc('leave_requests.id');
         }
 
         if ($sortBy === 'start_date') {
             $periodColumn = match ($table) {
                 'leave_requests' => 'leave_requests.start_date',
                 'overtime_requests' => 'overtime_requests.session_date',
-                'attendance_corrections' => 'attendance_corrections.attendance_date',
                 default => $table.'.created_at',
             };
 
