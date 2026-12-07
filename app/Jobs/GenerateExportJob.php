@@ -147,7 +147,7 @@ class GenerateExportJob implements ShouldQueue
             $employeeQuery,
             $start,
             $end,
-            $timezone,
+            null,
             $filterData,
             includePhotos: (bool) ($filters['include_photos'] ?? false),
             profile: AttendanceExportProfile::AdminAttendance,
@@ -203,7 +203,7 @@ class GenerateExportJob implements ShouldQueue
             $employeeQuery,
             $start,
             $end,
-            $timezone,
+            reportingTimezone: null,
             includePhotos: (bool) ($filters['include_photos'] ?? false),
             profile: $mode === 'day'
                 ? AttendanceExportProfile::AdminDailyRecapDay
@@ -230,7 +230,7 @@ class GenerateExportJob implements ShouldQueue
             Employee::query()->whereKey($employee->id)->with(['user', 'title']),
             $start,
             $end,
-            $timezone,
+            reportingTimezone: null,
             includePhotos: (bool) ($filters['include_photos'] ?? false),
             profile: AttendanceExportProfile::EmployeeHistory,
         );

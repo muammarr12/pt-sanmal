@@ -2,6 +2,7 @@
 
 namespace App\Services\Reporting;
 
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Exports\ReportDateCell;
@@ -122,8 +123,8 @@ final class AttendanceReportRowBuilder
             $out = $sessionEvents->first(fn (AttendanceRecord $event) => $event->type === AttendanceType::ClockOut);
 
             if ($in) {
-                $clockIns[] = $this->wita($in->effectiveRecordedAt())->format('H:i:s');
-                $originalIns[] = $this->wita($in->recorded_at)->format('d/m/Y H:i:s');
+                $clockIns[] = $this->eventLocal($in, $in->effectiveRecordedAt())->format('H:i:s');
+                $originalIns[] = $this->eventLocal($in, $in->recorded_at)->format('d/m/Y H:i:s');
 
                 if ($in->approvedCorrection) {
                     $correctionNotes[] = 'Clock In: '.$in->approvedCorrection->reason;
@@ -131,8 +132,8 @@ final class AttendanceReportRowBuilder
             }
 
             if ($out) {
-                $clockOuts[] = $this->wita($out->effectiveRecordedAt())->format('H:i:s');
-                $originalOuts[] = $this->wita($out->recorded_at)->format('d/m/Y H:i:s');
+                $clockOuts[] = $this->eventLocal($out, $out->effectiveRecordedAt())->format('H:i:s');
+                $originalOuts[] = $this->eventLocal($out, $out->recorded_at)->format('d/m/Y H:i:s');
 
                 if ($out->approvedCorrection) {
                     $correctionNotes[] = 'Clock Out: '.$out->approvedCorrection->reason;
@@ -147,11 +148,11 @@ final class AttendanceReportRowBuilder
                     $totalMinutes = ($totalMinutes ?? 0) + (int) $minutes;
                 }
 
-                $sessionDetails[] = $this->wita($in->effectiveRecordedAt())->format('d/m/Y H:i:s').' – '.$this->wita($out->effectiveRecordedAt())->format('d/m/Y H:i:s');
+                $sessionDetails[] = $this->eventLocal($in, $in->effectiveRecordedAt())->format('d/m/Y H:i:s').' – '.$this->eventLocal($out, $out->effectiveRecordedAt())->format('d/m/Y H:i:s');
             } elseif ($in) {
-                $sessionDetails[] = $this->wita($in->effectiveRecordedAt())->format('d/m/Y H:i:s').' – belum Clock Out';
+                $sessionDetails[] = $this->eventLocal($in, $in->effectiveRecordedAt())->format('d/m/Y H:i:s').' – belum Clock Out';
             } elseif ($out) {
-                $sessionDetails[] = 'Clock Out '.$this->wita($out->effectiveRecordedAt())->format('d/m/Y H:i:s').' (tanpa Clock In)';
+                $sessionDetails[] = 'Clock Out '.$this->eventLocal($out, $out->effectiveRecordedAt())->format('d/m/Y H:i:s').' (tanpa Clock In)';
             }
         }
 
@@ -163,11 +164,11 @@ final class AttendanceReportRowBuilder
             if (! in_array($event->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true)) {
                 $correctionId = filled($event->attendance_correction_id) ? $event->attendance_correction_id : ($event->approvedCorrection?->id ?? null);
                 if ($correctionId !== null) {
-                    $otherEvents[] = $event->type->label().': '.$this->wita($event->effectiveRecordedAt())->format('d/m/Y H:i:s')
+                    $otherEvents[] = $event->type->label().': '.$this->eventLocal($event, $event->effectiveRecordedAt())->format('d/m/Y H:i:s')
                         .' (Dibuat melalui koreksi #'.$correctionId.')';
                 } else {
-                    $otherEvents[] = $event->type->label().': '.$this->wita($event->effectiveRecordedAt())->format('d/m/Y H:i:s')
-                        .' (asli: '.$this->wita($event->recorded_at)->format('d/m/Y H:i:s').')';
+                    $otherEvents[] = $event->type->label().': '.$this->eventLocal($event, $event->effectiveRecordedAt())->format('d/m/Y H:i:s')
+                        .' (asli: '.$this->eventLocal($event, $event->recorded_at)->format('d/m/Y H:i:s').')';
                 }
             }
 
@@ -212,15 +213,20 @@ final class AttendanceReportRowBuilder
         $inMapUrl = $firstIn !== null ? Cell::mapUrl($firstIn->latitude, $firstIn->longitude) : null;
         $outMapUrl = $firstOut !== null ? Cell::mapUrl($firstOut->latitude, $firstOut->longitude) : null;
 
+        $timezones = $allEvents->map(
+            fn (AttendanceRecord $event): string => AppTimezone::abbreviationFor($event->timezone),
+        );
+
         $values = [
             'ID Pegawai' => (string) $employee->id,
             'Nomor Pegawai' => Cell::text($employee->employee_number),
             'Nama Pegawai' => Cell::text($employee->user->name),
-            'Tanggal Laporan (WITA)' => new ReportDateCell(Carbon::parse($date)),
+            'Tanggal Laporan' => new ReportDateCell(Carbon::parse($date)),
             'Status Akhir' => Cell::text($daily['label']),
             'Jenis Izin/Cuti' => Cell::text($leaveLabels),
-            'Clock In Efektif (WITA)' => Cell::joined($clockIns),
-            'Clock Out Efektif (WITA)' => Cell::joined($clockOuts),
+            'Zona Waktu' => Cell::joined($timezones),
+            'Clock In Efektif' => Cell::joined($clockIns),
+            'Clock Out Efektif' => Cell::joined($clockOuts),
             'Total Durasi' => Cell::duration($totalMinutes),
             // "-" = tidak ada catatan lembur final; "0j 0m" = ada catatan final dengan total nol.
             'Total Lembur Final' => Cell::duration($includeOvertime ? $overtimeMinutes : null),
@@ -228,12 +234,11 @@ final class AttendanceReportRowBuilder
             'Status Koreksi' => Cell::joined($correctionStatuses),
             'Peta Clock In' => $inMapUrl ?? Cell::BLANK,
             'Peta Clock Out' => $outMapUrl ?? Cell::BLANK,
-            'Waktu Asli Clock In (WITA)' => Cell::joined($originalIns),
-            'Waktu Asli Clock Out (WITA)' => Cell::joined($originalOuts),
-            'Detail Sesi (WITA)' => Cell::joined($sessionDetails),
-            'Event Lain (efektif / asli, WITA)' => Cell::joined($otherEvents),
+            'Waktu Asli Clock In' => Cell::joined($originalIns),
+            'Waktu Asli Clock Out' => Cell::joined($originalOuts),
+            'Detail Sesi' => Cell::joined($sessionDetails),
+            'Event Lain (efektif / asli)' => Cell::joined($otherEvents),
             'Catatan Absensi / Koreksi / Status' => Cell::text($notes),
-            ...$this->administrativeContext($allEvents),
             ...($this->collectDetail ? $this->eventValues($firstIn, 'Clock In', $row) : []),
             ...($this->collectDetail ? $this->eventValues($firstOut, 'Clock Out', $row) : []),
         ];
@@ -250,24 +255,6 @@ final class AttendanceReportRowBuilder
         }
 
         return $totalMinutes;
-    }
-
-    /**
-     * Kolom administrasi dikosongkan sementara sampai Task 6 menghapus kolom ekspor proyek/klien.
-     *
-     * @param  Collection<int, AttendanceRecord>  $events
-     * @return array<string, string>
-     */
-    private function administrativeContext(Collection $events): array
-    {
-        return [
-            'Kode Client' => Cell::BLANK,
-            'Client' => Cell::BLANK,
-            'Kode Project' => Cell::BLANK,
-            'Project' => Cell::BLANK,
-            'Location' => Cell::BLANK,
-            'Sumber Data Administrasi' => Cell::BLANK,
-        ];
     }
 
     /**
@@ -357,8 +344,12 @@ final class AttendanceReportRowBuilder
         return ['Di-embed (120x120 px)', true];
     }
 
-    private function wita(mixed $time): Carbon
+    private function eventLocal(AttendanceRecord $event, mixed $time): Carbon
     {
-        return Carbon::parse($time)->setTimezone((string) config('sanmal.reporting_timezone'));
+        $timezone = filled($event->timezone)
+            ? $event->timezone
+            : (string) config('sanmal.reporting_timezone');
+
+        return Carbon::parse($time)->setTimezone($timezone);
     }
 }

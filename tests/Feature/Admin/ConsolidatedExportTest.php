@@ -30,11 +30,11 @@ it('overtime request export produces one focused sheet with complete columns', f
     expect($sheets)->toHaveCount(1)
         ->and($sheets[0]->title())->toBe('Lembur')
         ->and($sheets[0]->headings())->toEqual([
-            'ID', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Sesi', 'Jadwal Mulai (WITA)',
-            'Jadwal Selesai (WITA)', 'Final Mulai (WITA)', 'Final Selesai (WITA)',
+            'ID', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Sesi', 'Zona Waktu', 'Jadwal Mulai',
+            'Jadwal Selesai', 'Final Mulai', 'Final Selesai',
             'Durasi Final', 'Jam Final (Desimal)', 'Status Persetujuan', 'Status Operasional',
-            'Alasan', 'Pemroses', 'Waktu Keputusan (WITA)', 'Catatan Keputusan',
-            'Sumber Finalisasi', 'Mulai Aktual (WITA)', 'Selesai Aktual (WITA)', 'Dikoreksi (Ya/Tidak)',
+            'Alasan', 'Pemroses', 'Waktu Keputusan', 'Catatan Keputusan',
+            'Sumber Finalisasi', 'Mulai Aktual', 'Selesai Aktual', 'Dikoreksi (Ya/Tidak)',
         ]);
 });
 

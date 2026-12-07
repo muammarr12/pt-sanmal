@@ -2,6 +2,9 @@
 
 namespace App\Exports;
 
+use App\Enums\AppTimezone;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
 use App\Models\OvertimeRequest;
 use App\Support\Reporting\OvertimeActualColumns;
 use App\Support\Reporting\ReportCell;
@@ -13,28 +16,30 @@ use Illuminate\Support\Collection;
  */
 class OvertimeRequestExport
 {
-    private const HEADINGS = [
-        'ID',
-        'Nomor Pegawai',
-        'Nama Pegawai',
-        'Tanggal Sesi',
-        'Jadwal Mulai (WITA)',
-        'Jadwal Selesai (WITA)',
-        'Final Mulai (WITA)',
-        'Final Selesai (WITA)',
-        'Durasi Final',
-        'Jam Final (Desimal)',
-        'Status Persetujuan',
-        'Status Operasional',
-        'Alasan',
-        'Pemroses',
-        'Waktu Keputusan (WITA)',
-        'Catatan Keputusan',
-        'Sumber Finalisasi',
-        'Mulai Aktual (WITA)',
-        'Selesai Aktual (WITA)',
-        'Dikoreksi (Ya/Tidak)',
-    ];
+    /** @return list<string> */
+    private static function headings(): array
+    {
+        return [
+            'ID',
+            'Nomor Pegawai',
+            'Nama Pegawai',
+            'Tanggal Sesi',
+            'Zona Waktu',
+            'Jadwal Mulai',
+            'Jadwal Selesai',
+            'Final Mulai',
+            'Final Selesai',
+            'Durasi Final',
+            'Jam Final (Desimal)',
+            'Status Persetujuan',
+            'Status Operasional',
+            'Alasan',
+            'Pemroses',
+            'Waktu Keputusan',
+            'Catatan Keputusan',
+            ...OvertimeActualColumns::HEADINGS,
+        ];
+    }
 
     /** @param Collection<int, OvertimeRequest> $rows */
     public static function workbook(Collection $rows): ReportWorkbook
@@ -43,15 +48,21 @@ class OvertimeRequestExport
         $sheetRows = [];
 
         foreach ($rows as $row) {
-            $tz = $row->timezone ?: $reportingTimezone;
+            $tz = filled($row->timezone) ? $row->timezone : $reportingTimezone;
             $sessionDate = $row->session_date !== null
                 ? ReportCell::optionalDate($row->session_date)
                 : ($row->scheduled_start_at !== null
                     ? ReportCell::optionalDate($row->scheduled_start_at->copy()->setTimezone($tz))
                     : '');
 
+            $isExcluded = $row->approval_status === OvertimeApprovalStatus::Rejected
+                || $row->state === OvertimeState::Cancelled;
+
             $finalMinutes = null;
-            if ($row->final_start_at !== null && $row->final_end_at !== null && $row->final_end_at->gt($row->final_start_at)) {
+            if (! $isExcluded
+                && $row->final_start_at !== null
+                && $row->final_end_at !== null
+                && $row->final_end_at->gt($row->final_start_at)) {
                 $finalMinutes = (int) $row->final_start_at->diffInMinutes($row->final_end_at);
             }
 
@@ -60,6 +71,7 @@ class OvertimeRequestExport
                 ReportCell::text($row->employee?->employee_number),
                 ReportCell::text($row->employee?->user?->name ?? 'Pegawai #'.$row->employee_id),
                 $sessionDate,
+                AppTimezone::abbreviationFor($tz),
                 self::timeOnly($row->scheduled_start_at, $tz),
                 self::timeOnly($row->scheduled_end_at, $tz),
                 self::timeOnly($row->final_start_at, $tz),
@@ -70,14 +82,14 @@ class OvertimeRequestExport
                 ReportCell::text($row->state->label()),
                 ReportCell::text($row->reason),
                 ReportCell::text($row->decidedBy?->name),
-                self::dateTime($row->decided_at, $reportingTimezone),
+                self::dateTime($row->decided_at, $tz),
                 ReportCell::text($row->decision_note),
                 ...OvertimeActualColumns::cells($row),
             ];
         }
 
         return new ReportWorkbook(
-            new ReportSheet('Lembur', self::HEADINGS, $sheetRows),
+            new ReportSheet('Lembur', self::headings(), $sheetRows),
         );
     }
 

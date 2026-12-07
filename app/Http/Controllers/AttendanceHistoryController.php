@@ -131,7 +131,7 @@ class AttendanceHistoryController extends Controller
             $employeeQuery,
             $start,
             $end,
-            config('sanmal.reporting_timezone'),
+            reportingTimezone: null,
             includePhotos: $includePhotos,
             profile: AttendanceExportProfile::EmployeeHistory,
         );

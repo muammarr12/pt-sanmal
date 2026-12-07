@@ -2,12 +2,16 @@
 
 namespace App\Services\Reporting;
 
+use App\Enums\AppTimezone;
 use App\Enums\LeaveRequestStatus;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
 use App\Exports\ReportDateCell;
 use App\Exports\ReportSheet;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use App\Support\Reporting\OvertimeActualColumns;
+use App\Support\Reporting\ReportCell;
 use Illuminate\Support\Carbon;
 
 final class AttendanceReportSupplementarySheets
@@ -28,26 +32,35 @@ final class AttendanceReportSupplementarySheets
      */
     private function overtimeRows(array $employeeIds, Carbon $start, Carbon $end): array
     {
+        $defaultTimezone = (string) config('sanmal.reporting_timezone');
+
         return array_values(OvertimeRequest::query()
             ->with(['employee.user', 'startRecord.approvedCorrection', 'clockOutRecord.approvedCorrection'])
             ->whereIn('employee_id', $employeeIds)
             ->whereDate('session_date', '>=', $start->toDateString())
             ->whereDate('session_date', '<=', $end->toDateString())
+            ->where('approval_status', '!=', OvertimeApprovalStatus::Rejected)
+            ->where('state', '!=', OvertimeState::Cancelled)
             ->whereNotNull('finalized_at')
             ->whereNotNull('final_start_at')
             ->whereNotNull('final_end_at')
             ->whereColumn('final_end_at', '>', 'final_start_at')
             ->orderBy('employee_id')->orderBy('session_date')->get()
-            ->map(function (OvertimeRequest $request): array {
+            ->map(function (OvertimeRequest $request) use ($defaultTimezone): array {
+                $timezone = filled($request->timezone) ? $request->timezone : $defaultTimezone;
+
                 return [
                     (string) $request->employee_id,
-                    $request->employee->employee_number ?? '-',
-                    $request->employee->user->name ?? '-',
+                    ReportCell::text($request->employee?->employee_number),
+                    ReportCell::text($request->employee?->user?->name),
                     new ReportDateCell($request->session_date),
-                    $request->final_start_at->copy()->setTimezone($request->timezone)->format('H:i:s'),
-                    $request->final_end_at->copy()->setTimezone($request->timezone)->format('H:i:s'),
+                    AppTimezone::abbreviationFor($timezone),
+                    $request->final_start_at->copy()->setTimezone($timezone)->format('H:i:s'),
+                    $request->final_end_at->copy()->setTimezone($timezone)->format('H:i:s'),
                     (string) $request->final_start_at->diffInMinutes($request->final_end_at, true).' menit',
-                    $request->state->label(), $request->approval_status->label(), $request->reason ?? '-',
+                    $request->state->label(),
+                    $request->approval_status->label(),
+                    ReportCell::text($request->reason),
                     ...OvertimeActualColumns::cells($request),
                 ];
             })->values()->all());
@@ -82,7 +95,20 @@ final class AttendanceReportSupplementarySheets
     /** @return list<string> */
     private function overtimeHeadings(): array
     {
-        return ['ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Sesi', 'Mulai Lembur (WITA)', 'Selesai Lembur (WITA)', 'Durasi', 'Status Operasional', 'Status Persetujuan', 'Alasan', 'Sumber Finalisasi', 'Mulai Aktual (WITA)', 'Selesai Aktual (WITA)', 'Dikoreksi (Ya/Tidak)'];
+        return [
+            'ID Pegawai',
+            'Nomor Pegawai',
+            'Nama Pegawai',
+            'Tanggal Sesi',
+            'Zona Waktu',
+            'Mulai Lembur',
+            'Selesai Lembur',
+            'Durasi',
+            'Status Operasional',
+            'Status Persetujuan',
+            'Alasan',
+            ...OvertimeActualColumns::HEADINGS,
+        ];
     }
 
     /** @return list<string> */

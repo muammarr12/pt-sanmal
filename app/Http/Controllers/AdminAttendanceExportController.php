@@ -50,7 +50,7 @@ class AdminAttendanceExportController extends Controller
 
         // Hitung estimasi berdasarkan jumlah event aktual yang cocok dengan filter, bukan pegawai x hari.
         $estimatedEvents = (new AttendanceRecordFilter($filterData))
-            ->apply(AttendanceRecord::query(), $timezone)
+            ->apply(AttendanceRecord::query())
             ->count();
 
         $includePhotos = $request->boolean('include_photos', false);
@@ -82,7 +82,7 @@ class AdminAttendanceExportController extends Controller
             $employeeQuery,
             $start,
             $end,
-            $timezone,
+            null,
             $filterData,
             includePhotos: $includePhotos,
             profile: AttendanceExportProfile::AdminAttendance,

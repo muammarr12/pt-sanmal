@@ -23,14 +23,20 @@ final readonly class AttendanceRecordFilter
      */
     public function apply(Builder $query, ?string $reportingTimezone = null): Builder
     {
-        $reportingTimezone ??= (string) config('sanmal.reporting_timezone');
-
-        AttendanceDateFilter::applyInTimezone(
-            $query,
-            $this->filters->from,
-            $this->filters->to,
-            $reportingTimezone,
-        );
+        if ($reportingTimezone !== null) {
+            AttendanceDateFilter::applyInTimezone(
+                $query,
+                $this->filters->from,
+                $this->filters->to,
+                $reportingTimezone,
+            );
+        } else {
+            AttendanceDateFilter::apply(
+                $query,
+                $this->filters->from,
+                $this->filters->to,
+            );
+        }
 
         if ($this->filters->employeeId !== null) {
             $query->where('attendance_records.employee_id', $this->filters->employeeId);

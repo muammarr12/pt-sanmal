@@ -167,7 +167,7 @@ class AdminDailyAttendanceController extends Controller
             $employeeQuery,
             $start,
             $end,
-            $timezone,
+            reportingTimezone: null,
             includePhotos: $includePhotos,
             profile: $profile,
         );

@@ -263,11 +263,16 @@ it('groups onsite sessions by the WITA company reporting date without changing t
         ->assertSee('data-record-count="0"', false);
 
     $adminCsv = $this->actingAs(dateFilterAdmin())->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-02',
-        'to' => '2026-11-02',
+        'from' => '2026-11-01',
+        'to' => '2026-11-01',
     ]));
     expect($adminCsv->getStatusCode())->toBe(200)
         ->and($adminCsv->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
+
+    $this->actingAs(dateFilterAdmin())->get(route('admin.kehadiran.export', [
+        'from' => '2026-11-02',
+        'to' => '2026-11-02',
+    ]))->assertRedirect()->assertSessionHas('warning');
 
     expect($employeeLocal['events'])->toHaveCount(2)
         ->and($companyCalendar[$employee->id]['2026-11-02']['events'])->toHaveCount(2)

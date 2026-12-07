@@ -15,15 +15,17 @@ final class OvertimeActualColumns
 {
     public const HEADINGS = [
         'Sumber Finalisasi',
-        'Mulai Aktual (WITA)',
-        'Selesai Aktual (WITA)',
+        'Mulai Aktual',
+        'Selesai Aktual',
         'Dikoreksi (Ya/Tidak)',
     ];
 
     /** @return list<string> */
     public static function cells(OvertimeRequest $overtime): array
     {
-        $timezone = (string) config('sanmal.reporting_timezone');
+        $timezone = filled($overtime->timezone)
+            ? $overtime->timezone
+            : (string) config('sanmal.reporting_timezone');
 
         return [
             ReportCell::text($overtime->finalization_source?->label()),

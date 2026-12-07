@@ -4,6 +4,8 @@ namespace App\Services\Reporting;
 
 use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceExportProfile;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
 use App\Exports\ReportSheet;
 use App\Exports\ReportWorkbook;
 use App\Filters\Attendance\AttendanceRecordFilter;
@@ -24,15 +26,9 @@ use Illuminate\Support\Facades\Log;
  */
 class AttendanceReportBuilder
 {
-    private static function timezone(): string
-    {
-        return (string) config('sanmal.reporting_timezone');
-    }
-
     private const SUMMARY_HEADINGS = [
-        'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan (WITA)', 'Status Akhir',
-        'Kode Client', 'Client', 'Kode Project', 'Project', 'Location', 'Sumber Data Administrasi', 'Jenis Izin/Cuti',
-        'Clock In Efektif (WITA)', 'Clock Out Efektif (WITA)', 'Total Durasi', 'Total Lembur Final',
+        'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan', 'Status Akhir',
+        'Jenis Izin/Cuti', 'Zona Waktu', 'Clock In Efektif', 'Clock Out Efektif', 'Total Durasi', 'Total Lembur Final',
         'Jenis Kerja', 'Status Koreksi',
     ];
 
@@ -73,7 +69,6 @@ class AttendanceReportBuilder
         bool $includePhotos = false,
         ?AttendanceExportProfile $profile = null,
     ): ReportWorkbook {
-        $reportingTimezone ??= self::timezone();
         $profile ??= AttendanceExportProfile::AdminDailyRecapPeriod;
         $skipNoRecord ??= $profile->skipNoRecord();
 
@@ -229,6 +224,8 @@ class AttendanceReportBuilder
             ->whereIn('employee_id', $employees->pluck('id'))
             ->whereDate('session_date', '>=', $start->toDateString())
             ->whereDate('session_date', '<=', $end->toDateString())
+            ->where('approval_status', '!=', OvertimeApprovalStatus::Rejected)
+            ->where('state', '!=', OvertimeState::Cancelled)
             ->whereNotNull('finalized_at')
             ->whereNotNull('final_start_at')
             ->whereNotNull('final_end_at')
@@ -244,10 +241,9 @@ class AttendanceReportBuilder
     private function allDetailHeadings(): array
     {
         return [
-            'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan (WITA)', 'Status Akhir',
-            'Total Durasi', 'Total Lembur Final',
-            'Waktu Asli Clock In (WITA)', 'Waktu Asli Clock Out (WITA)', 'Detail Sesi (WITA)', 'Event Lain (efektif / asli, WITA)', 'Jenis Kerja',
-            'Kode Client', 'Client', 'Kode Project', 'Project', 'Location', 'Sumber Data Administrasi',
+            'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan', 'Status Akhir',
+            'Zona Waktu', 'Total Durasi', 'Total Lembur Final',
+            'Waktu Asli Clock In', 'Waktu Asli Clock Out', 'Detail Sesi', 'Event Lain (efektif / asli)', 'Jenis Kerja',
             'Status Koreksi', 'Catatan Absensi / Koreksi / Status',
             ...$this->eventHeadings('Clock In'),
             ...$this->eventHeadings('Clock Out'),

@@ -115,8 +115,9 @@ it('exports admin pengajuan permohonan and lembur as single focused sheets', fun
     $lemburXlsx = loadXlsxFromResponse($lemburResp);
     expect($lemburXlsx->getSheetNames())->toBe(['Lembur'])
         ->and($lemburXlsx->getSheetByName('Lembur')->getCell('D2')->getFormattedValue())->toBe('15/11/2026')
-        ->and($lemburXlsx->getSheetByName('Lembur')->getCell('I2')->getValue())->toBe('2j 30m')
-        ->and($lemburXlsx->getSheetByName('Lembur')->getCell('K2')->getValue())->toBe('Disetujui');
+        ->and($lemburXlsx->getSheetByName('Lembur')->getCell('E2')->getValue())->toBe('WITA')
+        ->and($lemburXlsx->getSheetByName('Lembur')->getCell('J2')->getValue())->toBe('2j 30m')
+        ->and($lemburXlsx->getSheetByName('Lembur')->getCell('L2')->getValue())->toBe('Disetujui');
 });
 
 it('redirects back with warning instead of downloading empty XLSX when daily recap filter matches zero rows', function () {
@@ -328,10 +329,12 @@ it('exports employee overtime with total approved row and blocks zero-row downlo
     $sheet = loadXlsxFromResponse($resp)->getSheetByName('LemburSaya');
 
     expect($sheet->getHighestRow())->toBe(3)
-        ->and($sheet->getCell('H2')->getValue())->toBe(2.0)
-        ->and($sheet->getCell('K2')->getValue())->toBe('Lembur milik A')
-        ->and($sheet->getCell('A3')->getValue())->toBe('TOTAL LEMBUR FINAL (DISETUJUI)')
-        ->and($sheet->getCell('H3')->getValue())->toBe(2.0);
+        ->and($sheet->getCell('C2')->getValue())->toBe('WITA')
+        ->and($sheet->getCell('I2')->getValue())->toBe(2.0)
+        ->and($sheet->getCell('L2')->getValue())->toBe('Lembur milik A')
+        ->and($sheet->getCell('A3')->getValue())->toBe('TOTAL LEMBUR TERCATAT')
+        ->and($sheet->getCell('H3')->getValue())->toBe('2j 0m')
+        ->and($sheet->getCell('I3')->getValue())->toBe(2.0);
 });
 
 it('exports employee directory scoped by role and audit logs with audit trail', function () {
