@@ -15,13 +15,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Forgotten Clock-Out Corrections
+    | Attendance & Overtime Operational Thresholds
     |--------------------------------------------------------------------------
     |
-    | When disabled, a forgotten clock-out cannot be submitted or approved
-    | while the employee still has an active attendance session. Existing
-    | approved corrections remain readable regardless of this setting.
+    | Operational review thresholds for regular sessions, overtime sessions,
+    | minimum session duration, and automatic overtime duration flags.
     |
     */
-    'allow_forgot_clock_out_when_active' => (bool) env('ATTENDANCE_ALLOW_FORGOT_CLOCK_OUT_WHEN_ACTIVE', false),
+    'max_regular_session_hours' => (int) env('ATTENDANCE_MAX_REGULAR_SESSION_HOURS', 10),
+    'max_overtime_session_hours' => (int) env('ATTENDANCE_MAX_OVERTIME_SESSION_HOURS', 16),
+    'min_session_duration_minutes' => (int) env('ATTENDANCE_MIN_SESSION_DURATION_MINUTES', 60),
+    'max_overtime_duration_hours' => (int) env('ATTENDANCE_MAX_OVERTIME_DURATION_HOURS', 4),
 ];

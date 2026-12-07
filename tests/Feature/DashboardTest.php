@@ -619,7 +619,7 @@ test('employee dashboard attributes a cross-month session to its clock-in month 
         ->and($dashboard['todayStatus']['status'])->toBe(DailyAttendanceStatus::NoRecord->value);
 });
 
-test('pending overtime moves from ordinary work to overtime when approved', function () {
+test('recorded pending overtime counts toward overtime until rejected', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Employee])->save();
     $employee = Employee::create(['user_id' => $user->id]);
@@ -665,15 +665,15 @@ test('pending overtime moves from ordinary work to overtime when approved', func
     ]);
 
     $service = app(EmployeeDashboardAggregationService::class);
-    $beforeApproval = $service->forEmployee($employee, Carbon::parse('2026-11-03 11:00:00', 'UTC'));
+    $whilePending = $service->forEmployee($employee, Carbon::parse('2026-11-03 11:00:00', 'UTC'));
 
-    $request->update(['approval_status' => OvertimeApprovalStatus::Approved]);
-    $afterApproval = $service->forEmployee($employee, Carbon::parse('2026-11-03 11:00:00', 'UTC'));
+    $request->update(['approval_status' => OvertimeApprovalStatus::Rejected]);
+    $afterRejection = $service->forEmployee($employee, Carbon::parse('2026-11-03 11:00:00', 'UTC'));
 
-    expect($beforeApproval['monthly']['workMinutes'])->toBe(600)
-        ->and($beforeApproval['monthly']['overtimeMinutes'])->toBe(0)
-        ->and($afterApproval['monthly']['workMinutes'])->toBe(480)
-        ->and($afterApproval['monthly']['overtimeMinutes'])->toBe(120);
+    expect($whilePending['monthly']['workMinutes'])->toBe(480)
+        ->and($whilePending['monthly']['overtimeMinutes'])->toBe(120)
+        ->and($afterRejection['monthly']['workMinutes'])->toBe(600)
+        ->and($afterRejection['monthly']['overtimeMinutes'])->toBe(0);
 });
 
 test('employee monthly attendance classification matches the admin daily summary for the same employee', function () {

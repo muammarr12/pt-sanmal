@@ -48,6 +48,8 @@ test('employee dashboard uses concise copy and a compact responsive attendance s
         ->assertSee('Durasi')
         ->assertDontSee('Durasi kerja')
         ->assertSee('Lembur')
+        ->assertSee('tercatat bulan ini')
+        ->assertDontSee('disetujui bulan ini')
         ->assertSee('Aktivitas terbaru')
         ->assertSee('Onsite')
         ->assertSee('sanmal-telemetry-band', false)

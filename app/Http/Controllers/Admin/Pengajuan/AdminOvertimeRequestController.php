@@ -9,6 +9,7 @@ use App\Enums\OvertimeState;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\OvertimeRequest;
+use App\Notifications\OvertimeScheduleNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -20,7 +21,14 @@ class AdminOvertimeRequestController extends Controller
 {
     public function show(OvertimeRequest $overtimeRequest): View
     {
-        $overtimeRequest->load(['employee.user', 'clockInRecord', 'startRecord', 'clockOutRecord', 'decidedBy']);
+        $overtimeRequest->load([
+            'employee.user',
+            'clockInRecord.approvedCorrection',
+            'startRecord.approvedCorrection',
+            'clockOutRecord.approvedCorrection',
+            'decidedBy',
+            'finalizedBy',
+        ]);
 
         return view('pages::admin.pengajuan.show.lembur', compact('overtimeRequest'));
     }
@@ -29,7 +37,11 @@ class AdminOvertimeRequestController extends Controller
     {
         $validated = $request->validate([
             'decision' => ['required', 'in:approved,rejected'],
-            'decision_note' => ['nullable', 'string', 'max:2000'],
+            'decision_note' => Rule::when(
+                $request->input('decision') === 'rejected',
+                ['required', 'string', 'min:5', 'max:2000'],
+                ['nullable', 'string', 'max:2000'],
+            ),
         ]);
 
         $action->handle(
@@ -50,13 +62,14 @@ class AdminOvertimeRequestController extends Controller
             'photo_exception_reason' => ['required', 'string', 'min:5', 'max:2000'],
         ]);
 
-        DB::transaction(function () use ($request, $overtimeRequest, $validated): void {
+        $updated = DB::transaction(function () use ($request, $overtimeRequest, $validated): OvertimeRequest {
             $locked = OvertimeRequest::query()->with('employee.user')->whereKey($overtimeRequest->id)->lockForUpdate()->firstOrFail();
 
             abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat memberi pengecualian pada lembur milik sendiri.');
 
             abort_if(
                 $locked->start_record_id !== null
+                    || $locked->approval_status === OvertimeApprovalStatus::Rejected
                     || ! in_array($locked->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true),
                 422,
                 'Pengecualian hanya dapat diberikan untuk lembur yang belum memiliki foto konfirmasi.'
@@ -82,59 +95,110 @@ class AdminOvertimeRequestController extends Controller
                 ],
                 userId: $request->user()->id,
             );
+
+            return $locked;
         });
+
+        $updated->employee?->user?->notify(new OvertimeScheduleNotification($updated->fresh(), 'photo_exception_allowed'));
 
         return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Pengecualian foto lembur dicatat. Pegawai dapat melanjutkan absensi pulang.');
     }
 
-    /** Finalisasi memilih jadwal, aktual, atau koreksi manual tanpa mengubah event asli. */
-    public function finalize(Request $request, OvertimeRequest $overtimeRequest): RedirectResponse
+    /** Admin mengonfirmasi waktu aktual lembur yang melewati ambang durasi agar tercatat selesai. */
+    public function confirmActual(Request $request, OvertimeRequest $overtimeRequest): RedirectResponse
     {
-        $validated = $request->validate([
-            'finalization_source' => ['required', Rule::enum(OvertimeFinalizationSource::class)],
-            'final_start_local' => ['nullable', 'date_format:Y-m-d\\TH:i'],
-            'final_end_local' => ['nullable', 'date_format:Y-m-d\\TH:i'],
-            'finalization_reason' => ['required', 'string', 'min:5', 'max:2000'],
-        ]);
-
-        DB::transaction(function () use ($request, $overtimeRequest, $validated): void {
+        $updated = DB::transaction(function () use ($request, $overtimeRequest): OvertimeRequest {
             $locked = OvertimeRequest::query()
-                ->with(['employee.user', 'startRecord', 'clockOutRecord'])
+                ->with('employee.user')
                 ->whereKey($overtimeRequest->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat memfinalisasi lembur milik sendiri.');
-            abort_unless($locked->clock_out_record_id !== null, 422, 'Finalisasi hanya dapat dilakukan setelah sesi absensi ditutup.');
-
-            $timezone = $locked->timezone;
-            $source = OvertimeFinalizationSource::from($validated['finalization_source']);
-
-            if ($source === OvertimeFinalizationSource::Scheduled) {
-                abort_unless($locked->scheduled_start_at && $locked->scheduled_end_at, 422, 'Rentang jadwal lembur belum lengkap.');
-                $finalStart = $locked->scheduled_start_at->copy();
-                $finalEnd = $locked->scheduled_end_at->copy();
-            } elseif ($source === OvertimeFinalizationSource::Actual) {
-                abort_unless($locked->startRecord && $locked->clockOutRecord, 422, 'Rentang aktual belum lengkap sehingga tidak dapat dipilih.');
-                $finalStart = $locked->startRecord->effectiveRecordedAt()->copy();
-                $finalEnd = $locked->clockOutRecord->effectiveRecordedAt()->copy();
-            } else {
-                try {
-                    $finalStart = Carbon::createFromFormat('!Y-m-d\\TH:i', $validated['final_start_local'] ?? '', $timezone);
-                    $finalEnd = Carbon::createFromFormat('!Y-m-d\\TH:i', $validated['final_end_local'] ?? '', $timezone);
-                } catch (\Throwable) {
-                    abort(422, 'Rentang waktu koreksi manual tidak valid.');
-                }
-
-                abort_unless($finalStart && $finalEnd && $finalEnd->gt($finalStart), 422, 'Waktu selesai final harus setelah waktu mulai final.');
-                $finalStart = $finalStart->utc();
-                $finalEnd = $finalEnd->utc();
-            }
-
-            abort_unless($finalEnd->gt($finalStart), 422, 'Rentang waktu final tidak valid.');
+            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat mengonfirmasi lembur milik sendiri.');
+            abort_unless($locked->approval_status === OvertimeApprovalStatus::Approved, 422, 'Konfirmasi waktu aktual hanya tersedia untuk lembur yang sudah disetujui.');
+            abort_unless($locked->state === OvertimeState::NeedsReview, 422, 'Konfirmasi waktu aktual hanya tersedia untuk lembur yang perlu ditinjau.');
+            abort_unless(
+                $locked->final_start_at !== null
+                    && $locked->final_end_at !== null
+                    && $locked->final_end_at->gt($locked->final_start_at),
+                422,
+                'Rentang waktu aktual lembur belum lengkap atau tidak valid.',
+            );
 
             $old = [
+                'state' => $locked->state->value,
+                'finalized_by' => $locked->finalized_by,
+                'completed_at' => $locked->completed_at?->toISOString(),
+            ];
+
+            $locked->update([
+                'state' => OvertimeState::Completed,
+                'completed_at' => $locked->completed_at ?? now(),
+                'finalized_by' => $request->user()->id,
+                'finalization_reason' => $locked->finalization_reason ?: 'Dikonfirmasi sesuai waktu aktual oleh admin.',
+            ]);
+
+            AuditLog::record(
+                auditable: $locked,
+                action: 'overtime.actual_confirmed',
+                oldValues: $old,
+                newValues: [
+                    'state' => $locked->state->value,
+                    'finalized_by' => $locked->finalized_by,
+                    'completed_at' => $locked->completed_at?->toISOString(),
+                ],
+                userId: $request->user()->id,
+            );
+
+            return $locked;
+        });
+
+        $updated->employee?->user?->notify(new OvertimeScheduleNotification($updated->fresh(), 'actual_confirmed'));
+
+        return redirect()->route('admin.lembur.show', $overtimeRequest)
+            ->with('status', 'Waktu aktual lembur berhasil dikonfirmasi dan ditandai selesai.');
+    }
+
+    /** Koreksi jam lembur manual oleh admin tanpa mengubah event absensi asli. */
+    public function finalize(Request $request, OvertimeRequest $overtimeRequest): RedirectResponse
+    {
+        $validated = $request->validate([
+            'final_start_local' => ['required', 'date_format:Y-m-d\\TH:i'],
+            'final_end_local' => ['required', 'date_format:Y-m-d\\TH:i', 'after:final_start_local'],
+            'finalization_reason' => ['required', 'string', 'min:5', 'max:2000'],
+        ]);
+
+        $updated = DB::transaction(function () use ($request, $overtimeRequest, $validated): OvertimeRequest {
+            $locked = OvertimeRequest::query()
+                ->with(['employee.user'])
+                ->whereKey($overtimeRequest->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat mengoreksi jam lembur milik sendiri.');
+            abort_if($locked->approval_status === OvertimeApprovalStatus::Rejected, 422, 'Pengajuan lembur yang sudah ditolak tidak dapat dikoreksi.');
+            abort_if($locked->state === OvertimeState::Cancelled, 422, 'Pengajuan lembur yang sudah dibatalkan tidak dapat dikoreksi.');
+            abort_unless($locked->clock_out_record_id !== null, 422, 'Koreksi jam lembur hanya dapat dilakukan setelah sesi absensi ditutup.');
+
+            $timezone = $locked->timezone ?: (string) config('sanmal.reporting_timezone', 'Asia/Makassar');
+
+            try {
+                $finalStart = Carbon::createFromFormat('!Y-m-d\\TH:i', $validated['final_start_local'], $timezone);
+                $finalEnd = Carbon::createFromFormat('!Y-m-d\\TH:i', $validated['final_end_local'], $timezone);
+            } catch (\Throwable) {
+                abort(422, 'Rentang waktu koreksi manual tidak valid.');
+            }
+
+            abort_unless($finalStart && $finalEnd && $finalEnd->gt($finalStart), 422, 'Waktu selesai final harus setelah waktu mulai final.');
+
+            $now = now();
+            $finalStartUtc = $finalStart->copy()->utc();
+            $finalEndUtc = $finalEnd->copy()->utc();
+
+            $old = [
+                'approval_status' => $locked->approval_status->value,
+                'state' => $locked->state->value,
                 'finalization_source' => $locked->finalization_source?->value,
                 'final_start_at' => $locked->final_start_at?->toISOString(),
                 'final_end_at' => $locked->final_end_at?->toISOString(),
@@ -144,12 +208,18 @@ class AdminOvertimeRequestController extends Controller
             ];
 
             $locked->update([
-                'finalization_source' => $source,
-                'final_start_at' => $finalStart,
-                'final_end_at' => $finalEnd,
+                'approval_status' => OvertimeApprovalStatus::Approved,
+                'decided_by' => $locked->decided_by ?? $request->user()->id,
+                'decided_at' => $locked->decided_at ?? $now,
+                'decision_seen_at' => $locked->decided_at === null ? null : $locked->decision_seen_at,
+                'state' => OvertimeState::Completed,
+                'completed_at' => $locked->completed_at ?? $now,
+                'finalization_source' => OvertimeFinalizationSource::Manual,
+                'final_start_at' => $finalStartUtc,
+                'final_end_at' => $finalEndUtc,
                 'finalization_reason' => $validated['finalization_reason'],
                 'finalized_by' => $request->user()->id,
-                'finalized_at' => now(),
+                'finalized_at' => $now,
             ]);
 
             AuditLog::record(
@@ -157,7 +227,9 @@ class AdminOvertimeRequestController extends Controller
                 action: 'overtime.finalized',
                 oldValues: $old,
                 newValues: [
-                    'finalization_source' => $locked->finalization_source,
+                    'approval_status' => $locked->approval_status->value,
+                    'state' => $locked->state->value,
+                    'finalization_source' => $locked->finalization_source?->value,
                     'final_start_at' => $locked->final_start_at->toISOString(),
                     'final_end_at' => $locked->final_end_at->toISOString(),
                     'finalization_reason' => $locked->finalization_reason,
@@ -166,9 +238,13 @@ class AdminOvertimeRequestController extends Controller
                 ],
                 userId: $request->user()->id,
             );
+
+            return $locked;
         });
 
+        $updated->employee?->user?->notify(new OvertimeScheduleNotification($updated->fresh(), 'manual_corrected'));
+
         return redirect()->route('admin.lembur.show', $overtimeRequest)
-            ->with('status', 'Rentang final lembur berhasil disimpan dan dicatat dalam audit log.');
+            ->with('status', 'Koreksi jam lembur berhasil disimpan dan dicatat dalam audit log.');
     }
 }

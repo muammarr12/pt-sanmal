@@ -1,11 +1,18 @@
 <?php
 
+use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceType;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeFinalizationSource;
+use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
+use App\Models\OvertimeRequest;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 it('lets another administrator correct a clock event without changing the original timestamp', function () {
     $employeeUser = User::factory()->create();
@@ -222,4 +229,128 @@ it('rejects a direct clock-in correction that overlaps the previous session', fu
     ])->assertStatus(422);
 
     expect($targetClockIn->fresh()->approvedCorrection)->toBeNull();
+});
+
+it('updates final_end_at on clock-out timestamp correction when finalization_source is Actual and preserves Manual final_end_at', function () {
+    Storage::fake('local');
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    // Case 1: Actual (auto-finalized via RecordAttendance Clock-Out with finalized_by = null)
+    $actualEmployee = Employee::create(['user_id' => User::factory()->create()->id]);
+    $actualStartAt = now()->subHours(5)->startOfMinute();
+    $actualOvertimeStartAt = now()->subHours(3)->startOfMinute();
+    $actualClockOutAt = now()->subHours(2)->startOfMinute();
+
+    $actualClockIn = AttendanceRecord::create([
+        'employee_id' => $actualEmployee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $actualStartAt,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $actualStartAt->copy()->setTimezone('Asia/Makassar')->toDateString(),
+    ]);
+    $actualClockIn->forceFill(['session_anchor_id' => $actualClockIn->id])->save();
+
+    $actualOtStart = AttendanceRecord::create([
+        'employee_id' => $actualEmployee->id,
+        'session_anchor_id' => $actualClockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $actualOvertimeStartAt,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $actualClockIn->attendance_date,
+    ]);
+    $actualOvertime = OvertimeRequest::create([
+        'employee_id' => $actualEmployee->id,
+        'session_date' => $actualClockIn->attendance_date->toDateString(),
+        'clock_in_record_id' => $actualClockIn->id,
+        'start_record_id' => $actualOtStart->id,
+        'scheduled_start_at' => $actualOvertimeStartAt->copy()->subMinutes(5),
+        'timezone' => 'Asia/Makassar',
+        'state' => OvertimeState::InProgress,
+        'approval_status' => OvertimeApprovalStatus::Pending,
+        'photo_confirmed_at' => $actualOvertimeStartAt,
+    ]);
+
+    $this->travelTo($actualClockOutAt);
+    $actualClockOut = app(RecordAttendance::class)->handle(
+        employee: $actualEmployee,
+        type: AttendanceType::ClockOut,
+        workType: null,
+        latitude: -5.14,
+        longitude: 119.41,
+        accuracy: 25,
+        selfie: UploadedFile::fake()->image('clock-out-actual-sync.jpg'),
+    );
+    $this->travelBack();
+
+    $correctedActualOutLocal = $actualClockOutAt->copy()->addMinutes(30)->setTimezone('Asia/Makassar')->startOfMinute();
+    $this->actingAs($admin)->post(route('admin.kehadiran.correct-timestamp', $actualClockOut), [
+        'recorded_at_local' => $correctedActualOutLocal->format('Y-m-d\TH:i'),
+        'reason' => 'Koreksi waktu pulang aktual lembur.',
+    ])->assertRedirect();
+
+    expect($actualOvertime->fresh()->final_end_at?->toISOString())
+        ->toBe($correctedActualOutLocal->copy()->utc()->toISOString())
+        ->and($actualOvertime->fresh()->finalization_source)->toBe(OvertimeFinalizationSource::Actual);
+
+    // Case 2: Manual
+    $manualEmployee = Employee::create(['user_id' => User::factory()->create()->id]);
+    $manualClockIn = AttendanceRecord::create([
+        'employee_id' => $manualEmployee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $actualStartAt,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $actualStartAt->copy()->setTimezone('Asia/Makassar')->toDateString(),
+    ]);
+    $manualClockIn->forceFill(['session_anchor_id' => $manualClockIn->id])->save();
+
+    $manualOtStart = AttendanceRecord::create([
+        'employee_id' => $manualEmployee->id,
+        'session_anchor_id' => $manualClockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $actualOvertimeStartAt,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $manualClockIn->attendance_date,
+    ]);
+    $manualClockOut = AttendanceRecord::create([
+        'employee_id' => $manualEmployee->id,
+        'session_anchor_id' => $manualClockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $actualClockOutAt,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $manualClockIn->attendance_date,
+    ]);
+    $manualEnd = $actualClockOutAt->copy()->subMinutes(15)->startOfMinute();
+    $manualOvertime = OvertimeRequest::create([
+        'employee_id' => $manualEmployee->id,
+        'session_date' => $manualClockIn->attendance_date->toDateString(),
+        'clock_in_record_id' => $manualClockIn->id,
+        'start_record_id' => $manualOtStart->id,
+        'clock_out_record_id' => $manualClockOut->id,
+        'scheduled_start_at' => $actualOvertimeStartAt->copy()->subMinutes(5),
+        'timezone' => 'Asia/Makassar',
+        'state' => OvertimeState::Completed,
+        'approval_status' => OvertimeApprovalStatus::Approved,
+        'finalization_source' => OvertimeFinalizationSource::Manual,
+        'final_start_at' => $actualOvertimeStartAt,
+        'final_end_at' => $manualEnd,
+        'finalized_at' => $actualClockOutAt,
+        'finalized_by' => $admin->id,
+    ]);
+
+    $correctedManualOutLocal = $actualClockOutAt->copy()->addMinutes(40)->setTimezone('Asia/Makassar')->startOfMinute();
+    $this->actingAs($admin)->post(route('admin.kehadiran.correct-timestamp', $manualClockOut), [
+        'recorded_at_local' => $correctedManualOutLocal->format('Y-m-d\TH:i'),
+        'reason' => 'Koreksi waktu pulang biasa setelah lembur manual.',
+    ])->assertRedirect();
+
+    expect($manualOvertime->fresh()->final_end_at->toISOString())
+        ->toBe($manualEnd->copy()->utc()->toISOString())
+        ->and($manualOvertime->fresh()->finalization_source)->toBe(OvertimeFinalizationSource::Manual);
 });

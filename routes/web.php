@@ -155,6 +155,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
                 ->defaults('tab', 'lembur');
             Route::get('lembur/{overtimeRequest}', [AdminOvertimeRequestController::class, 'show'])->name('lembur.show');
             Route::post('lembur/{overtimeRequest}/keputusan', [AdminOvertimeRequestController::class, 'decide'])->name('lembur.decide');
+            Route::post('lembur/{overtimeRequest}/konfirmasi-aktual', [AdminOvertimeRequestController::class, 'confirmActual'])->name('lembur.confirm-actual');
             Route::post('lembur/{overtimeRequest}/finalisasi', [AdminOvertimeRequestController::class, 'finalize'])->name('lembur.finalize');
             Route::post('lembur/{overtimeRequest}/pengecualian-foto', [AdminOvertimeRequestController::class, 'allowClockOutWithoutPhoto'])->name('lembur.photo-exception');
 

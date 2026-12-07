@@ -159,7 +159,7 @@ use Illuminate\Support\Carbon;
                                     {{ $overtimeItem->final_start_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y · H:i T') ?? '—' }}
                                     – {{ $overtimeItem->final_end_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y · H:i T') ?? '—' }}
                                 </p>
-                                <p class="mt-1 text-[var(--sanmal-text-muted)]">{{ __('Sumber') }}: {{ $overtimeItem->finalization_source }}</p>
+                                <p class="mt-1 text-[var(--sanmal-text-muted)]">{{ __('Sumber') }}: {{ $overtimeItem->finalization_source?->label() ?? '—' }}</p>
                                 @if ($overtimeItem->finalization_reason)
                                     <p class="mt-1 text-[var(--sanmal-text-muted)]">{{ __('Alasan final admin') }}: {{ $overtimeItem->finalization_reason }}</p>
                                 @endif

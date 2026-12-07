@@ -26,5 +26,9 @@ it('restores the selected enum values on editable forms', function (): void {
         ->assertSee(EmploymentStatus::Contract->label());
 
     expect(OvertimeFinalizationSource::Actual->value)->toBe('actual')
+        ->and(OvertimeFinalizationSource::cases())->toBe([
+            OvertimeFinalizationSource::Actual,
+            OvertimeFinalizationSource::Manual,
+        ])
         ->and(WorkType::Onsite->label())->toBe('Onsite');
 });

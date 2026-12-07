@@ -384,7 +384,7 @@
                                 @elseif ($monthly['overtimeIsProvisional'])
                                     <x-ui.badge color="warning" size="sm" icon="clock" class="mt-1.5 max-w-full !whitespace-normal text-center leading-snug">{{ __('Perkiraan sementara') }}</x-ui.badge>
                                 @else
-                                    <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('disetujui bulan ini') }}</p>
+                                    <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('tercatat bulan ini') }}</p>
                                 @endif
                             </div>
                         </div>

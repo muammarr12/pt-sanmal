@@ -98,9 +98,10 @@ class EmployeeDashboardAggregationService
             ->filter(fn (AttendanceRecord $anchor) => $this->isInCurrentMonthForSession($anchor, $now, $timezone))
             ->values();
 
-        $approvedOvertime = OvertimeRequest::query()
+        $recordedOvertime = OvertimeRequest::query()
             ->where('employee_id', $employee->id)
-            ->where('approval_status', OvertimeApprovalStatus::Approved)
+            ->where('approval_status', '!=', OvertimeApprovalStatus::Rejected)
+            ->where('state', '!=', OvertimeState::Cancelled)
             ->whereDate('session_date', '>=', $monthStart)
             ->whereDate('session_date', '<=', $periodEnd)
             ->with([
@@ -112,7 +113,7 @@ class EmployeeDashboardAggregationService
             ->filter(fn (OvertimeRequest $request) => $request->clockInRecord
                 && $this->isInCurrentMonthForSession($request->clockInRecord, $now, $timezone));
 
-        $overtimeIntervals = $approvedOvertime
+        $overtimeIntervals = $recordedOvertime
             ->map(fn (OvertimeRequest $request) => $this->overtimeInterval($request, $now))
             ->filter()
             ->values();
@@ -368,18 +369,24 @@ class EmployeeDashboardAggregationService
      */
     private function overtimeInterval(OvertimeRequest $request, CarbonInterface $now): ?array
     {
-        if ($request->state === OvertimeState::Cancelled || ! $request->startRecord || ! $request->clockInRecord) {
+        if (
+            $request->state === OvertimeState::Cancelled
+            || $request->approval_status === OvertimeApprovalStatus::Rejected
+            || ! $request->clockInRecord
+        ) {
             return null;
         }
 
         $source = $request->finalization_source;
         $provisional = false;
 
-        if (in_array($source, [OvertimeFinalizationSource::Scheduled, OvertimeFinalizationSource::Manual], true)) {
+        if ($source === OvertimeFinalizationSource::Manual) {
             $start = $request->final_start_at;
             $end = $request->final_end_at;
+        } elseif (! $request->startRecord) {
+            return null;
         } else {
-            $start = $request->startRecord?->effectiveRecordedAt();
+            $start = $request->startRecord->effectiveRecordedAt();
 
             if ($source === OvertimeFinalizationSource::Actual) {
                 $end = $request->clockOutRecord?->effectiveRecordedAt();

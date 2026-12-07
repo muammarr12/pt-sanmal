@@ -4,6 +4,7 @@ use App\Actions\Attendance\RecordAttendance;
 use App\Actions\Overtime\ConfirmOvertimeStart;
 use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\AppTimezone;
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
@@ -13,7 +14,9 @@ use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Livewire\Employee\AttendancePage;
+use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
+use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Models\User;
@@ -21,6 +24,7 @@ use App\Notifications\OvertimeScheduleNotification;
 use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -498,49 +502,118 @@ it('accepts the employee Livewire overtime form with only a start time and no re
         ->and($request->scheduled_end_at)->toBeNull();
 });
 
-it('finalizes overtime from actual timestamps', function () {
+it('auto-finalizes overtime with actual timestamps on clock-out even while approval is pending', function () {
+    Storage::fake('local');
     $employee = overtimeEmployee();
     $clockIn = overtimeClockIn($employee);
-    $start = now()->subHour();
-    $end = now();
+    $start = now()->subHours(2);
     $startRecord = AttendanceRecord::create([
         'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
         'type' => AttendanceType::OvertimeStart,
         'work_type' => WorkType::Office,
         'recorded_at' => $start,
         'timezone' => 'Asia/Makassar',
-        'attendance_date' => $start->copy()->setTimezone('Asia/Makassar')->toDateString(),
+        'attendance_date' => $clockIn->attendance_date,
     ]);
-    $clockOut = AttendanceRecord::create([
+    $correctedStart = $start->copy()->addMinutes(15)->startOfSecond();
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+    AttendanceCorrection::create([
         'employee_id' => $employee->id,
-        'type' => AttendanceType::ClockOut,
+        'attendance_record_id' => $startRecord->id,
+        'session_anchor_id' => $clockIn->id,
+        'requested_type' => AttendanceType::OvertimeStart,
+        'requested_recorded_at' => $correctedStart,
+        'attendance_date' => $clockIn->attendance_date,
+        'reason' => 'Koreksi waktu mulai lembur sebelum pulang.',
+        'status' => AttendanceCorrectionStatus::Approved,
+        'reviewed_by' => $admin->id,
+        'reviewed_at' => now(),
+    ]);
+
+    $overtime = overtimeRequest($employee, $clockIn, $start->copy()->subMinutes(5)->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::InProgress,
+        'start_record_id' => $startRecord->id,
+        'photo_confirmed_at' => $start,
+    ]);
+
+    $clockOut = app(RecordAttendance::class)->handle(
+        employee: $employee,
+        type: AttendanceType::ClockOut,
+        workType: null,
+        latitude: -5.14,
+        longitude: 119.41,
+        accuracy: 25,
+        selfie: UploadedFile::fake()->image('clock-out-auto-finalize.jpg'),
+    );
+
+    $fresh = $overtime->fresh();
+    expect($fresh->state)->toBe(OvertimeState::Completed)
+        ->and($fresh->approval_status)->toBe(OvertimeApprovalStatus::Pending)
+        ->and($fresh->finalization_source)->toBe(OvertimeFinalizationSource::Actual)
+        ->and($fresh->final_start_at->toISOString())->toBe($correctedStart->toISOString())
+        ->and($fresh->final_end_at->toISOString())->toBe($clockOut->recorded_at->toISOString())
+        ->and($fresh->finalized_at)->not->toBeNull()
+        ->and($fresh->finalized_by)->toBeNull();
+});
+
+it('flags pre-approved overtime exceeding max duration for review on clock-out and lets admin confirm actual', function () {
+    Storage::fake('local');
+    Notification::fake();
+
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $start = now()->subHours(4)->subMinutes(30);
+    $startRecord = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::OvertimeStart,
         'work_type' => WorkType::Office,
-        'recorded_at' => $end,
+        'recorded_at' => $start,
         'timezone' => 'Asia/Makassar',
         'attendance_date' => $clockIn->attendance_date,
     ]);
     $overtime = overtimeRequest($employee, $clockIn, $start->copy()->subMinutes(5)->toDateTimeString());
     $overtime->update([
-        'state' => OvertimeState::Completed,
+        'approval_status' => OvertimeApprovalStatus::Approved,
+        'state' => OvertimeState::InProgress,
         'start_record_id' => $startRecord->id,
-        'clock_out_record_id' => $clockOut->id,
+        'photo_confirmed_at' => $start,
     ]);
+
+    app(RecordAttendance::class)->handle(
+        employee: $employee,
+        type: AttendanceType::ClockOut,
+        workType: null,
+        latitude: -5.14,
+        longitude: 119.41,
+        accuracy: 25,
+        selfie: UploadedFile::fake()->image('clock-out-long-overtime.jpg'),
+    );
+
+    expect($overtime->fresh()->state)->toBe(OvertimeState::NeedsReview)
+        ->and($overtime->fresh()->finalization_source)->toBe(OvertimeFinalizationSource::Actual)
+        ->and($overtime->fresh()->final_start_at)->not->toBeNull()
+        ->and($overtime->fresh()->final_end_at)->not->toBeNull();
+
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
 
-    $response = $this->actingAs($admin)->post(route('admin.lembur.finalize', $overtime), [
-        'finalization_source' => 'actual',
-        'finalization_reason' => 'Menggunakan bukti waktu aktual yang tercatat.',
-    ]);
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.confirm-actual', $overtime))
+        ->assertRedirect(route('admin.lembur.show', $overtime));
 
-    $response->assertRedirect(route('admin.lembur.show', $overtime));
-    $finalized = $overtime->fresh();
-    expect($finalized->final_start_at->toISOString())->toBe($start->copy()->startOfSecond()->toISOString())
-        ->and($finalized->final_end_at->toISOString())->toBe($end->copy()->startOfSecond()->toISOString())
-        ->and($finalized->finalization_source)->toBe(OvertimeFinalizationSource::Actual);
+    expect($overtime->fresh()->state)->toBe(OvertimeState::Completed)
+        ->and(AuditLog::query()->where('action', 'overtime.actual_confirmed')->where('auditable_id', $overtime->id)->exists())->toBeTrue();
+
+    Notification::assertSentTo($employee->user, OvertimeScheduleNotification::class);
 });
 
 it('finalizes overtime from a manual range with a required reason', function () {
+    Notification::fake();
+
     $employee = overtimeEmployee();
     $clockIn = overtimeClockIn($employee);
     $startRecord = AttendanceRecord::create([
@@ -571,7 +644,6 @@ it('finalizes overtime from a manual range with a required reason', function () 
     $manualEnd = now('Asia/Makassar')->startOfMinute();
 
     $response = $this->actingAs($admin)->post(route('admin.lembur.finalize', $overtime), [
-        'finalization_source' => 'manual',
         'final_start_local' => $manualStart->format('Y-m-d\TH:i'),
         'final_end_local' => $manualEnd->format('Y-m-d\TH:i'),
         'finalization_reason' => 'Koreksi manual berdasarkan dokumen pekerjaan.',
@@ -580,8 +652,12 @@ it('finalizes overtime from a manual range with a required reason', function () 
     $response->assertRedirect(route('admin.lembur.show', $overtime));
     $finalized = $overtime->fresh();
     expect($finalized->finalization_source)->toBe(OvertimeFinalizationSource::Manual)
+        ->and($finalized->approval_status)->toBe(OvertimeApprovalStatus::Approved)
+        ->and($finalized->state)->toBe(OvertimeState::Completed)
         ->and($finalized->final_start_at->toISOString())->toBe($manualStart->copy()->utc()->toISOString())
         ->and($finalized->final_end_at->toISOString())->toBe($manualEnd->copy()->utc()->toISOString());
+
+    Notification::assertSentTo($employee->user, OvertimeScheduleNotification::class);
 });
 
 it('prevents an administrator from finalizing their own overtime', function () {
@@ -612,7 +688,8 @@ it('prevents an administrator from finalizing their own overtime', function () {
     ]);
 
     $response = $this->actingAs($employee->user)->post(route('admin.lembur.finalize', $overtime), [
-        'finalization_source' => 'actual',
+        'final_start_local' => now('Asia/Makassar')->subHour()->format('Y-m-d\TH:i'),
+        'final_end_local' => now('Asia/Makassar')->format('Y-m-d\TH:i'),
         'finalization_reason' => 'Tidak boleh memproses lembur sendiri.',
     ]);
 
@@ -968,4 +1045,374 @@ it('syncs pre-clock-in overtime timezone to the resolved clock-in session timezo
     expect($clockIn->timezone)->toBe('Asia/Jakarta')
         ->and($overtime->fresh()->clock_in_record_id)->toBe($clockIn->id)
         ->and($overtime->fresh()->timezone)->toBe('Asia/Jakarta');
+});
+
+it('blocks Setujui on closed photo-exception overtime without times while allowing Tolak and manual correction', function () {
+    Storage::fake('local');
+    Notification::fake();
+
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $overtime = overtimeRequest($employee, $clockIn, now()->subHours(2)->toDateTimeString());
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.photo-exception', $overtime), [
+            'photo_exception_reason' => 'Pegawai lupa foto karena kondisi darurat di site.',
+        ])
+        ->assertRedirect(route('admin.lembur.show', $overtime));
+
+    expect($overtime->fresh()->state)->toBe(OvertimeState::NeedsReview);
+
+    $clockOut = app(RecordAttendance::class)->handle(
+        employee: $employee,
+        type: AttendanceType::ClockOut,
+        workType: null,
+        latitude: -5.14,
+        longitude: 119.41,
+        accuracy: 25,
+        selfie: UploadedFile::fake()->image('clock-out-photo-exception.jpg'),
+    );
+
+    $freshAfterClockOut = $overtime->fresh();
+    expect($freshAfterClockOut->clock_out_record_id)->toBe($clockOut->id)
+        ->and($freshAfterClockOut->state)->toBe(OvertimeState::NeedsReview)
+        ->and($freshAfterClockOut->final_start_at)->toBeNull()
+        ->and($freshAfterClockOut->final_end_at)->toBeNull();
+
+    // Review Focus #4: approving closed photo-exception without final times fails with 422
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.decide', $overtime), [
+            'decision' => 'approved',
+        ])
+        ->assertStatus(422);
+
+    expect($overtime->fresh()->approval_status)->toBe(OvertimeApprovalStatus::Pending);
+
+    // Detail Lembur UI hides Setujui and shows Tolak + Koreksi jam lembur
+    $this->actingAs($admin)
+        ->get(route('admin.lembur.show', $overtime))
+        ->assertOk()
+        ->assertDontSee('Setujui')
+        ->assertSee('Tolak')
+        ->assertSee('Koreksi jam lembur');
+
+    // Manual correction fills final times, approves, and completes
+    $manualStart = now('Asia/Makassar')->subHours(2)->startOfMinute();
+    $manualEnd = now('Asia/Makassar')->startOfMinute();
+
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.finalize', $overtime), [
+            'final_start_local' => $manualStart->format('Y-m-d\TH:i'),
+            'final_end_local' => $manualEnd->format('Y-m-d\TH:i'),
+            'finalization_reason' => 'Penetapan jam lembur sesuai log pekerjaan.',
+        ])
+        ->assertRedirect(route('admin.lembur.show', $overtime));
+
+    $corrected = $overtime->fresh();
+    expect($corrected->approval_status)->toBe(OvertimeApprovalStatus::Approved)
+        ->and($corrected->state)->toBe(OvertimeState::Completed)
+        ->and($corrected->finalization_source)->toBe(OvertimeFinalizationSource::Manual)
+        ->and($corrected->final_start_at->toISOString())->toBe($manualStart->copy()->utc()->toISOString())
+        ->and($corrected->final_end_at->toISOString())->toBe($manualEnd->copy()->utc()->toISOString());
+
+    // Separate photo-exception request can be rejected with a required reason
+    $otherEmployee = overtimeEmployee();
+    $otherClockIn = overtimeClockIn($otherEmployee);
+    $otherOvertime = overtimeRequest($otherEmployee, $otherClockIn, now()->subHours(2)->toDateTimeString());
+    $otherOvertime->update([
+        'state' => OvertimeState::NeedsReview,
+        'photo_exception_reason' => 'Lupa foto.',
+    ]);
+    $otherClockOut = AttendanceRecord::create([
+        'employee_id' => $otherEmployee->id,
+        'session_anchor_id' => $otherClockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $otherClockIn->attendance_date,
+    ]);
+    $otherOvertime->update(['clock_out_record_id' => $otherClockOut->id]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.decide', $otherOvertime), [
+            'decision' => 'rejected',
+            'decision_note' => 'Tidak ada bukti pekerjaan lembur.',
+        ])
+        ->assertRedirect(route('admin.lembur.show', $otherOvertime));
+
+    expect($otherOvertime->fresh()->approval_status)->toBe(OvertimeApprovalStatus::Rejected);
+});
+
+it('rejects manual finalization when an overtime request is already rejected', function () {
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => now(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    $overtime = overtimeRequest($employee, $clockIn, now()->subHour()->toDateTimeString());
+    $overtime->update([
+        'approval_status' => OvertimeApprovalStatus::Rejected,
+        'state' => OvertimeState::NeedsReview,
+        'clock_out_record_id' => $clockOut->id,
+    ]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.finalize', $overtime), [
+            'final_start_local' => now('Asia/Makassar')->subHour()->format('Y-m-d\TH:i'),
+            'final_end_local' => now('Asia/Makassar')->format('Y-m-d\TH:i'),
+            'finalization_reason' => 'Mencoba mengoreksi lembur yang sudah ditolak.',
+        ])
+        ->assertStatus(422);
+});
+
+it('requires a decision note of at least five characters when rejecting overtime', function () {
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $overtime = overtimeRequest($employee, $clockIn, now()->addHour()->toDateTimeString());
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->from(route('admin.lembur.show', $overtime))
+        ->post(route('admin.lembur.decide', $overtime), [
+            'decision' => 'rejected',
+            'decision_note' => 'abc',
+        ])
+        ->assertSessionHasErrors('decision_note');
+
+    $this->actingAs($admin)
+        ->from(route('admin.lembur.show', $overtime))
+        ->post(route('admin.lembur.decide', $overtime), [
+            'decision' => 'rejected',
+            'decision_note' => '',
+        ])
+        ->assertSessionHasErrors('decision_note');
+
+    expect($overtime->fresh()->approval_status)->toBe(OvertimeApprovalStatus::Pending);
+});
+
+it('transitions a pending needs_review overtime with valid final times to completed when approved', function () {
+    Notification::fake();
+
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $start = now()->subHours(5);
+    $end = now();
+    $startRecord = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $start,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $end,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    $overtime = overtimeRequest($employee, $clockIn, $start->copy()->subMinutes(5)->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::NeedsReview,
+        'approval_status' => OvertimeApprovalStatus::Pending,
+        'start_record_id' => $startRecord->id,
+        'clock_out_record_id' => $clockOut->id,
+        'final_start_at' => $start,
+        'final_end_at' => $end,
+        'finalization_source' => OvertimeFinalizationSource::Actual,
+        'finalized_at' => $end,
+    ]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.decide', $overtime), [
+            'decision' => 'approved',
+        ])
+        ->assertRedirect(route('admin.lembur.show', $overtime));
+
+    expect($overtime->fresh()->approval_status)->toBe(OvertimeApprovalStatus::Approved)
+        ->and($overtime->fresh()->state)->toBe(OvertimeState::Completed);
+
+    Notification::assertSentTo($employee->user, OvertimeScheduleNotification::class);
+});
+
+it('renders the redesigned detail lembur admin UI with summary card, primary decision triggers, and modal correction', function () {
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $start = now()->subHours(2)->startOfMinute();
+    $end = now()->startOfMinute();
+    $startRecord = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $start,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $end,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    $overtime = overtimeRequest($employee, $clockIn, $start->copy()->subMinutes(5)->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::Completed,
+        'approval_status' => OvertimeApprovalStatus::Pending,
+        'start_record_id' => $startRecord->id,
+        'clock_out_record_id' => $clockOut->id,
+        'final_start_at' => $start,
+        'final_end_at' => $end,
+        'finalization_source' => OvertimeFinalizationSource::Actual,
+        'finalized_at' => $end,
+    ]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->get(route('admin.lembur.show', $overtime))
+        ->assertOk()
+        ->assertSee('Waktu Lembur Tercatat di Rekap')
+        ->assertSee('WITA')
+        ->assertSee('Aksi Admin')
+        ->assertSee('Setujui')
+        ->assertSee('Tolak')
+        ->assertSee('Koreksi jam lembur')
+        ->assertDontSee('Waktu selesai terjadwal (data lama)')
+        ->assertDontSee('Finalisasi rentang lembur');
+});
+
+it('renders confirm-actual action on detail lembur when approved overtime exceeds max duration', function () {
+    $employee = overtimeEmployee();
+    $clockIn = overtimeClockIn($employee);
+    $start = now()->subHours(5)->startOfMinute();
+    $end = now()->startOfMinute();
+    $startRecord = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $start,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $end,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    $overtime = overtimeRequest($employee, $clockIn, $start->copy()->subMinutes(5)->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::NeedsReview,
+        'approval_status' => OvertimeApprovalStatus::Approved,
+        'start_record_id' => $startRecord->id,
+        'clock_out_record_id' => $clockOut->id,
+        'final_start_at' => $start,
+        'final_end_at' => $end,
+        'finalization_source' => OvertimeFinalizationSource::Actual,
+        'finalized_at' => $end,
+    ]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->get(route('admin.lembur.show', $overtime))
+        ->assertOk()
+        ->assertSee('Konfirmasi sesuai aktual')
+        ->assertSee('Koreksi jam lembur')
+        ->assertDontSee('Setujui')
+        ->assertDontSee('Tolak');
+});
+
+it('enforces self-approval and lifecycle guards on confirmActual and finalize', function () {
+    $employee = overtimeEmployee();
+    $employee->user->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+    $clockIn = overtimeClockIn($employee);
+    $start = now()->subHours(5)->startOfMinute();
+    $end = now()->startOfMinute();
+
+    $overtime = overtimeRequest($employee, $clockIn, $start->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::NeedsReview,
+        'approval_status' => OvertimeApprovalStatus::Approved,
+        'final_start_at' => $start,
+        'final_end_at' => $end,
+        'finalization_source' => OvertimeFinalizationSource::Actual,
+        'finalized_at' => $end,
+    ]);
+
+    // Non-self guard on confirmActual
+    $this->actingAs($employee->user)
+        ->post(route('admin.lembur.confirm-actual', $overtime))
+        ->assertForbidden();
+
+    $otherAdmin = User::factory()->create();
+    $otherAdmin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    // Unclosed session cannot be manually corrected via finalize
+    $this->actingAs($otherAdmin)
+        ->post(route('admin.lembur.finalize', $overtime), [
+            'final_start_local' => $start->copy()->setTimezone('Asia/Makassar')->format('Y-m-d\TH:i'),
+            'final_end_local' => $end->copy()->setTimezone('Asia/Makassar')->format('Y-m-d\TH:i'),
+            'finalization_reason' => 'Percobaan koreksi sebelum sesi absensi ditutup.',
+        ])
+        ->assertStatus(422);
+
+    // Cancelled overtime cannot be confirmed actual or manually corrected
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $end,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    $overtime->update([
+        'state' => OvertimeState::Cancelled,
+        'clock_out_record_id' => $clockOut->id,
+    ]);
+
+    $this->actingAs($otherAdmin)
+        ->post(route('admin.lembur.confirm-actual', $overtime))
+        ->assertStatus(422);
+
+    $this->actingAs($otherAdmin)
+        ->post(route('admin.lembur.finalize', $overtime), [
+            'final_start_local' => $start->copy()->setTimezone('Asia/Makassar')->format('Y-m-d\TH:i'),
+            'final_end_local' => $end->copy()->setTimezone('Asia/Makassar')->format('Y-m-d\TH:i'),
+            'finalization_reason' => 'Percobaan koreksi lembur dibatalkan.',
+        ])
+        ->assertStatus(422);
 });

@@ -586,7 +586,8 @@ class DemoDataSeeder extends Seeder
 
             $decidedAt = $definition['reviewer'] !== null ? $scheduledStart->subDay()->utc() : null;
             $completedAt = $definition['state'] === OvertimeState::Completed && $scheduledEnd !== null ? $scheduledEnd->utc() : null;
-            $isFinalized = $definition['state'] === OvertimeState::Completed && $definition['approval'] === OvertimeApprovalStatus::Approved;
+            $isFinalized = $definition['state'] === OvertimeState::Completed && $scheduledEnd !== null;
+            $hasAdminDecision = $definition['approval'] === OvertimeApprovalStatus::Approved;
 
             $overtime = OvertimeRequest::query()
                 ->where('employee_id', $employee->id)
@@ -620,8 +621,8 @@ class DemoDataSeeder extends Seeder
                 'finalization_source' => $isFinalized ? OvertimeFinalizationSource::Actual : null,
                 'final_start_at' => $isFinalized ? $scheduledStart->utc() : null,
                 'final_end_at' => $isFinalized ? $scheduledEnd?->utc() : null,
-                'finalization_reason' => $isFinalized ? 'Difinalisasi mengikuti waktu aktual absensi.' : null,
-                'finalized_by' => $isFinalized ? $users['admin1@sanmal.test']->id : null,
+                'finalization_reason' => $isFinalized && $hasAdminDecision ? 'Difinalisasi mengikuti waktu aktual absensi.' : null,
+                'finalized_by' => $isFinalized && $hasAdminDecision ? $users['admin1@sanmal.test']->id : null,
                 'finalized_at' => $isFinalized ? $scheduledEnd?->utc() : null,
             ])->save();
         }

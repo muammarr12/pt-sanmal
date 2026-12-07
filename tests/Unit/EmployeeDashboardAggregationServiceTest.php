@@ -1,18 +1,25 @@
 <?php
 
 use App\Enums\AttendanceType;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
+use App\Enums\UserRole;
+use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
+use App\Models\Employee;
 use App\Models\OvertimeRequest;
+use App\Models\User;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Services\Employee\EmployeeDashboardAggregationService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-uses(TestCase::class);
+uses(TestCase::class, RefreshDatabase::class);
 
 it('subtracts overlapping approved overtime windows only once', function () {
     $service = new EmployeeDashboardAggregationService(new DailyAttendanceStatusService);
@@ -117,16 +124,17 @@ it('uses effective event timestamps for actual overtime finalization after appro
         ->and($interval['sessionAnchorId'])->toBe(41);
 });
 
-it('keeps scheduled and manual overtime finalization timestamps authoritative', function (string $source) {
+it('keeps manual overtime finalization timestamps authoritative even without startRecord', function () {
     $service = new EmployeeDashboardAggregationService(new DailyAttendanceStatusService);
     $request = new OvertimeRequest([
         'state' => OvertimeState::Completed,
-        'finalization_source' => $source,
+        'approval_status' => OvertimeApprovalStatus::Approved,
+        'finalization_source' => 'manual',
         'final_start_at' => Carbon::parse('2026-11-03 18:00:00', 'UTC'),
         'final_end_at' => Carbon::parse('2026-11-03 20:00:00', 'UTC'),
     ]);
     $request->setRelation('clockInRecord', dashboardOvertimeEvent('2026-11-03 08:00:00', 51));
-    $request->setRelation('startRecord', dashboardOvertimeEvent('2026-11-03 18:30:00', 52));
+    $request->setRelation('startRecord', null);
     $request->setRelation('clockOutRecord', dashboardOvertimeEvent('2026-11-03 20:30:00', 53));
 
     $interval = dashboardOvertimeInterval($service, $request, Carbon::parse('2026-11-03 21:00:00', 'UTC'));
@@ -134,7 +142,7 @@ it('keeps scheduled and manual overtime finalization timestamps authoritative', 
     expect($interval['start']->toDateTimeString())->toBe('2026-11-03 18:00:00')
         ->and($interval['end']->toDateTimeString())->toBe('2026-11-03 20:00:00')
         ->and($interval['provisional'])->toBeFalse();
-})->with(['scheduled', 'manual']);
+});
 
 it('uses now for running overtime intervals and excludes cancelled or invalid intervals', function () {
     $service = new EmployeeDashboardAggregationService(new DailyAttendanceStatusService);
@@ -241,4 +249,73 @@ it('uses the Clock In anchor timezone and date for a later session event', funct
     $clockOut->setRelation('sessionAnchor', $clockIn);
 
     expect($method->invoke($service, $clockOut, $now, 'Asia/Makassar'))->toBeTrue();
+});
+
+it('includes auto-finalized pending overtime in monthly overtimeMinutes and excludes rejected or cancelled overtime', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $employee = Employee::create(['user_id' => $user->id]);
+
+    $createClosedDay = function (string $date, OvertimeApprovalStatus $approval, OvertimeState $state, ?OvertimeFinalizationSource $source = OvertimeFinalizationSource::Actual) use ($employee): void {
+        $clockIn = AttendanceRecord::create([
+            'employee_id' => $employee->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => Carbon::parse($date.' 00:00:00', 'UTC'),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => $date,
+        ]);
+        $clockIn->forceFill(['session_anchor_id' => $clockIn->id])->save();
+
+        $startRecord = AttendanceRecord::create([
+            'employee_id' => $employee->id,
+            'session_anchor_id' => $clockIn->id,
+            'type' => AttendanceType::OvertimeStart,
+            'work_type' => WorkType::Office,
+            'recorded_at' => Carbon::parse($date.' 08:00:00', 'UTC'),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => $date,
+        ]);
+
+        $clockOut = AttendanceRecord::create([
+            'employee_id' => $employee->id,
+            'session_anchor_id' => $clockIn->id,
+            'type' => AttendanceType::ClockOut,
+            'work_type' => WorkType::Office,
+            'recorded_at' => Carbon::parse($date.' 10:00:00', 'UTC'),
+            'timezone' => 'Asia/Makassar',
+            'attendance_date' => $date,
+        ]);
+
+        OvertimeRequest::create([
+            'employee_id' => $employee->id,
+            'session_date' => $date,
+            'clock_in_record_id' => $clockIn->id,
+            'start_record_id' => $startRecord->id,
+            'clock_out_record_id' => $clockOut->id,
+            'scheduled_start_at' => Carbon::parse($date.' 08:00:00', 'UTC'),
+            'timezone' => 'Asia/Makassar',
+            'state' => $state,
+            'approval_status' => $approval,
+            'finalization_source' => $source,
+            'final_start_at' => Carbon::parse($date.' 08:00:00', 'UTC'),
+            'final_end_at' => Carbon::parse($date.' 10:00:00', 'UTC'),
+            'finalized_at' => Carbon::parse($date.' 10:00:00', 'UTC'),
+        ]);
+    };
+
+    // Pending + Completed (auto-finalized): should be counted (+120m)
+    $createClosedDay('2026-11-03', OvertimeApprovalStatus::Pending, OvertimeState::Completed);
+    // Rejected + NeedsReview: should be excluded
+    $createClosedDay('2026-11-04', OvertimeApprovalStatus::Rejected, OvertimeState::NeedsReview);
+    // Pending + Cancelled: should be excluded
+    $createClosedDay('2026-11-05', OvertimeApprovalStatus::Pending, OvertimeState::Cancelled);
+
+    $dashboard = app(EmployeeDashboardAggregationService::class)->forEmployee(
+        $employee,
+        Carbon::parse('2026-11-10 10:00:00', 'UTC'),
+    );
+
+    expect($dashboard['monthly']['overtimeMinutes'])->toBe(120)
+        ->and($dashboard['monthly']['workMinutes'])->toBe(1680);
 });

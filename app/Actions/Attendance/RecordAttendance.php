@@ -6,6 +6,7 @@ use App\Enums\AppTimezone;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
 use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
@@ -182,13 +183,32 @@ class RecordAttendance
                     && $overtime
                     && ($overtime->start_record_id !== null || $overtime->state === OvertimeState::NeedsReview)
                 ) {
-                    $overtime->update([
-                        'state' => $overtime->approval_status === OvertimeApprovalStatus::Rejected
-                            ? OvertimeState::NeedsReview
-                            : OvertimeState::Completed,
-                        'clock_out_record_id' => $record->id,
-                        'completed_at' => $now,
-                    ]);
+                    if ($overtime->start_record_id !== null) {
+                        $overtime->loadMissing('startRecord.approvedCorrection');
+                        $finalStart = $overtime->startRecord?->effectiveRecordedAt()?->copy();
+                        $finalEnd = $record->recorded_at->copy();
+                        $hasValidRange = $finalStart !== null && $finalEnd->gte($finalStart);
+                        $maxMinutes = (int) config('attendance.max_overtime_duration_hours', 4) * 60;
+                        $exceedsMaxDuration = $hasValidRange && (int) $finalStart->diffInMinutes($finalEnd) > $maxMinutes;
+
+                        $overtime->update([
+                            'state' => ($overtime->approval_status === OvertimeApprovalStatus::Rejected || $exceedsMaxDuration || ! $hasValidRange)
+                                ? OvertimeState::NeedsReview
+                                : OvertimeState::Completed,
+                            'clock_out_record_id' => $record->id,
+                            'completed_at' => $now,
+                            'final_start_at' => $hasValidRange ? $finalStart : null,
+                            'final_end_at' => $hasValidRange ? $finalEnd : null,
+                            'finalization_source' => $hasValidRange ? OvertimeFinalizationSource::Actual : null,
+                            'finalized_at' => $hasValidRange ? $now : null,
+                            'finalized_by' => null,
+                        ]);
+                    } else {
+                        $overtime->update([
+                            'state' => OvertimeState::NeedsReview,
+                            'clock_out_record_id' => $record->id,
+                        ]);
+                    }
                 }
 
                 if ($type === AttendanceType::ClockOut) {
