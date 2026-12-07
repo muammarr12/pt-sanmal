@@ -5,6 +5,7 @@ use App\Livewire\Employee\LeaveRequestsList;
 use App\Models\Employee;
 use App\Models\LeaveType;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -263,11 +264,14 @@ it('redirects future-month leave submissions to their month range and shows end-
     $nextMonthStart = now(config('sanmal.reporting_timezone'))->copy()->addMonth()->startOfMonth()->addDays(2);
     $nextMonthEnd = $nextMonthStart->copy()->addDay();
 
+    Storage::fake('local');
+
     $response = $this->actingAs($user)->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,
         'start_date' => $nextMonthStart->toDateString(),
         'end_date' => $nextMonthEnd->toDateString(),
         'reason' => 'Cuti bulan depan',
+        'attachment' => UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
     ]);
 
     $response->assertRedirect(route('permohonan.index', [

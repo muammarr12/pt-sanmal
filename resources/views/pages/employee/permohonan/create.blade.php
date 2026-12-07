@@ -106,10 +106,11 @@
                 <div class="space-y-1.5">
                     <x-ui.input
                         name="attachment"
-                        :label="__('Lampiran (opsional)')"
-                        :description="__('Format JPG, PNG, atau PDF. Ukuran maksimal 1 MB.')"
+                        :label="__('Lampiran (wajib)')"
+                        :description="__('Wajib untuk semua permohonan Izin, Sakit, atau Cuti. Format JPG, PNG, atau PDF. Ukuran maksimal 1 MB.')"
                         type="file"
                         accept=".jpg,.jpeg,.png,.pdf"
+                        required
                         x-on:change="handleFileChange($event)"
                     />
                     <p x-show="fileName && !fileOversized" x-cloak class="text-xs text-sanmal-text-secondary">

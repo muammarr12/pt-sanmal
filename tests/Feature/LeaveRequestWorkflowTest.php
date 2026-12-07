@@ -164,6 +164,7 @@ it('rejects invalid sort columns on the employee request Livewire table', functi
 });
 
 it('lets an employee submit a leave request for their own profile', function () {
+    Storage::fake('local');
     $user = createUserWithRole(UserRole::Employee);
     createEmployeeFor($user);
     $type = LeaveType::create(['code' => 'izin', 'name' => 'Izin', 'is_active' => true]);
@@ -174,6 +175,7 @@ it('lets an employee submit a leave request for their own profile', function () 
         'start_date' => $today->toDateString(),
         'end_date' => $today->copy()->addDay()->toDateString(),
         'reason' => 'Keperluan keluarga.',
+        'attachment' => UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
     ]);
 
     $response->assertRedirect(route('permohonan.index'));
@@ -333,6 +335,7 @@ it('excludes employees with approved leave requests from notYetPresent on admin 
 });
 
 it('rejects overlapping leave requests while a previous request is pending or approved', function () {
+    Storage::fake('local');
     $user = createUserWithRole(UserRole::Employee);
     $employee = createEmployeeFor($user);
     $type = LeaveType::create(['code' => 'izin', 'name' => 'Izin', 'is_active' => true]);
@@ -350,6 +353,7 @@ it('rejects overlapping leave requests while a previous request is pending or ap
         'start_date' => '2026-11-14',
         'end_date' => '2026-11-15',
         'reason' => 'Permohonan yang bertumpang tindih.',
+        'attachment' => UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
     ])->assertSessionHasErrors('start_date');
 
     $pending->update(['status' => LeaveRequestStatus::Cancelled]);
@@ -366,12 +370,13 @@ it('rejects overlapping leave requests while a previous request is pending or ap
         'start_date' => '2026-11-13',
         'end_date' => '2026-11-15',
         'reason' => 'Permohonan setelah persetujuan sebelumnya.',
+        'attachment' => UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
     ])->assertSessionHasErrors('start_date');
 
     expect($approved->fresh()->status)->toBe(LeaveRequestStatus::Approved);
 });
 
-it('accepts an optional leave attachment up to 1 MB and stores it on the local disk', function () {
+it('accepts a leave attachment up to 1 MB and stores it on the local disk', function () {
     $user = createUserWithRole(UserRole::Employee);
     createEmployeeFor($user);
     $type = LeaveType::create(['code' => 'izin-bukti', 'name' => 'Izin', 'is_active' => true]);
@@ -414,4 +419,55 @@ it('rejects leave attachments larger than 1 MB', function () {
         ->assertSessionHasErrors('attachment');
 
     expect(LeaveRequest::query()->count())->toBe(0);
+});
+
+it('requires an attachment for izin, sakit, and cuti leave requests', function (string $code, string $name, string $fileName, string $mimeType) {
+    $user = createUserWithRole(UserRole::Employee);
+    createEmployeeFor($user);
+    $type = LeaveType::create(['code' => $code, 'name' => $name, 'is_active' => true]);
+
+    Storage::fake('local');
+
+    $requestDate = now(config('sanmal.reporting_timezone'))->startOfMonth()->addDays(12)->toDateString();
+
+    $this->actingAs($user)->from(route('permohonan.create'))->post(route('permohonan.store'), [
+        'leave_type_id' => $type->id,
+        'start_date' => $requestDate,
+        'end_date' => $requestDate,
+        'reason' => "Permohonan {$name} tanpa lampiran.",
+    ])->assertRedirect(route('permohonan.create'))
+        ->assertSessionHasErrors([
+            'attachment' => 'Lampiran wajib diunggah.',
+        ]);
+
+    expect(LeaveRequest::query()->count())->toBe(0);
+
+    $this->actingAs($user)->post(route('permohonan.store'), [
+        'leave_type_id' => $type->id,
+        'start_date' => $requestDate,
+        'end_date' => $requestDate,
+        'reason' => "Permohonan {$name} dengan lampiran sah.",
+        'attachment' => UploadedFile::fake()->create($fileName, 256, $mimeType),
+    ])->assertRedirect(route('permohonan.index'));
+
+    $leaveRequest = LeaveRequest::query()->firstOrFail();
+    expect($leaveRequest->attachment_path)->not->toBeNull();
+    Storage::disk('local')->assertExists($leaveRequest->attachment_path);
+})->with([
+    'izin with pdf' => ['izin', 'Izin', 'surat-izin.pdf', 'application/pdf'],
+    'sakit with jpg' => ['sakit', 'Sakit', 'surat-sakit.jpg', 'image/jpeg'],
+    'cuti with png' => ['cuti', 'Cuti', 'formulir-cuti.png', 'image/png'],
+]);
+
+it('renders the leave request attachment input as required on the create page', function () {
+    $user = createUserWithRole(UserRole::Employee);
+    createEmployeeFor($user);
+
+    $response = $this->actingAs($user)
+        ->get(route('permohonan.create'))
+        ->assertOk()
+        ->assertSee('Lampiran (wajib)')
+        ->assertSee('Wajib untuk semua permohonan Izin, Sakit, atau Cuti. Format JPG, PNG, atau PDF. Ukuran maksimal 1 MB.');
+
+    expect($response->getContent())->toMatch('/<input\b(?=[^>]*\bname="attachment")(?=[^>]*\brequired\b)[^>]*>/i');
 });
