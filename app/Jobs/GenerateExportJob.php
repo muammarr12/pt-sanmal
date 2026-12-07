@@ -10,11 +10,9 @@ use App\Exports\ReportWorkbook;
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\ExportRequest;
-use App\Models\Project;
 use App\Notifications\ExportReadyNotification;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
-use App\Services\Reporting\ProjectTimesheetReportBuilder;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -38,7 +36,6 @@ class GenerateExportJob implements ShouldQueue
     public function handle(
         AttendanceReportBuilder $attendanceBuilder,
         DailyAttendanceReportQueryService $dailyQuery,
-        ProjectTimesheetReportBuilder $projectBuilder,
     ): void {
         $exportRequest = ExportRequest::query()->with('user')->find($this->exportRequestId);
 
@@ -52,7 +49,6 @@ class GenerateExportJob implements ShouldQueue
             $exportRequest,
             $attendanceBuilder,
             $dailyQuery,
-            $projectBuilder,
         );
 
         $binary = Excel::raw($workbook, ExcelFormat::XLSX);
@@ -113,7 +109,6 @@ class GenerateExportJob implements ShouldQueue
         ExportRequest $exportRequest,
         AttendanceReportBuilder $attendanceBuilder,
         DailyAttendanceReportQueryService $dailyQuery,
-        ProjectTimesheetReportBuilder $projectBuilder,
     ): array {
         $filters = $exportRequest->filters;
         $timezone = (string) config('sanmal.reporting_timezone');
@@ -122,7 +117,6 @@ class GenerateExportJob implements ShouldQueue
             'attendance_admin' => $this->buildAdminAttendance($filters, $timezone, $attendanceBuilder),
             'attendance_daily' => $this->buildDailyAttendance($filters, $timezone, $attendanceBuilder, $dailyQuery),
             'attendance_employee' => $this->buildEmployeeAttendance($exportRequest, $filters, $timezone, $attendanceBuilder),
-            'project_timesheet' => $this->buildProjectTimesheet($filters, $timezone, $projectBuilder),
             'audit_log' => $this->buildAuditLog($filters, $timezone),
             default => throw new \InvalidArgumentException('Tipe ekspor tidak dikenal: '.$exportRequest->report_type),
         };
@@ -242,26 +236,6 @@ class GenerateExportJob implements ShouldQueue
         );
 
         return [$workbook, ReportFileName::employee('riwayat-absensi', $employee, ReportFileName::period($start, $end))];
-    }
-
-    /** @param array<string, mixed> $filters
-     * @return array{0: ReportWorkbook, 1: string}
-     */
-    private function buildProjectTimesheet(
-        array $filters,
-        string $timezone,
-        ProjectTimesheetReportBuilder $builder,
-    ): array {
-        $project = Project::query()->with(['client', 'location'])->findOrFail((int) $filters['project_id']);
-        $start = filled($filters['from'] ?? null) ? Carbon::parse((string) $filters['from'], $timezone)->startOfDay() : null;
-        $end = filled($filters['to'] ?? null) ? Carbon::parse((string) $filters['to'], $timezone)->startOfDay() : null;
-        $period = $start !== null && $end !== null ? ReportFileName::period($start, $end) : 'semua-periode';
-        $slug = Str::slug($project->code ?: $project->name) ?: 'proyek-'.$project->id;
-
-        return [
-            $builder->build($project, $start, $end),
-            ReportFileName::admin('timesheet-'.$slug, $period),
-        ];
     }
 
     /** @param array<string, mixed> $filters

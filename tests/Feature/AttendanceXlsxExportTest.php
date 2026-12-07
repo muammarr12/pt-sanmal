@@ -104,13 +104,7 @@ it('writes report dates as sortable Excel dates with an Indonesian display forma
 
 it('exports a readable payroll summary and retains all events for a matching admin day', function () {
     $employee = xlsxExportEmployee('Pegawai Payroll');
-    xlsxExportSession($employee, '2026-11-02 01:00:00', '2026-11-02 09:15:00', [
-        'client_code_snapshot' => 'CL-01',
-        'client_name_snapshot' => 'Client Contoh',
-        'project_code_snapshot' => 'PR-02',
-        'project_name_snapshot' => 'Proyek Contoh',
-        'location_name_snapshot' => 'Lokasi Contoh',
-    ]);
+    xlsxExportSession($employee, '2026-11-02 01:00:00', '2026-11-02 09:15:00');
 
     $workbook = app(AttendanceReportBuilder::class)->build(
         Employee::query()->whereKey($employee->id),
@@ -132,8 +126,8 @@ it('exports a readable payroll summary and retains all events for a matching adm
     );
 
     expect($summary->getCell('D2')->getFormattedValue())->toBe('02/11/2026')
-        ->and($summary->getCell('F2')->getValue())->toBe('CL-01')
-        ->and($summary->getCell('G2')->getValue())->toBe('Client Contoh')
+        ->and($summary->getCell('F2')->getValue())->toBe('-')
+        ->and($summary->getCell('G2')->getValue())->toBe('-')
         ->and($summary->getCell('M2')->getValue())->toBe('09:00:00')
         ->and($summary->getCell('N2')->getValue())->toBe('17:15:00')
         ->and($detail->getCell('I2')->getValue())->toContain('17:15:00')

@@ -5,11 +5,8 @@ use App\Enums\AttendanceType;
 use App\Enums\EmploymentStatus;
 use App\Enums\ExportRequestStatus;
 use App\Enums\LeaveRequestStatus;
-use App\Enums\LocationType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
-use App\Enums\ProjectStatus;
-use App\Enums\ProjectType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Events\NotificationCreated;
@@ -17,15 +14,12 @@ use App\Jobs\GenerateExportJob;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
-use App\Models\Client;
 use App\Models\Employee;
 use App\Models\EmploymentPeriod;
 use App\Models\ExportRequest;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use App\Models\Location;
 use App\Models\OvertimeRequest;
-use App\Models\Project;
 use App\Models\User;
 use App\Notifications\ExportReadyNotification;
 use App\Support\Reporting\ExportRangeOptions;
@@ -357,79 +351,6 @@ it('exports employee overtime with total approved row and blocks zero-row downlo
         ->and($sheet->getCell('K2')->getValue())->toBe('Lembur milik A')
         ->and($sheet->getCell('A3')->getValue())->toBe('TOTAL LEMBUR FINAL (DISETUJUI)')
         ->and($sheet->getCell('H3')->getValue())->toBe(2.0);
-});
-
-it('exports project directory, project timesheet, and client/location directory for admins', function () {
-    [$admin] = createExportTestUser(UserRole::Admin, 'Admin Proyek');
-    [$empUser, $employee] = createExportTestUser(UserRole::Employee, 'Teknisi Kalibrasi', 'SM-0401');
-
-    $client = Client::query()->create(['code' => 'CL-99', 'name' => 'PT Klien Nusantara']);
-    $site = Location::query()->create([
-        'client_id' => $client->id,
-        'name' => 'Site Balikpapan',
-        'type' => LocationType::Site,
-        'timezone' => 'Asia/Makassar',
-        'is_active' => true,
-    ]);
-    $project = Project::query()->create([
-        'client_id' => $client->id,
-        'location_id' => $site->id,
-        'code' => 'PRJ-KAL-01',
-        'name' => 'Kalibrasi Flowmeter',
-        'project_type' => ProjectType::Service,
-        'status' => ProjectStatus::Active,
-    ]);
-
-    $in = AttendanceRecord::query()->create([
-        'employee_id' => $employee->id,
-        'project_id' => $project->id,
-        'location_id' => $site->id,
-        'type' => AttendanceType::ClockIn,
-        'work_type' => WorkType::Onsite,
-        'recorded_at' => '2026-11-12 00:00:00',
-        'timezone' => 'Asia/Makassar',
-        'attendance_date' => '2026-11-12',
-    ]);
-    AttendanceRecord::query()->create([
-        'employee_id' => $employee->id,
-        'session_anchor_id' => $in->id,
-        'project_id' => $project->id,
-        'location_id' => $site->id,
-        'type' => AttendanceType::ClockOut,
-        'work_type' => WorkType::Onsite,
-        'recorded_at' => '2026-11-12 06:00:00',
-        'timezone' => 'Asia/Makassar',
-        'attendance_date' => '2026-11-12',
-    ]);
-
-    $this->actingAs($empUser)->get(route('admin.proyek.export'))->assertForbidden();
-    $this->actingAs($empUser)->get(route('admin.proyek.export-timesheet', $project))->assertForbidden();
-    $this->actingAs($empUser)->get(route('admin.klien.export'))->assertForbidden();
-
-    /** @var BinaryFileResponse $dirResp */
-    $dirResp = $this->actingAs($admin)->get(route('admin.proyek.export'))->baseResponse;
-    $dirSheet = loadXlsxFromResponse($dirResp)->getSheetByName('Proyek');
-    expect($dirSheet->getCell('A2')->getValue())->toBe('PRJ-KAL-01')
-        ->and($dirSheet->getCell('E2')->getValue())->toBe('Site Balikpapan')
-        ->and($dirSheet->getCell('F2')->getValue())->toBe('Kalibrasi');
-
-    /** @var BinaryFileResponse $tsResp */
-    $tsResp = $this->actingAs($admin)->get(route('admin.proyek.export-timesheet', [
-        'project' => $project->id,
-        'from' => '2026-11-01',
-        'to' => '2026-11-30',
-    ]))->baseResponse;
-    $tsXlsx = loadXlsxFromResponse($tsResp);
-    expect($tsXlsx->getSheetByName('RekapTeknisi')->getCell('F2')->getValue())->toBe('Teknisi Kalibrasi')
-        ->and($tsXlsx->getSheetByName('RekapTeknisi')->getCell('L2')->getValue())->toBe(6.0)
-        ->and($tsXlsx->getSheetByName('DetailKehadiran')->getHighestRow())->toBe(2);
-
-    /** @var BinaryFileResponse $clientResp */
-    $clientResp = $this->actingAs($admin)->get(route('admin.klien.export'))->baseResponse;
-    $clientXlsx = loadXlsxFromResponse($clientResp);
-    expect($clientXlsx->getSheetNames())->toBe(['DaftarClient', 'LokasiSiteOffice'])
-        ->and($clientXlsx->getSheetByName('DaftarClient')->getCell('A2')->getValue())->toBe('CL-99')
-        ->and($clientXlsx->getSheetByName('LokasiSiteOffice')->getCell('C2')->getValue())->toBe('Site Balikpapan');
 });
 
 it('exports employee directory scoped by role and audit logs with audit trail', function () {

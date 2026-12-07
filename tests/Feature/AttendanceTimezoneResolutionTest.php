@@ -3,15 +3,10 @@
 use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
-use App\Enums\ProjectStatus;
-use App\Enums\ProjectType;
 use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
-use App\Models\Client;
 use App\Models\Employee;
-use App\Models\Location;
-use App\Models\Project;
 use App\Models\User;
 use App\Services\Attendance\AttendanceTimezoneResolver;
 use App\Services\Attendance\DailyAttendanceStatusService;
@@ -32,30 +27,6 @@ function timezoneResolutionEmployee(): Employee
     return Employee::query()->create([
         'user_id' => $user->id,
         'joined_at' => now()->toDateString(),
-    ]);
-}
-
-function timezoneResolutionProject(string $locationTimezone = 'Asia/Jayapura'): Project
-{
-    $client = Client::query()->create([
-        'code' => 'CL-TZ-TEST',
-        'name' => 'Client Timezone Test',
-    ]);
-    $location = Location::query()->create([
-        'client_id' => $client->id,
-        'name' => 'Site Timezone Test',
-        'type' => 'site',
-        'timezone' => $locationTimezone,
-        'is_active' => true,
-    ]);
-
-    return Project::query()->create([
-        'client_id' => $client->id,
-        'code' => 'PRJ-TZ-TEST',
-        'name' => 'Project Timezone Test',
-        'project_type' => ProjectType::Service,
-        'location_id' => $location->id,
-        'status' => ProjectStatus::Active,
     ]);
 }
 
@@ -124,15 +95,12 @@ it('stores the GPS-resolved session timezone and makes clock out inherit its anc
     Carbon::setTestNow('2026-11-03 16:30:00 UTC');
 
     $employee = timezoneResolutionEmployee();
-    $project = timezoneResolutionProject();
     $action = app(RecordAttendance::class);
 
     $clockIn = $action->handle(
         employee: $employee,
         type: AttendanceType::ClockIn,
         workType: WorkType::Onsite,
-        locationId: null,
-        projectId: $project->id,
         latitude: -6.2088,
         longitude: 106.8456,
         accuracy: 15,
@@ -149,8 +117,6 @@ it('stores the GPS-resolved session timezone and makes clock out inherit its anc
         employee: $employee,
         type: AttendanceType::ClockOut,
         workType: null,
-        locationId: null,
-        projectId: null,
         latitude: -2.5916,
         longitude: 140.6690,
         accuracy: 15,
@@ -163,24 +129,16 @@ it('stores the GPS-resolved session timezone and makes clock out inherit its anc
         ->and($clockOut->latitude)->toBe('-2.5916000');
 });
 
-it('ignores an office location timezone and derives its attendance date in WITA', function () {
+it('always uses WITA for office attendance regardless of GPS coordinates', function () {
     Storage::fake(AttendanceSelfie::DISK);
     Carbon::setTestNow('2026-11-03 16:30:00 UTC');
 
     $employee = timezoneResolutionEmployee();
-    $office = Location::query()->create([
-        'name' => 'Kantor dengan timezone lama',
-        'type' => 'office',
-        'timezone' => 'Asia/Jakarta',
-        'is_active' => true,
-    ]);
 
     $record = app(RecordAttendance::class)->handle(
         employee: $employee,
         type: AttendanceType::ClockIn,
         workType: WorkType::Office,
-        locationId: $office->id,
-        projectId: null,
         latitude: -6.2088,
         longitude: 106.8456,
         accuracy: 15,
@@ -196,14 +154,11 @@ it('flags an onsite session for admin review when it uses the WITA fallback', fu
     Storage::fake(AttendanceSelfie::DISK);
 
     $employee = timezoneResolutionEmployee();
-    $project = timezoneResolutionProject();
 
     $record = app(RecordAttendance::class)->handle(
         employee: $employee,
         type: AttendanceType::ClockIn,
         workType: WorkType::Onsite,
-        locationId: null,
-        projectId: $project->id,
         latitude: null,
         longitude: null,
         accuracy: null,
@@ -225,19 +180,11 @@ it('flags office attendance for review when GPS evidence is unavailable even tho
     Storage::fake(AttendanceSelfie::DISK);
 
     $employee = timezoneResolutionEmployee();
-    $office = Location::query()->create([
-        'name' => 'Kantor tanpa GPS',
-        'type' => 'office',
-        'timezone' => 'Asia/Jakarta',
-        'is_active' => true,
-    ]);
 
     $record = app(RecordAttendance::class)->handle(
         employee: $employee,
         type: AttendanceType::ClockIn,
         workType: WorkType::Office,
-        locationId: $office->id,
-        projectId: null,
         latitude: null,
         longitude: null,
         accuracy: null,

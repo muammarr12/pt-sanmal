@@ -143,8 +143,6 @@ test('admin kehadiran page emits dialect badge marker', function () {
         'recorded_at' => now('Asia/Makassar'),
         'attendance_date' => now('Asia/Makassar')->toDateString(),
         'timezone' => 'Asia/Makassar',
-        'location_id' => null,
-        'project_id' => null,
     ]);
 
     Livewire::actingAs($admin)

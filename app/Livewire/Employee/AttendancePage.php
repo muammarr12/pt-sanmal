@@ -35,10 +35,6 @@ use Livewire\WithFileUploads;
 
     public string $workType = 'office';
 
-    public $locationId = null;
-
-    public $projectId = null;
-
     public $latitude = null;
 
     public $longitude = null;
@@ -72,8 +68,6 @@ use Livewire\WithFileUploads;
         $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
         $this->selectedDate = $this->todayDate;
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
-        $this->locationId = $this->officeLocations->first()?->id;
-        $this->projectId = $this->projects->first()?->id;
     }
 
     public function hydrate(): void
@@ -100,18 +94,6 @@ use Livewire\WithFileUploads;
             $this->employee,
             now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString(),
         );
-    }
-
-    #[Computed]
-    public function officeLocations(): Collection
-    {
-        return app(AttendanceSessionQuery::class)->officeLocations()->get();
-    }
-
-    #[Computed]
-    public function projects(): Collection
-    {
-        return app(AttendanceSessionQuery::class)->availableProjects()->get();
     }
 
     #[Computed]
@@ -338,7 +320,7 @@ use Livewire\WithFileUploads;
         $events = app(DailyAttendanceStatusService::class)
             ->forEmployeeDate($this->employee, $this->selectedDate)['events'];
 
-        $events->each(fn (AttendanceRecord $record) => $record->load(['location', 'project', 'approvedCorrection']));
+        $events->each(fn (AttendanceRecord $record) => $record->load(['approvedCorrection']));
 
         return $events->take(50);
     }
@@ -443,10 +425,8 @@ use Livewire\WithFileUploads;
         $clockInForDisplay = $this->clockInForDisplay();
         $session = $this->openSession;
 
-        return $clockInForDisplay?->project?->name
-            ?? $clockInForDisplay?->location?->name
-            ?? $session?->project?->name
-            ?? $session?->location?->name;
+        return $clockInForDisplay?->work_type?->label()
+            ?? $session?->work_type?->label();
     }
 
     #[Computed]
@@ -520,18 +500,6 @@ use Livewire\WithFileUploads;
             : WorkType::tryFrom($this->workType)?->label();
     }
 
-    #[Computed]
-    public function confirmPlace(): ?string
-    {
-        $session = $this->openSession;
-
-        return match (true) {
-            (bool) $session => $session->project?->name ?? $session->location?->name,
-            $this->workType === 'onsite' => $this->projects->firstWhere('id', (int) $this->projectId)?->name,
-            default => $this->officeLocations->firstWhere('id', (int) $this->locationId)?->name,
-        };
-    }
-
     public function retakeSelfie(): void
     {
         $this->reset('selfie', 'latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt');
@@ -599,8 +567,6 @@ use Livewire\WithFileUploads;
                     employee: $this->employee,
                     type: $attendanceType,
                     workType: WorkType::tryFrom($this->workType),
-                    locationId: $this->locationId,
-                    projectId: $this->projectId,
                     latitude: $this->latitude !== null ? (float) $this->latitude : null,
                     longitude: $this->longitude !== null ? (float) $this->longitude : null,
                     accuracy: $this->accuracy !== null ? (float) $this->accuracy : null,

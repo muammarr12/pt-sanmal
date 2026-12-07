@@ -20,22 +20,12 @@ return new class extends Migration
 
             $table->string('type', 20);
             $table->string('work_type', 20);
-            $table->foreignId('location_id')->nullable()->constrained('locations')->restrictOnDelete();
-            $table->foreignId('project_id')->nullable()->constrained('projects')->restrictOnDelete();
 
             $table->timestamp('recorded_at');
             $table->timestamp('captured_at')->nullable();
             $table->string('timezone', 50);
             $table->string('timezone_source', 30)->default('legacy');
             $table->date('attendance_date');
-
-            // Immutable identity snapshots captured when the event is created.
-            $table->string('client_code_snapshot')->nullable();
-            $table->string('client_name_snapshot')->nullable();
-            $table->string('project_code_snapshot')->nullable();
-            $table->string('project_name_snapshot')->nullable();
-            $table->string('location_name_snapshot')->nullable();
-            $table->string('snapshot_source', 30)->nullable();
 
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
@@ -79,8 +69,6 @@ return new class extends Migration
             $table->timestamp('requested_recorded_at');
             $table->timestamp('requested_clock_out_at')->nullable();
             $table->string('work_type', 20)->nullable();
-            $table->foreignId('location_id')->nullable()->constrained('locations')->restrictOnDelete();
-            $table->foreignId('project_id')->nullable()->constrained('projects')->restrictOnDelete();
             $table->string('timezone', 50)->nullable();
             $table->date('attendance_date');
             $table->text('reason');

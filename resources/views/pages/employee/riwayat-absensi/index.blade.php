@@ -198,9 +198,6 @@
                                             'accuracy' => $record->accuracy_m,
                                             'latitude' => $record->latitude,
                                             'longitude' => $record->longitude,
-                                            'location' => $record->location_name_snapshot,
-                                            'client' => $record->client_name_snapshot ? trim(($record->client_code_snapshot ? $record->client_code_snapshot.' · ' : '').$record->client_name_snapshot) : null,
-                                            'project' => $record->project_name_snapshot ? trim(($record->project_code_snapshot ? $record->project_code_snapshot.' · ' : '').$record->project_name_snapshot) : null,
                                             'address' => $record->address_snapshot ?: __('Alamat lokasi tidak tersedia'),
                                             'mapUrl' => $hasLocationCoordinates ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($record->latitude.','.$record->longitude) : null,
                                             'notes' => $record->notes,
@@ -258,9 +255,6 @@
                                                 <p class="mt-1 text-sm sanmal-numeric text-sanmal-text-secondary">{{ $record->effectiveRecordedAtLocal()->translatedFormat('H:i') }}</p>
                                                 <p class="mt-1 text-xs text-sanmal-text-muted">
                                                     {{ $record->work_type->label() }}
-                                                    @if ($record->location_name_snapshot)
-                                                        · {{ $record->location_name_snapshot }}
-                                                    @endif
                                                 </p>
                                             </div>
                                         </div>
@@ -339,7 +333,7 @@
 
                     <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
                         <h3 class="mb-2 text-sm font-semibold">{{ __('Lokasi kerja') }}</h3>
-                        <p class="font-medium text-sanmal-text-primary" x-text="selectedEvent?.location || '—'"></p>
+                        <p class="font-medium text-sanmal-text-primary" x-text="selectedEvent?.workType || '—'"></p>
                         <p class="mt-2 break-words text-sm text-sanmal-text-secondary" x-text="selectedEvent?.address"></p>
                         <a
                             x-show="selectedEvent?.mapUrl"
@@ -366,21 +360,6 @@
                             </div>
                         </dl>
                         <p x-show="!selectedEvent?.hasLocationCoordinates" class="mt-2 text-xs text-sanmal-text-muted">{{ __('Titik lokasi tidak tercatat untuk absensi ini.') }}</p>
-                    </section>
-
-                    <section class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">
-                        <h3 class="mb-2 text-sm font-semibold">{{ __('Klien dan proyek') }}</h3>
-                        <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                            <div x-show="selectedEvent?.client">
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Klien') }}</dt>
-                                <dd class="mt-1 break-words font-medium" x-text="selectedEvent?.client"></dd>
-                            </div>
-                            <div x-show="selectedEvent?.project">
-                                <dt class="text-xs text-sanmal-text-muted">{{ __('Proyek') }}</dt>
-                                <dd class="mt-1 break-words font-medium" x-text="selectedEvent?.project"></dd>
-                            </div>
-                        </dl>
-                        <p x-show="!selectedEvent?.client && !selectedEvent?.project" class="text-sm text-sanmal-text-muted">{{ __('Tidak ada klien atau proyek untuk absensi ini.') }}</p>
                     </section>
 
                     <section x-show="selectedEvent?.notes" class="rounded-lg bg-sanmal-surface-secondary p-3 sm:p-4">

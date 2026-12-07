@@ -7,7 +7,6 @@ use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
 use App\Enums\DriveBackupStatus;
 use App\Enums\GeoLocationStatus;
-use App\Enums\SnapshotSource;
 use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -25,8 +24,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $attendance_correction_id
  * @property AttendanceType $type
  * @property WorkType $work_type
- * @property int|null $location_id
- * @property int|null $project_id
  * @property string $timezone
  * @property TimezoneSource $timezone_source
  * @property string|null $latitude
@@ -34,26 +31,17 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $accuracy_m
  * @property GeoLocationStatus $location_status
  * @property string|null $address_snapshot
- * @property string|null $client_code_snapshot
- * @property string|null $client_name_snapshot
- * @property string|null $project_code_snapshot
- * @property string|null $project_name_snapshot
- * @property string|null $location_name_snapshot
- * @property SnapshotSource|null $snapshot_source
  * @property DriveBackupStatus $drive_backup_status
  * @property string|null $selfie_path
  * @property string|null $notes
  * @property-read Employee $employee
- * @property-read Location|null $location
- * @property-read Project|null $project
  * @property-read AttendanceCorrection|null $approvedCorrection
  * @property-read Collection<int, AttendanceCorrection> $corrections
  * @property-read Collection<int, AttendanceCorrection> $sessionCorrections
  */
 #[Fillable([
-    'employee_id', 'session_anchor_id', 'attendance_correction_id', 'source', 'type', 'work_type', 'location_id', 'project_id',
+    'employee_id', 'session_anchor_id', 'attendance_correction_id', 'source', 'type', 'work_type',
     'recorded_at', 'captured_at', 'timezone', 'timezone_source', 'attendance_date',
-    'client_code_snapshot', 'client_name_snapshot', 'project_code_snapshot', 'project_name_snapshot', 'location_name_snapshot', 'snapshot_source',
     'latitude', 'longitude', 'accuracy_m', 'location_status', 'address_snapshot',
     'drive_backup_status', 'drive_file_id', 'drive_md5_checksum', 'drive_size_bytes',
     'drive_backed_up_at', 'local_deleted_at',
@@ -100,7 +88,6 @@ class AttendanceRecord extends Model
             'work_type' => WorkType::class,
             'timezone_source' => TimezoneSource::class,
             'location_status' => GeoLocationStatus::class,
-            'snapshot_source' => SnapshotSource::class,
             'drive_backup_status' => DriveBackupStatus::class,
             'recorded_at' => 'datetime',
             'captured_at' => 'datetime',
@@ -142,16 +129,6 @@ class AttendanceRecord extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
-    }
-
-    public function location(): BelongsTo
-    {
-        return $this->belongsTo(Location::class);
-    }
-
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     /** Koreksi timestamp terakhir yang disetujui; bukti recorded_at asli tidak pernah diubah. */

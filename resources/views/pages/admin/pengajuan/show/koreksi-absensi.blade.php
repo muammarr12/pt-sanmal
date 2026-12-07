@@ -44,35 +44,6 @@
                 </dl>
             </section>
 
-            @php
-                $snapshotRecord = $correction->sessionAnchor ?? $correction->attendanceRecord;
-@endphp
-            @if ($snapshotRecord)
-                <section aria-labelledby="correction-snapshot-heading" class="space-y-3 rounded-lg bg-sanmal-surface-secondary/70 p-4 dark:bg-sanmal-surface-secondary-dark/60 sm:p-5">
-                    <h3 id="correction-snapshot-heading" class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Identitas pekerjaan saat Clock In') }}</h3>
-                    <dl class="grid gap-3 text-sm sm:grid-cols-2 sm:gap-4">
-                        @if ($snapshotRecord->client_name_snapshot)
-                            <x-ui.metadata-item :label="__('Client')" label-class="text-[var(--sanmal-text-muted)]" value-class="text-[var(--sanmal-text-primary)]">
-                                {{ $snapshotRecord->client_code_snapshot ? $snapshotRecord->client_code_snapshot.' · ' : '' }}{{ $snapshotRecord->client_name_snapshot }}
-                            </x-ui.metadata-item>
-                        @endif
-                        @if ($snapshotRecord->project_name_snapshot)
-                            <x-ui.metadata-item :label="__('Proyek')" label-class="text-[var(--sanmal-text-muted)]" value-class="text-[var(--sanmal-text-primary)]">
-                                {{ $snapshotRecord->project_code_snapshot ? $snapshotRecord->project_code_snapshot.' · ' : '' }}{{ $snapshotRecord->project_name_snapshot }}
-                            </x-ui.metadata-item>
-                        @endif
-                        @if ($snapshotRecord->location_name_snapshot)
-                            <x-ui.metadata-item :label="__('Lokasi')" label-class="text-[var(--sanmal-text-muted)]" value-class="text-[var(--sanmal-text-primary)]">
-                                {{ $snapshotRecord->location_name_snapshot }}
-                            </x-ui.metadata-item>
-                        @endif
-                        <x-ui.metadata-item :label="__('Sumber snapshot')" label-class="text-[var(--sanmal-text-muted)]" value-class="text-[var(--sanmal-text-primary)]">
-                            {{ $snapshotRecord->snapshot_source === \App\Enums\SnapshotSource::MigrationBackfill ? __('Backfill migrasi (baseline data master)') : ($snapshotRecord->snapshot_source === \App\Enums\SnapshotSource::ClockIn ? __('Diambil saat Clock In') : ($snapshotRecord->snapshot_source?->label() ?? '—')) }}
-                        </x-ui.metadata-item>
-                    </dl>
-                </section>
-            @endif
-
             @if ($correction->status === \App\Enums\AttendanceCorrectionStatus::Approved && $correction->attendanceRecord)
                 <section aria-labelledby="correction-effective-heading" class="space-y-2">
                     <h3 id="correction-effective-heading" class="text-xs font-semibold uppercase tracking-wider text-[var(--sanmal-text-muted)]">{{ __('Waktu efektif saat ini') }}</h3>

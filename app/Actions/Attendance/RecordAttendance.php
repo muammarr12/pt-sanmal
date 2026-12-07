@@ -7,14 +7,11 @@ use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
-use App\Enums\SnapshotSource;
 use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
-use App\Models\Location;
 use App\Models\OvertimeRequest;
-use App\Models\Project;
 use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\AttendanceFindingDetector;
 use App\Services\Attendance\AttendanceTimezoneResolver;
@@ -40,8 +37,6 @@ class RecordAttendance
         Employee $employee,
         AttendanceType $type,
         ?WorkType $workType,
-        mixed $locationId,
-        mixed $projectId,
         ?float $latitude,
         ?float $longitude,
         ?float $accuracy,
@@ -61,7 +56,7 @@ class RecordAttendance
         $storedPath = null;
         try {
             return DB::transaction(function () use (
-                $employee, $type, $workType, $locationId, $projectId,
+                $employee, $type, $workType,
                 $latitude, $longitude, $accuracy, $selfie, $addressSnapshot, $capturedAt, &$storedPath
             ) {
                 Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
@@ -75,7 +70,9 @@ class RecordAttendance
                         $this->fail('form', 'Anda sudah clock-in dan belum clock-out.');
                     }
 
-                    [$workType, $location, $project] = $this->resolveTarget($workType, $locationId, $projectId);
+                    if ($workType === null) {
+                        $this->fail('workType', 'Jenis lokasi kerja wajib dipilih.');
+                    }
 
                     $timezoneResolution = $this->timezoneResolver->resolveClockIn(
                         $workType,
@@ -96,8 +93,6 @@ class RecordAttendance
                     }
 
                     $workType = $open->work_type;
-                    $location = $open->location;
-                    $project = $open->project;
                     $timezone = $open->timezone;
                     $timezoneSource = TimezoneSource::SessionAnchor;
                     $attendanceDate = $open->effectiveAttendanceDate();
@@ -129,21 +124,6 @@ class RecordAttendance
                     $this->fail('form', 'Jenis event absensi tidak valid untuk proses ini.');
                 }
 
-                $identitySnapshot = $type === AttendanceType::ClockIn
-                    ? [
-                        'client_code_snapshot' => $project?->client?->code,
-                        'client_name_snapshot' => $project?->client?->name,
-                        'project_code_snapshot' => $project?->code,
-                        'project_name_snapshot' => $project?->name,
-                        'location_name_snapshot' => $location?->name,
-                        'snapshot_source' => SnapshotSource::ClockIn,
-                    ]
-                    : $open->only([
-                        'client_code_snapshot', 'client_name_snapshot',
-                        'project_code_snapshot', 'project_name_snapshot',
-                        'location_name_snapshot', 'snapshot_source',
-                    ]);
-
                 $storedPath = AttendanceSelfie::store($selfie, $employee->id, $now);
 
                 $record = AttendanceRecord::create([
@@ -151,9 +131,6 @@ class RecordAttendance
                     'session_anchor_id' => $type === AttendanceType::ClockOut ? ($open->session_anchor_id ?? $open->id) : null,
                     'type' => $type,
                     'work_type' => $workType,
-                    'location_id' => $location?->id,
-                    'project_id' => $project?->id,
-                    ...$identitySnapshot,
                     'recorded_at' => $now,
                     'captured_at' => $capturedAt,
                     'timezone' => $timezone,
@@ -231,32 +208,6 @@ class RecordAttendance
 
             throw $exception;
         }
-    }
-
-    /** @return array{0: WorkType, 1: ?Location, 2: ?Project} */
-    private function resolveTarget(?WorkType $workType, mixed $locationId, mixed $projectId): array
-    {
-        if ($workType === WorkType::Office) {
-            $location = $this->attendanceSessionQuery->officeLocations()->whereKey($locationId)->first();
-
-            if ($location === null) {
-                $this->fail('locationId', 'Lokasi kantor tidak valid.');
-            }
-
-            return [WorkType::Office, $location, null];
-        }
-
-        if ($workType === WorkType::Onsite) {
-            $project = $this->attendanceSessionQuery->availableProjects()->whereKey($projectId)->first();
-
-            if ($project === null) {
-                $this->fail('projectId', 'Proyek tidak valid atau tidak tersedia untuk absensi.');
-            }
-
-            return [WorkType::Onsite, $project->location, $project];
-        }
-
-        $this->fail('workType', 'Jenis lokasi kerja wajib dipilih.');
     }
 
     private function fail(string $key, string $message): never

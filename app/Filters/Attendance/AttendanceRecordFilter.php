@@ -36,19 +36,6 @@ final readonly class AttendanceRecordFilter
             $query->where('attendance_records.employee_id', $this->filters->employeeId);
         }
 
-        if ($this->filters->clientId !== null) {
-            $query->whereHas('project', fn (Builder $project) => $project->where('client_id', $this->filters->clientId));
-        }
-
-        if ($this->filters->locationId !== null) {
-            // Historical event Location; a Project's current Location may have changed.
-            $query->where('attendance_records.location_id', $this->filters->locationId);
-        }
-
-        if ($this->filters->projectId !== null) {
-            $query->where('attendance_records.project_id', $this->filters->projectId);
-        }
-
         if ($this->filters->attendanceType !== null) {
             $query->where('attendance_records.type', $this->filters->attendanceType);
         }
@@ -113,27 +100,12 @@ final readonly class AttendanceRecordFilter
 
     private function hasEventConstraints(): bool
     {
-        return $this->filters->clientId !== null
-            || $this->filters->locationId !== null
-            || $this->filters->projectId !== null
-            || $this->filters->attendanceType !== null
+        return $this->filters->attendanceType !== null
             || $this->filters->workType !== null;
     }
 
     private function matchesEvent(AttendanceRecord $event, Employee $employee): bool
     {
-        if ($this->filters->clientId !== null && $event->project?->client_id !== $this->filters->clientId) {
-            return false;
-        }
-
-        if ($this->filters->locationId !== null && $event->location_id !== $this->filters->locationId) {
-            return false;
-        }
-
-        if ($this->filters->projectId !== null && $event->project_id !== $this->filters->projectId) {
-            return false;
-        }
-
         if ($this->filters->attendanceType !== null && $event->type->value !== $this->filters->attendanceType) {
             return false;
         }

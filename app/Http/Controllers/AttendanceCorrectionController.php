@@ -67,16 +67,12 @@ class AttendanceCorrectionController extends Controller
             'requested_clock_out_at_local' => ['nullable', 'date_format:Y-m-d\\TH:i'],
             'timezone' => ['nullable', 'string', Rule::in(AppTimezone::indonesianValues())],
             'work_type' => ['nullable', Rule::enum(WorkType::class)],
-            'location_id' => ['nullable', 'integer', 'exists:locations,id'],
-            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'reason' => ['required', 'string', 'min:5', 'max:2000'],
             'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:1024'],
         ]);
 
         $isFullDay = (bool) ($data['is_full_day'] ?? false);
         $resolvedWorkType = null;
-        $resolvedLocationId = null;
-        $resolvedProjectId = null;
 
         if ($isFullDay) {
             if ($data['requested_type'] !== AttendanceType::ClockIn->value) {
@@ -101,25 +97,6 @@ class AttendanceCorrectionController extends Controller
             }
 
             $resolvedWorkType = WorkType::from($data['work_type']);
-
-            if ($resolvedWorkType === WorkType::Office) {
-                $location = $this->attendanceSessionQuery->officeLocations()->whereKey($data['location_id'] ?? null)->first();
-                if ($location === null) {
-                    throw ValidationException::withMessages([
-                        'location_id' => 'Lokasi kantor tidak valid.',
-                    ]);
-                }
-                $resolvedLocationId = $location->id;
-            } else {
-                $project = $this->attendanceSessionQuery->availableProjects()->whereKey($data['project_id'] ?? null)->first();
-                if ($project === null) {
-                    throw ValidationException::withMessages([
-                        'project_id' => 'Proyek tidak valid atau tidak tersedia untuk absensi.',
-                    ]);
-                }
-                $resolvedProjectId = $project->id;
-                $resolvedLocationId = $project->location_id;
-            }
         } elseif (
             empty($data['attendance_record_id'])
             && (! in_array($data['requested_type'], [AttendanceType::ClockOut->value, AttendanceType::OvertimeStart->value], true)
@@ -153,7 +130,7 @@ class AttendanceCorrectionController extends Controller
         $attachmentPath = $request->file('attachment')?->store('attendance-corrections', 'local');
 
         try {
-            DB::transaction(function () use ($request, $employee, $data, $attachmentPath, $isFullDay, $kind, $resolvedWorkType, $resolvedLocationId, $resolvedProjectId): void {
+            DB::transaction(function () use ($request, $employee, $data, $attachmentPath, $isFullDay, $kind, $resolvedWorkType): void {
                 Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
 
                 if ($isFullDay) {
@@ -280,8 +257,6 @@ class AttendanceCorrectionController extends Controller
                         'requested_clock_out_at' => $requestedOut->copy()->utc(),
                         'timezone' => $data['timezone'],
                         'work_type' => $resolvedWorkType,
-                        'location_id' => $resolvedLocationId,
-                        'project_id' => $resolvedProjectId,
                         'attendance_date' => $attendanceDate,
                         'reason' => $data['reason'],
                         'attachment_path' => $attachmentPath,

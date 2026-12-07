@@ -5,13 +5,10 @@ namespace App\Actions\Attendance;
 use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
-use App\Enums\SnapshotSource;
 use App\Enums\TimezoneSource;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
-use App\Models\Location;
-use App\Models\Project;
 use App\Models\User;
 use App\Support\Attendance\ForgottenAttendanceRules;
 
@@ -32,18 +29,6 @@ class ApproveForgotFullDay implements AttendanceCorrectionHandler
 
         $attendanceDate = $requestedIn->copy()->setTimezone($timezone)->toDateString();
 
-        $location = $correction->location_id ? Location::query()->find($correction->location_id) : null;
-        $project = $correction->project_id ? Project::query()->with('client')->find($correction->project_id) : null;
-
-        $identitySnapshot = [
-            'client_code_snapshot' => $project?->client?->code,
-            'client_name_snapshot' => $project?->client?->name,
-            'project_code_snapshot' => $project?->code,
-            'project_name_snapshot' => $project?->name,
-            'location_name_snapshot' => $location?->name,
-            'snapshot_source' => SnapshotSource::Correction,
-        ];
-
         $clockIn = AttendanceRecord::create([
             'employee_id' => $correction->employee_id,
             'session_anchor_id' => null,
@@ -51,9 +36,6 @@ class ApproveForgotFullDay implements AttendanceCorrectionHandler
             'source' => AttendanceRecordSource::Correction,
             'type' => AttendanceType::ClockIn,
             'work_type' => $correction->work_type,
-            'location_id' => $location?->id,
-            'project_id' => $project?->id,
-            ...$identitySnapshot,
             'recorded_at' => $requestedIn,
             'captured_at' => null,
             'timezone' => $timezone,
@@ -77,13 +59,6 @@ class ApproveForgotFullDay implements AttendanceCorrectionHandler
             'source' => AttendanceRecordSource::Correction,
             'type' => AttendanceType::ClockOut,
             'work_type' => $clockIn->work_type,
-            'location_id' => $clockIn->location_id,
-            'project_id' => $clockIn->project_id,
-            ...$clockIn->only([
-                'client_code_snapshot', 'client_name_snapshot',
-                'project_code_snapshot', 'project_name_snapshot',
-                'location_name_snapshot', 'snapshot_source',
-            ]),
             'recorded_at' => $requestedOut,
             'captured_at' => null,
             'timezone' => $timezone,

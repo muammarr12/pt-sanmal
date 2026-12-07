@@ -197,7 +197,7 @@ class EmployeeDashboardAggregationService
 
         $recentAttendance = AttendanceRecord::query()
             ->where('employee_id', $employee->id)
-            ->with(['approvedCorrection', 'location', 'project'])
+            ->with(['approvedCorrection'])
             ->latest('recorded_at')
             ->limit(30)
             ->get()
@@ -223,14 +223,7 @@ class EmployeeDashboardAggregationService
 
         $weekRhythm = $this->buildWeekRhythm($employee, $displayNow, $daily, $monthStart, $now);
 
-        $todayPlace = null;
-        if ($todayClockIn !== null) {
-            if ($todayClockIn->project !== null) {
-                $todayPlace = $todayClockIn->project->name;
-            } elseif ($todayClockIn->location !== null) {
-                $todayPlace = $todayClockIn->location->name;
-            }
-        }
+        $todayPlace = $todayClockIn?->work_type?->label();
 
         $employeePosition = $employee->title !== null
             ? $employee->title->name

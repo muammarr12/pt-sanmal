@@ -3,11 +3,8 @@
 namespace App\Queries\Attendance;
 
 use App\Enums\AttendanceType;
-use App\Enums\LocationType;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
-use App\Models\Location;
-use App\Models\Project;
 use Illuminate\Database\Eloquent\Builder;
 
 class AttendanceSessionQuery
@@ -27,7 +24,7 @@ class AttendanceSessionQuery
     public function openSession(Employee $employee): ?AttendanceRecord
     {
         return $this->activeSessions($employee)
-            ->with(['location', 'project.client', 'approvedCorrection'])
+            ->with(['approvedCorrection'])
             ->orderByDesc('recorded_at')
             ->orderByDesc('id')
             ->first();
@@ -61,24 +58,5 @@ class AttendanceSessionQuery
                     ->whereDate('attendance_date', $date));
             })
             ->exists();
-    }
-
-    /** @return Builder<Project> */
-    public function availableProjects(): Builder
-    {
-        return Project::query()
-            ->active()
-            ->whereHas('client')
-            ->whereHas('location', fn (Builder $location) => $location
-                ->where('type', LocationType::Site)
-                ->where('is_active', true))
-            ->with(['client', 'location'])
-            ->orderBy('name');
-    }
-
-    /** @return Builder<Location> */
-    public function officeLocations(): Builder
-    {
-        return Location::query()->where('type', LocationType::Office)->where('is_active', true)->orderBy('name');
     }
 }

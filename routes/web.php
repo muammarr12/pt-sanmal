@@ -10,14 +10,9 @@ use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanExportController;
 use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanTabRedirectController;
 use App\Http\Controllers\AdminAttendanceExportController;
 use App\Http\Controllers\AdminAuditLogController;
-use App\Http\Controllers\AdminClientController;
 use App\Http\Controllers\AdminDailyAttendanceController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmployeeController;
-use App\Http\Controllers\AdminLocationController;
-use App\Http\Controllers\AdminLocationGeocodingController;
-use App\Http\Controllers\AdminProjectController;
-use App\Http\Controllers\AdminProjectExportController;
 use App\Http\Controllers\AttendanceCorrectionController;
 use App\Http\Controllers\AttendanceHistoryController;
 use App\Http\Controllers\AttendanceReverseGeocodeController;
@@ -114,21 +109,6 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::delete('kehadiran/{record}/selfie/local', [AttendanceSelfieDriveController::class, 'destroyLocal'])->name('attendance.selfie.delete-local');
             Route::post('kehadiran/{record}/koreksi-waktu', [AdminDailyAttendanceController::class, 'correctTimestamp'])->name('kehadiran.correct-timestamp');
 
-            Route::get('klien/ekspor', [AdminClientController::class, 'export'])->name('klien.export');
-            Route::resource('klien', AdminClientController::class)->parameters(['klien' => 'client'])->except(['destroy']);
-            Route::get('lokasi/google-maps/resolve', [AdminLocationGeocodingController::class, 'resolveGoogleMapsUrl'])
-                ->middleware('throttle:10,1')
-                ->name('lokasi.google-maps.resolve');
-            Route::get('lokasi/address-reverse', [AdminLocationGeocodingController::class, 'reverse'])
-                ->middleware('throttle:30,1')
-                ->name('lokasi.address-reverse');
-
-            Route::resource('lokasi', AdminLocationController::class)->parameters(['lokasi' => 'location'])->except(['destroy', 'show']);
-            Route::get('proyek/ekspor', [AdminProjectExportController::class, 'directory'])->name('proyek.export');
-            Route::get('proyek/{project}/timesheet/ekspor', [AdminProjectExportController::class, 'timesheet'])->name('proyek.export-timesheet');
-            Route::resource('proyek', AdminProjectController::class)->parameters(['proyek' => 'project'])->except(['destroy']);
-            Route::patch('proyek/{project}/status', [AdminProjectController::class, 'updateStatus'])->name('proyek.status');
-
             // Pembuatan akun pegawai baru: Superadmin saja. Admin tetap mengelola pegawai yang sudah ada.
             Route::middleware(EnsureUserHasRole::using(UserRole::Superadmin))->group(function () {
                 Route::get('pegawai/create', [AdminEmployeeController::class, 'create'])->name('pegawai.create');
@@ -208,6 +188,12 @@ Route::fallback(function (Request $request) {
         'admin/locations/*',
         'admin/projects',
         'admin/projects/*',
+        'admin/klien',
+        'admin/klien/*',
+        'admin/lokasi',
+        'admin/lokasi/*',
+        'admin/proyek',
+        'admin/proyek/*',
     )) {
         abort(404);
     }

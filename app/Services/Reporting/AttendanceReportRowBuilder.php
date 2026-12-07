@@ -253,43 +253,20 @@ final class AttendanceReportRowBuilder
     }
 
     /**
-     * Kolom administrasi (Client/Project/Location) dibedakan dari lokasi aktual event.
-     * Snapshot dipakai bila ada; data lama tanpa snapshot memakai referensi master yang diberi label jelas.
+     * Kolom administrasi dikosongkan sementara sampai Task 6 menghapus kolom ekspor proyek/klien.
      *
      * @param  Collection<int, AttendanceRecord>  $events
      * @return array<string, string>
      */
     private function administrativeContext(Collection $events): array
     {
-        $snapshot = [
-            'Kode Client' => $events->pluck('client_code_snapshot'),
-            'Client' => $events->pluck('client_name_snapshot'),
-            'Kode Project' => $events->pluck('project_code_snapshot'),
-            'Project' => $events->pluck('project_name_snapshot'),
-            'Location' => $events->pluck('location_name_snapshot'),
-        ];
-        $hasSnapshot = collect($snapshot)->contains(fn (Collection $values): bool => $values->filter()->isNotEmpty());
-
-        if ($hasSnapshot) {
-            return [
-                ...array_map(fn (Collection $values): string => Cell::joined($values), $snapshot),
-                'Sumber Data Administrasi' => 'Snapshot saat absensi'
-                    .($events->pluck('snapshot_source')->filter()->isNotEmpty() ? ' ('.Cell::joined($events->pluck('snapshot_source')).')' : ''),
-            ];
-        }
-
-        $master = [
-            'Kode Project' => Cell::joined($events->map(fn (AttendanceRecord $event) => data_get($event->project, 'code'))),
-            'Project' => Cell::joined($events->map(fn (AttendanceRecord $event) => data_get($event->project, 'name'))),
-            'Location' => Cell::joined($events->map(fn (AttendanceRecord $event) => data_get($event->location, 'name'))),
-        ];
-        $hasMaster = collect($master)->contains(fn (string $value): bool => $value !== Cell::BLANK);
-
         return [
             'Kode Client' => Cell::BLANK,
             'Client' => Cell::BLANK,
-            ...$master,
-            'Sumber Data Administrasi' => $hasMaster ? 'Referensi master saat ini (bukan snapshot historis)' : Cell::BLANK,
+            'Kode Project' => Cell::BLANK,
+            'Project' => Cell::BLANK,
+            'Location' => Cell::BLANK,
+            'Sumber Data Administrasi' => Cell::BLANK,
         ];
     }
 

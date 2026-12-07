@@ -548,7 +548,7 @@ test('collapsed admin sidebar keeps every navigation item visible as an icon', f
     @$document->loadHTML($response->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(14)
+    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(12)
         ->and(substr_count($response->getContent(), 'data-test="sidebar-group-separator"'))->toBe(4)
         ->and($response->getContent())->not->toContain('aria-label="Sistem"')
         ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:mx-auto')

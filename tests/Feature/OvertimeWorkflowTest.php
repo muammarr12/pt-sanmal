@@ -5,22 +5,16 @@ use App\Actions\Overtime\ConfirmOvertimeStart;
 use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
-use App\Enums\LocationType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
-use App\Enums\ProjectStatus;
-use App\Enums\ProjectType;
 use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Livewire\Employee\AttendancePage;
 use App\Models\AttendanceRecord;
-use App\Models\Client;
 use App\Models\Employee;
-use App\Models\Location;
 use App\Models\OvertimeRequest;
-use App\Models\Project;
 use App\Models\User;
 use App\Notifications\OvertimeScheduleNotification;
 use App\Queries\Attendance\AttendanceSessionQuery;
@@ -94,8 +88,6 @@ it('records clock out when GPS is unavailable and flags location for review', fu
         employee: $employee,
         type: AttendanceType::ClockOut,
         workType: null,
-        locationId: null,
-        projectId: null,
         latitude: null,
         longitude: null,
         accuracy: null,
@@ -122,8 +114,6 @@ it('requires overtime start photo before clock out after the scheduled start', f
         employee: $employee,
         type: AttendanceType::ClockOut,
         workType: null,
-        locationId: null,
-        projectId: null,
         latitude: -5.14,
         longitude: 119.41,
         accuracy: 25,
@@ -197,8 +187,6 @@ it('completes a confirmed overtime session when the employee clocks out', functi
         employee: $employee,
         type: AttendanceType::ClockOut,
         workType: null,
-        locationId: null,
-        projectId: null,
         latitude: -5.14,
         longitude: 119.41,
         accuracy: 25,
@@ -221,8 +209,6 @@ it('blocks clock out before a future scheduled overtime until the request is can
         employee: $employee,
         type: AttendanceType::ClockOut,
         workType: null,
-        locationId: null,
-        projectId: null,
         latitude: -5.14,
         longitude: 119.41,
         accuracy: 25,
@@ -271,8 +257,6 @@ it('allows clock out after cancelling a future scheduled overtime request', func
         employee: $employee,
         type: AttendanceType::ClockOut,
         workType: null,
-        locationId: null,
-        projectId: null,
         latitude: -5.14,
         longitude: 119.41,
         accuracy: 25,
@@ -432,8 +416,6 @@ it('anchors a clock-out after midnight to the original clock-in attendance date'
         employee: $employee,
         type: AttendanceType::ClockOut,
         workType: null,
-        locationId: null,
-        projectId: null,
         latitude: -5.14,
         longitude: 119.41,
         accuracy: 25,
@@ -699,8 +681,6 @@ it('rejects a second clock-in after clock-out on the same local calendar date', 
         employee: $employee,
         type: AttendanceType::ClockIn,
         workType: WorkType::Office,
-        locationId: null,
-        projectId: null,
         latitude: -5.14,
         longitude: 119.41,
         accuracy: 25,
@@ -923,8 +903,6 @@ it('allows clock-out and skips reminder notifications when an overtime request w
         employee: $employee,
         type: AttendanceType::ClockOut,
         workType: null,
-        locationId: null,
-        projectId: null,
         latitude: -5.14,
         longitude: 119.41,
         accuracy: 15,
@@ -966,21 +944,6 @@ it('syncs pre-clock-in overtime timezone to the resolved clock-in session timezo
     Storage::fake('local');
 
     $employee = overtimeEmployee();
-    $client = Client::query()->create(['code' => 'CL-WIB', 'name' => 'Klien Jakarta']);
-    $site = Location::query()->create([
-        'client_id' => $client->id,
-        'name' => 'Site Jakarta',
-        'type' => LocationType::Site,
-        'is_active' => true,
-    ]);
-    $project = Project::query()->create([
-        'client_id' => $client->id,
-        'code' => 'PRJ-WIB',
-        'name' => 'Proyek Jakarta',
-        'project_type' => ProjectType::Service,
-        'location_id' => $site->id,
-        'status' => ProjectStatus::Active,
-    ]);
 
     $overtime = app(CreateOvertimeRequest::class)->handle(
         employee: $employee,
@@ -994,8 +957,6 @@ it('syncs pre-clock-in overtime timezone to the resolved clock-in session timezo
         employee: $employee,
         type: AttendanceType::ClockIn,
         workType: WorkType::Onsite,
-        locationId: null,
-        projectId: $project->id,
         latitude: -6.2088,
         longitude: 106.8456,
         accuracy: 15,

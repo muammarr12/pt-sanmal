@@ -48,13 +48,6 @@ class ApproveForgotOvertimeStart implements AttendanceCorrectionHandler
             'source' => AttendanceRecordSource::Correction,
             'type' => AttendanceType::OvertimeStart,
             'work_type' => $anchor->work_type,
-            'location_id' => $anchor->location_id,
-            'project_id' => $anchor->project_id,
-            ...$anchor->only([
-                'client_code_snapshot', 'client_name_snapshot',
-                'project_code_snapshot', 'project_name_snapshot',
-                'location_name_snapshot', 'snapshot_source',
-            ]),
             'recorded_at' => $requestedStart,
             'captured_at' => null,
             'timezone' => $anchor->timezone,

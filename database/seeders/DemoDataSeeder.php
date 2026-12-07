@@ -16,14 +16,10 @@ use App\Enums\EmployeePosition;
 use App\Enums\EmploymentStatus;
 use App\Enums\GeoLocationStatus;
 use App\Enums\LeaveRequestStatus;
-use App\Enums\LocationType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
 use App\Enums\PasswordResetRequestStatus;
-use App\Enums\ProjectStatus;
-use App\Enums\ProjectType;
-use App\Enums\SnapshotSource;
 use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
@@ -31,7 +27,6 @@ use App\Models\AttendanceCorrection;
 use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
-use App\Models\Client;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\EmployeeAccountActivation;
@@ -39,10 +34,8 @@ use App\Models\EmployeeAccountCredential;
 use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use App\Models\Location;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
-use App\Models\Project;
 use App\Models\Title;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -69,18 +62,15 @@ class DemoDataSeeder extends Seeder
         DB::transaction(function (): void {
             $this->seedLeaveTypes();
             $titles = $this->seedTitles();
-            $clients = $this->seedClients();
-            $locations = $this->seedLocations($clients);
-            $projects = $this->seedProjects($clients, $locations);
             $users = $this->seedUsers();
             $employees = $this->seedEmployees($users, $titles);
 
             $this->seedEmploymentPeriods($employees);
             $this->seedLeaveRequests($employees, $users);
-            $this->seedAttendance($employees, $projects, $locations);
-            $this->seedAttendanceCorrections($employees, $users, $locations);
+            $this->seedAttendance($employees);
+            $this->seedAttendanceCorrections($employees, $users);
             $this->seedDailyStatusCorrections($employees, $users);
-            $this->seedOvertimeRequests($employees, $users, $projects, $locations);
+            $this->seedOvertimeRequests($employees, $users);
             $this->seedAttendanceFindings($employees, $users);
             $this->seedAccountStates($users);
             $this->seedPasswordResetRequests($users);
@@ -128,92 +118,6 @@ class DemoDataSeeder extends Seeder
         }
 
         return $titles;
-    }
-
-    /** @return array<string, Client> */
-    private function seedClients(): array
-    {
-        $clients = [];
-
-        foreach ([
-            ['code' => 'CAL-001', 'name' => 'PT Karya Energi Nusantara', 'address' => 'Jl. Sultan Hasanuddin No. 88, Makassar', 'phone' => '0411-445678'],
-            ['code' => 'CAL-002', 'name' => 'PT Semen Tonasa', 'address' => 'Biringere, Bungoro, Pangkajene dan Kepulauan', 'phone' => '0410-321000'],
-            ['code' => 'CAL-003', 'name' => 'PT Pelabuhan Indonesia Regional 4', 'address' => 'Jl. Soekarno No. 1, Makassar', 'phone' => '0411-361111'],
-            ['code' => 'CAL-004', 'name' => 'PT Industri Maritim Sulawesi', 'address' => 'Kawasan Industri Makassar, Biringkanaya', 'phone' => '0411-778899'],
-            ['code' => 'CAL-005', 'name' => 'PT Petrokimia Nusantara Jaya', 'address' => 'Kawasan Industri Jababeka, Cikarang, Bekasi', 'phone' => '021-8934510'],
-        ] as $definition) {
-            $clients[$definition['code']] = Client::query()->updateOrCreate(
-                ['code' => $definition['code']],
-                [
-                    'name' => $definition['name'],
-                    'address' => $definition['address'],
-                    'phone' => $definition['phone'],
-                ],
-            );
-        }
-
-        return $clients;
-    }
-
-    /** @param array<string, Client> $clients @return array<string, Location> */
-    private function seedLocations(array $clients): array
-    {
-        $locations = [];
-
-        foreach ([
-            ['key' => 'office', 'name' => 'Kantor Pusat Makassar', 'type' => LocationType::Office, 'client' => null, 'address' => 'Jl. AP Pettarani No. 12, Makassar', 'latitude' => -5.1477000, 'longitude' => 119.4327000, 'timezone' => self::TIMEZONE],
-            ['key' => 'site_gowa', 'name' => 'Site PLTG Gowa', 'type' => LocationType::Site, 'client' => 'CAL-001', 'address' => 'Jl. Poros Malino Km. 18, Gowa', 'latitude' => -5.2485000, 'longitude' => 119.4892000, 'timezone' => self::TIMEZONE],
-            ['key' => 'site_tonasa', 'name' => 'Site Pabrik Tonasa', 'type' => LocationType::Site, 'client' => 'CAL-002', 'address' => 'Biringere, Bungoro, Pangkep', 'latitude' => -4.8051000, 'longitude' => 119.5435000, 'timezone' => self::TIMEZONE],
-            ['key' => 'site_pelindo', 'name' => 'Terminal Peti Kemas Makassar', 'type' => LocationType::Site, 'client' => 'CAL-003', 'address' => 'Jl. Nusantara Baru, Makassar', 'latitude' => -5.1167000, 'longitude' => 119.4168000, 'timezone' => self::TIMEZONE],
-            ['key' => 'site_maritim', 'name' => 'Workshop Industri Maritim', 'type' => LocationType::Site, 'client' => 'CAL-004', 'address' => 'Kawasan Industri Makassar, Biringkanaya', 'latitude' => -5.0891000, 'longitude' => 119.5107000, 'timezone' => self::TIMEZONE],
-            ['key' => 'site_cikarang', 'name' => 'Plant Petrokimia Cikarang', 'type' => LocationType::Site, 'client' => 'CAL-005', 'address' => 'Jl. Jababeka Raya Blok F, Cikarang, Bekasi', 'latitude' => -6.2845000, 'longitude' => 107.1528000, 'timezone' => AppTimezone::Wib->value],
-        ] as $definition) {
-            $locations[$definition['key']] = Location::query()->updateOrCreate(
-                ['name' => $definition['name']],
-                [
-                    'client_id' => $definition['client'] !== null ? $clients[$definition['client']]->id : null,
-                    'type' => $definition['type'],
-                    'address' => $definition['address'],
-                    'latitude' => $definition['latitude'],
-                    'longitude' => $definition['longitude'],
-                    'timezone' => $definition['timezone'],
-                    'is_active' => true,
-                ],
-            );
-        }
-
-        return $locations;
-    }
-
-    /** @param array<string, Client> $clients @param array<string, Location> $locations @return array<string, Project> */
-    private function seedProjects(array $clients, array $locations): array
-    {
-        $projects = [];
-
-        foreach ([
-            ['code' => 'PRJ-001', 'name' => 'Kalibrasi Instrumen PLTG Gowa', 'client' => 'CAL-001', 'location' => 'site_gowa', 'type' => ProjectType::Service, 'status' => ProjectStatus::Active, 'start' => '2026-08-01', 'end' => null, 'description' => 'Kalibrasi berkala pressure gauge, flow meter, dan temperature transmitter.'],
-            ['code' => 'PRJ-002', 'name' => 'Verifikasi Alat Ukur Pabrik Tonasa', 'client' => 'CAL-002', 'location' => 'site_tonasa', 'type' => ProjectType::Service, 'status' => ProjectStatus::Completed, 'start' => '2026-06-15', 'end' => '2026-09-30', 'description' => 'Verifikasi dan dokumentasi alat ukur lini produksi semen.'],
-            ['code' => 'PRJ-003', 'name' => 'Preventive Maintenance Terminal Pelindo', 'client' => 'CAL-003', 'location' => 'site_pelindo', 'type' => ProjectType::Service, 'status' => ProjectStatus::Completed, 'start' => '2026-09-01', 'end' => '2026-11-30', 'description' => 'Pemeriksaan dan preventive maintenance alat ukur area terminal.'],
-            ['code' => 'PRJ-004', 'name' => 'Pelatihan K3 dan Kalibrasi Dasar', 'client' => 'CAL-004', 'location' => 'site_maritim', 'type' => ProjectType::Training, 'status' => ProjectStatus::Active, 'start' => '2026-12-01', 'end' => '2026-12-18', 'description' => 'Pelatihan teknisi klien untuk pemeriksaan awal alat ukur dan sertifikasi K3.'],
-            ['code' => 'PRJ-005', 'name' => 'Commissioning Flow Meter Cikarang', 'client' => 'CAL-005', 'location' => 'site_cikarang', 'type' => ProjectType::Service, 'status' => ProjectStatus::Active, 'start' => '2026-11-16', 'end' => '2026-12-20', 'description' => 'Instalasi dan kalibrasi flow meter ultrasonic di lini produksi Cikarang (WIB).'],
-            ['code' => 'PRJ-006', 'name' => 'Audit Kalibrasi Tahunan Pelindo 2027', 'client' => 'CAL-003', 'location' => 'site_pelindo', 'type' => ProjectType::Service, 'status' => ProjectStatus::Pending, 'start' => '2026-12-14', 'end' => '2026-12-30', 'description' => 'Persiapan audit dan verifikasi ulang instrumen menjelang penutupan tahun.'],
-        ] as $definition) {
-            $projects[$definition['code']] = Project::query()->updateOrCreate(
-                ['code' => $definition['code']],
-                [
-                    'client_id' => $clients[$definition['client']]->id,
-                    'name' => $definition['name'],
-                    'project_type' => $definition['type'],
-                    'location_id' => $locations[$definition['location']]->id,
-                    'description' => $definition['description'],
-                    'start_date' => $definition['start'],
-                    'end_date' => $definition['end'],
-                    'status' => $definition['status'],
-                ],
-            );
-        }
-
-        return $projects;
     }
 
     /** @return array<string, User> */
@@ -289,11 +193,20 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** @param array<string, Employee> $employees @param array<string, Project> $projects @param array<string, Location> $locations */
-    private function seedAttendance(array $employees, array $projects, array $locations): void
+    /** @param array<string, Employee> $employees */
+    private function seedAttendance(array $employees): void
     {
         $start = CarbonImmutable::parse(self::PERIOD_START, self::TIMEZONE);
         $end = CarbonImmutable::parse(self::PERIOD_END, self::TIMEZONE);
+
+        $sitePresets = [
+            'office' => ['address' => 'Jl. AP Pettarani No. 12, Makassar', 'latitude' => -5.1477000, 'longitude' => 119.4327000, 'timezone' => self::TIMEZONE],
+            'site_gowa' => ['address' => 'Jl. Poros Malino Km. 18, Gowa', 'latitude' => -5.2485000, 'longitude' => 119.4892000, 'timezone' => self::TIMEZONE],
+            'site_tonasa' => ['address' => 'Biringere, Bungoro, Pangkep', 'latitude' => -4.8051000, 'longitude' => 119.5435000, 'timezone' => self::TIMEZONE],
+            'site_pelindo' => ['address' => 'Jl. Nusantara Baru, Makassar', 'latitude' => -5.1167000, 'longitude' => 119.4168000, 'timezone' => self::TIMEZONE],
+            'site_maritim' => ['address' => 'Kawasan Industri Makassar, Biringkanaya', 'latitude' => -5.0891000, 'longitude' => 119.5107000, 'timezone' => self::TIMEZONE],
+            'site_cikarang' => ['address' => 'Jl. Jababeka Raya Blok F, Cikarang, Bekasi', 'latitude' => -6.2845000, 'longitude' => 107.1528000, 'timezone' => AppTimezone::Wib->value],
+        ];
 
         // Tanggal khusus yang sengaja dilewati dari generator reguler karena diisi
         // skenario khusus (lupa clock-out, lupa absen satu hari, anomali GPS, dll.).
@@ -355,26 +268,18 @@ class DemoDataSeeder extends Seeder
                 $onsite = $isFieldRole && $seed % 100 < 55;
                 if ($isWibTeam && $dateString >= '2026-11-16' && $seed % 100 < 75) {
                     $onsite = true;
-                    $projectCode = 'PRJ-005';
+                    $siteKey = 'site_cikarang';
                 } elseif ($dateString <= '2026-09-30') {
-                    $projectCode = $seed % 2 === 0 ? 'PRJ-002' : 'PRJ-001';
+                    $siteKey = $seed % 2 === 0 ? 'site_tonasa' : 'site_gowa';
                 } elseif ($dateString <= '2026-11-30') {
-                    $projectCode = $seed % 3 === 0 ? 'PRJ-003' : 'PRJ-001';
+                    $siteKey = $seed % 3 === 0 ? 'site_pelindo' : 'site_gowa';
                 } else {
-                    $projectCode = $seed % 3 === 0 ? 'PRJ-004' : 'PRJ-001';
+                    $siteKey = $seed % 3 === 0 ? 'site_maritim' : 'site_gowa';
                 }
 
-                $project = $onsite ? $projects[$projectCode] : null;
-                $locationKey = match ($project?->code) {
-                    'PRJ-002' => 'site_tonasa',
-                    'PRJ-003' => 'site_pelindo',
-                    'PRJ-004' => 'site_maritim',
-                    'PRJ-005' => 'site_cikarang',
-                    default => 'site_gowa',
-                };
-                $location = $onsite ? $locations[$locationKey] : $locations['office'];
+                $site = $onsite ? $sitePresets[$siteKey] : $sitePresets['office'];
                 $workType = $onsite ? WorkType::Onsite : WorkType::Office;
-                $sessionTimezone = $onsite ? ($location->timezone ?: self::TIMEZONE) : self::TIMEZONE;
+                $sessionTimezone = $onsite ? $site['timezone'] : self::TIMEZONE;
                 $localDay = CarbonImmutable::parse($dateString, $sessionTimezone);
 
                 $arrivalMinute = $seed % 100 < 12
@@ -390,22 +295,29 @@ class DemoDataSeeder extends Seeder
                     $employee,
                     AttendanceType::ClockIn,
                     $workType,
-                    $location,
-                    $project,
                     $clockInAt,
                     null,
-                    ['timezone' => $sessionTimezone],
+                    [
+                        'timezone' => $sessionTimezone,
+                        'latitude' => $site['latitude'],
+                        'longitude' => $site['longitude'],
+                        'address_snapshot' => $site['address'],
+                    ],
                 );
 
                 $this->createAttendanceEvent(
                     $employee,
                     AttendanceType::ClockOut,
                     $workType,
-                    $location,
-                    $project,
                     $clockOutAt,
                     $clockIn->id,
-                    ['timezone' => $sessionTimezone, 'timezone_source' => TimezoneSource::SessionAnchor],
+                    [
+                        'timezone' => $sessionTimezone,
+                        'timezone_source' => TimezoneSource::SessionAnchor,
+                        'latitude' => $site['latitude'],
+                        'longitude' => $site['longitude'],
+                        'address_snapshot' => $site['address'],
+                    ],
                 );
             }
         }
@@ -415,9 +327,13 @@ class DemoDataSeeder extends Seeder
             $employees['pegawai4@sanmal.test'],
             AttendanceType::ClockIn,
             WorkType::Office,
-            $locations['office'],
-            null,
             CarbonImmutable::parse('2026-12-03 07:54', self::TIMEZONE),
+            null,
+            [
+                'latitude' => $sitePresets['office']['latitude'],
+                'longitude' => $sitePresets['office']['longitude'],
+                'address_snapshot' => $sitePresets['office']['address'],
+            ],
         );
 
         // Skenario 2: GPS tidak tersedia saat absensi (14 Oktober 2026) → perlu tinjauan admin.
@@ -425,22 +341,18 @@ class DemoDataSeeder extends Seeder
             $employees['pegawai7@sanmal.test'],
             AttendanceType::ClockIn,
             WorkType::Office,
-            null,
-            null,
             CarbonImmutable::parse('2026-10-14 08:41', self::TIMEZONE),
             null,
-            ['location_id' => null, 'latitude' => null, 'longitude' => null, 'accuracy_m' => null, 'location_status' => GeoLocationStatus::Unavailable, 'address_snapshot' => null, 'notes' => 'GPS tidak tersedia saat clock-in; perlu verifikasi manual.'],
+            ['latitude' => null, 'longitude' => null, 'accuracy_m' => null, 'location_status' => GeoLocationStatus::Unavailable, 'address_snapshot' => null, 'notes' => 'GPS tidak tersedia saat clock-in; perlu verifikasi manual.'],
         );
 
         $this->createAttendanceEvent(
             $employees['pegawai7@sanmal.test'],
             AttendanceType::ClockOut,
             WorkType::Office,
-            null,
-            null,
             CarbonImmutable::parse('2026-10-14 17:11', self::TIMEZONE),
             $unavailableIn->id,
-            ['location_id' => null, 'latitude' => null, 'longitude' => null, 'accuracy_m' => null, 'location_status' => GeoLocationStatus::Unavailable, 'address_snapshot' => null, 'notes' => 'GPS tidak tersedia saat clock-out; perlu verifikasi manual.'],
+            ['latitude' => null, 'longitude' => null, 'accuracy_m' => null, 'location_status' => GeoLocationStatus::Unavailable, 'address_snapshot' => null, 'notes' => 'GPS tidak tersedia saat clock-out; perlu verifikasi manual.'],
         );
 
         // Skenario 3: Anomali koordinat jauh dari lokasi site (21 Oktober 2026).
@@ -448,52 +360,39 @@ class DemoDataSeeder extends Seeder
             $employees['pegawai8@sanmal.test'],
             AttendanceType::ClockIn,
             WorkType::Onsite,
-            $locations['site_gowa'],
-            $projects['PRJ-001'],
             CarbonImmutable::parse('2026-10-21 08:17', self::TIMEZONE),
             null,
-            ['latitude' => -6.2088000, 'longitude' => 106.8456000, 'accuracy_m' => 4.50, 'notes' => 'Koordinat berada jauh dari site proyek; indikasi lokasi perangkat belum diperbarui.'],
+            ['latitude' => -6.2088000, 'longitude' => 106.8456000, 'accuracy_m' => 4.50, 'address_snapshot' => $sitePresets['site_gowa']['address'], 'notes' => 'Koordinat berada jauh dari site; indikasi lokasi perangkat belum diperbarui.'],
         );
 
         $this->createAttendanceEvent(
             $employees['pegawai8@sanmal.test'],
             AttendanceType::ClockOut,
             WorkType::Onsite,
-            $locations['site_gowa'],
-            $projects['PRJ-001'],
             CarbonImmutable::parse('2026-10-21 17:24', self::TIMEZONE),
             $outlierIn->id,
-            ['latitude' => -6.2088000, 'longitude' => 106.8456000, 'accuracy_m' => 4.50, 'notes' => 'Koordinat berada jauh dari site proyek; indikasi lokasi perangkat belum diperbarui.'],
+            ['latitude' => -6.2088000, 'longitude' => 106.8456000, 'accuracy_m' => 4.50, 'address_snapshot' => $sitePresets['site_gowa']['address'], 'notes' => 'Koordinat berada jauh dari site; indikasi lokasi perangkat belum diperbarui.'],
         );
     }
 
     /** @param array<string, mixed> $overrides */
-    private function createAttendanceEvent(Employee $employee, AttendanceType $type, WorkType $workType, ?Location $location, ?Project $project, CarbonImmutable $localTime, ?int $sessionAnchorId = null, array $overrides = []): AttendanceRecord
+    private function createAttendanceEvent(Employee $employee, AttendanceType $type, WorkType $workType, CarbonImmutable $localTime, ?int $sessionAnchorId = null, array $overrides = []): AttendanceRecord
     {
         $recordedAt = $localTime->utc();
-        $client = $project?->client;
         $seed = abs(crc32($employee->id.'|'.$localTime->toDateTimeString()));
         $values = array_merge([
             'session_anchor_id' => $sessionAnchorId,
             'source' => AttendanceRecordSource::Attendance,
             'work_type' => $workType,
-            'location_id' => $location?->id,
-            'project_id' => $project?->id,
             'captured_at' => $recordedAt,
             'timezone' => self::TIMEZONE,
             'timezone_source' => $workType === WorkType::Office ? TimezoneSource::OfficeFixed : TimezoneSource::GpsResolved,
             'attendance_date' => $localTime->toDateString(),
-            'client_code_snapshot' => $client?->code,
-            'client_name_snapshot' => $client?->name,
-            'project_code_snapshot' => $project?->code,
-            'project_name_snapshot' => $project?->name,
-            'location_name_snapshot' => $location?->name,
-            'snapshot_source' => SnapshotSource::Attendance,
-            'latitude' => $location?->latitude,
-            'longitude' => $location?->longitude,
+            'latitude' => -5.1477000,
+            'longitude' => 119.4327000,
             'accuracy_m' => 6 + ($seed % 2600) / 100,
             'location_status' => GeoLocationStatus::Captured,
-            'address_snapshot' => $location?->address,
+            'address_snapshot' => 'Jl. AP Pettarani No. 12, Makassar',
             'drive_backup_status' => $seed % 11 === 0 ? DriveBackupStatus::Failed : DriveBackupStatus::Verified,
             'notes' => 'Data simulasi development; bukan bukti absensi aktual.',
         ], $overrides);
@@ -518,8 +417,8 @@ class DemoDataSeeder extends Seeder
         return $record;
     }
 
-    /** @param array<string, Employee> $employees @param array<string, User> $users @param array<string, Location> $locations */
-    private function seedAttendanceCorrections(array $employees, array $users, array $locations): void
+    /** @param array<string, Employee> $employees @param array<string, User> $users */
+    private function seedAttendanceCorrections(array $employees, array $users): void
     {
         $definitions = [
             ['employee' => 'pegawai2@sanmal.test', 'date' => '2026-08-18', 'kind' => AttendanceCorrectionKind::TimeCorrection, 'type' => AttendanceType::ClockIn, 'requested' => '08:02', 'requested_out' => null, 'status' => AttendanceCorrectionStatus::Approved, 'reason' => 'Clock-in tercatat terlambat karena sinkronisasi jaringan perangkat.', 'reviewer' => 'admin1@sanmal.test', 'note' => 'Disetujui setelah mencocokkan log akses kantor.'],
@@ -565,8 +464,6 @@ class DemoDataSeeder extends Seeder
                     ? CarbonImmutable::parse($definition['date'].' '.$definition['requested_out'], self::TIMEZONE)->utc()
                     : null,
                 'work_type' => $isForgotFullDay ? WorkType::Office : null,
-                'location_id' => $isForgotFullDay ? $locations['office']->id : null,
-                'project_id' => null,
                 'timezone' => $isForgotFullDay ? self::TIMEZONE : null,
                 'reason' => $definition['reason'],
                 'attachment_path' => $definition['status'] === AttendanceCorrectionStatus::Pending ? 'demo/attachments/koreksi-'.$employee->employee_number.'.pdf' : null,
@@ -636,8 +533,8 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** @param array<string, Employee> $employees @param array<string, User> $users @param array<string, Project> $projects @param array<string, Location> $locations */
-    private function seedOvertimeRequests(array $employees, array $users, array $projects, array $locations): void
+    /** @param array<string, Employee> $employees @param array<string, User> $users */
+    private function seedOvertimeRequests(array $employees, array $users): void
     {
         foreach ([
             ['employee' => 'pegawai1@sanmal.test', 'date' => '2026-08-14', 'start' => '18:00', 'end' => '20:15', 'state' => OvertimeState::Completed, 'approval' => OvertimeApprovalStatus::Approved, 'reason' => 'Penyelesaian laporan kalibrasi sebelum serah terima.', 'reviewer' => 'admin1@sanmal.test'],
@@ -645,7 +542,7 @@ class DemoDataSeeder extends Seeder
             ['employee' => 'pegawai5@sanmal.test', 'date' => '2026-09-25', 'start' => '18:00', 'end' => '20:00', 'state' => OvertimeState::Cancelled, 'approval' => OvertimeApprovalStatus::Rejected, 'reason' => 'Penyesuaian jadwal commissioning.', 'reviewer' => 'admin3@sanmal.test'],
             ['employee' => 'pegawai7@sanmal.test', 'date' => '2026-10-02', 'start' => '18:00', 'end' => '20:30', 'state' => OvertimeState::Completed, 'approval' => OvertimeApprovalStatus::Approved, 'reason' => 'Pendampingan troubleshooting panel kontrol PLTG Gowa.', 'reviewer' => 'admin2@sanmal.test'],
             ['employee' => 'pegawai10@sanmal.test', 'date' => '2026-10-09', 'start' => '18:15', 'end' => '20:00', 'state' => OvertimeState::Completed, 'approval' => OvertimeApprovalStatus::Approved, 'reason' => 'Penyelesaian checklist inspeksi malam.', 'reviewer' => 'admin1@sanmal.test'],
-            ['employee' => 'pegawai13@sanmal.test', 'date' => '2026-10-30', 'start' => '18:00', 'end' => null, 'state' => OvertimeState::Cancelled, 'approval' => OvertimeApprovalStatus::Rejected, 'reason' => 'Kebutuhan lembur dibatalkan oleh klien.', 'reviewer' => 'admin3@sanmal.test'],
+            ['employee' => 'pegawai13@sanmal.test', 'date' => '2026-10-30', 'start' => '18:00', 'end' => null, 'state' => OvertimeState::Cancelled, 'approval' => OvertimeApprovalStatus::Rejected, 'reason' => 'Kebutuhan lembur dibatalkan oleh supervisor.', 'reviewer' => 'admin3@sanmal.test'],
             ['employee' => 'pegawai24@sanmal.test', 'date' => '2026-11-20', 'start' => '18:00', 'end' => '19:45', 'state' => OvertimeState::Completed, 'approval' => OvertimeApprovalStatus::Approved, 'reason' => 'Penyelesaian dokumentasi serah terima Terminal Pelindo.', 'reviewer' => 'admin1@sanmal.test'],
             ['employee' => 'pegawai14@sanmal.test', 'date' => '2026-11-27', 'start' => '18:00', 'end' => '20:30', 'state' => OvertimeState::Completed, 'approval' => OvertimeApprovalStatus::Approved, 'reason' => 'Kalibrasi akhir flow meter unit 2 di Cikarang.', 'reviewer' => 'admin2@sanmal.test'],
             ['employee' => 'pegawai17@sanmal.test', 'date' => '2026-12-01', 'start' => '18:00', 'end' => '20:00', 'state' => OvertimeState::Completed, 'approval' => OvertimeApprovalStatus::Approved, 'reason' => 'Persiapan perangkat praktikum pelatihan K3 Maritim.', 'reviewer' => 'admin2@sanmal.test'],
@@ -659,27 +556,26 @@ class DemoDataSeeder extends Seeder
             $clockIn = $this->attendanceRecord($employee, $definition['date'], AttendanceType::ClockIn);
 
             if ($clockIn === null) {
-                $clockIn = $this->createAttendanceEvent($employee, AttendanceType::ClockIn, WorkType::Office, $locations['office'], null, CarbonImmutable::parse($definition['date'].' 08:00', self::TIMEZONE));
+                $clockIn = $this->createAttendanceEvent($employee, AttendanceType::ClockIn, WorkType::Office, CarbonImmutable::parse($definition['date'].' 08:00', self::TIMEZONE));
             }
 
             $startRecord = null;
             $clockOut = $this->attendanceRecord($employee, $definition['date'], AttendanceType::ClockOut);
 
             if (in_array($definition['state'], [OvertimeState::Completed, OvertimeState::InProgress], true)) {
-                $project = $clockIn->project_id !== null ? $clockIn->project : ($definition['employee'] === 'pegawai24@sanmal.test' ? $projects['PRJ-003'] : null);
-                $location = $clockIn->location_id !== null ? $clockIn->location : ($project?->code === 'PRJ-003' ? $locations['site_pelindo'] : $locations['office']);
+                $workType = $definition['employee'] === 'pegawai24@sanmal.test' ? WorkType::Onsite : $clockIn->work_type;
                 $startRecord = $this->createAttendanceEvent(
                     $employee,
                     AttendanceType::OvertimeStart,
-                    $project !== null ? WorkType::Onsite : WorkType::Office,
-                    $location,
-                    $project,
+                    $workType,
                     $scheduledStart,
                     $clockIn->id,
                     [
                         'timezone' => $clockIn->timezone,
-                        'snapshot_source' => SnapshotSource::ClockIn,
                         'timezone_source' => TimezoneSource::SessionAnchor,
+                        'latitude' => $clockIn->latitude,
+                        'longitude' => $clockIn->longitude,
+                        'address_snapshot' => $clockIn->address_snapshot,
                     ],
                 );
             }
@@ -690,11 +586,15 @@ class DemoDataSeeder extends Seeder
                         $employee,
                         AttendanceType::ClockOut,
                         $startRecord?->work_type ?? WorkType::Office,
-                        $startRecord?->location ?? $locations['office'],
-                        $startRecord?->project,
                         $scheduledEnd,
                         $clockIn->id,
-                        ['timezone' => $clockIn->timezone, 'timezone_source' => TimezoneSource::SessionAnchor],
+                        [
+                            'timezone' => $clockIn->timezone,
+                            'timezone_source' => TimezoneSource::SessionAnchor,
+                            'latitude' => $clockIn->latitude,
+                            'longitude' => $clockIn->longitude,
+                            'address_snapshot' => $clockIn->address_snapshot,
+                        ],
                     );
                 } elseif ($clockOut->recorded_at->lte($scheduledStart->utc())) {
                     $clockOut->update(['recorded_at' => $scheduledEnd->utc(), 'captured_at' => $scheduledEnd->utc()]);

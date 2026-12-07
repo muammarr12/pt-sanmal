@@ -20,8 +20,6 @@ test('admin can access master data and management resource pages', function (str
 
     $response->assertOk();
 })->with([
-    'admin.klien.index',
-    'admin.proyek.index',
     'admin.pegawai.index',
     'admin.audit-log.index',
     ['admin.pengajuan', ['tab' => 'permohonan']],

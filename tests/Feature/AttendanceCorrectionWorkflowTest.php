@@ -4,13 +4,11 @@ use App\Enums\AttendanceCorrectionKind;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
-use App\Enums\LocationType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
-use App\Models\Location;
 use App\Models\User;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use Illuminate\Http\UploadedFile;
@@ -393,11 +391,6 @@ it('rejects a full day correction with an unknown timezone string instead of cra
 
 it('lets an employee submit and admin approve a full day forgotten attendance correction and marks the day present', function () {
     [$user, $employee] = correctionEmployeeUser();
-    $office = Location::create([
-        'name' => 'Kantor Pusat Makassar',
-        'type' => LocationType::Office,
-        'is_active' => true,
-    ]);
 
     $requestedIn = now()->subDays(2)->setTimezone('Asia/Makassar')->startOfDay()->addHours(8);
     $requestedOut = $requestedIn->copy()->addHours(9);
@@ -409,15 +402,13 @@ it('lets an employee submit and admin approve a full day forgotten attendance co
         'requested_clock_out_at_local' => $requestedOut->format('Y-m-d\\TH:i'),
         'timezone' => 'Asia/Makassar',
         'work_type' => 'office',
-        'location_id' => $office->id,
         'reason' => 'Lupa absen masuk dan pulang karena kendala perangkat.',
     ])->assertRedirect(route('permohonan.index'));
 
     $correction = AttendanceCorrection::query()->firstOrFail();
 
     expect($correction->kind)->toBe(AttendanceCorrectionKind::ForgotFullDay)
-        ->and($correction->work_type)->toBe(WorkType::Office)
-        ->and($correction->location_id)->toBe($office->id);
+        ->and($correction->work_type)->toBe(WorkType::Office);
 
     $admin = correctionAdminUser();
 
@@ -434,7 +425,6 @@ it('lets an employee submit and admin approve a full day forgotten attendance co
     expect($records)->toHaveCount(2)
         ->and($records->first()->type)->toBe(AttendanceType::ClockIn)
         ->and($records->first()->work_type)->toBe(WorkType::Office)
-        ->and($records->first()->location_id)->toBe($office->id)
         ->and($records->last()->type)->toBe(AttendanceType::ClockOut)
         ->and($records->last()->session_anchor_id)->toBe($records->first()->id);
 

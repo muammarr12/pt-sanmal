@@ -60,7 +60,7 @@ class DailyAttendanceStatusService
         }
 
         $rawEvents = $rawEvents
-            ->with(['approvedCorrection', 'corrections', 'sessionCorrections', 'sessionAnchor.approvedCorrection', 'location', 'project'])
+            ->with(['approvedCorrection', 'corrections', 'sessionCorrections', 'sessionAnchor.approvedCorrection'])
             ->orderBy('employee_id')
             ->orderBy('recorded_at')
             ->get();

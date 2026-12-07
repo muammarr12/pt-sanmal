@@ -5,7 +5,6 @@ it('uses the shared IBM Plex Sans numeric treatment across representative page f
         'resources/views/components/dashboard/stat-card.blade.php',
         'resources/views/components/attendance/time-summary.blade.php',
         'resources/views/pages/dashboard.blade.php',
-        'resources/views/pages/admin/klien/index.blade.php',
         'resources/views/pages/admin/pegawai/index.blade.php',
         'resources/views/pages/admin/⚡kehadiran.blade.php',
         'resources/views/pages/employee/riwayat-absensi/index.blade.php',

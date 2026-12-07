@@ -33,7 +33,7 @@ function rangeOptionsParsed(array $options): array
 it('builds today, this week, and this month ranges in WITA with fixed filters', function () {
     $options = ExportRangeOptions::make(
         'admin.kehadiran.export',
-        ['client_id' => 5, 'search' => '', 'project_id' => null],
+        ['employee_id' => 5, 'search' => '', 'work_type' => null],
         today: Carbon::parse('2026-11-06 23:30:00', 'Asia/Makassar'),
     );
 
@@ -45,8 +45,8 @@ it('builds today, this week, and this month ranges in WITA with fixed filters', 
 
     parse_str((string) parse_url($options[0]['href'], PHP_URL_QUERY), $query);
 
-    expect($query)->toHaveKey('client_id', '5')
-        ->not->toHaveKeys(['search', 'project_id']);
+    expect($query)->toHaveKey('employee_id', '5')
+        ->not->toHaveKeys(['search', 'work_type']);
 });
 
 it('adds the page date filter as a custom option and hides it when it duplicates a preset', function () {

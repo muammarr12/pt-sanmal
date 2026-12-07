@@ -101,7 +101,7 @@ class AdminDashboardController extends Controller
             ])
             ->values();
 
-        $recentAttendanceQuery = AttendanceRecord::query()->with(['employee.user', 'location', 'project', 'approvedCorrection']);
+        $recentAttendanceQuery = AttendanceRecord::query()->with(['employee.user', 'approvedCorrection']);
         AttendanceDateFilter::applyInTimezone($recentAttendanceQuery, $today, $today, $reportingTimezone);
         $recentAttendance = $recentAttendanceQuery
             ->latest('recorded_at')

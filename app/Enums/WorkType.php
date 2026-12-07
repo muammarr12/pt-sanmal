@@ -11,7 +11,7 @@ enum WorkType: string
     {
         return match ($this) {
             self::Office => 'Kantor',
-            self::Onsite => 'Onsite (Proyek)',
+            self::Onsite => 'Onsite',
         };
     }
 }

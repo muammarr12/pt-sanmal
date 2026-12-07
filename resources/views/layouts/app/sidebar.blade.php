@@ -81,9 +81,6 @@
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.kehadiran') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-check" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
                             {{ __('Kehadiran') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.proyek.*') ? 'sanmal-sidebar-active' : '' }}" icon="briefcase" :href="route('admin.proyek.index')" :current="request()->routeIs('admin.proyek.*')" wire:navigate>
-                            {{ __('Proyek') }}
-                        </flux:sidebar.item>
                     </x-ui.sidebar-section>
 
                     <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pengajuan', 'admin.pengajuan.*') ? 'sanmal-sidebar-active' : '' }}" icon="inbox-stack" :href="route('admin.pengajuan')" :current="request()->routeIs('admin.pengajuan', 'admin.pengajuan.*')" wire:navigate>
@@ -91,9 +88,6 @@
                     </flux:sidebar.item>
 
                     <x-ui.sidebar-section :heading="__('Data Master')">
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.klien.*', 'admin.lokasi.*') ? 'sanmal-sidebar-active' : '' }}" icon="building-office-2" :href="route('admin.klien.index')" :current="request()->routeIs('admin.klien.*', 'admin.lokasi.*')" wire:navigate>
-                            {{ __('Klien') }}
-                        </flux:sidebar.item>
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pegawai.*') ? 'sanmal-sidebar-active' : '' }}" icon="users" :href="route('admin.pegawai.index')" :current="request()->routeIs('admin.pegawai.*')" wire:navigate>
                             {{ __('Pegawai') }}
                         </flux:sidebar.item>

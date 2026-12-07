@@ -1,31 +1,30 @@
 <?php
 
-use App\Enums\LocationType;
+use App\Enums\EmploymentStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\UserRole;
-use App\Models\Client;
-use App\Models\Location;
+use App\Enums\WorkType;
+use App\Models\Employee;
 use App\Models\User;
 
 it('restores the selected enum values on editable forms', function (): void {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
-    $client = Client::query()->create(['code' => 'ENUM-CLIENT', 'name' => 'Enum Client']);
-    $location = Location::query()->create([
-        'client_id' => $client->id,
-        'name' => 'Enum Site',
-        'type' => LocationType::Site,
-        'timezone' => 'Asia/Makassar',
-        'is_active' => true,
+
+    $employeeUser = User::factory()->create();
+    $employeeUser->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $employee = Employee::query()->create([
+        'user_id' => $employeeUser->id,
+        'employment_status' => EmploymentStatus::Contract,
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.lokasi.edit', $location))
+        ->get(route('admin.pegawai.edit', $employee))
         ->assertOk()
-        ->assertSee('value="site"', false)
-        ->assertSee('value="Asia/Makassar"', false)
+        ->assertSee('value="contract"', false)
         ->assertSee('selected', false)
-        ->assertSee('WITA (Asia/Makassar)');
+        ->assertSee(EmploymentStatus::Contract->label());
 
-    expect(OvertimeFinalizationSource::Actual->value)->toBe('actual');
+    expect(OvertimeFinalizationSource::Actual->value)->toBe('actual')
+        ->and(WorkType::Onsite->label())->toBe('Onsite');
 });

@@ -37,8 +37,6 @@ class AttendanceCorrection extends Model
         'requested_clock_out_at',
         'attendance_date',
         'work_type',
-        'location_id',
-        'project_id',
         'timezone',
         'reason',
         'attachment_path',
@@ -78,16 +76,6 @@ class AttendanceCorrection extends Model
     public function sessionAnchor(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'session_anchor_id');
-    }
-
-    public function location(): BelongsTo
-    {
-        return $this->belongsTo(Location::class);
-    }
-
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
     }
 
     public function generatedAttendanceRecords(): HasMany

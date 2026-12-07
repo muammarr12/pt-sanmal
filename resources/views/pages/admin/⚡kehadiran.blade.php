@@ -6,15 +6,11 @@ use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
-use App\Enums\ProjectStatus;
 use App\Enums\WorkType;
 use App\Filters\Attendance\AttendanceRecordFilter;
 use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
-use App\Models\Client;
 use App\Models\Employee;
-use App\Models\Location;
-use App\Models\Project;
 use App\Models\User;
 use App\Support\Attendance\AttendanceDateFilter;
 use App\Support\Reporting\ExportRangeOptions;
@@ -43,12 +39,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
 
     public string $employeeId = '';
 
-    public string $clientId = '';
-
-    public string $locationId = '';
-
-    public string $projectId = '';
-
     public string $search = '';
 
     public string $attendanceType = '';
@@ -60,12 +50,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
     public string $filterDateTo = '';
 
     public string $filterEmployeeId = '';
-
-    public string $filterClientId = '';
-
-    public string $filterLocationId = '';
-
-    public string $filterProjectId = '';
 
     public string $filterSearch = '';
 
@@ -129,9 +113,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         $this->dateFrom = $validated['dateFrom'] ?? '';
         $this->dateTo = $validated['dateTo'] ?? '';
         $this->employeeId = $this->filterEmployeeId;
-        $this->clientId = $this->filterClientId;
-        $this->locationId = $this->filterLocationId;
-        $this->projectId = $this->filterProjectId;
         $this->search = $this->filterSearch;
         $this->attendanceType = $this->filterAttendanceType;
         $this->workType = $this->filterWorkType;
@@ -148,9 +129,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         $this->filterDateFrom = $this->dateFrom;
         $this->filterDateTo = $this->dateTo;
         $this->filterEmployeeId = $this->employeeId;
-        $this->filterClientId = $this->clientId;
-        $this->filterLocationId = $this->locationId;
-        $this->filterProjectId = $this->projectId;
         $this->filterSearch = $this->search;
         $this->filterAttendanceType = $this->attendanceType;
         $this->filterWorkType = $this->workType;
@@ -190,9 +168,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             'dateFrom',
             'dateTo',
             'employeeId',
-            'clientId',
-            'locationId',
-            'projectId',
             'search',
             'attendanceType',
             'workType',
@@ -230,9 +205,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
         $this->attendanceType = '';
         $this->workType = '';
         $this->employeeId = '';
-        $this->clientId = '';
-        $this->locationId = '';
-        $this->projectId = '';
         $this->syncDraftFiltersFromApplied();
         $this->reviewingFindingId = null;
         $this->showFindingReviewModal = false;
@@ -434,9 +406,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             'from' => $this->dateFrom,
             'to' => $this->dateTo,
             'employee_id' => $this->employeeId,
-            'client_id' => $this->clientId,
-            'location_id' => $this->locationId,
-            'project_id' => $this->projectId,
             'search' => $this->search,
             'attendance_type' => $this->attendanceType,
             'work_type' => $this->workType,
@@ -473,23 +442,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
     public function filterOptions(): array
     {
         return [
-            'clients' => Client::query()
-                ->whereHas('projects', fn ($query) => $query->whereHas('attendanceRecords'))
-                ->orderBy('name')->get(['id', 'code', 'name'])
-                ->map(fn (Client $client) => ['id' => $client->id, 'label' => $client->code.' · '.$client->name])->all(),
-            'locations' => Location::query()->whereHas('attendanceRecords')->orderBy('name')
-                ->get(['id', 'name', 'is_active'])
-                ->map(fn (Location $location) => [
-                    'id' => $location->id,
-                    'label' => $location->name.(! $location->is_active ? ' (Nonaktif)' : ''),
-                ])->all(),
-            'projects' => Project::query()->whereHas('attendanceRecords')->with('client:id,name')->orderBy('name')
-                ->get(['id', 'client_id', 'code', 'name', 'status'])
-                ->map(fn (Project $project) => [
-                    'id' => $project->id,
-                    'label' => $project->code.' · '.$project->name.' — '.$project->client?->name
-                        .($project->status !== ProjectStatus::Active ? ' (Nonaktif)' : ''),
-                ])->all(),
             'employees' => $this->employees->map(fn (Employee $employee) => [
                 'id' => $employee->id, 'label' => $employee->user->name,
             ])->all(),
@@ -511,9 +463,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             'from' => $this->dateFrom === $today ? '' : $this->dateFrom,
             'to' => $this->dateTo === $today ? '' : $this->dateTo,
             'employee_id' => $this->employeeId,
-            'client_id' => $this->clientId,
-            'location_id' => $this->locationId,
-            'project_id' => $this->projectId,
             'search' => $this->search,
             'attendance_type' => $this->attendanceType,
             'work_type' => $this->workType,
@@ -534,7 +483,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             ->select('attendance_records.*')
             ->join('employees as sort_employees', 'sort_employees.id', '=', 'attendance_records.employee_id')
             ->join('users as sort_users', 'sort_users.id', '=', 'sort_employees.user_id')
-            ->with(['employee.user', 'location', 'project', 'approvedCorrection', 'sessionAnchor.approvedCorrection']);
+            ->with(['employee.user', 'approvedCorrection', 'sessionAnchor.approvedCorrection']);
 
         (new AttendanceRecordFilter($this->attendanceFilterData()))->apply($query, 'Asia/Makassar');
 
@@ -549,7 +498,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
     {
         [$from, $to] = $this->range();
 
-        if ($from === '' || $from !== $to || $this->employeeId !== '' || $this->clientId !== '' || $this->locationId !== '' || $this->projectId !== '' || trim($this->search) !== '' || $this->attendanceType !== '' || $this->workType !== '') {
+        if ($from === '' || $from !== $to || $this->employeeId !== '' || trim($this->search) !== '' || $this->attendanceType !== '' || $this->workType !== '') {
             return null;
         }
 
@@ -577,9 +526,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
             'admin.kehadiran.export',
             [
                 'employee_id' => $this->employeeId,
-                'client_id' => $this->clientId,
-                'location_id' => $this->locationId,
-                'project_id' => $this->projectId,
                 'search' => $this->search,
                 'attendance_type' => $this->attendanceType,
                 'work_type' => $this->workType,
@@ -598,16 +544,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
 
         if ($this->employeeId !== '') {
             $active[] = 'Pegawai: '.($this->employees->firstWhere('id', (int) $this->employeeId)?->user?->name ?? 'ID '.$this->employeeId);
-        }
-
-        foreach ([
-            'Client' => ['clients', $this->clientId],
-            'Location' => ['locations', $this->locationId],
-            'Project' => ['projects', $this->projectId],
-        ] as $label => [$group, $id]) {
-            if ($id !== '') {
-                $active[] = $label.': '.(collect($this->filterOptions[$group])->firstWhere('id', (int) $id)['label'] ?? 'ID '.$id);
-            }
         }
 
         if (trim($this->search) !== '') {
@@ -778,7 +714,7 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                 <x-admin.attendance-filters
                     :draft-date-from="$this->filterDateFrom"
                     :draft-date-to="$this->filterDateTo"
-                    :filters="['date', 'client', 'location', 'project', 'employee', 'search', 'attendance_type', 'work_type']"
+                    :filters="['date', 'employee', 'search', 'attendance_type', 'work_type']"
                     :values="$this->filterValues"
                     :options="$this->filterOptions"
                     grid-class="md:grid-cols-2 xl:grid-cols-4"
@@ -1012,11 +948,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                         {{ $record->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}
                                     </p>
                                     <p class="mt-2 text-xs font-medium text-[var(--sanmal-text-secondary)]">{{ $record->work_type->label() }}</p>
-                                    @if ($record->project_name_snapshot)
-                                        <p class="mt-1 line-clamp-2 break-words text-xs leading-5 text-[var(--sanmal-text-muted)]">
-                                            {{ $record->project_code_snapshot ? $record->project_code_snapshot.' · ' : '' }}{{ $record->project_name_snapshot }}
-                                        </p>
-                                    @endif
                                 </div>
                             </div>
 
@@ -1107,20 +1038,8 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                         {{ $record->type->label() }}
                                     </x-ui.badge>
                                 </flux:table.cell>
-                                <flux:table.cell data-label="Jenis kerja / Project" class="whitespace-normal px-3 py-3 sm:py-2">
+                                <flux:table.cell data-label="Jenis kerja" class="whitespace-normal px-3 py-3 sm:py-2">
                                     <p class="text-sm text-[var(--sanmal-text-primary)]">{{ $record->work_type->label() }}</p>
-                                    @if ($record->project_name_snapshot)
-                                        <div class="mt-1 max-w-full">
-                                            <x-admin.attendance.project-snapshot-modal
-                                                :modal-name="'attendance-project-'.$record->id"
-                                                :project-code="$record->project_code_snapshot"
-                                                :project-name="$record->project_name_snapshot"
-                                                :client-code="$record->client_code_snapshot"
-                                                :client-name="$record->client_name_snapshot"
-                                                :location-name="$record->location_name_snapshot"
-                                            />
-                                        </div>
-                                    @endif
                                 </flux:table.cell>
                                 <flux:table.cell data-label="Lokasi GPS" class="whitespace-normal px-3 py-3 sm:py-2">
                                     @if ($record->latitude !== null && $record->longitude !== null)
@@ -1212,20 +1131,6 @@ new #[Title('Kehadiran Pegawai')] class extends Component
                                 <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Jenis kerja') }}</dt>
                                 <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->work_type->label() }}</dd>
                             </div>
-                            @if ($record->project_name_snapshot)
-                                <div>
-                                    <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Proyek') }}</dt>
-                                    <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->project_code_snapshot ? $record->project_code_snapshot.' · ' : '' }}{{ $record->project_name_snapshot }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Client') }}</dt>
-                                    <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->client_code_snapshot ? $record->client_code_snapshot.' · ' : '' }}{{ $record->client_name_snapshot ?: '—' }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Lokasi kerja') }}</dt>
-                                    <dd class="mt-1 font-medium text-[var(--sanmal-text-primary)]">{{ $record->location_name_snapshot ?: '—' }}</dd>
-                                </div>
-                            @endif
                             <div>
                                 <dt class="text-xs text-[var(--sanmal-text-muted)]">{{ __('Alamat GPS') }}</dt>
                                 <dd class="mt-1 break-words font-medium text-[var(--sanmal-text-primary)]">{{ $record->address_snapshot ?: '—' }}</dd>

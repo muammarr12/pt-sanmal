@@ -275,85 +275,9 @@ use Illuminate\Support\Carbon;
                 </flux:callout>
             @elseif ($this->mode === 'clock_in')
                 <x-ui.select name="workType" wire:model.live="workType" :label="__('Jenis lokasi kerja')">
-                    <flux:select.option value="office">{{ __('Kantor') }}</flux:select.option>
-                    <flux:select.option value="onsite">{{ __('Onsite (Proyek)') }}</flux:select.option>
+                    <flux:select.option value="office">{{ \App\Enums\WorkType::Office->label() }}</flux:select.option>
+                    <flux:select.option value="onsite">{{ \App\Enums\WorkType::Onsite->label() }}</flux:select.option>
                 </x-ui.select>
-
-                @if ($workType === 'office')
-                    @if ($this->officeLocations->isEmpty())
-                        <flux:text class="text-sanmal-danger-text">{{ __('Belum ada lokasi kantor aktif. Hubungi admin.') }}</flux:text>
-                    @elseif ($this->officeLocations->count() === 1)
-                        @php($office = $this->officeLocations->first())
-                        <div class="space-y-1.5 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
-                            <p>
-                                <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi kantor') }}:</span>
-                                <span class="text-[var(--sanmal-text-secondary)]">{{ $office->name }}</span>
-                            </p>
-                            @if ($office->address || $office->mapsUrl())
-                                <div class="flex flex-wrap items-start gap-1.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
-                                    <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat') }}:</span>
-                                    <x-admin.location-map-link
-                                        :address="$office->address"
-                                        :google-maps-url="$office->google_maps_url"
-                                        :latitude="$office->latitude"
-                                        :longitude="$office->longitude"
-                                        :maps-label="__('Buka di Google Maps')"
-                                    />
-                                </div>
-                            @endif
-                        </div>
-                    @else
-                        <x-ui.select name="locationId" wire:model.live="locationId" :label="__('Kantor')">
-                            @foreach ($this->officeLocations as $office)
-                                <flux:select.option value="{{ $office->id }}">{{ $office->name }}</flux:select.option>
-                            @endforeach
-                        </x-ui.select>
-                        @if (($selectedOffice = $this->officeLocations->firstWhere('id', (int) $locationId)) && ($selectedOffice->address || $selectedOffice->mapsUrl()))
-                            <div class="rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark/60">
-                                <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat kantor') }}:</span>
-                                <x-admin.location-map-link
-                                    :address="$selectedOffice->address"
-                                    :google-maps-url="$selectedOffice->google_maps_url"
-                                    :latitude="$selectedOffice->latitude"
-                                    :longitude="$selectedOffice->longitude"
-                                    :maps-label="__('Buka di Google Maps')"
-                                />
-                            </div>
-                        @endif
-                    @endif
-                @else
-                    @if ($this->projects->isEmpty())
-                        <flux:text class="text-sanmal-danger-text">{{ __('Belum ada proyek aktif yang tersedia untuk absensi. Hubungi admin.') }}</flux:text>
-                    @else
-                        <x-ui.select name="projectId" wire:model.live="projectId" :label="__('Proyek')">
-                            @foreach ($this->projects as $project)
-                                <flux:select.option value="{{ $project->id }}">
-                                    {{ $project->code }} — {{ $project->name }} ({{ $project->client->name }})
-                                </flux:select.option>
-                            @endforeach
-                        </x-ui.select>
-                        @if ($selectedProject = $this->projects->firstWhere('id', (int) $projectId))
-                            @php($resolvedProjectLocation = $selectedProject->resolvedLocationData())
-                            <div class="space-y-1.5 rounded-xl bg-sanmal-surface-secondary/70 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/60">
-                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Client') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->client->name }}</span></p>
-                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Lokasi Site') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->location->name }}</span></p>
-                                <p><span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Jenis layanan') }}:</span> <span class="text-[var(--sanmal-text-secondary)]">{{ $selectedProject->project_type->label() }}</span></p>
-                                @if ($resolvedProjectLocation['address'] || $resolvedProjectLocation['maps_url'])
-                                    <div class="flex flex-wrap items-start gap-1.5 pt-0.5 text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
-                                        <span class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Alamat Lokasi') }}:</span>
-                                        <x-admin.location-map-link
-                                            :address="$resolvedProjectLocation['address']"
-                                            :google-maps-url="$resolvedProjectLocation['google_maps_url']"
-                                            :latitude="$resolvedProjectLocation['latitude']"
-                                            :longitude="$resolvedProjectLocation['longitude']"
-                                            :maps-label="__('Buka di Google Maps')"
-                                        />
-                                    </div>
-                                @endif
-                            </div>
-                        @endif
-                    @endif
-                 @endif
             @elseif ($this->mode === 'overtime_start')
                 <flux:text>{{ __('Konfirmasi mulai lembur memerlukan foto dan lokasi terbaru. Sesi kerja utama tetap berjalan.') }}</flux:text>
             @endif
@@ -433,10 +357,6 @@ use Illuminate\Support\Carbon;
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Lokasi kerja') }}</dt>
                         <dd class="font-medium">{{ $this->confirmWork ?? '—' }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-4">
-                        <dt class="text-[var(--sanmal-text-muted)]">{{ __('Tempat / proyek') }}</dt>
-                        <dd class="font-medium">{{ $this->confirmPlace ?? '—' }}</dd>
                     </div>
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Akurasi GPS') }}</dt>

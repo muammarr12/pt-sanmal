@@ -75,7 +75,7 @@ class ConfirmOvertimeStart
                     $this->fail('form', 'Anda belum melakukan clock-in untuk sesi lembur ini. Lakukan clock-in terlebih dahulu.');
                 }
 
-                $clockIn = $locked->clockInRecord()->with(['location', 'project'])->first();
+                $clockIn = $locked->clockInRecord()->first();
                 if ($clockIn === null) {
                     $this->fail('form', 'Sesi clock-in untuk pengajuan lembur ini tidak ditemukan. Hubungi admin untuk peninjauan.');
                 }
@@ -93,13 +93,6 @@ class ConfirmOvertimeStart
                     'session_anchor_id' => $clockIn->session_anchor_id ?? $clockIn->id,
                     'type' => AttendanceType::OvertimeStart,
                     'work_type' => $clockIn->work_type,
-                    'location_id' => $clockIn->location_id,
-                    'project_id' => $clockIn->project_id,
-                    ...$clockIn->only([
-                        'client_code_snapshot', 'client_name_snapshot',
-                        'project_code_snapshot', 'project_name_snapshot',
-                        'location_name_snapshot', 'snapshot_source',
-                    ]),
                     'recorded_at' => $now,
                     'captured_at' => $capturedAt,
                     'timezone' => $clockIn->timezone,

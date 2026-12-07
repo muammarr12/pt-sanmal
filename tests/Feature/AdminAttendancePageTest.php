@@ -3,17 +3,12 @@
 use App\Enums\AttendanceFindingPriority;
 use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
-use App\Enums\ProjectStatus;
-use App\Enums\ProjectType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
-use App\Models\Client;
 use App\Models\Employee;
 use App\Models\EmploymentPeriod;
-use App\Models\Location;
-use App\Models\Project;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
@@ -264,24 +259,15 @@ it('resets attendance filters to the current WITA date', function () {
         ->set('filterAttendanceType', 'clock_in')
         ->set('filterWorkType', 'onsite')
         ->set('filterEmployeeId', '12')
-        ->set('filterClientId', '3')
-        ->set('filterLocationId', '4')
-        ->set('filterProjectId', '5')
         ->call('resetAdditionalFilters')
         ->assertSet('search', '')
         ->assertSet('attendanceType', '')
         ->assertSet('workType', '')
         ->assertSet('employeeId', '')
-        ->assertSet('clientId', '')
-        ->assertSet('locationId', '')
-        ->assertSet('projectId', '')
         ->assertSet('filterSearch', '')
         ->assertSet('filterAttendanceType', '')
         ->assertSet('filterWorkType', '')
         ->assertSet('filterEmployeeId', '')
-        ->assertSet('filterClientId', '')
-        ->assertSet('filterLocationId', '')
-        ->assertSet('filterProjectId', '')
         ->assertSet('filterDateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
         ->assertSet('filterDateTo', CarbonImmutable::now('Asia/Makassar')->toDateString())
         ->assertSet('dateFrom', CarbonImmutable::now('Asia/Makassar')->toDateString())
@@ -327,47 +313,6 @@ it('filters attendance records by employee text, event type, and work type', fun
         ->assertSee('data-record-count="1"', false);
 });
 
-it('applies Client, historical Location, and Project filters together and offers inactive history options', function () {
-    $admin = attendancePageAdmin();
-    $employee = attendancePageEmployee('Pegawai Filter Master');
-    $client = Client::query()->create(['code' => 'CL-FILTER', 'name' => 'Client Filter']);
-    $historicalLocation = Location::query()->create([
-        'client_id' => $client->id, 'name' => 'Site Historis Filter', 'type' => 'site',
-        'timezone' => 'Asia/Makassar', 'is_active' => true,
-    ]);
-    $currentLocation = Location::query()->create([
-        'client_id' => $client->id, 'name' => 'Site Terkini Filter', 'type' => 'site',
-        'timezone' => 'Asia/Makassar', 'is_active' => true,
-    ]);
-    $project = Project::query()->create([
-        'client_id' => $client->id, 'code' => 'PRJ-FILTER', 'name' => 'Project Filter',
-        'project_type' => ProjectType::Service, 'location_id' => $historicalLocation->id,
-        'status' => ProjectStatus::Active,
-    ]);
-    AttendanceRecord::query()->create([
-        'employee_id' => $employee->id, 'type' => AttendanceType::ClockIn, 'work_type' => WorkType::Onsite,
-        'location_id' => $historicalLocation->id, 'project_id' => $project->id,
-        'recorded_at' => '2026-11-02 01:00:00', 'timezone' => 'Asia/Makassar', 'attendance_date' => '2026-11-02',
-    ]);
-    $project->update(['location_id' => $currentLocation->id, 'status' => ProjectStatus::Completed]);
-    $historicalLocation->update(['is_active' => false]);
-
-    Livewire::actingAs($admin)->test('pages::admin.kehadiran')
-        ->assertSee('Site Historis Filter (Nonaktif)')
-        ->assertSee('PRJ-FILTER · Project Filter — Client Filter (Nonaktif)')
-        ->set('dateFrom', '2026-11-02')->set('dateTo', '2026-11-02')
-        ->set('clientId', (string) $client->id)
-        ->set('locationId', (string) $historicalLocation->id)
-        ->set('projectId', (string) $project->id)
-        ->assertSee('data-record-count="1"', false)
-        ->set('locationId', (string) $currentLocation->id)
-        ->assertSee('data-record-count="0"', false)
-        ->set('clientId', '')
-        ->set('locationId', (string) $historicalLocation->id)
-        ->set('projectId', (string) $project->id)
-        ->assertSee('data-record-count="1"', false);
-});
-
 it('normalizes a reversed date range consistently in the attendance page and XLSX export', function () {
     $admin = attendancePageAdmin();
     $employee = attendancePageEmployee('Pegawai Rentang Terbalik');
@@ -386,33 +331,6 @@ it('normalizes a reversed date range consistently in the attendance page and XLS
 
     $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
         'from' => '2026-11-03', 'to' => '2026-11-02',
-    ]));
-    expect($response->getStatusCode())->toBe(200)
-        ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-});
-
-it('exports the complete daily recap when one event matches the selected Project filter', function () {
-    $admin = attendancePageAdmin();
-    $employee = attendancePageEmployee('Pegawai Multi Project');
-    $clientA = Client::query()->create(['code' => 'CL-A', 'name' => 'Client A']);
-    $clientB = Client::query()->create(['code' => 'CL-B', 'name' => 'Client B']);
-    $locationA = Location::query()->create(['client_id' => $clientA->id, 'name' => 'Site A', 'type' => 'site', 'timezone' => 'Asia/Makassar', 'is_active' => true]);
-    $locationB = Location::query()->create(['client_id' => $clientB->id, 'name' => 'Site B', 'type' => 'site', 'timezone' => 'Asia/Makassar', 'is_active' => true]);
-    $projectA = Project::query()->create(['client_id' => $clientA->id, 'code' => 'PRJ-A', 'name' => 'Project A', 'project_type' => ProjectType::Service, 'location_id' => $locationA->id, 'status' => ProjectStatus::Active]);
-    $projectB = Project::query()->create(['client_id' => $clientB->id, 'code' => 'PRJ-B', 'name' => 'Project B', 'project_type' => ProjectType::Service, 'location_id' => $locationB->id, 'status' => ProjectStatus::Active]);
-
-    foreach ([[$projectA, $locationA, 'CL-A', 'Client A', 'PRJ-A', 'Project A'], [$projectB, $locationB, 'CL-B', 'Client B', 'PRJ-B', 'Project B']] as [$project, $location, $clientCode, $clientName, $projectCode, $projectName]) {
-        AttendanceRecord::query()->create([
-            'employee_id' => $employee->id, 'type' => AttendanceType::ClockIn, 'work_type' => WorkType::Onsite,
-            'location_id' => $location->id, 'project_id' => $project->id,
-            'recorded_at' => '2026-11-02 01:00:00', 'timezone' => 'Asia/Makassar', 'attendance_date' => '2026-11-02',
-            'client_code_snapshot' => $clientCode, 'client_name_snapshot' => $clientName,
-            'project_code_snapshot' => $projectCode, 'project_name_snapshot' => $projectName,
-            'location_name_snapshot' => $location->name, 'snapshot_source' => 'clock_in',
-        ]);
-    }
-    $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-02', 'to' => '2026-11-02', 'project_id' => $projectA->id,
     ]));
     expect($response->getStatusCode())->toBe(200)
         ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
@@ -439,7 +357,7 @@ it('exports the selected recap day with the page filters and only matching emplo
     expect($response->getStatusCode())->toBe(200);
 });
 
-it('renders compact attendance media, map link, and historical project context', function () {
+it('renders compact attendance media and map link without project context', function () {
     $admin = attendancePageAdmin();
     $employee = attendancePageEmployee('Pegawai Proyek');
 
@@ -454,11 +372,6 @@ it('renders compact attendance media, map link, and historical project context',
         'longitude' => 119.4327,
         'address_snapshot' => 'Jl. Kalibrasi No. 1, Makassar',
         'selfie_path' => 'selfies/attendance.jpg',
-        'client_code_snapshot' => 'CL-01',
-        'client_name_snapshot' => 'Client Kalibrasi',
-        'project_code_snapshot' => 'PRJ-01',
-        'project_name_snapshot' => 'Proyek Pengujian',
-        'location_name_snapshot' => 'Site Makassar',
     ]);
 
     Livewire::actingAs($admin)
@@ -467,10 +380,9 @@ it('renders compact attendance media, map link, and historical project context',
         ->set('dateTo', '2026-11-02')
         ->assertSee('Jl. Kalibrasi No. 1, Makassar')
         ->assertSee('https://www.google.com/maps?q=', false)
-        ->assertSee('PRJ-01 · Proyek Pengujian')
-        ->assertSee('attendance-project-'.$record->id, false)
-        ->assertSee('Konteks proyek')
+        ->assertSee('Onsite')
         ->assertSee(route('admin.attendance.selfie', $record), false)
+        ->assertDontSee('Konteks proyek')
         ->assertDontSee('Backup ke Drive')
         ->assertDontSee('Hapus lokal');
 });

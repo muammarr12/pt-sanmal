@@ -125,7 +125,6 @@
                         <div class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
                             @forelse ($recentAttendance as $record)
                                 @php
-                                    $recordPlace = $record->project?->name ?? $record->location?->name;
                                     $recordIcon = match ($record->type->value) {
                                         'clock_in' => 'arrow-right-start-on-rectangle',
                                         'clock_out' => 'arrow-left-start-on-rectangle',
@@ -149,7 +148,7 @@
                                                 <x-ui.badge size="sm" class="shrink-0">{{ $record->work_type->label() }}</x-ui.badge>
                                             </div>
                                             <p class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]">
-                                                {{ $record->type->label() }}{{ $recordPlace ? ' · '.$recordPlace : '' }}
+                                                {{ $record->type->label() }}
                                             </p>
                                         </div>
                                     </div>
@@ -549,7 +548,6 @@
                             <div class="mt-4 flex-1 divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
                                 @forelse ($employeeDashboard['recentAttendance'] as $record)
                                     @php
-                                        $recordPlace = $record->project?->name ?? $record->location?->name;
                                         $recordIcon = match ($record->type->value) {
                                             'clock_in' => 'arrow-right-start-on-rectangle',
                                             'clock_out' => 'arrow-left-start-on-rectangle',
@@ -573,7 +571,7 @@
                                                     <x-ui.badge size="sm" class="shrink-0">{{ $record->work_type->label() }}</x-ui.badge>
                                                 </div>
                                                 <p class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]">
-                                                    {{ $recordPlace ?: __('Lokasi tercatat pada sistem') }}
+                                                    {{ filled($record->address_snapshot) ? $record->address_snapshot : __('Lokasi tercatat pada sistem') }}
                                                 </p>
                                             </div>
                                         </div>

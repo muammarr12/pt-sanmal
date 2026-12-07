@@ -29,15 +29,3 @@ test('employee leave and history views use shared flatpickr datepicker instead o
     $responseIndex->assertDontSee('type="date"');
     $responseIndex->assertSee('data-date-picker-root', false);
 });
-
-test('admin project form uses shared flatpickr datepicker instead of raw date inputs', function () {
-    $admin = User::factory()->create();
-    $admin->forceFill(['role' => UserRole::Admin])->save();
-
-    $this->actingAs($admin);
-
-    $response = $this->get(route('admin.proyek.create'));
-    $response->assertOk();
-    $response->assertDontSee('type="date"');
-    $response->assertSee('data-date-picker-root', false);
-});
