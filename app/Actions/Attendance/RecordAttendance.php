@@ -14,7 +14,6 @@ use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\AttendanceFindingDetector;
-use App\Services\Attendance\AttendanceTimezoneResolver;
 use App\Support\Attendance\AttendanceEvidence;
 use App\Support\Attendance\AttendanceSelfie;
 use Carbon\CarbonInterface;
@@ -28,7 +27,6 @@ class RecordAttendance
     public const DEFAULT_TIMEZONE = AppTimezone::Wita->value;
 
     public function __construct(
-        private readonly AttendanceTimezoneResolver $timezoneResolver,
         private readonly AttendanceFindingDetector $attendanceFindingDetector,
         private readonly AttendanceSessionQuery $attendanceSessionQuery,
     ) {}
@@ -43,6 +41,7 @@ class RecordAttendance
         UploadedFile $selfie,
         ?string $addressSnapshot = null,
         ?CarbonInterface $capturedAt = null,
+        ?AppTimezone $timezone = null,
     ): AttendanceRecord {
         // Validasi ulang agar koordinat yang dikirim tetap lengkap dan memenuhi
         // batas akurasi. Seluruh bukti lokasi boleh kosong jika GPS gagal.
@@ -57,7 +56,7 @@ class RecordAttendance
         try {
             return DB::transaction(function () use (
                 $employee, $type, $workType,
-                $latitude, $longitude, $accuracy, $selfie, $addressSnapshot, $capturedAt, &$storedPath
+                $latitude, $longitude, $accuracy, $selfie, $addressSnapshot, $capturedAt, $timezone, &$storedPath
             ) {
                 Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
 
@@ -74,15 +73,14 @@ class RecordAttendance
                         $this->fail('workType', 'Jenis lokasi kerja wajib dipilih.');
                     }
 
-                    $timezoneResolution = $this->timezoneResolver->resolveClockIn(
-                        $workType,
-                        $latitude,
-                        $longitude,
-                        $accuracy,
-                    );
-                    $timezone = $timezoneResolution['timezone'];
-                    $timezoneSource = $timezoneResolution['source'];
-                    $attendanceDate = $now->copy()->setTimezone($timezone)->toDateString();
+                    $selectedTimezone = $timezone ?? AppTimezone::Wita;
+                    if (! in_array($selectedTimezone, AppTimezone::indonesian(), true)) {
+                        $this->fail('timezone', 'Zona waktu harus dipilih dari WIB, WITA, atau WIT.');
+                    }
+
+                    $resolvedTimezone = $selectedTimezone->value;
+                    $timezoneSource = TimezoneSource::Manual;
+                    $attendanceDate = $now->copy()->setTimezone($resolvedTimezone)->toDateString();
 
                     if ($this->attendanceSessionQuery->hasClockInOnDate($employee, $attendanceDate)) {
                         $this->fail('form', 'Anda sudah menggunakan sesi absensi untuk tanggal ini. Setelah Clock Out, Anda tidak dapat Clock In lagi pada tanggal yang sama.');
@@ -93,7 +91,7 @@ class RecordAttendance
                     }
 
                     $workType = $open->work_type;
-                    $timezone = $open->timezone;
+                    $resolvedTimezone = $open->timezone;
                     $timezoneSource = TimezoneSource::SessionAnchor;
                     $attendanceDate = $open->effectiveAttendanceDate();
 
@@ -133,7 +131,7 @@ class RecordAttendance
                     'work_type' => $workType,
                     'recorded_at' => $now,
                     'captured_at' => $capturedAt,
-                    'timezone' => $timezone,
+                    'timezone' => $resolvedTimezone,
                     'timezone_source' => $timezoneSource,
                     'attendance_date' => $attendanceDate,
                     'latitude' => $latitude,
@@ -151,7 +149,7 @@ class RecordAttendance
                     // Kaitkan jadwal yang mulai dalam jendela sesi teknis (maks. 24 jam),
                     // termasuk jadwal setelah tengah malam pada sesi yang sama.
                     $sessionDate = $record->effectiveAttendanceDate();
-                    $dayStartUtc = $now->copy()->setTimezone($timezone)->startOfDay()->utc();
+                    $dayStartUtc = $now->copy()->setTimezone($resolvedTimezone)->startOfDay()->utc();
                     $dayEndUtc = $dayStartUtc->copy()->addDay();
 
                     $scheduledOvertime = OvertimeRequest::query()
@@ -175,7 +173,7 @@ class RecordAttendance
                     $scheduledOvertime?->update([
                         'clock_in_record_id' => $record->id,
                         'session_date' => $sessionDate,
-                        'timezone' => $timezone,
+                        'timezone' => $resolvedTimezone,
                     ]);
                 }
 

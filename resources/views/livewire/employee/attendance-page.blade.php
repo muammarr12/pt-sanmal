@@ -1,5 +1,5 @@
 <?php
-use App\Actions\Attendance\RecordAttendance;
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceType;
 use App\Enums\OvertimeState;
 use Illuminate\Support\Carbon;
@@ -218,7 +218,7 @@ use Illuminate\Support\Carbon;
                     <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Belum ada pengajuan lembur untuk tanggal ini.') }}</p>
                 @endforelse
                 @if (
-                    $selectedDate >= now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString()
+                    $selectedDate >= $todayDate
                     && ! $this->overtimeForDate
                     && (! $this->openSession || ! $this->overtimeRequest)
                     && ($this->openSession || ! app(\App\Queries\Attendance\AttendanceSessionQuery::class)->hasClockInOnDate($this->employee, $selectedDate))
@@ -233,7 +233,7 @@ use Illuminate\Support\Carbon;
         </div>
 
         {{-- Form absensi --}}
-        <form id="attendance-form" wire:submit="confirm('{{ $this->mode }}')" class="flex flex-col gap-5 rounded-lg border border-sanmal-border bg-sanmal-surface-card p-5 sm:p-6 shadow-[var(--shadow-sanmal-card)] dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark dark:shadow-none {{ $selectedDate !== now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString() ? 'hidden' : '' }}">
+        <form id="attendance-form" wire:submit="confirm('{{ $this->mode }}')" class="flex flex-col gap-5 rounded-lg border border-sanmal-border bg-sanmal-surface-card p-5 sm:p-6 shadow-[var(--shadow-sanmal-card)] dark:border-sanmal-border-dark/60 dark:bg-sanmal-surface-card-dark dark:shadow-none {{ $selectedDate !== $todayDate ? 'hidden' : '' }}">
             <div class="space-y-1">
                 <flux:heading size="sm">
                     {{ match ($this->mode) {
@@ -247,7 +247,7 @@ use Illuminate\Support\Carbon;
                 </flux:heading>
                 <flux:text class="text-sm">
                     {{ match ($this->mode) {
-                        'clock_in' => __('Pilih lokasi kerja, ambil foto, lalu konfirmasi absensi masuk.'),
+                        'clock_in' => __('Pilih lokasi kerja dan zona waktu, ambil foto, lalu konfirmasi absensi masuk.'),
                         'clock_out' => __('Ambil foto dan konfirmasi untuk mengakhiri sesi kerja.'),
                         'overtime_start' => __('Ambil foto untuk mencatat konfirmasi mulai lembur.'),
                         'overtime_locked' => __('Konfirmasi lembur tersedia setelah waktu jadwal dimulai.'),
@@ -274,10 +274,18 @@ use Illuminate\Support\Carbon;
                     </flux:callout.text>
                 </flux:callout>
             @elseif ($this->mode === 'clock_in')
-                <x-ui.select name="workType" wire:model.live="workType" :label="__('Jenis lokasi kerja')">
-                    <flux:select.option value="office">{{ \App\Enums\WorkType::Office->label() }}</flux:select.option>
-                    <flux:select.option value="onsite">{{ \App\Enums\WorkType::Onsite->label() }}</flux:select.option>
-                </x-ui.select>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-ui.select name="workType" wire:model.live="workType" :label="__('Jenis lokasi kerja')">
+                        <flux:select.option value="office">{{ \App\Enums\WorkType::Office->label() }}</flux:select.option>
+                        <flux:select.option value="onsite">{{ \App\Enums\WorkType::Onsite->label() }}</flux:select.option>
+                    </x-ui.select>
+
+                    <x-ui.select name="timezone" wire:model.live="timezone" :label="__('Zona waktu')">
+                        @foreach (AppTimezone::indonesian() as $tz)
+                            <flux:select.option value="{{ $tz->value }}">{{ $tz->label() }}</flux:select.option>
+                        @endforeach
+                    </x-ui.select>
+                </div>
             @elseif ($this->mode === 'overtime_start')
                 <flux:text>{{ __('Konfirmasi mulai lembur memerlukan foto dan lokasi terbaru. Sesi kerja utama tetap berjalan.') }}</flux:text>
             @endif
@@ -357,6 +365,10 @@ use Illuminate\Support\Carbon;
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Lokasi kerja') }}</dt>
                         <dd class="font-medium">{{ $this->confirmWork ?? '—' }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt class="text-[var(--sanmal-text-muted)]">{{ __('Zona waktu') }}</dt>
+                        <dd class="font-medium">{{ $this->confirmTimezone }}</dd>
                     </div>
                     <div class="flex justify-between gap-4">
                         <dt class="text-[var(--sanmal-text-muted)]">{{ __('Akurasi GPS') }}</dt>

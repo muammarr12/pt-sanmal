@@ -386,7 +386,7 @@ class DemoDataSeeder extends Seeder
             'work_type' => $workType,
             'captured_at' => $recordedAt,
             'timezone' => self::TIMEZONE,
-            'timezone_source' => $workType === WorkType::Office ? TimezoneSource::OfficeFixed : TimezoneSource::GpsResolved,
+            'timezone_source' => TimezoneSource::Manual,
             'attendance_date' => $localTime->toDateString(),
             'latitude' => -5.1477000,
             'longitude' => 119.4327000,

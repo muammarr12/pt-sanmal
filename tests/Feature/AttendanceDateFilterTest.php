@@ -227,7 +227,7 @@ it('groups onsite sessions by the WITA company reporting date without changing t
         'work_type' => WorkType::Onsite,
         'recorded_at' => '2026-11-01 16:30:00',
         'timezone' => 'Asia/Jakarta',
-        'timezone_source' => 'gps_resolved',
+        'timezone_source' => 'manual',
         'location_status' => 'captured',
         'attendance_date' => '2026-11-01',
     ]);

@@ -3,6 +3,7 @@
 use App\Actions\Attendance\RecordAttendance;
 use App\Actions\Overtime\ConfirmOvertimeStart;
 use App\Actions\Overtime\CreateOvertimeRequest;
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
@@ -859,7 +860,7 @@ it('inherits the session anchor timezone for overtime confirmation despite later
         'work_type' => WorkType::Onsite,
         'recorded_at' => now(),
         'timezone' => 'Asia/Jakarta',
-        'timezone_source' => 'gps_resolved',
+        'timezone_source' => 'manual',
         'attendance_date' => now('Asia/Jakarta')->toDateString(),
     ]);
 
@@ -961,6 +962,7 @@ it('syncs pre-clock-in overtime timezone to the resolved clock-in session timezo
         longitude: 106.8456,
         accuracy: 15,
         selfie: UploadedFile::fake()->image('clock-in-jakarta.jpg'),
+        timezone: AppTimezone::Wib,
     );
 
     expect($clockIn->timezone)->toBe('Asia/Jakarta')

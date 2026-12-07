@@ -44,7 +44,7 @@ it('builds a chronological daily activity timeline from batched attendance and r
         'recorded_at' => Carbon::parse('2026-11-10 01:02:00', 'UTC'),
         'attendance_date' => $date,
         'timezone' => 'Asia/Makassar',
-        'timezone_source' => 'gps_resolved',
+        'timezone_source' => 'manual',
         'location_status' => 'captured',
     ]);
 

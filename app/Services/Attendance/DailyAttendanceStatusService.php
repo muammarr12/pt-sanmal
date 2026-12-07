@@ -163,23 +163,18 @@ class DailyAttendanceStatusService
             ];
         }
 
-        $usesTimezoneFallback = $events->contains(
-            fn (AttendanceRecord $event): bool => $event->timezone_source === TimezoneSource::Fallback,
-        );
         $hasUnverifiedGps = $events->contains(
             fn (AttendanceRecord $event): bool => $event->timezone_source !== null
                 && ! in_array($event->timezone_source, [TimezoneSource::Legacy, TimezoneSource::Correction], true)
                 && $event->location_status !== GeoLocationStatus::Captured,
         );
 
-        if ($usesTimezoneFallback || $hasUnverifiedGps) {
+        if ($hasUnverifiedGps) {
             return $this->reviewResult(
                 $events,
                 $leaveRequests,
                 null,
-                $usesTimezoneFallback
-                    ? 'Timezone absensi menggunakan fallback Asia/Makassar karena GPS tidak dapat menentukan zona waktu. Riwayat perlu ditinjau admin.'
-                    : 'Bukti GPS pada salah satu event sesi tidak tersedia atau tidak terverifikasi. Riwayat perlu ditinjau admin.',
+                'Bukti GPS pada salah satu event sesi tidak tersedia atau tidak terverifikasi. Riwayat perlu ditinjau admin.',
             );
         }
 

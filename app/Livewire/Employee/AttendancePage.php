@@ -5,6 +5,7 @@ namespace App\Livewire\Employee;
 use App\Actions\Attendance\RecordAttendance;
 use App\Actions\Overtime\ConfirmOvertimeStart;
 use App\Actions\Overtime\CreateOvertimeRequest;
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
@@ -34,6 +35,8 @@ use Livewire\WithFileUploads;
     use WithFileUploads;
 
     public string $workType = 'office';
+
+    public string $timezone = AppTimezone::Wita->value;
 
     public $latitude = null;
 
@@ -65,14 +68,54 @@ use Livewire\WithFileUploads;
 
         abort_unless($user->is_active && $user->employee, 403);
 
-        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->todayDate = $this->today();
         $this->selectedDate = $this->todayDate;
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
     }
 
     public function hydrate(): void
     {
-        $this->todayDate = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        $this->todayDate = $this->today();
+    }
+
+    public function updatedTimezone(): void
+    {
+        $previousToday = $this->todayDate;
+        $newToday = $this->today();
+        $this->todayDate = $newToday;
+
+        if ($this->selectedDate === '' || $this->selectedDate === $previousToday) {
+            $this->selectedDate = $newToday;
+            $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
+        }
+
+        unset(
+            $this->hasClockInToday,
+            $this->weekDays,
+            $this->weekCalendarDays,
+            $this->monthDays,
+            $this->history,
+            $this->selectedDateOvertimeRequests,
+        );
+    }
+
+    private function activeTimezone(): string
+    {
+        if ($this->openSession) {
+            $sessionTimezone = AppTimezone::tryFromString($this->openSession->timezone);
+
+            if ($sessionTimezone !== null && in_array($sessionTimezone, AppTimezone::indonesian(), true)) {
+                return $sessionTimezone->value;
+            }
+        }
+
+        $selectedTimezone = AppTimezone::tryFromString($this->timezone);
+
+        if ($selectedTimezone !== null && in_array($selectedTimezone, AppTimezone::indonesian(), true)) {
+            return $selectedTimezone->value;
+        }
+
+        return AppTimezone::Wita->value;
     }
 
     #[Computed]
@@ -92,7 +135,7 @@ use Livewire\WithFileUploads;
     {
         return app(AttendanceSessionQuery::class)->hasClockInOnDate(
             $this->employee,
-            now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString(),
+            $this->today(),
         );
     }
 
@@ -114,7 +157,7 @@ use Livewire\WithFileUploads;
     #[Computed]
     public function weekDays(): array
     {
-        $today = now(RecordAttendance::DEFAULT_TIMEZONE)->startOfDay();
+        $today = now($this->activeTimezone())->startOfDay();
         $start = Carbon::parse($this->selectedDate ?: $today->toDateString())->startOfWeek(Carbon::MONDAY);
 
         return collect(range(0, 6))->map(fn (int $offset) => [
@@ -137,7 +180,7 @@ use Livewire\WithFileUploads;
     private function parseStrictCalendarValue(string $value, string $format): ?Carbon
     {
         try {
-            $date = Carbon::createFromFormat('!'.$format, $value, RecordAttendance::DEFAULT_TIMEZONE);
+            $date = Carbon::createFromFormat('!'.$format, $value, $this->activeTimezone());
         } catch (\InvalidArgumentException|\ValueError) {
             return null;
         }
@@ -199,7 +242,7 @@ use Livewire\WithFileUploads;
                 'date' => $date->toDateString(),
                 'day' => $date->format('j'),
                 'inMonth' => $date->month === $month->month,
-                'today' => $date->isSameDay(now(RecordAttendance::DEFAULT_TIMEZONE)),
+                'today' => $date->isSameDay(now($this->activeTimezone())),
                 'indicator' => $indicators[$date->toDateString()] ?? null,
             ];
         })->all();
@@ -254,7 +297,7 @@ use Livewire\WithFileUploads;
     public function shiftWeek(int $direction): void
     {
         abort_unless(in_array($direction, [-1, 1], true), 422);
-        $current = Carbon::parse($this->selectedDate ?: now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString());
+        $current = Carbon::parse($this->selectedDate ?: $this->today());
         $nextWeekStart = $current->copy()->addWeeks($direction)->startOfWeek(Carbon::MONDAY);
 
         $this->selectedDate = $nextWeekStart->toDateString();
@@ -296,7 +339,7 @@ use Livewire\WithFileUploads;
     #[Computed]
     public function selectedDateOvertimeRequests(): Collection
     {
-        $dayStart = Carbon::createFromFormat('!Y-m-d', $this->selectedDate, RecordAttendance::DEFAULT_TIMEZONE)->utc();
+        $dayStart = Carbon::createFromFormat('!Y-m-d', $this->selectedDate, $this->activeTimezone())->utc();
         $dayEnd = $dayStart->copy()->addDay();
 
         return $this->employee->overtimeRequests()
@@ -359,7 +402,7 @@ use Livewire\WithFileUploads;
 
     private function today(): string
     {
-        return now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+        return now($this->activeTimezone())->toDateString();
     }
 
     #[Computed]
@@ -399,7 +442,7 @@ use Livewire\WithFileUploads;
         }
 
         if ($this->selectedDate === $this->today() && $this->openSession) {
-            return max(0, (int) $this->openSession->recorded_at->diffInMinutes(now(RecordAttendance::DEFAULT_TIMEZONE)));
+            return max(0, (int) $this->openSession->recorded_at->diffInMinutes(now($this->activeTimezone())));
         }
 
         return null;
@@ -500,6 +543,12 @@ use Livewire\WithFileUploads;
             : WorkType::tryFrom($this->workType)?->label();
     }
 
+    #[Computed]
+    public function confirmTimezone(): string
+    {
+        return AppTimezone::abbreviationFor($this->activeTimezone());
+    }
+
     public function retakeSelfie(): void
     {
         $this->reset('selfie', 'latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt');
@@ -526,11 +575,14 @@ use Livewire\WithFileUploads;
 
         if ($type === AttendanceType::ClockIn) {
             $rules['workType'] = ['required', Rule::enum(WorkType::class)];
+            $rules['timezone'] = ['required', 'string', Rule::in(AppTimezone::indonesianValues())];
         }
 
         $this->validate($rules, [
             ...AttendanceEvidence::messages('accuracy', 'selfie'),
             'selfie.required' => 'Foto belum diambil.',
+            'timezone.required' => 'Zona waktu wajib dipilih.',
+            'timezone.in' => 'Zona waktu harus dipilih dari WIB, WITA, atau WIT.',
         ]);
     }
 
@@ -570,9 +622,12 @@ use Livewire\WithFileUploads;
                     latitude: $this->latitude !== null ? (float) $this->latitude : null,
                     longitude: $this->longitude !== null ? (float) $this->longitude : null,
                     accuracy: $this->accuracy !== null ? (float) $this->accuracy : null,
-                    addressSnapshot: $this->addressSnapshot,
                     selfie: $this->selfie,
+                    addressSnapshot: $this->addressSnapshot,
                     capturedAt: $this->capturedAt ? Carbon::parse($this->capturedAt)->utc() : null,
+                    timezone: $attendanceType === AttendanceType::ClockIn
+                        ? AppTimezone::tryFromString($this->timezone)
+                        : null,
                 );
             }
         } catch (ValidationException $e) {
