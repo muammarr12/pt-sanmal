@@ -1,0 +1,116 @@
+name: tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      DB_CONNECTION: mariadb
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: laravel
+      DB_USERNAME: root
+      DB_PASSWORD: sanmal-ci-password
+
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: sanmal-ci-password
+          MARIADB_DATABASE: laravel
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '26'
+
+      - name: Setup Application
+        id: setup_application
+        run: composer setup
+
+      - name: Run JavaScript component tests
+        run: npm run test:js
+
+      - name: Check formatting for changed PHP files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git diff --name-only "$BASE_SHA...$GITHUB_SHA" -- '*.php' |
+            while IFS= read -r file; do
+              case "$file" in
+                app/*|tests/*|database/factories/*)
+                  if [ -f "$file" ]; then
+                    printf '%s\0' "$file"
+                  fi
+                  ;;
+              esac
+            done |
+            xargs -0 -r vendor/bin/pint --test
+
+      - name: Run repository-wide static analysis (baseline-enforced)
+        run: vendor/bin/phpstan analyse --no-progress --generate-baseline=phpstan-baseline.neon
+
+      - name: Ensure no new static analysis debt
+        run: git diff --exit-code phpstan-baseline.neon
+
+      - name: Run historical employee active-period tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/Admin/DailyAttendanceEmployeeActivePeriodTest.php
+
+      - name: Run daily attendance report query and KPI tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/Admin/DailyAttendanceReportQueryTest.php
+
+      - name: Run daily attendance activity read model tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/DailyAttendanceActivityReadModelTest.php
+
+      - name: Run focused attendance review regression tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/AdminAttendanceFindingReviewTest.php tests/Feature/AdminAttendancePageTest.php
+
+      - name: Run focused attendance finding lifecycle tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test tests/Feature/DetectAttendanceFindingsCommandTest.php tests/Feature/RecordAttendanceFindingLifecycleTest.php
+
+      - name: Run tests on MariaDB
+        if: always() && !cancelled()
+        run: php artisan test
+
+      - name: Run tests on SQLite
+        if: ${{ always() && steps.setup_application.outcome == 'success' && !cancelled() }}
+        continue-on-error: true
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+        run: php artisan test

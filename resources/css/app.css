@@ -1,0 +1,2144 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Alpine disclosures stay hidden until their local state is initialized. */
+[x-cloak] { display: none !important; }
+
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    /* SanMal brand palette */
+    --color-sanmal-brand-blue: #0e3b6b;
+    --color-sanmal-brand-blue-dark: #0c315b;
+    --color-sanmal-brand-blue-light: #b4c8dc;
+    --color-sanmal-brand-blue-deep: #0a2a4e;
+    --color-sanmal-brand-yellow: #e7a007;
+    --color-sanmal-brand-yellow-dark: #d9a72e;
+    --color-sanmal-brand-yellow-dark-hover: #c49320;
+    /* Teks nilai status "Menunggu": hue kuning brand tapi kontras AA (>=4.5:1 di putih). */
+    --sanmal-brand-yellow-deep: #9a6a05;
+
+    /* SanMal semantic feedback palette (fills and icons; do not use as small text color, use the *-text tokens) */
+    --color-sanmal-success: #258640;
+    --color-sanmal-warning: #a35c08;
+    --color-sanmal-danger: #bd1f1f;
+    --color-sanmal-info: #145985;
+
+    /* SanMal light surfaces */
+    --color-sanmal-surface-page: var(--sanmal-surface-page);
+    --color-sanmal-surface-sidebar: var(--sanmal-surface-sidebar);
+    --color-sanmal-surface-primary: var(--sanmal-surface-primary);
+    --color-sanmal-surface-card: var(--sanmal-surface-card);
+    --color-sanmal-surface-secondary: var(--sanmal-surface-secondary);
+    --color-sanmal-surface-inset: var(--sanmal-surface-inset);
+    --color-sanmal-border: var(--sanmal-border);
+
+    /* Dark surfaces shared by Flux variants and SanMal components. */
+    --color-sanmal-surface-page-dark: #080d1a;
+    --color-sanmal-surface-sidebar-dark: #0b1120;
+    --color-sanmal-surface-primary-dark: #0f172a;
+    --color-sanmal-surface-card-dark: #0f172a;
+    --color-sanmal-surface-secondary-dark: #162234;
+    --color-sanmal-surface-inset-dark: #162234;
+    --color-sanmal-surface-elevated-dark: #1c2b42;
+    --color-sanmal-border-dark: #1e2e44;
+
+    --color-accent: #0e3b6b;
+    --color-accent-content: #0e3b6b;
+    --color-accent-foreground: #ffffff;
+
+    /* Layered shadows for modern non-template surfaces */
+    --shadow-sanmal-card: 0 2px 14px -3px rgba(14, 59, 107, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+    --shadow-sanmal-hover: 0 10px 28px -4px rgba(14, 59, 107, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-sanmal-dock: 0 12px 36px -6px rgba(14, 59, 107, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Expose the theme-aware text tokens as Tailwind colors (text-sanmal-text-muted, text-sanmal-danger-text, ...).
+   `inline` keeps the var() reference so the .dark overrides below still apply. */
+@theme inline {
+    --color-sanmal-text-primary: var(--sanmal-text-primary);
+    --color-sanmal-text-secondary: var(--sanmal-text-secondary);
+    --color-sanmal-text-muted: var(--sanmal-text-muted);
+    --color-sanmal-text-sidebar: var(--sanmal-text-sidebar);
+    --color-sanmal-text-sidebar-muted: var(--sanmal-text-sidebar-muted);
+    --color-sanmal-success-text: var(--sanmal-success-text);
+    --color-sanmal-warning-text: var(--sanmal-warning-text);
+    --color-sanmal-danger-text: var(--sanmal-danger-text);
+    --color-sanmal-info-text: var(--sanmal-info-text);
+    --color-sanmal-success-surface: var(--sanmal-success-surface);
+    --color-sanmal-warning-surface: var(--sanmal-warning-surface);
+    --color-sanmal-danger-surface: var(--sanmal-danger-surface);
+    --color-sanmal-info-surface: var(--sanmal-info-surface);
+    --color-sanmal-neutral-surface: var(--sanmal-neutral-surface);
+    --color-sanmal-focus: var(--sanmal-focus);
+    --color-sanmal-link: var(--sanmal-link);
+    --color-sanmal-link-hover: var(--sanmal-link-hover);
+    --color-sanmal-brand-blue-foreground: var(--sanmal-brand-blue-foreground);
+    --color-sanmal-control-border: var(--sanmal-control-border);
+    --color-sanmal-icon-neutral: var(--sanmal-icon-neutral);
+    --color-sanmal-icon-surface: var(--sanmal-icon-surface);
+}
+
+    :root {
+    color-scheme: light;
+    --sanmal-surface-page: #FAFBFC;
+    --sanmal-surface-sidebar: #cad6e2;
+    --sanmal-surface-primary: #f8fcff;
+    --sanmal-surface-card: #ffffff;
+    --sanmal-surface-secondary: #eaf0f6;
+    --sanmal-surface-inset: #e3ebf3;
+    --sanmal-border: #DFE6EC;
+    --sanmal-dialect-radius: .375rem;
+    --sanmal-dialect-radius-lg: .5rem;
+    /* Shared sidebar navigation shape: slightly rounder than the admin base radius. */
+    --sanmal-sidebar-item-radius: .5rem;
+    --sanmal-font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --sanmal-font-numeric: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --sanmal-focus: #0e3b6b;
+    --sanmal-link: #0e3b6b;
+    --sanmal-link-hover: #092b4d;
+    --sanmal-brand-blue-foreground: #ffffff;
+    --sanmal-icon-neutral: #526579;
+    --sanmal-icon-surface: #eaf0f6;
+    --sanmal-sidebar-active-bg: #e3ebf3;
+    --sanmal-sidebar-active-fg: #0e3b6b;
+    --sanmal-text-primary: #0f172a;
+    --sanmal-text-secondary: #334155;
+    --sanmal-text-muted: #475569;
+    --sanmal-text-sidebar: #334155;
+    --sanmal-text-sidebar-muted: #475569;
+    --sanmal-control-border: #6f8399;
+    --sanmal-checkbox-border: #6f8399;
+    --sanmal-checkbox-checked-bg: #0e3b6b;
+    --sanmal-checkbox-checked-fg: #ffffff;
+    --sanmal-success-text: #1d6b32;
+    --sanmal-warning-text: #8a4b08;
+    --sanmal-danger-text: #991b1b;
+    --sanmal-info-text: #10496d;
+    --sanmal-success-surface: #e8f3ea;
+    --sanmal-warning-surface: #fff3df;
+    --sanmal-danger-surface: #fceaea;
+    --sanmal-info-surface: #e8f1f7;
+    --sanmal-neutral-surface: #e3ebf3;
+    --sanmal-neutral-text: #334155;
+    --sanmal-employee-surface-page-light: #F2F7FB;
+    --sanmal-employee-border-light: #E2EBF2;
+    --sanmal-button-primary-foreground: #ffffff;
+    --sanmal-button-danger-foreground: #ffffff;
+    --sanmal-button-danger-background: #b91c1c;
+    --sanmal-button-danger-hover: #991b1b;
+    --sanmal-button-danger-active: #7f1d1d;
+    --attendance-calendar-selected: var(--color-sanmal-brand-blue);
+    --attendance-calendar-selected-text: var(--sanmal-brand-blue-foreground);
+    --attendance-calendar-hover: var(--sanmal-surface-secondary);
+}
+
+.dark {
+    color-scheme: dark;
+    --sanmal-surface-page: var(--color-sanmal-surface-page-dark);
+    --sanmal-surface-sidebar: var(--color-sanmal-surface-sidebar-dark);
+    --sanmal-surface-primary: var(--color-sanmal-surface-primary-dark);
+    --sanmal-surface-card: var(--color-sanmal-surface-card-dark);
+    --sanmal-surface-secondary: var(--color-sanmal-surface-secondary-dark);
+    --sanmal-surface-inset: var(--color-sanmal-surface-inset-dark);
+    --sanmal-border: var(--color-sanmal-border-dark);
+    --color-sanmal-border: #1e2e44;
+    --sanmal-focus: #8ab4e8;
+    --sanmal-link: #b4c8dc;
+    --sanmal-link-hover: #d5e6f7;
+    --sanmal-icon-neutral: #b3c1d1;
+    --sanmal-icon-surface: #1a293b;
+    --sanmal-sidebar-active-bg: var(--color-sanmal-brand-blue);
+    --sanmal-sidebar-active-fg: var(--sanmal-brand-blue-foreground);
+    --sanmal-text-primary: #e6edf5;
+    --sanmal-text-secondary: #94a3b8;
+    --sanmal-text-muted: #8b9db1;
+    --sanmal-text-sidebar: #b3c1d1;
+    --sanmal-text-sidebar-muted: #8b9db1;
+    --sanmal-control-border: #5a7391;
+    --sanmal-checkbox-border: #8ab4e8;
+    --sanmal-checkbox-checked-bg: #2d6a9e;
+    --sanmal-checkbox-checked-fg: #ffffff;
+    --sanmal-success-text: #7fd6a0;
+    --sanmal-warning-text: #f0c065;
+    --sanmal-brand-yellow-deep: #f0c065; /* nilai "Menunggu" di gelap */
+    --sanmal-danger-text: #f59a9a;
+    --sanmal-info-text: #8ec5f0;
+    --sanmal-success-surface: #12301f;
+    --sanmal-warning-surface: #33280f;
+    --sanmal-danger-surface: #3a1a1e;
+    --sanmal-info-surface: #142c44;
+    --sanmal-neutral-surface: #1f2d3d;
+    --sanmal-neutral-text: var(--sanmal-text-secondary);
+    --sanmal-button-primary-foreground: #ffffff;
+    --sanmal-button-danger-background: #dc2626;
+    --sanmal-button-danger-hover: #b91c1c;
+    --sanmal-button-danger-active: #991b1b;
+    --color-accent: #8ab4e8;
+    --color-accent-content: #8ab4e8;
+    --color-accent-foreground: #0c1520;
+    --attendance-calendar-selected: var(--color-sanmal-brand-blue);
+    --attendance-calendar-selected-text: var(--sanmal-brand-blue-foreground);
+    --attendance-calendar-hover: var(--color-sanmal-surface-elevated-dark);
+}
+
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-sanmal-border, currentColor);
+    }
+
+    body {
+        color: var(--sanmal-text-primary);
+        caret-color: var(--sanmal-focus);
+        font-weight: 500;
+        letter-spacing: 0;
+        line-height: 1.5;
+    }
+
+    ::selection {
+        background-color: color-mix(in srgb, var(--color-sanmal-brand-blue) 18%, transparent);
+        color: var(--sanmal-text-primary);
+    }
+
+    .dark ::selection {
+        background-color: color-mix(in srgb, var(--sanmal-focus) 32%, transparent);
+        color: #ffffff;
+    }
+}
+
+/* Flux headings should always follow the active SanMal text token, not OS dark-mode defaults. */
+.dialect-admin [data-flux-heading],
+.dialect-employee [data-flux-heading] {
+    color: var(--sanmal-text-primary) !important;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
+/* Flux field primitives: shared rhythm and readable labels without changing control behavior. */
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid min-w-0 gap-2;
+}
+
+[data-flux-label] {
+    @apply !mb-0 !text-sm !font-medium !leading-tight;
+    color: var(--sanmal-text-secondary) !important;
+    letter-spacing: 0.01em;
+}
+
+[data-flux-description] {
+    @apply !text-sm !leading-relaxed;
+    color: var(--sanmal-text-muted) !important;
+    letter-spacing: 0;
+}
+
+[data-flux-error] {
+    @apply !text-sm !leading-relaxed;
+    color: var(--sanmal-danger-text) !important;
+}
+
+/* Default action buttons meet the project's 44px touch-target baseline. */
+@layer components {
+    .sanmal-button-default {
+        min-height: 2.75rem;
+    }
+
+    @media (pointer: fine) {
+        :is(table, [data-flux-table]) .sanmal-button-default {
+            min-height: 2.25rem;
+            padding-inline: 0.75rem;
+            font-size: 0.8125rem;
+        }
+
+        :is(table, [data-flux-table]) [data-flux-button].min-h-11 {
+            min-height: 2.25rem;
+            min-width: 2.25rem;
+            width: 2.25rem;
+            height: 2.25rem;
+        }
+    }
+
+    /* Satu ritme untuk semua tabel daftar admin. */
+    .sanmal-table {
+        width: 100%;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .sanmal-table thead {
+        background-color: var(--color-sanmal-surface-secondary);
+        color: var(--sanmal-text-secondary);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .sanmal-table thead th {
+        padding: 0.625rem 1rem;
+    }
+
+    .sanmal-table tbody tr {
+        transition: background-color 150ms ease;
+    }
+
+    .sanmal-table tbody tr + tr {
+        border-top: 1px solid var(--color-sanmal-border);
+    }
+
+    .sanmal-table tbody tr:hover {
+        background-color: color-mix(in oklab, var(--color-sanmal-surface-secondary) 55%, transparent);
+    }
+
+    .sanmal-table td {
+        padding: 0.625rem 1rem;
+    }
+
+    .sanmal-table .num {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Control edges need 3:1 against the surface they sit on (WCAG 1.4.11); panel borders stay lighter. */
+[data-flux-control] {
+    background-color: var(--color-sanmal-surface-primary);
+    border-color: var(--sanmal-control-border) !important;
+    color: var(--sanmal-text-primary) !important;
+}
+
+.dark [data-flux-control] {
+    background-color: var(--color-sanmal-surface-inset-dark);
+    border-color: var(--sanmal-control-border) !important;
+    color: var(--sanmal-text-primary) !important;
+}
+
+/* Semua kontrol teks form (Flux maupun native) memakai token teks utama. */
+:is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]) {
+    color: var(--sanmal-text-primary);
+}
+
+/* Kontrol form memakai token teks utama, bukan warna sekunder dari pemetaan dialect. */
+html [data-flux-control].sanmal-control-text {
+    color: var(--sanmal-text-primary) !important;
+}
+
+
+/* Theme colors switch atomically; only focus elevation animates on shared controls. */
+/* data-flux-control is verified against the locked Flux 2.20.1 source. */
+[data-flux-control] {
+    transition: box-shadow 150ms ease;
+}
+
+:is(input, textarea, select)[data-flux-control]:hover:not(:disabled):not([readonly]) {
+    background-color: var(--sanmal-surface-secondary);
+}
+
+:is(input, textarea)[data-flux-control]::placeholder {
+    color: var(--sanmal-text-muted) !important;
+    opacity: 1;
+}
+
+select[data-flux-select-native]:has(option.placeholder:checked) {
+    color: var(--sanmal-text-muted) !important;
+}
+
+[data-flux-control]:disabled {
+    cursor: not-allowed;
+}
+
+input[data-flux-control][readonly],
+textarea[data-flux-control][readonly] {
+    background-color: var(--sanmal-surface-inset);
+    cursor: text;
+}
+
+[data-flux-checkbox][data-invalid] {
+    outline: 2px solid var(--sanmal-danger-text);
+    outline-offset: 2px;
+}
+
+[data-flux-checkbox] {
+    --color-accent: var(--sanmal-checkbox-checked-bg);
+    --color-accent-content: var(--sanmal-checkbox-checked-bg);
+    --color-accent-foreground: var(--sanmal-checkbox-checked-fg);
+}
+
+[data-flux-checkbox-indicator] {
+    background-color: var(--sanmal-surface-primary);
+    border-color: var(--sanmal-checkbox-border);
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+[data-flux-checkbox][data-checked] [data-flux-checkbox-indicator],
+[data-flux-checkbox][data-indeterminate] [data-flux-checkbox-indicator] {
+    background-color: var(--sanmal-checkbox-checked-bg) !important;
+    border-color: var(--sanmal-checkbox-checked-bg) !important;
+}
+
+[data-flux-checkbox][data-checked] [data-flux-checkbox-indicator] > svg:first-child {
+    display: block;
+    color: var(--sanmal-checkbox-checked-fg);
+}
+
+.auth-login-form [data-flux-error] {
+    margin-top: -0.25rem;
+    @apply !text-xs !leading-5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-control],
+    [data-flux-checkbox-indicator] {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
+/* Native date/time controls must use the same foreground as the surface they sit on.
+   This styles the input fields and WebKit date segments; the browser-owned popup
+   calendar remains platform-controlled. */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"] {
+    color: var(--sanmal-text-primary);
+    color-scheme: light;
+    accent-color: var(--color-sanmal-brand-blue);
+}
+
+.dark :is(input[type="date"], input[type="datetime-local"], input[type="time"], input[type="month"]) {
+    color-scheme: dark;
+    accent-color: var(--sanmal-focus);
+}
+
+input[type="date"]::-webkit-datetime-edit,
+input[type="datetime-local"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit,
+input[type="month"]::-webkit-datetime-edit {
+    color: var(--sanmal-text-primary);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: .8;
+}
+
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-offset-2;
+    --tw-ring-color: var(--sanmal-focus);
+    --tw-ring-offset-color: var(--color-sanmal-surface-primary);
+}
+
+.dark :is(input, textarea, select):focus[data-flux-control] {
+    --tw-ring-offset-color: var(--color-sanmal-surface-primary-dark);
+}
+
+
+@layer components {
+    [data-flux-button] {
+        transition:
+            background-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            border-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            color 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [data-flux-button]:not(:disabled, [disabled]),
+    .sanmal-button-primary:not(:disabled, [disabled]),
+    .sanmal-button-secondary:not(:disabled, [disabled]),
+    .sanmal-button-outline-danger:not(:disabled, [disabled]),
+    .sanmal-button-danger:not(:disabled, [disabled]),
+    .sanmal-button-ghost:not(:disabled, [disabled]),
+    .sanmal-button-ghost-danger:not(:disabled, [disabled]) {
+        cursor: pointer;
+    }
+
+    [data-flux-button][data-loading],
+    [data-flux-button][data-flux-loading] {
+        cursor: progress;
+    }
+
+    .sanmal-button-primary {
+        background-color: var(--color-sanmal-brand-blue) !important;
+        border-color: var(--color-sanmal-brand-blue) !important;
+        color: var(--sanmal-button-primary-foreground) !important;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(14 59 107 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.14);
+    }
+
+    .sanmal-button-primary:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-blue-dark) !important;
+        border-color: var(--color-sanmal-brand-blue-dark) !important;
+        box-shadow: 0 3px 8px -2px rgb(14 59 107 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.18);
+    }
+
+    .dark .sanmal-button-primary {
+        background-color: var(--color-sanmal-brand-blue) !important;
+        border-color: var(--color-sanmal-brand-blue) !important;
+        color: var(--sanmal-button-primary-foreground) !important;
+    }
+
+    .dark .sanmal-button-primary:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-blue-dark) !important;
+        border-color: var(--color-sanmal-brand-blue-dark) !important;
+        box-shadow: 0 3px 10px -2px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.16);
+    }
+
+    .sanmal-button-primary:focus-visible,
+    .sanmal-button-secondary:focus-visible,
+    .sanmal-button-outline-danger:focus-visible,
+    .sanmal-button-danger:focus-visible,
+    .sanmal-button-ghost:focus-visible,
+    .sanmal-button-ghost-danger:focus-visible,
+    .sanmal-status-pill:focus-visible {
+        outline: 2px solid var(--sanmal-focus) !important;
+        outline-offset: 2px;
+    }
+
+    .sanmal-button-primary:disabled,
+    .sanmal-button-primary[disabled],
+    .sanmal-button-secondary:disabled,
+    .sanmal-button-secondary[disabled],
+    .sanmal-button-outline-danger:disabled,
+    .sanmal-button-outline-danger[disabled],
+    .sanmal-button-danger:disabled,
+    .sanmal-button-danger[disabled],
+    .sanmal-button-ghost:disabled,
+    .sanmal-button-ghost[disabled],
+    .sanmal-button-ghost-danger:disabled,
+    .sanmal-button-ghost-danger[disabled] {
+        cursor: not-allowed !important;
+        opacity: 0.52;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    /* Inactive secondary actions use a light surface and navy label, distinct from the solid navy primary action. */
+
+    .sanmal-button-secondary {
+        background-color: var(--color-sanmal-surface-primary) !important;
+        border-color: var(--sanmal-control-border) !important;
+        color: var(--sanmal-link) !important;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(15 35 55 / 0.06);
+    }
+
+    .sanmal-button-secondary:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-secondary) !important;
+        border-color: var(--color-sanmal-brand-blue) !important;
+        color: var(--color-sanmal-brand-blue-dark) !important;
+        box-shadow: 0 1px 3px rgb(14 59 107 / 0.12);
+    }
+
+    .dark .sanmal-button-secondary {
+        background-color: transparent !important;
+        border-color: var(--sanmal-control-border) !important;
+        color: var(--sanmal-text-primary) !important;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
+    }
+
+    .dark .sanmal-button-secondary:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-elevated-dark) !important;
+        border-color: var(--sanmal-focus) !important;
+        color: var(--sanmal-text-primary) !important;
+    }
+
+    .sanmal-button-outline-danger {
+        background-color: var(--color-sanmal-surface-primary) !important;
+        border-color: var(--sanmal-danger-text) !important;
+        color: var(--sanmal-danger-text) !important;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(15 35 55 / 0.06);
+    }
+
+    .sanmal-button-outline-danger:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-danger-surface) !important;
+        border-color: var(--sanmal-danger-text) !important;
+        color: var(--sanmal-danger-text) !important;
+    }
+
+    .dark .sanmal-button-outline-danger {
+        background-color: transparent !important;
+    }
+
+    /* Ghost actions stay visually quiet until hover/focus, while retaining a shared theme-aware contract. */
+    .sanmal-button-ghost {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        color: var(--sanmal-text-secondary) !important;
+        font-weight: 500;
+    }
+
+    .sanmal-button-ghost:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-secondary) !important;
+        color: var(--sanmal-text-primary) !important;
+    }
+
+    .dark .sanmal-button-ghost:hover:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-elevated-dark) !important;
+        color: var(--sanmal-text-primary) !important;
+    }
+
+    .sanmal-button-ghost-danger {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        color: var(--sanmal-danger-text) !important;
+        font-weight: 500;
+    }
+
+    .sanmal-button-ghost-danger:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-danger-surface) !important;
+        color: var(--sanmal-danger-text) !important;
+    }
+
+    /* Keep secondary actions neutral; reserve yellow for the narrow brand accent line. */
+
+    .sanmal-button-danger {
+        background-color: var(--sanmal-button-danger-background) !important;
+        border-color: var(--sanmal-button-danger-background) !important;
+        color: var(--sanmal-button-danger-foreground) !important;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(127 29 29 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.14);
+    }
+
+    .sanmal-button-danger:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-button-danger-hover) !important;
+        border-color: var(--sanmal-button-danger-hover) !important;
+        box-shadow: 0 3px 8px -2px rgb(127 29 29 / 0.32), inset 0 1px 0 rgb(255 255 255 / 0.16);
+    }
+
+    .dark .sanmal-button-danger {
+        background-color: var(--sanmal-button-danger-background) !important;
+        border-color: var(--sanmal-button-danger-background) !important;
+    }
+
+    .dark .sanmal-button-danger:hover:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-button-danger-hover) !important;
+        border-color: var(--sanmal-button-danger-hover) !important;
+    }
+
+    /* Pressed feedback uses an inset surface and micro compression, never an upward lift or layout shift. */
+    .sanmal-button-primary:active:not(:disabled, [disabled]),
+    .sanmal-button-secondary:active:not(:disabled, [disabled]),
+    .sanmal-button-outline-danger:active:not(:disabled, [disabled]),
+    .sanmal-button-danger:active:not(:disabled, [disabled]),
+    .sanmal-button-ghost:active:not(:disabled, [disabled]),
+    .sanmal-button-ghost-danger:active:not(:disabled, [disabled]) {
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.16);
+        transform: scale(0.985);
+    }
+
+    .sanmal-button-primary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-blue-deep) !important;
+        border-color: var(--color-sanmal-brand-blue-deep) !important;
+    }
+
+    .dark .sanmal-button-primary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-brand-blue-deep) !important;
+        border-color: var(--color-sanmal-brand-blue-deep) !important;
+    }
+
+    .sanmal-button-secondary:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-inset) !important;
+    }
+
+    .dark .sanmal-button-secondary:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-elevated-dark) !important;
+    }
+
+    .sanmal-button-outline-danger:active:not(:disabled, [disabled]),
+    .sanmal-button-ghost-danger:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-danger-surface) !important;
+    }
+
+    .sanmal-button-danger:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-button-danger-active) !important;
+        border-color: var(--sanmal-button-danger-active) !important;
+    }
+
+    .dark .sanmal-button-danger:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-button-danger-active) !important;
+        border-color: var(--sanmal-button-danger-active) !important;
+    }
+
+    .sanmal-button-ghost:active:not(:disabled, [disabled]) {
+        background-color: var(--sanmal-surface-inset) !important;
+    }
+
+    .dark .sanmal-button-ghost:active:not(:disabled, [disabled]) {
+        background-color: var(--color-sanmal-surface-elevated-dark) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-flux-button],
+        .sanmal-button-primary,
+        .sanmal-button-secondary,
+        .sanmal-button-outline-danger,
+        .sanmal-button-danger,
+        .sanmal-button-ghost,
+        .sanmal-button-ghost-danger {
+            transition-duration: 0.01ms !important;
+            transition-delay: 0ms !important;
+            transform: none !important;
+        }
+    }
+}
+
+/* Filter pill status (admin): accent mengikuti status.
+   Dipakai pada elemen <a> polos, bukan x-ui.button variant ghost: aturan
+   .sanmal-button-ghost memakai background/border !important dan memenangkan
+   kaskade atas utilitas Tailwind, sehingga tint tak pernah terpakai. */
+.sanmal-status-pill {
+    --sanmal-pill-accent: var(--color-sanmal-brand-blue);
+    --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 15%, transparent);
+    background-color: var(--sanmal-pill-surface) !important;
+    border: 1px solid var(--sanmal-pill-accent) !important;
+    color: var(--sanmal-text-primary) !important;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.sanmal-status-pill:hover:not(:disabled, [disabled]) {
+    --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 25%, transparent);
+}
+
+.sanmal-status-pill--pending { --sanmal-pill-accent: var(--color-sanmal-brand-yellow); }
+.sanmal-status-pill--approved { --sanmal-pill-accent: var(--color-sanmal-success); }
+.sanmal-status-pill--rejected { --sanmal-pill-accent: var(--color-sanmal-danger); }
+
+.dark .sanmal-status-pill {
+    --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 35%, transparent);
+    color: var(--sanmal-button-primary-foreground) !important;
+}
+
+.dark .sanmal-status-pill:hover:not(:disabled, [disabled]) {
+    --sanmal-pill-surface: color-mix(in srgb, var(--sanmal-pill-accent) 45%, transparent);
+}
+
+.dark .sanmal-status-pill--pending { --sanmal-pill-accent: var(--color-sanmal-warning-text); }
+.dark .sanmal-status-pill--approved { --sanmal-pill-accent: var(--color-sanmal-success-text); }
+.dark .sanmal-status-pill--rejected { --sanmal-pill-accent: var(--color-sanmal-danger-text); }
+
+/* Compatibility shim: views still use text-sanmal-{success,warning,danger,info} for small text
+   (for example admin dashboard metrics). The raw fills fail 4.5:1 as text (dark danger 2.31:1,
+   dark warning 3.23:1, light warning 4.26:1), so route the text utilities to the AA-safe *-text tokens.
+   Remove once those views use text-sanmal-*-text directly (F4/F5). Fills (bg-, border-, ring-) are unaffected.
+   Deliberately NOT inside @layer: Tailwind emits its own text-sanmal-* utilities into the utilities layer,
+   and unlayered CSS always beats layered CSS, so the result does not depend on source order. */
+.text-sanmal-success { color: var(--sanmal-success-text); }
+.text-sanmal-warning { color: var(--sanmal-warning-text); }
+.text-sanmal-danger { color: var(--sanmal-danger-text); }
+.text-sanmal-info { color: var(--sanmal-info-text); }
+
+/* Legacy neutral utility compatibility for every authenticated page.
+   These aliases keep older admin/employee views on the SanMal semantic palette
+   while touched templates migrate to explicit tokens. Status colors are untouched. */
+.dialect-admin .text-zinc-900,
+.dialect-employee .text-zinc-900,
+.dialect-admin .text-zinc-800,
+.dialect-employee .text-zinc-800 { color: var(--sanmal-text-primary) !important; }
+.dialect-admin .text-zinc-700:not([data-flux-control]),
+.dialect-employee .text-zinc-700:not([data-flux-control]) { color: var(--sanmal-text-secondary) !important; }
+.dialect-admin .text-zinc-600:not([data-flux-control]),
+.dialect-employee .text-zinc-600:not([data-flux-control]) { color: var(--sanmal-text-secondary) !important; }
+.dialect-admin .text-zinc-500:not([data-flux-control]),
+.dialect-employee .text-zinc-500:not([data-flux-control]),
+.dialect-admin .text-zinc-400:not([data-flux-control]),
+.dialect-employee .text-zinc-400:not([data-flux-control]) { color: var(--sanmal-text-muted) !important; }
+
+.dialect-admin .bg-zinc-50,
+.dialect-employee .bg-zinc-50,
+.dialect-admin .bg-zinc-100,
+.dialect-employee .bg-zinc-100 { background-color: var(--color-sanmal-surface-secondary) !important; }
+.dialect-admin .bg-white,
+.dialect-employee .bg-white { background-color: var(--color-sanmal-surface-card) !important; }
+
+.dialect-admin .border-zinc-100:not([data-flux-control]),
+.dialect-employee .border-zinc-100:not([data-flux-control]),
+.dialect-admin .border-zinc-200:not([data-flux-control]),
+.dialect-employee .border-zinc-200:not([data-flux-control]),
+.dialect-admin .divide-zinc-100,
+.dialect-employee .divide-zinc-100 { border-color: var(--color-sanmal-border) !important; }
+
+.dialect-admin .hover\:bg-zinc-50:hover,
+.dialect-employee .hover\:bg-zinc-50:hover,
+.dialect-admin .hover\:bg-zinc-100:hover,
+.dialect-employee .hover\:bg-zinc-100:hover { background-color: var(--color-sanmal-surface-secondary) !important; }
+.dialect-admin .text-blue-700,
+.dialect-employee .text-blue-700 { color: var(--color-sanmal-brand-blue) !important; }
+.dialect-admin .focus-visible\:outline-blue-600:focus-visible,
+.dialect-employee .focus-visible\:outline-blue-600:focus-visible { outline-color: var(--color-sanmal-brand-blue) !important; }
+
+/* Legacy neutral aliases must resolve to dark semantic surfaces, not remain light. */
+.dark .dialect-admin .bg-zinc-50,
+.dark .dialect-employee .bg-zinc-50,
+.dark .dialect-admin .bg-zinc-100,
+.dark .dialect-employee .bg-zinc-100 { background-color: var(--color-sanmal-surface-secondary-dark) !important; }
+
+.dark .dialect-admin .bg-white,
+.dark .dialect-employee .bg-white { background-color: var(--color-sanmal-surface-card-dark) !important; }
+
+.dark .dialect-admin .hover\:bg-zinc-50:hover,
+.dark .dialect-employee .hover\:bg-zinc-50:hover,
+.dark .dialect-admin .hover\:bg-zinc-100:hover,
+.dark .dialect-employee .hover\:bg-zinc-100:hover { background-color: var(--color-sanmal-surface-elevated-dark) !important; }
+
+.dark .dialect-admin .text-blue-700,
+.dark .dialect-employee .text-blue-700 { color: var(--sanmal-focus) !important; }
+
+.dark .dialect-admin .focus-visible\:outline-blue-600:focus-visible,
+.dark .dialect-employee .focus-visible\:outline-blue-600:focus-visible { outline-color: var(--sanmal-focus) !important; }
+
+/* Dark mode: deep brand blue is a fill (tombol utama, chip aktif), bukan warna teks —
+   di atas permukaan gelap ia hanya 1.58:1. Teks/tautan memakai varian biru muda. */
+.dark .text-sanmal-brand-blue,
+.dark .hover\:text-sanmal-brand-blue:hover,
+.dark .group:hover .group-hover\:text-sanmal-brand-blue {
+    color: var(--color-sanmal-brand-blue-light);
+}
+
+/* Metrik statis memakai permukaan panel biasa; warna status dibawa oleh ikon dan nilai. */
+.sanmal-metric {
+    transition: none;
+}
+
+.sanmal-metric--brand {
+    --sanmal-metric-accent: var(--color-sanmal-brand-blue);
+}
+
+.sanmal-metric--neutral {
+    --sanmal-metric-accent: var(--color-sanmal-text-muted);
+}
+
+.sanmal-metric--success {
+    --sanmal-metric-accent: var(--color-sanmal-success);
+}
+
+.sanmal-metric--warning {
+    --sanmal-metric-accent: var(--color-sanmal-warning);
+}
+
+.sanmal-metric--pending {
+    --sanmal-metric-accent: var(--color-sanmal-brand-yellow);
+}
+
+.sanmal-metric--danger {
+    --sanmal-metric-accent: var(--color-sanmal-danger);
+}
+
+.sanmal-metric--info {
+    --sanmal-metric-accent: var(--color-sanmal-info);
+}
+
+.sanmal-metric .sanmal-metric-label {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.sanmal-metric .sanmal-metric-value {
+    color: var(--sanmal-text-primary);
+}
+
+.sanmal-metric--success .sanmal-metric-value {
+    color: var(--sanmal-success-text);
+}
+
+.sanmal-metric--warning .sanmal-metric-value {
+    color: var(--sanmal-warning-text);
+}
+
+.sanmal-metric--danger .sanmal-metric-value {
+    color: var(--sanmal-danger-text);
+}
+
+.sanmal-metric--info .sanmal-metric-value {
+    color: var(--sanmal-info-text);
+}
+
+.sanmal-metric--pending .sanmal-metric-value {
+    color: var(--sanmal-brand-yellow-deep);
+}
+
+/* Warna ikon label mengikuti nada status kartu. Brand & pending dipetakan ke
+   varian yang lolos 3:1 sebagai graphical object di light maupun dark. */
+.sanmal-metric .sanmal-metric-label > svg {
+    color: var(--sanmal-metric-accent, var(--color-sanmal-brand-blue));
+}
+
+.sanmal-metric--pending .sanmal-metric-label > svg {
+    color: var(--sanmal-brand-yellow-deep);
+}
+
+body.dark .sanmal-metric--brand .sanmal-metric-label > svg {
+    color: var(--color-sanmal-brand-blue-light);
+}
+
+body.dark .sanmal-metric--success .sanmal-metric-label > svg {
+    color: var(--sanmal-success-text);
+}
+
+body.dark .sanmal-metric--warning .sanmal-metric-label > svg,
+body.dark .sanmal-metric--pending .sanmal-metric-label > svg {
+    color: var(--sanmal-warning-text);
+}
+
+body.dark .sanmal-metric--danger .sanmal-metric-label > svg {
+    color: var(--sanmal-danger-text);
+}
+
+body.dark .sanmal-metric--info .sanmal-metric-label > svg {
+    color: var(--sanmal-info-text);
+}
+
+body.dark .sanmal-metric--neutral .sanmal-metric-label > svg {
+    color: var(--sanmal-text-muted);
+}
+
+/* Badges are compact, non-interactive status pills so they never look like clickable buttons. */
+.sanmal-badge-dialect {
+    cursor: default;
+    border-radius: 9999px !important;
+    border: 1px solid transparent;
+    padding: 0.1875rem 0.5625rem !important;
+    font-size: 0.75rem !important;
+    line-height: 1rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em;
+    box-shadow: none !important;
+}
+
+.sanmal-badge-dialect.sanmal-badge-sm {
+    padding: 0.125rem 0.4375rem !important;
+    font-size: 0.75rem !important;
+    line-height: 1rem !important;
+}
+
+.sanmal-badge-dialect.sanmal-badge-lg {
+    padding: 0.25rem 0.6875rem !important;
+    font-size: 0.75rem !important;
+    line-height: 1.125rem !important;
+}
+
+.sanmal-badge-dialect svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+}
+
+/* Semantic badge colors: soft surfaces with readable foregrounds */
+.sanmal-badge-success { background-color: var(--sanmal-success-surface) !important; color: var(--sanmal-success-text) !important; }
+.sanmal-badge-warning { background-color: var(--sanmal-warning-surface) !important; color: var(--sanmal-warning-text) !important; }
+.sanmal-badge-danger { background-color: var(--sanmal-danger-surface) !important; color: var(--sanmal-danger-text) !important; }
+.sanmal-badge-info { background-color: var(--sanmal-info-surface) !important; color: var(--sanmal-info-text) !important; }
+.sanmal-badge-neutral { background-color: var(--sanmal-neutral-surface) !important; color: var(--sanmal-neutral-text) !important; }
+
+/* Admin dialect: soft semantic tint paired with a hairline edge (not a heavy 1px button outline). */
+.dialect-admin .sanmal-badge-dialect.sanmal-badge-success { background-color: var(--sanmal-success-surface) !important; color: var(--sanmal-success-text) !important; border-color: color-mix(in srgb, var(--sanmal-success-text) 24%, transparent) !important; }
+.dialect-admin .sanmal-badge-dialect.sanmal-badge-warning { background-color: var(--sanmal-warning-surface) !important; color: var(--sanmal-warning-text) !important; border-color: color-mix(in srgb, var(--sanmal-warning-text) 24%, transparent) !important; }
+.dialect-admin .sanmal-badge-dialect.sanmal-badge-danger { background-color: var(--sanmal-danger-surface) !important; color: var(--sanmal-danger-text) !important; border-color: color-mix(in srgb, var(--sanmal-danger-text) 24%, transparent) !important; }
+.dialect-admin .sanmal-badge-dialect.sanmal-badge-info { background-color: var(--sanmal-info-surface) !important; color: var(--sanmal-info-text) !important; border-color: color-mix(in srgb, var(--sanmal-info-text) 24%, transparent) !important; }
+.dialect-admin .sanmal-badge-dialect.sanmal-badge-neutral { background-color: var(--sanmal-neutral-surface) !important; color: var(--sanmal-text-secondary) !important; border-color: color-mix(in srgb, var(--sanmal-text-muted) 26%, transparent) !important; }
+
+
+
+
+/* Flux menu panel and keyboard focus use SanMal's semantic surface/focus tokens. */
+[data-flux-menu] {
+    background-color: var(--sanmal-surface-card) !important;
+    border-color: var(--sanmal-border) !important;
+}
+
+[data-flux-menu-item] {
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+[data-flux-menu-item]:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-menu-item] {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
+
+/* Shared shell, pagination, and feedback interaction contracts. */
+[data-flux-pagination] :is(a, button):focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+.sanmal-sidebar-item[data-flux-sidebar-item]:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+[data-flux-toast-dialog] > div {
+    background-color: var(--sanmal-surface-card) !important;
+    border-color: var(--sanmal-border) !important;
+}
+
+@media (pointer: coarse) {
+    [data-flux-button] {
+        min-height: 44px;
+    }
+
+    [data-flux-pagination] :is(a, button, [aria-disabled="true"]) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    [data-flux-menu-item] {
+        min-height: 44px;
+    }
+
+    [data-flux-toast-dialog] ui-close button,
+    [data-flux-toast-dialog] [data-flux-toast-action-button],
+    [data-flux-toast-dialog] [data-flux-toast-action-link] {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Keep Flux sidebar navigation icons visually consistent in expanded and collapsed states. */
+[data-flux-sidebar-item] svg {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+    flex: 0 0 1.25rem;
+}
+
+
+.dialect-employee {
+    --sanmal-surface-page: var(--sanmal-employee-surface-page-light);
+    --sanmal-border: var(--sanmal-employee-border-light);
+    --sanmal-dialect-radius: .875rem;
+    --sanmal-dialect-radius-lg: 1rem;
+    /* Interface typography inherits from :root. Numeric data opts into
+       .sanmal-numeric; IBM Plex Mono remains available only through the generic mono utility. */
+}
+
+/* Numeric data uses IBM Plex Sans with stable-width digits for metrics, times, durations, and identifiers. */
+.sanmal-numeric {
+    font-family: var(--sanmal-font-numeric);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Employee's light dialect defaults must not override the active dark appearance. */
+.dark .dialect-employee {
+    --sanmal-surface-page: var(--color-sanmal-surface-page-dark);
+    --sanmal-border: var(--color-sanmal-border-dark);
+}
+
+.dialect-admin,
+.dialect-employee {
+    font-family: var(--sanmal-font-body);
+}
+
+/* Selected and primary controls use navy in both dialects. Yellow is reserved for small
+   accent details, never a button fill paired with white text. */
+.dialect-admin {
+    --color-accent: #0e3b6b;
+    --color-accent-content: #0e3b6b;
+    --color-accent-foreground: #ffffff;
+
+    /* Layered shadows for modern non-template surfaces */
+    --shadow-sanmal-card: 0 2px 14px -3px rgba(14, 59, 107, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+    --shadow-sanmal-hover: 0 10px 28px -4px rgba(14, 59, 107, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-sanmal-dock: 0 12px 36px -6px rgba(14, 59, 107, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.dark .dialect-admin {
+    --color-accent: #8ab4e8;
+    --color-accent-content: #8ab4e8;
+    --color-accent-foreground: #0c1520;
+}
+
+/* Sidebar scrollbar suppression across all engines */
+[data-flux-sidebar],
+.no-scrollbar {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+
+[data-flux-sidebar]::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+[data-flux-sidebar] {
+    transition: width 250ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Sidebar navigation inactive labels */
+.sanmal-sidebar-item[data-flux-sidebar-item] {
+    color: var(--sanmal-text-sidebar) !important;
+    border-radius: var(--sanmal-sidebar-item-radius) !important;
+}
+
+/* Consistent hover background & typography on inactive items */
+body .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
+    background-color: rgba(255, 255, 255, 0.55) !important;
+    color: var(--sanmal-text-primary) !important;
+}
+
+.dark body .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+
+/* Active sidebar item — soft theme-aware surface; icon and label share one semantic foreground. */
+body .sanmal-sidebar-item.sanmal-sidebar-active,
+body .sanmal-sidebar-item.sanmal-sidebar-active:hover,
+body .sanmal-sidebar-item.sanmal-sidebar-active:focus-visible {
+    background-color: var(--sanmal-sidebar-active-bg) !important;
+    color: var(--sanmal-sidebar-active-fg) !important;
+    font-weight: 600;
+    border-radius: var(--sanmal-sidebar-item-radius) !important;
+    border-left: 0 !important;
+    box-shadow: 0 1px 3px rgba(14, 59, 107, 0.08);
+}
+
+body .sanmal-sidebar-item[data-flux-sidebar-item] {
+    transition: color 150ms ease, background-color 150ms ease;
+}
+
+/* Collapsed rail icon centering & container rounding */
+[data-flux-sidebar-collapsed-desktop] .sanmal-sidebar-item[data-flux-sidebar-item] {
+    justify-content: flex-start !important;
+    width: 2.5rem !important;
+    padding-inline: 0.75rem 0 !important;
+    margin-block: 1px !important;
+    border-radius: 0.625rem !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] .sanmal-sidebar-item:not(.sanmal-sidebar-active)[data-flux-sidebar-item]:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body .sanmal-sidebar-item.sanmal-sidebar-active :is(svg, [data-flux-icon]) {
+    color: inherit !important;
+}
+
+/* Consistent hover for header buttons (theme toggle & collapse) */
+[data-flux-sidebar] [data-flux-sidebar-collapse] button,
+[data-flux-sidebar] [data-test="sidebar-theme-toggle"] {
+    border-radius: var(--sanmal-sidebar-item-radius) !important;
+    transition: color 150ms ease, background-color 150ms ease !important;
+}
+
+[data-flux-sidebar] [data-flux-sidebar-collapse] button:hover,
+[data-flux-sidebar] [data-test="sidebar-theme-toggle"]:hover {
+    background-color: rgba(255, 255, 255, 0.55) !important;
+    color: var(--sanmal-text-primary) !important;
+}
+
+.dark [data-flux-sidebar] [data-flux-sidebar-collapse] button:hover,
+.dark [data-flux-sidebar] [data-test="sidebar-theme-toggle"]:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] {
+    width: 2.5rem !important;
+    height: 2rem !important;
+    transform: translateX(4px);
+}
+
+[data-flux-sidebar-collapse] {
+    transition: transform 250ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+[data-flux-sidebar-collapse] button {
+    width: 2.5rem !important;
+    height: 2rem !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button {
+    border-radius: 0.625rem !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button svg {
+    color: inherit !important;
+    transform: translateX(3px);
+}
+
+[data-flux-sidebar-collapse] button svg {
+    transform: translateX(0);
+    transition: transform 250ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-flux-sidebar-collapsed-desktop] [data-flux-sidebar-collapse] button:focus-visible {
+    outline: 2px solid var(--sanmal-focus) !important;
+    outline-offset: 2px;
+}
+
+/* Standalone text links are explicit opt-ins; navigation and button-like links stay untouched. */
+.sanmal-link {
+    color: var(--sanmal-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.18em;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.sanmal-link:hover {
+    color: var(--sanmal-link-hover);
+    text-decoration-color: currentColor;
+}
+
+.sanmal-link:focus-visible {
+    border-radius: 0.125rem;
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-sidebar],
+    body .sanmal-sidebar-item[data-flux-sidebar-item],
+    [data-flux-sidebar-collapse],
+    [data-flux-sidebar-collapse] button svg {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+
+    .sanmal-link {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
+
+/* Shared pagination: explicit separators and a high-contrast current-page state.
+   Cover both Flux table pagination and Livewire's standard pagination links. */
+[data-flux-pagination] {
+    border-top: 1px solid var(--color-sanmal-border) !important;
+}
+
+[data-flux-pagination] :is(a, button) {
+    border: 1px solid var(--color-sanmal-border) !important;
+    color: var(--sanmal-text-secondary) !important;
+}
+
+[data-flux-pagination] :is(a, button)[aria-current="page"],
+[data-flux-pagination] [aria-current="page"] {
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: var(--color-accent-foreground) !important;
+}
+
+[data-flux-pagination] [aria-current="page"] * {
+    color: inherit !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] :is(a, button, span[aria-current="page"]) {
+    border-color: var(--color-sanmal-border) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] :is(a, button) {
+    color: var(--sanmal-text-secondary) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] {
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: var(--color-accent-foreground) !important;
+}
+
+nav[role="navigation"][aria-label*="Pagination"] [aria-current="page"] * {
+    color: inherit !important;
+}
+
+/* Shared attendance calendar states. Week strip, monthly picker, and Flatpickr share the
+   same brand tokens; never chain through --color-accent (Flux redefines it in dark mode). */
+.attendance-calendar__week-day,
+.attendance-calendar__month-day {
+    color: var(--sanmal-text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.attendance-calendar__week-day:hover:not(.is-selected):not(:disabled),
+.attendance-calendar__month-day:hover:not(.is-selected):not(:disabled) {
+    color: var(--sanmal-text-primary);
+    background: var(--attendance-calendar-hover);
+}
+
+.attendance-calendar__week-day.is-selected,
+.attendance-calendar__month-day.is-selected {
+    color: var(--attendance-calendar-selected-text);
+    background: var(--attendance-calendar-selected);
+    border-color: var(--attendance-calendar-selected);
+}
+
+.attendance-calendar__week-day.is-selected:hover,
+.attendance-calendar__month-day.is-selected:hover {
+    color: var(--attendance-calendar-selected-text);
+    background: var(--attendance-calendar-selected);
+    border-color: var(--attendance-calendar-selected);
+}
+
+.attendance-calendar__week-day.is-today:not(.is-selected),
+.attendance-calendar__month-day.is-today:not(.is-selected) {
+    box-shadow: inset 0 0 0 1px var(--sanmal-focus);
+}
+
+.attendance-calendar__week-day:focus-visible,
+.attendance-calendar__month-day:focus-visible {
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 2px;
+}
+
+.attendance-calendar__week-day-label {
+    color: var(--sanmal-text-muted);
+}
+
+.attendance-calendar__week-day-label.is-selected {
+    color: inherit;
+    opacity: .88;
+}
+
+.attendance-calendar__month-day.is-outside-month:not(.is-selected) {
+    color: var(--sanmal-text-muted);
+}
+
+.attendance-calendar__week-day:disabled,
+.attendance-calendar__month-day:disabled {
+    cursor: not-allowed;
+    opacity: .4;
+}
+
+/* Employee attendance Flatpickr prototype. The calendar is rendered outside the
+   component root, so the adapter adds this stable class through Flatpickr onReady. */
+.flatpickr-calendar.attendance-date-picker__calendar {
+    color-scheme: light;
+    background: var(--sanmal-surface-card);
+    border: 1px solid var(--sanmal-border);
+    border-radius: 1rem;
+    box-shadow: 0 14px 36px rgb(15 35 55 / 0.14);
+    color: var(--sanmal-text-primary);
+    font-family: var(--sanmal-font-body);
+    overflow: hidden;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-months,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-weekdays {
+    background: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-current-month,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-monthDropdown-months,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-weekday {
+    color: var(--sanmal-text-primary);
+    fill: currentColor;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-monthDropdown-months,
+.flatpickr-calendar.attendance-date-picker__calendar .numInput {
+    font-weight: 600;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month {
+    color: var(--sanmal-text-secondary);
+    fill: currentColor;
+    border-radius: .5rem;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:hover,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:hover {
+    background: var(--attendance-calendar-hover);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day {
+    position: relative;
+    color: var(--sanmal-text-secondary);
+    border-radius: .625rem;
+    max-width: 39px;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:hover,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:focus {
+    background: var(--attendance-calendar-hover);
+    border-color: var(--sanmal-border);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.today {
+    border-color: var(--sanmal-focus);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:hover,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:focus {
+    background: var(--attendance-calendar-selected);
+    border-color: var(--attendance-calendar-selected);
+    color: var(--attendance-calendar-selected-text);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.flatpickr-disabled,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.prevMonthDay,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.nextMonthDay {
+    color: var(--sanmal-text-muted);
+    opacity: .58;
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:focus-visible,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:focus-visible,
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:focus-visible {
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 2px;
+}
+
+.attendance-date-picker__marker {
+    position: absolute;
+    inset-inline-start: 50%;
+    bottom: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--sanmal-text-muted);
+    box-shadow: 0 0 0 1px var(--sanmal-surface-card), 0 1px 2px rgb(15 35 55 / 0.18);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.attendance-date-picker__marker.is-present {
+    background: var(--color-sanmal-success);
+}
+
+.attendance-date-picker__marker.is-review {
+    background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__marker.is-permission {
+    background: var(--color-sanmal-info);
+}
+
+.attendance-date-picker__marker.is-leave {
+    background: var(--color-sanmal-info);
+}
+
+.attendance-date-picker__marker.is-sick {
+    background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__marker.is-overtime {
+    background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__marker.is-none {
+    background: var(--sanmal-text-muted);
+}
+
+.flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected .attendance-date-picker__marker {
+    box-shadow: 0 0 0 1px var(--sanmal-surface-card), 0 1px 2px rgb(15 35 55 / 0.18);
+}
+
+/* The calendar is appended to <body>, so explicitly scope the dark palette here.
+   color-scheme also makes the native month selector and number controls match the theme. */
+.dark .flatpickr-calendar.attendance-date-picker__calendar {
+    color-scheme: dark;
+    background: var(--sanmal-surface-card);
+    border-color: var(--sanmal-border);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.36);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-months,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-weekdays {
+    background: var(--sanmal-surface-card);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-monthDropdown-months,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .numInput {
+    color: var(--sanmal-text-primary);
+    background-color: var(--sanmal-surface-card);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-prev-month:hover,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-next-month:hover {
+    background: var(--attendance-calendar-hover);
+    color: var(--sanmal-text-primary);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:hover,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day:focus {
+    background: var(--attendance-calendar-hover);
+    border-color: var(--sanmal-border);
+    color: var(--sanmal-text-primary);
+}
+
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:hover,
+.dark .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day.selected:focus {
+    background: var(--attendance-calendar-selected);
+    border-color: var(--attendance-calendar-selected);
+    color: var(--attendance-calendar-selected-text);
+}
+
+
+
+@media (pointer: coarse) {
+    .flatpickr-calendar.attendance-date-picker__calendar .flatpickr-day {
+        min-height: 40px;
+        line-height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flatpickr-calendar.attendance-date-picker__calendar *,
+    .attendance-date-picker__marker,
+    .attendance-date-picker__prototype button {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+
+
+input[data-date-picker-input][readonly] {
+    background-color: var(--color-sanmal-surface-primary);
+    cursor: pointer;
+}
+
+.dark input[data-date-picker-input][readonly] {
+    background-color: var(--color-sanmal-surface-primary-dark);
+}
+
+input[data-date-picker-input][readonly]:disabled {
+    cursor: not-allowed;
+}
+
+input[data-date-picker-input][readonly]:hover:not(:disabled) {
+    background-color: var(--sanmal-surface-secondary);
+}
+
+/* Shared SanMal Flatpickr control for single dates and semantic ranges. */
+.flatpickr-calendar.sanmal-date-picker__calendar {
+    color-scheme: light;
+    width: min(312px, calc(100vw - 1rem));
+    max-width: calc(100vw - 1rem);
+    background: var(--sanmal-surface-card);
+    border: 1px solid var(--sanmal-border);
+    border-radius: var(--sanmal-dialect-radius-lg);
+    box-shadow: 0 14px 36px rgb(15 35 55 / 0.16);
+    color: var(--sanmal-text-primary);
+    font-family: var(--sanmal-font-body);
+    overflow: hidden;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar[popover]:not(:popover-open) {
+    display: none;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar::before,
+.flatpickr-calendar.sanmal-date-picker__calendar::after {
+    display: none;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-months,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-weekdays {
+    background: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-months {
+    padding: .375rem .375rem .125rem;
+    align-items: center;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-months .flatpickr-month {
+    height: 36px;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-current-month {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem;
+    padding: 0;
+    height: 36px;
+    font-size: .9375rem;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-current-month,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-weekday {
+    color: var(--sanmal-text-primary);
+    fill: currentColor;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months,
+.flatpickr-calendar.sanmal-date-picker__calendar .numInput {
+    font-weight: 600;
+    border-radius: .375rem;
+    padding: .25rem .375rem;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months:focus-visible,
+.flatpickr-calendar.sanmal-date-picker__calendar .numInputWrapper:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .numInputWrapper:focus-within {
+    background: var(--sanmal-surface-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .numInputWrapper {
+    width: 6.5ch;
+    border-radius: .375rem;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .numInputWrapper span.arrowUp:after {
+    border-bottom-color: var(--sanmal-text-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .numInputWrapper span.arrowDown:after {
+    border-top-color: var(--sanmal-text-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+    background-color: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-prev-month,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-next-month {
+    top: .375rem;
+    height: 36px;
+    width: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--sanmal-text-secondary);
+    fill: currentColor;
+    border-radius: .5rem;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-prev-month:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-next-month:hover {
+    background: var(--sanmal-surface-secondary);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-prev-month:hover svg,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-next-month:hover svg {
+    fill: currentColor;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-weekdays {
+    padding: 0 .375rem;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-days,
+.flatpickr-calendar.sanmal-date-picker__calendar .dayContainer {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .dayContainer {
+    padding: .25rem .375rem .375rem;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day {
+    color: var(--sanmal-text-secondary);
+    border-radius: .625rem;
+    max-width: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:focus,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.today:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.today:focus {
+    background: var(--sanmal-surface-secondary);
+    border-color: var(--sanmal-border);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.today:not(.selected):not(.startRange):not(.endRange) {
+    border-color: var(--sanmal-focus);
+    font-weight: 600;
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.selected,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.startRange,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.endRange,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.selected:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.startRange:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.endRange:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.selected:focus,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.startRange:focus,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.endRange:focus {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+    font-weight: 600;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.inRange,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.prevMonthDay.inRange,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.nextMonthDay.inRange,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.today.inRange {
+    background: var(--sanmal-surface-secondary);
+    border-color: transparent;
+    box-shadow: -3px 0 0 var(--sanmal-surface-secondary), 3px 0 0 var(--sanmal-surface-secondary);
+    color: var(--sanmal-text-primary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.flatpickr-disabled,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.prevMonthDay,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.nextMonthDay {
+    color: var(--sanmal-text-muted);
+    opacity: .58;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:focus-visible,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-prev-month:focus-visible,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-next-month:focus-visible,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months:focus-visible,
+.flatpickr-calendar.sanmal-date-picker__calendar .numInput.cur-year:focus-visible,
+.sanmal-date-picker__footer-btn:focus-visible {
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 2px;
+}
+
+.sanmal-date-picker__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .5rem .625rem;
+    border-top: 1px solid var(--sanmal-border);
+    background: var(--sanmal-surface-card);
+}
+
+.sanmal-date-picker__footer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: .25rem .625rem;
+    border-radius: .5rem;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: .75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sanmal-date-picker__footer-btn.is-today {
+    color: var(--color-accent);
+}
+
+.sanmal-date-picker__footer-btn.is-clear {
+    margin-inline-start: auto;
+    color: var(--sanmal-text-secondary);
+}
+
+.sanmal-date-picker__footer-btn.is-done {
+    margin-inline-start: auto;
+    color: var(--color-accent);
+}
+
+.sanmal-date-picker__footer-btn.is-clear + .sanmal-date-picker__footer-btn.is-done {
+    margin-inline-start: 0.25rem;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time {
+    border-top: 1px solid var(--sanmal-border);
+    background: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+    height: 44px;
+    max-height: 44px;
+    line-height: 44px;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time input.flatpickr-hour,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time input.flatpickr-minute {
+    background: transparent;
+    color: var(--sanmal-text-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .numInputWrapper:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time input:hover,
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time input:focus {
+    background: var(--sanmal-surface-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .flatpickr-time-separator {
+    color: var(--sanmal-text-secondary);
+    font-weight: 600;
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .numInputWrapper span.arrowUp::after {
+    border-bottom-color: var(--sanmal-text-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .numInputWrapper span.arrowDown::after {
+    border-top-color: var(--sanmal-text-secondary);
+}
+
+.flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time .numInputWrapper span:hover {
+    background: var(--sanmal-surface-secondary);
+}
+
+.sanmal-date-picker__footer-btn:hover:not(:disabled) {
+    background: var(--sanmal-surface-secondary);
+}
+
+.sanmal-date-picker__footer-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.dark .flatpickr-calendar.sanmal-date-picker__calendar {
+    color-scheme: dark;
+    background: var(--sanmal-surface-card);
+    border-color: var(--sanmal-border);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.36);
+}
+
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-months,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-weekdays,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .numInput,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-time,
+.dark .sanmal-date-picker__footer {
+    background: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+}
+
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+    background-color: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+}
+
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:hover,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day:focus,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.today:hover,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.today:focus {
+    background: var(--sanmal-surface-secondary);
+    border-color: var(--sanmal-border);
+    color: var(--sanmal-text-primary);
+}
+
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.selected,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.startRange,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.endRange,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.selected:hover,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.startRange:hover,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.endRange:hover,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.selected:focus,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.startRange:focus,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.endRange:focus {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+}
+
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.inRange,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.prevMonthDay.inRange,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.nextMonthDay.inRange,
+.dark .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day.today.inRange {
+    background: var(--sanmal-surface-secondary);
+    border-color: transparent;
+    box-shadow: -3px 0 0 var(--sanmal-surface-secondary), 3px 0 0 var(--sanmal-surface-secondary);
+    color: var(--sanmal-text-primary);
+}
+
+@media (pointer: coarse) {
+    .flatpickr-calendar.sanmal-date-picker__calendar .flatpickr-day {
+        min-height: 40px;
+        line-height: 40px;
+    }
+
+    .sanmal-date-picker__footer-btn {
+        min-height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flatpickr-calendar.sanmal-date-picker__calendar *,
+    .sanmal-date-picker__clear,
+    .sanmal-date-picker__footer-btn {
+        transition-duration: .01ms !important;
+        transition-delay: 0ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/* Alpine cloaking prevents conditional prototype/fallback markup from flashing before init. */
+[x-cloak] {
+    display: none !important;
+}
+
+/* Weekly presentation shares the exact status vocabulary used by the monthly markers. */
+.attendance-date-picker__week-marker {
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border: 1px solid var(--sanmal-surface-card);
+    border-radius: 999px;
+    background: var(--sanmal-text-muted);
+    box-shadow: 0 1px 2px rgb(15 35 55 / 0.18);
+}
+
+.attendance-date-picker__week-marker.is-present {
+    background: var(--color-sanmal-success);
+}
+
+.attendance-date-picker__week-marker.is-review {
+    background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__week-marker.is-permission {
+    background: var(--color-sanmal-info);
+}
+
+.attendance-date-picker__week-marker.is-leave {
+    background: var(--color-sanmal-info);
+}
+
+.attendance-date-picker__week-marker.is-sick {
+    background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__week-marker.is-overtime {
+    background: var(--color-sanmal-warning);
+}
+
+.attendance-date-picker__week-marker.is-none {
+    background: var(--sanmal-text-muted);
+}
+
+
+.attendance-date-picker__trigger {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--sanmal-text-primary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.attendance-date-picker__trigger:hover {
+    background: var(--sanmal-surface-secondary);
+}
+
+.attendance-date-picker__trigger:focus-visible {
+    outline: 2px solid var(--sanmal-brand-blue);
+    outline-offset: 2px;
+}
+
+/* Mobile floating island dock */
+.sanmal-dock {
+    box-shadow: var(--shadow-sanmal-dock);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* Tactile feedback micro-interaction */
+.sanmal-press {
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+.sanmal-press:active {
+    transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sanmal-dock,
+    .sanmal-dock *,
+    .sanmal-press {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        transform: none !important;
+    }
+}
+
+
+
+/* Flux dialogs follow the SanMal floating surface spec: modern radius, deep soft shadow,
+   blurred backdrop, no hard border, and the SanMal surface tokens in both themes.
+   Unlayered rules win over the Tailwind utilities shipped by the Flux package. */
+dialog[data-modal] {
+    border: 0;
+    border-radius: 1rem;
+    background-color: var(--sanmal-surface-card);
+    color: var(--sanmal-text-primary);
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+dialog[data-modal]::backdrop {
+    background-color: rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* Employee Operational Telemetry Hero & Week Rhythm */
+.sanmal-telemetry-band {
+    background: linear-gradient(135deg, #0a2a4e 0%, #0e3b6b 100%);
+    color: #ffffff;
+}
+
+.dark .sanmal-telemetry-band {
+    background: linear-gradient(135deg, #0b1120 0%, #102038 100%);
+}
+
+.sanmal-telemetry-grid {
+    background-image:
+        linear-gradient(to right, rgba(180, 200, 220, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 200, 220, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
+.sanmal-employee-interactive-tile {
+    border: 1px solid var(--sanmal-border);
+    background-color: var(--sanmal-surface-primary);
+    transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+.sanmal-employee-interactive-tile:hover {
+    background-color: var(--sanmal-surface-secondary);
+    border-color: color-mix(in srgb, var(--color-sanmal-brand-blue) 35%, var(--sanmal-border));
+}
+
+.dark .sanmal-employee-interactive-tile {
+    background-color: var(--color-sanmal-surface-secondary-dark);
+    border-color: var(--color-sanmal-border-dark);
+}
+
+.dark .sanmal-employee-interactive-tile:hover {
+    background-color: var(--color-sanmal-surface-elevated-dark);
+    border-color: color-mix(in srgb, var(--sanmal-focus) 45%, var(--color-sanmal-border-dark));
+}
+
+.sanmal-employee-interactive-tile:focus-visible {
+    outline: 2px solid var(--sanmal-focus);
+    outline-offset: 2px;
+}
+
+.sanmal-week-rhythm-day {
+    border: 1px solid var(--sanmal-border);
+    background-color: var(--sanmal-surface-primary);
+    color: var(--sanmal-text-secondary);
+}
+
+.dark .sanmal-week-rhythm-day {
+    background-color: var(--color-sanmal-surface-secondary-dark);
+    border-color: var(--color-sanmal-border-dark);
+}
+
+.sanmal-week-rhythm-day.is-today {
+    border-color: var(--color-sanmal-brand-blue);
+    background-color: color-mix(in srgb, var(--color-sanmal-brand-blue) 7%, var(--sanmal-surface-card));
+    color: var(--sanmal-text-primary);
+}
+
+.dark .sanmal-week-rhythm-day.is-today {
+    border-color: var(--sanmal-focus);
+    background-color: color-mix(in srgb, var(--sanmal-focus) 14%, var(--color-sanmal-surface-secondary-dark));
+    color: var(--sanmal-text-primary);
+}
+
+.sanmal-week-rhythm-day.is-future {
+    opacity: 0.65;
+}
+
+.sanmal-week-rhythm-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--sanmal-text-muted);
+}
+
+.sanmal-week-rhythm-dot.is-present {
+    background-color: var(--color-sanmal-success);
+}
+
+.sanmal-week-rhythm-dot.is-incomplete,
+.sanmal-week-rhythm-dot.is-sick {
+    background-color: var(--color-sanmal-warning);
+}
+
+.sanmal-week-rhythm-dot.is-needs_review,
+.sanmal-week-rhythm-dot.is-absent {
+    background-color: var(--color-sanmal-danger);
+}
+
+.sanmal-week-rhythm-dot.is-permission,
+.sanmal-week-rhythm-dot.is-leave {
+    background-color: var(--color-sanmal-info);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sanmal-employee-interactive-tile {
+        transition-duration: 0.01ms !important;
+        transform: none !important;
+    }
+}
