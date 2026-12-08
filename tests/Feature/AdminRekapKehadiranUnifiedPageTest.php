@@ -585,3 +585,87 @@ it('validates Step 1 required inputs via reportValidity before advancing to Step
         ->toContain('Menanamkan foto Masuk &amp; Pulang langsung di sheet Detail')
         ->not->toContain('Menambahkan sheet bukti lapangan');
 });
+
+it('omits duplicate attendance events from the bottom activity list, renders full-size tabs and always-visible filter shortcuts without collapsible review banner', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-08 06:00:00', 'UTC'));
+
+    $admin = unifiedRecapAdmin();
+    $budi = unifiedRecapEmployee('Budi Event Tunggal', 'SM-040');
+    $rina = unifiedRecapEmployee('Rina Anomali Bulan', 'SM-041');
+
+    // Budi has a normal ClockIn + ClockOut on 2026-12-08 with notes
+    $budiIn = AttendanceRecord::query()->create([
+        'employee_id' => $budi->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-12-08 08:05:00', 'Asia/Makassar')->utc(),
+        'timezone' => AppTimezone::Wita->value,
+        'timezone_source' => TimezoneSource::Manual,
+        'attendance_date' => '2026-12-08',
+        'location_status' => GeoLocationStatus::Captured,
+        'notes' => 'Catatan masuk kantor',
+    ]);
+    AttendanceRecord::query()->create([
+        'employee_id' => $budi->id,
+        'session_anchor_id' => $budiIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-12-08 17:05:00', 'Asia/Makassar')->utc(),
+        'timezone' => AppTimezone::Wita->value,
+        'timezone_source' => TimezoneSource::Manual,
+        'attendance_date' => '2026-12-08',
+        'location_status' => GeoLocationStatus::Captured,
+    ]);
+
+    // Rina has a NeedsReview anomaly on 2026-12-05 (earlier in same month)
+    $rinaIn = AttendanceRecord::query()->create([
+        'employee_id' => $rina->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-12-05 08:00:00', 'Asia/Makassar')->utc(),
+        'timezone' => AppTimezone::Wita->value,
+        'timezone_source' => TimezoneSource::Manual,
+        'attendance_date' => '2026-12-05',
+        'location_status' => GeoLocationStatus::Captured,
+    ]);
+    AttendanceRecord::query()->create([
+        'employee_id' => $rina->id,
+        'session_anchor_id' => $rinaIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-12-05 08:25:00', 'Asia/Makassar')->utc(),
+        'timezone' => AppTimezone::Wita->value,
+        'timezone_source' => TimezoneSource::Manual,
+        'attendance_date' => '2026-12-05',
+        'location_status' => GeoLocationStatus::Captured,
+    ]);
+
+    // 1. No duplicate clock_in/clock_out in bottom activity list; no collapsible banner; 44px+ tablist
+    $component = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-12-08'])
+        ->test('pages::admin.rekap-harian');
+
+    $dailyHtml = $component->html();
+
+    expect($dailyHtml)
+        ->toContain('Catatan masuk kantor')
+        ->toContain('min-h-11')
+        ->toContain('Perlu ditinjau bulan ini')
+        ->not->toContain('Lihat daftar bulan ini')
+        ->not->toContain('Absensi · clock_in')
+        ->not->toContain('Absensi · clock_out')
+        ->not->toContain('Lihat bukti absensi');
+
+    // 2. Activating monthly needs-review filter shortcut displays monthly anomalies directly in main view
+    $component
+        ->call('toggleMonthlyNeedsReviewFilter')
+        ->assertSet('reviewScope', 'month')
+        ->assertSet('status', 'needs_review')
+        ->assertSee('Rina Anomali Bulan')
+        ->assertSee('05 Des 2026')
+        ->assertDontSee('Budi Event Tunggal')
+        ->call('toggleMonthlyNeedsReviewFilter')
+        ->assertSet('reviewScope', '')
+        ->assertSet('status', '')
+        ->assertSee('Budi Event Tunggal');
+});

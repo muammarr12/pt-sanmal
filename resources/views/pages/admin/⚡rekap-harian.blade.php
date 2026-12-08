@@ -44,6 +44,9 @@ new #[Title('Rekap Kehadiran')] class extends Component
     #[Url(except: 'all')]
     public string $monthlyFilter = 'all';
 
+    #[Url(except: '')]
+    public string $reviewScope = '';
+
     public function boot(): void
     {
         abort_unless(Auth::user()?->isManager(), 403);
@@ -71,6 +74,14 @@ new #[Title('Rekap Kehadiran')] class extends Component
             $this->monthlyFilter = 'all';
         }
 
+        if (! in_array($this->reviewScope, ['', 'month'], true)) {
+            $this->reviewScope = '';
+        }
+
+        if ($this->reviewScope === 'month') {
+            $this->status = DailyAttendanceStatus::NeedsReview->value;
+        }
+
         if ($this->mode === 'monthly' && $this->employeeId === '') {
             $firstEmployee = $this->employees->first();
             if ($firstEmployee !== null) {
@@ -95,17 +106,26 @@ new #[Title('Rekap Kehadiran')] class extends Component
             'month' => ['required', 'date_format:Y-m'],
             'employeeId' => ['nullable', 'string', 'max:20'],
             'monthlyFilter' => ['required', Rule::in(['all', 'needs_review', 'has_activity'])],
+            'reviewScope' => ['nullable', Rule::in(['', 'month'])],
         ];
     }
 
     public function updated(string $property): void
     {
-        if (! in_array($property, ['mode', 'date', 'search', 'status', 'employeeId', 'month', 'monthlyFilter'], true)) {
+        if (! in_array($property, ['mode', 'date', 'search', 'status', 'employeeId', 'month', 'monthlyFilter', 'reviewScope'], true)) {
             return;
         }
 
-        if ($property === 'date' && Validator::make(['date' => $this->date], ['date' => ['required', 'date_format:Y-m-d']])->passes()) {
-            $this->month = CarbonImmutable::parse($this->date, self::TIMEZONE)->format('Y-m');
+        if ($property === 'date') {
+            $this->reviewScope = '';
+
+            if (Validator::make(['date' => $this->date], ['date' => ['required', 'date_format:Y-m-d']])->passes()) {
+                $this->month = CarbonImmutable::parse($this->date, self::TIMEZONE)->format('Y-m');
+            }
+        }
+
+        if ($property === 'status' && $this->status !== DailyAttendanceStatus::NeedsReview->value) {
+            $this->reviewScope = '';
         }
 
         $this->resetPage();
@@ -123,6 +143,8 @@ new #[Title('Rekap Kehadiran')] class extends Component
         $this->mode = $mode;
 
         if ($mode === 'monthly') {
+            $this->reviewScope = '';
+
             if ($this->month === '' || ! Validator::make(['month' => $this->month], ['month' => ['required', 'date_format:Y-m']])->passes()) {
                 $this->month = $this->activeMonth();
             }
@@ -142,6 +164,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
     public function openMonthlyFor(int $employeeId): void
     {
         $this->mode = 'monthly';
+        $this->reviewScope = '';
         $this->employeeId = (string) $employeeId;
         $this->month = Validator::make(['date' => $this->date], ['date' => ['required', 'date_format:Y-m-d']])->passes()
             ? CarbonImmutable::parse($this->date, self::TIMEZONE)->format('Y-m')
@@ -158,6 +181,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
         }
 
         $this->mode = 'daily';
+        $this->reviewScope = '';
         $this->date = $date;
         $this->month = CarbonImmutable::parse($date, self::TIMEZONE)->format('Y-m');
         $this->search = '';
@@ -169,9 +193,25 @@ new #[Title('Rekap Kehadiran')] class extends Component
 
     public function toggleNeedsReviewFilter(): void
     {
-        $this->status = $this->status === DailyAttendanceStatus::NeedsReview->value
+        $isDailyNeedsReviewActive = $this->status === DailyAttendanceStatus::NeedsReview->value && $this->reviewScope === '';
+        $this->reviewScope = '';
+        $this->status = $isDailyNeedsReviewActive
             ? ''
             : DailyAttendanceStatus::NeedsReview->value;
+        $this->resetPage();
+        $this->clearComputedCaches();
+    }
+
+    public function toggleMonthlyNeedsReviewFilter(): void
+    {
+        if ($this->reviewScope === 'month') {
+            $this->reviewScope = '';
+            $this->status = '';
+        } else {
+            $this->reviewScope = 'month';
+            $this->status = DailyAttendanceStatus::NeedsReview->value;
+        }
+
         $this->resetPage();
         $this->clearComputedCaches();
     }
@@ -189,6 +229,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
     public function goToToday(): void
     {
         $today = CarbonImmutable::now(self::TIMEZONE);
+        $this->reviewScope = '';
         $this->date = $today->toDateString();
         $this->month = $today->format('Y-m');
         $this->resetPage();
@@ -203,6 +244,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
         }
 
         $shifted = CarbonImmutable::parse($this->date, self::TIMEZONE)->addDays($days);
+        $this->reviewScope = '';
         $this->date = $shifted->toDateString();
         $this->month = $shifted->format('Y-m');
 
@@ -215,6 +257,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
     {
         $this->search = '';
         $this->status = '';
+        $this->reviewScope = '';
         $this->resetPage();
         $this->resetValidation();
         $this->clearComputedCaches();
@@ -227,6 +270,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
             $this->rows,
             $this->monthlyReport,
             $this->monthlyReviewQueue,
+            $this->filteredMonthlyReviewQueue,
             $this->selectedMonthlyEmployee,
             $this->exportOptions,
             $this->exportFilterSummary,
@@ -295,6 +339,28 @@ new #[Title('Rekap Kehadiran')] class extends Component
     public function monthlyReviewQueue(): Collection
     {
         return app(DailyAttendanceReportQueryService::class)->monthlyNeedsReviewQueue($this->activeMonth);
+    }
+
+    /**
+     * @return Collection<int, array{employee: Employee, date: string, reason: ?string}>
+     */
+    #[Computed]
+    public function filteredMonthlyReviewQueue(): Collection
+    {
+        $needle = mb_strtolower(trim($this->search));
+
+        if ($needle === '') {
+            return $this->monthlyReviewQueue;
+        }
+
+        return $this->monthlyReviewQueue
+            ->filter(function (array $item) use ($needle): bool {
+                $name = mb_strtolower((string) ($item['employee']->user?->name ?? ''));
+                $number = mb_strtolower((string) ($item['employee']->employee_number ?? ''));
+
+                return str_contains($name, $needle) || str_contains($number, $needle);
+            })
+            ->values();
     }
 
     /**
@@ -496,136 +562,87 @@ new #[Title('Rekap Kehadiran')] class extends Component
         <x-admin.page-header
             :title="__('Rekap Kehadiran')"
             :description="__('Rekap kehadiran, bukti absensi, dan koreksi admin untuk keperluan payroll.')"
+            :mobile-actions-inline="true"
         >
-            <div class="ml-auto flex flex-wrap items-center gap-2">
-                <div class="inline-flex rounded-lg border border-sanmal-border bg-sanmal-surface-card p-1 text-xs" role="tablist" aria-label="{{ __('Mode tampilan rekap kehadiran') }}">
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected="{{ $mode === 'daily' ? 'true' : 'false' }}"
-                        wire:click="switchMode('daily')"
-                        @class([
-                            'cursor-pointer rounded-md px-3 py-1.5 font-semibold transition',
-                            'bg-sanmal-brand-blue text-sanmal-brand-blue-foreground shadow-xs' => $mode === 'daily',
-                            'text-sanmal-text-secondary hover:text-sanmal-text-primary' => $mode !== 'daily',
-                        ])
-                    >
-                        {{ __('Mode Harian') }}
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected="{{ $mode === 'monthly' ? 'true' : 'false' }}"
-                        wire:click="switchMode('monthly')"
-                        @class([
-                            'cursor-pointer rounded-md px-3 py-1.5 font-semibold transition',
-                            'bg-sanmal-brand-blue text-sanmal-brand-blue-foreground shadow-xs' => $mode === 'monthly',
-                            'text-sanmal-text-secondary hover:text-sanmal-text-primary' => $mode !== 'monthly',
-                        ])
-                    >
-                        {{ __('Bulanan per Pegawai') }}
-                    </button>
-                </div>
-
-                <div class="w-fit">
-                    <x-ui.export-button
-                        :options="$this->exportOptions"
-                        :summary="$this->exportFilterSummary"
-                        :confirm-title="__('Konfirmasi export rekap kehadiran')"
-                        :sheets="$mode === 'monthly' ? ['Ringkasan', 'Detail', 'Lembur', 'Izin'] : ['Detail']"
-                        modal-id="admin-daily-attendance-export-dialog"
-                        :label="__('Export')"
-                        :allow-photo-toggle="true"
-                        :allow-async="true"
-                    />
-                </div>
+            <div class="w-fit">
+                <x-ui.export-button
+                    :options="$this->exportOptions"
+                    :summary="$this->exportFilterSummary"
+                    :confirm-title="__('Konfirmasi export rekap kehadiran')"
+                    :sheets="$mode === 'monthly' ? ['Ringkasan', 'Detail', 'Lembur', 'Izin'] : ['Detail']"
+                    modal-id="admin-daily-attendance-export-dialog"
+                    :label="__('Export')"
+                    :allow-photo-toggle="true"
+                    :allow-async="true"
+                />
             </div>
         </x-admin.page-header>
 
         <x-admin.flash-message />
 
-        {{-- Banner Pintasan Perlu Ditinjau Bulan Ini --}}
         @php
             $reviewQueue = $this->monthlyReviewQueue;
             $reviewCount = $reviewQueue->count();
             $activeMonthLabel = CarbonImmutable::createFromFormat('!Y-m', $this->activeMonth, 'Asia/Makassar')?->locale('id')->translatedFormat('F Y') ?? $this->activeMonth;
+            $isDailyReviewActive = $status === DailyAttendanceStatus::NeedsReview->value && $reviewScope === '';
+            $isMonthlyReviewActive = $reviewScope === 'month';
         @endphp
-        @if ($reviewCount > 0)
-            <section
-                x-data="{ open: false }"
-                aria-label="{{ __('Antrean perlu ditinjau bulan ini') }}"
-                class="rounded-[var(--sanmal-dialect-radius)] border border-sanmal-warning-border bg-sanmal-surface-card p-3.5"
-            >
-                <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                    <div class="flex items-start gap-2.5">
-                        <flux:icon name="exclamation-triangle" class="mt-0.5 size-5 shrink-0 text-sanmal-warning-text" />
-                        <div class="text-xs">
-                            <p class="font-semibold text-sanmal-text-primary">
-                                {{ __('Perlu ditinjau bulan ini') }} ({{ $activeMonthLabel }}):
-                                <strong class="tabular-nums text-sanmal-warning-text">{{ number_format($reviewCount) }}</strong>
-                            </p>
-                            <p class="mt-0.5 text-sanmal-text-secondary">
-                                {{ __('Selesaikan anomali sebelum tutup buku payroll.') }}
-                            </p>
-                        </div>
-                    </div>
-                    <x-ui.button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        x-on:click="open = ! open"
-                        x-bind:aria-expanded="open"
-                    >
-                        <span x-show="! open">{{ __('Lihat daftar bulan ini') }}</span>
-                        <span x-cloak x-show="open">{{ __('Tutup daftar') }}</span>
-                    </x-ui.button>
-                </div>
 
-                <div x-show="open" x-cloak class="mt-3 grid grid-cols-1 gap-2 border-t border-sanmal-border pt-3 sm:grid-cols-2">
-                    @foreach ($reviewQueue as $reviewItem)
-                        @php
-                            $qEmployee = $reviewItem['employee'];
-                            $qName = $qEmployee->user?->name ?? 'Pegawai #'.$qEmployee->id;
-                            $qDateLabel = CarbonImmutable::parse($reviewItem['date'])->locale('id')->translatedFormat('d M Y');
-                        @endphp
-                        <div class="flex items-center justify-between gap-2 rounded-lg border border-sanmal-border bg-sanmal-surface-secondary/40 px-3 py-2 text-xs">
-                            <div class="min-w-0">
-                                <p class="truncate font-semibold text-sanmal-text-primary">
-                                    {{ $qName }}
-                                    <span class="font-normal text-sanmal-text-muted">· {{ $qDateLabel }}</span>
-                                </p>
-                                @if (filled($reviewItem['reason']))
-                                    <p class="mt-0.5 truncate text-sanmal-text-secondary" title="{{ $reviewItem['reason'] }}">
-                                        {{ \Illuminate\Support\Str::limit($reviewItem['reason'], 80) }}
-                                    </p>
-                                @endif
-                            </div>
-                            <x-ui.button
-                                type="button"
-                                variant="primary"
-                                size="sm"
-                                wire:click="jumpToReview('{{ $reviewItem['date'] }}')"
-                            >
-                                {{ __('Tinjau') }}
-                            </x-ui.button>
-                        </div>
-                    @endforeach
-                </div>
-            </section>
-        @endif
+        {{-- Mode Switcher Tablist (44px+ touch targets, clear non-color underline indicator) --}}
+        <nav aria-label="{{ __('Navigasi mode rekap kehadiran') }}" class="border-b border-sanmal-border dark:border-sanmal-border-dark">
+            <div
+                role="tablist"
+                aria-label="{{ __('Mode tampilan rekap kehadiran') }}"
+                class="grid w-full grid-cols-2 sm:inline-flex sm:w-auto sm:gap-1"
+            >
+                <button
+                    type="button"
+                    role="tab"
+                    id="rekap-tab-daily"
+                    aria-selected="{{ $mode === 'daily' ? 'true' : 'false' }}"
+                    wire:click="switchMode('daily')"
+                    @class([
+                        'relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-t-lg px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sanmal-focus sm:px-5',
+                        'bg-sanmal-brand-blue/[0.05] text-sanmal-brand-blue after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:bg-sanmal-brand-blue dark:bg-white/[0.04] dark:text-white dark:after:bg-sanmal-brand-yellow' => $mode === 'daily',
+                        'text-sanmal-text-secondary hover:bg-sanmal-surface-secondary/60 hover:text-sanmal-text-primary' => $mode !== 'daily',
+                    ])
+                >
+                    <flux:icon name="calendar-days" class="size-4 shrink-0" aria-hidden="true" />
+                    <span>{{ __('Mode Harian') }}</span>
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    id="rekap-tab-monthly"
+                    aria-selected="{{ $mode === 'monthly' ? 'true' : 'false' }}"
+                    wire:click="switchMode('monthly')"
+                    @class([
+                        'relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-t-lg px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sanmal-focus sm:px-5',
+                        'bg-sanmal-brand-blue/[0.05] text-sanmal-brand-blue after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:bg-sanmal-brand-blue dark:bg-white/[0.04] dark:text-white dark:after:bg-sanmal-brand-yellow' => $mode === 'monthly',
+                        'text-sanmal-text-secondary hover:bg-sanmal-surface-secondary/60 hover:text-sanmal-text-primary' => $mode !== 'monthly',
+                    ])
+                >
+                    <flux:icon name="user" class="size-4 shrink-0" aria-hidden="true" />
+                    <span>{{ __('Bulanan per Pegawai') }}</span>
+                </button>
+            </div>
+        </nav>
 
         @if ($mode === 'daily')
             {{-- ===================================================== --}}
             {{-- MODE HARIAN                                           --}}
             {{-- ===================================================== --}}
-            <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            <section aria-label="{{ __('Ringkasan kehadiran') }}" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
                 <x-ui.metric :label="__('Total pegawai')" :value="number_format($this->report['metrics']['total'])" icon="users" tone="brand" />
                 <x-ui.metric :label="__('Hadir')" :value="number_format($this->report['metrics']['present'])" icon="check-circle" tone="brand" />
                 <button
                     type="button"
                     x-on:click="$wire.toggleNeedsReviewFilter()"
-                    class="cursor-pointer rounded-[var(--sanmal-dialect-radius)] text-left focus-visible:outline-2 focus-visible:outline-sanmal-focus"
-                    aria-pressed="{{ $status === DailyAttendanceStatus::NeedsReview->value ? 'true' : 'false' }}"
+                    @class([
+                        'cursor-pointer rounded-[var(--sanmal-dialect-radius)] text-left transition focus-visible:outline-2 focus-visible:outline-sanmal-focus',
+                        'ring-2 ring-sanmal-warning ring-offset-1' => $isDailyReviewActive,
+                    ])
+                    aria-pressed="{{ $isDailyReviewActive ? 'true' : 'false' }}"
                 >
                     <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($this->report['metrics']['needs_review'])" icon="exclamation-triangle" tone="warning" />
                 </button>
@@ -637,43 +654,40 @@ new #[Title('Rekap Kehadiran')] class extends Component
                 />
             </section>
 
-            @php
-                $activeFilterCount = (int) ($search !== '') + (int) ($status !== '');
-                $activeFilterSummary = $activeFilterCount.' aktif';
-            @endphp
-
             <x-admin.filter-panel
-                :collapsible="true"
-                :summary="$activeFilterSummary"
-                class="daily-attendance-filter-panel w-full min-w-0 [&>div:first-child]:justify-end"
+                :collapsible="false"
+                padding="p-3.5 sm:p-4"
+                class="daily-attendance-filter-panel w-full min-w-0"
             >
-                <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-                    <div class="col-span-full grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(14rem,1fr)_auto]">
-                        <div class="min-w-0">
-                            <x-ui.date-picker
-                                mode="single"
-                                name="date"
-                                :label="__('Tanggal rekap')"
-                                start-model="date"
-                                :value="$date"
-                                :clearable="false"
-                                class="w-full"
-                            />
-                            @error('date')
-                                <span class="mt-1 block text-xs text-sanmal-danger-text" role="alert">{{ $message }}</span>
-                            @enderror
-                        </div>
+                <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+                    <div class="min-w-0 sm:col-span-2 lg:col-span-5">
+                        <div class="grid min-w-0 grid-cols-1 items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+                            <div class="min-w-0">
+                                <x-ui.date-picker
+                                    mode="single"
+                                    name="date"
+                                    :label="__('Tanggal rekap')"
+                                    start-model="date"
+                                    :value="$date"
+                                    :clearable="false"
+                                    class="w-full"
+                                />
+                                @error('date')
+                                    <span class="mt-1 block text-xs text-sanmal-danger-text" role="alert">{{ $message }}</span>
+                                @enderror
+                            </div>
 
-                        <div class="flex min-w-0 items-center gap-2">
-                            <x-ui.button type="button" variant="outline" square icon="chevron-left" :aria-label="__('Hari sebelumnya')" wire:click="previousDay" />
-                            <x-ui.button type="button" variant="outline" square icon="chevron-right" :aria-label="__('Hari berikutnya')" wire:click="nextDay" />
-                            <x-ui.button type="button" variant="ghost" wire:click="goToToday">
-                                {{ __('Hari ini') }}
-                            </x-ui.button>
+                            <div class="flex min-w-0 items-center gap-1.5">
+                                <x-ui.button type="button" variant="outline" square icon="chevron-left" :aria-label="__('Hari sebelumnya')" wire:click="previousDay" />
+                                <x-ui.button type="button" variant="outline" square icon="chevron-right" :aria-label="__('Hari berikutnya')" wire:click="nextDay" />
+                                <x-ui.button type="button" variant="ghost" class="ml-auto sm:ml-0" wire:click="goToToday">
+                                    {{ __('Hari ini') }}
+                                </x-ui.button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="min-w-0">
+                    <div class="min-w-0 sm:col-span-1 lg:col-span-4">
                         <x-ui.input
                             name="daily-attendance-search"
                             label="{{ __('Cari pegawai') }}"
@@ -682,42 +696,194 @@ new #[Title('Rekap Kehadiran')] class extends Component
                             maxlength="100"
                             placeholder="{{ __('Cari nama pegawai...') }}"
                         />
-                        @if ($search !== '')
-                            <div class="mt-1 flex justify-end">
-                                <x-ui.button type="button" variant="ghost" size="sm" icon="x-mark" wire:click="$set('search', '')" :aria-label="__('Hapus pencarian')">
-                                    {{ __('Hapus') }}
-                                </x-ui.button>
-                            </div>
-                        @endif
                         @error('search') <p class="mt-1 text-xs text-sanmal-danger-text" role="alert">{{ $message }}</p> @enderror
                     </div>
 
-                    <x-ui.select
-                        name="daily-attendance-status"
-                        label="{{ __('Status kehadiran') }}"
-                        wire:model.live="status"
-                    >
-                        <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>
-                        @foreach ($this->filterOptions as $option)
-                            <flux:select.option value="{{ $option['value'] }}">{{ $option['label'] }}</flux:select.option>
-                        @endforeach
-                    </x-ui.select>
+                    <div class="min-w-0 sm:col-span-1 lg:col-span-3">
+                        <x-ui.select
+                            name="daily-attendance-status"
+                            label="{{ __('Status kehadiran') }}"
+                            wire:model.live="status"
+                        >
+                            <flux:select.option value="">{{ __('Semua status') }}</flux:select.option>
+                            @foreach ($this->filterOptions as $option)
+                                <flux:select.option value="{{ $option['value'] }}">{{ $option['label'] }}</flux:select.option>
+                            @endforeach
+                        </x-ui.select>
+                    </div>
                 </div>
 
-                @if ($search !== '' || $status !== '')
-                    <div class="mt-4 flex justify-end">
-                        <x-ui.button type="button" variant="ghost" wire:click="resetFilters">
-                            {{ __('Reset filter') }}
-                        </x-ui.button>
+                {{-- Pintasan Filter Perlu Ditinjau & Reset --}}
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border/80 pt-3 dark:border-sanmal-border-dark">
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('Pintasan filter kehadiran') }}">
+                        <span class="hidden text-xs font-medium text-sanmal-text-muted sm:inline">{{ __('Pintasan:') }}</span>
+
+                        <button
+                            type="button"
+                            x-on:click="$wire.toggleNeedsReviewFilter()"
+                            aria-pressed="{{ $isDailyReviewActive ? 'true' : 'false' }}"
+                            @class([
+                                'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus sm:min-h-9',
+                                'border-sanmal-warning bg-sanmal-warning-surface text-sanmal-warning-text' => $isDailyReviewActive,
+                                'border-sanmal-border bg-sanmal-surface-secondary/50 text-sanmal-text-secondary hover:border-sanmal-warning/60 hover:text-sanmal-text-primary dark:border-sanmal-border-dark' => ! $isDailyReviewActive,
+                            ])
+                        >
+                            <flux:icon name="exclamation-triangle" class="size-3.5 shrink-0 text-sanmal-warning-text" aria-hidden="true" />
+                            <span>{{ __('Perlu ditinjau') }}</span>
+                            <span class="rounded-full bg-sanmal-surface-card/90 px-1.5 py-0.5 text-xs font-semibold sanmal-numeric text-sanmal-warning-text dark:bg-sanmal-surface-card-dark">
+                                {{ number_format($this->report['metrics']['needs_review']) }}
+                            </span>
+                        </button>
+
+                        @if ($reviewCount > 0)
+                            <button
+                                type="button"
+                                x-on:click="$wire.toggleMonthlyNeedsReviewFilter()"
+                                aria-pressed="{{ $isMonthlyReviewActive ? 'true' : 'false' }}"
+                                title="{{ __('Tampilkan seluruh anomali sepanjang :month', ['month' => $activeMonthLabel]) }}"
+                                @class([
+                                    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus sm:min-h-9',
+                                    'border-sanmal-warning bg-sanmal-warning-surface text-sanmal-warning-text' => $isMonthlyReviewActive,
+                                    'border-sanmal-border bg-sanmal-surface-secondary/50 text-sanmal-text-secondary hover:border-sanmal-warning/60 hover:text-sanmal-text-primary dark:border-sanmal-border-dark' => ! $isMonthlyReviewActive,
+                                ])
+                            >
+                                <flux:icon name="calendar-days" class="size-3.5 shrink-0 text-sanmal-warning-text" aria-hidden="true" />
+                                <span>{{ __('Perlu ditinjau bulan ini') }}</span>
+                                <span class="rounded-full bg-sanmal-surface-card/90 px-1.5 py-0.5 text-xs font-semibold sanmal-numeric text-sanmal-warning-text dark:bg-sanmal-surface-card-dark">
+                                    {{ number_format($reviewCount) }}
+                                </span>
+                            </button>
+                        @endif
                     </div>
-                @endif
+
+                    @if ($search !== '' || $status !== '' || $reviewScope !== '')
+                        <div class="ml-auto flex justify-end">
+                            <x-ui.button type="button" variant="ghost" size="sm" wire:click="resetFilters">
+                                {{ __('Reset filter') }}
+                            </x-ui.button>
+                        </div>
+                    @endif
+                </div>
             </x-admin.filter-panel>
 
             <x-ui.card wire:loading.delay padding="p-6" class="min-h-24 text-sm text-sanmal-text-secondary" role="status">
                 {{ __('Memuat rekap absensi...') }}
             </x-ui.card>
 
-            @if ($this->rows->count() > 0)
+            @if ($isMonthlyReviewActive)
+                @php
+                    $monthlyQueueItems = $this->filteredMonthlyReviewQueue;
+                @endphp
+
+                <div wire:loading.remove class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-warning-border bg-sanmal-warning-surface/40 px-4 py-2.5 text-xs">
+                        <p class="font-medium text-sanmal-text-primary">
+                            {{ __('Menampilkan') }}
+                            <strong class="sanmal-numeric text-sanmal-warning-text">{{ number_format($monthlyQueueItems->count()) }}</strong>
+                            {{ __('catatan perlu ditinjau sepanjang :month.', ['month' => $activeMonthLabel]) }}
+                        </p>
+                        <button
+                            type="button"
+                            x-on:click="$wire.toggleMonthlyNeedsReviewFilter()"
+                            class="sanmal-link shrink-0 font-semibold"
+                        >
+                            {{ __('Kembali ke rekap tanggal terpilih') }}
+                        </button>
+                    </div>
+
+                    @if ($monthlyQueueItems->count() > 0)
+                        <x-ui.card padding="p-0" class="hidden overflow-hidden lg:block">
+                            <table aria-label="{{ __('Daftar catatan perlu ditinjau bulan ini') }}" class="sanmal-table w-full min-w-0 border-collapse text-left text-sm">
+                                <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-sanmal-text-secondary">
+                                    <tr>
+                                        <th scope="col" class="whitespace-nowrap px-4 py-3">{{ __('Pegawai') }}</th>
+                                        <th scope="col" class="whitespace-nowrap px-4 py-3">{{ __('Tanggal') }}</th>
+                                        <th scope="col" class="px-4 py-3">{{ __('Status & Alasan') }}</th>
+                                        <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">{{ __('Aksi') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-sanmal-border">
+                                    @foreach ($monthlyQueueItems as $reviewItem)
+                                        @php
+                                            $qEmployee = $reviewItem['employee'];
+                                            $qName = $qEmployee->user?->name ?? 'Pegawai #'.$qEmployee->id;
+                                            $qDateLabel = CarbonImmutable::parse($reviewItem['date'])->locale('id')->translatedFormat('d M Y');
+                                        @endphp
+                                        <tr wire:key="monthly-review-desktop-{{ $qEmployee->id }}-{{ $reviewItem['date'] }}" class="align-middle">
+                                            <th scope="row" class="px-4 py-3 font-medium">
+                                                <div class="flex min-w-0 items-center gap-3">
+                                                    <x-ui.avatar :name="$qName" size="sm" />
+                                                    <div class="min-w-0">
+                                                        <p class="truncate text-sm font-semibold text-sanmal-text-primary">{{ $qName }}</p>
+                                                        <p class="text-xs text-sanmal-text-muted">{{ __('ID Pegawai:') }} <span class="tabular-nums">{{ $qEmployee->employee_number ?? $qEmployee->id }}</span></p>
+                                                    </div>
+                                                </div>
+                                            </th>
+                                            <td class="whitespace-nowrap px-4 py-3 font-mono text-sm tabular-nums text-sanmal-text-primary">
+                                                {{ $qDateLabel }}
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <x-ui.status-badge :status="DailyAttendanceStatus::NeedsReview" size="sm" />
+                                                @if (filled($reviewItem['reason']))
+                                                    <p class="mt-1 max-w-md text-xs text-sanmal-text-secondary">{{ $reviewItem['reason'] }}</p>
+                                                @endif
+                                            </td>
+                                            <td class="whitespace-nowrap px-4 py-3 text-right">
+                                                <div class="flex items-center justify-end gap-1.5">
+                                                    <x-ui.button type="button" variant="outline" size="sm" wire:click="openMonthlyFor({{ $qEmployee->id }})">
+                                                        {{ __('1 Bulan') }}
+                                                    </x-ui.button>
+                                                    <x-ui.button type="button" variant="primary" size="sm" wire:click="jumpToReview('{{ $reviewItem['date'] }}')">
+                                                        {{ __('Tinjau') }}
+                                                    </x-ui.button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </x-ui.card>
+
+                        <div class="grid gap-3 lg:hidden">
+                            @foreach ($monthlyQueueItems as $reviewItem)
+                                @php
+                                    $qEmployee = $reviewItem['employee'];
+                                    $qName = $qEmployee->user?->name ?? 'Pegawai #'.$qEmployee->id;
+                                    $qDateLabel = CarbonImmutable::parse($reviewItem['date'])->locale('id')->translatedFormat('d M Y');
+                                @endphp
+                                <x-ui.card as="article" wire:key="monthly-review-mobile-{{ $qEmployee->id }}-{{ $reviewItem['date'] }}" padding="p-4" class="min-w-0">
+                                    <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                                        <h2 class="min-w-0 truncate text-sm font-semibold text-sanmal-text-primary">{{ $qName }}</h2>
+                                        <div class="flex shrink-0 items-center gap-1.5">
+                                            <x-ui.badge size="sm" color="warning" class="sanmal-numeric">{{ $qDateLabel }}</x-ui.badge>
+                                            <x-ui.status-badge :status="DailyAttendanceStatus::NeedsReview" size="sm" />
+                                        </div>
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-sanmal-text-muted">{{ __('ID Pegawai:') }} <span class="tabular-nums">{{ $qEmployee->employee_number ?? $qEmployee->id }}</span></p>
+                                    @if (filled($reviewItem['reason']))
+                                        <p class="mt-1.5 text-xs leading-relaxed text-sanmal-text-secondary">{{ $reviewItem['reason'] }}</p>
+                                    @endif
+                                    <div class="mt-3 flex items-center justify-end gap-2 border-t border-sanmal-border pt-3">
+                                        <x-ui.button type="button" variant="outline" size="sm" wire:click="openMonthlyFor({{ $qEmployee->id }})">
+                                            {{ __('1 Bulan') }}
+                                        </x-ui.button>
+                                        <x-ui.button type="button" variant="primary" size="sm" wire:click="jumpToReview('{{ $reviewItem['date'] }}')">
+                                            {{ __('Tinjau') }}
+                                        </x-ui.button>
+                                    </div>
+                                </x-ui.card>
+                            @endforeach
+                        </div>
+                    @else
+                        <x-ui.empty-state class="w-full">
+                            {{ __('Tidak ada catatan perlu ditinjau yang sesuai dengan pencarian.') }}
+                            <x-slot:action>
+                                <x-ui.button type="button" variant="outline" wire:click="resetFilters">{{ __('Reset filter') }}</x-ui.button>
+                            </x-slot:action>
+                        </x-ui.empty-state>
+                    @endif
+                </div>
+            @elseif ($this->rows->count() > 0)
                 <x-ui.card wire:loading.remove padding="p-0" class="hidden overflow-hidden lg:block">
                     <table aria-label="{{ __('Daftar rekap absensi harian') }}" class="sanmal-table w-full min-w-0 border-collapse text-left text-sm">
                         <thead class="bg-sanmal-surface-secondary text-xs font-semibold text-sanmal-text-secondary">
@@ -1011,9 +1177,9 @@ new #[Title('Rekap Kehadiran')] class extends Component
                 $mRows = $monthly['rows'];
             @endphp
 
-            <x-ui.card padding="p-4">
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
-                    <div class="md:col-span-5">
+            <x-ui.card padding="p-3.5 sm:p-4">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+                    <div class="sm:col-span-7 lg:col-span-8">
                         <x-ui.select
                             name="monthly-employee"
                             :label="__('Pilih pegawai')"
@@ -1030,41 +1196,86 @@ new #[Title('Rekap Kehadiran')] class extends Component
                         </x-ui.select>
                     </div>
 
-                    <div class="md:col-span-3">
+                    <div class="sm:col-span-5 lg:col-span-4">
                         <flux:field>
                             <flux:label>{{ __('Bulan') }}</flux:label>
                             <input
                                 type="month"
                                 name="month"
                                 wire:model.live="month"
-                                class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-3 py-2 text-sm text-sanmal-text-primary"
+                                class="min-h-10 w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-3 py-2 text-sm text-sanmal-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                             />
                             @error('month')
                                 <span class="mt-1 block text-xs text-sanmal-danger-text" role="alert">{{ $message }}</span>
                             @enderror
                         </flux:field>
                     </div>
+                </div>
 
-                    <div class="md:col-span-4">
-                        <x-ui.select
-                            name="monthly-filter"
-                            :label="__('Tampilkan tanggal')"
-                            wire:model.live="monthlyFilter"
-                        >
-                            <flux:select.option value="all">{{ __('Semua tanggal') }}</flux:select.option>
-                            <flux:select.option value="needs_review">{{ __('Hanya Perlu Ditinjau') }}</flux:select.option>
-                            <flux:select.option value="has_activity">{{ __('Hanya yang ada catatan') }}</flux:select.option>
-                        </x-ui.select>
-                    </div>
+                <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-sanmal-border/80 pt-3 dark:border-sanmal-border-dark" role="group" aria-label="{{ __('Filter tampilan tanggal bulanan') }}">
+                    <span class="hidden text-xs font-medium text-sanmal-text-muted sm:inline">{{ __('Tampilkan:') }}</span>
+
+                    <button
+                        type="button"
+                        wire:click="$set('monthlyFilter', 'all')"
+                        aria-pressed="{{ $monthlyFilter === 'all' ? 'true' : 'false' }}"
+                        @class([
+                            'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus sm:min-h-9',
+                            'border-sanmal-brand-blue bg-sanmal-brand-blue text-sanmal-brand-blue-foreground' => $monthlyFilter === 'all',
+                            'border-sanmal-border bg-sanmal-surface-secondary/50 text-sanmal-text-secondary hover:text-sanmal-text-primary dark:border-sanmal-border-dark' => $monthlyFilter !== 'all',
+                        ])
+                    >
+                        {{ __('Semua tanggal') }}
+                    </button>
+
+                    <button
+                        type="button"
+                        wire:click="$set('monthlyFilter', 'needs_review')"
+                        aria-pressed="{{ $monthlyFilter === 'needs_review' ? 'true' : 'false' }}"
+                        @class([
+                            'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus sm:min-h-9',
+                            'border-sanmal-warning bg-sanmal-warning-surface text-sanmal-warning-text' => $monthlyFilter === 'needs_review',
+                            'border-sanmal-border bg-sanmal-surface-secondary/50 text-sanmal-text-secondary hover:border-sanmal-warning/60 hover:text-sanmal-text-primary dark:border-sanmal-border-dark' => $monthlyFilter !== 'needs_review',
+                        ])
+                    >
+                        <flux:icon name="exclamation-triangle" class="size-3.5 shrink-0 text-sanmal-warning-text" aria-hidden="true" />
+                        <span>{{ __('Perlu ditinjau') }}</span>
+                        <span class="rounded-full bg-sanmal-surface-card/90 px-1.5 py-0.5 text-xs font-semibold sanmal-numeric text-sanmal-warning-text dark:bg-sanmal-surface-card-dark">
+                            {{ number_format($mSummary['needs_review_days']) }}
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        wire:click="$set('monthlyFilter', 'has_activity')"
+                        aria-pressed="{{ $monthlyFilter === 'has_activity' ? 'true' : 'false' }}"
+                        @class([
+                            'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus sm:min-h-9',
+                            'border-sanmal-brand-blue bg-sanmal-brand-blue text-sanmal-brand-blue-foreground' => $monthlyFilter === 'has_activity',
+                            'border-sanmal-border bg-sanmal-surface-secondary/50 text-sanmal-text-secondary hover:text-sanmal-text-primary dark:border-sanmal-border-dark' => $monthlyFilter !== 'has_activity',
+                        ])
+                    >
+                        {{ __('Ada catatan') }}
+                    </button>
                 </div>
             </x-ui.card>
 
-            <section aria-label="{{ __('Ringkasan payroll bulanan pegawai') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
+            <section aria-label="{{ __('Ringkasan payroll bulanan pegawai') }}" class="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
                 <x-ui.metric :label="__('Hadir')" :value="number_format($mSummary['present_days']).' '.__('hari')" icon="check-circle" tone="brand" />
                 <x-ui.metric :label="__('Total jam kerja')" :value="$mSummary['work_label']" icon="clock" tone="brand" />
                 <x-ui.metric :label="__('Total lembur')" :value="$mSummary['overtime_label']" icon="bolt" tone="brand" />
-                <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($mSummary['needs_review_days']).' '.__('hari')" icon="exclamation-triangle" :tone="$mSummary['needs_review_days'] > 0 ? 'warning' : 'brand'" />
-                <x-ui.metric :label="__('Izin / Sakit / Cuti / Alpa')" :value="number_format($mSummary['non_present_days']).' '.__('hari')" icon="calendar" tone="brand" />
+                <button
+                    type="button"
+                    wire:click="$set('monthlyFilter', '{{ $monthlyFilter === 'needs_review' ? 'all' : 'needs_review' }}')"
+                    @class([
+                        'cursor-pointer rounded-[var(--sanmal-dialect-radius)] text-left transition focus-visible:outline-2 focus-visible:outline-sanmal-focus',
+                        'ring-2 ring-sanmal-warning ring-offset-1' => $monthlyFilter === 'needs_review',
+                    ])
+                    aria-pressed="{{ $monthlyFilter === 'needs_review' ? 'true' : 'false' }}"
+                >
+                    <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($mSummary['needs_review_days']).' '.__('hari')" icon="exclamation-triangle" :tone="$mSummary['needs_review_days'] > 0 ? 'warning' : 'brand'" />
+                </button>
+                <x-ui.metric class="col-span-2 sm:col-span-1" :label="__('Izin / Sakit / Cuti / Alpa')" :value="number_format($mSummary['non_present_days']).' '.__('hari')" icon="calendar" tone="brand" />
             </section>
 
             @if ($selectedEmployee !== null && $mRows->count() > 0)

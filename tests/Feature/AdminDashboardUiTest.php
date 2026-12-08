@@ -92,3 +92,50 @@ test('admin action queue lists three request types without the duplicate needs-r
         ->assertDontSee('koreksi-absensi')
         ->assertSee(route('admin.pengajuan', ['tab' => 'reset-password', 'status' => 'pending']));
 });
+
+test('admin dashboard uses balanced equal-width stretched grids and places needs-review badges inline with the employee name row', function () {
+    $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Asia/Makassar'));
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin])->save();
+
+    $employeeUser = User::factory()->create(['name' => 'Agus Setiawan']);
+    $employeeUser->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $employee = Employee::create([
+        'user_id' => $employeeUser->id,
+        'employee_number' => 'EMP-008',
+        'position' => 'technician',
+        'joined_at' => '2026-11-01',
+    ]);
+
+    AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-09 08:00:00', 'Asia/Makassar')->utc(),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'manual',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-09',
+    ]);
+
+    $html = $this->actingAs($admin)->get(route('dashboard'))->assertOk()->getContent();
+
+    // Both admin dashboard rows share the same balanced xl:grid-cols-2 xl:items-stretch track layout
+    expect(substr_count($html, 'xl:grid-cols-2 xl:items-stretch'))->toBe(2)
+        ->and($html)->not->toContain('1.45fr')
+        ->and($html)->not->toContain('1.15fr');
+
+    // Needs-review item renders employee name and date badge in the same header flex row
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+
+    $needsReviewLink = $xpath->query('//section[@aria-labelledby="needs-review-heading"]//a[contains(., "Agus Setiawan")]')->item(0);
+    expect($needsReviewLink)->toBeInstanceOf(DOMElement::class);
+
+    $firstRow = $xpath->query('./div[1]', $needsReviewLink)->item(0);
+    expect($firstRow)->toBeInstanceOf(DOMElement::class)
+        ->and($firstRow->textContent)->toContain('Agus Setiawan')
+        ->and($firstRow->textContent)->toContain('09 Nov 2026');
+});

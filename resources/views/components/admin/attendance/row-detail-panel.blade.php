@@ -16,7 +16,10 @@
     $employeeName = $employee->user?->name ?? 'Pegawai #'.$employee->id;
     /** @var \Illuminate\Support\Collection<int, \App\Models\AttendanceRecord> $events */
     $events = $daily['events'] ?? collect();
-    $activityItems = $activity['items'] ?? [];
+    $activityItems = array_values(array_filter(
+        $activity['items'] ?? [],
+        static fn (array $item): bool => ($item['kind'] ?? null) !== 'attendance',
+    ));
 @endphp
 
 <section
@@ -121,6 +124,10 @@
                                     <span class="font-mono tabular-nums">{{ $event->latitude }}, {{ $event->longitude }}</span>
                                 @endif
                             </p>
+
+                            @if (filled($event->notes))
+                                <p class="text-sanmal-text-muted">{{ $event->notes }}</p>
+                            @endif
                         </div>
                     </div>
 

@@ -90,7 +90,7 @@
             <a
                 href="{{ route('admin.rekap-harian', ['date' => $todayDate, 'status' => 'incomplete']) }}"
                 wire:navigate
-                class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-4 py-4 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark sm:px-5"
+                class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-3.5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark sm:px-4 sm:py-4"
             >
                 <dt class="flex items-start gap-1.5 text-xs font-semibold leading-snug text-sanmal-warning-text">
                     <flux:icon name="clock" class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
@@ -105,7 +105,7 @@
             <a
                 href="{{ route('admin.rekap-harian', ['date' => $todayDate, 'status' => 'needs_review']) }}"
                 wire:navigate
-                class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-4 py-4 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark sm:px-5"
+                class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-3.5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark sm:px-4 sm:py-4"
             >
                 <dt class="flex items-start gap-1.5 text-xs font-semibold leading-snug text-sanmal-danger-text">
                     <flux:icon name="exclamation-triangle" class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
@@ -120,7 +120,7 @@
             <a
                 href="{{ route('admin.rekap-harian', ['date' => $todayDate, 'status' => 'no_record']) }}"
                 wire:navigate
-                class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-4 py-4 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark sm:px-5"
+                class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-3.5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark sm:px-4 sm:py-4"
             >
                 <dt class="flex items-start gap-1.5 text-xs font-semibold leading-snug text-[var(--sanmal-text-secondary)]">
                     <flux:icon name="minus-circle" class="mt-0.5 size-3.5 shrink-0 text-[var(--sanmal-text-muted)]" aria-hidden="true" />
@@ -135,7 +135,7 @@
             <a
                 href="{{ route('admin.pengajuan', ['tab' => 'permohonan', 'status' => 'approved']) }}"
                 wire:navigate
-                class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-4 py-4 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark sm:px-5"
+                class="flex flex-col justify-between gap-2 bg-sanmal-surface-card px-3.5 py-3.5 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] dark:bg-sanmal-surface-card-dark sm:px-4 sm:py-4"
             >
                 <dt class="flex items-start gap-1.5 text-xs font-semibold leading-snug text-sanmal-info-text">
                     <flux:icon name="calendar" class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

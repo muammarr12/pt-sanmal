@@ -398,14 +398,13 @@ it('renders a clear empty state inside each employee activity disclosure', funct
         ->assertSee('Belum ada aktivitas tambahan pada tanggal ini.');
 });
 
-it('renders one responsive adaptive filter form without changing Livewire bindings', function () {
+it('renders one always-visible inline filter form without changing Livewire bindings', function () {
     $admin = dailyAttendancePageAdmin();
 
     $html = Livewire::actingAs($admin)
         ->test('pages::admin.rekap-harian')
-        ->assertSee('x-bind:role=', false)
-        ->assertSee('x-bind:aria-modal=', false)
-        ->assertSee('x-trap.noscroll=', false)
+        ->assertDontSee('admin-filter-dialog-title', false)
+        ->assertDontSee('x-bind:aria-modal=', false)
         ->assertSee('sm:grid-cols-4', false)
         ->assertSee('name="date"', false)
         ->assertSee('wire:model.live="date"', false)
