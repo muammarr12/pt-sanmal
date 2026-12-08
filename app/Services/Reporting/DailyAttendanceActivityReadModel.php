@@ -55,6 +55,50 @@ class DailyAttendanceActivityReadModel
         Carbon|string $date,
         array $dailyStatuses,
     ): array {
+        $reportDate = $this->normalizeDate($date);
+        $byRange = $this->forEmployeesDateRange($employees, $reportDate, $reportDate, $dailyStatuses);
+
+        $result = [];
+
+        foreach ($byRange as $employeeId => $dates) {
+            $result[$employeeId] = $dates[$reportDate] ?? [
+                'items' => [],
+                'activity_count' => 0,
+                'actionable_count' => 0,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Compose the daily activity timelines for an employee collection across an inclusive date range
+     * in bounded constant queries.
+     *
+     * @param  Collection<int, Employee>  $employees
+     * @param  array<int, array<string, array{events?: Collection<int, AttendanceRecord>, correction?: ?DailyStatusCorrection}>>  $dailyStatuses
+     * @return array<int, array<string, array{
+     *     items: list<array{
+     *         kind: string,
+     *         label: string,
+     *         occurred_at: CarbonInterface,
+     *         status: string,
+     *         description: ?string,
+     *         source_type: class-string,
+     *         source_id: int,
+     *         action_url: ?string,
+     *         is_actionable: bool
+     *     }>,
+     *     activity_count: int,
+     *     actionable_count: int
+     * }>>
+     */
+    public function forEmployeesDateRange(
+        Collection $employees,
+        Carbon|string $startDate,
+        Carbon|string $endDate,
+        array $dailyStatuses,
+    ): array {
         $employeeIds = $employees
             ->pluck('id')
             ->map(fn ($id): int => (int) $id)
@@ -66,11 +110,23 @@ class DailyAttendanceActivityReadModel
             return [];
         }
 
-        $reportDate = $date instanceof Carbon
-            ? $date->copy()->setTimezone(self::timezone())->toDateString()
-            : Carbon::parse($date, self::timezone())->toDateString();
+        $start = $this->normalizeDate($startDate);
+        $end = $this->normalizeDate($endDate);
 
-        /** @var array<int, list<array{
+        if ($start > $end) {
+            return [];
+        }
+
+        $dates = [];
+        $cursor = Carbon::parse($start, self::timezone());
+        $endCarbon = Carbon::parse($end, self::timezone());
+
+        while ($cursor->lte($endCarbon)) {
+            $dates[] = $cursor->toDateString();
+            $cursor->addDay();
+        }
+
+        /** @var array<int, array<string, list<array{
          *     kind: string,
          *     label: string,
          *     occurred_at: CarbonInterface,
@@ -80,11 +136,13 @@ class DailyAttendanceActivityReadModel
          *     source_id: int,
          *     action_url: ?string,
          *     is_actionable: bool
-         * }>> $itemsByEmployee */
-        $itemsByEmployee = [];
+         * }>>> $itemsByEmployeeDate */
+        $itemsByEmployeeDate = [];
 
         foreach ($employeeIds as $employeeId) {
-            $itemsByEmployee[$employeeId] = [];
+            foreach ($dates as $dayStr) {
+                $itemsByEmployeeDate[$employeeId][$dayStr] = [];
+            }
         }
 
         // Attendance records and daily status corrections are already fetched
@@ -94,11 +152,15 @@ class DailyAttendanceActivityReadModel
         $attendanceEvents = new EloquentCollection;
 
         foreach ($employees as $employee) {
-            $daily = $dailyStatuses[(int) $employee->id][$reportDate] ?? [];
+            $employeeId = (int) $employee->id;
 
-            foreach (($daily['events'] ?? collect()) as $event) {
-                if ($event instanceof AttendanceRecord) {
-                    $attendanceEvents->push($event);
+            foreach ($dates as $dayStr) {
+                $daily = $dailyStatuses[$employeeId][$dayStr] ?? [];
+
+                foreach (($daily['events'] ?? collect()) as $event) {
+                    if ($event instanceof AttendanceRecord) {
+                        $attendanceEvents->push($event);
+                    }
                 }
             }
         }
@@ -107,57 +169,60 @@ class DailyAttendanceActivityReadModel
 
         foreach ($employees as $employee) {
             $employeeId = (int) $employee->id;
-            $daily = $dailyStatuses[$employeeId][$reportDate] ?? [];
 
-            foreach (($daily['events'] ?? collect()) as $event) {
-                if (($event instanceof AttendanceRecord) === false) {
-                    continue;
+            foreach ($dates as $dayStr) {
+                $daily = $dailyStatuses[$employeeId][$dayStr] ?? [];
+
+                foreach (($daily['events'] ?? collect()) as $event) {
+                    if (($event instanceof AttendanceRecord) === false) {
+                        continue;
+                    }
+
+                    $occurredAt = $event->effectiveRecordedAt();
+
+                    if (($occurredAt instanceof CarbonInterface) === false) {
+                        continue;
+                    }
+
+                    $itemsByEmployeeDate[$employeeId][$dayStr][] = $this->item(
+                        kind: 'attendance',
+                        label: $event->type->label(),
+                        occurredAt: $occurredAt,
+                        status: $event->type->value,
+                        description: $event->notes,
+                        sourceType: AttendanceRecord::class,
+                        sourceId: (int) $event->id,
+                        actionUrl: filled($event->selfie_path)
+                            ? route('admin.attendance.selfie', $event)
+                            : null,
+                    );
                 }
 
-                $occurredAt = $event->effectiveRecordedAt();
+                $dailyCorrection = $daily['correction'] ?? null;
 
-                if (($occurredAt instanceof CarbonInterface) === false) {
-                    continue;
+                if ($dailyCorrection instanceof DailyStatusCorrection && $dailyCorrection->created_at instanceof CarbonInterface) {
+                    $statusValue = (string) $dailyCorrection->getRawOriginal('status');
+                    $status = DailyAttendanceStatus::tryFrom($statusValue)?->label() ?? $statusValue;
+
+                    $itemsByEmployeeDate[$employeeId][$dayStr][] = $this->item(
+                        kind: 'daily_status_correction',
+                        label: 'Koreksi status harian',
+                        occurredAt: $dailyCorrection->created_at,
+                        status: $status,
+                        description: $dailyCorrection->reason,
+                        sourceType: DailyStatusCorrection::class,
+                        sourceId: (int) $dailyCorrection->id,
+                        actionUrl: null,
+                    );
                 }
-
-                $itemsByEmployee[$employeeId][] = $this->item(
-                    kind: 'attendance',
-                    label: $event->type->label(),
-                    occurredAt: $occurredAt,
-                    status: $event->type->value,
-                    description: $event->notes,
-                    sourceType: AttendanceRecord::class,
-                    sourceId: (int) $event->id,
-                    actionUrl: filled($event->selfie_path)
-                        ? route('admin.attendance.selfie', $event)
-                        : null,
-                );
-            }
-
-            $dailyCorrection = $daily['correction'] ?? null;
-
-            if ($dailyCorrection instanceof DailyStatusCorrection && $dailyCorrection->created_at instanceof CarbonInterface) {
-                $statusValue = (string) $dailyCorrection->getRawOriginal('status');
-                $status = DailyAttendanceStatus::tryFrom($statusValue)?->label() ?? $statusValue;
-
-                $itemsByEmployee[$employeeId][] = $this->item(
-                    kind: 'daily_status_correction',
-                    label: 'Koreksi status harian',
-                    occurredAt: $dailyCorrection->created_at,
-                    status: $status,
-                    description: $dailyCorrection->reason,
-                    sourceType: DailyStatusCorrection::class,
-                    sourceId: (int) $dailyCorrection->id,
-                    actionUrl: null,
-                );
             }
         }
 
         $leaveRequests = LeaveRequest::query()
             ->with('leaveType')
             ->whereIn('employee_id', $employeeIds)
-            ->whereDate('start_date', '<=', $reportDate)
-            ->whereDate('end_date', '>=', $reportDate)
+            ->whereDate('start_date', '<=', $end)
+            ->whereDate('end_date', '>=', $start)
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
@@ -167,24 +232,33 @@ class DailyAttendanceActivityReadModel
                 continue;
             }
 
+            $employeeId = (int) $request->employee_id;
+            $leaveStart = $request->start_date->toDateString();
+            $leaveEnd = $request->end_date->toDateString();
             $statusValue = (string) $request->getRawOriginal('status');
             $status = LeaveRequestStatus::tryFrom($statusValue);
-            $itemsByEmployee[(int) $request->employee_id][] = $this->item(
-                kind: 'leave_request',
-                label: $request->leaveType->name,
-                occurredAt: $request->created_at,
-                status: $status?->label() ?? $statusValue,
-                description: $request->reason,
-                sourceType: LeaveRequest::class,
-                sourceId: (int) $request->id,
-                actionUrl: route('admin.permohonan.show', $request),
-                isActionable: $status === LeaveRequestStatus::Pending,
-            );
+
+            foreach ($dates as $dayStr) {
+                if ($leaveStart <= $dayStr && $leaveEnd >= $dayStr) {
+                    $itemsByEmployeeDate[$employeeId][$dayStr][] = $this->item(
+                        kind: 'leave_request',
+                        label: $request->leaveType->name,
+                        occurredAt: $request->created_at,
+                        status: $status?->label() ?? $statusValue,
+                        description: $request->reason,
+                        sourceType: LeaveRequest::class,
+                        sourceId: (int) $request->id,
+                        actionUrl: route('admin.permohonan.show', $request),
+                        isActionable: $status === LeaveRequestStatus::Pending,
+                    );
+                }
+            }
         }
 
         $overtimeRequests = OvertimeRequest::query()
             ->whereIn('employee_id', $employeeIds)
-            ->whereDate('session_date', $reportDate)
+            ->whereDate('session_date', '>=', $start)
+            ->whereDate('session_date', '<=', $end)
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
@@ -194,12 +268,19 @@ class DailyAttendanceActivityReadModel
                 continue;
             }
 
+            $dayStr = $request->session_date?->toDateString();
+            $employeeId = (int) $request->employee_id;
+
+            if ($dayStr === null || ! isset($itemsByEmployeeDate[$employeeId][$dayStr])) {
+                continue;
+            }
+
             $state = $request->state;
             $approvalStatus = $request->approval_status;
             $isActionable = $state === OvertimeState::NeedsReview
                 || ($approvalStatus === OvertimeApprovalStatus::Pending && $state !== OvertimeState::Cancelled);
 
-            $itemsByEmployee[(int) $request->employee_id][] = $this->item(
+            $itemsByEmployeeDate[$employeeId][$dayStr][] = $this->item(
                 kind: 'overtime',
                 label: 'Permohonan lembur',
                 occurredAt: $request->created_at,
@@ -215,7 +296,8 @@ class DailyAttendanceActivityReadModel
         $attendanceCorrections = AttendanceCorrection::query()
             ->whereIn('employee_id', $employeeIds)
             ->where('status', AttendanceCorrectionStatus::Approved)
-            ->whereDate('attendance_date', $reportDate)
+            ->whereDate('attendance_date', '>=', $start)
+            ->whereDate('attendance_date', '<=', $end)
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
@@ -225,7 +307,14 @@ class DailyAttendanceActivityReadModel
                 continue;
             }
 
-            $itemsByEmployee[(int) $correction->employee_id][] = $this->item(
+            $dayStr = $correction->attendance_date?->toDateString();
+            $employeeId = (int) $correction->employee_id;
+
+            if ($dayStr === null || ! isset($itemsByEmployeeDate[$employeeId][$dayStr])) {
+                continue;
+            }
+
+            $itemsByEmployeeDate[$employeeId][$dayStr][] = $this->item(
                 kind: 'attendance_correction',
                 label: 'Koreksi waktu absensi',
                 occurredAt: $correction->created_at,
@@ -240,38 +329,47 @@ class DailyAttendanceActivityReadModel
 
         $result = [];
 
-        foreach ($itemsByEmployee as $employeeId => $items) {
-            usort($items, function (array $left, array $right): int {
-                $timeOrder = $left['occurred_at']->getTimestamp() <=> $right['occurred_at']->getTimestamp();
+        foreach ($itemsByEmployeeDate as $employeeId => $dayMap) {
+            foreach ($dayMap as $dayStr => $items) {
+                usort($items, function (array $left, array $right): int {
+                    $timeOrder = $left['occurred_at']->getTimestamp() <=> $right['occurred_at']->getTimestamp();
 
-                if ($timeOrder !== 0) {
-                    return $timeOrder;
-                }
+                    if ($timeOrder !== 0) {
+                        return $timeOrder;
+                    }
 
-                $sourceOrder = $left['source_type'] <=> $right['source_type'];
+                    $sourceOrder = $left['source_type'] <=> $right['source_type'];
 
-                return $sourceOrder !== 0
-                    ? $sourceOrder
-                    : $left['source_id'] <=> $right['source_id'];
-            });
+                    return $sourceOrder !== 0
+                        ? $sourceOrder
+                        : $left['source_id'] <=> $right['source_id'];
+                });
 
-            $actionableCount = count(array_filter(
-                $items,
-                fn (array $item): bool => $item['is_actionable'],
-            ));
-            $activityCount = count(array_filter(
-                $items,
-                fn (array $item): bool => $item['kind'] !== 'attendance',
-            ));
+                $actionableCount = count(array_filter(
+                    $items,
+                    fn (array $item): bool => $item['is_actionable'],
+                ));
+                $activityCount = count(array_filter(
+                    $items,
+                    fn (array $item): bool => $item['kind'] !== 'attendance',
+                ));
 
-            $result[$employeeId] = [
-                'items' => $items,
-                'activity_count' => $activityCount,
-                'actionable_count' => $actionableCount,
-            ];
+                $result[$employeeId][$dayStr] = [
+                    'items' => $items,
+                    'activity_count' => $activityCount,
+                    'actionable_count' => $actionableCount,
+                ];
+            }
         }
 
         return $result;
+    }
+
+    private function normalizeDate(Carbon|string $date): string
+    {
+        return $date instanceof Carbon
+            ? $date->copy()->setTimezone(self::timezone())->toDateString()
+            : Carbon::parse($date, self::timezone())->toDateString();
     }
 
     /**
