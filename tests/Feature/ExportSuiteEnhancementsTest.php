@@ -194,13 +194,14 @@ it('exports employee history as RingkasanSaya and RiwayatHarian without no_recor
         ->toBe(['RingkasanSaya', 'RiwayatHarian', 'BuktiKehadiran']);
 });
 
-it('builds AdminAttendance profile as single Kehadiran sheet skipping no_record and adds BuktiLapangan only when includePhotos is true', function () {
-    [, $employee] = createExportTestUser(UserRole::Employee, 'Siti Koordinator', 'SM-0202');
+it('removes AdminAttendance profile and builds AdminDailyRecapDay as single Detail sheet with optional inline photos', function () {
+    expect(AttendanceExportProfile::cases())->toBe([
+        AttendanceExportProfile::AdminDailyRecapDay,
+        AttendanceExportProfile::AdminDailyRecapPeriod,
+        AttendanceExportProfile::EmployeeHistory,
+    ]);
 
-    // Buat 25 pegawai tanpa absen — memastikan 1 bulan hanya mengekspor baris yang punya catatan aktual!
-    for ($i = 0; $i < 25; $i++) {
-        createExportTestUser(UserRole::Employee, 'Pegawai Cadangan '.$i);
-    }
+    [, $employee] = createExportTestUser(UserRole::Employee, 'Siti Koordinator', 'SM-0202');
 
     $clockIn = AttendanceRecord::query()->create([
         'employee_id' => $employee->id,
@@ -221,43 +222,45 @@ it('builds AdminAttendance profile as single Kehadiran sheet skipping no_record 
     ]);
 
     $builder = app(AttendanceReportBuilder::class);
-    $start = Carbon::parse('2026-11-01', 'Asia/Makassar')->startOfDay();
-    $end = Carbon::parse('2026-11-30', 'Asia/Makassar')->startOfDay();
+    $start = Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay();
+    $end = Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay();
 
     $workbook = $builder->build(
-        Employee::query()->with(['user', 'title']),
+        Employee::query()->whereKey($employee->id)->with(['user', 'title']),
         $start,
         $end,
         null,
         includePhotos: false,
-        profile: AttendanceExportProfile::AdminAttendance,
+        profile: AttendanceExportProfile::AdminDailyRecapDay,
     );
     $path = tempnam(sys_get_temp_dir(), 'xlsx-adm-');
     file_put_contents($path, Excel::raw($workbook, Maatwebsite\Excel\Excel::XLSX));
     $spreadsheet = IOFactory::load($path);
     unlink($path);
 
-    expect($spreadsheet->getSheetNames())->toBe(['Kehadiran'])
-        ->and($spreadsheet->getSheetByName('Kehadiran')->getHighestRow())->toBe(2);
+    expect($spreadsheet->getSheetNames())->toBe(['Detail'])
+        ->and($spreadsheet->getSheetByName('Detail')->getHighestRow())->toBe(2)
+        ->and($spreadsheet->getSheetByName('Detail')->getHighestColumn())->toBe('J');
 
-    // Dengan includePhotos=true -> 2 sheet: Kehadiran + BuktiLapangan
+    // Dengan includePhotos=true -> tetap 1 sheet Detail namun kolom Foto Masuk & Foto Pulang muncul (12 kolom)
     $withPhotosWorkbook = $builder->build(
-        Employee::query()->with(['user', 'title']),
+        Employee::query()->whereKey($employee->id)->with(['user', 'title']),
         $start,
         $end,
         null,
         includePhotos: true,
-        profile: AttendanceExportProfile::AdminAttendance,
+        profile: AttendanceExportProfile::AdminDailyRecapDay,
     );
     $withPhotosPath = tempnam(sys_get_temp_dir(), 'xlsx-adm-photos-');
     file_put_contents($withPhotosPath, Excel::raw($withPhotosWorkbook, Maatwebsite\Excel\Excel::XLSX));
-    $withPhotosNames = IOFactory::load($withPhotosPath)->getSheetNames();
+    $withPhotosXlsx = IOFactory::load($withPhotosPath);
     unlink($withPhotosPath);
 
-    expect($withPhotosNames)->toBe(['Kehadiran', 'BuktiLapangan']);
+    expect($withPhotosXlsx->getSheetNames())->toBe(['Detail'])
+        ->and($withPhotosXlsx->getSheetByName('Detail')->getHighestColumn())->toBe('L');
 });
 
-it('exports admin daily recap period with RekapPegawai, RekapHarian, Lembur, IzinCuti (without Detail) and day mode with 1 sheet', function () {
+it('exports admin daily recap period with Ringkasan, Detail, Lembur, Izin and day mode with 1 Detail sheet', function () {
     [$admin] = createExportTestUser(UserRole::Admin, 'Admin Payroll');
     [, $employee] = createExportTestUser(UserRole::Employee, 'Siti Payroll', 'SM-0205');
 
@@ -291,30 +294,29 @@ it('exports admin daily recap period with RekapPegawai, RekapHarian, Lembur, Izi
         'state' => OvertimeState::Completed,
     ]);
 
-    // Mode hari -> 1 sheet RekapHarian
+    // Mode hari -> 1 sheet Detail
     /** @var BinaryFileResponse $dayResp */
     $dayResp = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'mode' => 'day',
         'date' => '2026-11-02',
     ]))->baseResponse;
-    expect(loadXlsxFromResponse($dayResp)->getSheetNames())->toBe(['RekapHarian']);
+    expect(loadXlsxFromResponse($dayResp)->getSheetNames())->toBe(['Detail']);
 
-    // Mode rentang -> RekapPegawai, RekapHarian (termasuk no_record), Lembur, IzinCuti
+    // Mode rentang -> Ringkasan, Detail (termasuk no_record), Lembur, Izin
     /** @var BinaryFileResponse $periodResp */
     $periodResp = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'from' => '2026-11-02',
         'to' => '2026-11-03',
     ]))->baseResponse;
     $periodXlsx = loadXlsxFromResponse($periodResp);
-    $payroll = $periodXlsx->getSheetByName('RekapPegawai');
+    $payroll = $periodXlsx->getSheetByName('Ringkasan');
 
-    expect($periodXlsx->getSheetNames())->toBe(['RekapPegawai', 'RekapHarian', 'Lembur', 'IzinCuti'])
-        ->and($payroll->getCell('B3')->getValue())->toBe('SM-0205')
-        ->and($payroll->getCell('F3')->getDataType())->toBe(DataType::TYPE_NUMERIC)
-        ->and($payroll->getCell('F3')->getValue())->toBe(1)
-        ->and($payroll->getCell('H3')->getValue())->toBe(1)
-        ->and($payroll->getCell('Q3')->getValue())->toBe(8.5)
-        ->and($payroll->getCell('S3')->getValue())->toBe(1.5);
+    expect($periodXlsx->getSheetNames())->toBe(['Ringkasan', 'Detail', 'Lembur', 'Izin'])
+        ->and($payroll->getCell('A3')->getValue())->toBe('SM-0205')
+        ->and($payroll->getCell('D3')->getDataType())->toBe(DataType::TYPE_NUMERIC)
+        ->and($payroll->getCell('D3')->getValue())->toBe(1)
+        ->and($payroll->getCell('J3')->getValue())->toBe('9 jam')
+        ->and($payroll->getCell('K3')->getValue())->toBe('2 jam');
 });
 
 it('exports employee overtime with total approved row and blocks zero-row download', function () {

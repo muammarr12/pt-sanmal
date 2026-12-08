@@ -55,7 +55,7 @@ class GenerateExportJob implements ShouldQueue
         Storage::disk('local')->put($storagePath, $binary);
 
         $primarySheet = collect($workbook->sheets())->first(
-            static fn ($sheet): bool => in_array($sheet->title(), ['RekapHarian', 'RiwayatHarian'], true),
+            static fn ($sheet): bool => in_array($sheet->title(), ['Detail', 'RiwayatHarian'], true),
         ) ?? ($workbook->sheets()[0] ?? null);
         $rowCount = $primarySheet !== null
             ? max(0, count(iterator_to_array($primarySheet->generator())) - 1)
@@ -142,25 +142,25 @@ class GenerateExportJob implements ShouldQueue
                 $filters['status'] ?? null,
             );
             $employeeIds = $report['rows']->pluck('employee.id')->all();
-            $employeeQuery = empty($employeeIds)
-                ? Employee::query()->whereRaw('1 = 0')
-                : Employee::query()->whereIn('id', $employeeIds)->with(['user', 'title']);
         } elseif (filled($filters['from'] ?? null)) {
             $start = Carbon::parse((string) $filters['from'], $timezone)->startOfDay();
             $end = Carbon::parse((string) ($filters['to'] ?? $filters['from']), $timezone)->startOfDay();
             $employeeIds = $reportQuery->activeEmployeeIdsForRange($start, $end);
-            $employeeQuery = empty($employeeIds)
-                ? Employee::query()->whereRaw('1 = 0')
-                : Employee::query()->whereIn('id', $employeeIds)->with(['user', 'title']);
         } else {
             $month = (string) ($filters['month'] ?? now($timezone)->format('Y-m'));
             $start = Carbon::parse($month.'-01', $timezone)->startOfMonth();
             $end = $start->copy()->endOfMonth();
             $employeeIds = $reportQuery->activeEmployeeIdsForRange($start, $end);
-            $employeeQuery = empty($employeeIds)
-                ? Employee::query()->whereRaw('1 = 0')
-                : Employee::query()->whereIn('id', $employeeIds)->with(['user', 'title']);
         }
+
+        if (filled($filters['employee_id'] ?? null)) {
+            $targetEmployeeId = (int) $filters['employee_id'];
+            $employeeIds = array_values(array_intersect($employeeIds, [$targetEmployeeId]));
+        }
+
+        $employeeQuery = empty($employeeIds)
+            ? Employee::query()->whereRaw('1 = 0')
+            : Employee::query()->whereIn('id', $employeeIds)->with(['user', 'title']);
 
         $workbook = $builder->build(
             $employeeQuery,

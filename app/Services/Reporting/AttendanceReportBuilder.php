@@ -19,9 +19,8 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Menyusun workbook absensi sesuai profil halaman:
- * - AdminAttendance (/admin/kehadiran): Kehadiran (+ BuktiLapangan jika foto/bukti aktif)
- * - AdminDailyRecapDay (/admin/rekap-harian mode hari): RekapHarian
- * - AdminDailyRecapPeriod (/admin/rekap-harian mode bulan/rentang): RekapPegawai + RekapHarian + Lembur + IzinCuti
+ * - AdminDailyRecapDay (/admin/rekap-harian mode hari): Detail (+ foto inline jika aktif)
+ * - AdminDailyRecapPeriod (/admin/rekap-harian mode bulan/rentang): Ringkasan + Detail (+ foto inline) + Lembur + Izin
  * - EmployeeHistory (/riwayat-absensi): RingkasanSaya + RiwayatHarian (+ BuktiKehadiran jika foto/bukti aktif)
  */
 class AttendanceReportBuilder
@@ -73,20 +72,25 @@ class AttendanceReportBuilder
         $skipNoRecord ??= $profile->skipNoRecord();
 
         $collectEvidence = $profile->supportsEvidenceSheet() && $includePhotos;
+        $collectInlinePhotos = $profile->supportsInlinePhotos() && $includePhotos;
         $collectPayrollOrSelfSummary = $profile->includePayrollSummary() || $profile->includeEmployeeSelfSummary();
 
         $this->statusDurationMs = 0;
         $this->rowAssemblyDurationMs = 0;
         $this->primaryRowCount = 0;
 
-        $summaryHeadings = $this->withoutOvertime(self::SUMMARY_HEADINGS, $includeOvertime);
+        if ($profile === AttendanceExportProfile::EmployeeHistory) {
+            $summaryHeadings = $this->withoutOvertime(self::SUMMARY_HEADINGS, $includeOvertime);
 
-        if ($profile->supportsEvidenceSheet() && ! $collectEvidence) {
-            $summaryHeadings = [...$summaryHeadings, 'Peta Clock In', 'Peta Clock Out'];
+            if (! $collectEvidence) {
+                $summaryHeadings = [...$summaryHeadings, 'Peta Clock In', 'Peta Clock Out'];
+            }
+        } else {
+            $summaryHeadings = $this->adminDetailHeadings($collectInlinePhotos, $includeOvertime);
         }
 
         $this->detailHeadings = $this->withoutOvertime($this->allDetailHeadings(), $includeOvertime);
-        $this->rowBuilder->begin($this->detailHeadings, $includePhotos, $collectEvidence);
+        $this->rowBuilder->begin($this->detailHeadings, $includePhotos, $collectEvidence, $collectInlinePhotos);
         $this->payrollSummaryCollector->reset();
 
         $buildStartedAt = hrtime(true);
@@ -151,29 +155,25 @@ class AttendanceReportBuilder
 
         $this->primaryRowCount = count($this->rowBuilder->summaryRows());
 
-        $primaryLinkHeadings = ($profile->supportsEvidenceSheet() && ! $collectEvidence)
-            ? ['Peta Clock In', 'Peta Clock Out']
-            : [];
-
-        $primarySheet = new ReportSheet(
-            $profile->primarySheetTitle(),
-            $summaryHeadings,
-            $this->rowBuilder->summaryRows(),
-            $primaryLinkHeadings,
-        );
+        if ($profile === AttendanceExportProfile::EmployeeHistory) {
+            $primarySheet = new ReportSheet(
+                $profile->primarySheetTitle(),
+                $summaryHeadings,
+                $this->rowBuilder->summaryRows(),
+                ! $collectEvidence ? ['Peta Clock In', 'Peta Clock Out'] : [],
+            );
+        } else {
+            $primarySheet = new ReportSheet(
+                $profile->primarySheetTitle(),
+                $summaryHeadings,
+                $this->rowBuilder->summaryRows(),
+                [],
+                $collectInlinePhotos ? $this->rowBuilder->drawings() : [],
+                $collectInlinePhotos ? ['Foto Masuk', 'Foto Pulang'] : [],
+            );
+        }
 
         $sheets = match ($profile) {
-            AttendanceExportProfile::AdminAttendance => array_values(array_filter([
-                $primarySheet,
-                $collectEvidence ? new ReportSheet(
-                    $profile->evidenceSheetTitle(),
-                    $this->detailHeadings,
-                    $this->rowBuilder->detailRows(),
-                    ['Peta Clock In', 'Peta Clock Out'],
-                    $this->rowBuilder->drawings(),
-                    ['Foto Clock In', 'Foto Clock Out'],
-                ) : null,
-            ])),
             AttendanceExportProfile::AdminDailyRecapDay => [$primarySheet],
             AttendanceExportProfile::AdminDailyRecapPeriod => [
                 $this->payrollSummaryCollector->buildSheet(),
@@ -237,6 +237,24 @@ class AttendanceReportBuilder
                     ? (int) $item->final_start_at->diffInMinutes($item->final_end_at, true)
                     : 0,
             ));
+    }
+
+    /** @return list<string> */
+    private function adminDetailHeadings(bool $includePhotos, bool $includeOvertime): array
+    {
+        return [
+            'Nomor Pegawai',
+            'Nama Pegawai',
+            'Tanggal',
+            'Status',
+            'Masuk',
+            'Pulang',
+            'Durasi',
+            ...($includeOvertime ? ['Lembur'] : []),
+            'Alamat',
+            ...($includePhotos ? ['Foto Masuk', 'Foto Pulang'] : []),
+            'Catatan',
+        ];
     }
 
     /** @return list<string> */

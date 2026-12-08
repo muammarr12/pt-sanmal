@@ -142,6 +142,7 @@ class AdminDailyAttendanceController extends Controller
             'month' => ['nullable', 'date_format:Y-m'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
             'include_photos' => ['nullable', 'boolean'],
             'async' => ['nullable', 'boolean'],
         ]);
@@ -165,6 +166,11 @@ class AdminDailyAttendanceController extends Controller
             $start = Carbon::parse($month.'-01', $timezone)->startOfMonth();
             $end = $start->copy()->endOfMonth();
             $employeeIds = $reportQuery->activeEmployeeIdsForRange($start, $end);
+        }
+
+        if (filled($validated['employee_id'] ?? null)) {
+            $targetEmployeeId = (int) $validated['employee_id'];
+            $employeeIds = array_values(array_intersect($employeeIds, [$targetEmployeeId]));
         }
 
         $includePhotos = $request->boolean('include_photos', false);

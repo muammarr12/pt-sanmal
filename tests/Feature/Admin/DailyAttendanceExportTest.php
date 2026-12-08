@@ -170,9 +170,9 @@ it('excludes inactive employees from monthly daily recap export', function () {
     /** @var BinaryFileResponse $base */
     $base = $response->baseResponse;
     $spreadsheet = IOFactory::load($base->getFile()->getPathname());
-    $payroll = $spreadsheet->getSheetByName('RekapPegawai');
+    $payroll = $spreadsheet->getSheetByName('Ringkasan');
 
     // Only header row + 1 active employee (inactive employee excluded)
     expect($payroll->getHighestRow())->toBe(2)
-        ->and($payroll->getCell('B2')->getValue())->toBe($activeEmployee->employee_number);
+        ->and($payroll->getCell('A2')->getValue())->toBe($activeEmployee->employee_number);
 });

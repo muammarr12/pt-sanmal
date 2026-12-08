@@ -10,7 +10,6 @@ use App\Exports\ReportDateCell;
 use App\Exports\ReportSheet;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
-use App\Support\Reporting\OvertimeActualColumns;
 use App\Support\Reporting\ReportCell;
 use Illuminate\Support\Carbon;
 
@@ -23,7 +22,7 @@ final class AttendanceReportSupplementarySheets
     {
         return [
             new ReportSheet('Lembur', $this->overtimeHeadings(), $this->overtimeRows($employeeIds, $start, $end)),
-            new ReportSheet('IzinCuti', $this->leaveHeadings(), $this->leaveRows($employeeIds, $start, $end)),
+            new ReportSheet('Izin', $this->leaveHeadings(), $this->leaveRows($employeeIds, $start, $end)),
         ];
     }
 
@@ -32,6 +31,10 @@ final class AttendanceReportSupplementarySheets
      */
     private function overtimeRows(array $employeeIds, Carbon $start, Carbon $end): array
     {
+        if ($employeeIds === []) {
+            return [];
+        }
+
         $defaultTimezone = (string) config('sanmal.reporting_timezone');
 
         $rows = [];
@@ -53,21 +56,24 @@ final class AttendanceReportSupplementarySheets
                 continue;
             }
 
-            $timezone = filled($request->timezone) ? $request->timezone : $defaultTimezone;
+            $timezone = filled($request->startRecord?->approvedCorrection?->timezone)
+                ? (string) $request->startRecord->approvedCorrection->timezone
+                : (filled($request->timezone)
+                    ? (string) $request->timezone
+                    : ($request->startRecord?->effectiveTimezone() ?? $defaultTimezone));
+
+            $durationMinutes = (int) $request->final_start_at->diffInMinutes($request->final_end_at, true);
 
             $rows[] = [
-                (string) $request->employee_id,
                 ReportCell::text($request->employee->employee_number),
                 ReportCell::text($request->employee->user->name),
                 ReportCell::optionalDate($request->session_date ?? $request->final_start_at->copy()->setTimezone($timezone)),
                 AppTimezone::abbreviationFor($timezone),
                 $request->final_start_at->copy()->setTimezone($timezone)->format('H:i:s'),
                 $request->final_end_at->copy()->setTimezone($timezone)->format('H:i:s'),
-                (string) $request->final_start_at->diffInMinutes($request->final_end_at, true).' menit',
-                $request->state->label(),
-                $request->approval_status->label(),
+                ReportCell::duration($durationMinutes),
+                ReportCell::text($request->approval_status->label()),
                 ReportCell::text($request->reason),
-                ...OvertimeActualColumns::cells($request),
             ];
         }
 
@@ -79,6 +85,10 @@ final class AttendanceReportSupplementarySheets
      */
     private function leaveRows(array $employeeIds, Carbon $start, Carbon $end): array
     {
+        if ($employeeIds === []) {
+            return [];
+        }
+
         return array_values(LeaveRequest::query()->with(['employee.user', 'leaveType'])
             ->whereIn('employee_id', $employeeIds)
             ->where('status', LeaveRequestStatus::Approved)
@@ -89,13 +99,13 @@ final class AttendanceReportSupplementarySheets
             ->orderBy('employee_id')->orderBy('start_date')->get()
             ->map(function (LeaveRequest $request): array {
                 return [
-                    (string) $request->employee_id,
-                    $request->employee->employee_number ?? '-',
-                    $request->employee->user->name ?? '-',
-                    $request->leaveType->name ?? '-',
-                    new ReportDateCell($request->start_date), new ReportDateCell($request->end_date),
+                    ReportCell::text($request->employee?->employee_number),
+                    ReportCell::text($request->employee?->user->name ?? 'Pegawai #'.$request->employee_id),
+                    ReportCell::text($request->leaveType?->name),
+                    new ReportDateCell($request->start_date),
+                    new ReportDateCell($request->end_date),
                     (string) ((int) $request->start_date->diffInDays($request->end_date) + 1).' hari',
-                    $request->status->label(), $request->reason ?? '-',
+                    ReportCell::text($request->reason),
                 ];
             })->values()->all());
     }
@@ -104,24 +114,29 @@ final class AttendanceReportSupplementarySheets
     private function overtimeHeadings(): array
     {
         return [
-            'ID Pegawai',
             'Nomor Pegawai',
             'Nama Pegawai',
-            'Tanggal Sesi',
+            'Tanggal',
             'Zona Waktu',
             'Mulai Lembur',
             'Selesai Lembur',
-            'Durasi',
-            'Status Operasional',
+            'Durasi Lembur',
             'Status Persetujuan',
             'Alasan',
-            ...OvertimeActualColumns::HEADINGS,
         ];
     }
 
     /** @return list<string> */
     private function leaveHeadings(): array
     {
-        return ['ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Jenis Izin', 'Tanggal Mulai', 'Tanggal Selesai', 'Durasi', 'Status', 'Alasan'];
+        return [
+            'Nomor Pegawai',
+            'Nama Pegawai',
+            'Jenis',
+            'Tanggal Mulai',
+            'Tanggal Selesai',
+            'Durasi',
+            'Alasan',
+        ];
     }
 }

@@ -49,8 +49,10 @@ final class AttendanceReportRowBuilder
 
     private bool $collectDetail = true;
 
+    private bool $inlinePhotos = false;
+
     /** @param list<string> $detailHeadings */
-    public function begin(array $detailHeadings, bool $includePhotos = true, bool $collectDetail = true): void
+    public function begin(array $detailHeadings, bool $includePhotos = true, bool $collectDetail = true, bool $inlinePhotos = false): void
     {
         $this->summaryRows = [];
         $this->detailRows = [];
@@ -61,6 +63,7 @@ final class AttendanceReportRowBuilder
         $this->photoProcessingDurationMs = 0;
         $this->includePhotos = $includePhotos;
         $this->collectDetail = $collectDetail;
+        $this->inlinePhotos = $inlinePhotos;
     }
 
     /** @return list<list<string|ReportDateCell>> */
@@ -112,6 +115,8 @@ final class AttendanceReportRowBuilder
 
         $clockIns = [];
         $clockOuts = [];
+        $adminClockIns = [];
+        $adminClockOuts = [];
         $originalIns = [];
         $originalOuts = [];
         $sessionDetails = [];
@@ -119,12 +124,21 @@ final class AttendanceReportRowBuilder
         $totalMinutes = null;
 
         foreach ($sessions as $sessionEvents) {
-            $in = $sessionEvents->first(fn (AttendanceRecord $event) => $event->type === AttendanceType::ClockIn);
-            $out = $sessionEvents->first(fn (AttendanceRecord $event) => $event->type === AttendanceType::ClockOut);
+            $sessionClockIns = $sessionEvents->filter(fn (AttendanceRecord $event): bool => $event->type === AttendanceType::ClockIn);
+            $sessionClockOuts = $sessionEvents->filter(fn (AttendanceRecord $event): bool => $event->type === AttendanceType::ClockOut);
+            $in = $sessionClockIns->first();
+            $out = $sessionClockOuts->first();
 
             if ($in) {
-                $clockIns[] = $this->eventLocal($in, $in->effectiveRecordedAt())->format('H:i:s');
-                $originalIns[] = $this->eventLocal($in, $in->recorded_at)->format('d/m/Y H:i:s');
+                $inLocal = $this->effectiveEventLocal($in);
+                $clockIns[] = $inLocal->format('H:i:s');
+                $adminClockIns[] = sprintf(
+                    '%s %s · %s',
+                    $inLocal->format('H:i'),
+                    AppTimezone::abbreviationFor($in->effectiveTimezone()),
+                    $in->effectiveWorkType()->label(),
+                );
+                $originalIns[] = $this->originalEventLocal($in)->format('d/m/Y H:i:s');
 
                 if ($in->approvedCorrection) {
                     $correctionNotes[] = 'Clock In: '.$in->approvedCorrection->reason;
@@ -132,8 +146,17 @@ final class AttendanceReportRowBuilder
             }
 
             if ($out) {
-                $clockOuts[] = $this->eventLocal($out, $out->effectiveRecordedAt())->format('H:i:s');
-                $originalOuts[] = $this->eventLocal($out, $out->recorded_at)->format('d/m/Y H:i:s');
+                $outLocal = $this->effectiveEventLocal($out);
+                $crossDaySuffix = $outLocal->toDateString() > $date ? ' (+1h)' : '';
+                $clockOuts[] = $outLocal->format('H:i:s');
+                $adminClockOuts[] = sprintf(
+                    '%s %s%s · %s',
+                    $outLocal->format('H:i'),
+                    AppTimezone::abbreviationFor($out->effectiveTimezone()),
+                    $crossDaySuffix,
+                    $out->effectiveWorkType()->label(),
+                );
+                $originalOuts[] = $this->originalEventLocal($out)->format('d/m/Y H:i:s');
 
                 if ($out->approvedCorrection) {
                     $correctionNotes[] = 'Clock Out: '.$out->approvedCorrection->reason;
@@ -141,18 +164,20 @@ final class AttendanceReportRowBuilder
             }
 
             if ($in && $out) {
-                // Durasi hanya dihitung untuk pasangan waktu efektif yang berurutan dan valid.
-                $minutes = $in->effectiveRecordedAt()->diffInMinutes($out->effectiveRecordedAt(), false);
+                // Durasi hanya dihitung untuk pasangan waktu efektif yang berurutan dan valid tanpa duplikasi.
+                if ($sessionClockIns->count() === 1 && $sessionClockOuts->count() === 1) {
+                    $minutes = $in->effectiveRecordedAt()->diffInMinutes($out->effectiveRecordedAt(), false);
 
-                if ($minutes > 0) {
-                    $totalMinutes = ($totalMinutes ?? 0) + (int) $minutes;
+                    if ($minutes > 0) {
+                        $totalMinutes = ($totalMinutes ?? 0) + (int) $minutes;
+                    }
                 }
 
-                $sessionDetails[] = $this->eventLocal($in, $in->effectiveRecordedAt())->format('d/m/Y H:i:s').' – '.$this->eventLocal($out, $out->effectiveRecordedAt())->format('d/m/Y H:i:s');
+                $sessionDetails[] = $this->effectiveEventLocal($in)->format('d/m/Y H:i:s').' – '.$this->effectiveEventLocal($out)->format('d/m/Y H:i:s');
             } elseif ($in) {
-                $sessionDetails[] = $this->eventLocal($in, $in->effectiveRecordedAt())->format('d/m/Y H:i:s').' – belum Clock Out';
+                $sessionDetails[] = $this->effectiveEventLocal($in)->format('d/m/Y H:i:s').' – belum Clock Out';
             } elseif ($out) {
-                $sessionDetails[] = 'Clock Out '.$this->eventLocal($out, $out->effectiveRecordedAt())->format('d/m/Y H:i:s').' (tanpa Clock In)';
+                $sessionDetails[] = 'Clock Out '.$this->effectiveEventLocal($out)->format('d/m/Y H:i:s').' (tanpa Clock In)';
             }
         }
 
@@ -164,11 +189,15 @@ final class AttendanceReportRowBuilder
             if (! in_array($event->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true)) {
                 $correctionId = filled($event->attendance_correction_id) ? $event->attendance_correction_id : ($event->approvedCorrection?->id ?? null);
                 if ($correctionId !== null) {
-                    $otherEvents[] = $event->type->label().': '.$this->eventLocal($event, $event->effectiveRecordedAt())->format('d/m/Y H:i:s')
+                    $otherEvents[] = $event->type->label().': '.$this->effectiveEventLocal($event)->format('d/m/Y H:i:s')
                         .' (Dibuat melalui koreksi #'.$correctionId.')';
                 } else {
-                    $otherEvents[] = $event->type->label().': '.$this->eventLocal($event, $event->effectiveRecordedAt())->format('d/m/Y H:i:s')
-                        .' (asli: '.$this->eventLocal($event, $event->recorded_at)->format('d/m/Y H:i:s').')';
+                    $otherEvents[] = $event->type->label().': '.$this->effectiveEventLocal($event)->format('d/m/Y H:i:s')
+                        .' (asli: '.$this->originalEventLocal($event)->format('d/m/Y H:i:s').')';
+                }
+
+                if ($event->approvedCorrection) {
+                    $correctionNotes[] = $event->type->label().': '.$event->approvedCorrection->reason;
                 }
             }
 
@@ -208,19 +237,36 @@ final class AttendanceReportRowBuilder
 
         $firstIn = $allEvents->first(fn (AttendanceRecord $event) => $event->type === AttendanceType::ClockIn);
         $firstOut = $allEvents->first(fn (AttendanceRecord $event) => $event->type === AttendanceType::ClockOut);
-        $row = count($this->detailRows) + 2;
+        $summaryRowNumber = count($this->summaryRows) + 2;
+        $detailRowNumber = count($this->detailRows) + 2;
 
         $inMapUrl = $firstIn !== null ? Cell::mapUrl($firstIn->latitude, $firstIn->longitude) : null;
         $outMapUrl = $firstOut !== null ? Cell::mapUrl($firstOut->latitude, $firstOut->longitude) : null;
 
         $timezones = $allEvents->map(
-            fn (AttendanceRecord $event): string => AppTimezone::abbreviationFor($event->timezone),
+            fn (AttendanceRecord $event): string => AppTimezone::abbreviationFor($event->effectiveTimezone()),
         );
+
+        $inAddress = filled($firstIn?->address_snapshot) ? trim((string) $firstIn->address_snapshot) : null;
+        $outAddress = filled($firstOut?->address_snapshot) ? trim((string) $firstOut->address_snapshot) : null;
+        $combinedAddress = ($inAddress === null && $outAddress === null)
+            ? Cell::BLANK
+            : Cell::text('Masuk: '.($inAddress ?? Cell::BLANK)."\nPulang: ".($outAddress ?? Cell::BLANK));
+
+        $employeeName = $employee->user->name;
 
         $values = [
             'ID Pegawai' => (string) $employee->id,
             'Nomor Pegawai' => Cell::text($employee->employee_number),
-            'Nama Pegawai' => Cell::text($employee->user->name),
+            'Nama Pegawai' => Cell::text($employeeName),
+            'Tanggal' => new ReportDateCell(Carbon::parse($date)),
+            'Status' => Cell::text($daily['label']),
+            'Masuk' => Cell::joined($adminClockIns),
+            'Pulang' => Cell::joined($adminClockOuts),
+            'Durasi' => Cell::duration($totalMinutes),
+            'Lembur' => Cell::duration($includeOvertime ? $overtimeMinutes : null),
+            'Alamat' => $combinedAddress,
+            'Catatan' => Cell::text($notes),
             'Tanggal Laporan' => new ReportDateCell(Carbon::parse($date)),
             'Status Akhir' => Cell::text($daily['label']),
             'Jenis Izin/Cuti' => Cell::text($leaveLabels),
@@ -230,7 +276,7 @@ final class AttendanceReportRowBuilder
             'Total Durasi' => Cell::duration($totalMinutes),
             // "-" = tidak ada catatan lembur final; "0j 0m" = ada catatan final dengan total nol.
             'Total Lembur Final' => Cell::duration($includeOvertime ? $overtimeMinutes : null),
-            'Jenis Kerja' => Cell::joined($allEvents->map(fn (AttendanceRecord $event) => $event->work_type->label())),
+            'Jenis Kerja' => Cell::joined($allEvents->map(fn (AttendanceRecord $event): string => $event->effectiveWorkType()->label())),
             'Status Koreksi' => Cell::joined($correctionStatuses),
             'Peta Clock In' => $inMapUrl ?? Cell::BLANK,
             'Peta Clock Out' => $outMapUrl ?? Cell::BLANK,
@@ -239,8 +285,9 @@ final class AttendanceReportRowBuilder
             'Detail Sesi' => Cell::joined($sessionDetails),
             'Event Lain (efektif / asli)' => Cell::joined($otherEvents),
             'Catatan Absensi / Koreksi / Status' => Cell::text($notes),
-            ...($this->collectDetail ? $this->eventValues($firstIn, 'Clock In', $row) : []),
-            ...($this->collectDetail ? $this->eventValues($firstOut, 'Clock Out', $row) : []),
+            ...($this->inlinePhotos ? $this->inlinePhotoValues($firstIn, $firstOut, $summaryRowNumber, $summaryHeadings) : []),
+            ...($this->collectDetail ? $this->eventValues($firstIn, 'Clock In', $detailRowNumber) : []),
+            ...($this->collectDetail ? $this->eventValues($firstOut, 'Clock Out', $detailRowNumber) : []),
         ];
 
         $pick = fn (array $headings): array => array_map(
@@ -258,6 +305,23 @@ final class AttendanceReportRowBuilder
     }
 
     /**
+     * Embed thumbnail foto langsung pada sheet Detail admin dengan fallback '-'.
+     *
+     * @param  list<string>  $summaryHeadings
+     * @return array<string, string>
+     */
+    private function inlinePhotoValues(?AttendanceRecord $firstIn, ?AttendanceRecord $firstOut, int $row, array $summaryHeadings): array
+    {
+        [, $inEmbedded] = $this->addPhoto($firstIn, 'Foto Masuk', 'Foto Masuk', $row, $summaryHeadings);
+        [, $outEmbedded] = $this->addPhoto($firstOut, 'Foto Pulang', 'Foto Pulang', $row, $summaryHeadings);
+
+        return [
+            'Foto Masuk' => $inEmbedded ? '' : Cell::BLANK,
+            'Foto Pulang' => $outEmbedded ? '' : Cell::BLANK,
+        ];
+    }
+
+    /**
      * Lokasi/foto aktual satu event. Ketiadaan data dicatat sebagai status dan tidak menggagalkan ekspor.
      *
      * @return array<string, string>
@@ -265,7 +329,7 @@ final class AttendanceReportRowBuilder
     private function eventValues(?AttendanceRecord $event, string $label, int $row): array
     {
         $mapUrl = $event ? Cell::mapUrl($event->latitude, $event->longitude) : null;
-        [$photoStatus, $embedded] = $this->addPhoto($event, $label, $row);
+        [$photoStatus, $embedded] = $this->addPhoto($event, 'Foto '.$label, 'Foto '.$label, $row, $this->detailHeadings);
 
         $gpsStatus = match (true) {
             $event === null => 'Tidak ada event',
@@ -294,9 +358,10 @@ final class AttendanceReportRowBuilder
     /**
      * Embed thumbnail 120x120 px hanya dari storage privat lokal; tidak ada akses Google Drive.
      *
+     * @param  list<string>  $headings
      * @return array{0: string, 1: bool}
      */
-    private function addPhoto(?AttendanceRecord $event, string $label, int $row): array
+    private function addPhoto(?AttendanceRecord $event, string $columnHeading, string $drawingNamePrefix, int $row, array $headings): array
     {
         if ($event === null) {
             return ['Tidak ada event', false];
@@ -308,6 +373,11 @@ final class AttendanceReportRowBuilder
 
         if (! $this->includePhotos) {
             return ['Tidak disertakan (opsi cepat)', false];
+        }
+
+        $columnIndex = array_search($columnHeading, $headings, true);
+        if ($columnIndex === false) {
+            return ['Gagal diproses', false];
         }
 
         $this->photoAttempts++;
@@ -324,11 +394,11 @@ final class AttendanceReportRowBuilder
             }
 
             $binary = $disk->get($event->selfie_path);
-            $column = Coordinate::stringFromColumnIndex(array_search('Foto '.$label, $this->detailHeadings, true) + 1);
+            $column = Coordinate::stringFromColumnIndex($columnIndex + 1);
             $photoStartedAt = hrtime(true);
             $drawing = $binary === null
                 ? null
-                : ReportPhotoThumbnail::drawing($binary, $column.$row, 'Foto '.$label.' '.$event->id);
+                : ReportPhotoThumbnail::drawing($binary, $column.$row, $drawingNamePrefix.' '.$event->id);
             $this->photoProcessingDurationMs += (hrtime(true) - $photoStartedAt) / 1_000_000;
         } catch (Throwable) {
             return ['Gagal diproses', false];
@@ -344,12 +414,21 @@ final class AttendanceReportRowBuilder
         return ['Di-embed (120x120 px)', true];
     }
 
-    private function eventLocal(AttendanceRecord $event, mixed $time): Carbon
+    private function effectiveEventLocal(AttendanceRecord $event): Carbon
+    {
+        $timezone = filled($event->effectiveTimezone())
+            ? $event->effectiveTimezone()
+            : (string) config('sanmal.reporting_timezone');
+
+        return Carbon::parse($event->effectiveRecordedAt())->setTimezone($timezone);
+    }
+
+    private function originalEventLocal(AttendanceRecord $event): Carbon
     {
         $timezone = filled($event->timezone)
             ? $event->timezone
             : (string) config('sanmal.reporting_timezone');
 
-        return Carbon::parse($time)->setTimezone($timezone);
+        return Carbon::parse($event->recorded_at)->setTimezone($timezone);
     }
 }

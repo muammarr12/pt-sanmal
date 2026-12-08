@@ -7,7 +7,6 @@ namespace App\Enums;
  */
 enum AttendanceExportProfile: string
 {
-    case AdminAttendance = 'admin_attendance';
     case AdminDailyRecapDay = 'admin_daily_recap_day';
     case AdminDailyRecapPeriod = 'admin_daily_recap_period';
     case EmployeeHistory = 'employee_history';
@@ -15,7 +14,7 @@ enum AttendanceExportProfile: string
     public function skipNoRecord(): bool
     {
         return match ($this) {
-            self::AdminAttendance, self::EmployeeHistory => true,
+            self::EmployeeHistory => true,
             self::AdminDailyRecapDay, self::AdminDailyRecapPeriod => false,
         };
     }
@@ -23,8 +22,16 @@ enum AttendanceExportProfile: string
     public function supportsEvidenceSheet(): bool
     {
         return match ($this) {
-            self::AdminAttendance, self::EmployeeHistory => true,
+            self::EmployeeHistory => true,
             self::AdminDailyRecapDay, self::AdminDailyRecapPeriod => false,
+        };
+    }
+
+    public function supportsInlinePhotos(): bool
+    {
+        return match ($this) {
+            self::AdminDailyRecapDay, self::AdminDailyRecapPeriod => true,
+            self::EmployeeHistory => false,
         };
     }
 
@@ -46,8 +53,7 @@ enum AttendanceExportProfile: string
     public function primarySheetTitle(): string
     {
         return match ($this) {
-            self::AdminAttendance => 'Kehadiran',
-            self::AdminDailyRecapDay, self::AdminDailyRecapPeriod => 'RekapHarian',
+            self::AdminDailyRecapDay, self::AdminDailyRecapPeriod => 'Detail',
             self::EmployeeHistory => 'RiwayatHarian',
         };
     }
@@ -55,9 +61,8 @@ enum AttendanceExportProfile: string
     public function evidenceSheetTitle(): string
     {
         return match ($this) {
-            self::AdminAttendance => 'BuktiLapangan',
             self::EmployeeHistory => 'BuktiKehadiran',
-            self::AdminDailyRecapDay, self::AdminDailyRecapPeriod => 'BuktiLapangan',
+            self::AdminDailyRecapDay, self::AdminDailyRecapPeriod => 'Detail',
         };
     }
 }

@@ -121,11 +121,23 @@ class ReportSheet extends StringValueBinder implements FromGenerator, WithCustom
                     }
                 }
 
-                // Hitung lebar sampel dan pasang seluruh hyperlink dalam satu lintasan baris.
+                $multilineColumns = [];
+
+                // Hitung lebar sampel, deteksi kolom multibaris, dan pasang seluruh hyperlink dalam satu lintasan baris.
                 foreach ($this->rows as $rowIndex => $row) {
+                    foreach ($row as $columnIndex => $cellValue) {
+                        if (is_string($cellValue) && str_contains($cellValue, "\n")) {
+                            $multilineColumns[$columnIndex] = true;
+                        }
+                    }
+
                     if ($rowIndex < 200) {
                         foreach ($longest as $columnIndex => $length) {
-                            $longest[$columnIndex] = max($length, mb_strlen((string) ($row[$columnIndex] ?? '')));
+                            $text = (string) ($row[$columnIndex] ?? '');
+                            $lineLengths = str_contains($text, "\n")
+                                ? array_map('mb_strlen', explode("\n", $text))
+                                : [mb_strlen($text)];
+                            $longest[$columnIndex] = max($length, ...$lineLengths);
                         }
                     }
 
@@ -148,6 +160,13 @@ class ReportSheet extends StringValueBinder implements FromGenerator, WithCustom
                     $sheet->getColumnDimension($column)->setWidth(
                         in_array($heading, $this->photoHeadings, true) ? self::PHOTO_WIDTH : $contentWidths[$index],
                     );
+                }
+
+                if ($lastRow >= 2) {
+                    foreach (array_keys($multilineColumns) as $columnIndex) {
+                        $column = Coordinate::stringFromColumnIndex($columnIndex + 1);
+                        $sheet->getStyle($column.'2:'.$column.$lastRow)->getAlignment()->setWrapText(true);
+                    }
                 }
 
                 foreach ($this->drawings as $drawing) {

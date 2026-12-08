@@ -1441,12 +1441,6 @@ parameters:
 			path: app/Services/Reporting/AttendanceReportBuilder.php
 
 		-
-			message: '#^Parameter \#1 \$array \(array\{0\: App\\Exports\\ReportSheet, 1\?\: App\\Exports\\ReportSheet\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Reporting/AttendanceReportBuilder.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1

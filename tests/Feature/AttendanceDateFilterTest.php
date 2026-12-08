@@ -263,7 +263,8 @@ it('groups onsite sessions by the WITA company reporting date without changing t
         Carbon::parse('2026-11-01', 'Asia/Makassar')->startOfDay(),
         Carbon::parse('2026-11-01', 'Asia/Makassar')->startOfDay(),
         null,
-        profile: AttendanceExportProfile::AdminAttendance,
+        skipNoRecord: true,
+        profile: AttendanceExportProfile::AdminDailyRecapDay,
     );
     expect($builder->primaryRowCount())->toBe(1);
 
@@ -272,7 +273,8 @@ it('groups onsite sessions by the WITA company reporting date without changing t
         Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
         Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
         null,
-        profile: AttendanceExportProfile::AdminAttendance,
+        skipNoRecord: true,
+        profile: AttendanceExportProfile::AdminDailyRecapDay,
     );
     expect($builder->primaryRowCount())->toBe(0);
 

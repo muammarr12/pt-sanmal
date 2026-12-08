@@ -116,7 +116,7 @@ final readonly class AttendanceRecordFilter
             return false;
         }
 
-        if ($this->filters->workType !== null && $event->work_type->value !== $this->filters->workType) {
+        if ($this->filters->workType !== null && $event->effectiveWorkType()->value !== $this->filters->workType) {
             return false;
         }
 

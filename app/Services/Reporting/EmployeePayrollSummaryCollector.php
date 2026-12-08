@@ -13,30 +13,22 @@ use Illuminate\Support\Collection;
 
 /**
  * Mengumpulkan agregat kehadiran, jam kerja efektif, dan lembur final per pegawai
- * untuk menghasilkan sheet RekapPegawai (Admin Payroll) atau RingkasanSaya (Karyawan).
+ * untuk menghasilkan sheet Ringkasan (Admin Payroll) atau RingkasanSaya (Karyawan).
  */
 final class EmployeePayrollSummaryCollector
 {
     private const HEADINGS = [
-        'ID Pegawai',
         'Nomor Pegawai',
         'Nama Pegawai',
         'Jabatan',
-        'Status Kepegawaian',
         'Hari Hadir',
-        'Hadir Kantor',
-        'Hadir Onsite',
-        'Tidak Lengkap',
         'Perlu Ditinjau',
         'Izin',
         'Sakit',
         'Cuti',
         'Alpa',
-        'Tanpa Catatan',
         'Total Jam Kerja',
-        'Total Jam Kerja (Desimal)',
-        'Total Lembur Final',
-        'Total Lembur Final (Jam Desimal)',
+        'Total Lembur',
     ];
 
     private const EMPLOYEE_SELF_HEADINGS = [
@@ -113,7 +105,7 @@ final class EmployeePayrollSummaryCollector
 
         if ($status === 'present') {
             $workTypes = $daily['events']
-                ->map(fn (AttendanceRecord $event): ?WorkType => $event->work_type)
+                ->map(fn (AttendanceRecord $event): ?WorkType => $event->effectiveWorkType())
                 ->filter()
                 ->unique();
 
@@ -135,6 +127,11 @@ final class EmployeePayrollSummaryCollector
         }
     }
 
+    public static function formatRoundedHours(int $totalMinutes): string
+    {
+        return intdiv(max(0, $totalMinutes) + 30, 60).' jam';
+    }
+
     public function buildSheet(): ReportSheet
     {
         $rows = [];
@@ -145,29 +142,21 @@ final class EmployeePayrollSummaryCollector
             $overtimeMinutes = $entry['overtime_minutes'];
 
             $rows[] = [
-                (string) $employee->id,
                 ReportCell::text($employee->employee_number),
                 ReportCell::text($employee->user?->name ?? 'Pegawai #'.$employee->id),
                 ReportCell::text($employee->positionLabel() ?? $employee->title?->name),
-                ReportCell::text($employee->employment_status?->label()),
                 new ReportNumberCell($entry['present']),
-                new ReportNumberCell($entry['office']),
-                new ReportNumberCell($entry['onsite']),
-                new ReportNumberCell($entry['incomplete']),
                 new ReportNumberCell($entry['needs_review']),
                 new ReportNumberCell($entry['permission']),
                 new ReportNumberCell($entry['sick']),
                 new ReportNumberCell($entry['leave']),
                 new ReportNumberCell($entry['absent']),
-                new ReportNumberCell($entry['no_record']),
-                ReportCell::duration($workMinutes),
-                new ReportNumberCell(round($workMinutes / 60, 2), '#,##0.00'),
-                ReportCell::duration($overtimeMinutes),
-                new ReportNumberCell(round($overtimeMinutes / 60, 2), '#,##0.00'),
+                self::formatRoundedHours($workMinutes),
+                self::formatRoundedHours($overtimeMinutes),
             ];
         }
 
-        return new ReportSheet('RekapPegawai', self::HEADINGS, $rows);
+        return new ReportSheet('Ringkasan', self::HEADINGS, $rows);
     }
 
     public function buildEmployeeSelfSheet(Carbon $start, Carbon $end): ReportSheet
