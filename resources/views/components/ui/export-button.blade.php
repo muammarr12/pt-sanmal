@@ -188,8 +188,13 @@
                                         class="mt-0.5 size-4 rounded border-sanmal-control-border text-sanmal-brand-blue focus:ring-sanmal-brand-blue"
                                     />
                                     <span>
-                                        <span class="font-medium">{{ __('Sertakan bukti GPS detail & thumbnail foto selfie') }}</span>
-                                        <span class="mt-0.5 block text-xs leading-relaxed text-[var(--sanmal-text-muted)]">{{ __('Menambahkan sheet bukti lapangan dengan koordinat lengkap dan foto (lebih lambat).') }}</span>
+                                        @if (filled($evidenceSheet))
+                                            <span class="font-medium">{{ __('Sertakan bukti GPS detail & thumbnail foto selfie') }}</span>
+                                            <span class="mt-0.5 block text-xs leading-relaxed text-[var(--sanmal-text-muted)]">{{ __('Menambahkan sheet bukti lapangan dengan koordinat lengkap dan foto (lebih lambat).') }}</span>
+                                        @else
+                                            <span class="font-medium">{{ __('Sertakan thumbnail foto selfie') }}</span>
+                                            <span class="mt-0.5 block text-xs leading-relaxed text-[var(--sanmal-text-muted)]">{{ __('Menanamkan foto Masuk & Pulang langsung di sheet Detail (lebih lambat).') }}</span>
+                                        @endif
                                     </span>
                                 </label>
                             @endif

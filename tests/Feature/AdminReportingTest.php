@@ -145,7 +145,7 @@ it('renders the daily attendance report with responsive employee presentation', 
     $this->actingAs($admin)
         ->get(route('admin.rekap-harian', ['date' => '2026-11-02']))
         ->assertOk()
-        ->assertSee('Rekap Harian')
+        ->assertSee('Rekap Kehadiran')
         ->assertSee('Pegawai Uji')
         ->assertSee('Daftar rekap absensi harian')
         ->assertSee('Lihat aktivitas');

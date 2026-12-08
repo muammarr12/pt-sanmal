@@ -13,6 +13,8 @@
     use App\Enums\AppTimezone;
     use App\Enums\AttendanceType;
     use App\Enums\DailyAttendanceStatus;
+    use App\Enums\OvertimeApprovalStatus;
+    use App\Enums\OvertimeState;
     use App\Enums\WorkType;
 
     $statusEnum = DailyAttendanceStatus::tryFrom($daily['status']);
@@ -22,6 +24,12 @@
 
     /** @var \Illuminate\Support\Collection<int, \App\Models\AttendanceRecord> $events */
     $events = ($daily['events'] ?? collect())->values();
+    /** @var \Illuminate\Support\Collection<int, \App\Models\OvertimeRequest> $overtimeRequests */
+    $overtimeRequests = ($daily['overtimeRequests'] ?? collect())->values();
+    $blockingOvertime = $overtimeRequests->first(
+        fn ($ot): bool => $ot->state !== OvertimeState::Cancelled
+            && ($ot->approval_status === OvertimeApprovalStatus::Pending || $ot->state === OvertimeState::NeedsReview)
+    );
     $clockIn = $events->first(fn ($event) => $event->type === AttendanceType::ClockIn);
     $clockOut = $events->first(fn ($event) => $event->type === AttendanceType::ClockOut);
     $latestEvent = $events->sortByDesc(fn ($event) => $event->effectiveRecordedAt()->getTimestamp())->first();
@@ -117,6 +125,7 @@
     $alpineConfig = [
         'modalName' => $modalName,
         'step' => 1,
+        'submitting' => false,
         'activeTab' => $initialTab,
         'clientError' => '',
         'reason' => (string) ($isThisModalOld ? old('reason', '') : ''),
@@ -248,8 +257,46 @@
                     this.clientError = 'Alasan koreksi wajib diisi minimal 5 karakter.';
                     return;
                 }
+                if (this.$refs.correctionForm && !this.$refs.correctionForm.reportValidity()) {
+                    this.clientError = 'Lengkapi seluruh kolom waktu yang wajib diisi sebelum melanjutkan.';
+                    return;
+                }
                 this.clientError = '';
                 this.step = 2;
+            },
+            async submitCorrection() {
+                if (this.submitting || !this.$refs.correctionForm) {
+                    return;
+                }
+                this.submitting = true;
+                this.clientError = '';
+                try {
+                    const response = await fetch(this.formAction(), {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: new FormData(this.$refs.correctionForm),
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        const firstFieldError = payload.errors ? Object.values(payload.errors).flat()[0] : null;
+                        this.clientError = firstFieldError || payload.message || 'Gagal menyimpan koreksi. Periksa kembali isian Anda.';
+                        this.step = 1;
+                        this.submitting = false;
+                        return;
+                    }
+                    if (payload.redirect) {
+                        window.location.assign(payload.redirect);
+                    } else {
+                        window.location.reload();
+                    }
+                } catch (error) {
+                    this.clientError = 'Terjadi gangguan jaringan saat menyimpan koreksi. Silakan coba lagi.';
+                    this.step = 1;
+                    this.submitting = false;
+                }
             }
         }"
         x-on:open-contextual-correction.window="handleExternalOpen($event.detail)"
@@ -271,7 +318,7 @@
             </flux:text>
         </div>
 
-        <form method="POST" action="{{ $initialFormAction }}" x-bind:action="formAction()" class="space-y-4">
+        <form x-ref="correctionForm" method="POST" action="{{ $initialFormAction }}" x-bind:action="formAction()" x-on:submit.prevent="submitCorrection()" class="space-y-4">
             @csrf
             <input type="hidden" name="correction_modal" value="{{ $modalName }}">
             <input type="hidden" name="correction_tab" x-bind:value="activeTab">
@@ -425,6 +472,7 @@
                                         name="overtime_start_local"
                                         x-model="forgot.overtimeStartLocal"
                                         x-bind:disabled="activeTab !== 'forgot_full_day' || !forgot.includeOvertime"
+                                        x-bind:required="activeTab === 'forgot_full_day' && forgot.includeOvertime"
                                         class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary"
                                     />
                                 </flux:field>
@@ -577,7 +625,18 @@
 
                 {{-- TAB: KONFIRMASI HADIR --}}
                 @if (array_key_exists('confirm_present', $tabs))
-                    <div x-show="activeTab === 'confirm_present'" class="space-y-1.5 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary/40 p-3.5 text-xs">
+                    <div x-show="activeTab === 'confirm_present'" class="space-y-2 rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary/40 p-3.5 text-xs">
+                        @if ($blockingOvertime !== null)
+                            <div class="rounded-lg border border-sanmal-warning-border bg-sanmal-warning-bg px-3 py-2 text-xs">
+                                <p class="font-semibold text-sanmal-warning-text">{{ __('Terdapat lembur yang belum selesai ditinjau/disetujui') }}</p>
+                                <p class="mt-0.5 text-sanmal-text-secondary">
+                                    {{ __('Selesaikan persetujuan atau peninjauan lembur terlebih dahulu di halaman Detail Lembur sebelum mengonfirmasi Hadir.') }}
+                                </p>
+                                <a href="{{ route('admin.lembur.show', $blockingOvertime) }}" class="sanmal-link mt-1.5 inline-flex font-semibold">
+                                    {{ __('Buka Detail Lembur') }} &rarr;
+                                </a>
+                            </div>
+                        @endif
                         <p class="font-semibold text-sanmal-text-primary">{{ __('Konfirmasi jam aktual sebagai Hadir sah') }}</p>
                         <p class="text-sanmal-text-secondary">
                             {{ __('Pasangan Clock In') }} (<span class="font-mono font-medium">{{ $beforeSummary['clockIn'] }}</span>)
@@ -672,8 +731,9 @@
                         <flux:modal.close>
                             <x-ui.button type="button" variant="ghost" class="w-full sm:w-auto">{{ __('Batal') }}</x-ui.button>
                         </flux:modal.close>
-                        <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto">
-                            {{ __('Ya, Simpan Koreksi') }}
+                        <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto" x-bind:disabled="submitting">
+                            <span x-show="!submitting">{{ __('Ya, Simpan Koreksi') }}</span>
+                            <span x-cloak x-show="submitting">{{ __('Menyimpan...') }}</span>
                         </x-ui.button>
                     </div>
                 </div>

@@ -403,3 +403,185 @@ it('wires Edit event ini inside the inline detail panel to open the contextual m
         ->toContain((string) $clockIn->id)
         ->toContain(route('admin.kehadiran.correct-timestamp', $clockIn));
 });
+
+it('returns JSON redirect on AJAX correction success and JSON 422 on business-rule failure while showing upfront pending overtime warning in modal', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-08 06:00:00', 'UTC'));
+
+    $admin = unifiedRecapAdmin();
+    $employee = unifiedRecapEmployee('Dina Lembur Pending', 'SM-030');
+
+    $clockIn = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-12-08 08:00:00', 'Asia/Makassar')->utc(),
+        'timezone' => AppTimezone::Wita->value,
+        'timezone_source' => TimezoneSource::Manual,
+        'attendance_date' => '2026-12-08',
+        'location_status' => GeoLocationStatus::Captured,
+    ]);
+
+    $overtimeStart = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-12-08 17:00:00', 'Asia/Makassar')->utc(),
+        'timezone' => AppTimezone::Wita->value,
+        'timezone_source' => TimezoneSource::Manual,
+        'attendance_date' => '2026-12-08',
+        'location_status' => GeoLocationStatus::Captured,
+    ]);
+
+    $clockOut = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-12-08 19:00:00', 'Asia/Makassar')->utc(),
+        'timezone' => AppTimezone::Wita->value,
+        'timezone_source' => TimezoneSource::Manual,
+        'attendance_date' => '2026-12-08',
+        'location_status' => GeoLocationStatus::Captured,
+    ]);
+
+    $overtime = OvertimeRequest::query()->create([
+        'employee_id' => $employee->id,
+        'clock_in_record_id' => $clockIn->id,
+        'start_record_id' => $overtimeStart->id,
+        'clock_out_record_id' => $clockOut->id,
+        'session_date' => '2026-12-08',
+        'timezone' => AppTimezone::Wita->value,
+        'scheduled_start_at' => Carbon::parse('2026-12-08 17:00:00', 'Asia/Makassar')->utc(),
+        'reason' => 'Lembur proyek akhir bulan',
+        'state' => OvertimeState::Completed,
+        'approval_status' => OvertimeApprovalStatus::Pending,
+        'finalization_source' => OvertimeFinalizationSource::Actual,
+        'final_start_at' => Carbon::parse('2026-12-08 17:00:00', 'Asia/Makassar')->utc(),
+        'final_end_at' => Carbon::parse('2026-12-08 19:00:00', 'Asia/Makassar')->utc(),
+        'finalized_at' => now(),
+    ]);
+
+    // 1. Modal shows upfront warning + Detail Lembur link and submits via JSON fetch handler
+    $html = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-12-08', 'q' => 'Dina Lembur Pending'])
+        ->test('pages::admin.rekap-harian')
+        ->html();
+
+    expect($html)
+        ->toContain('submitCorrection')
+        ->toContain(route('admin.lembur.show', $overtime))
+        ->toContain('Selesaikan persetujuan atau peninjauan lembur terlebih dahulu');
+
+    // 2. JSON POST returns 422 JSON message when blocked by Pending overtime
+    $this->actingAs($admin)
+        ->postJson(route('admin.rekap-harian.confirm-present'), [
+            'employee_id' => $employee->id,
+            'attendance_date' => '2026-12-08',
+            'reason' => 'Mencoba konfirmasi hadir saat lembur pending',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonStructure(['message']);
+
+    // 3. After overtime is approved, JSON POST returns 200 JSON with redirect URL + flashed status
+    $overtime->update(['approval_status' => OvertimeApprovalStatus::Approved]);
+
+    $this->actingAs($admin)
+        ->postJson(route('admin.rekap-harian.confirm-present'), [
+            'employee_id' => $employee->id,
+            'attendance_date' => '2026-12-08',
+            'reason' => 'Lembur sudah disetujui dan kehadiran valid',
+            'redirect_mode' => 'monthly',
+            'redirect_month' => '2026-12',
+            'redirect_employee_id' => $employee->id,
+        ])
+        ->assertOk()
+        ->assertJsonPath(
+            'redirect',
+            route('admin.rekap-harian', ['mode' => 'monthly', 'month' => '2026-12', 'employeeId' => $employee->id]),
+        )
+        ->assertSessionHas('status');
+});
+
+it('hides Koreksi and Edit event ini buttons on the logged-in admin own employee row in both daily and monthly modes', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-08 06:00:00', 'UTC'));
+
+    $admin = unifiedRecapAdmin();
+    $adminEmployee = Employee::query()->create([
+        'user_id' => $admin->id,
+        'employee_number' => 'SM-ADM',
+        'joined_at' => '2026-12-01',
+    ]);
+    EmploymentPeriod::query()->create([
+        'employee_id' => $adminEmployee->id,
+        'started_at' => Carbon::parse('2026-12-01 00:00:00', 'Asia/Makassar'),
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
+
+    $otherEmployee = unifiedRecapEmployee('Budi Pegawai Lain', 'SM-031');
+
+    foreach ([$adminEmployee, $otherEmployee] as $emp) {
+        AttendanceRecord::query()->create([
+            'employee_id' => $emp->id,
+            'type' => AttendanceType::ClockIn,
+            'work_type' => WorkType::Office,
+            'recorded_at' => Carbon::parse('2026-12-08 08:00:00', 'Asia/Makassar')->utc(),
+            'timezone' => AppTimezone::Wita->value,
+            'timezone_source' => TimezoneSource::Manual,
+            'attendance_date' => '2026-12-08',
+            'location_status' => GeoLocationStatus::Captured,
+        ]);
+    }
+
+    // Daily mode filtered to admin's own row: no modal, no Edit event ini, shows Akun sendiri
+    $selfDailyHtml = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-12-08', 'q' => 'Supervisor SanMal'])
+        ->test('pages::admin.rekap-harian')
+        ->html();
+
+    expect($selfDailyHtml)
+        ->toContain('Akun sendiri')
+        ->not->toContain('daily-correction-desktop-'.$adminEmployee->id)
+        ->not->toContain('Edit event ini');
+
+    // Monthly mode for admin's own row: no modal, no Edit event ini
+    $selfMonthlyHtml = Livewire::actingAs($admin)
+        ->withQueryParams(['mode' => 'monthly', 'employeeId' => (string) $adminEmployee->id, 'month' => '2026-12'])
+        ->test('pages::admin.rekap-harian')
+        ->html();
+
+    expect($selfMonthlyHtml)
+        ->toContain('Akun sendiri')
+        ->not->toContain('daily-correction-desktop-'.$adminEmployee->id.'-2026-12-08')
+        ->not->toContain('Edit event ini');
+
+    // Other employee row still shows correction controls
+    $otherDailyHtml = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-12-08', 'q' => 'Budi Pegawai Lain'])
+        ->test('pages::admin.rekap-harian')
+        ->html();
+
+    expect($otherDailyHtml)
+        ->toContain('daily-correction-desktop-'.$otherEmployee->id)
+        ->toContain('Edit event ini');
+});
+
+it('validates Step 1 required inputs via reportValidity before advancing to Step 2 and shows inline-photo copy in the export dialog', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-08 06:00:00', 'UTC'));
+
+    $admin = unifiedRecapAdmin();
+    unifiedRecapEmployee('Pegawai Cek Modal', 'SM-032');
+
+    $html = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-12-08', 'q' => 'Pegawai Cek Modal'])
+        ->test('pages::admin.rekap-harian')
+        ->html();
+
+    expect($html)
+        ->toContain('x-ref="correctionForm"')
+        ->toContain('reportValidity()')
+        ->toContain('Sertakan thumbnail foto selfie')
+        ->toContain('Menanamkan foto Masuk &amp; Pulang langsung di sheet Detail')
+        ->not->toContain('Menambahkan sheet bukti lapangan');
+});

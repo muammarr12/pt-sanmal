@@ -809,14 +809,18 @@ new #[Title('Rekap Kehadiran')] class extends Component
                                     </td>
                                     <td class="px-4 py-3 text-right">
                                         <div class="flex items-center justify-end gap-1">
-                                            <x-admin.attendance.contextual-correction-modal
-                                                :employee="$employee"
-                                                :daily="$daily"
-                                                :date="$date"
-                                                variant="desktop"
-                                                :row-key="$employee->id"
-                                                redirect-mode="daily"
-                                            />
+                                            @if ($employee->user_id !== auth()->id())
+                                                <x-admin.attendance.contextual-correction-modal
+                                                    :employee="$employee"
+                                                    :daily="$daily"
+                                                    :date="$date"
+                                                    variant="desktop"
+                                                    :row-key="$employee->id"
+                                                    redirect-mode="daily"
+                                                />
+                                            @else
+                                                <span class="px-2 text-xs text-sanmal-text-muted">{{ __('Akun sendiri') }}</span>
+                                            @endif
                                             <x-ui.button
                                                 type="button"
                                                 variant="ghost"
@@ -944,14 +948,18 @@ new #[Title('Rekap Kehadiran')] class extends Component
                                         <span x-show="! expanded">{{ __('Lihat aktivitas') }}</span>
                                         <span x-cloak x-show="expanded">{{ __('Tutup aktivitas') }}</span>
                                     </x-ui.button>
-                                    <x-admin.attendance.contextual-correction-modal
-                                        :employee="$employee"
-                                        :daily="$daily"
-                                        :date="$date"
-                                        variant="mobile"
-                                        :row-key="$employee->id"
-                                        redirect-mode="daily"
-                                    />
+                                    @if ($employee->user_id !== auth()->id())
+                                        <x-admin.attendance.contextual-correction-modal
+                                            :employee="$employee"
+                                            :daily="$daily"
+                                            :date="$date"
+                                            variant="mobile"
+                                            :row-key="$employee->id"
+                                            redirect-mode="daily"
+                                        />
+                                    @else
+                                        <span class="px-2 text-xs text-sanmal-text-muted">{{ __('Akun sendiri') }}</span>
+                                    @endif
                                 </div>
                             </div>
 
@@ -1129,16 +1137,20 @@ new #[Title('Rekap Kehadiran')] class extends Component
                                     </td>
                                     <td class="px-4 py-3 text-right">
                                         <div class="flex items-center justify-end gap-1">
-                                            <x-admin.attendance.contextual-correction-modal
-                                                :employee="$selectedEmployee"
-                                                :daily="$daily"
-                                                :date="$rowDate"
-                                                variant="desktop"
-                                                :row-key="$mDesktopKey"
-                                                redirect-mode="monthly"
-                                                :redirect-month="$this->activeMonth"
-                                                :redirect-employee-id="$selectedEmployee->id"
-                                            />
+                                            @if ($selectedEmployee->user_id !== auth()->id())
+                                                <x-admin.attendance.contextual-correction-modal
+                                                    :employee="$selectedEmployee"
+                                                    :daily="$daily"
+                                                    :date="$rowDate"
+                                                    variant="desktop"
+                                                    :row-key="$mDesktopKey"
+                                                    redirect-mode="monthly"
+                                                    :redirect-month="$this->activeMonth"
+                                                    :redirect-employee-id="$selectedEmployee->id"
+                                                />
+                                            @else
+                                                <span class="px-2 text-xs text-sanmal-text-muted">{{ __('Akun sendiri') }}</span>
+                                            @endif
                                             <x-ui.button
                                                 type="button"
                                                 variant="ghost"
@@ -1220,16 +1232,20 @@ new #[Title('Rekap Kehadiran')] class extends Component
                                         <span x-show="! expanded">{{ __('Lihat detail') }}</span>
                                         <span x-cloak x-show="expanded">{{ __('Tutup detail') }}</span>
                                     </x-ui.button>
-                                    <x-admin.attendance.contextual-correction-modal
-                                        :employee="$selectedEmployee"
-                                        :daily="$daily"
-                                        :date="$rowDate"
-                                        variant="mobile"
-                                        :row-key="$mMobileKey"
-                                        redirect-mode="monthly"
-                                        :redirect-month="$this->activeMonth"
-                                        :redirect-employee-id="$selectedEmployee->id"
-                                    />
+                                    @if ($selectedEmployee->user_id !== auth()->id())
+                                        <x-admin.attendance.contextual-correction-modal
+                                            :employee="$selectedEmployee"
+                                            :daily="$daily"
+                                            :date="$rowDate"
+                                            variant="mobile"
+                                            :row-key="$mMobileKey"
+                                            redirect-mode="monthly"
+                                            :redirect-month="$this->activeMonth"
+                                            :redirect-employee-id="$selectedEmployee->id"
+                                        />
+                                    @else
+                                        <span class="px-2 text-xs text-sanmal-text-muted">{{ __('Akun sendiri') }}</span>
+                                    @endif
                                 </div>
                             </div>
 

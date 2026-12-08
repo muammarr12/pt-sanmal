@@ -124,16 +124,18 @@
                         </div>
                     </div>
 
-                    <div class="flex shrink-0 items-center gap-2 self-end sm:self-center">
-                        <x-ui.button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            x-on:click="$dispatch('open-contextual-correction', { modal: @js($modalName), tab: 'edit_event', recordId: {{ $event->id }} })"
-                        >
-                            {{ __('Edit event ini') }}
-                        </x-ui.button>
-                    </div>
+                    @if ($employee->user_id !== auth()->id())
+                        <div class="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                            <x-ui.button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                x-on:click="$dispatch('open-contextual-correction', { modal: @js($modalName), tab: 'edit_event', recordId: {{ $event->id }} })"
+                            >
+                                {{ __('Edit event ini') }}
+                            </x-ui.button>
+                        </div>
+                    @endif
                 </div>
             @endforeach
         </div>

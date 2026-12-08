@@ -14,6 +14,7 @@ use App\Services\Reporting\DailyAttendanceReportQueryService;
 use App\Support\Reporting\AsyncExportDispatcher;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ReportFileName;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -28,7 +29,7 @@ class AdminDailyAttendanceController extends Controller
         private readonly AdminAttendanceCorrectionService $correctionService,
     ) {}
 
-    public function recordForgotFullDay(Request $request): RedirectResponse
+    public function recordForgotFullDay(Request $request): RedirectResponse|JsonResponse
     {
         $includeOvertime = $request->boolean('include_overtime');
 
@@ -58,11 +59,15 @@ class AdminDailyAttendanceController extends Controller
         $fallbackDate = $correction->attendance_date?->toDateString()
             ?? Carbon::createFromFormat('!Y-m-d\\TH:i', $validated['clock_in_local'], $validated['clock_in_timezone'])->toDateString();
 
-        return $this->redirectBackToRecap($validated, $fallbackDate)
-            ->with('status', 'Absensi lupa absen 1 hari penuh berhasil disimpan dan dicatat dalam audit log.');
+        return $this->respondAfterCorrection(
+            $request,
+            $validated,
+            $fallbackDate,
+            'Absensi lupa absen 1 hari penuh berhasil disimpan dan dicatat dalam audit log.',
+        );
     }
 
-    public function completeClockOut(Request $request): RedirectResponse
+    public function completeClockOut(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'employee_id' => ['required', 'integer', 'exists:employees,id'],
@@ -81,11 +86,15 @@ class AdminDailyAttendanceController extends Controller
 
         $fallbackDate = $correction->attendance_date?->toDateString() ?? $anchor->effectiveAttendanceDate();
 
-        return $this->redirectBackToRecap($validated, $fallbackDate)
-            ->with('status', 'Clock Out berhasil dilengkapi dan dicatat dalam audit log.');
+        return $this->respondAfterCorrection(
+            $request,
+            $validated,
+            $fallbackDate,
+            'Clock Out berhasil dilengkapi dan dicatat dalam audit log.',
+        );
     }
 
-    public function confirmPresent(Request $request): RedirectResponse
+    public function confirmPresent(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'employee_id' => ['required', 'integer', 'exists:employees,id'],
@@ -103,11 +112,15 @@ class AdminDailyAttendanceController extends Controller
             reason: $validated['reason'],
         );
 
-        return $this->redirectBackToRecap($validated, $validated['attendance_date'])
-            ->with('status', 'Status kehadiran berhasil dikonfirmasi Hadir dan dicatat dalam audit log.');
+        return $this->respondAfterCorrection(
+            $request,
+            $validated,
+            $validated['attendance_date'],
+            'Status kehadiran berhasil dikonfirmasi Hadir dan dicatat dalam audit log.',
+        );
     }
 
-    public function correctDailyStatus(Request $request): RedirectResponse
+    public function correctDailyStatus(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'employee_id' => ['required', 'integer', 'exists:employees,id'],
@@ -128,8 +141,12 @@ class AdminDailyAttendanceController extends Controller
             reason: $validated['reason'],
         );
 
-        return $this->redirectBackToRecap($validated, $validated['attendance_date'])
-            ->with('status', 'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.');
+        return $this->respondAfterCorrection(
+            $request,
+            $validated,
+            $validated['attendance_date'],
+            'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.',
+        );
     }
 
     public function exportMonth(Request $request, DailyAttendanceReportQueryService $reportQuery): BinaryFileResponse|RedirectResponse
@@ -227,7 +244,7 @@ class AdminDailyAttendanceController extends Controller
         return $response;
     }
 
-    public function correctTimestamp(Request $request, AttendanceRecord $record): RedirectResponse
+    public function correctTimestamp(Request $request, AttendanceRecord $record): RedirectResponse|JsonResponse
     {
         $this->authorize('correctTimestamp', $record);
 
@@ -269,8 +286,7 @@ class AdminDailyAttendanceController extends Controller
             }
         }
 
-        return $this->redirectBackToRecap($validated, $fallbackDate)
-            ->with('status', $message);
+        return $this->respondAfterCorrection($request, $validated, $fallbackDate, $message);
     }
 
     /**
@@ -289,8 +305,12 @@ class AdminDailyAttendanceController extends Controller
     /**
      * @param  array<string, mixed>  $validated
      */
-    private function redirectBackToRecap(array $validated, string $fallbackDate): RedirectResponse
-    {
+    private function respondAfterCorrection(
+        Request $request,
+        array $validated,
+        string $fallbackDate,
+        string $message,
+    ): RedirectResponse|JsonResponse {
         $mode = $validated['redirect_mode'] ?? null;
         $query = [];
 
@@ -314,6 +334,17 @@ class AdminDailyAttendanceController extends Controller
                 : $fallbackDate;
         }
 
-        return redirect()->route('admin.rekap-harian', $query);
+        $url = route('admin.rekap-harian', $query);
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('status', $message);
+
+            return response()->json([
+                'redirect' => $url,
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->to($url)->with('status', $message);
     }
 }

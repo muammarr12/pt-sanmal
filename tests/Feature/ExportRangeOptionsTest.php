@@ -105,7 +105,7 @@ it('shows the same Hari ini, Minggu ini, and Bulan ini export options on every e
         ->assertOk()
         ->assertSee('Tanggal terpilih sesuai filter')
         ->assertSee('Bulan terpilih, seluruh pegawai')
-        ->assertSee('Konfirmasi export rekap harian');
+        ->assertSee('Konfirmasi export rekap kehadiran');
 
     foreach ([
         [$employee, route('riwayat-absensi.index')],
