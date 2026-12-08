@@ -29,14 +29,16 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-sm font-semibold text-sanmal-text-primary">{{ __('Bukti absensi & aktivitas pada tanggal ini') }}</h3>
         @if ($showMonthlyShortcut)
-            <button
+            <x-ui.button
                 type="button"
+                variant="outline"
+                size="sm"
+                icon="calendar-days"
+                icon-trailing="arrow-right"
                 wire:click="openMonthlyFor({{ $employee->id }})"
-                class="sanmal-link inline-flex items-center gap-1 text-xs font-semibold"
             >
                 {{ __('Lihat rekap 1 bulan pegawai ini') }}
-                <span aria-hidden="true">&rarr;</span>
-            </button>
+            </x-ui.button>
         @endif
     </div>
 
@@ -65,13 +67,13 @@
                             <flux:modal.trigger :name="$lightboxName">
                                 <button
                                     type="button"
-                                    class="group relative shrink-0 overflow-hidden rounded-lg border border-sanmal-border bg-sanmal-surface-card focus-visible:outline-2 focus-visible:outline-sanmal-focus"
+                                    class="group relative block shrink-0 cursor-pointer overflow-hidden rounded-lg border border-sanmal-border bg-sanmal-surface-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus"
                                     aria-label="{{ __('Perbesar foto :type :name', ['type' => $event->type->label(), 'name' => $employeeName]) }}"
                                 >
                                     <img
                                         src="{{ route('admin.attendance.selfie', $event) }}"
                                         alt="{{ __('Foto :type', ['type' => $event->type->label()]) }}"
-                                        class="h-14 w-12 object-cover transition group-hover:scale-105"
+                                        class="block h-20 w-20 object-cover transition group-hover:scale-105 sm:h-24 sm:w-24"
                                         loading="lazy"
                                     />
                                 </button>
@@ -83,7 +85,7 @@
                                 :modal-name="$lightboxName"
                             />
                         @else
-                            <div class="flex h-14 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-sanmal-border bg-sanmal-surface-secondary text-sanmal-text-muted">
+                            <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-sanmal-border bg-sanmal-surface-secondary text-sanmal-text-muted sm:h-24 sm:w-24">
                                 <flux:icon name="camera" variant="micro" />
                             </div>
                         @endif

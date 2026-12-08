@@ -137,6 +137,8 @@ it('renders unified Rekap Kehadiran page in daily mode with monthly review banne
         ->assertSee('include_photos', false)
         ->assertSee(route('admin.attendance.selfie', $budiIn), false)
         ->assertSee(route('admin.attendance.selfie', $budiOut), false)
+        ->assertSee('max-w-3xl', false)
+        ->assertSee('h-20 w-20', false)
         ->assertSee('Kantor Cabang Jakarta Selatan')
         ->assertSee('RSUD Makassar Sulawesi Selatan')
         ->assertSee('Lihat rekap 1 bulan pegawai ini');

@@ -16,9 +16,9 @@
     $driveEnabled = (bool) config('services.google_drive.enabled', false);
 @endphp
 
-<flux:modal :name="$modalName" class="max-w-lg">
-    <div class="space-y-4">
-        <div>
+<flux:modal :name="$modalName" class="w-full max-w-3xl text-left">
+    <div class="space-y-4 text-left">
+        <div class="pr-8">
             <flux:heading size="lg">{{ $employeeName }} — {{ $record->type->label() }}</flux:heading>
             <flux:text class="mt-1 text-sm">
                 <span class="font-mono tabular-nums">{{ $effectiveLocal->translatedFormat('d M Y, H:i') }} {{ $tzAbbr }}</span>
@@ -27,11 +27,11 @@
             </flux:text>
         </div>
 
-        <div class="overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary p-2">
+        <div class="overflow-hidden rounded-[var(--sanmal-dialect-radius)] border border-sanmal-border bg-sanmal-surface-secondary">
             <img
                 src="{{ $selfieUrl }}"
                 alt="{{ __('Foto selfie :type :name', ['type' => $record->type->label(), 'name' => $employeeName]) }}"
-                class="mx-auto max-h-[60dvh] w-auto rounded-lg object-contain"
+                class="block max-h-[75dvh] w-full object-contain"
                 loading="lazy"
             />
         </div>
