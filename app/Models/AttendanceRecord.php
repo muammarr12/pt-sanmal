@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
@@ -154,6 +155,32 @@ class AttendanceRecord extends Model
         return $this->hasOne(OvertimeRequest::class, 'start_record_id');
     }
 
+    public function effectiveTimezone(): string
+    {
+        $correction = $this->approvedCorrection;
+
+        if ($correction !== null && filled($correction->timezone)) {
+            return (string) $correction->timezone;
+        }
+
+        if (filled($this->timezone)) {
+            return $this->timezone;
+        }
+
+        return (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
+    }
+
+    public function effectiveWorkType(): WorkType
+    {
+        $correction = $this->approvedCorrection;
+
+        if ($correction !== null && $correction->work_type instanceof WorkType) {
+            return $correction->work_type;
+        }
+
+        return $this->work_type;
+    }
+
     public function effectiveRecordedAt(): mixed
     {
         return $this->approvedCorrection?->requested_recorded_at ?? $this->recorded_at;
@@ -166,9 +193,15 @@ class AttendanceRecord extends Model
     }
 
     /** Waktu efektif untuk laporan; recorded_at tetap merupakan bukti asli. */
-    public function effectiveRecordedAtLocal(): mixed
+    public function effectiveRecordedAtLocal(): CarbonInterface
     {
-        return $this->effectiveRecordedAt()->copy()->setTimezone($this->timezone);
+        $effective = $this->effectiveRecordedAt();
+
+        if (! $effective instanceof CarbonInterface) {
+            return $this->recorded_at->copy()->setTimezone($this->effectiveTimezone());
+        }
+
+        return $effective->copy()->setTimezone($this->effectiveTimezone());
     }
 
     /** Waktu asli dalam zona waktu saat event direkam. */

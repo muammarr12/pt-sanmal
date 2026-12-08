@@ -248,8 +248,8 @@ use Illuminate\Support\Carbon;
                 <flux:text class="text-sm">
                     {{ match ($this->mode) {
                         'clock_in' => __('Pilih lokasi kerja dan zona waktu, ambil foto, lalu konfirmasi absensi masuk.'),
-                        'clock_out' => __('Ambil foto dan konfirmasi untuk mengakhiri sesi kerja.'),
-                        'overtime_start' => __('Ambil foto untuk mencatat konfirmasi mulai lembur.'),
+                        'clock_out' => __('Sesuaikan lokasi kerja atau zona waktu bila perlu, ambil foto, lalu konfirmasi untuk mengakhiri sesi kerja.'),
+                        'overtime_start' => __('Sesuaikan lokasi kerja atau zona waktu bila perlu, lalu ambil foto untuk mencatat konfirmasi mulai lembur.'),
                         'overtime_locked' => __('Konfirmasi lembur tersedia setelah waktu jadwal dimulai.'),
                         'clock_in_blocked' => __('Sesi absensi untuk tanggal ini sudah digunakan.'),
                         default => __('Ikuti langkah berikut untuk melanjutkan absensi.'),
@@ -273,7 +273,11 @@ use Illuminate\Support\Carbon;
                         {{ __('Jika tidak jadi lembur, batalkan pengajuan terlebih dahulu.') }}
                     </flux:callout.text>
                 </flux:callout>
-            @elseif ($this->mode === 'clock_in')
+            @elseif (in_array($this->mode, ['clock_in', 'overtime_start', 'clock_out'], true))
+                @if ($this->mode === 'overtime_start')
+                    <flux:text>{{ __('Konfirmasi mulai lembur memerlukan foto dan lokasi terbaru. Sesi kerja utama tetap berjalan.') }}</flux:text>
+                @endif
+
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <x-ui.select name="workType" wire:model.live="workType" :label="__('Jenis lokasi kerja')">
                         <flux:select.option value="office">{{ \App\Enums\WorkType::Office->label() }}</flux:select.option>
@@ -286,8 +290,14 @@ use Illuminate\Support\Carbon;
                         @endforeach
                     </x-ui.select>
                 </div>
-            @elseif ($this->mode === 'overtime_start')
-                <flux:text>{{ __('Konfirmasi mulai lembur memerlukan foto dan lokasi terbaru. Sesi kerja utama tetap berjalan.') }}</flux:text>
+
+                @if ($this->openSession)
+                    <flux:text class="text-xs text-[var(--sanmal-text-muted)]">
+                        {{ __('Tanggal sesi tetap mengikuti absensi masuk (:date). Anda dapat menyesuaikan lokasi kerja atau zona waktu jika lokasi berubah.', [
+                            'date' => Carbon::parse($this->openSession->effectiveAttendanceDate())->locale('id')->translatedFormat('d M Y'),
+                        ]) }}
+                    </flux:text>
+                @endif
             @endif
 
             @if (! in_array($this->mode, ['overtime_locked', 'clock_in_blocked'], true))

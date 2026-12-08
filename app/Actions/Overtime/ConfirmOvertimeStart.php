@@ -2,11 +2,13 @@
 
 namespace App\Actions\Overtime;
 
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceType;
 use App\Enums\GeoLocationStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\TimezoneSource;
+use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\Employee;
@@ -34,6 +36,8 @@ class ConfirmOvertimeStart
         ?string $addressSnapshot,
         UploadedFile $selfie,
         ?CarbonInterface $capturedAt = null,
+        ?WorkType $workType = null,
+        ?AppTimezone $timezone = null,
     ): AttendanceRecord {
         AttendanceEvidence::validate([
             'latitude' => $latitude,
@@ -48,7 +52,7 @@ class ConfirmOvertimeStart
         try {
             return DB::transaction(function () use (
                 $employee, $overtime, $latitude, $longitude, $accuracy,
-                $addressSnapshot, $selfie, $capturedAt, &$storedPath
+                $addressSnapshot, $selfie, $capturedAt, $workType, $timezone, &$storedPath
             ) {
                 Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
 
@@ -75,14 +79,28 @@ class ConfirmOvertimeStart
                     $this->fail('form', 'Anda belum melakukan clock-in untuk sesi lembur ini. Lakukan clock-in terlebih dahulu.');
                 }
 
-                $clockIn = $locked->clockInRecord()->first();
-                if ($clockIn === null) {
+                $clockIn = $locked->clockInRecord()->with('approvedCorrection')->first();
+                if (! $clockIn instanceof AttendanceRecord) {
                     $this->fail('form', 'Sesi clock-in untuk pengajuan lembur ini tidak ditemukan. Hubungi admin untuk peninjauan.');
                 }
 
                 $open = $this->attendanceSessionQuery->openSession($employee);
                 if ($open === null || $open->id !== $clockIn->id) {
                     $this->fail('form', 'Sesi kerja sudah tidak aktif. Hubungi admin untuk peninjauan.');
+                }
+
+                $resolvedWorkType = $workType ?? $clockIn->effectiveWorkType();
+                if ($timezone !== null) {
+                    $selectedTimezone = $timezone;
+                } else {
+                    $fallbackTimezone = AppTimezone::tryFromString($clockIn->effectiveTimezone());
+                    $selectedTimezone = ($fallbackTimezone !== null && in_array($fallbackTimezone, AppTimezone::indonesian(), true))
+                        ? $fallbackTimezone
+                        : AppTimezone::Wita;
+                }
+
+                if (! in_array($selectedTimezone, AppTimezone::indonesian(), true)) {
+                    $this->fail('timezone', 'Zona waktu harus dipilih dari WIB, WITA, atau WIT.');
                 }
 
                 $now = now();
@@ -92,11 +110,11 @@ class ConfirmOvertimeStart
                     'employee_id' => $employee->id,
                     'session_anchor_id' => $clockIn->session_anchor_id ?? $clockIn->id,
                     'type' => AttendanceType::OvertimeStart,
-                    'work_type' => $clockIn->work_type,
+                    'work_type' => $resolvedWorkType,
                     'recorded_at' => $now,
                     'captured_at' => $capturedAt,
-                    'timezone' => $clockIn->timezone,
-                    'timezone_source' => TimezoneSource::SessionAnchor,
+                    'timezone' => $selectedTimezone->value,
+                    'timezone_source' => TimezoneSource::Manual,
                     'attendance_date' => $clockIn->effectiveAttendanceDate(),
                     'latitude' => $latitude,
                     'longitude' => $longitude,
@@ -110,12 +128,14 @@ class ConfirmOvertimeStart
                     'state' => $locked->state->value,
                     'photo_confirmed_at' => null,
                     'start_record_id' => null,
+                    'timezone' => $locked->timezone,
                 ];
 
                 $locked->update([
                     'state' => OvertimeState::InProgress,
                     'photo_confirmed_at' => $now,
                     'start_record_id' => $record->id,
+                    'timezone' => $selectedTimezone->value,
                 ]);
 
                 AuditLog::record(
@@ -126,6 +146,7 @@ class ConfirmOvertimeStart
                         'state' => $locked->state->value,
                         'photo_confirmed_at' => $locked->photo_confirmed_at->toISOString(),
                         'start_record_id' => $record->id,
+                        'timezone' => $selectedTimezone->value,
                     ],
                 );
 

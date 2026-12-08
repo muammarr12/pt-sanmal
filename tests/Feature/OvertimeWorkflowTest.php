@@ -930,7 +930,7 @@ it('does not allow an overtime request rejected by admin to start', function () 
         ->exists())->toBeFalse();
 });
 
-it('inherits the session anchor timezone for overtime confirmation despite later GPS coordinates', function () {
+it('defaults overtime confirmation to the session anchor timezone and work type with Manual source when omitted despite later GPS coordinates', function () {
     Storage::fake('local');
     $employee = overtimeEmployee();
 
@@ -958,8 +958,10 @@ it('inherits the session anchor timezone for overtime confirmation despite later
     );
 
     expect($record->timezone)->toBe('Asia/Jakarta')
-        ->and($record->timezone_source)->toBe(TimezoneSource::SessionAnchor)
-        ->and($record->attendance_date->toDateString())->toBe($clockIn->attendance_date->toDateString());
+        ->and($record->work_type)->toBe(WorkType::Onsite)
+        ->and($record->timezone_source)->toBe(TimezoneSource::Manual)
+        ->and($record->attendance_date->toDateString())->toBe($clockIn->attendance_date->toDateString())
+        ->and($overtime->fresh()->timezone)->toBe('Asia/Jakarta');
 });
 
 it('allows clock-out and skips reminder notifications when an overtime request was rejected before starting', function () {

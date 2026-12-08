@@ -184,7 +184,7 @@ it('rejects UTC or non-Indonesian timezone tampering on RecordAttendance and Att
     }
 });
 
-it('inherits open session timezone with SessionAnchor on clock-out and overtime start regardless of timezone property changes', function () {
+it('prefills latest session timezone and honors manual Indonesian timezone changes on overtime start and clock-out while keeping session anchor date', function () {
     Storage::fake(AttendanceSelfie::DISK);
     Carbon::setTestNow('2026-12-08 01:00:00 UTC');
 
@@ -218,6 +218,7 @@ it('inherits open session timezone with SessionAnchor on clock-out and overtime 
 
     Livewire::actingAs($employee->user)
         ->test(AttendancePage::class)
+        ->assertSet('timezone', AppTimezone::Wib->value)
         ->set('timezone', AppTimezone::Wit->value)
         ->set('latitude', -2.5916)
         ->set('longitude', 140.6690)
@@ -230,16 +231,20 @@ it('inherits open session timezone with SessionAnchor on clock-out and overtime 
         ->where('type', AttendanceType::OvertimeStart)
         ->sole();
 
-    expect($overtimeStart->timezone)->toBe('Asia/Jakarta')
-        ->and($overtimeStart->timezone_source)->toBe(TimezoneSource::SessionAnchor);
+    expect($overtimeStart->timezone)->toBe('Asia/Jayapura')
+        ->and($overtimeStart->timezone_source)->toBe(TimezoneSource::Manual)
+        ->and($overtimeStart->session_anchor_id)->toBe($clockIn->id)
+        ->and($overtimeStart->attendance_date->toDateString())->toBe($clockIn->attendance_date->toDateString())
+        ->and($overtime->fresh()->timezone)->toBe('Asia/Jayapura');
 
     Carbon::setTestNow('2026-12-08 10:00:00 UTC');
 
     Livewire::actingAs($employee->user)
         ->test(AttendancePage::class)
-        ->set('timezone', AppTimezone::Wit->value)
-        ->set('latitude', -2.5916)
-        ->set('longitude', 140.6690)
+        ->assertSet('timezone', AppTimezone::Wit->value)
+        ->set('timezone', AppTimezone::Wita->value)
+        ->set('latitude', -5.1477)
+        ->set('longitude', 119.4327)
         ->set('accuracy', 15)
         ->set('selfie', timezoneResolutionPhoto())
         ->call('submit', 'clock_out')
@@ -249,8 +254,9 @@ it('inherits open session timezone with SessionAnchor on clock-out and overtime 
         ->where('type', AttendanceType::ClockOut)
         ->sole();
 
-    expect($clockOut->timezone)->toBe('Asia/Jakarta')
-        ->and($clockOut->timezone_source)->toBe(TimezoneSource::SessionAnchor)
+    expect($clockOut->timezone)->toBe('Asia/Makassar')
+        ->and($clockOut->timezone_source)->toBe(TimezoneSource::Manual)
+        ->and($clockOut->session_anchor_id)->toBe($clockIn->id)
         ->and($clockOut->attendance_date->toDateString())->toBe($clockIn->attendance_date->toDateString());
 });
 

@@ -357,7 +357,7 @@ class DailyAttendanceStatusService
 
         if ($hasIn && ! $hasOut) {
             $clockInRecord = $events->first(fn (AttendanceRecord $event) => $event->type->value === 'clock_in');
-            $sessionTimezone = $clockInRecord?->timezone ?: (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
+            $sessionTimezone = $clockInRecord?->effectiveTimezone() ?: (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
             $eventDate = null;
             if ($clockInRecord) {
                 $attendanceDate = $clockInRecord->getAttribute('attendance_date');

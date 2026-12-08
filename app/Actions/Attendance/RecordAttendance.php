@@ -91,9 +91,31 @@ class RecordAttendance
                         $this->fail('form', 'Tidak ada clock-in yang perlu ditutup. Lakukan clock-in terlebih dahulu.');
                     }
 
-                    $workType = $open->work_type;
-                    $resolvedTimezone = $open->timezone;
-                    $timezoneSource = TimezoneSource::SessionAnchor;
+                    $latestRecord = $open->sessionEvents()
+                        ->with('approvedCorrection')
+                        ->whereIn('type', [AttendanceType::ClockIn->value, AttendanceType::OvertimeStart->value])
+                        ->orderByDesc('recorded_at')
+                        ->orderByDesc('id')
+                        ->first();
+                    $latestEvent = $latestRecord instanceof AttendanceRecord ? $latestRecord : $open;
+
+                    $workType ??= $latestEvent->effectiveWorkType();
+
+                    if ($timezone !== null) {
+                        $selectedTimezone = $timezone;
+                    } else {
+                        $fallbackTimezone = AppTimezone::tryFromString($latestEvent->effectiveTimezone());
+                        $selectedTimezone = ($fallbackTimezone !== null && in_array($fallbackTimezone, AppTimezone::indonesian(), true))
+                            ? $fallbackTimezone
+                            : AppTimezone::Wita;
+                    }
+
+                    if (! in_array($selectedTimezone, AppTimezone::indonesian(), true)) {
+                        $this->fail('timezone', 'Zona waktu harus dipilih dari WIB, WITA, atau WIT.');
+                    }
+
+                    $resolvedTimezone = $selectedTimezone->value;
+                    $timezoneSource = TimezoneSource::Manual;
                     $attendanceDate = $open->effectiveAttendanceDate();
 
                     $overtime = OvertimeRequest::query()
