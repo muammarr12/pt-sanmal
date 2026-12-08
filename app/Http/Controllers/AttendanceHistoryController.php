@@ -11,6 +11,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Services\Reporting\AttendanceReportBuilder;
+use App\Support\DisplayDateTime;
 use App\Support\Reporting\AsyncExportDispatcher;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ExportRangeOptions;
@@ -113,7 +114,7 @@ class AttendanceHistoryController extends Controller
             return AsyncExportDispatcher::dispatch(
                 $user,
                 'attendance_employee',
-                'Riwayat Absensi Saya ('.$start->format('d/m/Y').' – '.$end->format('d/m/Y').')',
+                'Riwayat Absensi Saya ('.DisplayDateTime::date($start, full: true).' – '.DisplayDateTime::date($end, full: true).')',
                 [
                     'from' => $start->toDateString(),
                     'to' => $end->toDateString(),

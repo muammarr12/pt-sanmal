@@ -11,6 +11,7 @@ use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
+use App\Support\DisplayDateTime;
 use App\Support\Reporting\AsyncExportDispatcher;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ReportFileName;
@@ -205,7 +206,7 @@ class AdminDailyAttendanceController extends Controller
             return AsyncExportDispatcher::dispatch(
                 $request->user(),
                 'attendance_daily',
-                'Rekap Harian ('.$start->format('d/m/Y').' – '.$end->format('d/m/Y').')',
+                'Rekap Harian ('.DisplayDateTime::date($start, full: true).' – '.DisplayDateTime::date($end, full: true).')',
                 [
                     ...$validated,
                     'mode' => $mode,
