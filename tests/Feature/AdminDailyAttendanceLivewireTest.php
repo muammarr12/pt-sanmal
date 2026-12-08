@@ -388,14 +388,15 @@ it('renders the batched employee activity timeline in desktop and mobile disclos
         ->not->toContain('wire:click="toggle');
 });
 
-it('renders a clear empty state inside each employee activity disclosure', function () {
+it('renders a clear empty state inside each employee activity disclosure without redundant secondary activity block', function () {
     $admin = dailyAttendancePageAdmin();
     dailyAttendancePageEmployee('Pegawai Tanpa Aktivitas');
 
     Livewire::actingAs($admin)
         ->withQueryParams(['date' => '2026-11-10'])
         ->test('pages::admin.rekap-harian')
-        ->assertSee('Belum ada aktivitas tambahan pada tanggal ini.');
+        ->assertSee('Belum ada event absensi tercatat pada tanggal ini.')
+        ->assertDontSee('Belum ada aktivitas tambahan pada tanggal ini.');
 });
 
 it('renders one always-visible inline filter form without changing Livewire bindings', function () {

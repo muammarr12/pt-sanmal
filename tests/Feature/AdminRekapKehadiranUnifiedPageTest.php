@@ -652,6 +652,8 @@ it('omits duplicate attendance events from the bottom activity list, renders ful
         ->toContain('min-h-11')
         ->toContain('Perlu ditinjau bulan ini')
         ->toContain('$wire.toggleMonthlyNeedsReviewFilter()')
+        ->toContain('!border-sanmal-warning/65')
+        ->not->toContain('Belum ada aktivitas tambahan pada tanggal ini.')
         ->not->toContain('Pintasan filter kehadiran')
         ->not->toContain('toggleNeedsReviewFilter')
         ->not->toContain('Lihat daftar bulan ini')
@@ -659,14 +661,20 @@ it('omits duplicate attendance events from the bottom activity list, renders ful
         ->not->toContain('Absensi · clock_out')
         ->not->toContain('Lihat bukti absensi');
 
-    // 2. Activating monthly needs-review filter shortcut displays monthly anomalies directly in main view
-    $component
+    // 2. Activating monthly needs-review filter shortcut displays monthly anomalies directly in main view with active background
+    $activeHtml = $component
         ->call('toggleMonthlyNeedsReviewFilter')
         ->assertSet('reviewScope', 'month')
         ->assertSet('status', 'needs_review')
         ->assertSee('Rina Anomali Bulan')
         ->assertSee('05 Des 2026')
         ->assertDontSee('Budi Event Tunggal')
+        ->html();
+
+    expect($activeHtml)
+        ->toContain('!border-sanmal-warning !bg-sanmal-warning-surface/75');
+
+    $component
         ->call('toggleMonthlyNeedsReviewFilter')
         ->assertSet('reviewScope', '')
         ->assertSet('status', '')

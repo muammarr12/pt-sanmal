@@ -151,9 +151,9 @@
     @endif
 
     {{-- Aktivitas & Riwayat Terkait (Izin/Cuti, Lembur, Koreksi Admin) --}}
-    <div class="border-t border-sanmal-border pt-3">
-        <h4 class="text-xs font-semibold uppercase tracking-wide text-sanmal-text-muted">{{ __('Aktivitas pada tanggal ini') }}</h4>
-        @if (count($activityItems) > 0)
+    @if (count($activityItems) > 0)
+        <div class="border-t border-sanmal-border pt-3">
+            <h4 class="text-xs font-semibold uppercase tracking-wide text-sanmal-text-muted">{{ __('Aktivitas pada tanggal ini') }}</h4>
             <ol class="mt-3 space-y-3">
                 @foreach ($activityItems as $item)
                     <li class="relative border-l border-sanmal-border pl-4">
@@ -188,8 +188,6 @@
                     </li>
                 @endforeach
             </ol>
-        @else
-            <p class="mt-2 text-xs text-sanmal-text-secondary">{{ __('Belum ada aktivitas tambahan pada tanggal ini.') }}</p>
-        @endif
-    </div>
+        </div>
+    @endif
 </section>

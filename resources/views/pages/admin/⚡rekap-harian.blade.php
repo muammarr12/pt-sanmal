@@ -629,7 +629,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     title="{{ __('Klik untuk menampilkan semua perlu ditinjau sepanjang :month', ['month' => $activeMonthLabel]) }}"
                     @class([
                         'group cursor-pointer rounded-xl text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus',
-                        'ring-2 ring-sanmal-warning ring-offset-1' => $isMonthlyReviewActive,
+                        'ring-2 ring-sanmal-warning/40' => $isMonthlyReviewActive,
                     ])
                     aria-pressed="{{ $isMonthlyReviewActive ? 'true' : 'false' }}"
                 >
@@ -638,7 +638,12 @@ new #[Title('Rekap Kehadiran')] class extends Component
                         :value="number_format($reviewCount)"
                         icon="exclamation-triangle"
                         :tone="$reviewCount > 0 || $isMonthlyReviewActive ? 'warning' : 'brand'"
-                        class="h-full transition-colors group-hover:border-sanmal-warning/60 group-hover:bg-sanmal-warning-surface/20"
+                        @class([
+                            'h-full transition-colors',
+                            '!border-sanmal-warning !bg-sanmal-warning-surface/75 dark:!border-sanmal-warning dark:!bg-sanmal-warning-surface/40' => $isMonthlyReviewActive,
+                            '!border-sanmal-warning/65 dark:!border-sanmal-warning/60 group-hover:!bg-sanmal-warning-surface/35' => ! $isMonthlyReviewActive && $reviewCount > 0,
+                            'group-hover:border-sanmal-warning/50 group-hover:bg-sanmal-surface-secondary/50' => ! $isMonthlyReviewActive && $reviewCount === 0,
+                        ])
                     />
                 </button>
                 <x-ui.metric
@@ -1223,12 +1228,23 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     type="button"
                     wire:click="$set('monthlyFilter', '{{ $monthlyFilter === 'needs_review' ? 'all' : 'needs_review' }}')"
                     @class([
-                        'cursor-pointer rounded-[var(--sanmal-dialect-radius)] text-left transition focus-visible:outline-2 focus-visible:outline-sanmal-focus',
-                        'ring-2 ring-sanmal-warning ring-offset-1' => $monthlyFilter === 'needs_review',
+                        'group cursor-pointer rounded-xl text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sanmal-focus',
+                        'ring-2 ring-sanmal-warning/40' => $monthlyFilter === 'needs_review',
                     ])
                     aria-pressed="{{ $monthlyFilter === 'needs_review' ? 'true' : 'false' }}"
                 >
-                    <x-ui.metric :label="__('Perlu ditinjau')" :value="number_format($mSummary['needs_review_days']).' '.__('hari')" icon="exclamation-triangle" :tone="$mSummary['needs_review_days'] > 0 ? 'warning' : 'brand'" />
+                    <x-ui.metric
+                        :label="__('Perlu ditinjau')"
+                        :value="number_format($mSummary['needs_review_days']).' '.__('hari')"
+                        icon="exclamation-triangle"
+                        :tone="$mSummary['needs_review_days'] > 0 || $monthlyFilter === 'needs_review' ? 'warning' : 'brand'"
+                        @class([
+                            'h-full transition-colors',
+                            '!border-sanmal-warning !bg-sanmal-warning-surface/75 dark:!border-sanmal-warning dark:!bg-sanmal-warning-surface/40' => $monthlyFilter === 'needs_review',
+                            '!border-sanmal-warning/65 dark:!border-sanmal-warning/60 group-hover:!bg-sanmal-warning-surface/35' => $monthlyFilter !== 'needs_review' && $mSummary['needs_review_days'] > 0,
+                            'group-hover:border-sanmal-warning/50 group-hover:bg-sanmal-surface-secondary/50' => $monthlyFilter !== 'needs_review' && $mSummary['needs_review_days'] === 0,
+                        ])
+                    />
                 </button>
                 <x-ui.metric class="col-span-2 sm:col-span-1" :label="__('Izin / Sakit / Cuti / Alpa')" :value="number_format($mSummary['non_present_days']).' '.__('hari')" icon="calendar" tone="brand" />
             </section>

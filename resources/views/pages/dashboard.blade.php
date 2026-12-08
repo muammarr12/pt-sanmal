@@ -82,7 +82,7 @@
                 </x-ui.button>
             </x-ui.page-header>
 
-            <div class="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:items-stretch">
+            <div class="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:items-stretch">
                 <x-admin.operational-hero
                     :today-date="$todayDate"
                     :active-employees="$activeEmployees"
@@ -102,7 +102,7 @@
                 />
             </div>
 
-            <div class="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:items-stretch">
+            <div class="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:items-stretch">
                 <section aria-labelledby="recent-attendance-heading" class="min-w-0 xl:h-full">
                     <x-ui.card padding="p-0" class="flex h-full flex-col overflow-hidden rounded-xl border border-sanmal-border dark:border-sanmal-border-dark">
                         <div class="flex flex-col gap-2 border-b border-sanmal-border px-4 py-4 dark:border-sanmal-border-dark sm:flex-row sm:items-center sm:justify-between sm:px-5">

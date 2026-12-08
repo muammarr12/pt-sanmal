@@ -121,8 +121,8 @@ test('admin dashboard uses balanced equal-width stretched grids and places needs
 
     $html = $this->actingAs($admin)->get(route('dashboard'))->assertOk()->getContent();
 
-    // Both admin dashboard rows share the same balanced xl:grid-cols-2 xl:items-stretch track layout
-    expect(substr_count($html, 'xl:grid-cols-2 xl:items-stretch'))->toBe(2)
+    // Both admin dashboard rows share the same aligned 1.25fr : 1fr stretched track layout
+    expect(substr_count($html, 'xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:items-stretch'))->toBe(2)
         ->and($html)->not->toContain('1.45fr')
         ->and($html)->not->toContain('1.15fr');
 
