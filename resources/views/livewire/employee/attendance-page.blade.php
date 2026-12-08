@@ -304,6 +304,7 @@ use Illuminate\Support\Carbon;
                 <x-attendance.camera
                     :name="Auth::user()->name"
                     :event-label="$this->mode === 'overtime_start' ? 'Lembur' : ($this->mode === 'clock_in' ? 'Clock In' : 'Clock Out')"
+                    :timezone="$this->timezone"
                 />
 
                 <x-attendance.photo-preview :selfie="$selfie" />

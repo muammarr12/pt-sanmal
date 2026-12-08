@@ -43,7 +43,7 @@ export async function createAttendancePhoto({ video, facingMode, watermarkSnapsh
     // Gunakan snapshot yang sama persis dengan preview watermark saat shutter ditekan.
     const details = {
         ...watermarkSnapshot,
-        timestamp: formatCaptureTimestamp(watermarkSnapshot.timestamp),
+        timestamp: formatCaptureTimestamp(watermarkSnapshot.timestamp, watermarkSnapshot.timezone),
     };
 
     drawAttendanceWatermark(context, canvas.width, canvas.height, details, await loadAttendanceWatermarkLogo());
@@ -63,19 +63,21 @@ function getProportionalDimensions(sourceWidth, sourceHeight, maxDimension) {
     };
 }
 
-function formatCaptureTimestamp(date) {
+function formatCaptureTimestamp(date, timezone = 'Asia/Makassar') {
     return {
         time: new Intl.DateTimeFormat('id-ID', {
             hour: '2-digit',
             minute: '2-digit',
             hourCycle: 'h23',
+            timeZone: timezone,
         }).format(date),
         date: new Intl.DateTimeFormat('id-ID', {
             day: '2-digit',
             month: 'short',
             year: 'numeric',
+            timeZone: timezone,
         }).format(date),
-        weekday: new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(date),
+        weekday: new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: timezone }).format(date),
     };
 }
 
@@ -131,7 +133,7 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
     const shadow = 'rgba(0, 0, 0, 0.82)';
 
     const timestamp = details.timestamp instanceof Date
-        ? formatCaptureTimestamp(details.timestamp)
+        ? formatCaptureTimestamp(details.timestamp, details.timezone)
         : details.timestamp;
     const time = typeof timestamp === 'string'
         ? timestamp.match(/\d{1,2}:\d{2}/)?.[0] || ''
@@ -143,10 +145,14 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
             day: '2-digit',
             month: 'short',
             year: 'numeric',
+            timeZone: details.timezone || 'Asia/Makassar',
         }).format(capturedDate);
     const weekday = typeof timestamp === 'object' && timestamp?.weekday
         ? timestamp.weekday
-        : new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(capturedDate);
+        : new Intl.DateTimeFormat('id-ID', {
+            weekday: 'long',
+            timeZone: details.timezone || 'Asia/Makassar',
+        }).format(capturedDate);
 
     context.save();
     context.textBaseline = 'alphabetic';

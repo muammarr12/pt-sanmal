@@ -109,6 +109,22 @@ use Livewire\WithFileUploads;
 
     public function updatedTimezone(): void
     {
+        $mustRetakeSelfie = $this->selfie !== null;
+
+        if ($mustRetakeSelfie) {
+            $this->reset('selfie', 'latitude', 'longitude', 'accuracy', 'addressSnapshot', 'capturedAt');
+            Flux::toast(
+                variant: 'warning',
+                text: 'Zona waktu berubah. Ambil ulang foto agar waktu pada watermark sesuai.',
+            );
+        }
+
+        $this->dispatch(
+            'attendance-timezone-changed',
+            timezone: $this->activeTimezone(),
+            retake: $mustRetakeSelfie,
+        );
+
         $previousToday = $this->todayDate;
         $newToday = $this->today();
         $this->todayDate = $newToday;

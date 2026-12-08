@@ -23,6 +23,8 @@ export default function attendanceCamera(config = {}) {
         error: null,
         name: config.name || 'Pegawai SanMal',
         eventLabel: config.eventLabel || 'Absensi',
+        timezone: 'Asia/Makassar',
+        timezoneChangeHandler: null,
         facingMode: 'user',
         cameraInputs: [],
         canSwitchCamera: false,
@@ -72,6 +74,16 @@ export default function attendanceCamera(config = {}) {
         init() {
             this.name = this.$el?.dataset?.attendanceName || this.name;
             this.eventLabel = this.$el?.dataset?.attendanceEvent || this.eventLabel;
+            this.timezone = this.$el?.dataset?.attendanceTimezone || this.timezone;
+            this.timezoneChangeHandler = (event) => {
+                const timezone = event.detail?.timezone;
+                if (!timezone) return;
+
+                this.timezone = timezone;
+                if (event.detail?.retake === true) this.clearCapturedPhoto();
+                this.updateWatermarkPreview(this.getWatermarkSnapshot());
+            };
+            window.addEventListener('attendance-timezone-changed', this.timezoneChangeHandler);
             this.orientationQuery = window.matchMedia('(orientation: landscape)');
             this.orientationHandler = (event) => {
                 this.isLandscape = event.matches;
@@ -187,6 +199,7 @@ export default function attendanceCamera(config = {}) {
             return Object.freeze({
                 name: this.name,
                 eventLabel: this.eventLabel,
+                timezone: this.timezone,
                 timestamp,
                 address,
             });
@@ -671,6 +684,7 @@ export default function attendanceCamera(config = {}) {
             this.orientationQuery?.removeEventListener?.('change', this.orientationHandler);
             document.removeEventListener('visibilitychange', this.visibilityHandler);
             window.removeEventListener('pagehide', this.pageHideHandler);
+            window.removeEventListener('attendance-timezone-changed', this.timezoneChangeHandler);
         },
     };
 }

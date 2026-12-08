@@ -1,6 +1,7 @@
 @props([
     'name',
     'eventLabel',
+    'timezone',
     'selfie' => null,
 ])
 
@@ -8,6 +9,7 @@
                 x-data="attendanceCamera()"
                 data-attendance-name="{{ $name }}"
                 data-attendance-event="{{ $eventLabel }}"
+                data-attendance-timezone="{{ $timezone }}"
                 data-reverse-geocode-url="{{ route('absensi.reverse-geocode') }}"
                 x-on:livewire:navigating.window="stop()"
                 x-on:attendance-camera-open.window="start()"
