@@ -400,6 +400,9 @@ it('wires Edit event ini inside the inline detail panel to open the contextual m
     expect($html)
         ->toContain('Edit event ini')
         ->toContain('open-contextual-correction')
+        ->toContain("document.dispatchEvent(new CustomEvent('modal-show'")
+        ->toContain('max-w-2xl text-left')
+        ->toContain('sm:col-span-6')
         ->toContain((string) $clockIn->id)
         ->toContain(route('admin.kehadiran.correct-timestamp', $clockIn));
 });

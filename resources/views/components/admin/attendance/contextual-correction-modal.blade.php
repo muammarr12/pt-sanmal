@@ -180,7 +180,7 @@
     </x-ui.button>
 </flux:modal.trigger>
 
-<flux:modal :name="$modalName" class="max-w-xl">
+<flux:modal :name="$modalName" class="w-full max-w-2xl text-left">
     <div
         x-data="{
             ...@js($alpineConfig),
@@ -205,7 +205,7 @@
                 if (detail.recordId) {
                     this.syncSelectedEvent(detail.recordId);
                 }
-                $dispatch('modal-show', { name: this.modalName });
+                document.dispatchEvent(new CustomEvent('modal-show', { detail: { name: this.modalName } }));
             },
             formAction() {
                 if (this.activeTab === 'edit_event') {
@@ -300,21 +300,22 @@
             }
         }"
         x-on:open-contextual-correction.window="handleExternalOpen($event.detail)"
-        class="space-y-4"
+        x-on:modal-show.document="if ($event.detail?.name === modalName) { step = 1; clientError = ''; }"
+        class="space-y-4 text-left"
     >
         {{-- Header --}}
-        <div>
+        <div class="pr-8 text-left">
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.badge size="sm" color="info">
                     <span x-text="step === 1 ? 'Langkah 1 dari 2' : 'Langkah 2 dari 2'">Langkah 1 dari 2</span>
                 </x-ui.badge>
                 <x-ui.status-badge size="sm" :status="$statusEnum" :fallback-label="$daily['label']" />
             </div>
-            <flux:heading size="lg" class="mt-2">{{ __('Koreksi Kehadiran') }} — {{ $employeeName }}</flux:heading>
-            <flux:text class="mt-0.5 text-sm">
+            <flux:heading size="lg" class="mt-2 text-left">{{ __('Koreksi Kehadiran') }} — {{ $employeeName }}</flux:heading>
+            <flux:text class="mt-0.5 text-left text-xs text-sanmal-text-muted">
                 {{ \Illuminate\Support\Carbon::parse($date)->locale('id')->translatedFormat('d M Y') }}
                 <span aria-hidden="true">·</span>
-                {{ __('ID Pegawai:') }} {{ $employee->employee_number ?? $employee->id }}
+                {{ __('ID Pegawai:') }} <span class="sanmal-numeric">{{ $employee->employee_number ?? $employee->id }}</span>
             </flux:text>
         </div>
 
@@ -373,38 +374,38 @@
                             {{ __('Wajib mengisi pasangan Clock In dan Clock Out agar durasi kerja tercatat valid di rekap payroll.') }}
                         </p>
 
-                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                            <flux:field>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                            <flux:field class="min-w-0 sm:col-span-6">
                                 <flux:label>{{ __('Clock In') }}</flux:label>
                                 <input
                                     type="datetime-local"
                                     name="clock_in_local"
                                     x-model="forgot.clockInLocal"
                                     x-bind:disabled="activeTab !== 'forgot_full_day'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                     required
                                 />
                             </flux:field>
-                            <flux:field>
+                            <flux:field class="min-w-0 sm:col-span-3">
                                 <flux:label>{{ __('Zona Waktu') }}</flux:label>
                                 <select
                                     name="clock_in_timezone"
                                     x-model="forgot.clockInTz"
                                     x-bind:disabled="activeTab !== 'forgot_full_day'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                 >
                                     @foreach (AppTimezone::indonesian() as $tz)
                                         <option value="{{ $tz->value }}">{{ AppTimezone::abbreviationFor($tz->value) }}</option>
                                     @endforeach
                                 </select>
                             </flux:field>
-                            <flux:field>
+                            <flux:field class="min-w-0 sm:col-span-3">
                                 <flux:label>{{ __('Jenis Kerja') }}</flux:label>
                                 <select
                                     name="clock_in_work_type"
                                     x-model="forgot.clockInWork"
                                     x-bind:disabled="activeTab !== 'forgot_full_day'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                 >
                                     <option value="{{ WorkType::Office->value }}">{{ WorkType::Office->label() }}</option>
                                     <option value="{{ WorkType::Onsite->value }}">{{ WorkType::Onsite->label() }}</option>
@@ -412,38 +413,38 @@
                             </flux:field>
                         </div>
 
-                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                            <flux:field>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                            <flux:field class="min-w-0 sm:col-span-6">
                                 <flux:label>{{ __('Clock Out') }}</flux:label>
                                 <input
                                     type="datetime-local"
                                     name="clock_out_local"
                                     x-model="forgot.clockOutLocal"
                                     x-bind:disabled="activeTab !== 'forgot_full_day'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                     required
                                 />
                             </flux:field>
-                            <flux:field>
+                            <flux:field class="min-w-0 sm:col-span-3">
                                 <flux:label>{{ __('Zona Waktu') }}</flux:label>
                                 <select
                                     name="clock_out_timezone"
                                     x-model="forgot.clockOutTz"
                                     x-bind:disabled="activeTab !== 'forgot_full_day'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                 >
                                     @foreach (AppTimezone::indonesian() as $tz)
                                         <option value="{{ $tz->value }}">{{ AppTimezone::abbreviationFor($tz->value) }}</option>
                                     @endforeach
                                 </select>
                             </flux:field>
-                            <flux:field>
+                            <flux:field class="min-w-0 sm:col-span-3">
                                 <flux:label>{{ __('Jenis Kerja') }}</flux:label>
                                 <select
                                     name="clock_out_work_type"
                                     x-model="forgot.clockOutWork"
                                     x-bind:disabled="activeTab !== 'forgot_full_day'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                 >
                                     <option value="{{ WorkType::Office->value }}">{{ WorkType::Office->label() }}</option>
                                     <option value="{{ WorkType::Onsite->value }}">{{ WorkType::Onsite->label() }}</option>
@@ -464,8 +465,8 @@
                                 <span>{{ __('Tambahkan Lembur (opsional — otomatis Disetujui)') }}</span>
                             </label>
 
-                            <div x-show="forgot.includeOvertime" x-cloak class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                                <flux:field>
+                            <div x-show="forgot.includeOvertime" x-cloak class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                                <flux:field class="min-w-0 sm:col-span-6">
                                     <flux:label>{{ __('Mulai Lembur') }}</flux:label>
                                     <input
                                         type="datetime-local"
@@ -473,29 +474,29 @@
                                         x-model="forgot.overtimeStartLocal"
                                         x-bind:disabled="activeTab !== 'forgot_full_day' || !forgot.includeOvertime"
                                         x-bind:required="activeTab === 'forgot_full_day' && forgot.includeOvertime"
-                                        class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary"
+                                        class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                     />
                                 </flux:field>
-                                <flux:field>
+                                <flux:field class="min-w-0 sm:col-span-3">
                                     <flux:label>{{ __('Zona Waktu') }}</flux:label>
                                     <select
                                         name="overtime_start_timezone"
                                         x-model="forgot.overtimeStartTz"
                                         x-bind:disabled="activeTab !== 'forgot_full_day' || !forgot.includeOvertime"
-                                        class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                        class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                     >
                                         @foreach (AppTimezone::indonesian() as $tz)
                                             <option value="{{ $tz->value }}">{{ AppTimezone::abbreviationFor($tz->value) }}</option>
                                         @endforeach
                                     </select>
                                 </flux:field>
-                                <flux:field>
+                                <flux:field class="min-w-0 sm:col-span-3">
                                     <flux:label>{{ __('Jenis Kerja') }}</flux:label>
                                     <select
                                         name="overtime_start_work_type"
                                         x-model="forgot.overtimeStartWork"
                                         x-bind:disabled="activeTab !== 'forgot_full_day' || !forgot.includeOvertime"
-                                        class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                        class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                     >
                                         <option value="{{ WorkType::Office->value }}">{{ WorkType::Office->label() }}</option>
                                         <option value="{{ WorkType::Onsite->value }}">{{ WorkType::Onsite->label() }}</option>
@@ -520,38 +521,38 @@
                             <strong class="font-mono text-sanmal-text-primary">{{ $beforeSummary['clockIn'] }}</strong>.
                             {{ __('Lengkapi jam pulang untuk menutup sesi kerja.') }}
                         </p>
-                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                            <flux:field>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                            <flux:field class="min-w-0 sm:col-span-6">
                                 <flux:label>{{ __('Jam Clock Out') }}</flux:label>
                                 <input
                                     type="datetime-local"
                                     name="clock_out_local"
                                     x-model="completeOut.clockOutLocal"
                                     x-bind:disabled="activeTab !== 'complete_clock_out'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                     required
                                 />
                             </flux:field>
-                            <flux:field>
+                            <flux:field class="min-w-0 sm:col-span-3">
                                 <flux:label>{{ __('Zona Waktu') }}</flux:label>
                                 <select
                                     name="clock_out_timezone"
                                     x-model="completeOut.clockOutTz"
                                     x-bind:disabled="activeTab !== 'complete_clock_out'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                 >
                                     @foreach (AppTimezone::indonesian() as $tz)
                                         <option value="{{ $tz->value }}">{{ AppTimezone::abbreviationFor($tz->value) }}</option>
                                     @endforeach
                                 </select>
                             </flux:field>
-                            <flux:field>
+                            <flux:field class="min-w-0 sm:col-span-3">
                                 <flux:label>{{ __('Jenis Kerja') }}</flux:label>
                                 <select
                                     name="clock_out_work_type"
                                     x-model="completeOut.clockOutWork"
                                     x-bind:disabled="activeTab !== 'complete_clock_out'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                 >
                                     <option value="{{ WorkType::Office->value }}">{{ WorkType::Office->label() }}</option>
                                     <option value="{{ WorkType::Onsite->value }}">{{ WorkType::Onsite->label() }}</option>
@@ -579,38 +580,38 @@
                             </select>
                         </flux:field>
 
-                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                            <flux:field>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                            <flux:field class="min-w-0 sm:col-span-6">
                                 <flux:label>{{ __('Waktu Efektif Baru') }}</flux:label>
                                 <input
                                     type="datetime-local"
                                     name="recorded_at_local"
                                     x-model="edit.recordedAtLocal"
                                     x-bind:disabled="activeTab !== 'edit_event'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 font-mono text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                     required
                                 />
                             </flux:field>
-                            <flux:field>
+                            <flux:field class="min-w-0 sm:col-span-3">
                                 <flux:label>{{ __('Zona Waktu') }}</flux:label>
                                 <select
                                     name="timezone"
                                     x-model="edit.timezone"
                                     x-bind:disabled="activeTab !== 'edit_event'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                 >
                                     @foreach (AppTimezone::indonesian() as $tz)
                                         <option value="{{ $tz->value }}">{{ AppTimezone::abbreviationFor($tz->value) }}</option>
                                     @endforeach
                                 </select>
                             </flux:field>
-                            <flux:field>
+                            <flux:field class="min-w-0 sm:col-span-3">
                                 <flux:label>{{ __('Jenis Kerja') }}</flux:label>
                                 <select
                                     name="work_type"
                                     x-model="edit.workType"
                                     x-bind:disabled="activeTab !== 'edit_event'"
-                                    class="w-full rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary"
+                                    class="min-h-10 w-full min-w-0 rounded-lg border border-sanmal-border bg-sanmal-surface-card px-2.5 py-2 text-xs text-sanmal-text-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-card-dark"
                                 >
                                     <option value="{{ WorkType::Office->value }}">{{ WorkType::Office->label() }}</option>
                                     <option value="{{ WorkType::Onsite->value }}">{{ WorkType::Onsite->label() }}</option>
