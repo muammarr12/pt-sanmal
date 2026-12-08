@@ -117,6 +117,6 @@ class EmployeeOvertimeExport
     {
         return $value === null
             ? ReportCell::BLANK
-            : Carbon::parse($value)->setTimezone($timezone)->format('Y-m-d H:i:s');
+            : Carbon::parse($value)->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i:s');
     }
 }

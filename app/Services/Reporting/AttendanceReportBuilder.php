@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Log;
 class AttendanceReportBuilder
 {
     private const SUMMARY_HEADINGS = [
-        'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan', 'Status Akhir',
+        'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan', 'Status Akhir',
         'Jenis Izin/Cuti', 'Zona Waktu', 'Clock In Efektif', 'Clock Out Efektif', 'Total Durasi', 'Total Lembur Final',
         'Jenis Kerja', 'Status Koreksi',
     ];
@@ -261,7 +261,7 @@ class AttendanceReportBuilder
     private function allDetailHeadings(): array
     {
         return [
-            'ID Pegawai', 'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan', 'Status Akhir',
+            'Nomor Pegawai', 'Nama Pegawai', 'Tanggal Laporan', 'Status Akhir',
             'Zona Waktu', 'Total Durasi', 'Total Lembur Final',
             'Waktu Asli Clock In', 'Waktu Asli Clock Out', 'Detail Sesi', 'Event Lain (efektif / asli)', 'Jenis Kerja',
             'Status Koreksi', 'Catatan Absensi / Koreksi / Status',

@@ -13,11 +13,11 @@ use Illuminate\Support\Collection;
 class EmployeeDirectoryExport
 {
     private const HEADINGS = [
-        'ID Pegawai',
         'Nomor Pegawai',
         'Nama Lengkap',
         'Email',
         'Nomor Telepon',
+        'Nomor Rekening',
         'Role',
         'Jabatan',
         'Status Kepegawaian',
@@ -42,18 +42,18 @@ class EmployeeDirectoryExport
             };
 
             $rows[] = [
-                (string) $employee->id,
                 ReportCell::text($employee->employee_number),
                 ReportCell::text($user?->name),
                 ReportCell::text($user?->email),
                 ReportCell::text($employee->phone),
+                ReportCell::text($employee->bank_account_number),
                 ReportCell::text($user?->role?->label()),
                 ReportCell::text($employee->positionLabel() ?? $employee->title?->name),
                 ReportCell::text($employee->employment_status?->label()),
                 ReportCell::optionalDate($employee->joined_at),
                 $accountStatus,
                 $employee->created_at !== null
-                    ? Carbon::parse($employee->created_at)->setTimezone($timezone)->format('Y-m-d H:i:s')
+                    ? Carbon::parse($employee->created_at)->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i:s')
                     : ReportCell::BLANK,
             ];
         }

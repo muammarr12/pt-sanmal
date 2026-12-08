@@ -32,7 +32,7 @@
                     :label="__('Periode Tanggal')"
                     value-class="mt-1 font-medium text-[var(--sanmal-text-primary)] sanmal-numeric"
                 >
-                    {{ $leaveRequest->start_date->format('d/m/Y') }} &ndash; {{ $leaveRequest->end_date->format('d/m/Y') }}
+                    {{ \App\Support\DisplayDateTime::date($leaveRequest->start_date) }} &ndash; {{ \App\Support\DisplayDateTime::date($leaveRequest->end_date) }}
                 </x-ui.metadata-item>
                 <x-ui.metadata-item
                     :label="__('Waktu Pengajuan')"

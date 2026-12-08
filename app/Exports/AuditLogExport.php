@@ -35,7 +35,7 @@ class AuditLogExport
             $rows[] = [
                 (string) $log->id,
                 $log->created_at !== null
-                    ? Carbon::parse($log->created_at)->setTimezone($timezone)->format('Y-m-d H:i:s')
+                    ? Carbon::parse($log->created_at)->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i:s')
                     : ReportCell::BLANK,
                 ReportCell::text($log->user?->name ?? 'Akun dihapus'),
                 ReportCell::text($log->user?->email),

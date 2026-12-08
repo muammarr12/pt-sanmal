@@ -64,7 +64,7 @@ class ReportCell
      * Sel tanggal numerik Excel. Mengembalikan string kosong '' jika null (tanpa placeholder '-')
      * agar pengurutan (sorting) kolom tanggal di Excel tetap akurat.
      */
-    public static function optionalDate(mixed $date, string $format = 'dd/mm/yyyy'): ReportDateCell|string
+    public static function optionalDate(mixed $date, string $format = ReportDateCell::LONG_DATE_FORMAT): ReportDateCell|string
     {
         if ($date === null || $date === '') {
             return '';

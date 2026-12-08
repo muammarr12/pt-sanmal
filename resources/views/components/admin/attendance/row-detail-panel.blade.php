@@ -108,7 +108,7 @@
                             @if ($hasCorrection)
                                 <p class="text-sanmal-text-muted">
                                     {{ __('Bukti asli:') }}
-                                    <span class="font-mono tabular-nums">{{ $originalLocal->format('d M H:i') }} {{ $originalTz }}</span>
+                                    <span class="font-mono tabular-nums">{{ $originalLocal->locale('id')->translatedFormat('d M Y, H:i') }} {{ $originalTz }}</span>
                                     ({{ $event->work_type->label() }})
                                 </p>
                             @endif

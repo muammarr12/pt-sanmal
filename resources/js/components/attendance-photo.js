@@ -153,6 +153,11 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
             weekday: 'long',
             timeZone: details.timezone || 'Asia/Makassar',
         }).format(capturedDate);
+    const timezoneLabel = {
+        'Asia/Jakarta': 'WIB',
+        'Asia/Makassar': 'WITA',
+        'Asia/Jayapura': 'WIT',
+    }[details.timezone] || '';
 
     context.save();
     context.textBaseline = 'alphabetic';
@@ -203,6 +208,7 @@ export function drawAttendanceWatermark(context, width, height, details, logo = 
         width,
         gap,
         time,
+        timezoneLabel,
         date: dateParts,
         weekday,
         timeSize,
@@ -283,12 +289,13 @@ function getDateTimeBlockLayout({ timeSize, dateSize }) {
     const lineGap = Math.max(10, Math.round(dateSize * 1.6));
     const dateColumnHeight = dateSize * 2 + lineGap;
     const height = Math.max(timeSize, dateColumnHeight);
+    const dateLift = Math.max(2, Math.round(dateSize * 0.25));
 
     return {
         lineGap,
         height,
         timeTop: (height - timeSize) / 2,
-        dateTop: (height - dateColumnHeight) / 2,
+        dateTop: (height - dateColumnHeight) / 2 - dateLift,
     };
 }
 
@@ -304,6 +311,7 @@ function drawDateTimeBlock(context, {
     width,
     gap,
     time,
+    timezoneLabel,
     date,
     weekday,
     timeSize,
@@ -319,11 +327,25 @@ function drawDateTimeBlock(context, {
     context.fillStyle = '#ffffff';
     context.shadowBlur = shadowBlur;
     context.font = '800 ' + timeSize + 'px "DIN Condensed", DIN, "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif';
-    context.fillText(time, x, top + layout.timeTop + timeSize);
+    const timeBaseline = top + layout.timeTop + timeSize;
+    context.fillText(time, x, timeBaseline);
     const timeWidth = context.measureText(time).width;
+    let clockGroupWidth = timeWidth;
+
+    if (timezoneLabel) {
+        const timezoneSize = Math.max(10, Math.round(timeSize * 0.27));
+        const timezoneGap = Math.max(4, Math.round(timeSize * 0.14));
+        const timezoneX = x + timeWidth + timezoneGap;
+
+        context.font = '600 ' + timezoneSize + 'px "Roboto Condensed", "Arial Narrow", Roboto, sans-serif';
+        context.globalAlpha = 0.9;
+        context.fillText(timezoneLabel, timezoneX, timeBaseline);
+        context.globalAlpha = 1;
+        clockGroupWidth = timezoneX - x + context.measureText(timezoneLabel).width;
+    }
 
     // Divider kuning setinggi seluruh blok.
-    const dividerX = x + timeWidth + gap * 0.7;
+    const dividerX = x + clockGroupWidth + gap * 0.7;
     context.shadowBlur = 0;
     context.fillStyle = brandYellow;
     context.fillRect(dividerX, top, Math.max(2, width * 0.003), layout.height);

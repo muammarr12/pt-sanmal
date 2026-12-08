@@ -161,7 +161,8 @@ final class EmployeePayrollSummaryCollector
 
     public function buildEmployeeSelfSheet(Carbon $start, Carbon $end): ReportSheet
     {
-        $periodLabel = $start->format('d/m/Y').' – '.$end->format('d/m/Y');
+        $periodLabel = $start->copy()->locale('id')->translatedFormat('d F Y')
+            .' – '.$end->copy()->locale('id')->translatedFormat('d F Y');
         $rows = [];
 
         foreach ($this->aggregates as $entry) {

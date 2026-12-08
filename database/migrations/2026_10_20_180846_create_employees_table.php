@@ -17,6 +17,9 @@ return new class extends Migration
             $table->string('position')->nullable();
             $table->string('employee_number', 50)->nullable()->unique();
             $table->string('phone', 30)->nullable();
+            $table->string('ktp_document_path')->nullable();
+            $table->string('npwp_document_path')->nullable();
+            $table->text('bank_account_number')->nullable();
             $table->string('employment_status', 30)->nullable(); // nilai final belum ditetapkan
             $table->date('joined_at')->nullable();
             $table->timestamps();

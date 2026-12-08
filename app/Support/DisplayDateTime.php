@@ -26,6 +26,19 @@ final class DisplayDateTime
         return AppTimezone::abbreviationFor(self::timezone($timezone));
     }
 
+    public static function date(CarbonInterface|string|null $date, bool $full = false): ?string
+    {
+        if ($date === null || $date === '') {
+            return null;
+        }
+
+        $resolved = $date instanceof CarbonInterface
+            ? CarbonImmutable::instance($date)
+            : CarbonImmutable::parse($date);
+
+        return $resolved->locale('id')->translatedFormat($full ? 'd F Y' : 'd M Y');
+    }
+
     public static function format(
         CarbonInterface|string|null $timestamp,
         string $format = 'd M Y, H:i',
@@ -56,7 +69,7 @@ final class DisplayDateTime
 
     public static function numeric(CarbonInterface|string|null $timestamp, ?string $timezone = null): string
     {
-        return self::format($timestamp, 'd/m/Y H:i', $timezone) ?? '—';
+        return self::format($timestamp, 'd M Y, H:i', $timezone) ?? '—';
     }
 
     public static function timeOnly(CarbonInterface|string|null $timestamp, ?string $timezone = null): string

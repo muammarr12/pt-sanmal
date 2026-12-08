@@ -51,15 +51,15 @@ final class ExportRangeOptions
         foreach ($ranges as [$label, $from, $to, $icon, $kind]) {
             $seen[] = $from->toDateString().'|'.$to->toDateString();
             $period = $kind === 'tanggal'
-                ? $from->translatedFormat('d M Y')
-                : $from->translatedFormat('d M Y').' – '.$to->translatedFormat('d M Y');
+                ? $from->locale('id')->translatedFormat('d M Y')
+                : $from->locale('id')->translatedFormat('d M Y').' – '.$to->locale('id')->translatedFormat('d M Y');
             $options[] = [
                 'label' => $label,
                 'period' => $period,
                 'href' => route($route, [...$params, 'from' => $from->toDateString(), 'to' => $to->toDateString()]),
                 'description' => $kind === 'tanggal'
-                    ? "Laporan {$subject} {$relation} tanggal ".$from->translatedFormat('d M Y').'. Seluruh filter aktif tetap diterapkan.'
-                    : "Laporan {$subject} {$relation} rentang ".$from->translatedFormat('d M Y').' sampai '.$to->translatedFormat('d M Y').'. Seluruh filter aktif tetap diterapkan.',
+                    ? "Laporan {$subject} {$relation} tanggal ".$from->locale('id')->translatedFormat('d M Y').'. Seluruh filter aktif tetap diterapkan.'
+                    : "Laporan {$subject} {$relation} rentang ".$from->locale('id')->translatedFormat('d M Y').' sampai '.$to->locale('id')->translatedFormat('d M Y').'. Seluruh filter aktif tetap diterapkan.',
                 'icon' => $icon,
             ];
         }
@@ -67,15 +67,15 @@ final class ExportRangeOptions
         if (filled($customFrom) && filled($customTo)) {
             // Rentang yang sama dengan opsi di atas tidak ditampilkan dua kali.
             if (! in_array($customFrom.'|'.$customTo, $seen, true)) {
-                $customPeriod = Carbon::parse($customFrom)->translatedFormat('d M Y')
-                    .' – '.Carbon::parse($customTo)->translatedFormat('d M Y');
+                $customPeriod = Carbon::parse($customFrom)->locale('id')->translatedFormat('d M Y')
+                    .' – '.Carbon::parse($customTo)->locale('id')->translatedFormat('d M Y');
                 $options[] = [
                     'label' => $customLabel,
                     'period' => $customPeriod,
                     'href' => route($route, [...$params, 'from' => $customFrom, 'to' => $customTo]),
                     'description' => $customDescription
-                        ?? 'Rentang tanggal mengikuti filter aktif: '.Carbon::parse($customFrom)->translatedFormat('d M Y')
-                            .' sampai '.Carbon::parse($customTo)->translatedFormat('d M Y').'. Seluruh filter tambahan yang aktif tetap diterapkan.',
+                        ?? 'Rentang tanggal mengikuti filter aktif: '.Carbon::parse($customFrom)->locale('id')->translatedFormat('d M Y')
+                            .' sampai '.Carbon::parse($customTo)->locale('id')->translatedFormat('d M Y').'. Seluruh filter tambahan yang aktif tetap diterapkan.',
                     'icon' => 'arrow-down-tray',
                     'divider_before' => true,
                 ];

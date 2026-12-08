@@ -191,8 +191,8 @@
                                         $eventPayload = [
                                             'type' => $record->type->label(),
                                             'workType' => $record->work_type->label(),
-                                            'recordedAt' => $record->recordedAtLocal()->translatedFormat('d M Y, H:i:s'),
-                                            'effectiveAt' => $record->effectiveRecordedAtLocal()->translatedFormat('d M Y, H:i:s'),
+                                            'recordedAt' => $record->recordedAtLocal()->locale('id')->translatedFormat('d M Y, H:i:s'),
+                                            'effectiveAt' => $record->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y, H:i:s'),
                                             'hasLocationCoordinates' => $hasLocationCoordinates,
                                             'accuracy' => $record->accuracy_m,
                                             'latitude' => $record->latitude,
@@ -204,7 +204,7 @@
                                         ];
                                         $photoPayload = $record->selfie_path ? [
                                             'type' => $record->type->label(),
-                                            'recordedAt' => $record->effectiveRecordedAtLocal()->translatedFormat('d M Y, H:i'),
+                                            'recordedAt' => $record->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y, H:i'),
                                             'url' => route('riwayat-absensi.selfie', $record),
                                             'downloadUrl' => route('riwayat-absensi.selfie.download', $record),
                                         ] : null;

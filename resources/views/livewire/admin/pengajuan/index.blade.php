@@ -229,14 +229,14 @@
                                     <flux:icon.calendar class="size-3.5 shrink-0 text-sanmal-brand-blue dark:text-[var(--color-sanmal-brand-blue-light)]" aria-hidden="true" />
                                     @if ($this->tab === 'permohonan')
                                         <span>
-                                            {{ $item->start_date?->format('d/m/Y') ?? '—' }} – {{ $item->end_date?->format('d/m/Y') ?? '—' }}
+                                            {{ \App\Support\DisplayDateTime::date($item->start_date) ?? '—' }} – {{ \App\Support\DisplayDateTime::date($item->end_date) ?? '—' }}
                                             @if ($item->start_date && $item->end_date)
                                                 <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ $item->start_date->diffInDays($item->end_date) + 1 }} {{ __('hari') }})</span>
                                             @endif
                                         </span>
                                     @elseif ($this->tab === 'lembur')
                                         <span>
-                                            {{ $item->session_date?->format('d/m/Y') ?? '—' }}
+                                            {{ \App\Support\DisplayDateTime::date($item->session_date) ?? '—' }}
                                             @if ($item->scheduled_start_at)
                                                 <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ $item->scheduledStartLocal()->format('H:i') }}@if ($item->scheduled_end_at)–{{ $item->scheduledEndLocal()?->format('H:i') }}@endif)</span>
                                             @endif
@@ -503,14 +503,14 @@
                                 {{-- Kolom 3: Periode --}}
                                 <flux:table.cell class="whitespace-nowrap px-3 py-3.5 align-top sanmal-numeric text-sm text-[var(--sanmal-text-secondary)]">
                                     @if ($this->tab === 'permohonan')
-                                        <div>{{ $item->start_date?->format('d/m/Y') ?? '—' }} – {{ $item->end_date?->format('d/m/Y') ?? '—' }}</div>
+                                        <div>{{ \App\Support\DisplayDateTime::date($item->start_date) ?? '—' }} – {{ \App\Support\DisplayDateTime::date($item->end_date) ?? '—' }}</div>
                                         @if ($item->start_date && $item->end_date)
                                             <div class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">
                                                 {{ $item->start_date->diffInDays($item->end_date) + 1 }} {{ __('hari') }}
                                             </div>
                                         @endif
                                     @elseif ($this->tab === 'lembur')
-                                        <div>{{ $item->session_date?->format('d/m/Y') ?? '—' }}</div>
+                                        <div>{{ \App\Support\DisplayDateTime::date($item->session_date) ?? '—' }}</div>
                                         @if ($item->scheduled_start_at)
                                             <div class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">
                                                 {{ $item->scheduledStartLocal()->format('H:i') }}@if ($item->scheduled_end_at) – {{ $item->scheduledEndLocal()?->format('H:i') }}@endif

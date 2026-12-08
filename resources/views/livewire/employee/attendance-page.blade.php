@@ -53,7 +53,7 @@ use Illuminate\Support\Carbon;
                 :status="$this->attendanceStatus"
                 :status-color="$this->attendanceStatusColor"
             >
-                <p>{{ Carbon::parse($selectedDate)->translatedFormat('d M Y') }}</p>
+                <p>{{ \App\Support\DisplayDateTime::date($selectedDate) }}</p>
                 @if ($this->attendancePlace)
                     <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">{{ $this->attendancePlace }}</p>
                 @else
@@ -67,13 +67,13 @@ use Illuminate\Support\Carbon;
                         <div class="flex flex-col gap-1">
                             <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Masuk') }}</dt>
                             <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                {{ $this->clockInForDisplay->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}
+                                {{ $this->clockInForDisplay->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y · H:i T') }}
                             </dd>
                         </div>
                         <div class="flex flex-col gap-1">
                             <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Pulang') }}</dt>
                             <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                {{ $this->clockOutRecord?->effectiveRecordedAtLocal()->format('d M Y · H:i T') ?? '—' }}
+                                {{ $this->clockOutRecord?->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y · H:i T') ?? '—' }}
                             </dd>
                         </div>
                     </dl>
@@ -118,28 +118,28 @@ use Illuminate\Support\Carbon;
                             <div class="flex flex-col gap-1">
                                 <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Mulai terjadwal') }}</dt>
                                 <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                    {{ $overtimeItem->scheduledStartLocal()->format('d M Y · H:i T') }}
+                                    {{ $overtimeItem->scheduledStartLocal()->locale('id')->translatedFormat('d M Y · H:i T') }}
                                 </dd>
                             </div>
                             @if ($overtimeItem->scheduledEndLocal())
                                 <div class="flex flex-col gap-1">
                                     <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Selesai terjadwal (riwayat)') }}</dt>
                                     <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                        {{ $overtimeItem->scheduledEndLocal()->format('d M Y · H:i T') }}
+                                        {{ $overtimeItem->scheduledEndLocal()->locale('id')->translatedFormat('d M Y · H:i T') }}
                                     </dd>
                                 </div>
                             @endif
                             <div class="flex flex-col gap-1">
                                 <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Mulai aktual') }}</dt>
                                 <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                    {{ $overtimeItem->startRecord?->effectiveRecordedAtLocal()->format('d M Y · H:i T') ?? '—' }}
+                                    {{ $overtimeItem->startRecord?->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y · H:i T') ?? '—' }}
                                 </dd>
                             </div>
                             @if ($overtimeItem->clockOutRecord)
                                 <div class="flex flex-col gap-1">
                                     <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Selesai aktual') }}</dt>
                                     <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                        {{ $overtimeItem->clockOutRecord->effectiveRecordedAtLocal()->format('d M Y · H:i T') }}
+                                        {{ $overtimeItem->clockOutRecord->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y · H:i T') }}
                                     </dd>
                                 </div>
                             @endif
@@ -156,8 +156,8 @@ use Illuminate\Support\Carbon;
                             <div class="mt-3 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm ">
                                 <p class="font-medium">{{ __('Waktu final admin') }}</p>
                                 <p class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                    {{ $overtimeItem->final_start_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y · H:i T') ?? '—' }}
-                                    – {{ $overtimeItem->final_end_at?->copy()->setTimezone($overtimeItem->timezone)->format('d M Y · H:i T') ?? '—' }}
+                                    {{ $overtimeItem->final_start_at?->copy()->setTimezone($overtimeItem->timezone)->locale('id')->translatedFormat('d M Y · H:i T') ?? '—' }}
+                                    – {{ $overtimeItem->final_end_at?->copy()->setTimezone($overtimeItem->timezone)->locale('id')->translatedFormat('d M Y · H:i T') ?? '—' }}
                                 </p>
                                 <p class="mt-1 text-[var(--sanmal-text-muted)]">{{ __('Sumber') }}: {{ $overtimeItem->finalization_source?->label() ?? '—' }}</p>
                                 @if ($overtimeItem->finalization_reason)
@@ -269,7 +269,7 @@ use Illuminate\Support\Carbon;
                     <flux:callout.heading>{{ __('Menunggu jadwal lembur') }}</flux:callout.heading>
                     <flux:callout.text>
                         {{ __('Konfirmasi Lembur tersedia setelah jadwal mulai:') }}
-                        <strong>{{ $this->overtimeRequest->scheduledStartLocal()->format('d M Y, H:i') }}</strong>.
+                        <strong>{{ $this->overtimeRequest->scheduledStartLocal()->locale('id')->translatedFormat('d M Y, H:i') }}</strong>.
                         {{ __('Jika tidak jadi lembur, batalkan pengajuan terlebih dahulu.') }}
                     </flux:callout.text>
                 </flux:callout>
@@ -294,7 +294,7 @@ use Illuminate\Support\Carbon;
                 @if ($this->openSession)
                     <flux:text class="text-xs text-[var(--sanmal-text-muted)]">
                         {{ __('Tanggal sesi tetap mengikuti absensi masuk (:date). Anda dapat menyesuaikan lokasi kerja atau zona waktu jika lokasi berubah.', [
-                            'date' => Carbon::parse($this->openSession->effectiveAttendanceDate())->locale('id')->translatedFormat('d M Y'),
+                            'date' => \App\Support\DisplayDateTime::date($this->openSession->effectiveAttendanceDate()),
                         ]) }}
                     </flux:text>
                 @endif

@@ -110,7 +110,7 @@
             <div>
                 <flux:heading size="lg">{{ __('Koreksi status harian') }}</flux:heading>
                 <flux:text class="mt-1 text-sm">
-                    {{ $employeeName }} · {{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('j F Y') }}
+                    {{ $employeeName }} · {{ \App\Support\DisplayDateTime::date($date, full: true) }}
                 </flux:text>
             </div>
 

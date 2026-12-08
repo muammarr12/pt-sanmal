@@ -70,16 +70,15 @@
                             {{ __('Data kepegawaian') }}
                         </legend>
                         <p class="mt-1 text-sm text-[var(--sanmal-text-secondary)]">
-                            {{ __('Nomor induk otomatis, kontak telepon, jabatan, dan tanggal mulai bergabung.') }}
+                            {{ __('Nomor pegawai dapat diisi manual, beserta kontak telepon, jabatan, dan tanggal mulai bergabung.') }}
                         </p>
                     </div>
 
                     <x-ui.input
                         name="employee_number"
                         :label="__('Nomor pegawai')"
-                        :value="$employeeNumberPreview"
+                        :value="old('employee_number')"
                         class="sanmal-numeric"
-                        readonly
                     />
 
                     <x-ui.input

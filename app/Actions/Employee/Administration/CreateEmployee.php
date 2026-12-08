@@ -9,19 +9,16 @@ use App\Models\Employee;
 use App\Models\EmployeeAccountCredential;
 use App\Models\EmploymentPeriod;
 use App\Models\User;
-use App\Services\Employee\EmployeeNumberGenerator;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CreateEmployee
 {
-    public function __construct(private readonly EmployeeNumberGenerator $employeeNumberGenerator) {}
-
     /**
      * Create an employee profile and its pending login account atomically.
      *
-     * @param  array{name: string, email: string, role: UserRole, position: string, phone?: string|null, joined_at?: string|null, employment_status: EmploymentStatus::*}  $data
+     * @param  array{name: string, email: string, role: UserRole, position: string, employee_number?: string|null, phone?: string|null, joined_at?: string|null, employment_status: EmploymentStatus::*}  $data
      */
     public function handle(array $data): Employee
     {
@@ -45,7 +42,7 @@ class CreateEmployee
 
             $employee = Employee::create([
                 'user_id' => $user->id,
-                'employee_number' => $this->employeeNumberGenerator->next(),
+                'employee_number' => $data['employee_number'] ?? null,
                 'phone' => $data['phone'] ?? null,
                 'position' => $data['position'],
                 'joined_at' => $data['joined_at'] ?? null,

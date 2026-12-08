@@ -16,6 +16,7 @@ use App\Http\Controllers\AttendanceReverseGeocodeController;
 use App\Http\Controllers\AttendanceSelfieController;
 use App\Http\Controllers\AttendanceSelfieDriveController;
 use App\Http\Controllers\EmployeeAccountActivationController;
+use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\EmployeeOvertimeExportController;
 use App\Http\Controllers\EmployeePasswordResetController;
 use App\Http\Controllers\ExportCenterController;
@@ -59,6 +60,9 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
     Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
     Route::get('dashboard-saya', [AdminDashboardController::class, 'myDashboard'])->name('my-dashboard');
     Route::get('profil/{user}/foto', ProfilePhotoController::class)->name('profile-photo.show');
+    Route::get('profil/{employee}/dokumen/{type}', EmployeeDocumentController::class)
+        ->whereIn('type', ['ktp', 'npwp'])
+        ->name('profile.document.download');
     Route::livewire('profil', 'pages::employee.profil')->name('profile.edit');
     Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifikasi.index');
     Route::delete('notifikasi', [NotificationController::class, 'destroyAll'])->name('notifikasi.destroy-all');

@@ -148,7 +148,7 @@
 
                                     <div class="shrink-0 text-right">
                                         <p class="sanmal-numeric text-base font-semibold leading-tight text-[var(--sanmal-text-primary)]">
-                                            <time datetime="{{ $record->effectiveRecordedAtLocal()->toIso8601String() }}" aria-label="{{ $record->effectiveRecordedAtLocal()->translatedFormat('d M Y, H:i') }}">
+                                            <time datetime="{{ $record->effectiveRecordedAtLocal()->toIso8601String() }}" aria-label="{{ $record->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y, H:i') }}">
                                                 {{ $record->effectiveRecordedAtLocal()->format('H:i') }}
                                             </time>
                                         </p>

@@ -18,7 +18,6 @@ use App\Models\Employee;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
 use App\Notifications\AccountSecurityNotification;
-use App\Services\Employee\EmployeeNumberGenerator;
 use App\Support\Mail\MailDateTime;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ReportFileName;
@@ -145,7 +144,7 @@ class AdminEmployeeController extends Controller
         return $response;
     }
 
-    public function create(EmployeeNumberGenerator $employeeNumberGenerator): View
+    public function create(): View
     {
         $this->authorize('create', Employee::class);
 
@@ -153,7 +152,6 @@ class AdminEmployeeController extends Controller
             'employeePositions' => EmployeePosition::cases(),
             'adminPositions' => AdminPosition::cases(),
             'employmentStatuses' => EmploymentStatus::cases(),
-            'employeeNumberPreview' => $employeeNumberGenerator->preview(),
         ]);
     }
 
@@ -164,6 +162,7 @@ class AdminEmployeeController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'employee_number' => ['nullable', 'string', 'max:50', Rule::unique('employees', 'employee_number')],
             'phone' => ['nullable', 'string', 'max:30'],
             'position' => ['required', 'string', Rule::enum($this->positionEnumForRole(UserRole::tryFrom((string) $request->input('role'))))],
             'role' => ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])],

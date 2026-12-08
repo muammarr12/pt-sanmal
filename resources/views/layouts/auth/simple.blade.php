@@ -45,8 +45,8 @@
                         <p class="text-xs font-semibold tracking-wide sanmal-numeric text-white" x-text="time ? time + ' {{ $reportingTimezoneAbbr }}' : '{{ now($reportingTimezone)->format('H:i:s') }} {{ $reportingTimezoneAbbr }}'">
                             {{ now($reportingTimezone)->format('H:i:s') }} {{ $reportingTimezoneAbbr }}
                         </p>
-                        <p class="text-[11px] text-sanmal-brand-blue-light" x-text="date || '{{ now($reportingTimezone)->locale('id')->translatedFormat('l, j M Y') }}'">
-                            {{ now($reportingTimezone)->locale('id')->translatedFormat('l, j M Y') }}
+                        <p class="text-[11px] text-sanmal-brand-blue-light" x-text="date || '{{ now($reportingTimezone)->locale('id')->translatedFormat('l, d M Y') }}'">
+                            {{ now($reportingTimezone)->locale('id')->translatedFormat('l, d M Y') }}
                         </p>
                     </div>
                 </div>

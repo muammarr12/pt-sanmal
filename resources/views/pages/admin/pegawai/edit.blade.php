@@ -91,7 +91,7 @@
                             label-class="text-xs font-medium text-[var(--sanmal-text-muted)]"
                             value-class="mt-1.5 font-medium sanmal-numeric text-[var(--sanmal-text-primary)]"
                         >
-                            {{ $employee->joined_at?->copy()->locale('id')->translatedFormat('d M Y') ?: __('—') }}
+                            {{ \App\Support\DisplayDateTime::date($employee->joined_at, full: true) ?: __('—') }}
                         </x-ui.metadata-item>
                     </dl>
                 </section>

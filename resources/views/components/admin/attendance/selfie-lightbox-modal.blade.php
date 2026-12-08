@@ -21,7 +21,7 @@
         <div class="pr-8">
             <flux:heading size="lg">{{ $employeeName }} — {{ $record->type->label() }}</flux:heading>
             <flux:text class="mt-1 text-sm">
-                <span class="font-mono tabular-nums">{{ $effectiveLocal->translatedFormat('d M Y, H:i') }} {{ $tzAbbr }}</span>
+                <span class="font-mono tabular-nums">{{ $effectiveLocal->locale('id')->translatedFormat('d M Y, H:i') }} {{ $tzAbbr }}</span>
                 <span aria-hidden="true">·</span>
                 {{ $workLabel }}
             </flux:text>

@@ -19,6 +19,9 @@ use Illuminate\Support\Carbon;
  * @property int|null $title_id
  * @property string|null $employee_number
  * @property string|null $phone
+ * @property string|null $ktp_document_path
+ * @property string|null $npwp_document_path
+ * @property string|null $bank_account_number
  * @property EmploymentStatus|null $employment_status
  * @property Carbon|null $joined_at
  * @property-read User $user
@@ -32,6 +35,7 @@ class Employee extends Model
         return [
             'joined_at' => 'date',
             'employment_status' => EmploymentStatus::class,
+            'bank_account_number' => 'encrypted',
         ];
     }
 

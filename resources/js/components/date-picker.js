@@ -1,10 +1,10 @@
 import flatpickr from 'flatpickr';
 import { Indonesian } from 'flatpickr/dist/l10n/id.js';
 
-const FULL_DISPLAY_FORMAT = 'j F Y';
-const COMPACT_DISPLAY_FORMAT = 'j M Y';
-const FULL_DATETIME_DISPLAY_FORMAT = 'j F Y, H:i';
-const COMPACT_DATETIME_DISPLAY_FORMAT = 'j M Y, H:i';
+const FULL_DISPLAY_FORMAT = 'd F Y';
+const COMPACT_DISPLAY_FORMAT = 'd M Y';
+const FULL_DATETIME_DISPLAY_FORMAT = 'd F Y, H:i';
+const COMPACT_DATETIME_DISPLAY_FORMAT = 'd M Y, H:i';
 const FULL_RANGE_SEPARATOR = ' sampai ';
 const COMPACT_RANGE_SEPARATOR = ' – ';
 
@@ -162,7 +162,7 @@ function formatReadableDate(value, monthFormat = 'long') {
 
     return date
         ? new Intl.DateTimeFormat('id-ID', {
-            day: 'numeric',
+            day: '2-digit',
             month: monthFormat,
             year: 'numeric',
         }).format(date)
@@ -176,7 +176,7 @@ function formatReadableDateTime(value, monthFormat = 'long') {
     }
 
     const dateText = new Intl.DateTimeFormat('id-ID', {
-        day: 'numeric',
+        day: '2-digit',
         month: monthFormat,
         year: 'numeric',
     }).format(date);

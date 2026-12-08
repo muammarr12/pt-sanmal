@@ -68,7 +68,7 @@
         return [
             (string) $event->id => [
                 'id' => (string) $event->id,
-                'label' => $event->type->label().' — '.$local->format('d M H:i').' '.AppTimezone::abbreviationFor($event->effectiveTimezone()).' ('.$event->effectiveWorkType()->label().')',
+                'label' => $event->type->label().' — '.$local->locale('id')->translatedFormat('d M Y, H:i').' '.AppTimezone::abbreviationFor($event->effectiveTimezone()).' ('.$event->effectiveWorkType()->label().')',
                 'typeLabel' => $event->type->label(),
                 'localValue' => $local->format('Y-m-d\TH:i'),
                 'timezone' => $event->effectiveTimezone(),

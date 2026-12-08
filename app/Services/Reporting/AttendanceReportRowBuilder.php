@@ -138,7 +138,7 @@ final class AttendanceReportRowBuilder
                     AppTimezone::abbreviationFor($in->effectiveTimezone()),
                     $in->effectiveWorkType()->label(),
                 );
-                $originalIns[] = $this->originalEventLocal($in)->format('d/m/Y H:i:s');
+                $originalIns[] = $this->originalEventLocal($in)->locale('id')->translatedFormat('d F Y, H:i:s');
 
                 if ($in->approvedCorrection) {
                     $correctionNotes[] = 'Clock In: '.$in->approvedCorrection->reason;
@@ -156,7 +156,7 @@ final class AttendanceReportRowBuilder
                     $crossDaySuffix,
                     $out->effectiveWorkType()->label(),
                 );
-                $originalOuts[] = $this->originalEventLocal($out)->format('d/m/Y H:i:s');
+                $originalOuts[] = $this->originalEventLocal($out)->locale('id')->translatedFormat('d F Y, H:i:s');
 
                 if ($out->approvedCorrection) {
                     $correctionNotes[] = 'Clock Out: '.$out->approvedCorrection->reason;
@@ -173,11 +173,11 @@ final class AttendanceReportRowBuilder
                     }
                 }
 
-                $sessionDetails[] = $this->effectiveEventLocal($in)->format('d/m/Y H:i:s').' – '.$this->effectiveEventLocal($out)->format('d/m/Y H:i:s');
+                $sessionDetails[] = $this->effectiveEventLocal($in)->locale('id')->translatedFormat('d F Y, H:i:s').' – '.$this->effectiveEventLocal($out)->locale('id')->translatedFormat('d F Y, H:i:s');
             } elseif ($in) {
-                $sessionDetails[] = $this->effectiveEventLocal($in)->format('d/m/Y H:i:s').' – belum Clock Out';
+                $sessionDetails[] = $this->effectiveEventLocal($in)->locale('id')->translatedFormat('d F Y, H:i:s').' – belum Clock Out';
             } elseif ($out) {
-                $sessionDetails[] = 'Clock Out '.$this->effectiveEventLocal($out)->format('d/m/Y H:i:s').' (tanpa Clock In)';
+                $sessionDetails[] = 'Clock Out '.$this->effectiveEventLocal($out)->locale('id')->translatedFormat('d F Y, H:i:s').' (tanpa Clock In)';
             }
         }
 
@@ -189,11 +189,11 @@ final class AttendanceReportRowBuilder
             if (! in_array($event->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true)) {
                 $correctionId = filled($event->attendance_correction_id) ? $event->attendance_correction_id : ($event->approvedCorrection?->id ?? null);
                 if ($correctionId !== null) {
-                    $otherEvents[] = $event->type->label().': '.$this->effectiveEventLocal($event)->format('d/m/Y H:i:s')
+                    $otherEvents[] = $event->type->label().': '.$this->effectiveEventLocal($event)->locale('id')->translatedFormat('d F Y, H:i:s')
                         .' (Dibuat melalui koreksi #'.$correctionId.')';
                 } else {
-                    $otherEvents[] = $event->type->label().': '.$this->effectiveEventLocal($event)->format('d/m/Y H:i:s')
-                        .' (asli: '.$this->originalEventLocal($event)->format('d/m/Y H:i:s').')';
+                    $otherEvents[] = $event->type->label().': '.$this->effectiveEventLocal($event)->locale('id')->translatedFormat('d F Y, H:i:s')
+                        .' (asli: '.$this->originalEventLocal($event)->locale('id')->translatedFormat('d F Y, H:i:s').')';
                 }
 
                 if ($event->approvedCorrection) {
@@ -256,7 +256,6 @@ final class AttendanceReportRowBuilder
         $employeeName = $employee->user->name;
 
         $values = [
-            'ID Pegawai' => (string) $employee->id,
             'Nomor Pegawai' => Cell::text($employee->employee_number),
             'Nama Pegawai' => Cell::text($employeeName),
             'Tanggal' => new ReportDateCell(Carbon::parse($date)),

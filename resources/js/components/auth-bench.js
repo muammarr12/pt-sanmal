@@ -37,7 +37,7 @@ export function authClock() {
             this.date = new Intl.DateTimeFormat('id-ID', {
                 timeZone,
                 weekday: 'long',
-                day: 'numeric',
+                day: '2-digit',
                 month: 'short',
                 year: 'numeric',
             }).format(now);

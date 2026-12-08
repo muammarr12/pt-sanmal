@@ -18,8 +18,8 @@
     if ($finalStartLocal && $finalEndLocal) {
         $sameLocalDay = $finalStartLocal->toDateString() === $finalEndLocal->toDateString();
         $finalRangeLabel = $sameLocalDay
-            ? $finalStartLocal->format('d M Y, H:i').' – '.$finalEndLocal->format('H:i').' '.$tzAbbr
-            : $finalStartLocal->format('d M Y, H:i').' – '.$finalEndLocal->format('d M Y, H:i').' '.$tzAbbr;
+            ? $finalStartLocal->locale('id')->translatedFormat('d M Y, H:i').' – '.$finalEndLocal->locale('id')->translatedFormat('H:i').' '.$tzAbbr
+            : $finalStartLocal->locale('id')->translatedFormat('d M Y, H:i').' – '.$finalEndLocal->locale('id')->translatedFormat('d M Y, H:i').' '.$tzAbbr;
     }
 
     $isOwnOvertime = $overtimeRequest->employee?->user_id === auth()->id();
@@ -144,28 +144,28 @@
 
             <dl class="grid gap-4 sm:grid-cols-2 sm:gap-5">
                 <x-ui.metadata-item :label="__('Waktu mulai terjadwal')" value-class="mt-1 font-medium sanmal-numeric">
-                    {{ $overtimeRequest->scheduledStartLocal()->setTimezone($tz)->format('d M Y, H:i') }} {{ $tzAbbr }}
+                    {{ $overtimeRequest->scheduledStartLocal()->setTimezone($tz)->locale('id')->translatedFormat('d M Y, H:i') }} {{ $tzAbbr }}
                 </x-ui.metadata-item>
 
                 <x-ui.metadata-item :label="__('Waktu aktual mulai')" value-class="mt-1 font-medium sanmal-numeric">
-                    {{ $overtimeRequest->startRecord ? $overtimeRequest->startRecord->effectiveRecordedAt()->copy()->setTimezone($tz)->format('d M Y, H:i').' '.$tzAbbr : '—' }}
+                    {{ $overtimeRequest->startRecord ? $overtimeRequest->startRecord->effectiveRecordedAt()->copy()->setTimezone($tz)->locale('id')->translatedFormat('d M Y, H:i').' '.$tzAbbr : '—' }}
                 </x-ui.metadata-item>
 
                 <x-ui.metadata-item :label="__('Waktu foto konfirmasi')" value-class="mt-1 font-medium sanmal-numeric">
-                    {{ $overtimeRequest->photo_confirmed_at ? $overtimeRequest->photo_confirmed_at->copy()->setTimezone($tz)->format('d M Y, H:i').' '.$tzAbbr : '—' }}
+                    {{ $overtimeRequest->photo_confirmed_at ? $overtimeRequest->photo_confirmed_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('d M Y, H:i').' '.$tzAbbr : '—' }}
                 </x-ui.metadata-item>
 
                 <x-ui.metadata-item :label="__('Clock-in terkait')" value-class="mt-1 font-medium sanmal-numeric">
-                    {{ $overtimeRequest->clockInRecord ? $overtimeRequest->clockInRecord->effectiveRecordedAt()->copy()->setTimezone($tz)->format('d M Y, H:i').' '.$tzAbbr : '—' }}
+                    {{ $overtimeRequest->clockInRecord ? $overtimeRequest->clockInRecord->effectiveRecordedAt()->copy()->setTimezone($tz)->locale('id')->translatedFormat('d M Y, H:i').' '.$tzAbbr : '—' }}
                 </x-ui.metadata-item>
 
                 <x-ui.metadata-item :label="__('Clock-out terkait')" value-class="mt-1 font-medium sanmal-numeric">
-                    {{ $overtimeRequest->clockOutRecord ? $overtimeRequest->clockOutRecord->effectiveRecordedAt()->copy()->setTimezone($tz)->format('d M Y, H:i').' '.$tzAbbr : '—' }}
+                    {{ $overtimeRequest->clockOutRecord ? $overtimeRequest->clockOutRecord->effectiveRecordedAt()->copy()->setTimezone($tz)->locale('id')->translatedFormat('d M Y, H:i').' '.$tzAbbr : '—' }}
                 </x-ui.metadata-item>
 
                 @if ($overtimeRequest->decided_at)
                     <x-ui.metadata-item :label="__('Keputusan admin')" value-class="mt-1 font-medium sanmal-numeric">
-                        {{ $overtimeRequest->decidedBy?->name ?? __('Admin') }} · {{ $overtimeRequest->decided_at->copy()->setTimezone($tz)->format('d M Y, H:i').' '.$tzAbbr }}
+                        {{ $overtimeRequest->decidedBy?->name ?? __('Admin') }} · {{ $overtimeRequest->decided_at->copy()->setTimezone($tz)->locale('id')->translatedFormat('d M Y, H:i').' '.$tzAbbr }}
                     </x-ui.metadata-item>
                 @endif
             </dl>

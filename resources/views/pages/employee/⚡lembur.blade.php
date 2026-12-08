@@ -308,7 +308,7 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                             <header class="flex min-w-0 items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
                                     <p class="break-words font-medium text-[var(--sanmal-text-primary)]">
-                                        {{ $request->scheduledStartLocal()->format('D, d M Y · H:i') }}
+                                        {{ $request->scheduledStartLocal()->locale('id')->translatedFormat('D, d M Y · H:i') }}
                                     </p>
                                     <p class="mt-1 text-xs sanmal-numeric text-sanmal-text-muted">
                                         {{ __('Diajukan') }} {{ \App\Support\DisplayDateTime::numeric($request->created_at) }}
@@ -335,9 +335,9 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                                 <div class="rounded-lg bg-sanmal-success-surface/50 p-3 text-xs dark:bg-sanmal-success-surface/20">
                                     <p class="font-medium text-sanmal-success-text">{{ __('Rentang final') }}</p>
                                     <p class="mt-0.5 sanmal-numeric text-[var(--sanmal-text-primary)]">
-                                        {{ $request->final_start_at?->setTimezone($request->timezone)->format('d M Y, H:i') ?? '—' }}
+                                        {{ $request->final_start_at?->setTimezone($request->timezone)->locale('id')->translatedFormat('d M Y, H:i') ?? '—' }}
                                         –
-                                        {{ $request->final_end_at?->setTimezone($request->timezone)->format('d M Y, H:i') ?? '—' }}
+                                        {{ $request->final_end_at?->setTimezone($request->timezone)->locale('id')->translatedFormat('d M Y, H:i') ?? '—' }}
                                     </p>
                                 </div>
                             @endif
@@ -398,7 +398,7 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                                     <flux:table.cell class="whitespace-normal px-4 first:!ps-6 py-4">
                                         <div class="min-w-0">
                                             <p class="text-sm font-medium sanmal-numeric text-sanmal-text-primary">
-                                                {{ $request->scheduledStartLocal()->format('d M Y') }}
+                                                {{ \App\Support\DisplayDateTime::date($request->scheduledStartLocal()) }}
                                             </p>
                                             <p class="mt-0.5 text-xs sanmal-numeric text-sanmal-text-muted">
                                                 {{ $request->scheduledStartLocal()->format('H:i') }}

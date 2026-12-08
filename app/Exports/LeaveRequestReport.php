@@ -111,6 +111,6 @@ class LeaveRequestReport
     {
         return $value === null
             ? ReportCell::BLANK
-            : Carbon::parse($value)->setTimezone(self::timezone())->format('Y-m-d H:i:s');
+            : Carbon::parse($value)->setTimezone(self::timezone())->locale('id')->translatedFormat('d F Y, H:i:s');
     }
 }

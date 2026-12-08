@@ -12,13 +12,22 @@ new #[Title('Profil Pegawai')] class extends Component {
     use WithFileUploads;
 
     public string $phone = '';
+    public string $bankAccountNumber = '';
 
     #[Validate('nullable|image|mimes:jpg,jpeg,png,webp|max:2048')]
     public $photo = null;
 
+    #[Validate('nullable|file|mimes:pdf,jpg,jpeg,png|max:5120')]
+    public $ktpDocument = null;
+
+    #[Validate('nullable|file|mimes:pdf,jpg,jpeg,png|max:5120')]
+    public $npwpDocument = null;
+
     public function mount(): void
     {
-        $this->phone = auth()->user()->employee?->phone ?? '';
+        $employee = auth()->user()->employee;
+        $this->phone = $employee?->phone ?? '';
+        $this->bankAccountNumber = $employee?->bank_account_number ?? '';
     }
 
     public function saveContactDetails(): void
@@ -37,6 +46,66 @@ new #[Title('Profil Pegawai')] class extends Component {
         $employee->save();
 
         Flux::toast(variant: 'success', text: __('Nomor telepon berhasil diperbarui.'));
+    }
+
+    public function savePersonalData(): void
+    {
+        $validated = $this->validate([
+            'bankAccountNumber' => ['nullable', 'regex:/^[0-9]{6,30}$/'],
+            'ktpDocument' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'npwpDocument' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'bankAccountNumber.regex' => __('Nomor rekening harus terdiri dari 6–30 angka.'),
+            'ktpDocument.mimes' => __('KTP harus berupa PDF, JPG, atau PNG.'),
+            'npwpDocument.mimes' => __('NPWP harus berupa PDF, JPG, atau PNG.'),
+            'ktpDocument.max' => __('Ukuran file KTP maksimal 5 MB.'),
+            'npwpDocument.max' => __('Ukuran file NPWP maksimal 5 MB.'),
+        ]);
+
+        $employee = auth()->user()->employee;
+        abort_unless($employee instanceof Employee, 404);
+
+        $uploads = [
+            'ktpDocument' => 'ktp_document_path',
+            'npwpDocument' => 'npwp_document_path',
+        ];
+        $oldPaths = [];
+        $newPaths = [];
+
+        try {
+            foreach ($uploads as $property => $column) {
+                $file = $this->{$property};
+                if ($file === null) {
+                    continue;
+                }
+
+                $path = $file->store('employee-documents/'.$employee->id, 'local');
+                if (! is_string($path)) {
+                    throw new \RuntimeException('Berkas dokumen pegawai gagal disimpan.');
+                }
+
+                $oldPaths[$column] = $employee->{$column};
+                $newPaths[$column] = $path;
+            }
+
+            $employee->bank_account_number = $validated['bankAccountNumber'] ?: null;
+            foreach ($newPaths as $column => $path) {
+                $employee->{$column} = $path;
+            }
+            $employee->save();
+        } catch (\Throwable $exception) {
+            Storage::disk('local')->delete(array_values($newPaths));
+            throw $exception;
+        }
+
+        foreach ($oldPaths as $column => $path) {
+            if (is_string($path) && $path !== $newPaths[$column]) {
+                Storage::disk('local')->delete($path);
+            }
+        }
+
+        $this->reset('ktpDocument', 'npwpDocument');
+        Flux::toast(variant: 'success', text: __('Data pribadi berhasil diperbarui.'));
     }
 
     public function saveProfilePhoto(): void
@@ -90,7 +159,7 @@ new #[Title('Profil Pegawai')] class extends Component {
 <x-ui.page max-width="3xl" gap="6" x-data="{ removePhotoOpen: false }">
     <x-ui.page-header
         :title="__('Profil Pegawai')"
-        :description="__('Kelola foto profil dan informasi kontak Anda. Data identitas dan kepegawaian dikelola oleh admin.')"
+        :description="__('Kelola foto profil, informasi kontak, dokumen identitas, dan nomor rekening Anda.')"
     />
 
     @php
@@ -217,7 +286,7 @@ new #[Title('Profil Pegawai')] class extends Component {
                     <x-ui.metadata-item :label="__('Nomor pegawai')">{{ $employee->employee_number ?: $notSet }}</x-ui.metadata-item>
                     <x-ui.metadata-item :label="__('Jabatan')">{{ $employee->positionLabel() ?? $employee->title?->name ?? $notSet }}</x-ui.metadata-item>
                     <x-ui.metadata-item :label="__('Status kepegawaian')">{{ $employee->employment_status?->label() ?: $notSet }}</x-ui.metadata-item>
-                    <x-ui.metadata-item :label="__('Tanggal bergabung')">{{ $employee->joined_at?->format('d M Y') ?? $notSet }}</x-ui.metadata-item>
+                    <x-ui.metadata-item :label="__('Tanggal bergabung')">{{ \App\Support\DisplayDateTime::date($employee->joined_at, full: true) ?? $notSet }}</x-ui.metadata-item>
                 </dl>
 
                 <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
@@ -228,10 +297,66 @@ new #[Title('Profil Pegawai')] class extends Component {
             </form>
         @else
             <flux:callout icon="information-circle" variant="info">
-                {{ __('Akun ini belum terhubung dengan data kepegawaian. Data identitas dan kontak resmi dikelola admin; hubungi admin jika Anda perlu melengkapinya.') }}
+                {{ __('Akun ini belum terhubung dengan data kepegawaian. Hubungi admin untuk memperbarui data pegawai.') }}
             </flux:callout>
         @endif
     </x-ui.card>
+
+    @if ($employee)
+        <x-ui.card as="section" aria-labelledby="sensitive-information-heading" padding="p-5 sm:p-6" class="space-y-5">
+            <div class="space-y-1">
+                <flux:heading level="2" id="sensitive-information-heading" size="lg">{{ __('Dokumen identitas & rekening') }}</flux:heading>
+                <flux:text>{{ __('Berkas disimpan secara privat. Nomor rekening akan disertakan pada export daftar pegawai admin.') }}</flux:text>
+            </div>
+
+            <form wire:submit="savePersonalData" class="space-y-5">
+                <x-ui.input
+                    name="bankAccountNumber"
+                    :label="__('Nomor rekening')"
+                    wire:model="bankAccountNumber"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    maxlength="30"
+                    :placeholder="__('Masukkan nomor rekening')"
+                    class:input="sanmal-control-text"
+                />
+
+                @foreach ([['ktpDocument', 'ktp_document_path', 'ktp', 'KTP'], ['npwpDocument', 'npwp_document_path', 'npwp', 'NPWP']] as [$property, $column, $type, $label])
+                    <x-ui.field
+                        :name="$property"
+                        :label="__('Dokumen :label', ['label' => $label])"
+                        :description="__('PDF, JPG, atau PNG. Maksimal 5 MB.')"
+                    >
+                        <input
+                            :id="$property"
+                            :name="$property"
+                            type="file"
+                            wire:model="{{ $property }}"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            class="block w-full text-sm text-[var(--sanmal-text-secondary)] file:mr-3 file:rounded-md file:border file:border-[var(--sanmal-border)] file:bg-[var(--sanmal-surface)] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[var(--sanmal-text-primary)]"
+                        />
+                    </x-ui.field>
+
+                    @if ($employee->{$column})
+                        <p class="-mt-3 text-sm text-[var(--sanmal-text-secondary)]">
+                            {{ __('Dokumen :label sudah tersimpan.', ['label' => $label]) }}
+                            <a class="font-medium underline underline-offset-4" href="{{ route('profile.document.download', ['employee' => $employee, 'type' => $type]) }}">{{ __('Unduh') }}</a>
+                        </p>
+                    @endif
+                @endforeach
+
+                <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                    <x-ui.button type="submit" variant="primary" class="w-full sm:w-auto" wire:loading.attr="disabled" wire:target="savePersonalData,ktpDocument,npwpDocument">
+                        {{ __('Simpan data pribadi') }}
+                    </x-ui.button>
+                </div>
+
+                <flux:text wire:loading wire:target="ktpDocument,npwpDocument" class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Mengunggah dokumen...') }}</flux:text>
+                <flux:text wire:loading wire:target="savePersonalData" class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Menyimpan data pribadi...') }}</flux:text>
+            </form>
+        </x-ui.card>
+    @endif
 
     @if ($user->profile_photo_path)
         <x-ui.modal

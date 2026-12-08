@@ -167,13 +167,37 @@
                         :label="__('Tanggal bergabung')"
                         label-class="text-xs font-medium text-[var(--sanmal-text-muted)]"
                         value-class="mt-1 font-medium sanmal-numeric text-[var(--sanmal-text-primary)]"
-                    >{{ $employee->joined_at?->copy()->locale('id')->translatedFormat('d M Y') ?: __('—') }}</x-ui.metadata-item>
+                    >{{ \App\Support\DisplayDateTime::date($employee->joined_at, full: true) ?: __('—') }}</x-ui.metadata-item>
 
                     <x-ui.metadata-item
                         :label="__('Status kepegawaian')"
                         label-class="text-xs font-medium text-[var(--sanmal-text-muted)]"
                         value-class="mt-1 font-medium text-[var(--sanmal-text-primary)]"
                     >{{ $employee->employment_status?->label() ?: __('—') }}</x-ui.metadata-item>
+
+                    <x-ui.metadata-item
+                        :label="__('KTP')"
+                        label-class="text-xs font-medium text-[var(--sanmal-text-muted)]"
+                        value-class="mt-1 font-medium text-[var(--sanmal-text-primary)]"
+                    >
+                        @if ($employee->ktp_document_path)
+                            <a class="underline underline-offset-4" href="{{ route('profile.document.download', ['employee' => $employee, 'type' => 'ktp']) }}">{{ __('Unduh berkas') }}</a>
+                        @else
+                            {{ __('Belum diunggah') }}
+                        @endif
+                    </x-ui.metadata-item>
+
+                    <x-ui.metadata-item
+                        :label="__('NPWP')"
+                        label-class="text-xs font-medium text-[var(--sanmal-text-muted)]"
+                        value-class="mt-1 font-medium text-[var(--sanmal-text-primary)]"
+                    >
+                        @if ($employee->npwp_document_path)
+                            <a class="underline underline-offset-4" href="{{ route('profile.document.download', ['employee' => $employee, 'type' => 'npwp']) }}">{{ __('Unduh berkas') }}</a>
+                        @else
+                            {{ __('Belum diunggah') }}
+                        @endif
+                    </x-ui.metadata-item>
 
                     <x-ui.metadata-item
                         :label="__('Perlu ganti kata sandi')"
