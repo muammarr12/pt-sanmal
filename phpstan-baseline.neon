@@ -385,18 +385,6 @@ parameters:
 			path: app/Http/Controllers/Admin/Pengajuan/AdminPengajuanExportController.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Http/Controllers/AdminDailyAttendanceController.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Employee\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/AdminDailyAttendanceController.php
-
-		-
 			message: '#^Cannot call method translatedFormat\(\) on Carbon\\CarbonImmutable\|string\.$#'
 			identifier: method.nonObject
 			count: 2

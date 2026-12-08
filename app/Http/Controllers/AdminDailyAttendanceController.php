@@ -2,28 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AttendanceCorrectionStatus;
+use App\Actions\Attendance\AdminAttendanceCorrectionService;
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceExportProfile;
-use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
-use App\Models\AttendanceCorrection;
+use App\Enums\WorkType;
 use App\Models\AttendanceRecord;
-use App\Models\AuditLog;
-use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
-use App\Notifications\AttendanceCorrectedNotification;
-use App\Services\Attendance\AttendanceCorrectionSideEffects;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
-use App\Support\Attendance\AttendanceSessionTimeline;
-use App\Support\Attendance\TimestampCorrectionRules;
 use App\Support\Reporting\AsyncExportDispatcher;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -32,9 +25,87 @@ class AdminDailyAttendanceController extends Controller
 {
     public function __construct(
         private readonly AttendanceReportBuilder $attendanceReportBuilder,
-        private readonly TimestampCorrectionRules $timestampCorrectionRules,
-        private readonly AttendanceCorrectionSideEffects $correctionSideEffects,
+        private readonly AdminAttendanceCorrectionService $correctionService,
     ) {}
+
+    public function recordForgotFullDay(Request $request): RedirectResponse
+    {
+        $includeOvertime = $request->boolean('include_overtime');
+
+        $validated = $request->validate([
+            'employee_id' => ['required', 'integer', 'exists:employees,id'],
+            'clock_in_local' => ['required', 'date_format:Y-m-d\\TH:i'],
+            'clock_in_timezone' => ['required', Rule::in(AppTimezone::indonesianValues())],
+            'clock_in_work_type' => ['required', Rule::enum(WorkType::class)],
+            'clock_out_local' => ['required', 'date_format:Y-m-d\\TH:i'],
+            'clock_out_timezone' => ['required', Rule::in(AppTimezone::indonesianValues())],
+            'clock_out_work_type' => ['required', Rule::enum(WorkType::class)],
+            'include_overtime' => ['nullable', 'boolean'],
+            'overtime_start_local' => [Rule::requiredIf($includeOvertime), 'nullable', 'date_format:Y-m-d\\TH:i'],
+            'overtime_start_timezone' => [Rule::requiredIf($includeOvertime), 'nullable', Rule::in(AppTimezone::indonesianValues())],
+            'overtime_start_work_type' => [Rule::requiredIf($includeOvertime), 'nullable', Rule::enum(WorkType::class)],
+            'reason' => ['required', 'string', 'min:5', 'max:2000'],
+            ...$this->redirectRules(),
+        ]);
+
+        $employee = Employee::query()->findOrFail((int) $validated['employee_id']);
+
+        $correction = $this->correctionService->recordForgotFullDay($request->user(), $employee, [
+            ...$validated,
+            'include_overtime' => $includeOvertime,
+        ]);
+
+        $fallbackDate = $correction->attendance_date?->toDateString()
+            ?? Carbon::createFromFormat('!Y-m-d\\TH:i', $validated['clock_in_local'], $validated['clock_in_timezone'])->toDateString();
+
+        return $this->redirectBackToRecap($validated, $fallbackDate)
+            ->with('status', 'Absensi lupa absen 1 hari penuh berhasil disimpan dan dicatat dalam audit log.');
+    }
+
+    public function completeClockOut(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'employee_id' => ['required', 'integer', 'exists:employees,id'],
+            'session_anchor_id' => ['required', 'integer', 'exists:attendance_records,id'],
+            'clock_out_local' => ['required', 'date_format:Y-m-d\\TH:i'],
+            'clock_out_timezone' => ['nullable', Rule::in(AppTimezone::indonesianValues())],
+            'clock_out_work_type' => ['nullable', Rule::enum(WorkType::class)],
+            'reason' => ['required', 'string', 'min:5', 'max:2000'],
+            ...$this->redirectRules(),
+        ]);
+
+        $employee = Employee::query()->findOrFail((int) $validated['employee_id']);
+        $anchor = AttendanceRecord::query()->findOrFail((int) $validated['session_anchor_id']);
+
+        $correction = $this->correctionService->completeClockOut($request->user(), $employee, $anchor, $validated);
+
+        $fallbackDate = $correction->attendance_date?->toDateString() ?? $anchor->effectiveAttendanceDate();
+
+        return $this->redirectBackToRecap($validated, $fallbackDate)
+            ->with('status', 'Clock Out berhasil dilengkapi dan dicatat dalam audit log.');
+    }
+
+    public function confirmPresent(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'employee_id' => ['required', 'integer', 'exists:employees,id'],
+            'attendance_date' => ['required', 'date_format:Y-m-d'],
+            'reason' => ['required', 'string', 'min:5', 'max:2000'],
+            ...$this->redirectRules(),
+        ]);
+
+        $employee = Employee::query()->findOrFail((int) $validated['employee_id']);
+
+        $this->correctionService->confirmPresent(
+            actor: $request->user(),
+            employee: $employee,
+            attendanceDate: $validated['attendance_date'],
+            reason: $validated['reason'],
+        );
+
+        return $this->redirectBackToRecap($validated, $validated['attendance_date'])
+            ->with('status', 'Status kehadiran berhasil dikonfirmasi Hadir dan dicatat dalam audit log.');
+    }
 
     public function correctDailyStatus(Request $request): RedirectResponse
     {
@@ -43,57 +114,21 @@ class AdminDailyAttendanceController extends Controller
             'attendance_date' => ['required', 'date_format:Y-m-d'],
             'status' => ['required', Rule::enum(DailyAttendanceStatus::class)->only(DailyAttendanceStatus::correctionOptions())],
             'reason' => ['required', 'string', 'min:5', 'max:2000'],
+            ...$this->redirectRules(),
         ]);
 
+        $employee = Employee::query()->findOrFail((int) $validated['employee_id']);
         $status = DailyAttendanceStatus::from($validated['status']);
 
-        [$employee, $correction] = DB::transaction(function () use ($request, $validated, $status): array {
-            $employee = Employee::query()->with('user')->findOrFail((int) $validated['employee_id']);
-            abort_if($employee->user_id === $request->user()->id, 403, 'Anda tidak dapat mengoreksi status kehadiran milik sendiri.');
-            $date = $validated['attendance_date'];
+        $this->correctionService->correctNonPresentStatus(
+            actor: $request->user(),
+            employee: $employee,
+            attendanceDate: $validated['attendance_date'],
+            status: $status,
+            reason: $validated['reason'],
+        );
 
-            $correction = DailyStatusCorrection::query()
-                ->where('employee_id', $employee->id)
-                ->whereDate('attendance_date', $date)
-                ->lockForUpdate()
-                ->first();
-
-            $old = $correction ? [
-                'status' => $this->enumValue($correction->status),
-                'reason' => $correction->reason,
-            ] : null;
-
-            if ($correction) {
-                $correction->update(['status' => $status, 'reason' => $validated['reason']]);
-            } else {
-                $correction = DailyStatusCorrection::create([
-                    'employee_id' => $employee->id,
-                    'attendance_date' => $date,
-                    'status' => $status,
-                    'reason' => $validated['reason'],
-                    'created_by' => $request->user()->id,
-                ]);
-            }
-
-            AuditLog::record(
-                auditable: $correction,
-                action: $old ? 'attendance.daily_status_corrected' : 'attendance.daily_status_created',
-                oldValues: $old,
-                newValues: [
-                    'employee_id' => $employee->id,
-                    'attendance_date' => $date,
-                    'status' => $this->enumValue($correction->status),
-                    'reason' => $correction->reason,
-                ],
-                userId: $request->user()->id,
-            );
-
-            return [$employee, $correction];
-        });
-
-        $employee->user?->notify(new AttendanceCorrectedNotification($correction));
-
-        return redirect()->route('admin.rekap-harian', ['date' => $validated['attendance_date']])
+        return $this->redirectBackToRecap($validated, $validated['attendance_date'])
             ->with('status', 'Koreksi status harian berhasil disimpan dan dicatat dalam audit log.');
     }
 
@@ -192,78 +227,22 @@ class AdminDailyAttendanceController extends Controller
 
         $validated = $request->validate([
             'recorded_at_local' => ['required', 'date_format:Y-m-d\\TH:i'],
+            'timezone' => ['nullable', Rule::in(AppTimezone::indonesianValues())],
+            'work_type' => ['nullable', Rule::enum(WorkType::class)],
             'reason' => ['required', 'string', 'min:5', 'max:2000'],
+            ...$this->redirectRules(),
         ]);
 
-        abort_unless(in_array($record->type, [AttendanceType::ClockIn, AttendanceType::OvertimeStart, AttendanceType::ClockOut], true), 422);
+        $record->loadMissing('approvedCorrection');
 
-        [$summary, $locked, $correction] = DB::transaction(function () use ($request, $record, $validated): array {
-            Employee::query()->whereKey($record->employee_id)->lockForUpdate()->firstOrFail();
+        $result = $this->correctionService->correctEvent($request->user(), $record, [
+            ...$validated,
+            'timezone' => $validated['timezone'] ?? $record->effectiveTimezone(),
+            'work_type' => $validated['work_type'] ?? $record->effectiveWorkType()->value,
+        ]);
 
-            $locked = AttendanceRecord::query()
-                ->with(['employee.user', 'approvedCorrection'])
-                ->whereKey($record->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat mengoreksi timestamp absensi milik sendiri.');
-
-            $correctedAt = Carbon::createFromFormat('!Y-m-d\\TH:i', $validated['recorded_at_local'], $locked->timezone);
-            abort_if($correctedAt->isFuture(), 422, 'Timestamp koreksi tidak boleh berada di masa depan.');
-
-            $previousEffectiveAt = $locked->effectiveRecordedAt();
-            $anchor = $this->timestampCorrectionRules->resolveSessionAnchor($locked->employee_id, $locked);
-
-            $timeline = new AttendanceSessionTimeline;
-
-            if ($locked->type === AttendanceType::ClockIn) {
-                $this->timestampCorrectionRules->assertNoClockInDateConflict($locked->employee_id, $locked->id, $correctedAt);
-                $timeline->assertClockIn($anchor, $correctedAt);
-            } elseif ($locked->type === AttendanceType::OvertimeStart) {
-                $timeline->assertOvertimeStart($anchor, $correctedAt);
-            } else {
-                $this->timestampCorrectionRules->assertNoOtherClockOut($anchor, $locked->id);
-                $timeline->assertClockOut($anchor, $correctedAt);
-            }
-
-            $correctedAtUtc = $correctedAt->copy()->utc();
-            $correction = AttendanceCorrection::create([
-                'employee_id' => $locked->employee_id,
-                'attendance_record_id' => $locked->id,
-                'session_anchor_id' => $anchor->id,
-                'requested_type' => $locked->type,
-                'requested_recorded_at' => $correctedAtUtc,
-                'attendance_date' => $correctedAt->toDateString(),
-                'reason' => $validated['reason'],
-                'status' => AttendanceCorrectionStatus::Approved,
-                'reviewed_by' => $request->user()->id,
-                'reviewed_at' => now(),
-                'review_note' => 'Koreksi timestamp langsung oleh administrator.',
-            ]);
-
-            AuditLog::record(
-                auditable: $correction,
-                action: 'attendance.timestamp_corrected',
-                oldValues: [
-                    'original_recorded_at' => $locked->recorded_at->toISOString(),
-                    'previous_effective_recorded_at' => $previousEffectiveAt->toISOString(),
-                    'attendance_date' => $locked->attendance_date->toDateString(),
-                ],
-                newValues: [
-                    'effective_recorded_at' => $correctedAtUtc->toISOString(),
-                    'attendance_date' => $correctedAt->toDateString(),
-                    'reason' => $validated['reason'],
-                    'reviewed_by' => $request->user()->id,
-                ],
-                userId: $request->user()->id,
-            );
-
-            $summary = $this->correctionSideEffects->afterTimestampCorrected($locked, $correction, $request->user()->id);
-
-            return [$summary, $locked, $correction];
-        });
-
-        $locked->employee->user?->notify(new AttendanceCorrectedNotification($correction));
+        $summary = $result['summary'];
+        $freshRecord = $result['record'];
 
         $message = 'Timestamp efektif berhasil dikoreksi. Bukti waktu asli tetap tersimpan.';
         if ($summary['overtime_refinalized']) {
@@ -273,11 +252,62 @@ class AdminDailyAttendanceController extends Controller
             $message .= ' Tanggal sesi pada pengajuan lembur dipindahkan mengikuti koreksi.';
         }
 
-        return back()->with('status', $message);
+        $fallbackDate = $freshRecord->effectiveAttendanceDate();
+        if ($freshRecord->session_anchor_id !== null && $freshRecord->session_anchor_id !== $freshRecord->id) {
+            $anchor = AttendanceRecord::query()
+                ->with('approvedCorrection')
+                ->find($freshRecord->session_anchor_id);
+
+            if ($anchor !== null) {
+                $fallbackDate = $anchor->effectiveAttendanceDate();
+            }
+        }
+
+        return $this->redirectBackToRecap($validated, $fallbackDate)
+            ->with('status', $message);
     }
 
-    private function enumValue(mixed $value): string
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    private function redirectRules(): array
     {
-        return $value instanceof \BackedEnum ? (string) $value->value : (string) $value;
+        return [
+            'redirect_mode' => ['nullable', 'in:daily,monthly'],
+            'redirect_date' => ['nullable', 'date_format:Y-m-d'],
+            'redirect_month' => ['nullable', 'date_format:Y-m'],
+            'redirect_employee_id' => ['nullable', 'integer', 'exists:employees,id'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function redirectBackToRecap(array $validated, string $fallbackDate): RedirectResponse
+    {
+        $mode = $validated['redirect_mode'] ?? null;
+        $query = [];
+
+        if ($mode === 'monthly') {
+            $query['mode'] = 'monthly';
+
+            if (filled($validated['redirect_month'] ?? null)) {
+                $query['month'] = (string) $validated['redirect_month'];
+            }
+
+            if (filled($validated['redirect_employee_id'] ?? null)) {
+                $query['employeeId'] = (int) $validated['redirect_employee_id'];
+            }
+        } else {
+            if ($mode === 'daily') {
+                $query['mode'] = 'daily';
+            }
+
+            $query['date'] = filled($validated['redirect_date'] ?? null)
+                ? (string) $validated['redirect_date']
+                : $fallbackDate;
+        }
+
+        return redirect()->route('admin.rekap-harian', $query);
     }
 }

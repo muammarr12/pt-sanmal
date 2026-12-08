@@ -61,14 +61,13 @@ enum DailyAttendanceStatus: string implements StatusBadgePresentation
     }
 
     /**
-     * Status yang dapat dipilih untuk koreksi admin.
+     * Status non-kehadiran yang dapat dipilih untuk koreksi admin.
      *
      * @return list<self>
      */
     public static function correctionOptions(): array
     {
         return [
-            self::Present,
             self::Permission,
             self::Sick,
             self::Leave,

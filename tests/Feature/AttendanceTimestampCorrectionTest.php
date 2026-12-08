@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Attendance\RecordAttendance;
+use App\Enums\AppTimezone;
 use App\Enums\AttendanceType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
@@ -353,4 +354,73 @@ it('updates final_end_at on clock-out timestamp correction when finalization_sou
     expect($manualOvertime->fresh()->final_end_at->toISOString())
         ->toBe($manualEnd->copy()->utc()->toISOString())
         ->and($manualOvertime->fresh()->finalization_source)->toBe(OvertimeFinalizationSource::Manual);
+});
+
+it('allows updating timezone and work_type alongside recorded_at_local without overwriting raw columns and preserves them when omitted later', function () {
+    $employeeUser = User::factory()->create();
+    $employee = Employee::create(['user_id' => $employeeUser->id]);
+    $originalTime = now()->subHours(4)->startOfMinute();
+    $record = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $originalTime,
+        'timezone' => AppTimezone::Wita->value,
+        'attendance_date' => $originalTime->copy()->setTimezone(AppTimezone::Wita->value)->toDateString(),
+    ]);
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $correctedWib = $originalTime->copy()->subMinutes(20)->setTimezone(AppTimezone::Wib->value)->startOfMinute();
+
+    $this->actingAs($admin)->post(route('admin.kehadiran.correct-timestamp', $record), [
+        'recorded_at_local' => $correctedWib->format('Y-m-d\TH:i'),
+        'timezone' => AppTimezone::Wib->value,
+        'work_type' => WorkType::Onsite->value,
+        'reason' => 'Pegawai pindah lokasi onsite di zona WIB.',
+    ])->assertRedirect();
+
+    $fresh = $record->fresh('approvedCorrection');
+    expect($fresh->timezone)->toBe(AppTimezone::Wita->value)
+        ->and($fresh->work_type)->toBe(WorkType::Office)
+        ->and($fresh->recorded_at->format('Y-m-d H:i:s'))->toBe($originalTime->format('Y-m-d H:i:s'))
+        ->and($fresh->effectiveTimezone())->toBe(AppTimezone::Wib->value)
+        ->and($fresh->effectiveWorkType())->toBe(WorkType::Onsite)
+        ->and($fresh->effectiveRecordedAtLocal()->format('Y-m-d H:i'))->toBe($correctedWib->format('Y-m-d H:i'));
+
+    $followUpWib = $correctedWib->copy()->addMinutes(5);
+    $this->actingAs($admin)->post(route('admin.kehadiran.correct-timestamp', $record), [
+        'recorded_at_local' => $followUpWib->format('Y-m-d\TH:i'),
+        'reason' => 'Penyesuaian ulang menit tanpa mengubah zona waktu dan jenis kerja.',
+    ])->assertRedirect();
+
+    $afterFollowUp = $record->fresh('approvedCorrection');
+    expect($afterFollowUp->effectiveTimezone())->toBe(AppTimezone::Wib->value)
+        ->and($afterFollowUp->effectiveWorkType())->toBe(WorkType::Onsite)
+        ->and($afterFollowUp->effectiveRecordedAtLocal()->format('Y-m-d H:i'))->toBe($followUpWib->format('Y-m-d H:i'));
+});
+
+it('rejects non-indonesian timezone or invalid work_type on timestamp correction', function () {
+    $employeeUser = User::factory()->create();
+    $employee = Employee::create(['user_id' => $employeeUser->id]);
+    $originalTime = now()->subHours(3)->startOfMinute();
+    $record = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $originalTime,
+        'timezone' => AppTimezone::Wita->value,
+        'attendance_date' => $originalTime->copy()->setTimezone(AppTimezone::Wita->value)->toDateString(),
+    ]);
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)->post(route('admin.kehadiran.correct-timestamp', $record), [
+        'recorded_at_local' => $originalTime->copy()->setTimezone(AppTimezone::Wita->value)->format('Y-m-d\TH:i'),
+        'timezone' => AppTimezone::Utc->value,
+        'work_type' => 'remote',
+        'reason' => 'Input tidak valid seharusnya ditolak.',
+    ])->assertSessionHasErrors(['timezone', 'work_type']);
+
+    expect($record->fresh()->approvedCorrection)->toBeNull();
 });

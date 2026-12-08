@@ -10,10 +10,11 @@ use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\OvertimeRequest;
+use Carbon\CarbonInterface;
 
 /**
  * Efek samping pasca-persetujuan koreksi absensi. Dipakai oleh
- * AdminDailyAttendanceController::correctTimestamp (serta perbaikan sesi historis).
+ * AdminAttendanceCorrectionService (serta perbaikan sesi historis).
  * Wajib dipanggil di dalam DB::transaction milik pemanggil.
  */
 class AttendanceCorrectionSideEffects
@@ -31,8 +32,8 @@ class AttendanceCorrectionSideEffects
     }
 
     /**
-     * Setelah Clock Out dibuat melalui koreksi "lupa pulang": tautkan lembur sesi itu.
-     * Meniru RecordAttendance saat Clock Out normal.
+     * Setelah Clock Out dibuat melalui koreksi "lupa pulang": tautkan lembur sesi itu
+     * serta lakukan auto-finalisasi aktual meniru RecordAttendance.
      *
      * @return array{overtime_linked: bool, session_date_moved: bool, overtime_refinalized: bool}
      */
@@ -43,27 +44,52 @@ class AttendanceCorrectionSideEffects
         $overtime = OvertimeRequest::query()
             ->where('clock_in_record_id', $anchor->id)
             ->whereNull('clock_out_record_id')
+            ->with('startRecord.approvedCorrection')
             ->lockForUpdate()
             ->first();
 
         if ($overtime !== null && $overtime->state !== OvertimeState::Cancelled) {
-            $old = ['state' => $overtime->state->value, 'clock_out_record_id' => null];
+            $old = [
+                'state' => $overtime->state->value,
+                'clock_out_record_id' => null,
+                'final_start_at' => $overtime->final_start_at?->toISOString(),
+                'final_end_at' => $overtime->final_end_at?->toISOString(),
+                'finalization_source' => $overtime->finalization_source?->value,
+            ];
+
+            $now = now();
+            $clockOut->loadMissing('approvedCorrection');
 
             if ($overtime->start_record_id !== null) {
-                $state = $overtime->approval_status === OvertimeApprovalStatus::Rejected
+                $startAt = $overtime->startRecord?->effectiveRecordedAt();
+                $endAt = $clockOut->effectiveRecordedAt();
+                $hasValidRange = $startAt instanceof CarbonInterface
+                    && $endAt instanceof CarbonInterface
+                    && $endAt->gt($startAt);
+                $maxMinutes = (int) config('attendance.max_overtime_duration_hours', 4) * 60;
+                $exceedsMaxDuration = $hasValidRange && (int) $startAt->diffInMinutes($endAt) > $maxMinutes;
+
+                $state = ($overtime->approval_status === OvertimeApprovalStatus::Rejected || ! $hasValidRange || $exceedsMaxDuration)
                     ? OvertimeState::NeedsReview
                     : OvertimeState::Completed;
-                $completedAt = now();
-            } else {
-                $state = OvertimeState::NeedsReview;
-                $completedAt = $overtime->completed_at;
-            }
 
-            $overtime->update([
-                'state' => $state,
-                'clock_out_record_id' => $clockOut->id,
-                'completed_at' => $completedAt,
-            ]);
+                $overtime->update([
+                    'state' => $state,
+                    'clock_out_record_id' => $clockOut->id,
+                    'completed_at' => $overtime->completed_at ?? $now,
+                    'final_start_at' => $hasValidRange ? $startAt->copy() : null,
+                    'final_end_at' => $hasValidRange ? $endAt->copy() : null,
+                    'finalization_source' => $hasValidRange ? OvertimeFinalizationSource::Actual : null,
+                    'finalized_at' => $hasValidRange ? $now : null,
+                    'finalized_by' => null,
+                ]);
+            } else {
+                $overtime->update([
+                    'state' => OvertimeState::NeedsReview,
+                    'clock_out_record_id' => $clockOut->id,
+                    'completed_at' => $overtime->completed_at,
+                ]);
+            }
 
             AuditLog::record(
                 auditable: $overtime,
@@ -72,6 +98,9 @@ class AttendanceCorrectionSideEffects
                 newValues: [
                     'state' => $overtime->state->value,
                     'clock_out_record_id' => $clockOut->id,
+                    'final_start_at' => $overtime->final_start_at?->toISOString(),
+                    'final_end_at' => $overtime->final_end_at?->toISOString(),
+                    'finalization_source' => $overtime->finalization_source?->value,
                     'attendance_correction_id' => $correction->id,
                 ],
                 userId: $actorId,
@@ -143,6 +172,7 @@ class AttendanceCorrectionSideEffects
             ->where(fn ($query) => $query
                 ->where('start_record_id', $target->id)
                 ->orWhere('clock_out_record_id', $target->id))
+            ->where('state', '!=', OvertimeState::Cancelled->value)
             ->whereNotNull('finalized_at')
             ->where('finalization_source', OvertimeFinalizationSource::Actual->value)
             ->with(['startRecord.approvedCorrection', 'clockOutRecord.approvedCorrection'])
@@ -153,8 +183,15 @@ class AttendanceCorrectionSideEffects
             return false;
         }
 
-        $newStart = $overtime->startRecord->effectiveRecordedAt()->copy();
-        $newEnd = $overtime->clockOutRecord->effectiveRecordedAt()->copy();
+        $startAt = $overtime->startRecord->effectiveRecordedAt();
+        $endAt = $overtime->clockOutRecord->effectiveRecordedAt();
+
+        if (! $startAt instanceof CarbonInterface || ! $endAt instanceof CarbonInterface) {
+            return false;
+        }
+
+        $newStart = $startAt->copy();
+        $newEnd = $endAt->copy();
 
         abort_unless(
             $newEnd->gt($newStart),
@@ -162,27 +199,45 @@ class AttendanceCorrectionSideEffects
             'Koreksi ditolak karena jam lembur final menjadi tidak valid (waktu selesai tidak setelah waktu mulai).'
         );
 
+        $maxMinutes = (int) config('attendance.max_overtime_duration_hours', 4) * 60;
+        $exceedsMaxDuration = (int) $newStart->diffInMinutes($newEnd) > $maxMinutes;
+        $newState = ($overtime->approval_status === OvertimeApprovalStatus::Rejected || $exceedsMaxDuration)
+            ? OvertimeState::NeedsReview
+            : OvertimeState::Completed;
+
         $old = [
+            'state' => $overtime->state->value,
+            'timezone' => $overtime->timezone,
             'final_start_at' => $overtime->final_start_at?->toISOString(),
             'final_end_at' => $overtime->final_end_at?->toISOString(),
             'finalized_by' => $overtime->finalized_by,
         ];
 
-        $overtime->update([
+        $updates = [
+            'state' => $newState,
+            'completed_at' => $newState === OvertimeState::Completed ? ($overtime->completed_at ?? now()) : $overtime->completed_at,
             'final_start_at' => $newStart,
             'final_end_at' => $newEnd,
             'finalized_by' => $actorId,
             'finalized_at' => now(),
             'finalization_reason' => 'Dihitung ulang karena koreksi absensi #'.$correction->id,
-        ]);
+        ];
+
+        if ($overtime->start_record_id === $target->id) {
+            $updates['timezone'] = $target->effectiveTimezone();
+        }
+
+        $overtime->update($updates);
 
         AuditLog::record(
             auditable: $overtime,
             action: 'overtime.refinalized_after_correction',
             oldValues: $old,
             newValues: [
-                'final_start_at' => $overtime->final_start_at->toISOString(),
-                'final_end_at' => $overtime->final_end_at->toISOString(),
+                'state' => $overtime->state->value,
+                'timezone' => $overtime->timezone,
+                'final_start_at' => $overtime->final_start_at?->toISOString(),
+                'final_end_at' => $overtime->final_end_at?->toISOString(),
                 'finalized_by' => $actorId,
                 'attendance_correction_id' => $correction->id,
             ],

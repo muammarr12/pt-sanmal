@@ -157,6 +157,9 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
             Route::post('lembur/{overtimeRequest}/pengecualian-foto', [AdminOvertimeRequestController::class, 'allowClockOutWithoutPhoto'])->name('lembur.photo-exception');
 
             Route::livewire('rekap-harian', 'pages::admin.rekap-harian')->name('rekap-harian');
+            Route::post('rekap-harian/lupa-absen', [AdminDailyAttendanceController::class, 'recordForgotFullDay'])->name('rekap-harian.forgot-full-day');
+            Route::post('rekap-harian/lengkapi-pulang', [AdminDailyAttendanceController::class, 'completeClockOut'])->name('rekap-harian.complete-clock-out');
+            Route::post('rekap-harian/konfirmasi-hadir', [AdminDailyAttendanceController::class, 'confirmPresent'])->name('rekap-harian.confirm-present');
             Route::post('rekap-harian/koreksi', [AdminDailyAttendanceController::class, 'correctDailyStatus'])->name('rekap-harian.correct');
             Route::get('rekap-harian/export', [AdminDailyAttendanceController::class, 'exportMonth'])->name('rekap-harian.export');
         });
