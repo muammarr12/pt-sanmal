@@ -6,7 +6,6 @@ use App\Models\EmploymentPeriod;
 use App\Models\User;
 use App\Support\Reporting\ExportRangeOptions;
 use Illuminate\Support\Carbon;
-use Livewire\Livewire;
 
 function rangeOptionsUser(UserRole $role, bool $withEmployee = false): User
 {
@@ -32,7 +31,7 @@ function rangeOptionsParsed(array $options): array
 
 it('builds today, this week, and this month ranges in WITA with fixed filters', function () {
     $options = ExportRangeOptions::make(
-        'admin.kehadiran.export',
+        'admin.rekap-harian.export',
         ['employee_id' => 5, 'search' => '', 'work_type' => null],
         today: Carbon::parse('2026-11-06 23:30:00', 'Asia/Makassar'),
     );
@@ -52,8 +51,8 @@ it('builds today, this week, and this month ranges in WITA with fixed filters', 
 it('adds the page date filter as a custom option and hides it when it duplicates a preset', function () {
     $today = Carbon::parse('2026-11-06', 'Asia/Makassar');
 
-    $custom = ExportRangeOptions::make('admin.kehadiran.export', customFrom: '2026-10-30', customTo: '2026-11-02', today: $today);
-    $duplicate = ExportRangeOptions::make('admin.kehadiran.export', customFrom: '2026-11-01', customTo: '2026-11-30', today: $today);
+    $custom = ExportRangeOptions::make('admin.rekap-harian.export', customFrom: '2026-10-30', customTo: '2026-11-02', today: $today);
+    $duplicate = ExportRangeOptions::make('admin.rekap-harian.export', customFrom: '2026-11-01', customTo: '2026-11-30', today: $today);
 
     expect(rangeOptionsParsed($custom))->toHaveKey('Sesuai filter tanggal', '2026-10-30|2026-11-02')
         ->and($custom[3]['divider_before'])->toBeTrue()
@@ -63,8 +62,8 @@ it('adds the page date filter as a custom option and hides it when it duplicates
 it('uses the fallback option only when there is no date range and a fallback is given', function () {
     $today = Carbon::parse('2026-11-06', 'Asia/Makassar');
 
-    $with = ExportRangeOptions::make('admin.kehadiran.export', customFallback: 'Tanpa filter tanggal.', today: $today);
-    $without = ExportRangeOptions::make('admin.kehadiran.export', today: $today);
+    $with = ExportRangeOptions::make('admin.rekap-harian.export', customFallback: 'Tanpa filter tanggal.', today: $today);
+    $without = ExportRangeOptions::make('admin.rekap-harian.export', today: $today);
 
     expect($with)->toHaveCount(4)
         ->and($with[3]['description'])->toBe('Tanpa filter tanggal.')
@@ -111,6 +110,7 @@ it('shows the same Hari ini, Minggu ini, and Bulan ini export options on every e
     foreach ([
         [$employee, route('riwayat-absensi.index')],
         [$employee, route('permohonan.index')],
+        [$admin, route('admin.audit-log.index')],
     ] as [$user, $url]) {
         $this->actingAs($user)->get($url)
             ->assertOk()
@@ -118,12 +118,6 @@ it('shows the same Hari ini, Minggu ini, and Bulan ini export options on every e
             ->assertSee('Minggu ini')
             ->assertSee('Bulan ini');
     }
-
-    Livewire::actingAs($admin)->test('pages::admin.kehadiran')
-        ->assertSee('Hari ini')
-        ->assertSee('Minggu ini')
-        ->assertSee('Bulan ini')
-        ->assertSee('Konfirmasi dan export');
 });
 
 it('keeps the leave request filters in every export option', function () {

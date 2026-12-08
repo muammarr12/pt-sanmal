@@ -18,26 +18,23 @@ use App\Models\OvertimeRequest;
  */
 class AttendanceCorrectionSideEffects
 {
-    public function __construct(private readonly AttendanceFindingDetector $findingDetector) {}
-
     /**
-     * @return array{overtime_linked: bool, finding_closed: bool, session_date_moved: bool, overtime_refinalized: bool}
+     * @return array{overtime_linked: bool, session_date_moved: bool, overtime_refinalized: bool}
      */
     public function emptySummary(): array
     {
         return [
             'overtime_linked' => false,
-            'finding_closed' => false,
             'session_date_moved' => false,
             'overtime_refinalized' => false,
         ];
     }
 
     /**
-     * Setelah Clock Out dibuat melalui koreksi "lupa pulang": tautkan lembur sesi itu
-     * dan tutup temuan sesi terbuka. Meniru RecordAttendance saat Clock Out normal.
+     * Setelah Clock Out dibuat melalui koreksi "lupa pulang": tautkan lembur sesi itu.
+     * Meniru RecordAttendance saat Clock Out normal.
      *
-     * @return array{overtime_linked: bool, finding_closed: bool, session_date_moved: bool, overtime_refinalized: bool}
+     * @return array{overtime_linked: bool, session_date_moved: bool, overtime_refinalized: bool}
      */
     public function afterClockOutCreated(AttendanceRecord $anchor, AttendanceRecord $clockOut, AttendanceCorrection $correction, ?int $actorId): array
     {
@@ -83,11 +80,6 @@ class AttendanceCorrectionSideEffects
             $summary['overtime_linked'] = true;
         }
 
-        $summary['finding_closed'] = $this->findingDetector->closeForSession(
-            $anchor,
-            'Sesi ditutup melalui koreksi absensi #'.$correction->id,
-        );
-
         return $summary;
     }
 
@@ -95,7 +87,7 @@ class AttendanceCorrectionSideEffects
      * Setelah koreksi waktu pada event yang sudah ada berstatus Approved (status harus
      * sudah tersimpan sebelum method ini dipanggil, supaya jam efektif terbaca benar).
      *
-     * @return array{overtime_linked: bool, finding_closed: bool, session_date_moved: bool, overtime_refinalized: bool}
+     * @return array{overtime_linked: bool, session_date_moved: bool, overtime_refinalized: bool}
      */
     public function afterTimestampCorrected(AttendanceRecord $target, AttendanceCorrection $correction, ?int $actorId): array
     {

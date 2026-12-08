@@ -5,8 +5,6 @@ namespace Database\Seeders;
 use App\Enums\AdminPosition;
 use App\Enums\AppTimezone;
 use App\Enums\AttendanceCorrectionStatus;
-use App\Enums\AttendanceFindingPriority;
-use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
@@ -23,7 +21,6 @@ use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
-use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
@@ -70,7 +67,6 @@ class DemoDataSeeder extends Seeder
             $this->seedAttendanceCorrections($employees, $users);
             $this->seedDailyStatusCorrections($employees, $users);
             $this->seedOvertimeRequests($employees, $users);
-            $this->seedAttendanceFindings($employees, $users);
             $this->seedAccountStates($users);
             $this->seedPasswordResetRequests($users);
             $this->seedAuditLogs($users, $employees);
@@ -321,7 +317,7 @@ class DemoDataSeeder extends Seeder
             }
         }
 
-        // Skenario 1: Sesi terbuka tanpa Clock Out (3 Desember 2026) → memicu temuan Open & pengajuan ForgotClockOut.
+        // Skenario 1: Sesi terbuka tanpa Clock Out (3 Desember 2026) → berstatus Perlu ditinjau.
         $this->createAttendanceEvent(
             $employees['pegawai4@sanmal.test'],
             AttendanceType::ClockIn,
@@ -629,46 +625,6 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** @param array<string, Employee> $employees @param array<string, User> $users */
-    private function seedAttendanceFindings(array $employees, array $users): void
-    {
-        foreach ([
-            ['employee' => 'pegawai4@sanmal.test', 'date' => '2026-12-03', 'rule' => 'open_session_threshold', 'status' => AttendanceFindingStatus::Open, 'note' => null],
-            ['employee' => 'pegawai7@sanmal.test', 'date' => '2026-10-14', 'rule' => 'gps_unavailable', 'status' => AttendanceFindingStatus::InReview, 'note' => null],
-            ['employee' => 'pegawai8@sanmal.test', 'date' => '2026-10-21', 'rule' => 'gps_outlier', 'status' => AttendanceFindingStatus::Resolved, 'note' => 'Pegawai mengonfirmasi perangkat menggunakan lokasi lama; ditandai selesai.'],
-            ['employee' => 'pegawai10@sanmal.test', 'date' => '2026-10-20', 'rule' => 'late_clock_in', 'status' => AttendanceFindingStatus::Dismissed, 'note' => 'Toleransi keterlambatan disetujui supervisor.'],
-        ] as $definition) {
-            $employee = $employees[$definition['employee']];
-            $anchor = $this->attendanceRecord($employee, $definition['date'], AttendanceType::ClockIn);
-
-            if ($anchor === null) {
-                continue;
-            }
-
-            $reviewedAt = $definition['status'] === AttendanceFindingStatus::Open ? null : CarbonImmutable::parse($definition['date'].' 18:00', self::TIMEZONE)->utc();
-            $reviewer = $definition['status'] === AttendanceFindingStatus::Open ? null : $users['admin2@sanmal.test'];
-
-            AttendanceFinding::query()->updateOrCreate(
-                ['rule_key' => $definition['rule'], 'session_anchor_id' => $anchor->id],
-                [
-                    'employee_id' => $employee->id,
-                    'rule_version' => 1,
-                    'context_date' => $definition['date'],
-                    'priority' => AttendanceFindingPriority::Normal,
-                    'status' => $definition['status'],
-                    'first_detected_at' => CarbonImmutable::parse($definition['date'].' 20:05', self::TIMEZONE)->utc(),
-                    'last_detected_at' => CarbonImmutable::parse($definition['date'].' 20:20', self::TIMEZONE)->utc(),
-                    'reviewed_at' => $reviewedAt,
-                    'reviewed_by' => $reviewer?->id,
-                    'resolved_at' => $definition['status'] === AttendanceFindingStatus::Resolved ? $reviewedAt : null,
-                    'dismissed_at' => $definition['status'] === AttendanceFindingStatus::Dismissed ? $reviewedAt : null,
-                    'closure_reason' => $definition['note'],
-                    'snapshot' => ['source' => 'demo_seeder', 'distance_check' => $definition['rule'] === 'gps_outlier'],
-                ],
-            );
-        }
-    }
-
     /** @param array<string, User> $users */
     private function seedAccountStates(array $users): void
     {
@@ -724,7 +680,7 @@ class DemoDataSeeder extends Seeder
             ['actor' => 'admin1@sanmal.test', 'target' => $employees['pegawai20@sanmal.test']->user, 'action' => 'employee.created', 'new' => ['employee_number' => 'EMP-020', 'must_change_password' => true]],
             ['actor' => 'admin2@sanmal.test', 'target' => $employees['pegawai7@sanmal.test']->user, 'action' => 'password_reset.approved', 'new' => ['request_status' => 'approved', 'expires_at' => '2026-12-08T10:15:00+08:00']],
             ['actor' => 'admin2@sanmal.test', 'target' => $employees['pegawai7@sanmal.test'], 'action' => 'attendance.status_corrected', 'new' => ['status' => 'needs_review', 'attendance_date' => '2026-10-14']],
-            ['actor' => 'admin3@sanmal.test', 'target' => $employees['pegawai8@sanmal.test'], 'action' => 'attendance_finding.review_started', 'new' => ['rule_key' => 'gps_outlier', 'status' => 'in_review']],
+            ['actor' => 'admin3@sanmal.test', 'target' => $employees['pegawai8@sanmal.test'], 'action' => 'attendance.timestamp_corrected', 'new' => ['attendance_date' => '2026-10-21', 'reason' => 'Penyesuaian jam pulang sesuai konfirmasi supervisor.']],
             ['actor' => 'admin1@sanmal.test', 'target' => $employees['pegawai1@sanmal.test'], 'action' => 'leave.approved', 'new' => ['start_date' => '2026-08-24', 'end_date' => '2026-08-26']],
             ['actor' => 'admin2@sanmal.test', 'target' => $employees['pegawai17@sanmal.test'], 'action' => 'overtime.approved', 'new' => ['session_date' => '2026-12-01', 'approval_status' => 'approved']],
         ];
@@ -784,7 +740,7 @@ class DemoDataSeeder extends Seeder
         foreach ([
             ['id' => '00000000-0000-4000-8000-000000000001', 'email' => 'pegawai1@sanmal.test', 'type' => 'leave.approved', 'data' => ['title' => 'Pengajuan cuti disetujui', 'message' => 'Pengajuan cuti 24–26 Agustus 2026 telah disetujui.', 'url' => route('permohonan.index', ['from' => '2026-08-01', 'to' => '2026-08-31'])], 'read_at' => '2026-08-27 08:00:00'],
             ['id' => '00000000-0000-4000-8000-000000000002', 'email' => 'pegawai6@sanmal.test', 'type' => 'password_reset.pending', 'data' => ['title' => 'Reset kata sandi sedang ditinjau', 'message' => 'Permintaan reset kata sandi menunggu verifikasi admin.', 'url' => route('security.edit')], 'read_at' => null],
-            ['id' => '00000000-0000-4000-8000-000000000003', 'email' => 'pegawai7@sanmal.test', 'type' => 'attendance.finding', 'data' => ['title' => 'Absensi perlu klarifikasi', 'message' => 'Admin sedang meninjau anomali GPS pada 14 Oktober 2026.', 'attendance_date' => '2026-10-14', 'url' => route('riwayat-absensi.index', ['from' => '2026-10-14', 'to' => '2026-10-14'])], 'read_at' => '2026-11-15 08:00:00'],
+            ['id' => '00000000-0000-4000-8000-000000000003', 'email' => 'pegawai7@sanmal.test', 'type' => 'attendance_corrected', 'data' => ['title' => 'Catatan kehadiran diperbarui', 'message' => 'Admin meninjau dan memperbarui catatan kehadiran pada 14 Oktober 2026.', 'attendance_date' => '2026-10-14', 'url' => route('riwayat-absensi.index', ['from' => '2026-10-14', 'to' => '2026-10-14'])], 'read_at' => '2026-11-15 08:00:00'],
             ['id' => '00000000-0000-4000-8000-000000000004', 'email' => 'admin2@sanmal.test', 'type' => 'overtime.pending', 'data' => ['title' => 'Pengajuan lembur baru', 'message' => 'Terdapat 3 pengajuan lembur awal Desember yang menunggu persetujuan.', 'url' => route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending'])], 'read_at' => null],
         ] as $notification) {
             DB::table('notifications')->updateOrInsert(

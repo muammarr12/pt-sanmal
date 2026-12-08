@@ -14,7 +14,6 @@ use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Queries\Attendance\AttendanceSessionQuery;
-use App\Services\Attendance\AttendanceFindingDetector;
 use App\Support\Attendance\AttendanceEvidence;
 use App\Support\Attendance\AttendanceSelfie;
 use Carbon\CarbonInterface;
@@ -28,7 +27,6 @@ class RecordAttendance
     public const DEFAULT_TIMEZONE = AppTimezone::Wita->value;
 
     public function __construct(
-        private readonly AttendanceFindingDetector $attendanceFindingDetector,
         private readonly AttendanceSessionQuery $attendanceSessionQuery,
     ) {}
 
@@ -231,10 +229,6 @@ class RecordAttendance
                             'clock_out_record_id' => $record->id,
                         ]);
                     }
-                }
-
-                if ($type === AttendanceType::ClockOut) {
-                    $this->attendanceFindingDetector->closeForSession($open);
                 }
 
                 return $record;

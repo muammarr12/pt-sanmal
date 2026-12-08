@@ -3,13 +3,11 @@
 namespace App\Services\Reporting;
 
 use App\Enums\AttendanceCorrectionStatus;
-use App\Enums\AttendanceFindingStatus;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Models\AttendanceCorrection;
-use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
@@ -31,7 +29,7 @@ class DailyAttendanceActivityReadModel
      * Compose the daily activity timeline for a complete employee collection.
      *
      * Attendance records and daily status corrections are reused from the daily
-     * status batch. The remaining domains are loaded in four bounded queries.
+     * status batch. The remaining domains are loaded in three bounded queries.
      * No query is executed while iterating employees or timeline items.
      *
      * @param  Collection<int, Employee>  $employees
@@ -237,35 +235,6 @@ class DailyAttendanceActivityReadModel
                 sourceId: (int) $correction->id,
                 actionUrl: null,
                 isActionable: false,
-            );
-        }
-
-        $findings = AttendanceFinding::query()
-            ->whereIn('employee_id', $employeeIds)
-            ->whereDate('context_date', $reportDate)
-            ->orderBy('first_detected_at')
-            ->orderBy('id')
-            ->get();
-
-        foreach ($findings as $finding) {
-            $occurredAt = $finding->first_detected_at ?? $finding->created_at;
-
-            if (! ($occurredAt instanceof CarbonInterface)) {
-                continue;
-            }
-
-            $status = $finding->status;
-
-            $itemsByEmployee[(int) $finding->employee_id][] = $this->item(
-                kind: 'attendance_finding',
-                label: 'Temuan absensi',
-                occurredAt: $occurredAt,
-                status: $status->label(),
-                description: $finding->closure_reason ?? $finding->rule_key,
-                sourceType: AttendanceFinding::class,
-                sourceId: (int) $finding->id,
-                actionUrl: null,
-                isActionable: in_array($status, [AttendanceFindingStatus::Open, AttendanceFindingStatus::InReview], true),
             );
         }
 

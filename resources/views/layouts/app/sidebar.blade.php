@@ -76,10 +76,7 @@
 
                     <x-ui.sidebar-section :heading="__('Administrasi')">
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.rekap-harian*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar-days" :href="route('admin.rekap-harian')" :current="request()->routeIs('admin.rekap-harian*')" wire:navigate>
-                            {{ __('Rekap Harian') }}
-                        </flux:sidebar.item>
-                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.kehadiran') ? 'sanmal-sidebar-active' : '' }}" icon="clipboard-document-check" :href="route('admin.kehadiran')" :current="request()->routeIs('admin.kehadiran')" wire:navigate>
-                            {{ __('Kehadiran') }}
+                            {{ __('Rekap Kehadiran') }}
                         </flux:sidebar.item>
                     </x-ui.sidebar-section>
 

@@ -23,7 +23,7 @@ it('compiles every blade view changed by ui foundation standardization into vali
         'pages/admin/pengajuan/show/permohonan.blade.php',
         'pages/admin/pengajuan/show/lembur.blade.php',
         'pages/admin/pengajuan/show/reset-password.blade.php',
-        'pages/admin/⚡kehadiran.blade.php',
+        'pages/admin/⚡rekap-harian.blade.php',
         'pages/dashboard.blade.php',
         'pages/employee/riwayat-absensi/index.blade.php',
         'pages/employee/permohonan/index.blade.php',
@@ -33,12 +33,8 @@ it('compiles every blade view changed by ui foundation standardization into vali
         $source = file_get_contents(resource_path("views/{$path}"));
         $compiled = Blade::compileString($source);
 
-        token_get_all($compiled, TOKEN_PARSE);
+        expect(token_get_all($compiled, TOKEN_PARSE))->not->toBeEmpty();
     }
-
-    $attendanceView = file_get_contents(resource_path('views/pages/admin/⚡kehadiran.blade.php'));
-
-    expect($attendanceView)->toContain("format('Y-m-d\\TH:i')");
 });
 
 it('keeps attendance calendar Alpine class bindings syntactically valid', function () {

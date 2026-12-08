@@ -1,23 +1,19 @@
 <?php
 
-use App\Enums\AttendanceType;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeState;
 use App\Enums\UserRole;
-use App\Enums\WorkType;
-use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\EmploymentPeriod;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
-use Livewire\Livewire;
 
 // Catatan cakupan: guard ini mencakup halaman operasional yang merender <x-ui.badge>
 // dengan data (badge otomatis muncul): leave, overtime, reset-password,
-// rekap harian, dan kehadiran. Halaman dashboard admin (angka polos, tidak ada badge)
+// dan rekap harian. Halaman dashboard admin (angka polos, tidak ada badge)
 // dan audit-log (teks, tidak ada badge) sengaja tidak termasuk — keduanya tidak
 // memakai x-ui.badge, oleh karena marker sanmal-badge-dialect tidak relevan di sana.
 
@@ -109,24 +105,4 @@ test('admin daily attendance (rekap harian) emits dialect badge marker', functio
         ->assertOk();
 
     $response->assertSee('sanmal-badge-dialect');
-});
-
-test('admin kehadiran page emits dialect badge marker', function () {
-    $admin = opCreateUserWithRole(UserRole::Admin);
-    $employee = opCreateEmployeeFor(opCreateUserWithRole(UserRole::Employee));
-
-    AttendanceRecord::query()->create([
-        'employee_id' => $employee->id,
-        'type' => AttendanceType::ClockIn,
-        'work_type' => WorkType::Office,
-        'recorded_at' => now('Asia/Makassar'),
-        'attendance_date' => now('Asia/Makassar')->toDateString(),
-        'timezone' => 'Asia/Makassar',
-    ]);
-
-    Livewire::actingAs($admin)
-        ->test('pages::admin.kehadiran')
-        ->set('dateFrom', now('Asia/Makassar')->toDateString())
-        ->set('dateTo', now('Asia/Makassar')->toDateString())
-        ->assertSee('sanmal-badge-dialect');
 });

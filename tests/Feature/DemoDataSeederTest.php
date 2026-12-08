@@ -4,7 +4,6 @@ use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\UserRole;
 use App\Models\AttendanceCorrection;
-use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\EmployeeAccountActivation;
@@ -37,7 +36,6 @@ it('seeds twenty five employees, three admins, and realistic linked demo data id
         ->and(Employee::query()->count())->toBe(28)
         ->and(EmploymentPeriod::query()->count())->toBe(28)
         ->and(PasswordResetRequest::query()->count())->toBe(5)
-        ->and(AttendanceFinding::query()->count())->toBe(4)
         ->and(EmployeeAccountActivation::query()->count())->toBe(1)
         ->and(EmployeeAccountCredential::query()->count())->toBe(1)
         ->and(AttendanceCorrection::query()->count())->toBe(2)

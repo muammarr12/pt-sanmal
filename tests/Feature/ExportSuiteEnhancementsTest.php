@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AttendanceExportProfile;
 use App\Enums\AttendanceType;
 use App\Enums\EmploymentStatus;
 use App\Enums\ExportRequestStatus;
@@ -20,13 +21,16 @@ use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Notifications\ExportReadyNotification;
+use App\Services\Reporting\AttendanceReportBuilder;
 use App\Support\Reporting\ExportRangeOptions;
 use App\Support\Reporting\ReportCell;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -190,8 +194,7 @@ it('exports employee history as RingkasanSaya and RiwayatHarian without no_recor
         ->toBe(['RingkasanSaya', 'RiwayatHarian', 'BuktiKehadiran']);
 });
 
-it('exports admin attendance as single Kehadiran sheet skipping no_record and downloads synchronously for 1 month when actual rows are small', function () {
-    [$admin] = createExportTestUser(UserRole::Admin, 'Admin Kehadiran');
+it('builds AdminAttendance profile as single Kehadiran sheet skipping no_record and adds BuktiLapangan only when includePhotos is true', function () {
     [, $employee] = createExportTestUser(UserRole::Employee, 'Siti Koordinator', 'SM-0202');
 
     // Buat 25 pegawai tanpa absen — memastikan 1 bulan hanya mengekspor baris yang punya catatan aktual!
@@ -217,29 +220,41 @@ it('exports admin attendance as single Kehadiran sheet skipping no_record and do
         'attendance_date' => '2026-11-02',
     ]);
 
-    // 1 bulan penuh (30 hari) × 27 pegawai = 810 kombinasi, tetapi hanya 1 catatan aktual -> langsung terunduh!
-    $resp = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-01',
-        'to' => '2026-11-30',
-    ]));
+    $builder = app(AttendanceReportBuilder::class);
+    $start = Carbon::parse('2026-11-01', 'Asia/Makassar')->startOfDay();
+    $end = Carbon::parse('2026-11-30', 'Asia/Makassar')->startOfDay();
 
-    $resp->assertOk();
-    /** @var BinaryFileResponse $base */
-    $base = $resp->baseResponse;
-    $spreadsheet = loadXlsxFromResponse($base);
+    $workbook = $builder->build(
+        Employee::query()->with(['user', 'title']),
+        $start,
+        $end,
+        null,
+        includePhotos: false,
+        profile: AttendanceExportProfile::AdminAttendance,
+    );
+    $path = tempnam(sys_get_temp_dir(), 'xlsx-adm-');
+    file_put_contents($path, Excel::raw($workbook, Maatwebsite\Excel\Excel::XLSX));
+    $spreadsheet = IOFactory::load($path);
+    unlink($path);
 
     expect($spreadsheet->getSheetNames())->toBe(['Kehadiran'])
         ->and($spreadsheet->getSheetByName('Kehadiran')->getHighestRow())->toBe(2);
 
-    // Dengan include_photos=1 -> 2 sheet: Kehadiran + BuktiLapangan
-    $withPhotos = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-01',
-        'to' => '2026-11-30',
-        'include_photos' => 1,
-    ]));
-    $withPhotos->assertOk();
-    expect(loadXlsxFromResponse($withPhotos->baseResponse)->getSheetNames())
-        ->toBe(['Kehadiran', 'BuktiLapangan']);
+    // Dengan includePhotos=true -> 2 sheet: Kehadiran + BuktiLapangan
+    $withPhotosWorkbook = $builder->build(
+        Employee::query()->with(['user', 'title']),
+        $start,
+        $end,
+        null,
+        includePhotos: true,
+        profile: AttendanceExportProfile::AdminAttendance,
+    );
+    $withPhotosPath = tempnam(sys_get_temp_dir(), 'xlsx-adm-photos-');
+    file_put_contents($withPhotosPath, Excel::raw($withPhotosWorkbook, Maatwebsite\Excel\Excel::XLSX));
+    $withPhotosNames = IOFactory::load($withPhotosPath)->getSheetNames();
+    unlink($withPhotosPath);
+
+    expect($withPhotosNames)->toBe(['Kehadiran', 'BuktiLapangan']);
 });
 
 it('exports admin daily recap period with RekapPegawai, RekapHarian, Lembur, IzinCuti (without Detail) and day mode with 1 sheet', function () {
@@ -378,7 +393,7 @@ it('queues async export job, sends notification, serves authorized download, and
         'attendance_date' => '2026-11-10',
     ]);
 
-    $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'from' => '2026-11-01',
         'to' => '2026-11-30',
         'async' => 1,
@@ -402,7 +417,7 @@ it('queues async export job, sends notification, serves authorized download, and
 
     $exportRequest->refresh();
     expect($exportRequest->status)->toBe(ExportRequestStatus::Ready)
-        ->and($exportRequest->row_count)->toBe(1)
+        ->and($exportRequest->row_count)->toBe(60)
         ->and($exportRequest->file_path)->not->toBeNull()
         ->and(Storage::disk('local')->exists($exportRequest->file_path))->toBeTrue()
         ->and(AuditLog::query()

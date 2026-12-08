@@ -67,13 +67,13 @@ class NotificationController extends Controller
             $date = is_string($data['attendance_date'] ?? null) ? $data['attendance_date'] : null;
 
             return $isManager
-                ? ($date !== null ? route('admin.rekap-harian', ['date' => $date]) : route('admin.kehadiran'))
+                ? route('admin.rekap-harian', $date !== null ? ['date' => $date] : [])
                 : ($date !== null ? route('riwayat-absensi.index', ['from' => $date, 'to' => $date]) : route('riwayat-absensi.index'));
         }
 
         if (str_starts_with($notificationType, 'attendance_correction.') || str_starts_with($dataType, 'attendance_correction.')) {
             return $isManager
-                ? route('admin.kehadiran')
+                ? route('admin.rekap-harian')
                 : route('riwayat-absensi.index');
         }
 

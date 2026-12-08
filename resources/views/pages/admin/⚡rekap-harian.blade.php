@@ -452,7 +452,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                                                         'leave_request' => __('Permohonan izin/cuti'),
                                                                         'overtime' => __('Permohonan lembur'),
                                                                         'attendance_correction' => __('Koreksi absensi'),
-                                                                        'attendance_finding' => __('Temuan absensi'),
                                                                         default => __('Aktivitas pegawai'),
                                                                     } }}
                                                                     <span aria-hidden="true">·</span>
@@ -587,7 +586,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                                             'leave_request' => __('Permohonan izin/cuti'),
                                                             'overtime' => __('Permohonan lembur'),
                                                             'attendance_correction' => __('Koreksi absensi'),
-                                                            'attendance_finding' => __('Temuan absensi'),
                                                             default => __('Aktivitas pegawai'),
                                                         } }}
                                                         <span aria-hidden="true">·</span>

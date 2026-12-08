@@ -2,7 +2,6 @@
 
 namespace App\Jobs;
 
-use App\Data\Attendance\AttendanceFilterData;
 use App\Enums\AttendanceExportProfile;
 use App\Enums\ExportRequestStatus;
 use App\Exports\AuditLogExport;
@@ -56,7 +55,7 @@ class GenerateExportJob implements ShouldQueue
         Storage::disk('local')->put($storagePath, $binary);
 
         $primarySheet = collect($workbook->sheets())->first(
-            static fn ($sheet): bool => in_array($sheet->title(), ['Kehadiran', 'RekapHarian', 'RiwayatHarian'], true),
+            static fn ($sheet): bool => in_array($sheet->title(), ['RekapHarian', 'RiwayatHarian'], true),
         ) ?? ($workbook->sheets()[0] ?? null);
         $rowCount = $primarySheet !== null
             ? max(0, count(iterator_to_array($primarySheet->generator())) - 1)
@@ -114,46 +113,11 @@ class GenerateExportJob implements ShouldQueue
         $timezone = (string) config('sanmal.reporting_timezone');
 
         return match ($exportRequest->report_type) {
-            'attendance_admin' => $this->buildAdminAttendance($filters, $timezone, $attendanceBuilder),
             'attendance_daily' => $this->buildDailyAttendance($filters, $timezone, $attendanceBuilder, $dailyQuery),
             'attendance_employee' => $this->buildEmployeeAttendance($exportRequest, $filters, $timezone, $attendanceBuilder),
             'audit_log' => $this->buildAuditLog($filters, $timezone),
             default => throw new \InvalidArgumentException('Tipe ekspor tidak dikenal: '.$exportRequest->report_type),
         };
-    }
-
-    /** @param array<string, mixed> $filters
-     * @return array{0: ReportWorkbook, 1: string}
-     */
-    private function buildAdminAttendance(array $filters, string $timezone, AttendanceReportBuilder $builder): array
-    {
-        $filterData = AttendanceFilterData::fromArray($filters);
-        $today = Carbon::now($timezone)->startOfDay();
-
-        if ($filterData->from === null && $filterData->to === null) {
-            $filterData = $filterData->withDateRange($today->copy()->startOfMonth()->toDateString(), $today->toDateString());
-        }
-
-        $from = $filterData->from ?? $today->toDateString();
-        $to = $filterData->to ?? $from;
-        $start = Carbon::parse($from, $timezone)->startOfDay();
-        $end = Carbon::parse($to, $timezone)->startOfDay();
-
-        $employeeQuery = isset($filters['employee_id']) && filled($filters['employee_id'])
-            ? Employee::query()->whereKey((int) $filters['employee_id'])->with(['user', 'title'])
-            : Employee::query()->with(['user', 'title']);
-
-        $workbook = $builder->build(
-            $employeeQuery,
-            $start,
-            $end,
-            null,
-            $filterData,
-            includePhotos: (bool) ($filters['include_photos'] ?? false),
-            profile: AttendanceExportProfile::AdminAttendance,
-        );
-
-        return [$workbook, ReportFileName::admin('kehadiran', ReportFileName::period($start, $end))];
     }
 
     /** @param array<string, mixed> $filters

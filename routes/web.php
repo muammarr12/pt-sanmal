@@ -7,7 +7,6 @@ use App\Http\Controllers\Admin\Pengajuan\AdminPasswordResetRequestController;
 use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanDispatchController;
 use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanExportController;
 use App\Http\Controllers\Admin\Pengajuan\AdminPengajuanTabRedirectController;
-use App\Http\Controllers\AdminAttendanceExportController;
 use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminDailyAttendanceController;
 use App\Http\Controllers\AdminDashboardController;
@@ -95,8 +94,6 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class, EnsurePass
         ->name('admin.')
         ->group(function () {
 
-            Route::livewire('kehadiran', 'pages::admin.kehadiran')->name('kehadiran');
-            Route::get('kehadiran/ekspor', [AdminAttendanceExportController::class, 'export'])->name('kehadiran.export');
             Route::get('kehadiran/{record}/selfie', [AttendanceSelfieController::class, 'show'])->name('attendance.selfie');
             Route::get('kehadiran/{record}/selfie/download', [AttendanceSelfieController::class, 'download'])->name('attendance.selfie.download');
             Route::post('kehadiran/{record}/selfie/backup', [AttendanceSelfieDriveController::class, 'store'])->name('attendance.selfie.backup');

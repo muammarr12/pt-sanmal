@@ -1,20 +1,35 @@
 <?php
 
+use App\Enums\AttendanceExportProfile;
 use App\Enums\AttendanceType;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\User;
 use App\Services\Attendance\DailyAttendanceStatusService;
-use Livewire\Livewire;
+use App\Services\Reporting\AttendanceReportBuilder;
+use Illuminate\Support\Carbon;
 
 function dateFilterEmployee(string $name): Employee
 {
     $user = User::factory()->create(['name' => $name]);
 
-    return Employee::query()->create(['user_id' => $user->id]);
+    $employee = Employee::query()->create([
+        'user_id' => $user->id,
+        'joined_at' => '2026-01-01',
+    ]);
+
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-01-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
+
+    return $employee;
 }
 
 /** Nilai tersimpan tanpa zona (zona app) sebagaimana ditampilkan ekspor dalam WITA. */
@@ -64,18 +79,16 @@ it('filters sessions longer than 24 hours by their clock-in anchor date', functi
     );
     $admin = dateFilterAdmin();
 
-    Livewire::actingAs($admin)
-        ->test('pages::admin.kehadiran')
-        ->set('dateFrom', '2026-10-30')
-        ->set('dateTo', '2026-10-30')
-        ->assertSee('data-record-count="2"', false)
-        ->set('dateFrom', '2026-11-02')
-        ->set('dateTo', '2026-11-02')
-        ->assertSee('data-record-count="0"', false);
-
     $service = app(DailyAttendanceStatusService::class);
     expect($service->forEmployeeDate($employee, '2026-10-30')['events'])->toHaveCount(2)
         ->and($service->forEmployeeDate($employee, '2026-11-02')['events'])->toBeEmpty();
+
+    $adminResponse = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
+        'mode' => 'day',
+        'date' => '2026-10-30',
+    ]));
+    expect($adminResponse->getStatusCode())->toBe(200)
+        ->and($adminResponse->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
     $response = $this->actingAs($employee->user)
         ->get(route('riwayat-absensi.export', ['from' => '2026-10-30', 'to' => '2026-10-30']));
@@ -106,22 +119,13 @@ it('uses the latest approved clock-in date correction as the session filter date
 
     $admin = dateFilterAdmin();
 
-    Livewire::actingAs($admin)
-        ->test('pages::admin.kehadiran')
-        ->set('dateFrom', '2026-11-03')
-        ->set('dateTo', '2026-11-03')
-        ->assertSee('data-record-count="2"', false)
-        ->set('dateFrom', '2026-10-30')
-        ->set('dateTo', '2026-10-30')
-        ->assertSee('data-record-count="0"', false);
-
     $service = app(DailyAttendanceStatusService::class);
     expect($service->forEmployeeDate($employee, '2026-11-03')['events'])->toHaveCount(2)
         ->and($service->forEmployeeDate($employee, '2026-10-30')['events'])->toBeEmpty();
 
-    $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-03',
-        'to' => '2026-11-03',
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
+        'mode' => 'day',
+        'date' => '2026-11-03',
     ]));
     expect($response->getStatusCode())->toBe(200)
         ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
@@ -182,7 +186,7 @@ it('exports admin daily rows for every employee including dates without attendan
     createDateFilterSession($attending, '2026-10-30 01:00:00', '2026-10-30 09:00:00');
     $admin = dateFilterAdmin();
 
-    $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'from' => '2026-10-30',
         'to' => '2026-10-31',
     ]));
@@ -253,26 +257,31 @@ it('groups onsite sessions by the WITA company reporting date without changing t
         'Asia/Makassar',
     );
 
-    Livewire::actingAs(dateFilterAdmin())
-        ->test('pages::admin.kehadiran')
-        ->set('dateFrom', '2026-11-02')
-        ->set('dateTo', '2026-11-02')
-        ->assertSee('data-record-count="2"', false)
-        ->set('dateFrom', '2026-11-01')
-        ->set('dateTo', '2026-11-01')
-        ->assertSee('data-record-count="0"', false);
+    $builder = app(AttendanceReportBuilder::class);
+    $builder->build(
+        Employee::query()->whereKey($employee->id),
+        Carbon::parse('2026-11-01', 'Asia/Makassar')->startOfDay(),
+        Carbon::parse('2026-11-01', 'Asia/Makassar')->startOfDay(),
+        null,
+        profile: AttendanceExportProfile::AdminAttendance,
+    );
+    expect($builder->primaryRowCount())->toBe(1);
 
-    $adminCsv = $this->actingAs(dateFilterAdmin())->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-01',
-        'to' => '2026-11-01',
+    $builder->build(
+        Employee::query()->whereKey($employee->id),
+        Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
+        Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
+        null,
+        profile: AttendanceExportProfile::AdminAttendance,
+    );
+    expect($builder->primaryRowCount())->toBe(0);
+
+    $adminExport = $this->actingAs(dateFilterAdmin())->get(route('admin.rekap-harian.export', [
+        'mode' => 'day',
+        'date' => '2026-11-01',
     ]));
-    expect($adminCsv->getStatusCode())->toBe(200)
-        ->and($adminCsv->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
-
-    $this->actingAs(dateFilterAdmin())->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-02',
-        'to' => '2026-11-02',
-    ]))->assertRedirect()->assertSessionHas('warning');
+    expect($adminExport->getStatusCode())->toBe(200)
+        ->and($adminExport->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
     expect($employeeLocal['events'])->toHaveCount(2)
         ->and($companyCalendar[$employee->id]['2026-11-02']['events'])->toHaveCount(2)

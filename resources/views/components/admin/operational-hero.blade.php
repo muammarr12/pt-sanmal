@@ -151,8 +151,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-sanmal-border bg-sanmal-surface-primary px-5 py-3 text-xs dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60">
             <span class="text-[var(--sanmal-text-muted)]">{{ __('Pantauan status harian seluruh pegawai aktif') }}</span>
             <div class="flex items-center gap-4">
-                <a href="{{ route('admin.kehadiran') }}" wire:navigate class="sanmal-link font-semibold">{{ __('Log kehadiran') }}</a>
-                <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" wire:navigate class="sanmal-link font-semibold">{{ __('Rekap harian') }}</a>
+                <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" wire:navigate class="sanmal-link font-semibold">{{ __('Rekap kehadiran') }}</a>
             </div>
         </div>
     </div>

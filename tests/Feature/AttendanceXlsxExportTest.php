@@ -155,10 +155,10 @@ it('exports a readable payroll summary and retains all events for a matching adm
 
 it('defaults the admin export to the current month and names the file accordingly', function () {
     $today = Carbon::now('Asia/Makassar')->startOfDay();
-    $employee = xlsxExportEmployee('Pegawai Bulan Ini');
+    $employee = xlsxExportEmployee('Pegawai Bulan Ini', $today->copy()->startOfMonth()->toDateString());
     xlsxExportSession($employee, $today->copy()->setTime(1, 0, 0)->toDateTimeString(), $today->copy()->setTime(9, 0, 0)->toDateTimeString());
 
-    $response = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export'));
+    $response = $this->actingAs(xlsxExportAdmin())->get(route('admin.rekap-harian.export'));
     expect($response->getStatusCode())->toBe(200)
         ->and($response->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
 
@@ -190,8 +190,8 @@ it('skips days before the employee joined date in the daily recap export', funct
 });
 
 it('totals only valid finalized overtime and formats durations as hours and minutes', function () {
-    $worker = xlsxExportEmployee('Pegawai Lembur Final');
-    $invalid = xlsxExportEmployee('Pegawai Lembur Tidak Valid');
+    $worker = xlsxExportEmployee('Pegawai Lembur Final', '2026-10-01');
+    $invalid = xlsxExportEmployee('Pegawai Lembur Tidak Valid', '2026-10-01');
 
     foreach ([$worker, $invalid] as $employee) {
         xlsxExportSession($employee, '2026-11-02 01:00:00', '2026-11-02 09:00:00');
@@ -216,7 +216,7 @@ it('totals only valid finalized overtime and formats durations as hours and minu
         'final_end_at' => '2026-11-02 10:00:00',
     ]);
 
-    $text = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
+    $text = $this->actingAs(xlsxExportAdmin())->get(route('admin.rekap-harian.export', [
         'from' => '2026-11-02', 'to' => '2026-11-02',
     ]));
     expect($text->getStatusCode())->toBe(200)
@@ -233,7 +233,7 @@ it('embeds a local selfie thumbnail, links the map, and records missing media as
     $png = (string) ob_get_clean();
     Storage::disk(AttendanceSelfie::DISK)->put('selfies/1/masuk.png', $png);
 
-    $employee = xlsxExportEmployee('Pegawai Foto Ekspor');
+    $employee = xlsxExportEmployee('Pegawai Foto Ekspor', '2026-10-01');
     xlsxExportSession($employee, '2026-11-02 01:00:00', '2026-11-02 09:00:00', [
         'selfie_path' => 'selfies/1/masuk.png',
         'latitude' => '-5.1476540',
@@ -247,35 +247,48 @@ it('embeds a local selfie thumbnail, links the map, and records missing media as
         'location_status' => 'captured',
     ]);
 
-    $xlsx = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-02', 'to' => '2026-11-02', 'include_photos' => 1,
-    ]));
-    expect($xlsx->getStatusCode())->toBe(200)
-        ->and($xlsx->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
+    $workbook = app(AttendanceReportBuilder::class)->build(
+        Employee::query()->whereKey($employee->id),
+        Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
+        Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
+        null,
+        includePhotos: true,
+        profile: AttendanceExportProfile::AdminAttendance,
+    );
+    $path = tempnam(sys_get_temp_dir(), 'xlsx-photo-');
+    file_put_contents($path, Excel::raw($workbook, Maatwebsite\Excel\Excel::XLSX));
+    $spreadsheet = IOFactory::load($path);
+    unlink($path);
 
+    expect($spreadsheet->getSheetByName('BuktiLapangan')->getDrawingCollection()->count())->toBe(1);
 });
 
 it('does not fail the export when the selfie file is missing from local storage', function () {
     Storage::fake(AttendanceSelfie::DISK);
 
-    $employee = xlsxExportEmployee('Pegawai Foto Hilang');
+    $employee = xlsxExportEmployee('Pegawai Foto Hilang', '2026-10-01');
     xlsxExportSession($employee, '2026-11-02 01:00:00', '2026-11-02 09:00:00', [
         'selfie_path' => 'selfies/1/tidak-ada.png',
     ]);
 
-    $xlsx = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
-        'from' => '2026-11-02', 'to' => '2026-11-02', 'include_photos' => 1,
-    ]));
-    expect($xlsx->getStatusCode())->toBe(200)
-        ->and($xlsx->headers->get('content-type'))->toContain('application/vnd.openxmlformats');
+    $workbook = app(AttendanceReportBuilder::class)->build(
+        Employee::query()->whereKey($employee->id),
+        Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
+        Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay(),
+        null,
+        includePhotos: true,
+        profile: AttendanceExportProfile::AdminAttendance,
+    );
+    $binary = Excel::raw($workbook, Maatwebsite\Excel\Excel::XLSX);
 
+    expect($binary)->not->toBeEmpty();
 });
 
 it('labels administrative data without a snapshot as not historical', function () {
-    $employee = xlsxExportEmployee('Pegawai Tanpa Snapshot');
+    $employee = xlsxExportEmployee('Pegawai Tanpa Snapshot', '2026-10-01');
     xlsxExportSession($employee, '2026-11-02 01:00:00', '2026-11-02 09:00:00');
 
-    $text = $this->actingAs(xlsxExportAdmin())->get(route('admin.kehadiran.export', [
+    $text = $this->actingAs(xlsxExportAdmin())->get(route('admin.rekap-harian.export', [
         'from' => '2026-11-02', 'to' => '2026-11-02',
     ]));
     expect($text->getStatusCode())->toBe(200)
@@ -308,7 +321,6 @@ function xlsxRowByHeading(Worksheet $sheet, int $row): array
 }
 
 it('exports raw WIB session timestamps and explicit Zona Waktu column without converting to WITA', function () {
-    $admin = xlsxExportAdmin();
     $employee = xlsxExportEmployee('Pegawai WIB Raw', '2026-12-01');
 
     // 08:00 WIB = 01:00 UTC, 17:00 WIB = 10:00 UTC (would be 09:00 / 18:00 in WITA)
@@ -320,14 +332,18 @@ it('exports raw WIB session timestamps and explicit Zona Waktu column without co
         ['timezone' => 'Asia/Jakarta', 'attendance_date' => '2026-12-08'],
     );
 
-    $response = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
-        'from' => '2026-12-08',
-        'to' => '2026-12-08',
-        'include_photos' => 1,
-    ]));
-    $response->assertOk();
-
-    $spreadsheet = IOFactory::load($response->baseResponse->getFile()->getPathname());
+    $workbook = app(AttendanceReportBuilder::class)->build(
+        Employee::query()->whereKey($employee->id),
+        Carbon::parse('2026-12-08', 'Asia/Makassar')->startOfDay(),
+        Carbon::parse('2026-12-08', 'Asia/Makassar')->startOfDay(),
+        null,
+        includePhotos: true,
+        profile: AttendanceExportProfile::AdminAttendance,
+    );
+    $path = tempnam(sys_get_temp_dir(), 'xlsx-wib-raw-');
+    file_put_contents($path, Excel::raw($workbook, Maatwebsite\Excel\Excel::XLSX));
+    $spreadsheet = IOFactory::load($path);
+    unlink($path);
     $kehadiran = $spreadsheet->getSheetByName('Kehadiran');
     $detail = $spreadsheet->getSheetByName('BuktiLapangan');
 
@@ -370,26 +386,34 @@ it('exports cross-midnight WIB sessions on their raw attendance_date across all 
         ['timezone' => 'Asia/Jakarta', 'attendance_date' => '2026-12-09'],
     );
 
-    // 1) Admin Kehadiran Export (Dec 8 includes it; Dec 9 is empty)
-    $dec8Admin = $this->actingAs($admin)->get(route('admin.kehadiran.export', [
-        'from' => '2026-12-08',
-        'to' => '2026-12-08',
-    ]));
-    $dec8Admin->assertOk();
-    $dec8Row = xlsxRowByHeading(
-        IOFactory::load($dec8Admin->baseResponse->getFile()->getPathname())->getSheetByName('Kehadiran'),
-        2,
+    // 1) AdminAttendance profile (Dec 8 includes it; Dec 9 is empty)
+    $builder = app(AttendanceReportBuilder::class);
+    $dec8Workbook = $builder->build(
+        Employee::query()->whereKey($employee->id),
+        Carbon::parse('2026-12-08', 'Asia/Makassar')->startOfDay(),
+        Carbon::parse('2026-12-08', 'Asia/Makassar')->startOfDay(),
+        null,
+        profile: AttendanceExportProfile::AdminAttendance,
     );
+    $dec8Path = tempnam(sys_get_temp_dir(), 'xlsx-dec8-');
+    file_put_contents($dec8Path, Excel::raw($dec8Workbook, Maatwebsite\Excel\Excel::XLSX));
+    $dec8Row = xlsxRowByHeading(IOFactory::load($dec8Path)->getSheetByName('Kehadiran'), 2);
+    unlink($dec8Path);
+
     expect($dec8Row['Tanggal Laporan'])->toBe('08/12/2026')
         ->and($dec8Row['Zona Waktu'])->toBe('WIB')
         ->and($dec8Row['Clock In Efektif'])->toBe('23:30:00')
         ->and($dec8Row['Clock Out Efektif'])->toBe('02:00:00')
         ->and($dec8Row['Total Durasi'])->toBe('2j 30m');
 
-    $this->actingAs($admin)->get(route('admin.kehadiran.export', [
-        'from' => '2026-12-09',
-        'to' => '2026-12-09',
-    ]))->assertRedirect()->assertSessionHas('warning');
+    $builder->build(
+        Employee::query()->whereKey($employee->id),
+        Carbon::parse('2026-12-09', 'Asia/Makassar')->startOfDay(),
+        Carbon::parse('2026-12-09', 'Asia/Makassar')->startOfDay(),
+        null,
+        profile: AttendanceExportProfile::AdminAttendance,
+    );
+    expect($builder->primaryRowCount())->toBe(0);
 
     // 2) Admin Daily Recap Export (mode=day on Dec 8)
     $dailyResp = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
@@ -423,15 +447,15 @@ it('exports cross-midnight WIB sessions on their raw attendance_date across all 
     Storage::fake('local');
     $exportRequest = ExportRequest::query()->create([
         'user_id' => $admin->id,
-        'report_type' => 'attendance_admin',
+        'report_type' => 'attendance_daily',
         'title' => 'Async Raw Cross Midnight',
-        'filters' => ['from' => '2026-12-08', 'to' => '2026-12-08'],
+        'filters' => ['mode' => 'day', 'date' => '2026-12-08'],
         'status' => ExportRequestStatus::Queued,
     ]);
     app()->call([new GenerateExportJob($exportRequest->id), 'handle']);
     $exportRequest->refresh();
     $asyncPath = Storage::disk('local')->path($exportRequest->file_path);
-    $asyncRow = xlsxRowByHeading(IOFactory::load($asyncPath)->getSheetByName('Kehadiran'), 2);
+    $asyncRow = xlsxRowByHeading(IOFactory::load($asyncPath)->getSheetByName('RekapHarian'), 2);
     expect($asyncRow['Tanggal Laporan'])->toBe('08/12/2026')
         ->and($asyncRow['Zona Waktu'])->toBe('WIB')
         ->and($asyncRow['Clock In Efektif'])->toBe('23:30:00');

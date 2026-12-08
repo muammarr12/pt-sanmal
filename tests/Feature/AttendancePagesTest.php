@@ -43,7 +43,7 @@ test('guests are redirected from attendance pages to login', function () {
     $this->get(route('riwayat-absensi.index'))->assertRedirect(route('login'));
     $this->get(route('riwayat-absensi.export'))->assertRedirect(route('login'));
     $this->get(route('riwayat-absensi.selfie', 1))->assertRedirect(route('login'));
-    $this->get(route('admin.kehadiran'))->assertRedirect(route('login'));
+    $this->get(route('admin.rekap-harian'))->assertRedirect(route('login'));
 });
 
 test('employees can visit the attendance clock page', function () {
@@ -219,9 +219,8 @@ test('attendance history counts only applied date and direction filters', functi
             && $filters['direction'] === 'asc');
 });
 
-test('saved address snapshots are visible to employees and admins', function () {
+test('saved address snapshots are visible to employees', function () {
     $employee = userWithRole(UserRole::Employee);
-    $admin = userWithRole(UserRole::Admin);
     $address = 'Jl. Contoh No. 10, Makassar, Sulawesi Selatan';
 
     AttendanceRecord::create([
@@ -246,12 +245,6 @@ test('saved address snapshots are visible to employees and admins', function () 
 
     $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
     expect($payload['address'])->toBe($address);
-
-    $this->actingAs($admin)
-        ->get(route('admin.kehadiran'))
-        ->assertOk()
-        ->assertSee(__('Alamat tersimpan:'))
-        ->assertSee($address);
 });
 
 test('attendance history treats zero latitude and longitude as valid coordinates', function () {
@@ -316,25 +309,25 @@ test('employee attendance history details use human labels without technical dia
 test('employees are forbidden from the admin attendance page', function () {
     $this->actingAs(userWithRole(UserRole::Employee));
 
-    $this->get(route('admin.kehadiran'))->assertForbidden();
+    $this->get(route('admin.rekap-harian'))->assertForbidden();
 });
 
 test('admins can visit the admin attendance page', function () {
     $this->actingAs(userWithRole(UserRole::Admin));
 
-    $this->get(route('admin.kehadiran'))
+    $this->get(route('admin.rekap-harian'))
         ->assertOk()
-        ->assertSee(__('Kehadiran Pegawai'));
+        ->assertSee(__('Rekap Kehadiran'));
 });
 
 test('admin attendance filters use a mobile-first responsive grid and full-width controls', function () {
     $this->actingAs(userWithRole(UserRole::Admin));
 
-    $this->get(route('admin.kehadiran'))
+    $this->get(route('admin.rekap-harian'))
         ->assertOk()
-        ->assertSee('grid w-full min-w-0 grid-cols-1 items-end gap-4', false)
+        ->assertSee('grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2', false)
         ->assertSee('w-full min-w-0', false)
-        ->assertSee('w-full sm:w-auto', false);
+        ->assertSee('w-full', false);
 });
 
 test('employees can download only their own private attendance photo', function () {
@@ -486,7 +479,7 @@ test('Flux main is a direct body child on the key admin and employee pages', fun
     $admin = userWithRole(UserRole::Admin);
     $employee = userWithRole(UserRole::Employee);
 
-    foreach ([route('dashboard'), route('admin.rekap-harian'), route('admin.kehadiran')] as $url) {
+    foreach ([route('dashboard'), route('admin.rekap-harian')] as $url) {
         $response = $this->actingAs($admin)->get($url)->assertOk();
         $document = new DOMDocument;
         @$document->loadHTML($response->getContent());
@@ -548,7 +541,7 @@ test('collapsed admin sidebar keeps every navigation item visible as an icon', f
     @$document->loadHTML($response->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(12)
+    expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(11)
         ->and(substr_count($response->getContent(), 'data-test="sidebar-group-separator"'))->toBe(4)
         ->and($response->getContent())->not->toContain('aria-label="Sistem"')
         ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:mx-auto')

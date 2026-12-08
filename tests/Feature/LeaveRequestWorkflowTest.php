@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Livewire\Employee\LeaveRequestsList;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
@@ -312,13 +313,20 @@ it('batches daily attendance status for multiple employees and date range effici
         ->and($batch[$emp2->id]['2026-11-15']['status'])->toBe('no_record');
 });
 
-it('excludes employees with approved leave requests from notYetPresent on admin kehadiran page', function () {
+it('counts approved leave requests under leave status rather than no_record on admin rekap harian page', function () {
     $empUser = createUserWithRole(UserRole::Employee);
     $emp = createEmployeeFor($empUser);
     $admin = createUserWithRole(UserRole::Admin);
     $type = LeaveType::create(['code' => 'izin', 'name' => 'Izin', 'is_active' => true]);
 
     $today = now(RecordAttendance::DEFAULT_TIMEZONE)->toDateString();
+    $emp->update(['joined_at' => $today]);
+    EmploymentPeriod::create([
+        'employee_id' => $emp->id,
+        'started_at' => $today,
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
 
     $emp->leaveRequests()->create([
         'leave_type_id' => $type->id,
@@ -328,10 +336,12 @@ it('excludes employees with approved leave requests from notYetPresent on admin 
         'status' => LeaveRequestStatus::Approved,
     ]);
 
-    Livewire::actingAs($admin)
-        ->test('pages::admin.kehadiran')
+    $component = Livewire::actingAs($admin)
+        ->test('pages::admin.rekap-harian', ['date' => $today])
         ->assertOk()
-        ->assertSet('notYetPresent', fn ($list) => $list->doesntContain('id', $emp->id));
+        ->assertSee('Izin');
+
+    expect($component->instance()->report['metrics']['no_record'])->toBe(0);
 });
 
 it('rejects overlapping leave requests while a previous request is pending or approved', function () {

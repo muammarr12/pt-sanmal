@@ -110,7 +110,7 @@
                                 <h2 id="recent-attendance-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">{{ __('Aktivitas absensi terbaru') }}</h2>
                                 <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Catatan masuk, lembur, dan pulang yang tercatat hari ini') }}</p>
                             </div>
-                            <a href="{{ route('admin.kehadiran', ['dateFrom' => $todayDate, 'dateTo' => $todayDate]) }}" wire:navigate class="sanmal-link shrink-0 text-sm font-semibold">
+                            <a href="{{ route('admin.rekap-harian', ['date' => $todayDate]) }}" wire:navigate class="sanmal-link shrink-0 text-sm font-semibold">
                                 {{ __('Buka daftar') }}
                             </a>
                         </div>

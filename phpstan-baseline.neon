@@ -97,12 +97,6 @@ parameters:
 			path: app/Enums/AttendanceCorrectionStatus.php
 
 		-
-			message: '#^Method App\\Enums\\AttendanceFindingStatus\:\:token\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: app/Enums/AttendanceFindingStatus.php
-
-		-
 			message: '#^Method App\\Enums\\DailyAttendanceStatus\:\:token\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -1646,12 +1640,6 @@ parameters:
 
 		-
 			message: '#^Method Database\\Seeders\\DemoDataSeeder\:\:seedAttendanceCorrections\(\) has parameter \$users with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: database/seeders/DemoDataSeeder.php
-
-		-
-			message: '#^Method Database\\Seeders\\DemoDataSeeder\:\:seedAttendanceFindings\(\) has parameter \$users with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: database/seeders/DemoDataSeeder.php
