@@ -1,0 +1,42 @@
+<?php
+
+use App\Enums\UserRole;
+use App\Models\Employee;
+use App\Models\User;
+
+test('employee shell uses employee dialect and touch targets', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    $response->assertOk()
+        ->assertSee('data-test="sidebar-theme-toggle"', false)
+        ->assertSee('data-test="mobile-theme-toggle"', false)
+        ->assertSee('dialect-employee', false)
+        ->assertSee('aria-label="Toggle sidebar"', false)
+        ->assertSee('min-h-11', false)
+        ->assertSee(__('Beranda'), false)
+        ->assertSee(__('Absensi'), false)
+        ->assertSee(__('Riwayat'), false)
+        ->assertSee(__('Permohonan'), false)
+        ->assertSee(__('Lembur'), false);
+
+    $themeButtons = preg_match_all(
+        '/<button\\b(?=[^>]*data-test="(?:sidebar-theme-toggle|mobile-theme-toggle)")(?=[^>]*min-h-11 min-w-11)[^>]*>/s',
+        $response->getContent(),
+    );
+
+    expect($themeButtons)->toBe(2);
+});
+
+test('admin shell does not use employee dialect', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin])->save();
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    $response->assertOk()
+        ->assertDontSee('dialect-employee', false);
+});

@@ -1,0 +1,37 @@
+<?php
+
+use App\Enums\UserRole;
+use App\Models\Employee;
+use App\Models\User;
+
+test('employee mobile floating dock renders for authenticated employee with tactile feedback and route links', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $this->actingAs($user);
+
+    $response = $this->get(route('dashboard'));
+    $response->assertOk();
+    $response->assertSee('data-test="employee-mobile-dock"', false);
+    $response->assertSee('sanmal-dock', false);
+    $response->assertSee('sanmal-press', false);
+    $response->assertSee(route('absensi'), false);
+    $response->assertSee(route('riwayat-absensi.index'), false);
+    $response->assertSee(route('permohonan.index'), false);
+    $response->assertSee(route('profile.edit'), false);
+});
+
+test('employee layout contains bottom padding compensation for mobile dock', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    $this->actingAs($user);
+
+    $response = $this->get(route('dashboard'));
+    $response->assertOk();
+    $response->assertSee('pb-28 lg:pb-0', false);
+    $response->assertSee('min-h-dvh bg-sanmal-surface-page dark:bg-sanmal-surface-page-dark', false);
+    $response->assertDontSee('min-h-dvh bg-sanmal-surface-sidebar dark:bg-sanmal-surface-page-dark', false);
+});

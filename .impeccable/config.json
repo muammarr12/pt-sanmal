@@ -1,0 +1,38 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "roboto",
+        "createdAt": "2026-11-23T16:45:57.725Z",
+        "reason": "The self-contained architecture report intentionally includes a browser-safe system font stack, including Roboto."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "menlo",
+        "createdAt": "2026-11-23T16:45:57.868Z",
+        "reason": "The architecture report intentionally uses Menlo for inline code and text diagrams; monospaced code typography is distinct from the app type system."
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "architecture-review-report.html"
+        ],
+        "createdAt": "2026-11-23T17:01:41.918Z",
+        "reason": "The report outline progresses from h1 to h2 to h3; this stop finding is a false positive for its valid static-document heading hierarchy."
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "mockups/admin-pengajuan-redesign.html"
+        ],
+        "createdAt": "2026-11-25T07:36:13.566Z",
+        "reason": "project design system SanMal sanctions Plus Jakarta Sans (docs/superpowers/specs/2026-11-24-admin-pengajuan-design-improvement-design.md:55); intentional design-system choice, not an AI-default face"
+      }
+    ]
+  }
+}
