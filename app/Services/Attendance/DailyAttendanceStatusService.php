@@ -3,16 +3,22 @@
 namespace App\Services\Attendance;
 
 use App\Enums\AppTimezone;
+use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\GeoLocationStatus;
 use App\Enums\LeaveRequestStatus;
+use App\Enums\OvertimeApprovalStatus;
+use App\Enums\OvertimeState;
 use App\Enums\TimezoneSource;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\OvertimeRequest;
 use App\Support\Attendance\AttendanceDateFilter;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -22,7 +28,7 @@ class DailyAttendanceStatusService
      * Rekap harian menggabungkan bukti absensi aktual, permohonan yang disetujui,
      * dan koreksi administratif. Service ini tidak membuat event clock-in/out.
      *
-     * @return array{status:string,label:string,events:Collection,leaveRequests:Collection,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}
+     * @return array{status:string,label:string,events:Collection<int, AttendanceRecord>,leaveRequests:Collection<int, LeaveRequest>,overtimeRequests:Collection<int, OvertimeRequest>,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}
      */
     public function forEmployeeDate(Employee $employee, Carbon|string $date): array
     {
@@ -33,11 +39,11 @@ class DailyAttendanceStatusService
     }
 
     /**
-     * Mengambil status harian untuk banyak pegawai dan rentang tanggal sekaligus dalam 3 query tetap (O(1)),
+     * Mengambil status harian untuk banyak pegawai dan rentang tanggal sekaligus dalam 4 query tetap (O(1)),
      * mencegah masalah performa N+1 query.
      *
      * @param  Collection<int, Employee>  $employees
-     * @return array<int, array<string, array{status:string,label:string,events:Collection,leaveRequests:Collection,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}>>
+     * @return array<int, array<string, array{status:string,label:string,events:Collection<int, AttendanceRecord>,leaveRequests:Collection<int, LeaveRequest>,overtimeRequests:Collection<int, OvertimeRequest>,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}>>
      */
     public function forEmployeesDateRange(Collection $employees, Carbon|string $startDate, Carbon|string $endDate, ?string $reportingTimezone = null): array
     {
@@ -66,6 +72,7 @@ class DailyAttendanceStatusService
             ->get();
 
         $eventsByEmployeeAndDate = collect();
+        $clockInAssignedDate = [];
 
         foreach ($rawEvents as $event) {
             $anchor = $event->sessionAnchor;
@@ -79,6 +86,14 @@ class DailyAttendanceStatusService
                 $key = $event->employee_id.'_'.$assignedDate;
                 $eventsByEmployeeAndDate[$key] ??= collect();
                 $eventsByEmployeeAndDate[$key]->push($event);
+
+                $anchorId = $event->type === AttendanceType::ClockIn
+                    ? (int) $event->id
+                    : ($event->session_anchor_id !== null ? (int) $event->session_anchor_id : null);
+
+                if ($anchorId !== null) {
+                    $clockInAssignedDate[$anchorId] = $assignedDate;
+                }
             }
         }
 
@@ -110,6 +125,44 @@ class DailyAttendanceStatusService
             ->get()
             ->keyBy(fn (DailyStatusCorrection $c) => $c->employee_id.'_'.$c->attendance_date->format('Y-m-d'));
 
+        // Query 4: Ambil pengajuan lembur non-batal untuk deteksi anomali
+        $clockInRecordIds = array_keys($clockInAssignedDate);
+        $overtimeRequests = OvertimeRequest::query()
+            ->whereIn('employee_id', $employeeIds)
+            ->where('state', '!=', OvertimeState::Cancelled)
+            ->where(function (Builder $query) use ($start, $end, $clockInRecordIds): void {
+                $query->where(function (Builder $dateQuery) use ($start, $end): void {
+                    $dateQuery->whereDate('session_date', '>=', $start)
+                        ->whereDate('session_date', '<=', $end);
+                });
+
+                if ($clockInRecordIds !== []) {
+                    $query->orWhereIn('clock_in_record_id', $clockInRecordIds);
+                }
+            })
+            ->with(['startRecord.approvedCorrection', 'clockOutRecord.approvedCorrection'])
+            ->get();
+
+        $overtimeByEmployeeAndDate = collect();
+        foreach ($overtimeRequests as $overtime) {
+            $assignedDate = null;
+
+            if ($overtime->clock_in_record_id !== null && isset($clockInAssignedDate[$overtime->clock_in_record_id])) {
+                $assignedDate = $clockInAssignedDate[$overtime->clock_in_record_id];
+            } elseif ($reportingTimezone === null || $overtime->clock_in_record_id === null) {
+                $sessionDate = $overtime->getAttribute('session_date');
+                $assignedDate = $sessionDate instanceof \DateTimeInterface
+                    ? $sessionDate->format('Y-m-d')
+                    : null;
+            }
+
+            if ($assignedDate !== null && $assignedDate >= $start && $assignedDate <= $end) {
+                $key = $overtime->employee_id.'_'.$assignedDate;
+                $overtimeByEmployeeAndDate[$key] ??= collect();
+                $overtimeByEmployeeAndDate[$key]->push($overtime);
+            }
+        }
+
         $result = [];
         $carbonStart = Carbon::parse($start);
         $carbonEnd = Carbon::parse($end);
@@ -124,12 +177,20 @@ class DailyAttendanceStatusService
 
                 $events = $eventsByEmployeeAndDate->get($key) ?? collect();
                 $correction = $correctionsByEmployeeAndDate->get($key);
+                $relevantOvertime = ($overtimeByEmployeeAndDate->get($key) ?? collect())->values();
 
                 $relevantLeaves = $employeeLeaves->filter(
                     fn (LeaveRequest $l) => $l->start_date->toDateString() <= $dayStr && $l->end_date->toDateString() >= $dayStr
                 )->values();
 
-                $result[$employee->id][$dayStr] = $this->resolveStatus($events, $relevantLeaves, $correction, $dayStr);
+                $result[$employee->id][$dayStr] = $this->resolveStatus(
+                    $events,
+                    $relevantLeaves,
+                    $correction,
+                    $dayStr,
+                    null,
+                    $relevantOvertime,
+                );
             }
         }
 
@@ -141,10 +202,22 @@ class DailyAttendanceStatusService
      *
      * @param  Collection<int, AttendanceRecord>  $events
      * @param  Collection<int, LeaveRequest>  $leaveRequests
-     * @return array{status:string,label:string,events:Collection,leaveRequests:Collection,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}
+     * @param  Collection<int, OvertimeRequest>|null  $overtimeRequests
+     * @return array{status:string,label:string,events:Collection<int, AttendanceRecord>,leaveRequests:Collection<int, LeaveRequest>,overtimeRequests:Collection<int, OvertimeRequest>,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}
      */
-    public function resolveStatus(Collection $events, Collection $leaveRequests, ?DailyStatusCorrection $correction, ?string $date = null, \DateTimeInterface|string|null $asOf = null): array
-    {
+    public function resolveStatus(
+        Collection $events,
+        Collection $leaveRequests,
+        ?DailyStatusCorrection $correction,
+        ?string $date = null,
+        \DateTimeInterface|string|null $asOf = null,
+        ?Collection $overtimeRequests = null,
+    ): array {
+        $passedOvertime = ($overtimeRequests ?? collect())->values();
+        $activeNonCancelledOvertime = $passedOvertime->filter(
+            fn (OvertimeRequest $overtime): bool => $overtime->state !== OvertimeState::Cancelled,
+        )->values();
+
         // Koreksi dibuat secara eksplisit oleh admin dan berisi alasan; ini adalah
         // keputusan final untuk hari tersebut, bukan event absensi buatan.
         if ($correction) {
@@ -157,6 +230,7 @@ class DailyAttendanceStatusService
                 'label' => $status->label(),
                 'events' => $events,
                 'leaveRequests' => $leaveRequests,
+                'overtimeRequests' => $passedOvertime,
                 'correction' => $correction,
                 'needs_review' => false,
                 'reason' => $correction->reason,
@@ -175,6 +249,7 @@ class DailyAttendanceStatusService
                 $leaveRequests,
                 null,
                 'Bukti GPS pada salah satu event sesi tidak tersedia atau tidak terverifikasi. Riwayat perlu ditinjau admin.',
+                $passedOvertime,
             );
         }
 
@@ -183,11 +258,23 @@ class DailyAttendanceStatusService
         )->unique();
 
         if ($leaveStatuses->count() > 1) {
-            return $this->reviewResult($events, $leaveRequests, null, 'Terdapat permohonan dengan jenis status berbeda yang disetujui pada tanggal ini.');
+            return $this->reviewResult(
+                $events,
+                $leaveRequests,
+                null,
+                'Terdapat permohonan dengan jenis status berbeda yang disetujui pada tanggal ini.',
+                $passedOvertime,
+            );
         }
 
         if ($leaveRequests->isNotEmpty() && $events->isNotEmpty()) {
-            return $this->reviewResult($events, $leaveRequests, null, 'Terdapat absensi aktual dan permohonan yang disetujui pada tanggal yang sama.');
+            return $this->reviewResult(
+                $events,
+                $leaveRequests,
+                null,
+                'Terdapat absensi aktual dan permohonan yang disetujui pada tanggal yang sama.',
+                $passedOvertime,
+            );
         }
 
         if ($leaveRequests->isNotEmpty()) {
@@ -199,6 +286,7 @@ class DailyAttendanceStatusService
                 'label' => $status->label(),
                 'events' => $events,
                 'leaveRequests' => $leaveRequests,
+                'overtimeRequests' => $passedOvertime,
                 'correction' => null,
                 'needs_review' => false,
                 'reason' => null,
@@ -206,6 +294,11 @@ class DailyAttendanceStatusService
         }
 
         if ($events->isEmpty()) {
+            $overtimeAnomalyReason = $this->overtimeAnomalyReason($activeNonCancelledOvertime);
+            if ($overtimeAnomalyReason !== null) {
+                return $this->reviewResult($events, $leaveRequests, null, $overtimeAnomalyReason, $passedOvertime);
+            }
+
             $status = DailyAttendanceStatus::NoRecord;
 
             return [
@@ -213,6 +306,7 @@ class DailyAttendanceStatusService
                 'label' => $status->label(),
                 'events' => $events,
                 'leaveRequests' => $leaveRequests,
+                'overtimeRequests' => $passedOvertime,
                 'correction' => null,
                 'needs_review' => false,
                 'reason' => null,
@@ -226,14 +320,26 @@ class DailyAttendanceStatusService
         });
 
         if ($unanchoredEvents) {
-            return $this->reviewResult($events, $leaveRequests, null, 'Terdapat event sesi lama yang belum dapat dipasangkan dengan Clock In secara pasti.');
+            return $this->reviewResult(
+                $events,
+                $leaveRequests,
+                null,
+                'Terdapat event sesi lama yang belum dapat dipasangkan dengan Clock In secara pasti.',
+                $passedOvertime,
+            );
         }
 
         $clockInCount = $events->filter(fn (AttendanceRecord $event) => $event->type->value === 'clock_in')->count();
         $clockOutCount = $events->filter(fn (AttendanceRecord $event) => $event->type->value === 'clock_out')->count();
 
         if ($clockInCount === 0 && $clockOutCount > 0) {
-            return $this->reviewResult($events, $leaveRequests, null, 'Ditemukan event tanpa Clock In anchor yang dapat diverifikasi.');
+            return $this->reviewResult(
+                $events,
+                $leaveRequests,
+                null,
+                'Ditemukan event tanpa Clock In anchor yang dapat diverifikasi.',
+                $passedOvertime,
+            );
         }
 
         if ($clockInCount > 1 || $clockOutCount > 1) {
@@ -242,6 +348,7 @@ class DailyAttendanceStatusService
                 $leaveRequests,
                 null,
                 'Ditemukan lebih dari satu event Clock In atau Clock Out pada tanggal sesi ini. Riwayat perlu ditinjau admin.',
+                $passedOvertime,
             );
         }
 
@@ -250,6 +357,7 @@ class DailyAttendanceStatusService
 
         if ($hasIn && ! $hasOut) {
             $clockInRecord = $events->first(fn (AttendanceRecord $event) => $event->type->value === 'clock_in');
+            $sessionTimezone = $clockInRecord?->timezone ?: (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
             $eventDate = null;
             if ($clockInRecord) {
                 if ($clockInRecord->relationLoaded('approvedCorrection') && $clockInRecord->approvedCorrection?->attendance_date) {
@@ -259,13 +367,13 @@ class DailyAttendanceStatusService
                         ? $clockInRecord->attendance_date->format('Y-m-d')
                         : (string) $clockInRecord->attendance_date;
                 } elseif ($clockInRecord->recorded_at) {
-                    $eventDate = $clockInRecord->recorded_at instanceof \DateTimeInterface
-                        ? $clockInRecord->recorded_at->format('Y-m-d')
-                        : (string) $clockInRecord->recorded_at;
+                    $eventDate = Carbon::parse($clockInRecord->recorded_at)->setTimezone($sessionTimezone)->format('Y-m-d');
                 }
             }
-            $reportingTimezone = config('sanmal.reporting_timezone', AppTimezone::Wita->value);
-            $currentDay = ($asOf ? Carbon::parse($asOf)->setTimezone($reportingTimezone) : now($reportingTimezone))->toDateString();
+            $referenceNow = $asOf
+                ? Carbon::parse($asOf)->setTimezone($sessionTimezone)
+                : now($sessionTimezone);
+            $currentDay = $referenceNow->toDateString();
             $isToday = $date !== null ? $date === $currentDay : ($eventDate !== null && $eventDate === $currentDay);
 
             if (! $isToday) {
@@ -274,6 +382,19 @@ class DailyAttendanceStatusService
                     $leaveRequests,
                     null,
                     'Pegawai melakukan Clock In tetapi belum Clock Out. Riwayat perlu ditinjau admin.',
+                    $passedOvertime,
+                );
+            }
+
+            $openThresholdHours = (int) config('attendance.open_session_threshold_hours', 12);
+            $clockInAt = $clockInRecord?->effectiveRecordedAt();
+            if ($clockInAt !== null && $clockInAt->diffInMinutes($referenceNow, false) > $openThresholdHours * 60) {
+                return $this->reviewResult(
+                    $events,
+                    $leaveRequests,
+                    null,
+                    'Sesi absensi terbuka melebihi '.$openThresholdHours.' jam dan belum Clock Out. Riwayat perlu ditinjau admin.',
+                    $passedOvertime,
                 );
             }
         }
@@ -281,16 +402,61 @@ class DailyAttendanceStatusService
         if ($hasIn && $hasOut) {
             $clockIn = $events->first(fn (AttendanceRecord $event) => $event->type->value === 'clock_in');
             $clockOut = $events->first(fn (AttendanceRecord $event) => $event->type->value === 'clock_out');
+            $clockInAt = $clockIn?->effectiveRecordedAt();
+            $clockOutAt = $clockOut?->effectiveRecordedAt();
 
-            if (! $clockIn->effectiveRecordedAt() || ! $clockOut->effectiveRecordedAt()
-                || $clockOut->effectiveRecordedAt()->lte($clockIn->effectiveRecordedAt())) {
+            if (! $clockInAt || ! $clockOutAt || $clockOutAt->lte($clockInAt)) {
                 return $this->reviewResult(
                     $events,
                     $leaveRequests,
                     null,
                     'Waktu Clock Out tidak lebih akhir dari Clock In. Riwayat perlu ditinjau admin.',
+                    $passedOvertime,
                 );
             }
+
+            $durationMinutes = $clockInAt->diffInMinutes($clockOutAt);
+            $minSessionMinutes = (int) config('attendance.min_session_duration_minutes', 60);
+            if ($durationMinutes < $minSessionMinutes) {
+                return $this->reviewResult(
+                    $events,
+                    $leaveRequests,
+                    null,
+                    'Durasi kerja kurang dari '.$minSessionMinutes.' menit. Riwayat perlu ditinjau admin.',
+                    $passedOvertime,
+                );
+            }
+
+            $activeOvertimes = $activeNonCancelledOvertime->filter(
+                fn (OvertimeRequest $overtime): bool => $overtime->approval_status !== OvertimeApprovalStatus::Rejected,
+            );
+            $maxRegularHours = (int) config('attendance.max_regular_session_hours', 10);
+            $maxOvertimeSessionHours = (int) config('attendance.max_overtime_session_hours', 16);
+
+            if ($activeOvertimes->isEmpty() && $durationMinutes > $maxRegularHours * 60) {
+                return $this->reviewResult(
+                    $events,
+                    $leaveRequests,
+                    null,
+                    'Durasi kerja melebihi '.$maxRegularHours.' jam tanpa lembur aktif. Riwayat perlu ditinjau admin.',
+                    $passedOvertime,
+                );
+            }
+
+            if ($activeOvertimes->isNotEmpty() && $durationMinutes > $maxOvertimeSessionHours * 60) {
+                return $this->reviewResult(
+                    $events,
+                    $leaveRequests,
+                    null,
+                    'Durasi total sesi kerja melebihi '.$maxOvertimeSessionHours.' jam. Riwayat perlu ditinjau admin.',
+                    $passedOvertime,
+                );
+            }
+        }
+
+        $overtimeAnomalyReason = $this->overtimeAnomalyReason($activeNonCancelledOvertime);
+        if ($overtimeAnomalyReason !== null) {
+            return $this->reviewResult($events, $leaveRequests, null, $overtimeAnomalyReason, $passedOvertime);
         }
 
         $status = $hasIn && $hasOut ? DailyAttendanceStatus::Present : DailyAttendanceStatus::Incomplete;
@@ -300,19 +466,82 @@ class DailyAttendanceStatusService
             'label' => $status->label(),
             'events' => $events,
             'leaveRequests' => $leaveRequests,
+            'overtimeRequests' => $passedOvertime,
             'correction' => null,
             'needs_review' => false,
             'reason' => null,
         ];
     }
 
-    private function reviewResult(Collection $events, Collection $leaveRequests, ?DailyStatusCorrection $correction, string $reason): array
+    /**
+     * @param  Collection<int, OvertimeRequest>  $overtimes
+     */
+    private function overtimeAnomalyReason(Collection $overtimes): ?string
     {
+        $maxOvertimeHours = (int) config('attendance.max_overtime_duration_hours', 4);
+        $maxOvertimeMinutes = $maxOvertimeHours * 60;
+
+        foreach ($overtimes as $overtime) {
+            if ($overtime->state === OvertimeState::NeedsReview) {
+                return 'Terdapat lembur yang memerlukan peninjauan admin sebelum sesi dapat disetujui.';
+            }
+
+            if ($overtime->clock_out_record_id !== null && $overtime->approval_status === OvertimeApprovalStatus::Pending) {
+                return 'Terdapat lembur yang telah selesai tetapi masih menunggu persetujuan admin.';
+            }
+
+            if ($overtime->clock_out_record_id !== null) {
+                $durationMinutes = $this->overtimeDurationMinutes($overtime);
+
+                if (
+                    $durationMinutes !== null
+                    && $durationMinutes > $maxOvertimeMinutes
+                    && ($overtime->state !== OvertimeState::Completed || $overtime->approval_status !== OvertimeApprovalStatus::Approved)
+                ) {
+                    return 'Durasi lembur melebihi '.$maxOvertimeHours.' jam dan belum dikonfirmasi selesai/disetujui admin.';
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function overtimeDurationMinutes(OvertimeRequest $overtime): ?float
+    {
+        $start = $overtime->getAttribute('final_start_at');
+        $end = $overtime->getAttribute('final_end_at');
+
+        if ((! $start instanceof CarbonInterface || ! $end instanceof CarbonInterface) && $overtime->relationLoaded('startRecord') && $overtime->relationLoaded('clockOutRecord')) {
+            $start = $overtime->startRecord?->effectiveRecordedAt();
+            $end = $overtime->clockOutRecord?->effectiveRecordedAt();
+        }
+
+        if (! $start instanceof CarbonInterface || ! $end instanceof CarbonInterface || $end->lte($start)) {
+            return null;
+        }
+
+        return $start->diffInMinutes($end);
+    }
+
+    /**
+     * @param  Collection<int, AttendanceRecord>  $events
+     * @param  Collection<int, LeaveRequest>  $leaveRequests
+     * @param  Collection<int, OvertimeRequest>|null  $overtimeRequests
+     * @return array{status:string,label:string,events:Collection<int, AttendanceRecord>,leaveRequests:Collection<int, LeaveRequest>,overtimeRequests:Collection<int, OvertimeRequest>,correction:?DailyStatusCorrection,needs_review:bool,reason:?string}
+     */
+    private function reviewResult(
+        Collection $events,
+        Collection $leaveRequests,
+        ?DailyStatusCorrection $correction,
+        string $reason,
+        ?Collection $overtimeRequests = null,
+    ): array {
         return [
             'status' => DailyAttendanceStatus::NeedsReview->value,
             'label' => DailyAttendanceStatus::NeedsReview->label(),
             'events' => $events,
             'leaveRequests' => $leaveRequests,
+            'overtimeRequests' => $overtimeRequests ?? collect(),
             'correction' => $correction,
             'needs_review' => true,
             'reason' => $reason,

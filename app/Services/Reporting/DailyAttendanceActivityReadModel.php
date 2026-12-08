@@ -49,8 +49,7 @@ class DailyAttendanceActivityReadModel
      *         is_actionable: bool
      *     }>,
      *     activity_count: int,
-     *     actionable_count: int,
-     *     needs_attention: bool
+     *     actionable_count: int
      * }>
      */
     public function forEmployeesDate(
@@ -300,7 +299,6 @@ class DailyAttendanceActivityReadModel
                 'items' => $items,
                 'activity_count' => $activityCount,
                 'actionable_count' => $actionableCount,
-                'needs_attention' => $actionableCount > 0,
             ];
         }
 

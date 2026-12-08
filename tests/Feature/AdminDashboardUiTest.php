@@ -1,19 +1,37 @@
 <?php
 
+use App\Enums\AttendanceType;
 use App\Enums\UserRole;
+use App\Enums\WorkType;
+use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\User;
+use Carbon\Carbon;
 
 test('admin dashboard renders operational overview and triage queue', function () {
+    $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Asia/Makassar'));
+
     $admin = User::factory()->create();
     $admin->forceFill(['role' => UserRole::Admin])->save();
 
     $employeeUser = User::factory()->create(['name' => 'Rina Kalibrasi']);
     $employeeUser->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
-    Employee::create([
+    $employee = Employee::create([
         'user_id' => $employeeUser->id,
         'employee_number' => 'SM-021',
         'position' => 'technician',
+        'joined_at' => '2026-11-01',
+    ]);
+
+    AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-09 08:00:00', 'Asia/Makassar')->utc(),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'manual',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-09',
     ]);
 
     $this->actingAs($admin);
@@ -29,7 +47,8 @@ test('admin dashboard renders operational overview and triage queue', function (
     $response->assertDontSee(__('Koreksi absensi menunggu'));
     $response->assertSee(__('Reset kata sandi menunggu'));
     $response->assertSee(__('Izin / Cuti / Sakit'));
-    $response->assertSee(__('Perlu perhatian hari ini'));
+    $response->assertSee(__('Perlu ditinjau (bulan ini)'));
+    $response->assertDontSee(__('Perlu perhatian hari ini'));
     $response->assertSee('Rina Kalibrasi');
     $response->assertSee('SM-021');
     $response->assertSee('Teknisi');

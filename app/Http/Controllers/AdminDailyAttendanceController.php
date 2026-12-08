@@ -104,7 +104,6 @@ class AdminDailyAttendanceController extends Controller
             'date' => ['nullable', 'date_format:Y-m-d'],
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'in:present,incomplete,permission,sick,leave,absent,needs_review,no_record'],
-            'activity' => ['nullable', 'in:all,needs_attention'],
             'month' => ['nullable', 'date_format:Y-m'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
@@ -120,7 +119,7 @@ class AdminDailyAttendanceController extends Controller
             $start = Carbon::parse($date, $timezone)->startOfDay();
             $end = $start->copy();
 
-            $report = $reportQuery->build($date, $validated['search'] ?? null, $validated['status'] ?? null, $validated['activity'] ?? 'all');
+            $report = $reportQuery->build($date, $validated['search'] ?? null, $validated['status'] ?? null);
             $employeeIds = $report['rows']->pluck('employee.id')->all();
         } elseif (filled($validated['from'] ?? null)) {
             $start = Carbon::parse($validated['from'], $timezone)->startOfDay();

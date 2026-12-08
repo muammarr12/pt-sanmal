@@ -1,24 +1,17 @@
 <?php
 
-use App\Enums\AttendanceFindingPriority;
-use App\Enums\AttendanceFindingStatus;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
-use App\Enums\OvertimeApprovalStatus;
-use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
-use App\Models\AttendanceFinding;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use App\Models\OvertimeRequest;
 use App\Models\User;
-use App\Services\Attendance\DailyAttendanceAttentionService;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -83,66 +76,16 @@ it('defaults the report date in WITA and restores filters from the query string'
     Livewire::withQueryParams([
         'q' => 'Pegawai URL Filter',
         'status' => DailyAttendanceStatus::Present->value,
-        'activity' => 'needs_attention',
     ])
         ->test('pages::admin.rekap-harian')
         ->assertSet('date', '2026-11-11')
         ->assertSet('search', 'Pegawai URL Filter')
-        ->assertSet('status', DailyAttendanceStatus::Present->value)
-        ->assertSet('activity', 'needs_attention');
+        ->assertSet('status', DailyAttendanceStatus::Present->value);
 });
 
-it('returns unique employee IDs across pending leave, overtime, and finding activities', function () {
-    $employee = dailyReportEmployee('Pegawai Dengan Banyak Aktivitas');
-    $otherEmployee = dailyReportEmployee('Pegawai Aktivitas Tunggal');
-    $leaveType = LeaveType::query()->create([
-        'code' => 'cuti',
-        'name' => 'Cuti',
-        'is_active' => true,
-    ]);
-
-    dailyReportPendingLeave($employee, $leaveType, '2026-11-10');
-    dailyReportPendingLeave($otherEmployee, $leaveType, '2026-11-10');
-
-    OvertimeRequest::query()->create([
-        'employee_id' => $employee->id,
-        'session_date' => '2026-11-10',
-        'scheduled_start_at' => '2026-11-10 10:00:00',
-        'timezone' => 'Asia/Makassar',
-        'state' => OvertimeState::Scheduled,
-        'approval_status' => OvertimeApprovalStatus::Pending,
-    ]);
-
-    $anchor = AttendanceRecord::query()->create([
-        'employee_id' => $employee->id,
-        'type' => AttendanceType::ClockIn,
-        'work_type' => WorkType::Office,
-        'recorded_at' => '2026-11-10 00:00:00',
-        'timezone' => 'Asia/Makassar',
-        'attendance_date' => '2026-11-10',
-    ]);
-
-    AttendanceFinding::query()->create([
-        'employee_id' => $employee->id,
-        'session_anchor_id' => $anchor->id,
-        'rule_key' => 'open_session_threshold',
-        'rule_version' => 1,
-        'context_date' => '2026-11-10',
-        'priority' => AttendanceFindingPriority::Normal,
-        'status' => AttendanceFindingStatus::Open,
-        'first_detected_at' => '2026-11-10 12:00:00',
-        'last_detected_at' => '2026-11-10 12:00:00',
-    ]);
-
-    $ids = app(DailyAttendanceAttentionService::class)
-        ->employeeIdsForDate(collect([$employee, $otherEmployee]), '2026-11-10');
-
-    expect($ids)->toBe([$employee->id, $otherEmployee->id]);
-});
-
-it('keeps attendance status separate from actionable activity and counts each employee once', function () {
+it('keeps attendance status separate from daily activity timeline and counts each employee once', function () {
     $admin = dailyReportAdmin();
-    $employee = dailyReportEmployee('Pegawai Hadir Perlu Perhatian');
+    $employee = dailyReportEmployee('Pegawai Hadir Dengan Aktivitas');
     $otherEmployee = dailyReportEmployee('Pegawai Belum Ada Catatan');
     $leaveType = LeaveType::query()->create([
         'code' => 'izin',
@@ -160,32 +103,23 @@ it('keeps attendance status separate from actionable activity and counts each em
 
     dailyReportPendingLeave($employee, $leaveType, '2026-11-10');
 
-    OvertimeRequest::query()->create([
-        'employee_id' => $employee->id,
-        'session_date' => '2026-11-10',
-        'scheduled_start_at' => '2026-11-10 10:00:00',
-        'timezone' => 'Asia/Makassar',
-        'state' => OvertimeState::Scheduled,
-        'approval_status' => OvertimeApprovalStatus::Pending,
-    ]);
-
     $report = app(DailyAttendanceReportQueryService::class)->build(
         date: '2026-11-10',
         search: null,
         status: null,
-        activity: 'all',
     );
+
+    $employeeRow = $report['rows']->firstWhere('employee.id', $employee->id);
 
     expect($report['metrics'])->toBe([
         'total' => 2,
         'present' => 1,
-        'needs_attention' => 1,
+        'needs_review' => 0,
         'no_record' => 1,
     ])
-        ->and($report['rows']->firstWhere('employee.id', $employee->id)['daily']['status'])
-        ->toBe(DailyAttendanceStatus::Present->value)
-        ->and($report['rows']->firstWhere('employee.id', $employee->id)['needs_attention'])
-        ->toBeTrue();
+        ->and($employeeRow['daily']['status'])->toBe(DailyAttendanceStatus::Present->value)
+        ->and($employeeRow['activity']['activity_count'])->toBe(2)
+        ->and($employeeRow)->not->toHaveKeys(['needs_attention', 'attention_count']);
 });
 
 it('applies employee name and attendance status filters before calculating KPIs', function () {
@@ -205,13 +139,12 @@ it('applies employee name and attendance status filters before calculating KPIs'
         date: '2026-11-10',
         search: 'Target Filter',
         status: DailyAttendanceStatus::Present->value,
-        activity: 'all',
     );
 
     expect($report['metrics'])->toBe([
         'total' => 1,
         'present' => 1,
-        'needs_attention' => 0,
+        'needs_review' => 0,
         'no_record' => 0,
     ])
         ->and($report['rows'])->toHaveCount(1)
@@ -219,20 +152,29 @@ it('applies employee name and attendance status filters before calculating KPIs'
 });
 
 it('counts KPIs across the complete filtered employee set before pagination', function () {
-    $leaveType = LeaveType::query()->create([
-        'code' => 'sakit',
-        'name' => 'Sakit',
-        'is_active' => true,
-    ]);
-
-    $employees = collect();
-
     foreach (range(1, 51) as $number) {
         $employee = dailyReportEmployee('Pegawai KPI '.$number);
-        $employees->push($employee);
 
         if ($number === 1) {
-            dailyReportPendingLeave($employee, $leaveType, '2026-11-10');
+            $clockIn = AttendanceRecord::query()->create([
+                'employee_id' => $employee->id,
+                'type' => AttendanceType::ClockIn,
+                'work_type' => WorkType::Office,
+                'recorded_at' => '2026-11-10 00:00:00',
+                'timezone' => 'Asia/Makassar',
+                'location_status' => 'captured',
+                'attendance_date' => '2026-11-10',
+            ]);
+            AttendanceRecord::query()->create([
+                'employee_id' => $employee->id,
+                'session_anchor_id' => $clockIn->id,
+                'type' => AttendanceType::ClockOut,
+                'work_type' => WorkType::Office,
+                'recorded_at' => '2026-11-10 00:30:00',
+                'timezone' => 'Asia/Makassar',
+                'location_status' => 'captured',
+                'attendance_date' => '2026-11-10',
+            ]);
         }
     }
 
@@ -240,15 +182,14 @@ it('counts KPIs across the complete filtered employee set before pagination', fu
         date: '2026-11-10',
         search: null,
         status: null,
-        activity: 'all',
     );
 
     expect($report['rows'])->toHaveCount(51)
         ->and($report['metrics'])->toBe([
             'total' => 51,
             'present' => 0,
-            'needs_attention' => 1,
-            'no_record' => 51,
+            'needs_review' => 1,
+            'no_record' => 50,
         ]);
 });
 
@@ -269,13 +210,12 @@ it('does not count an explicit absent correction as no-record attendance', funct
         date: '2026-11-10',
         search: null,
         status: null,
-        activity: 'all',
     );
 
     expect($report['metrics'])->toBe([
         'total' => 2,
         'present' => 0,
-        'needs_attention' => 0,
+        'needs_review' => 0,
         'no_record' => 1,
     ]);
 });
@@ -287,49 +227,52 @@ it('returns an empty report when no employees match the search', function () {
         date: '2026-11-10',
         search: 'Nama Tidak Ada',
         status: null,
-        activity: 'all',
     );
 
     expect($report['rows'])->toBeEmpty()
         ->and($report['metrics'])->toBe([
             'total' => 0,
             'present' => 0,
-            'needs_attention' => 0,
+            'needs_review' => 0,
             'no_record' => 0,
         ]);
 });
 
-it('filters the employee set to actionable activity without changing the attendance status dimension', function () {
+it('filters the employee set by needs_review status accurately', function () {
     $admin = dailyReportAdmin();
-    $employee = dailyReportEmployee('Pegawai Dengan Perhatian');
-    $otherEmployee = dailyReportEmployee('Pegawai Tanpa Perhatian');
-    $leaveType = LeaveType::query()->create([
-        'code' => 'izin-khusus',
-        'name' => 'Izin Khusus',
-        'is_active' => true,
-    ]);
+    $reviewEmployee = dailyReportEmployee('Pegawai Perlu Ditinjau');
+    $presentEmployee = dailyReportEmployee('Pegawai Hadir');
 
     DailyStatusCorrection::query()->create([
-        'employee_id' => $employee->id,
+        'employee_id' => $presentEmployee->id,
         'attendance_date' => '2026-11-10',
         'status' => DailyAttendanceStatus::Present,
         'reason' => 'Status hadir dikonfirmasi admin.',
         'created_by' => $admin->id,
     ]);
 
-    dailyReportPendingLeave($employee, $leaveType, '2026-11-10');
+    AttendanceRecord::query()->create([
+        'employee_id' => $reviewEmployee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 08:00:00',
+        'timezone' => 'Asia/Makassar',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    Carbon::setTestNow(Carbon::parse('2026-11-11 08:00:00', 'Asia/Makassar'));
 
     $report = app(DailyAttendanceReportQueryService::class)->build(
         date: '2026-11-10',
         search: null,
-        status: null,
-        activity: 'needs_attention',
+        status: DailyAttendanceStatus::NeedsReview->value,
     );
 
     expect($report['rows'])->toHaveCount(1)
-        ->and($report['rows']->first()['employee']->id)->toBe($employee->id)
-        ->and($report['rows']->first()['daily']['status'])->toBe(DailyAttendanceStatus::Present->value)
-        ->and($report['metrics']['needs_attention'])->toBe(1);
+        ->and($report['rows']->first()['employee']->id)->toBe($reviewEmployee->id)
+        ->and($report['rows']->first()['daily']['status'])->toBe(DailyAttendanceStatus::NeedsReview->value)
+        ->and($report['metrics']['needs_review'])->toBe(1);
 });
 
 it('excludes employees with roster data gap from the active list and logs a warning', function () {
@@ -347,7 +290,6 @@ it('excludes employees with roster data gap from the active list and logs a warn
         date: '2026-11-10',
         search: null,
         status: null,
-        activity: 'all',
     );
 
     expect($report['rows'])->toHaveCount(1)
@@ -355,7 +297,7 @@ it('excludes employees with roster data gap from the active list and logs a warn
         ->and($report['metrics']['total'])->toBe(1);
 });
 
-it('counts needs_review rows as needing attention', function () {
+it('counts needs_review rows in the needs_review metric', function () {
     $employee = dailyReportEmployee('Pegawai Perlu Ditinjau');
 
     AttendanceRecord::query()->create([
@@ -372,15 +314,63 @@ it('counts needs_review rows as needing attention', function () {
     $report = app(DailyAttendanceReportQueryService::class)->build(
         date: '2026-11-10',
         search: null,
-        status: null,
-        activity: 'needs_attention',
+        status: DailyAttendanceStatus::NeedsReview->value,
     );
 
     $row = $report['rows']->firstWhere('employee.id', $employee->id);
 
     expect($row)->not->toBeNull()
         ->and($row['daily']['status'])->toBe(DailyAttendanceStatus::NeedsReview->value)
-        ->and($row['needs_attention'])->toBeTrue()
-        ->and($row['attention_count'])->toBe(1)
-        ->and($report['metrics']['needs_attention'])->toBe(1);
+        ->and($row)->not->toHaveKeys(['needs_attention', 'attention_count'])
+        ->and($report['metrics']['needs_review'])->toBe(1);
+});
+
+it('renders Perlu ditinjau metric and omits Perlu perhatian and the activity filter on rekap-harian', function () {
+    $admin = dailyReportAdmin();
+    $employee = dailyReportEmployee('Pegawai Sesi Singkat');
+
+    $clockIn = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 00:00:00',
+        'timezone' => 'Asia/Makassar',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 00:45:00',
+        'timezone' => 'Asia/Makassar',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    $report = app(DailyAttendanceReportQueryService::class)->build(
+        date: '2026-11-10',
+        search: null,
+        status: DailyAttendanceStatus::NeedsReview->value,
+    );
+
+    expect($report['metrics'])->toBe([
+        'total' => 1,
+        'present' => 0,
+        'needs_review' => 1,
+        'no_record' => 0,
+    ]);
+
+    $html = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-11-10'])
+        ->test('pages::admin.rekap-harian')
+        ->assertSee('Perlu ditinjau')
+        ->assertDontSee('Perlu perhatian')
+        ->assertDontSee('perlu perhatian')
+        ->assertDontSee('daily-attendance-activity')
+        ->html();
+
+    expect($html)->not->toContain('wire:model.live="activity"');
 });

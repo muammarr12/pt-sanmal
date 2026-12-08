@@ -164,46 +164,54 @@
                     </x-ui.card>
                 </section>
 
-                <section aria-labelledby="attention-employees-heading" class="min-w-0">
+                <section aria-labelledby="needs-review-heading" class="min-w-0">
                     <x-ui.card padding="p-0" class="overflow-hidden rounded-xl border border-sanmal-border dark:border-sanmal-border-dark">
                         <div class="flex items-center justify-between gap-3 border-b border-sanmal-border px-5 py-4 dark:border-sanmal-border-dark">
                             <div class="min-w-0">
-                                <h2 id="attention-employees-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">{{ __('Perlu perhatian hari ini') }}</h2>
-                                <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Belum lengkap, perlu tinjau, atau belum absen') }}</p>
+                                <h2 id="needs-review-heading" class="text-base font-semibold tracking-tight text-[var(--sanmal-text-primary)]">{{ __('Perlu ditinjau (bulan ini)') }}</h2>
+                                <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Anomali absensi dan lembur yang perlu tinjauan admin') }}</p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-sanmal-neutral-surface px-2.5 py-0.5 text-xs font-medium sanmal-numeric text-[var(--sanmal-text-secondary)]">
-                                {{ $attentionTotal ?? 0 }}
+                            <span class="shrink-0 rounded-full bg-sanmal-warning-surface px-2.5 py-0.5 text-xs font-medium sanmal-numeric text-sanmal-warning-text">
+                                {{ $needsReviewCount ?? 0 }}
                             </span>
                         </div>
 
                         <div class="divide-y divide-sanmal-border dark:divide-sanmal-border-dark">
-                            @forelse (($attentionEmployees ?? collect()) as $item)
+                            @forelse (($needsReviewItems ?? collect()) as $item)
                                 <a
-                                    href="{{ route('admin.pegawai.show', $item['employee']) }}"
+                                    href="{{ route('admin.rekap-harian', ['date' => $item['date'], 'status' => 'needs_review']) }}"
                                     wire:navigate
-                                    class="group flex min-w-0 items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
+                                    class="group flex min-w-0 items-start justify-between gap-3 px-5 py-3 transition-colors hover:bg-sanmal-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] motion-reduce:transition-none"
                                 >
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate text-sm font-semibold text-[var(--sanmal-text-primary)]">{{ $item['name'] }}</p>
                                         <p class="mt-0.5 truncate text-xs text-[var(--sanmal-text-muted)]">
                                             {{ implode(' · ', array_filter([$item['employeeNumber'], $item['position']])) ?: __('Pegawai aktif') }}
                                         </p>
+                                        @if (filled($item['reason'] ?? null))
+                                            <p class="mt-1 line-clamp-2 text-xs text-[var(--sanmal-text-secondary)]">
+                                                {{ $item['reason'] }}
+                                            </p>
+                                        @endif
                                     </div>
-                                    <x-ui.status-badge :status="$item['status']" size="sm" class="shrink-0" />
+                                    <div class="flex shrink-0 flex-col items-end gap-1">
+                                        <x-ui.badge size="sm" color="warning" class="sanmal-numeric">{{ $item['dateLabel'] }}</x-ui.badge>
+                                        <x-ui.status-badge :status="$item['status']" size="sm" />
+                                    </div>
                                 </a>
                             @empty
-                                <x-ui.empty-state flat icon="check-circle" :title="__('Semua pegawai terpantau.')" class="py-10">
-                                    {{ __('Tidak ada pegawai dengan status belum lengkap atau perlu ditinjau hari ini.') }}
+                                <x-ui.empty-state flat icon="check-circle" :title="__('Tidak ada catatan perlu ditinjau.')" class="py-10">
+                                    {{ __('Semua catatan kehadiran bulan ini telah terverifikasi atau masih berjalan normal.') }}
                                 </x-ui.empty-state>
                             @endforelse
                         </div>
 
-                        @if (($attentionTotal ?? 0) > 0)
+                        @if (($needsReviewCount ?? 0) > 0)
                             <div class="flex items-center justify-between gap-2 border-t border-sanmal-border bg-sanmal-surface-primary px-5 py-3 text-xs dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark/60">
                                 <span class="sanmal-numeric text-[var(--sanmal-text-muted)]">
-                                    {{ __('Menampilkan :shown dari :total pegawai', ['shown' => ($attentionEmployees ?? collect())->count(), 'total' => $attentionTotal ?? 0]) }}
+                                    {{ __('Menampilkan :shown dari :total catatan', ['shown' => ($needsReviewItems ?? collect())->count(), 'total' => $needsReviewCount ?? 0]) }}
                                 </span>
-                                <a href="{{ route('admin.rekap-harian', ['date' => $todayDate, 'activity' => 'needs_attention']) }}" wire:navigate class="sanmal-link font-semibold">
+                                <a href="{{ route('admin.rekap-harian', ['date' => ($needsReviewItems->first()['date'] ?? $todayDate), 'status' => 'needs_review']) }}" wire:navigate class="sanmal-link font-semibold">
                                     {{ __('Lihat rekap') }}
                                 </a>
                             </div>

@@ -176,7 +176,6 @@ class GenerateExportJob implements ShouldQueue
                 $date,
                 $filters['search'] ?? null,
                 $filters['status'] ?? null,
-                (string) ($filters['activity'] ?? 'all'),
             );
             $employeeIds = $report['rows']->pluck('employee.id')->all();
             $employeeQuery = empty($employeeIds)

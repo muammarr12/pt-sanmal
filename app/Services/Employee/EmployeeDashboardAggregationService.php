@@ -71,7 +71,13 @@ class EmployeeDashboardAggregationService
                 ->filter(fn (AttendanceRecord $event) => $this->isInCurrentMonthForSession($event, $now, $timezone))
                 ->values();
 
-            return $this->dailyStatusService->resolveStatus($events, $day['leaveRequests'], $day['correction'], $dateKey, $now);
+            $retainedIds = $events->pluck('id')->all();
+            $droppedIds = $day['events']->pluck('id')->diff($retainedIds)->all();
+            $overtimeRequests = $day['overtimeRequests']
+                ->reject(fn (OvertimeRequest $overtime): bool => $overtime->clock_in_record_id !== null && in_array($overtime->clock_in_record_id, $droppedIds, true))
+                ->values();
+
+            return $this->dailyStatusService->resolveStatus($events, $day['leaveRequests'], $day['correction'], $dateKey, $now, $overtimeRequests);
         })->all();
 
         $statusCounts = collect($daily)->countBy(
@@ -306,6 +312,7 @@ class EmployeeDashboardAggregationService
                     $extraRange[$dateKey]['correction'],
                     $dateKey,
                     $now,
+                    $extraRange[$dateKey]['overtimeRequests'],
                 );
                 $status = $resolved['status'];
                 $statusLabel = $resolved['label'];

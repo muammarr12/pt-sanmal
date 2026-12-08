@@ -351,7 +351,7 @@ it('exports the selected recap day with the page filters and only matching emplo
     }
     $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'mode' => 'day', 'date' => $today, 'search' => 'Terpilih',
-        'status' => 'no_record', 'activity' => 'all',
+        'status' => 'no_record',
     ]));
 
     expect($response->getStatusCode())->toBe(200);

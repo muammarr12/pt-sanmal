@@ -91,13 +91,11 @@ it('restores the selected date and combined filters from URL query parameters', 
         'date' => '2026-11-10',
         'q' => 'Pegawai URL Target',
         'status' => DailyAttendanceStatus::Present->value,
-        'activity' => 'needs_attention',
     ])
         ->test('pages::admin.rekap-harian')
         ->assertSet('date', '2026-11-10')
         ->assertSet('search', 'Pegawai URL Target')
         ->assertSet('status', DailyAttendanceStatus::Present->value)
-        ->assertSet('activity', 'needs_attention')
         ->assertSee('Pegawai URL Target')
         ->assertDontSee('Pegawai URL Lain');
 });
@@ -129,10 +127,9 @@ it('validates URL-bound date and filter values', function () {
     Livewire::withQueryParams([
         'date' => 'not-a-date',
         'status' => 'unknown-status',
-        'activity' => 'unknown-activity',
     ])
         ->test('pages::admin.rekap-harian')
-        ->assertHasErrors(['date', 'status', 'activity']);
+        ->assertHasErrors(['date', 'status']);
 });
 
 it('forbids employee access to the Livewire daily recap page', function () {
@@ -258,7 +255,27 @@ it('renders an equivalent responsive employee card list for mobile', function ()
 
 it('renders compact mobile status badges, end-aligned actions, and pagination clearance', function () {
     $admin = dailyAttendancePageAdmin();
-    $employee = dailyAttendancePageEmployee('Pegawai Perlu Perhatian');
+    $employee = dailyAttendancePageEmployee('Pegawai Perlu Ditinjau');
+
+    $clockIn = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 00:00:00',
+        'timezone' => 'Asia/Makassar',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-10',
+    ]);
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => '2026-11-10 00:30:00',
+        'timezone' => 'Asia/Makassar',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-10',
+    ]);
 
     $leaveType = LeaveType::query()->create([
         'code' => 'izin',
@@ -283,10 +300,12 @@ it('renders compact mobile status badges, end-aligned actions, and pagination cl
         ->assertSee('daily-attendance-filter-panel', false)
         ->assertSee('justify-end', false)
         ->assertSee('data-testid="daily-attendance-mobile-statuses"', false)
-        ->assertSee('data-testid="daily-attendance-mobile-attention"', false)
+        ->assertDontSee('Perlu perhatian')
+        ->assertDontSee('perlu perhatian')
+        ->assertSee('Perlu ditinjau')
         ->html();
 
-    expect($html)->toContain('1 perlu perhatian');
+    expect($html)->toContain('1 aktivitas');
 });
 
 it('supports date navigation while preserving the other filters', function () {
@@ -297,14 +316,12 @@ it('supports date navigation while preserving the other filters', function () {
             'date' => '2026-11-10',
             'q' => 'Andi',
             'status' => DailyAttendanceStatus::Present->value,
-            'activity' => 'needs_attention',
         ])
         ->test('pages::admin.rekap-harian')
         ->call('previousDay')
         ->assertSet('date', '2026-11-09')
         ->assertSet('search', 'Andi')
         ->assertSet('status', DailyAttendanceStatus::Present->value)
-        ->assertSet('activity', 'needs_attention')
         ->call('nextDay')
         ->assertSet('date', '2026-11-10');
 });
@@ -317,14 +334,12 @@ it('resets non-date filters without changing the selected report date', function
             'date' => '2026-11-03',
             'q' => 'Andi',
             'status' => DailyAttendanceStatus::Present->value,
-            'activity' => 'needs_attention',
         ])
         ->test('pages::admin.rekap-harian')
         ->call('resetFilters')
         ->assertSet('date', '2026-11-03')
         ->assertSet('search', '')
-        ->assertSet('status', '')
-        ->assertSet('activity', 'all');
+        ->assertSet('status', '');
 });
 
 it('renders the batched employee activity timeline in desktop and mobile disclosures', function () {
@@ -400,14 +415,14 @@ it('renders one responsive adaptive filter form without changing Livewire bindin
         ->assertSee('Hari ini')
         ->assertSee('wire:model.live.debounce.300ms="search"', false)
         ->assertSee('wire:model.live="status"', false)
-        ->assertSee('wire:model.live="activity"', false)
+        ->assertDontSee('daily-attendance-activity', false)
         ->html();
 
     expect(substr_count($html, 'name="date"'))->toBe(1)
         ->and(substr_count($html, 'data-date-picker-root'))->toBe(1)
         ->and(substr_count($html, 'name="daily-attendance-search"'))->toBe(1)
         ->and(substr_count($html, 'name="daily-attendance-status"'))->toBe(1)
-        ->and(substr_count($html, 'name="daily-attendance-activity"'))->toBe(1)
+        ->and($html)->not->toContain('wire:model.live="activity"')
         ->and($html)->not->toContain('aria-label="Navigasi tanggal rekap"');
 });
 

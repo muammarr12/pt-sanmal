@@ -256,7 +256,7 @@ it('includes auto-finalized pending overtime in monthly overtimeMinutes and excl
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
     $employee = Employee::create(['user_id' => $user->id]);
 
-    $createClosedDay = function (string $date, OvertimeApprovalStatus $approval, OvertimeState $state, ?OvertimeFinalizationSource $source = OvertimeFinalizationSource::Actual) use ($employee): void {
+    $createClosedDay = function (string $date, OvertimeApprovalStatus $approval, OvertimeState $state, ?OvertimeFinalizationSource $source = OvertimeFinalizationSource::Actual) use ($employee): OvertimeRequest {
         $clockIn = AttendanceRecord::create([
             'employee_id' => $employee->id,
             'type' => AttendanceType::ClockIn,
@@ -287,7 +287,7 @@ it('includes auto-finalized pending overtime in monthly overtimeMinutes and excl
             'attendance_date' => $date,
         ]);
 
-        OvertimeRequest::create([
+        return OvertimeRequest::create([
             'employee_id' => $employee->id,
             'session_date' => $date,
             'clock_in_record_id' => $clockIn->id,
@@ -304,11 +304,11 @@ it('includes auto-finalized pending overtime in monthly overtimeMinutes and excl
         ]);
     };
 
-    // Pending + Completed (auto-finalized): should be counted (+120m)
-    $createClosedDay('2026-11-03', OvertimeApprovalStatus::Pending, OvertimeState::Completed);
-    // Rejected + NeedsReview: should be excluded
+    // Pending + Completed (auto-finalized): overtime counted (+120m), day stays NeedsReview (workMinutes 0 until approved)
+    $pendingDay = $createClosedDay('2026-11-03', OvertimeApprovalStatus::Pending, OvertimeState::Completed);
+    // Rejected + NeedsReview: excluded from overtime & day stays NeedsReview (workMinutes 0)
     $createClosedDay('2026-11-04', OvertimeApprovalStatus::Rejected, OvertimeState::NeedsReview);
-    // Pending + Cancelled: should be excluded
+    // Pending + Cancelled: excluded from overtime, day is Present (+600m workMinutes)
     $createClosedDay('2026-11-05', OvertimeApprovalStatus::Pending, OvertimeState::Cancelled);
 
     $dashboard = app(EmployeeDashboardAggregationService::class)->forEmployee(
@@ -317,5 +317,15 @@ it('includes auto-finalized pending overtime in monthly overtimeMinutes and excl
     );
 
     expect($dashboard['monthly']['overtimeMinutes'])->toBe(120)
-        ->and($dashboard['monthly']['workMinutes'])->toBe(1680);
+        ->and($dashboard['monthly']['workMinutes'])->toBe(600);
+
+    $pendingDay->update(['approval_status' => OvertimeApprovalStatus::Approved]);
+
+    $approvedDashboard = app(EmployeeDashboardAggregationService::class)->forEmployee(
+        $employee,
+        Carbon::parse('2026-11-10 10:00:00', 'UTC'),
+    );
+
+    expect($approvedDashboard['monthly']['overtimeMinutes'])->toBe(120)
+        ->and($approvedDashboard['monthly']['workMinutes'])->toBe(1080);
 });

@@ -53,7 +53,8 @@ test('administrators see the administrative dashboard operational overview', fun
         ->assertSee('flex h-full flex-col', false)
         ->assertSee('sanmal-telemetry-band', false)
         ->assertSee('sanmal-button-primary', false)
-        ->assertSee('Perlu perhatian hari ini')
+        ->assertSee('Perlu ditinjau (bulan ini)')
+        ->assertDontSee('Perlu perhatian hari ini')
         ->assertSee('text-[var(--sanmal-text-primary)]', false)
         ->assertSee('role="progressbar"', false)
         ->assertSee('aria-valuenow=', false);
@@ -670,8 +671,10 @@ test('recorded pending overtime counts toward overtime until rejected', function
     $request->update(['approval_status' => OvertimeApprovalStatus::Rejected]);
     $afterRejection = $service->forEmployee($employee, Carbon::parse('2026-11-03 11:00:00', 'UTC'));
 
-    expect($whilePending['monthly']['workMinutes'])->toBe(480)
+    expect($whilePending['todayStatus']['status'])->toBe(DailyAttendanceStatus::NeedsReview->value)
+        ->and($whilePending['monthly']['workMinutes'])->toBe(0)
         ->and($whilePending['monthly']['overtimeMinutes'])->toBe(120)
+        ->and($afterRejection['todayStatus']['status'])->toBe(DailyAttendanceStatus::Present->value)
         ->and($afterRejection['monthly']['workMinutes'])->toBe(600)
         ->and($afterRejection['monthly']['overtimeMinutes'])->toBe(0);
 });
@@ -866,4 +869,147 @@ test('employee accounts cannot access the personal admin dashboard route', funct
     Employee::create(['user_id' => $user->id]);
 
     $this->actingAs($user)->get(route('my-dashboard'))->assertNotFound();
+});
+
+test('admin dashboard shows forgotten yesterday clock-out closed this morning in monthly Perlu ditinjau queue and excludes Incomplete and NoRecord', function () {
+    $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Asia/Makassar'));
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $forgotUser = User::factory()->create(['name' => 'Andi Lupa Pulang']);
+    $forgotUser->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $forgotEmployee = Employee::create([
+        'user_id' => $forgotUser->id,
+        'employee_number' => 'SM-101',
+        'joined_at' => '2026-11-01',
+    ]);
+
+    $noRecordUser = User::factory()->create(['name' => 'Budi Belum Absen']);
+    $noRecordUser->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    Employee::create([
+        'user_id' => $noRecordUser->id,
+        'employee_number' => 'SM-102',
+        'joined_at' => '2026-11-01',
+    ]);
+
+    // Yesterday 08:00 WITA Clock-In, forgotten Clock-Out closed today at 08:05 WITA (24h 5m)
+    $yesterdayIn = AttendanceRecord::create([
+        'employee_id' => $forgotEmployee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-09 08:00:00', 'Asia/Makassar')->utc(),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'manual',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-09',
+    ]);
+    AttendanceRecord::create([
+        'employee_id' => $forgotEmployee->id,
+        'session_anchor_id' => $yesterdayIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-10 08:05:00', 'Asia/Makassar')->utc(),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'session_anchor',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-09',
+    ]);
+
+    // Today 08:10 WITA open Clock-In (Incomplete today)
+    AttendanceRecord::create([
+        'employee_id' => $forgotEmployee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-10 08:10:00', 'Asia/Makassar')->utc(),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'manual',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-10',
+    ]);
+
+    $yesterdayStatus = app(DailyAttendanceStatusService::class)->forEmployeeDate($forgotEmployee, '2026-11-09');
+    expect($yesterdayStatus['status'])->toBe(DailyAttendanceStatus::NeedsReview->value);
+
+    $response = $this->actingAs($admin)->get(route('dashboard'));
+    $response->assertOk()
+        ->assertSee('Perlu ditinjau (bulan ini)')
+        ->assertDontSee('Perlu perhatian hari ini')
+        ->assertSee('Andi Lupa Pulang')
+        ->assertSee(route('admin.rekap-harian', ['date' => '2026-11-09', 'status' => 'needs_review']))
+        ->assertDontSee('Budi Belum Absen');
+
+    $viewData = $response->viewData('needsReviewItems');
+    expect($viewData)->toHaveCount(1)
+        ->and($viewData->first()['date'])->toBe('2026-11-09')
+        ->and($viewData->first()['status'])->toBe(DailyAttendanceStatus::NeedsReview)
+        ->and($response->viewData('needsReviewCount'))->toBe(1);
+});
+
+test('employee dashboard aggregation preserves overtime-aware NeedsReview detection', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee])->save();
+    $employee = Employee::create(['user_id' => $user->id]);
+
+    $clockIn = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-03 00:00:00', 'UTC'),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'manual',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-03',
+    ]);
+    $overtimeStart = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-03 08:00:00', 'UTC'),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'session_anchor',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-03',
+    ]);
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-03 11:00:00', 'UTC'),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => 'session_anchor',
+        'location_status' => 'captured',
+        'attendance_date' => '2026-11-03',
+    ]);
+
+    $overtime = OvertimeRequest::create([
+        'employee_id' => $employee->id,
+        'session_date' => '2026-11-03',
+        'clock_in_record_id' => $clockIn->id,
+        'start_record_id' => $overtimeStart->id,
+        'clock_out_record_id' => $clockOut->id,
+        'scheduled_start_at' => Carbon::parse('2026-11-03 08:00:00', 'UTC'),
+        'timezone' => 'Asia/Makassar',
+        'state' => OvertimeState::Completed,
+        'approval_status' => OvertimeApprovalStatus::Pending,
+        'finalization_source' => 'actual',
+        'final_start_at' => Carbon::parse('2026-11-03 08:00:00', 'UTC'),
+        'final_end_at' => Carbon::parse('2026-11-03 11:00:00', 'UTC'),
+    ]);
+
+    $service = app(EmployeeDashboardAggregationService::class);
+    $whilePending = $service->forEmployee($employee, Carbon::parse('2026-11-03 12:00:00', 'UTC'));
+
+    expect($whilePending['todayStatus']['status'])->toBe(DailyAttendanceStatus::NeedsReview->value)
+        ->and($whilePending['monthly']['presentDays'])->toBe(0);
+
+    $overtime->update(['approval_status' => OvertimeApprovalStatus::Approved]);
+    $afterApproval = $service->forEmployee($employee, Carbon::parse('2026-11-03 12:00:00', 'UTC'));
+
+    expect($afterApproval['todayStatus']['status'])->toBe(DailyAttendanceStatus::Present->value)
+        ->and($afterApproval['monthly']['presentDays'])->toBe(1)
+        ->and($afterApproval['monthly']['workMinutes'])->toBe(480)
+        ->and($afterApproval['monthly']['overtimeMinutes'])->toBe(180);
 });

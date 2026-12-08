@@ -148,7 +148,7 @@ it('builds a chronological daily activity timeline from batched attendance and r
     expect($readModel[$employee->id]['activity_count'])->toBe(5)
         ->and(count($readModel[$employee->id]['items']))->toBe(6)
         ->and($readModel[$employee->id]['actionable_count'])->toBe(3)
-        ->and($readModel[$employee->id]['needs_attention'])->toBeTrue()
+        ->and($readModel[$employee->id])->not->toHaveKey('needs_attention')
         ->and(collect($readModel[$employee->id]['items'])->pluck('kind')->all())
         ->toBe(['leave_request', 'attendance', 'daily_status_correction', 'attendance_finding', 'attendance_correction', 'overtime'])
         ->and($readModel[$employee->id]['items'][0]['occurred_at']->toDateTimeString())

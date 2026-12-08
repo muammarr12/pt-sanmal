@@ -29,22 +29,17 @@ class DailyAttendanceReportQueryService
      * Build the complete filtered employee set and KPI values before pagination.
      *
      * @return array{
-     *     rows: Collection<int, array{employee: Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int, needs_attention: bool}, needs_attention: bool, attention_count: int}>,
-     *     metrics: array{total: int, present: int, needs_attention: int, no_record: int}
+     *     rows: Collection<int, array{employee: Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int}}>,
+     *     metrics: array{total: int, present: int, needs_review: int, no_record: int}
      * }
      */
     public function build(
         Carbon|string $date,
         ?string $search = null,
         ?string $status = null,
-        string $activity = 'all',
     ): array {
         if ($status !== null && DailyAttendanceStatus::tryFrom($status) === null) {
             throw new InvalidArgumentException('Filter status kehadiran tidak valid.');
-        }
-
-        if (! in_array($activity, ['all', 'needs_attention'], true)) {
-            throw new InvalidArgumentException('Filter aktivitas harian tidak valid.');
         }
 
         $reportDate = $date instanceof Carbon
@@ -84,7 +79,7 @@ class DailyAttendanceReportQueryService
             $employees,
             $reportDate,
             $reportDate,
-            config('sanmal.reporting_timezone'),
+            null,
         );
 
         $activitiesByEmployee = $this->dailyAttendanceActivityReadModel->forEmployeesDate(
@@ -93,7 +88,7 @@ class DailyAttendanceReportQueryService
             $dailyStatuses,
         );
 
-        /** @var Collection<int, array{employee: Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int, needs_attention: bool}, needs_attention: bool}> $rows */
+        /** @var Collection<int, array{employee: Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int}}> $rows */
         $rows = $employees
             ->map(function (Employee $employee) use ($dailyStatuses, $activitiesByEmployee, $reportDate) {
                 $daily = $dailyStatuses[$employee->id][$reportDate]
@@ -103,7 +98,6 @@ class DailyAttendanceReportQueryService
                     'items' => [],
                     'activity_count' => 0,
                     'actionable_count' => 0,
-                    'needs_attention' => false,
                 ];
 
                 $durationMinutes = $this->validatedDurationMinutes($daily['events']);
@@ -113,29 +107,21 @@ class DailyAttendanceReportQueryService
                     ? null
                     : $this->formatDuration($durationMinutes);
 
-                $attentionCount = (int) $activity['actionable_count'] + (($daily['needs_review'] ?? false) ? 1 : 0);
-
                 return [
                     'employee' => $employee,
                     'daily' => $daily,
                     'activity' => $activity,
-                    'needs_attention' => $attentionCount > 0,
-                    'attention_count' => $attentionCount,
                 ];
             })
-            ->filter(function (array $row) use ($status, $activity): bool {
-                if ($status !== null && $row['daily']['status'] !== $status) {
-                    return false;
-                }
-
-                return $activity !== 'needs_attention' || $row['needs_attention'];
+            ->filter(function (array $row) use ($status): bool {
+                return $status === null || $row['daily']['status'] === $status;
             })
             ->values();
 
         $metrics = [
             'total' => $rows->count(),
             'present' => $rows->where('daily.status', DailyAttendanceStatus::Present->value)->count(),
-            'needs_attention' => $rows->where('needs_attention', true)->count(),
+            'needs_review' => $rows->where('daily.status', DailyAttendanceStatus::NeedsReview->value)->count(),
             'no_record' => $rows->where('daily.status', DailyAttendanceStatus::NoRecord->value)->count(),
         ];
 

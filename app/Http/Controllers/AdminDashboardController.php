@@ -53,50 +53,59 @@ class AdminDashboardController extends Controller
         }
 
         $reportingTimezone = (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
-        $today = now($reportingTimezone)->toDateString();
+        $now = now($reportingTimezone);
+        $today = $now->toDateString();
+        $monthStart = $now->copy()->startOfMonth()->toDateString();
         $employees = Employee::query()
             ->whereHas('user', fn ($query) => $query->where('is_active', true))
             ->with(['user:id,name,role', 'title'])
             ->get();
 
-        $daily = $statusService->forEmployeesDateRange($employees, $today, $today, $reportingTimezone);
-        $counts = collect($daily)->map(fn ($days) => $days[$today]['status'] ?? 'no_record')->countBy();
+        $monthlyDaily = $statusService->forEmployeesDateRange($employees, $monthStart, $today, null);
+        $counts = collect($monthlyDaily)->map(fn ($days) => $days[$today]['status'] ?? 'no_record')->countBy();
 
-        $attentionPriority = [
-            DailyAttendanceStatus::NeedsReview->value => 1,
-            DailyAttendanceStatus::Incomplete->value => 2,
-            DailyAttendanceStatus::NoRecord->value => 3,
-        ];
-
-        $allAttention = $employees
-            ->map(function (Employee $employee) use ($daily, $today, $attentionPriority): ?array {
-                $day = $daily[$employee->id][$today];
-                $statusValue = $day['status'];
-
-                if (! isset($attentionPriority[$statusValue])) {
-                    return null;
-                }
-
-                $statusEnum = DailyAttendanceStatus::from($statusValue);
+        $allNeedsReview = $employees
+            ->flatMap(function (Employee $employee) use ($monthlyDaily): array {
+                $joinedAt = $employee->joined_at?->toDateString();
                 $position = $employee->title !== null
                     ? $employee->title->name
                     : $employee->positionLabel();
 
-                return [
-                    'employee' => $employee,
-                    'name' => $employee->user->name,
-                    'employeeNumber' => $employee->employee_number,
-                    'position' => $position,
-                    'status' => $statusEnum,
-                    'reason' => $day['reason'],
-                    'priority' => $attentionPriority[$statusValue],
-                ];
+                $items = [];
+
+                foreach ($monthlyDaily[$employee->id] ?? [] as $date => $day) {
+                    if ($joinedAt !== null && $date < $joinedAt) {
+                        continue;
+                    }
+
+                    if ($day['status'] !== DailyAttendanceStatus::NeedsReview->value) {
+                        continue;
+                    }
+
+                    $dateCarbon = Carbon::parse($date);
+                    $dateCarbon->locale('id');
+
+                    $items[] = [
+                        'employee' => $employee,
+                        'name' => $employee->user->name,
+                        'employeeNumber' => $employee->employee_number,
+                        'position' => $position,
+                        'date' => $date,
+                        'dateLabel' => $dateCarbon->translatedFormat('d M Y'),
+                        'status' => DailyAttendanceStatus::NeedsReview,
+                        'reason' => $day['reason'],
+                    ];
+                }
+
+                return $items;
             })
-            ->filter()
-            ->sortBy([
-                ['priority', 'asc'],
-                ['name', 'asc'],
-            ])
+            ->sort(function (array $left, array $right): int {
+                $dateOrder = $right['date'] <=> $left['date'];
+
+                return $dateOrder !== 0
+                    ? $dateOrder
+                    : strcasecmp($left['name'], $right['name']);
+            })
             ->values();
 
         $recentAttendanceQuery = AttendanceRecord::query()->with(['employee.user', 'approvedCorrection']);
@@ -119,8 +128,8 @@ class AdminDashboardController extends Controller
             'pendingLeave' => LeaveRequest::query()->where('status', LeaveRequestStatus::Pending)->count(),
             'pendingOvertime' => OvertimeRequest::query()->where('approval_status', OvertimeApprovalStatus::Pending)->count(),
             'pendingPasswordResets' => PasswordResetRequest::query()->where('status', PasswordResetRequestStatus::Pending)->count(),
-            'attentionEmployees' => $allAttention->take(6)->values(),
-            'attentionTotal' => $allAttention->count(),
+            'needsReviewItems' => $allNeedsReview->take(6)->values(),
+            'needsReviewCount' => $allNeedsReview->count(),
             'recentAttendance' => $recentAttendance,
             'today' => Carbon::parse($today)->locale('id')->translatedFormat('l, d F Y'),
             'todayDate' => $today,

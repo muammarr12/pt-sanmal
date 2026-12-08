@@ -29,9 +29,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
     #[Url(except: '')]
     public string $status = '';
 
-    #[Url(except: 'all')]
-    public string $activity = 'all';
-
     public function boot(): void
     {
         abort_unless(Auth::user()?->isManager(), 403);
@@ -56,13 +53,12 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                 [''],
                 array_map(static fn (DailyAttendanceStatus $status): string => $status->value, DailyAttendanceStatus::cases()),
             ))],
-            'activity' => ['required', Rule::in(['all', 'needs_attention'])],
         ];
     }
 
     public function updated(string $property): void
     {
-        if (! in_array($property, ['date', 'search', 'status', 'activity'], true)) {
+        if (! in_array($property, ['date', 'search', 'status'], true)) {
             return;
         }
 
@@ -109,7 +105,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
     {
         $this->search = '';
         $this->status = '';
-        $this->activity = 'all';
         $this->resetPage();
         $this->resetValidation();
         unset($this->report);
@@ -121,14 +116,13 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             'date' => $this->date,
             'search' => $this->search,
             'status' => $this->status,
-            'activity' => $this->activity,
         ], $this->rules())->passes();
     }
 
     /**
      * @return array{
-     *   rows: \Illuminate\Support\Collection<int, array{employee: \App\Models\Employee, daily: array<string, mixed>, needs_attention: bool}>,
-     *   metrics: array{total: int, present: int, needs_attention: int, no_record: int}
+     *   rows: \Illuminate\Support\Collection<int, array{employee: \App\Models\Employee, daily: array<string, mixed>, activity: array{items: list<array<string, mixed>>, activity_count: int, actionable_count: int}}>,
+     *   metrics: array{total: int, present: int, needs_review: int, no_record: int}
      * }
      */
     #[Computed]
@@ -137,7 +131,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
         if (! $this->filtersAreValid()) {
             return [
                 'rows' => collect(),
-                'metrics' => ['total' => 0, 'present' => 0, 'needs_attention' => 0, 'no_record' => 0],
+                'metrics' => ['total' => 0, 'present' => 0, 'needs_review' => 0, 'no_record' => 0],
             ];
         }
 
@@ -145,7 +139,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             date: $this->date,
             search: trim($this->search) !== '' ? trim($this->search) : null,
             status: $this->status !== '' ? $this->status : null,
-            activity: $this->activity,
         );
     }
 
@@ -194,9 +187,9 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                 'period' => $selected->translatedFormat('d M Y'),
                 'href' => route('admin.rekap-harian.export', [
                     'mode' => 'day', 'date' => $date, 'search' => $this->search,
-                    'status' => $this->status, 'activity' => $this->activity,
+                    'status' => $this->status,
                 ]),
-                'description' => __('Export satu baris per pegawai untuk tanggal terpilih dan mengikuti filter pencarian, status, serta aktivitas.'),
+                'description' => __('Export satu baris per pegawai untuk tanggal terpilih dan mengikuti filter pencarian serta status.'),
                 'sheets' => ['RekapHarian'],
                 'sheet_note' => __('Seluruh status pegawai pada tanggal terpilih (termasuk Tanpa Catatan) ikut diekspor.'),
                 'icon' => 'calendar-days',
@@ -224,9 +217,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
         }
         if ($this->status !== '') {
             $active[] = __('Status').': '.$this->status;
-        }
-        if ($this->activity !== '') {
-            $active[] = __('Aktivitas').': '.$this->activity;
         }
 
         return $active !== []
@@ -261,7 +251,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             @foreach ([
                 ['label' => 'Total pegawai', 'value' => $this->report['metrics']['total'], 'tone' => 'brand', 'icon' => 'users'],
                 ['label' => 'Hadir', 'value' => $this->report['metrics']['present'], 'tone' => 'brand', 'icon' => 'check-circle'],
-                ['label' => 'Perlu perhatian', 'value' => $this->report['metrics']['needs_attention'], 'tone' => 'warning', 'icon' => 'exclamation-triangle'],
+                ['label' => 'Perlu ditinjau', 'value' => $this->report['metrics']['needs_review'], 'tone' => 'warning', 'icon' => 'exclamation-triangle'],
                 ['label' => 'Belum hadir', 'value' => $this->report['metrics']['no_record'], 'tone' => $this->report['metrics']['no_record'] > 0 ? 'warning' : 'brand', 'icon' => 'clock'],
             ] as $metric)
                 <x-ui.metric :label="__($metric['label'])" :value="number_format($metric['value'])" :icon="$metric['icon']" :tone="$metric['tone']" />
@@ -269,7 +259,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
         </section>
 
         @php
-            $activeFilterCount = (int) ($search !== '') + (int) ($status !== '') + (int) ($activity !== 'all');
+            $activeFilterCount = (int) ($search !== '') + (int) ($status !== '');
             $activeFilterSummary = $activeFilterCount.' aktif';
         @endphp
 
@@ -278,7 +268,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
             :summary="$activeFilterSummary"
             class="daily-attendance-filter-panel w-full min-w-0 [&>div:first-child]:justify-end"
         >
-            <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div class="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
                 <div class="col-span-full grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(14rem,1fr)_auto]">
                     <div class="min-w-0">
                         <x-ui.date-picker
@@ -333,18 +323,9 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                         <flux:select.option value="{{ $option['value'] }}">{{ $option['label'] }}</flux:select.option>
                     @endforeach
                 </x-ui.select>
-
-                <x-ui.select
-                    name="daily-attendance-activity"
-                    label="{{ __('Aktivitas') }}"
-                    wire:model.live="activity"
-                >
-                    <flux:select.option value="all">{{ __('Semua aktivitas') }}</flux:select.option>
-                    <flux:select.option value="needs_attention">{{ __('Perlu perhatian') }}</flux:select.option>
-                </x-ui.select>
             </div>
 
-            @if ($search !== '' || $status !== '' || $activity !== 'all')
+            @if ($search !== '' || $status !== '')
                 <div class="mt-4 flex justify-end">
                     <x-ui.button type="button" variant="ghost" wire:click="resetFilters">
                         {{ __('Reset filter') }}
@@ -422,8 +403,8 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    @if ($row['needs_attention'])
-                                        <x-ui.badge color="warning" icon="exclamation-triangle">{{ number_format($row['attention_count']) }} {{ __('perlu perhatian') }}</x-ui.badge>
+                                    @if ($row['activity']['activity_count'] > 0)
+                                        <x-ui.badge color="neutral">{{ number_format($row['activity']['activity_count']) }} {{ __('aktivitas') }}</x-ui.badge>
                                     @else
                                         <span class="text-sanmal-text-muted">&mdash;</span>
                                     @endif
@@ -528,11 +509,6 @@ new #[Title('Rekap Absensi Harian')] class extends Component
                             </div>
                             <div data-testid="daily-attendance-mobile-statuses" class="flex max-w-[52%] shrink-0 flex-wrap justify-end gap-1">
                                 <x-ui.status-badge size="sm" :status="$dailyStatus" fallback-label="{{ $daily['label'] }}" />
-                                @if ($row['needs_attention'])
-                                    <x-ui.badge size="sm" color="warning" icon="exclamation-triangle" data-testid="daily-attendance-mobile-attention">
-                                        {{ number_format($row['attention_count']) }} {{ __('perlu perhatian') }}
-                                    </x-ui.badge>
-                                @endif
                             </div>
                         </div>
                         @if (filled($daily['reason'] ?? null))
@@ -647,7 +623,7 @@ new #[Title('Rekap Absensi Harian')] class extends Component
         @else
             <div wire:loading.remove>
                 <x-ui.empty-state class="w-full">
-                    @if ($search !== '' || $status !== '' || $activity !== 'all')
+                    @if ($search !== '' || $status !== '')
                         {{ __('Tidak ada pegawai yang sesuai dengan filter.') }}
                         <x-slot:action>
                             <x-ui.button type="button" variant="outline" wire:click="resetFilters">{{ __('Reset filter') }}</x-ui.button>

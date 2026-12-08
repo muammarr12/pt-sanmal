@@ -296,7 +296,7 @@ it('uses the approved effective timestamp when assigning a session to the WITA r
         'session_anchor_id' => $clockIn->id,
         'type' => AttendanceType::ClockOut,
         'work_type' => WorkType::Onsite,
-        'recorded_at' => '2026-11-01 17:00:00',
+        'recorded_at' => '2026-11-01 17:30:00',
         'timezone' => 'Asia/Jakarta',
         'attendance_date' => '2026-11-01',
     ]);
