@@ -187,7 +187,7 @@ class RecordAttendance
                         $overtime->loadMissing('startRecord.approvedCorrection');
                         $finalStart = $overtime->startRecord?->effectiveRecordedAt()?->copy();
                         $finalEnd = $record->recorded_at->copy();
-                        $hasValidRange = $finalStart !== null && $finalEnd->gte($finalStart);
+                        $hasValidRange = $finalStart !== null && $finalEnd->gt($finalStart);
                         $maxMinutes = (int) config('attendance.max_overtime_duration_hours', 4) * 60;
                         $exceedsMaxDuration = $hasValidRange && (int) $finalStart->diffInMinutes($finalEnd) > $maxMinutes;
 

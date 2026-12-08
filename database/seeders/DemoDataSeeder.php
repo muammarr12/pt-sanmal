@@ -585,8 +585,9 @@ class DemoDataSeeder extends Seeder
             }
 
             $decidedAt = $definition['reviewer'] !== null ? $scheduledStart->subDay()->utc() : null;
-            $completedAt = $definition['state'] === OvertimeState::Completed && $scheduledEnd !== null ? $scheduledEnd->utc() : null;
-            $isFinalized = $definition['state'] === OvertimeState::Completed && $scheduledEnd !== null;
+            $isCompleted = $scheduledEnd !== null && $definition['state'] === OvertimeState::Completed;
+            $completedAt = $isCompleted ? $scheduledEnd->utc() : null;
+            $isFinalized = $isCompleted;
             $hasAdminDecision = $definition['approval'] === OvertimeApprovalStatus::Approved;
 
             $overtime = OvertimeRequest::query()

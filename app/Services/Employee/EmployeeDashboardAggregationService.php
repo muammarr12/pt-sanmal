@@ -268,7 +268,7 @@ class EmployeeDashboardAggregationService
     /**
      * Build the Monday–Sunday attendance rhythm strip for the employee's current week.
      *
-     * @param  array<string, array{status:string,label:string,events:Collection<int, AttendanceRecord>,leaveRequests:Collection<int, LeaveRequest>,correction:mixed,needs_review:bool,reason:?string}>  $monthlyDaily
+     * @param  array<string, array{status:string,label:string,events:Collection<int, AttendanceRecord>,leaveRequests:Collection<int, LeaveRequest>,overtimeRequests:Collection<int, OvertimeRequest>,correction:mixed,needs_review:bool,reason:?string}>  $monthlyDaily
      * @return list<array{date:string,dayLabel:string,dayNumber:string,isToday:bool,isFuture:bool,status:string,statusLabel:string}>
      */
     private function buildWeekRhythm(

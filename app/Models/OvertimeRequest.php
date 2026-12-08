@@ -12,15 +12,40 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
+ * @property int $id
+ * @property int $employee_id
+ * @property CarbonInterface|null $session_date
+ * @property int|null $clock_in_record_id
+ * @property int|null $start_record_id
+ * @property int|null $clock_out_record_id
+ * @property string|null $reason
+ * @property CarbonInterface $scheduled_start_at
+ * @property CarbonInterface|null $scheduled_end_at
+ * @property string $timezone
  * @property OvertimeState $state
  * @property OvertimeApprovalStatus $approval_status
+ * @property CarbonInterface|null $photo_confirmed_at
+ * @property CarbonInterface|null $reminder_sent_at
+ * @property CarbonInterface|null $start_due_notified_at
+ * @property CarbonInterface|null $completed_at
+ * @property CarbonInterface|null $cancelled_at
+ * @property int|null $decided_by
+ * @property CarbonInterface|null $decided_at
+ * @property CarbonInterface|null $decision_seen_at
+ * @property string|null $decision_note
+ * @property string|null $photo_exception_reason
  * @property OvertimeFinalizationSource|null $finalization_source
- * @property CarbonInterface $session_date
- * @property CarbonInterface $final_start_at
- * @property CarbonInterface $final_end_at
- * @property string|null $reason
- * @property string $timezone
+ * @property CarbonInterface|null $final_start_at
+ * @property CarbonInterface|null $final_end_at
+ * @property string|null $finalization_reason
+ * @property int|null $finalized_by
+ * @property CarbonInterface|null $finalized_at
  * @property-read Employee $employee
+ * @property-read AttendanceRecord|null $clockInRecord
+ * @property-read AttendanceRecord|null $startRecord
+ * @property-read AttendanceRecord|null $clockOutRecord
+ * @property-read User|null $decidedBy
+ * @property-read User|null $finalizedBy
  */
 #[Fillable([
     'employee_id',
@@ -53,7 +78,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class OvertimeRequest extends Model
 {
-    /** @return array{session_date: 'date', scheduled_start_at: 'datetime', scheduled_end_at: 'datetime', final_start_at: 'datetime', final_end_at: 'datetime', finalized_at: 'datetime', photo_confirmed_at: 'datetime', reminder_sent_at: 'datetime', start_due_notified_at: 'datetime', completed_at: 'datetime', cancelled_at: 'datetime', decided_at: 'datetime', decision_seen_at: 'datetime', state: class-string<OvertimeState>, approval_status: class-string<OvertimeApprovalStatus>} */
+    /** @return array{session_date: 'date', scheduled_start_at: 'datetime', scheduled_end_at: 'datetime', final_start_at: 'datetime', final_end_at: 'datetime', finalized_at: 'datetime', photo_confirmed_at: 'datetime', reminder_sent_at: 'datetime', start_due_notified_at: 'datetime', completed_at: 'datetime', cancelled_at: 'datetime', decided_at: 'datetime', decision_seen_at: 'datetime', state: class-string<OvertimeState>, approval_status: class-string<OvertimeApprovalStatus>, finalization_source: class-string<OvertimeFinalizationSource>} */
     protected function casts(): array
     {
         return [

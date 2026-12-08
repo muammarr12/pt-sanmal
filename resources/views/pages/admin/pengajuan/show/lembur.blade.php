@@ -8,7 +8,7 @@
 
     $hasFinalTimes = $overtimeRequest->final_start_at !== null
         && $overtimeRequest->final_end_at !== null
-        && $overtimeRequest->final_end_at->gte($overtimeRequest->final_start_at);
+        && $overtimeRequest->final_end_at->gt($overtimeRequest->final_start_at);
 
     $finalStartLocal = $hasFinalTimes ? $overtimeRequest->final_start_at->copy()->setTimezone($tz) : null;
     $finalEndLocal = $hasFinalTimes ? $overtimeRequest->final_end_at->copy()->setTimezone($tz) : null;

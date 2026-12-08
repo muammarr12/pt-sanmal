@@ -34,7 +34,8 @@ final class AttendanceReportSupplementarySheets
     {
         $defaultTimezone = (string) config('sanmal.reporting_timezone');
 
-        return array_values(OvertimeRequest::query()
+        $rows = [];
+        $requests = OvertimeRequest::query()
             ->with(['employee.user', 'startRecord.approvedCorrection', 'clockOutRecord.approvedCorrection'])
             ->whereIn('employee_id', $employeeIds)
             ->whereDate('session_date', '>=', $start->toDateString())
@@ -45,25 +46,32 @@ final class AttendanceReportSupplementarySheets
             ->whereNotNull('final_start_at')
             ->whereNotNull('final_end_at')
             ->whereColumn('final_end_at', '>', 'final_start_at')
-            ->orderBy('employee_id')->orderBy('session_date')->get()
-            ->map(function (OvertimeRequest $request) use ($defaultTimezone): array {
-                $timezone = filled($request->timezone) ? $request->timezone : $defaultTimezone;
+            ->orderBy('employee_id')->orderBy('session_date')->get();
 
-                return [
-                    (string) $request->employee_id,
-                    ReportCell::text($request->employee?->employee_number),
-                    ReportCell::text($request->employee?->user?->name),
-                    new ReportDateCell($request->session_date),
-                    AppTimezone::abbreviationFor($timezone),
-                    $request->final_start_at->copy()->setTimezone($timezone)->format('H:i:s'),
-                    $request->final_end_at->copy()->setTimezone($timezone)->format('H:i:s'),
-                    (string) $request->final_start_at->diffInMinutes($request->final_end_at, true).' menit',
-                    $request->state->label(),
-                    $request->approval_status->label(),
-                    ReportCell::text($request->reason),
-                    ...OvertimeActualColumns::cells($request),
-                ];
-            })->values()->all());
+        foreach ($requests as $request) {
+            if ($request->final_start_at === null || $request->final_end_at === null) {
+                continue;
+            }
+
+            $timezone = filled($request->timezone) ? $request->timezone : $defaultTimezone;
+
+            $rows[] = [
+                (string) $request->employee_id,
+                ReportCell::text($request->employee->employee_number),
+                ReportCell::text($request->employee->user->name),
+                ReportCell::optionalDate($request->session_date ?? $request->final_start_at->copy()->setTimezone($timezone)),
+                AppTimezone::abbreviationFor($timezone),
+                $request->final_start_at->copy()->setTimezone($timezone)->format('H:i:s'),
+                $request->final_end_at->copy()->setTimezone($timezone)->format('H:i:s'),
+                (string) $request->final_start_at->diffInMinutes($request->final_end_at, true).' menit',
+                $request->state->label(),
+                $request->approval_status->label(),
+                ReportCell::text($request->reason),
+                ...OvertimeActualColumns::cells($request),
+            ];
+        }
+
+        return $rows;
     }
 
     /** @param list<int> $employeeIds

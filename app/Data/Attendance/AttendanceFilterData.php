@@ -15,6 +15,7 @@ final readonly class AttendanceFilterData
         public ?string $workType = null,
     ) {}
 
+    /** @param array<string, mixed> $values */
     public static function fromArray(array $values): self
     {
         $from = self::date($values['from'] ?? null);
@@ -24,7 +25,7 @@ final readonly class AttendanceFilterData
             $from = $to;
         } elseif ($to === null && $from !== null) {
             $to = $from;
-        } elseif ($from !== null && $to !== null && $from > $to) {
+        } elseif ($from !== null && $from > $to) {
             [$from, $to] = [$to, $from];
         }
 

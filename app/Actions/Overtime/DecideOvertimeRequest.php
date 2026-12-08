@@ -31,7 +31,7 @@ class DecideOvertimeRequest
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            abort_if($locked->employee?->user_id === $reviewer->id, 403, 'Anda tidak dapat memutuskan pengajuan lembur milik sendiri.');
+            abort_if($locked->employee->user_id === $reviewer->id, 403, 'Anda tidak dapat memutuskan pengajuan lembur milik sendiri.');
             abort_if($locked->state === OvertimeState::Cancelled, 422, 'Pengajuan lembur yang sudah dibatalkan tidak dapat diputuskan.');
 
             if ($locked->approval_status !== OvertimeApprovalStatus::Pending) {
@@ -97,7 +97,7 @@ class DecideOvertimeRequest
             return $locked;
         });
 
-        $decided->employee?->user?->notify(new OvertimeScheduleNotification($decided->fresh(), $decision->value));
+        $decided->employee->user->notify(new OvertimeScheduleNotification($decided->fresh(), $decision->value));
 
         return $decided;
     }

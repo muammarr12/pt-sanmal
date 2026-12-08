@@ -65,7 +65,7 @@ class AdminOvertimeRequestController extends Controller
         $updated = DB::transaction(function () use ($request, $overtimeRequest, $validated): OvertimeRequest {
             $locked = OvertimeRequest::query()->with('employee.user')->whereKey($overtimeRequest->id)->lockForUpdate()->firstOrFail();
 
-            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat memberi pengecualian pada lembur milik sendiri.');
+            abort_if($locked->employee->user_id === $request->user()->id, 403, 'Anda tidak dapat memberi pengecualian pada lembur milik sendiri.');
 
             abort_if(
                 $locked->start_record_id !== null
@@ -99,7 +99,7 @@ class AdminOvertimeRequestController extends Controller
             return $locked;
         });
 
-        $updated->employee?->user?->notify(new OvertimeScheduleNotification($updated->fresh(), 'photo_exception_allowed'));
+        $updated->employee->user->notify(new OvertimeScheduleNotification($updated->fresh(), 'photo_exception_allowed'));
 
         return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Pengecualian foto lembur dicatat. Pegawai dapat melanjutkan absensi pulang.');
@@ -115,7 +115,7 @@ class AdminOvertimeRequestController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat mengonfirmasi lembur milik sendiri.');
+            abort_if($locked->employee->user_id === $request->user()->id, 403, 'Anda tidak dapat mengonfirmasi lembur milik sendiri.');
             abort_unless($locked->approval_status === OvertimeApprovalStatus::Approved, 422, 'Konfirmasi waktu aktual hanya tersedia untuk lembur yang sudah disetujui.');
             abort_unless($locked->state === OvertimeState::NeedsReview, 422, 'Konfirmasi waktu aktual hanya tersedia untuk lembur yang perlu ditinjau.');
             abort_unless(
@@ -154,7 +154,7 @@ class AdminOvertimeRequestController extends Controller
             return $locked;
         });
 
-        $updated->employee?->user?->notify(new OvertimeScheduleNotification($updated->fresh(), 'actual_confirmed'));
+        $updated->employee->user->notify(new OvertimeScheduleNotification($updated->fresh(), 'actual_confirmed'));
 
         return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Waktu aktual lembur berhasil dikonfirmasi dan ditandai selesai.');
@@ -176,7 +176,7 @@ class AdminOvertimeRequestController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            abort_if($locked->employee?->user_id === $request->user()->id, 403, 'Anda tidak dapat mengoreksi jam lembur milik sendiri.');
+            abort_if($locked->employee->user_id === $request->user()->id, 403, 'Anda tidak dapat mengoreksi jam lembur milik sendiri.');
             abort_if($locked->approval_status === OvertimeApprovalStatus::Rejected, 422, 'Pengajuan lembur yang sudah ditolak tidak dapat dikoreksi.');
             abort_if($locked->state === OvertimeState::Cancelled, 422, 'Pengajuan lembur yang sudah dibatalkan tidak dapat dikoreksi.');
             abort_unless($locked->clock_out_record_id !== null, 422, 'Koreksi jam lembur hanya dapat dilakukan setelah sesi absensi ditutup.');
@@ -230,11 +230,11 @@ class AdminOvertimeRequestController extends Controller
                     'approval_status' => $locked->approval_status->value,
                     'state' => $locked->state->value,
                     'finalization_source' => $locked->finalization_source?->value,
-                    'final_start_at' => $locked->final_start_at->toISOString(),
-                    'final_end_at' => $locked->final_end_at->toISOString(),
+                    'final_start_at' => $locked->final_start_at?->toISOString(),
+                    'final_end_at' => $locked->final_end_at?->toISOString(),
                     'finalization_reason' => $locked->finalization_reason,
                     'finalized_by' => $locked->finalized_by,
-                    'finalized_at' => $locked->finalized_at->toISOString(),
+                    'finalized_at' => $locked->finalized_at?->toISOString(),
                 ],
                 userId: $request->user()->id,
             );
@@ -242,7 +242,7 @@ class AdminOvertimeRequestController extends Controller
             return $locked;
         });
 
-        $updated->employee?->user?->notify(new OvertimeScheduleNotification($updated->fresh(), 'manual_corrected'));
+        $updated->employee->user->notify(new OvertimeScheduleNotification($updated->fresh(), 'manual_corrected'));
 
         return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Koreksi jam lembur berhasil disimpan dan dicatat dalam audit log.');

@@ -9,6 +9,7 @@ use App\Enums\DriveBackupStatus;
 use App\Enums\GeoLocationStatus;
 use App\Enums\TimezoneSource;
 use App\Enums\WorkType;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -24,14 +25,22 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $attendance_correction_id
  * @property AttendanceType $type
  * @property WorkType $work_type
+ * @property CarbonInterface $recorded_at
+ * @property CarbonInterface|null $captured_at
  * @property string $timezone
  * @property TimezoneSource $timezone_source
+ * @property CarbonInterface $attendance_date
  * @property string|null $latitude
  * @property string|null $longitude
  * @property string|null $accuracy_m
  * @property GeoLocationStatus $location_status
  * @property string|null $address_snapshot
  * @property DriveBackupStatus $drive_backup_status
+ * @property string|null $drive_file_id
+ * @property string|null $drive_md5_checksum
+ * @property int|null $drive_size_bytes
+ * @property CarbonInterface|null $drive_backed_up_at
+ * @property CarbonInterface|null $local_deleted_at
  * @property string|null $selfie_path
  * @property string|null $notes
  * @property-read Employee $employee

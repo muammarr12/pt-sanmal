@@ -149,7 +149,7 @@ class DailyAttendanceStatusService
 
             if ($overtime->clock_in_record_id !== null && isset($clockInAssignedDate[$overtime->clock_in_record_id])) {
                 $assignedDate = $clockInAssignedDate[$overtime->clock_in_record_id];
-            } elseif ($reportingTimezone === null || $overtime->clock_in_record_id === null) {
+            } elseif ($overtime->clock_in_record_id === null) {
                 $sessionDate = $overtime->getAttribute('session_date');
                 $assignedDate = $sessionDate instanceof \DateTimeInterface
                     ? $sessionDate->format('Y-m-d')
@@ -360,14 +360,17 @@ class DailyAttendanceStatusService
             $sessionTimezone = $clockInRecord?->timezone ?: (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
             $eventDate = null;
             if ($clockInRecord) {
+                $attendanceDate = $clockInRecord->getAttribute('attendance_date');
+                $recordedAt = $clockInRecord->getAttribute('recorded_at');
+
                 if ($clockInRecord->relationLoaded('approvedCorrection') && $clockInRecord->approvedCorrection?->attendance_date) {
                     $eventDate = $clockInRecord->approvedCorrection->attendance_date->toDateString();
-                } elseif ($clockInRecord->attendance_date) {
-                    $eventDate = $clockInRecord->attendance_date instanceof \DateTimeInterface
-                        ? $clockInRecord->attendance_date->format('Y-m-d')
-                        : (string) $clockInRecord->attendance_date;
-                } elseif ($clockInRecord->recorded_at) {
-                    $eventDate = Carbon::parse($clockInRecord->recorded_at)->setTimezone($sessionTimezone)->format('Y-m-d');
+                } elseif ($attendanceDate instanceof \DateTimeInterface) {
+                    $eventDate = $attendanceDate->format('Y-m-d');
+                } elseif (is_string($attendanceDate) && $attendanceDate !== '') {
+                    $eventDate = $attendanceDate;
+                } elseif ($recordedAt !== null) {
+                    $eventDate = Carbon::parse($recordedAt)->setTimezone($sessionTimezone)->format('Y-m-d');
                 }
             }
             $referenceNow = $asOf

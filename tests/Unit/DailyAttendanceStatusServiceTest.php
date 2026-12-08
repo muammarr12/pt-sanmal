@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\GeoLocationStatus;
@@ -8,6 +9,7 @@ use App\Enums\OvertimeState;
 use App\Enums\TimezoneSource;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
@@ -498,4 +500,69 @@ it('batch-loads overtime requests in constant queries inside forEmployeesDateRan
     expect($oneCount)->toBe($twoCount)
         ->and($oneResult[$emp1->id]['2026-11-03']['status'])->toBe(DailyAttendanceStatus::NeedsReview->value)
         ->and($twoResult[$emp2->id]['2026-11-03']['status'])->toBe(DailyAttendanceStatus::NeedsReview->value);
+});
+
+it('does not fall back to session_date and flag an empty day as NeedsReview when linked ClockIn is corrected out of range', function () {
+    $user = User::factory()->create(['name' => 'Out Of Range OT']);
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+    $employee = Employee::query()->create(['user_id' => $user->id]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $clockIn = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-03 00:00:00', 'UTC'),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => TimezoneSource::Manual,
+        'location_status' => GeoLocationStatus::Captured,
+        'attendance_date' => '2026-11-03',
+    ]);
+
+    $clockOut = AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => Carbon::parse('2026-11-03 11:00:00', 'UTC'),
+        'timezone' => 'Asia/Makassar',
+        'timezone_source' => TimezoneSource::SessionAnchor,
+        'location_status' => GeoLocationStatus::Captured,
+        'attendance_date' => '2026-11-03',
+    ]);
+
+    AttendanceCorrection::query()->create([
+        'employee_id' => $employee->id,
+        'attendance_record_id' => $clockIn->id,
+        'session_anchor_id' => $clockIn->id,
+        'requested_type' => AttendanceType::ClockIn,
+        'requested_recorded_at' => Carbon::parse('2026-11-10 00:00:00', 'UTC'),
+        'attendance_date' => '2026-11-10',
+        'reason' => 'Pindah tanggal sesi ke 10 November.',
+        'status' => AttendanceCorrectionStatus::Approved,
+        'reviewed_by' => $admin->id,
+        'reviewed_at' => now(),
+    ]);
+
+    OvertimeRequest::query()->create([
+        'employee_id' => $employee->id,
+        'session_date' => '2026-11-03',
+        'clock_in_record_id' => $clockIn->id,
+        'clock_out_record_id' => $clockOut->id,
+        'scheduled_start_at' => Carbon::parse('2026-11-03 08:00:00', 'UTC'),
+        'timezone' => 'Asia/Makassar',
+        'state' => OvertimeState::Completed,
+        'approval_status' => OvertimeApprovalStatus::Pending,
+        'final_start_at' => Carbon::parse('2026-11-03 08:00:00', 'UTC'),
+        'final_end_at' => Carbon::parse('2026-11-03 11:00:00', 'UTC'),
+    ]);
+
+    $service = new DailyAttendanceStatusService;
+    $range = $service->forEmployeesDateRange(collect([$employee]), '2026-11-01', '2026-11-05');
+
+    expect($range[$employee->id]['2026-11-03']['status'])->toBe(DailyAttendanceStatus::NoRecord->value)
+        ->and($range[$employee->id]['2026-11-03']['needs_review'])->toBeFalse()
+        ->and($range[$employee->id]['2026-11-03']['overtimeRequests'])->toBeEmpty();
 });

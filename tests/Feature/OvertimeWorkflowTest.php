@@ -174,6 +174,7 @@ it('records overtime photo when GPS is unavailable and flags location for review
 
 it('completes a confirmed overtime session when the employee clocks out', function () {
     Storage::fake('local');
+    $this->travelTo(now('Asia/Makassar')->setTime(18, 0));
     $employee = overtimeEmployee();
     $clockIn = overtimeClockIn($employee);
     $overtime = overtimeRequest($employee, $clockIn, now()->subMinute());
@@ -187,6 +188,8 @@ it('completes a confirmed overtime session when the employee clocks out', functi
         addressSnapshot: 'Kassi-Kassi, Makassar',
         selfie: UploadedFile::fake()->image('overtime.jpg'),
     );
+
+    $this->travel(5)->minutes();
 
     $clockOut = app(RecordAttendance::class)->handle(
         employee: $employee,
@@ -1415,4 +1418,65 @@ it('enforces self-approval and lifecycle guards on confirmActual and finalize', 
             'finalization_reason' => 'Percobaan koreksi lembur dibatalkan.',
         ])
         ->assertStatus(422);
+});
+
+it('flags zero-minute overtime pairs on clock-out for review without finalizing times', function () {
+    Storage::fake('local');
+
+    $frozenNow = now()->startOfSecond();
+    $this->travelTo($frozenNow);
+
+    $employee = overtimeEmployee();
+    $clockIn = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $frozenNow->copy()->subHours(8),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $frozenNow->copy()->subHours(8)->setTimezone('Asia/Makassar')->toDateString(),
+    ]);
+    $startRecord = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $frozenNow,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+
+    $overtime = overtimeRequest($employee, $clockIn, $frozenNow->copy()->subMinutes(5)->toDateTimeString());
+    $overtime->update([
+        'approval_status' => OvertimeApprovalStatus::Approved,
+        'state' => OvertimeState::InProgress,
+        'start_record_id' => $startRecord->id,
+        'photo_confirmed_at' => $frozenNow,
+    ]);
+
+    app(RecordAttendance::class)->handle(
+        employee: $employee,
+        type: AttendanceType::ClockOut,
+        workType: null,
+        latitude: -5.14,
+        longitude: 119.41,
+        accuracy: 25,
+        selfie: UploadedFile::fake()->image('clock-out-zero-minute.jpg'),
+    );
+
+    $fresh = $overtime->fresh();
+    expect($fresh->state)->toBe(OvertimeState::NeedsReview)
+        ->and($fresh->final_start_at)->toBeNull()
+        ->and($fresh->final_end_at)->toBeNull()
+        ->and($fresh->finalization_source)->toBeNull()
+        ->and($fresh->finalized_at)->toBeNull();
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->get(route('admin.lembur.show', $fresh))
+        ->assertOk()
+        ->assertDontSee('Konfirmasi sesuai aktual')
+        ->assertDontSee('Setujui')
+        ->assertSee('Koreksi jam lembur');
 });
