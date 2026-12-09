@@ -5,7 +5,6 @@ namespace App\Support\Reporting;
 use App\Enums\AttendanceRecordSource;
 use App\Models\AttendanceRecord;
 use App\Models\OvertimeRequest;
-use Illuminate\Support\Carbon;
 
 /**
  * Empat kolom bersama untuk semua export lembur: sumber finalisasi, jam aktual, dan penanda koreksi.
@@ -43,8 +42,6 @@ final class OvertimeActualColumns
 
     private static function dateTime(mixed $value, string $timezone): string
     {
-        return $value === null
-            ? ReportCell::BLANK
-            : Carbon::parse($value)->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i:s');
+        return ReportCell::localizedDateTime($value, $timezone);
     }
 }

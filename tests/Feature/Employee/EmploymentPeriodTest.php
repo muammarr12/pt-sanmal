@@ -8,7 +8,6 @@ use App\Models\Employee;
 use App\Models\EmploymentPeriod;
 use App\Models\User;
 use App\Services\Employee\EmployeeActivePeriodService;
-use App\Services\Employee\EmployeeNumberGenerator;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Log;
@@ -37,14 +36,13 @@ it('creates an employment period when an employee is created via CreateEmployee'
     $user = User::factory()->create(['name' => 'Pegawai Baru']);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
-    $generator = app(EmployeeNumberGenerator::class);
-    $createEmployee = app(CreateEmployee::class, ['employeeNumberGenerator' => $generator]);
+    $createEmployee = app(CreateEmployee::class);
 
     $employee = $createEmployee->handle([
         'name' => 'Pegawai Baru',
         'email' => 'pegawai.baru@example.com',
         'role' => UserRole::Employee,
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'phone' => null,
         'joined_at' => '2026-11-01',
         'employment_status' => EmploymentStatus::Permanent,
@@ -179,7 +177,7 @@ it('closes and reopens employment periods when UpdateEmployee deactivates and re
     $updateEmployee->handle($employee, [
         'name' => $employee->user->name,
         'email' => $employee->user->email,
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'phone' => null,
         'joined_at' => '2026-11-01',
         'is_active' => false,
@@ -195,7 +193,7 @@ it('closes and reopens employment periods when UpdateEmployee deactivates and re
     $updateEmployee->handle($employee->fresh(), [
         'name' => $employee->user->name,
         'email' => $employee->user->email,
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'phone' => null,
         'joined_at' => '2026-11-01',
         'is_active' => true,

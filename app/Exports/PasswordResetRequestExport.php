@@ -4,7 +4,6 @@ namespace App\Exports;
 
 use App\Models\PasswordResetRequest;
 use App\Support\Reporting\ReportCell;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -32,8 +31,8 @@ class PasswordResetRequestExport
         foreach ($rows as $row) {
             $sheetRows[] = [
                 (string) $row->id,
-                ReportCell::text($row->user?->name ?? 'User #'.$row->user_id),
-                ReportCell::text($row->user?->email),
+                ReportCell::text($row->user->name),
+                ReportCell::text($row->user->email),
                 ReportCell::text($row->status->label()),
                 self::dateTime($row->created_at, $timezone),
                 ReportCell::text($row->reviewer?->name),
@@ -49,8 +48,6 @@ class PasswordResetRequestExport
 
     private static function dateTime(mixed $value, string $timezone): string
     {
-        return $value === null
-            ? ReportCell::BLANK
-            : Carbon::parse($value)->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i:s');
+        return ReportCell::localizedDateTime($value, $timezone);
     }
 }

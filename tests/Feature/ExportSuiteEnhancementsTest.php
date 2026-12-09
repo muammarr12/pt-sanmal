@@ -118,7 +118,7 @@ it('exports admin pengajuan permohonan and lembur as single focused sheets', fun
     $lemburResp = $this->actingAs($admin)->get(route('admin.pengajuan.export', ['type' => 'lembur']))->baseResponse;
     $lemburXlsx = loadXlsxFromResponse($lemburResp);
     expect($lemburXlsx->getSheetNames())->toBe(['Lembur'])
-        ->and($lemburXlsx->getSheetByName('Lembur')->getCell('D2')->getFormattedValue())->toBe('15/11/2026')
+        ->and($lemburXlsx->getSheetByName('Lembur')->getCell('D2')->getFormattedValue())->toBe('15 November 2026')
         ->and($lemburXlsx->getSheetByName('Lembur')->getCell('E2')->getValue())->toBe('WITA')
         ->and($lemburXlsx->getSheetByName('Lembur')->getCell('J2')->getValue())->toBe('2j 30m')
         ->and($lemburXlsx->getSheetByName('Lembur')->getCell('L2')->getValue())->toBe('Disetujui');
@@ -175,7 +175,9 @@ it('exports employee history as RingkasanSaya and RiwayatHarian without no_recor
     ]));
 
     $testResponse->assertOk();
-    expect($testResponse->headers->get('content-disposition'))->toContain('sanmal_riwayat-absensi_budi-teknisi_sm-0101');
+    expect($testResponse->headers->get('content-disposition'))
+        ->toContain('rekap-riwayat-absensi-november-2026-')
+        ->toEndWith('.xlsx');
 
     /** @var BinaryFileResponse $base */
     $base = $testResponse->baseResponse;
@@ -226,7 +228,7 @@ it('removes AdminAttendance profile and builds AdminDailyRecapDay as single Deta
     $end = Carbon::parse('2026-11-02', 'Asia/Makassar')->startOfDay();
 
     $workbook = $builder->build(
-        Employee::query()->whereKey($employee->id)->with(['user', 'title']),
+        Employee::query()->whereKey($employee->id)->with('user'),
         $start,
         $end,
         null,
@@ -244,7 +246,7 @@ it('removes AdminAttendance profile and builds AdminDailyRecapDay as single Deta
 
     // Dengan includePhotos=true -> tetap 1 sheet Detail namun kolom Foto Masuk & Foto Pulang muncul (12 kolom)
     $withPhotosWorkbook = $builder->build(
-        Employee::query()->whereKey($employee->id)->with(['user', 'title']),
+        Employee::query()->whereKey($employee->id)->with('user'),
         $start,
         $end,
         null,
@@ -366,7 +368,7 @@ it('exports employee directory scoped by role and audit logs with audit trail', 
     $adminResp = $this->actingAs($admin)->get(route('admin.pegawai.export'))->baseResponse;
     $adminSheet = loadXlsxFromResponse($adminResp)->getSheetByName('Pegawai');
     expect($adminSheet->getHighestRow())->toBe(2)
-        ->and($adminSheet->getCell('C2')->getValue())->toBe('Pegawai Biasa');
+        ->and($adminSheet->getCell('B2')->getValue())->toBe('Pegawai Biasa');
 
     /** @var BinaryFileResponse $superResp */
     $superResp = $this->actingAs($superadmin)->get(route('admin.pegawai.export'))->baseResponse;

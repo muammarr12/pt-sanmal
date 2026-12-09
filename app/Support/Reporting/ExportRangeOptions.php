@@ -2,6 +2,8 @@
 
 namespace App\Support\Reporting;
 
+use App\Support\IndonesianDate;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
@@ -10,6 +12,11 @@ use Illuminate\Support\Carbon;
  */
 final class ExportRangeOptions
 {
+    private static function shortDate(CarbonInterface $date): string
+    {
+        return IndonesianDate::format($date, 'd M Y');
+    }
+
     private static function timezone(): string
     {
         return (string) config('sanmal.reporting_timezone');
@@ -51,15 +58,15 @@ final class ExportRangeOptions
         foreach ($ranges as [$label, $from, $to, $icon, $kind]) {
             $seen[] = $from->toDateString().'|'.$to->toDateString();
             $period = $kind === 'tanggal'
-                ? $from->locale('id')->translatedFormat('d M Y')
-                : $from->locale('id')->translatedFormat('d M Y').' – '.$to->locale('id')->translatedFormat('d M Y');
+                ? self::shortDate($from)
+                : self::shortDate($from).' – '.self::shortDate($to);
             $options[] = [
                 'label' => $label,
                 'period' => $period,
                 'href' => route($route, [...$params, 'from' => $from->toDateString(), 'to' => $to->toDateString()]),
                 'description' => $kind === 'tanggal'
-                    ? "Laporan {$subject} {$relation} tanggal ".$from->locale('id')->translatedFormat('d M Y').'. Seluruh filter aktif tetap diterapkan.'
-                    : "Laporan {$subject} {$relation} rentang ".$from->locale('id')->translatedFormat('d M Y').' sampai '.$to->locale('id')->translatedFormat('d M Y').'. Seluruh filter aktif tetap diterapkan.',
+                    ? "Laporan {$subject} {$relation} tanggal ".self::shortDate($from).'. Seluruh filter aktif tetap diterapkan.'
+                    : "Laporan {$subject} {$relation} rentang ".self::shortDate($from).' sampai '.self::shortDate($to).'. Seluruh filter aktif tetap diterapkan.',
                 'icon' => $icon,
             ];
         }
@@ -67,15 +74,15 @@ final class ExportRangeOptions
         if (filled($customFrom) && filled($customTo)) {
             // Rentang yang sama dengan opsi di atas tidak ditampilkan dua kali.
             if (! in_array($customFrom.'|'.$customTo, $seen, true)) {
-                $customPeriod = Carbon::parse($customFrom)->locale('id')->translatedFormat('d M Y')
-                    .' – '.Carbon::parse($customTo)->locale('id')->translatedFormat('d M Y');
+                $customPeriod = self::shortDate(Carbon::parse($customFrom))
+                    .' – '.self::shortDate(Carbon::parse($customTo));
                 $options[] = [
                     'label' => $customLabel,
                     'period' => $customPeriod,
                     'href' => route($route, [...$params, 'from' => $customFrom, 'to' => $customTo]),
                     'description' => $customDescription
-                        ?? 'Rentang tanggal mengikuti filter aktif: '.Carbon::parse($customFrom)->locale('id')->translatedFormat('d M Y')
-                            .' sampai '.Carbon::parse($customTo)->locale('id')->translatedFormat('d M Y').'. Seluruh filter tambahan yang aktif tetap diterapkan.',
+                        ?? 'Rentang tanggal mengikuti filter aktif: '.self::shortDate(Carbon::parse($customFrom))
+                            .' sampai '.self::shortDate(Carbon::parse($customTo)).'. Seluruh filter tambahan yang aktif tetap diterapkan.',
                     'icon' => 'arrow-down-tray',
                     'divider_before' => true,
                 ];

@@ -3,12 +3,14 @@
 namespace App\Exports;
 
 use App\Models\LeaveRequest;
+use App\Services\Employee\EmployeeLeaveRequestListingService;
 use App\Support\Reporting\ReportCell;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
  * Workbook Permohonan Pegawai & Admin: satu sheet lengkap tanpa duplikasi atau sheet kosong.
+ *
+ * @phpstan-import-type LeaveListingRow from EmployeeLeaveRequestListingService
  */
 class LeaveRequestReport
 {
@@ -48,7 +50,9 @@ class LeaveRequestReport
         'Catatan Keputusan',
     ];
 
-    /** @param Collection<int, object> $rows Baris dari EmployeeLeaveRequestListingService::filteredRows(). */
+    /**
+     * @param  Collection<int, LeaveListingRow>  $rows  Baris dari EmployeeLeaveRequestListingService::filteredRows().
+     */
     public static function workbook(Collection $rows): ReportWorkbook
     {
         $sheetRows = [];
@@ -80,14 +84,12 @@ class LeaveRequestReport
         $rows = [];
 
         foreach ($leaveRequests as $item) {
-            $days = ($item->start_date !== null && $item->end_date !== null)
-                ? (int) $item->start_date->diffInDays($item->end_date) + 1
-                : null;
+            $days = (int) $item->start_date->diffInDays($item->end_date) + 1;
 
             $rows[] = [
                 'IZ-'.str_pad((string) $item->id, 5, '0', STR_PAD_LEFT),
                 ReportCell::text($item->employee?->employee_number),
-                ReportCell::text($item->employee?->user?->name ?? 'Pegawai #'.$item->employee_id),
+                ReportCell::text($item->employee?->user->name ?? 'Pegawai #'.$item->employee_id),
                 ReportCell::text($item->employee?->positionLabel()),
                 ReportCell::text($item->leaveType?->name),
                 self::dateTime($item->created_at),
@@ -109,8 +111,6 @@ class LeaveRequestReport
 
     private static function dateTime(mixed $value): string
     {
-        return $value === null
-            ? ReportCell::BLANK
-            : Carbon::parse($value)->setTimezone(self::timezone())->locale('id')->translatedFormat('d F Y, H:i:s');
+        return ReportCell::localizedDateTime($value, self::timezone());
     }
 }

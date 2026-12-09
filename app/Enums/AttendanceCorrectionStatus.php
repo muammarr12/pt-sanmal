@@ -42,7 +42,7 @@ enum AttendanceCorrectionStatus: string implements StatusBadgePresentation
         };
     }
 
-    public function token(): ?string
+    public function token(): string
     {
         return $this->presentationToken();
     }

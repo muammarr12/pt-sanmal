@@ -111,37 +111,47 @@ class AttendanceRecord extends Model
         ];
     }
 
+    /** @return BelongsTo<self, $this> */
     public function sessionAnchor(): BelongsTo
     {
         return $this->belongsTo(self::class, 'session_anchor_id');
     }
 
+    /** @return HasMany<self, $this> */
     public function sessionEvents(): HasMany
     {
         return $this->hasMany(self::class, 'session_anchor_id');
     }
 
+    /** @return BelongsTo<AttendanceCorrection, $this> */
     public function attendanceCorrection(): BelongsTo
     {
         return $this->belongsTo(AttendanceCorrection::class, 'attendance_correction_id');
     }
 
+    /** @return HasMany<AttendanceCorrection, $this> */
     public function corrections(): HasMany
     {
         return $this->hasMany(AttendanceCorrection::class);
     }
 
+    /** @return HasMany<AttendanceCorrection, $this> */
     public function sessionCorrections(): HasMany
     {
         return $this->hasMany(AttendanceCorrection::class, 'session_anchor_id');
     }
 
+    /** @return BelongsTo<Employee, $this> */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
     }
 
-    /** Koreksi timestamp terakhir yang disetujui; bukti recorded_at asli tidak pernah diubah. */
+    /**
+     * Koreksi timestamp terakhir yang disetujui; bukti recorded_at asli tidak pernah diubah.
+     *
+     * @return HasOne<AttendanceCorrection, $this>
+     */
     public function approvedCorrection(): HasOne
     {
         return $this->hasOne(AttendanceCorrection::class)
@@ -149,7 +159,11 @@ class AttendanceRecord extends Model
             ->latestOfMany('reviewed_at');
     }
 
-    /** Lembur yang dimulai oleh event ini, jika ada. */
+    /**
+     * Lembur yang dimulai oleh event ini, jika ada.
+     *
+     * @return HasOne<OvertimeRequest, $this>
+     */
     public function overtimeStarted(): HasOne
     {
         return $this->hasOne(OvertimeRequest::class, 'start_record_id');
@@ -183,7 +197,7 @@ class AttendanceRecord extends Model
 
     public function effectiveRecordedAt(): mixed
     {
-        return $this->approvedCorrection?->requested_recorded_at ?? $this->recorded_at;
+        return $this->approvedCorrection->requested_recorded_at ?? $this->recorded_at;
     }
 
     public function effectiveAttendanceDate(): string

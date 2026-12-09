@@ -97,7 +97,7 @@ it('uses a consistent readable ISO date range and creation date in export filena
     expect(ReportFileName::period('2026-11-01', '2026-11-30'))
         ->toBe('2026-11-01-sampai-2026-11-30')
         ->and(ReportFileName::admin('kehadiran', ReportFileName::period('2026-11-01', '2026-11-30')))
-        ->toBe('sanmal_kehadiran_2026-11-01-sampai-2026-11-30_dibuat-2026-11-21.xlsx');
+        ->toBe('rekap-kehadiran-november-2026-21-november-2026.xlsx');
 });
 
 it('writes report dates as sortable Excel dates with an Indonesian display format', function () {
@@ -112,7 +112,7 @@ it('writes report dates as sortable Excel dates with an Indonesian display forma
     $sheet = IOFactory::load($path)->getSheetByName('Ringkasan');
 
     expect($sheet->getCell('A2')->getDataType())->toBe(DataType::TYPE_NUMERIC)
-        ->and($sheet->getCell('A2')->getFormattedValue())->toBe('21/11/2026');
+        ->and($sheet->getCell('A2')->getFormattedValue())->toBe('21 November 2026');
 
     unlink($path);
 });
@@ -155,7 +155,7 @@ it('exports a readable payroll summary and retains all events for a matching adm
     ]);
 
     $row = xlsxRowByHeading($detail, 2);
-    expect($row['Tanggal'])->toBe('02/11/2026')
+    expect($row['Tanggal'])->toBe('02 November 2026')
         ->and($row['Masuk'])->toBe('09:00 WITA · Kantor')
         ->and($row['Pulang'])->toBe('17:15 WITA · Kantor')
         ->and($row['Durasi'])->toBe('8j 15m')
@@ -374,7 +374,7 @@ it('exports raw WIB session timestamps on Detail without converting to WITA', fu
     }
 
     $row = xlsxRowByHeading($detail, 2);
-    expect($row['Tanggal'])->toBe('08/12/2026')
+    expect($row['Tanggal'])->toBe('08 December 2026')
         ->and($row['Masuk'])->toBe('08:00 WIB · Kantor')
         ->and($row['Pulang'])->toBe('17:00 WIB · Kantor')
         ->and($row['Durasi'])->toBe('9j 0m');
@@ -408,7 +408,7 @@ it('exports cross-midnight WIB sessions on their raw attendance_date across all 
     $dec8Row = xlsxRowByHeading(IOFactory::load($dec8Path)->getSheetByName('Detail'), 2);
     unlink($dec8Path);
 
-    expect($dec8Row['Tanggal'])->toBe('08/12/2026')
+    expect($dec8Row['Tanggal'])->toBe('08 December 2026')
         ->and($dec8Row['Masuk'])->toBe('23:30 WIB · Kantor')
         ->and($dec8Row['Pulang'])->toBe('02:00 WIB (+1h) · Kantor')
         ->and($dec8Row['Durasi'])->toBe('2j 30m');
@@ -433,7 +433,7 @@ it('exports cross-midnight WIB sessions on their raw attendance_date across all 
         IOFactory::load($dailyResp->baseResponse->getFile()->getPathname())->getSheetByName('Detail'),
         2,
     );
-    expect($dailyRow['Tanggal'])->toBe('08/12/2026')
+    expect($dailyRow['Tanggal'])->toBe('08 December 2026')
         ->and($dailyRow['Masuk'])->toBe('23:30 WIB · Kantor')
         ->and($dailyRow['Pulang'])->toBe('02:00 WIB (+1h) · Kantor');
 
@@ -447,7 +447,7 @@ it('exports cross-midnight WIB sessions on their raw attendance_date across all 
         IOFactory::load($empResp->baseResponse->getFile()->getPathname())->getSheetByName('RiwayatHarian'),
         2,
     );
-    expect($empRow['Tanggal Laporan'])->toBe('08/12/2026')
+    expect($empRow['Tanggal Laporan'])->toBe('08 December 2026')
         ->and($empRow['Zona Waktu'])->toBe('WIB')
         ->and($empRow['Clock In Efektif'])->toBe('23:30:00');
 
@@ -464,7 +464,7 @@ it('exports cross-midnight WIB sessions on their raw attendance_date across all 
     $exportRequest->refresh();
     $asyncPath = Storage::disk('local')->path($exportRequest->file_path);
     $asyncRow = xlsxRowByHeading(IOFactory::load($asyncPath)->getSheetByName('Detail'), 2);
-    expect($asyncRow['Tanggal'])->toBe('08/12/2026')
+    expect($asyncRow['Tanggal'])->toBe('08 December 2026')
         ->and($asyncRow['Masuk'])->toBe('23:30 WIB · Kantor')
         ->and($asyncRow['Pulang'])->toBe('02:00 WIB (+1h) · Kantor');
 });
@@ -613,8 +613,8 @@ it('includes auto-finalized pending overtime and excludes rejected or cancelled 
         ->and($empPending['Final Selesai'])->toBe('19:30:00')
         ->and($empPending['Durasi Final'])->toBe('2j 30m')
         ->and($empPending['Jam Final (Desimal)'])->toBe(2.5)
-        ->and($empPending['Mulai Aktual'])->toBe('2026-12-08 17:00:00')
-        ->and($empPending['Selesai Aktual'])->toBe('2026-12-08 19:30:00')
+        ->and($empPending['Mulai Aktual'])->toBe('08 Desember 2026, 17:00:00')
+        ->and($empPending['Selesai Aktual'])->toBe('08 Desember 2026, 19:30:00')
         ->and($empRejected['Durasi Final'])->toBe('-')
         ->and($empCancelled['Durasi Final'])->toBe('-')
         ->and($empTotal['Referensi'])->toBe('TOTAL LEMBUR TERCATAT')
@@ -709,8 +709,8 @@ it('exports exact 4 payroll sheets with lean headings for AdminDailyRecapPeriod'
     $izinRow = xlsxRowByHeading($xlsx->getSheetByName('Izin'), 2);
     expect($izinRow['Nomor Pegawai'])->toBe('SM-0401')
         ->and($izinRow['Jenis'])->toBe('Izin Pribadi')
-        ->and($izinRow['Tanggal Mulai'])->toBe('03/12/2026')
-        ->and($izinRow['Tanggal Selesai'])->toBe('04/12/2026')
+        ->and($izinRow['Tanggal Mulai'])->toBe('03 December 2026')
+        ->and($izinRow['Tanggal Selesai'])->toBe('04 December 2026')
         ->and($izinRow['Durasi'])->toBe('2 hari')
         ->and($izinRow['Alasan'])->toBe('Urusan keluarga');
 });

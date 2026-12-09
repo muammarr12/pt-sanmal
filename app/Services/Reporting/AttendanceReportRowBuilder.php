@@ -12,6 +12,7 @@ use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Support\Attendance\AttendanceSelfie;
+use App\Support\IndonesianDate;
 use App\Support\Reporting\ReportCell as Cell;
 use App\Support\Reporting\ReportPhotoThumbnail;
 use Illuminate\Support\Carbon;
@@ -138,7 +139,7 @@ final class AttendanceReportRowBuilder
                     AppTimezone::abbreviationFor($in->effectiveTimezone()),
                     $in->effectiveWorkType()->label(),
                 );
-                $originalIns[] = $this->originalEventLocal($in)->locale('id')->translatedFormat('d F Y, H:i:s');
+                $originalIns[] = IndonesianDate::format($this->originalEventLocal($in), 'd F Y, H:i:s');
 
                 if ($in->approvedCorrection) {
                     $correctionNotes[] = 'Clock In: '.$in->approvedCorrection->reason;
@@ -156,7 +157,7 @@ final class AttendanceReportRowBuilder
                     $crossDaySuffix,
                     $out->effectiveWorkType()->label(),
                 );
-                $originalOuts[] = $this->originalEventLocal($out)->locale('id')->translatedFormat('d F Y, H:i:s');
+                $originalOuts[] = IndonesianDate::format($this->originalEventLocal($out), 'd F Y, H:i:s');
 
                 if ($out->approvedCorrection) {
                     $correctionNotes[] = 'Clock Out: '.$out->approvedCorrection->reason;
@@ -173,11 +174,11 @@ final class AttendanceReportRowBuilder
                     }
                 }
 
-                $sessionDetails[] = $this->effectiveEventLocal($in)->locale('id')->translatedFormat('d F Y, H:i:s').' – '.$this->effectiveEventLocal($out)->locale('id')->translatedFormat('d F Y, H:i:s');
+                $sessionDetails[] = IndonesianDate::format($this->effectiveEventLocal($in), 'd F Y, H:i:s').' – '.IndonesianDate::format($this->effectiveEventLocal($out), 'd F Y, H:i:s');
             } elseif ($in) {
-                $sessionDetails[] = $this->effectiveEventLocal($in)->locale('id')->translatedFormat('d F Y, H:i:s').' – belum Clock Out';
+                $sessionDetails[] = IndonesianDate::format($this->effectiveEventLocal($in), 'd F Y, H:i:s').' – belum Clock Out';
             } elseif ($out) {
-                $sessionDetails[] = 'Clock Out '.$this->effectiveEventLocal($out)->locale('id')->translatedFormat('d F Y, H:i:s').' (tanpa Clock In)';
+                $sessionDetails[] = 'Clock Out '.IndonesianDate::format($this->effectiveEventLocal($out), 'd F Y, H:i:s').' (tanpa Clock In)';
             }
         }
 
@@ -187,13 +188,13 @@ final class AttendanceReportRowBuilder
 
         foreach ($allEvents as $event) {
             if (! in_array($event->type, [AttendanceType::ClockIn, AttendanceType::ClockOut], true)) {
-                $correctionId = filled($event->attendance_correction_id) ? $event->attendance_correction_id : ($event->approvedCorrection?->id ?? null);
+                $correctionId = filled($event->attendance_correction_id) ? $event->attendance_correction_id : $event->approvedCorrection?->id;
                 if ($correctionId !== null) {
-                    $otherEvents[] = $event->type->label().': '.$this->effectiveEventLocal($event)->locale('id')->translatedFormat('d F Y, H:i:s')
+                    $otherEvents[] = $event->type->label().': '.IndonesianDate::format($this->effectiveEventLocal($event), 'd F Y, H:i:s')
                         .' (Dibuat melalui koreksi #'.$correctionId.')';
                 } else {
-                    $otherEvents[] = $event->type->label().': '.$this->effectiveEventLocal($event)->locale('id')->translatedFormat('d F Y, H:i:s')
-                        .' (asli: '.$this->originalEventLocal($event)->locale('id')->translatedFormat('d F Y, H:i:s').')';
+                    $otherEvents[] = $event->type->label().': '.IndonesianDate::format($this->effectiveEventLocal($event), 'd F Y, H:i:s')
+                        .' (asli: '.IndonesianDate::format($this->originalEventLocal($event), 'd F Y, H:i:s').')';
                 }
 
                 if ($event->approvedCorrection) {

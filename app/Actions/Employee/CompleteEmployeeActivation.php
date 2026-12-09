@@ -17,7 +17,7 @@ class CompleteEmployeeActivation
         return DB::transaction(function () use ($token, $password): User {
             $tokenHash = hash('sha256', $token);
             $snapshot = EmployeeAccountActivation::query()->where('token_hash', $tokenHash)->first();
-            abort_unless($snapshot, 422, 'Tautan aktivasi tidak valid atau sudah kedaluwarsa.');
+            abort_unless($snapshot !== null, 422, 'Tautan aktivasi tidak valid atau sudah kedaluwarsa.');
 
             $user = User::query()->lockForUpdate()->findOrFail($snapshot->user_id);
             $activation = EmployeeAccountActivation::query()->whereKey($snapshot->id)->lockForUpdate()->first();

@@ -325,7 +325,7 @@ test('admin attendance filters use a mobile-first responsive grid and full-width
 
     $this->get(route('admin.rekap-harian'))
         ->assertOk()
-        ->assertSee('grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2', false)
+        ->assertSee('grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end', false)
         ->assertSee('w-full min-w-0', false)
         ->assertSee('w-full', false);
 });

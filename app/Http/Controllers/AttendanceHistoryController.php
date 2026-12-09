@@ -126,7 +126,7 @@ class AttendanceHistoryController extends Controller
         $builder = app(AttendanceReportBuilder::class);
         $employeeQuery = Employee::query()
             ->where('id', $employee->id)
-            ->with(['user', 'title']);
+            ->with('user');
 
         $workbook = $builder->build(
             $employeeQuery,
@@ -171,6 +171,10 @@ class AttendanceHistoryController extends Controller
             ->filter()->sort()->first() ?? Carbon::now(config('sanmal.reporting_timezone'))->toDateString();
     }
 
+    /**
+     * @param  array{from: string, to: string, direction: string}  $filters
+     * @return array{from: string, to: string, direction: string}
+     */
     private function completeHistoryRange(array $filters, Employee $employee): array
     {
         $today = Carbon::now(config('sanmal.reporting_timezone'))->toDateString();
@@ -192,6 +196,9 @@ class AttendanceHistoryController extends Controller
         return $filters;
     }
 
+    /**
+     * @return array{from: string, to: string, direction: string}
+     */
     private function validatedFilters(Request $request, bool $useCurrentMonthDefault = false): array
     {
         $validated = $request->validate([
@@ -218,6 +225,12 @@ class AttendanceHistoryController extends Controller
         ];
     }
 
+    /**
+     * @template TItem
+     *
+     * @param  Collection<int, TItem>  $items
+     * @return LengthAwarePaginator<int, TItem>
+     */
     private function paginateCollection(
         Collection $items,
         Request $request,

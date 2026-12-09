@@ -9,7 +9,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class AttendanceSessionQuery
 {
-    /** Sesi kerja yang belum ditutup clock-out. Event mulai lembur tidak menutup sesi. */
+    /**
+     * Sesi kerja yang belum ditutup clock-out. Event mulai lembur tidak menutup sesi.
+     *
+     * @return Builder<AttendanceRecord>
+     */
     private function activeSessions(Employee $employee): Builder
     {
         return AttendanceRecord::query()

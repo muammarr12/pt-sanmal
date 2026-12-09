@@ -22,7 +22,7 @@ class CompleteEmployeePasswordReset
         $user = DB::transaction(function () use ($token, $password): User {
             $tokenHash = hash('sha256', $token);
             $snapshot = PasswordResetRequest::query()->where('token_hash', $tokenHash)->first();
-            abort_unless($snapshot, 422, 'Tautan reset tidak valid atau sudah kedaluwarsa.');
+            abort_unless($snapshot !== null, 422, 'Tautan reset tidak valid atau sudah kedaluwarsa.');
 
             $user = User::query()->lockForUpdate()->findOrFail($snapshot->user_id);
             $resetRequest = PasswordResetRequest::query()->whereKey($snapshot->id)->lockForUpdate()->first();

@@ -10,11 +10,9 @@ use App\Models\PasswordResetRequest;
 use App\Models\User;
 use App\Notifications\AccountSecurityNotification;
 use App\Notifications\EmployeeAccountActivationNotification;
-use App\Services\Employee\EmployeeNumberGenerator;
 use App\Support\DisplayDateTime;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -45,7 +43,7 @@ function pendingAccountEmployee(): Employee
     ]);
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true, 'must_change_password' => true])->save();
 
-    return Employee::query()->create(['user_id' => $user->id, 'position' => 'technician', 'employment_status' => 'permanent']);
+    return Employee::query()->create(['user_id' => $user->id, 'position' => 'calibration_technician', 'employment_status' => 'permanent']);
 }
 
 test('superadmin creates employee account and profile atomically with encrypted temporary credential', function () {
@@ -56,7 +54,7 @@ test('superadmin creates employee account and profile atomically with encrypted 
             'name' => 'Pegawai Baru',
             'email' => 'pegawai.baru@example.com',
             'role' => 'employee',
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'employee_number' => 'EMP-TAMPERED',
             'phone' => '081234567890',
             'joined_at' => '2026-11-05',
@@ -74,7 +72,7 @@ test('superadmin creates employee account and profile atomically with encrypted 
         ->and($user->is_active)->toBeTrue()
         ->and($user->must_change_password)->toBeTrue()
         ->and($user->email_verified_at)->toBeNull()
-        ->and($employee->employee_number)->toBe('EMP-01')
+        ->and($employee->employee_number)->toBe('EMP-TAMPERED')
         ->and($user->accountCredential)->not->toBeNull()
         ->and(Crypt::decryptString($user->accountCredential->temporary_password_encrypted))->not->toBeEmpty();
 
@@ -89,7 +87,7 @@ test('superadmin can create an admin account with an admin-only position', funct
             'name' => 'Staf Administrasi Baru',
             'email' => 'admin.baru@example.test',
             'role' => 'admin',
-            'position' => 'staff_administration',
+            'position' => 'admin_cs',
             'joined_at' => '2026-10-01',
             'employment_status' => 'permanent',
         ])
@@ -99,8 +97,8 @@ test('superadmin can create an admin account with an admin-only position', funct
     $employee = Employee::query()->where('user_id', $user->id)->firstOrFail();
 
     expect($user->role)->toBe(UserRole::Admin)
-        ->and($employee->position)->toBe('staff_administration')
-        ->and($employee->employee_number)->toBe('EMP-01')
+        ->and($employee->position)->toBe('admin_cs')
+        ->and($employee->employee_number)->toBeNull()
         ->and($user->is_active)->toBeTrue()
         ->and($user->must_change_password)->toBeTrue()
         ->and($user->email_verified_at)->toBeNull();
@@ -116,7 +114,7 @@ test('superadmin creates an employee account and audit log records employment_st
             'name' => 'Pegawai Baru Audit',
             'email' => 'pegawai.baru.audit@example.test',
             'role' => 'employee',
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'phone' => '081234567890',
             'joined_at' => '2026-11-01',
             'employment_status' => 'permanent',
@@ -170,14 +168,15 @@ test('superadmin updates an employee account and audit log records employment_st
         ->and($audit->new_values['phone'])->toBe('081234567891');
 });
 
-test('superadmin cannot assign an employee position to an admin account', function () {
+test('superadmin cannot assign an invalid position when creating an account', function () {
     $this->actingAs(accountManagementSuperadmin())
         ->from(route('admin.pegawai.create'))
         ->post(route('admin.pegawai.store'), [
             'name' => 'Admin Tidak Valid',
             'email' => 'invalid.admin@example.test',
             'role' => 'admin',
-            'position' => 'technician',
+            'position' => 'invalid_position',
+            'joined_at' => '2026-10-01',
             'employment_status' => 'permanent',
         ])
         ->assertSessionHasErrors('position');
@@ -351,7 +350,7 @@ test('email change clears previous email verification and notifies the old addre
             'email' => 'updated.employee@example.com',
             'employee_number' => $employee->employee_number,
             'phone' => $employee->phone,
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
@@ -408,7 +407,7 @@ test('superadmin can change an admin account back to employee with an employee p
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'employee',
-            'position' => 'project_coordinator',
+            'position' => 'supervisor',
             'phone' => $employee->phone,
             'joined_at' => '2026-10-01',
             'is_active' => true,
@@ -417,10 +416,10 @@ test('superadmin can change an admin account back to employee with an employee p
         ->assertRedirect();
 
     expect($employee->user->fresh()->role)->toBe(UserRole::Employee)
-        ->and($employee->fresh()->position)->toBe('project_coordinator');
+        ->and($employee->fresh()->position)->toBe('supervisor');
 });
 
-test('superadmin cannot save a position that belongs to a different role', function () {
+test('superadmin cannot save an invalid position when updating an account', function () {
     $employee = pendingAccountEmployee();
 
     $this->actingAs(accountManagementSuperadmin())
@@ -429,7 +428,7 @@ test('superadmin cannot save a position that belongs to a different role', funct
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'admin',
-            'position' => 'technician',
+            'position' => 'invalid_position',
             'phone' => $employee->phone,
             'joined_at' => '2026-10-01',
             'is_active' => true,
@@ -438,7 +437,7 @@ test('superadmin cannot save a position that belongs to a different role', funct
         ->assertSessionHasErrors('position');
 
     expect($employee->user->fresh()->role)->toBe(UserRole::Employee)
-        ->and($employee->fresh()->position)->toBe('technician');
+        ->and($employee->fresh()->position)->toBe('calibration_technician');
 });
 
 test('admin cannot change account role even when role is submitted directly', function () {
@@ -450,7 +449,7 @@ test('admin cannot change account role even when role is submitted directly', fu
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'admin',
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'phone' => $employee->phone,
             'joined_at' => '2026-10-01',
             'is_active' => true,
@@ -465,7 +464,7 @@ test('superadmin cannot change their own role through employee management', func
     $superadmin = accountManagementSuperadmin();
     $employee = Employee::query()->create([
         'user_id' => $superadmin->id,
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'employee_number' => 'EMP-SELF-ROLE',
         'employment_status' => 'permanent',
     ]);
@@ -476,7 +475,7 @@ test('superadmin cannot change their own role through employee management', func
             'name' => $superadmin->name,
             'email' => $superadmin->email,
             'role' => 'employee',
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'phone' => null,
             'joined_at' => '2026-10-01',
             'is_active' => true,
@@ -496,7 +495,7 @@ test('superadmin cannot promote an account to the reserved superadmin role throu
             'name' => $employee->user->name,
             'email' => $employee->user->email,
             'role' => 'superadmin',
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'phone' => $employee->phone,
             'joined_at' => '2026-10-01',
             'is_active' => true,
@@ -559,7 +558,7 @@ test('deactivation revokes activation and password reset tokens without deleting
             'email' => $employee->user->email,
             'employee_number' => $employee->employee_number,
             'phone' => $employee->phone,
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'joined_at' => '2026-10-01',
             'is_active' => false,
             'employment_status' => 'permanent',
@@ -595,7 +594,7 @@ test('changing the email of a pending employee issues a new activation link to t
             'email' => 'new.address@example.com',
             'employee_number' => $employee->employee_number,
             'phone' => $employee->phone,
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
@@ -725,67 +724,58 @@ test('activation and first password change views render independently from email
         ->assertSee('Verifikasi email dapat dilakukan setelah masuk');
 });
 
-test('employee number generation continues from EMP-99 to EMP-100', function () {
+test('superadmin can leave employee number empty or enter a unique manual employee number', function () {
     Notification::fake();
-
-    foreach (range(1, 98) as $number) {
-        $user = User::factory()->create();
-        $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
-
-        Employee::query()->create([
-            'user_id' => $user->id,
-            'employee_number' => 'EMP-'.str_pad((string) $number, 2, '0', STR_PAD_LEFT),
-            'employment_status' => 'permanent',
-        ]);
-    }
 
     $superadmin = accountManagementSuperadmin();
 
     $this->actingAs($superadmin)
         ->post(route('admin.pegawai.store'), [
-            'name' => 'Pegawai Sembilan Puluh Sembilan',
-            'email' => 'employee.99@example.test',
+            'name' => 'Pegawai Tanpa Nomor',
+            'email' => 'employee.nonum@example.test',
             'role' => 'employee',
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'joined_at' => '2026-10-01',
             'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
-    $employee99 = Employee::query()
-        ->whereHas('user', fn ($query) => $query->where('email', 'employee.99@example.test'))
+    $employeeWithoutNumber = Employee::query()
+        ->whereHas('user', fn ($query) => $query->where('email', 'employee.nonum@example.test'))
         ->firstOrFail();
 
-    expect($employee99->employee_number)->toBe('EMP-99');
+    expect($employeeWithoutNumber->employee_number)->toBeNull();
 
     $this->actingAs($superadmin)
         ->post(route('admin.pegawai.store'), [
-            'name' => 'Pegawai Seratus',
-            'email' => 'employee.100@example.test',
+            'name' => 'Pegawai Nomor Manual',
+            'email' => 'employee.manual@example.test',
             'role' => 'employee',
-            'position' => 'technician',
+            'employee_number' => 'SM-100',
+            'position' => 'calibration_technician',
             'joined_at' => '2026-10-01',
             'employment_status' => 'permanent',
         ])
         ->assertRedirect();
 
-    $employee100 = Employee::query()
-        ->whereHas('user', fn ($query) => $query->where('email', 'employee.100@example.test'))
+    $employeeWithNumber = Employee::query()
+        ->whereHas('user', fn ($query) => $query->where('email', 'employee.manual@example.test'))
         ->firstOrFail();
 
-    expect($employee100->employee_number)->toBe('EMP-100');
-});
+    expect($employeeWithNumber->employee_number)->toBe('SM-100');
 
-test('employee number allocation rolls back with the employee creation transaction', function () {
-    $generator = app(EmployeeNumberGenerator::class);
-
-    expect(fn () => DB::transaction(function () use ($generator): void {
-        expect($generator->next())->toBe('EMP-01');
-
-        throw new RuntimeException('Rollback employee creation.');
-    }))->toThrow(RuntimeException::class);
-
-    expect($generator->preview())->toBe('EMP-01');
+    $this->actingAs($superadmin)
+        ->from(route('admin.pegawai.create'))
+        ->post(route('admin.pegawai.store'), [
+            'name' => 'Pegawai Nomor Duplikat',
+            'email' => 'employee.dup@example.test',
+            'role' => 'employee',
+            'employee_number' => 'SM-100',
+            'position' => 'calibration_technician',
+            'joined_at' => '2026-10-01',
+            'employment_status' => 'permanent',
+        ])
+        ->assertSessionHasErrors('employee_number');
 });
 
 test('employee number cannot be changed through the employee update request', function () {
@@ -798,7 +788,7 @@ test('employee number cannot be changed through the employee update request', fu
             'email' => $employee->user->email,
             'employee_number' => 'EMP-88',
             'phone' => $employee->phone,
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',
@@ -840,7 +830,7 @@ test('admin email update reports failure when verification mail transport fails 
             'email' => 'failed.verify@example.com',
             'employee_number' => $employee->employee_number,
             'phone' => $employee->phone,
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'joined_at' => '2026-10-01',
             'is_active' => true,
             'employment_status' => 'permanent',

@@ -211,13 +211,13 @@ class AttendanceSelfieDriveBackup
         }
 
         $fileId = $response->json('id');
-        if (! is_string($fileId)) {
-            throw new RuntimeException('Google Drive tidak mengembalikan ID file.');
-        }
 
         return $fileId;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function fileMetadata(string $fileId): array
     {
         $response = Http::withToken($this->accessToken())
@@ -239,6 +239,9 @@ class AttendanceSelfieDriveBackup
         return $metadata;
     }
 
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
     private function assertRemoteFileMatches(array $metadata, string $checksum, int $size): void
     {
         if (($metadata['md5Checksum'] ?? null) !== $checksum

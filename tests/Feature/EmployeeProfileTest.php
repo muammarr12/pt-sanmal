@@ -234,7 +234,7 @@ test('profil menampilkan label status kepegawaian bukan nilai enum mentah', func
     Employee::query()->create([
         'user_id' => $user->id,
         'employee_number' => 'SM-001',
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'employment_status' => EmploymentStatus::Permanent,
     ]);
 

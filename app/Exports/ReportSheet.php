@@ -52,6 +52,7 @@ class ReportSheet extends StringValueBinder implements FromGenerator, WithCustom
         return $this->title;
     }
 
+    /** @return list<string> */
     public function headings(): array
     {
         return $this->headings;

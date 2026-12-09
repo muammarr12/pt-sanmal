@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\AttendanceCorrection;
 use App\Models\DailyStatusCorrection;
+use App\Support\IndonesianDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Notifications\Notification;
 
@@ -14,11 +15,13 @@ class AttendanceCorrectedNotification extends Notification
         public readonly ?string $reason = null,
     ) {}
 
+    /** @return list<string> */
     public function via(object $notifiable): array
     {
         return ['database'];
     }
 
+    /** @return array<string, mixed> */
     public function toDatabase(object $notifiable): array
     {
         $isDaily = $this->correction instanceof DailyStatusCorrection;
@@ -26,7 +29,7 @@ class AttendanceCorrectedNotification extends Notification
 
         $date = $correction->attendance_date instanceof \DateTimeInterface
             ? $correction->attendance_date->format('Y-m-d')
-            : ($correction->attendance_date !== null ? (string) $correction->attendance_date : null);
+            : null;
 
         return [
             'title' => 'Absensi Anda dikoreksi administrator',
@@ -45,7 +48,7 @@ class AttendanceCorrectedNotification extends Notification
     private function message(bool $isDaily, DailyStatusCorrection|AttendanceCorrection $correction): string
     {
         $formattedDate = $correction->attendance_date instanceof \DateTimeInterface
-            ? CarbonImmutable::instance($correction->attendance_date)->locale('id')->translatedFormat('j F Y')
+            ? IndonesianDate::format(CarbonImmutable::instance($correction->attendance_date), 'j F Y')
             : (string) $correction->attendance_date;
 
         if ($isDaily) {

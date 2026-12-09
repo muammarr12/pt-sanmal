@@ -12,11 +12,13 @@ class OvertimeScheduleNotification extends Notification
         public readonly string $event,
     ) {}
 
+    /** @return list<string> */
     public function via(object $notifiable): array
     {
         return ['database'];
     }
 
+    /** @return array<string, mixed> */
     public function toDatabase(object $notifiable): array
     {
         $message = match ($this->event) {

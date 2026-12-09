@@ -4,6 +4,7 @@ namespace App\Support\Reporting;
 
 use App\Exports\ReportDateCell;
 use App\Exports\ReportNumberCell;
+use App\Support\IndonesianDate;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -73,6 +74,20 @@ class ReportCell
         $carbon = $date instanceof CarbonInterface ? $date : Carbon::parse($date);
 
         return new ReportDateCell($carbon, $format);
+    }
+
+    /**
+     * Teks tanggal & waktu berlokalisasi Indonesia pada zona waktu tertentu; '-' jika kosong.
+     */
+    public static function localizedDateTime(mixed $value, string $timezone, string $format = 'd F Y, H:i:s'): string
+    {
+        if ($value === null || $value === '') {
+            return self::BLANK;
+        }
+
+        $date = Carbon::parse($value)->setTimezone($timezone);
+
+        return IndonesianDate::format($date, $format);
     }
 
     public static function mapUrl(mixed $latitude, mixed $longitude): ?string

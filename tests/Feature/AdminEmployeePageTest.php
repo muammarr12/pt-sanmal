@@ -27,7 +27,7 @@ function employeePageRecord(string $name, string $number, bool $active = true, ?
 
     return Employee::query()->create([
         'user_id' => $user->id,
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'employee_number' => $number,
         'phone' => $phone,
     ]);
@@ -91,7 +91,7 @@ it('shows role and position as separate values for Employee and Admin accounts',
     Employee::query()->create([
         'user_id' => $admin->id,
         'employee_number' => 'EMP-ADMIN',
-        'position' => 'staff_administration',
+        'position' => 'admin_cs',
     ]);
 
     $superadmin = User::factory()->create();
@@ -135,7 +135,7 @@ it('sorts employee accounts by the selected sortable columns across the result s
     Employee::query()->create([
         'user_id' => $adminUser->id,
         'employee_number' => 'EMP-030',
-        'position' => 'staff_administration',
+        'position' => 'admin_cs',
     ]);
 
     $superadmin = User::factory()->create();
@@ -295,12 +295,13 @@ it('renders the employee data section heading across the two-column create form 
         ->assertOk()
         ->assertSee('Data kepegawaian')
         ->assertSee('Jenis akun')
-        ->assertSee('Staf Administrasi')
+        ->assertSee('Admin CS')
         ->assertSee('Supervisor')
         ->assertSee('Teknisi')
-        ->assertSee('Koordinator Proyek')
-        ->assertSee('EMP-01')
-        ->assertSee('readonly', false)
+        ->assertSee('Marketing')
+        ->assertSee('QC')
+        ->assertSee('PKL/Magang')
+        ->assertSee('name="employee_number"', false)
         ->assertSee('sm:grid-cols-2', false)
         ->assertSee('sm:col-span-2', false)
         ->assertSee('type="tel"', false);
@@ -331,8 +332,8 @@ it('renders unique position control ids on the create page', function () {
         ->getContent();
 
     expect(substr_count($content, 'id="employee-position"'))->toBe(1)
-        ->and(substr_count($content, 'id="admin-position"'))->toBe(1)
-        ->and(substr_count($content, 'name="position"'))->toBe(2);
+        ->and(substr_count($content, 'id="admin-position"'))->toBe(0)
+        ->and(substr_count($content, 'name="position"'))->toBe(1);
 });
 
 it('renders unique position control ids on the edit page and uses one password feedback live region', function () {
@@ -353,8 +354,8 @@ it('renders unique position control ids on the edit page and uses one password f
         ->getContent();
 
     expect(substr_count($content, 'id="employee-position"'))->toBe(1)
-        ->and(substr_count($content, 'id="admin-position"'))->toBe(1)
-        ->and(substr_count($content, 'name="position"'))->toBe(2)
+        ->and(substr_count($content, 'id="admin-position"'))->toBe(0)
+        ->and(substr_count($content, 'name="position"'))->toBe(1)
         ->and(substr_count($content, 'x-show="message"'))->toBe(1)
         ->and($content)->not->toContain('x-show="copied"');
 });
@@ -382,7 +383,7 @@ it('keeps the editable role select bound for Employee and Admin accounts', funct
     $adminEmployee = Employee::query()->create([
         'user_id' => $adminUser->id,
         'employee_number' => 'EMP-ADMIN-ROLE-DEFAULT',
-        'position' => 'staff_administration',
+        'position' => 'admin_cs',
     ]);
 
     $superadmin = User::factory()->create();
@@ -486,7 +487,7 @@ it('renders employee show page with account and kepegawaian details', function (
         'user_id' => $user->id,
         'employee_number' => 'EMP-SHOW',
         'phone' => '081234567890',
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'joined_at' => '2026-01-15',
     ]);
 
@@ -501,7 +502,7 @@ it('renders employee show page with account and kepegawaian details', function (
         ->assertSee('EMP-SHOW')
         ->assertSee('081234567890')
         ->assertSee('Teknisi')
-        ->assertSee('15 Jan 2026')
+        ->assertSee('15 Januari 2026')
         ->assertSee('Kembali ke Daftar Akun')
         ->assertSee('Edit Akun')
         ->assertSee(route('admin.pegawai.edit', $employee), false);

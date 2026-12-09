@@ -49,7 +49,7 @@ enum LeaveRequestStatus: string implements StatusBadgePresentation
         };
     }
 
-    public function token(): ?string
+    public function token(): string
     {
         return 'leave-'.$this->value;
     }

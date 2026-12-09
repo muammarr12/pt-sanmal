@@ -103,7 +103,7 @@ class AttendanceReportBuilder
             $rangeStart = $month->copy()->max($start);
             $rangeEnd = $month->copy()->endOfMonth()->min($end);
 
-            (clone $employeesQuery)->with(['user', 'title'])->orderBy('id')->chunkById(100, function (Collection $employees) use (
+            (clone $employeesQuery)->with('user')->orderBy('id')->chunkById(100, function (Collection $employees) use (
                 $rangeStart, $rangeEnd, $reportingTimezone, $recordFilter, $includeOvertime, $skipNoRecord, $collectPayrollOrSelfSummary, $summaryHeadings, &$includedEmployeeIds
             ): void {
                 /** @var Collection<int, Employee> $employees */
@@ -180,7 +180,7 @@ class AttendanceReportBuilder
                 $primarySheet,
                 ...$this->supplementarySheets->build(array_values($includedEmployeeIds), $start, $end),
             ],
-            AttendanceExportProfile::EmployeeHistory => array_values(array_filter([
+            AttendanceExportProfile::EmployeeHistory => array_filter([
                 $this->payrollSummaryCollector->buildEmployeeSelfSheet($start, $end),
                 $primarySheet,
                 $collectEvidence ? new ReportSheet(
@@ -191,7 +191,7 @@ class AttendanceReportBuilder
                     $this->rowBuilder->drawings(),
                     ['Foto Clock In', 'Foto Clock Out'],
                 ) : null,
-            ])),
+            ]),
         };
 
         Log::info('Attendance report workbook prepared.', [

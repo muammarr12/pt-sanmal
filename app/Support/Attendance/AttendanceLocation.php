@@ -8,6 +8,7 @@ final class AttendanceLocation
 
     public const ADDRESS_MAX_LENGTH = 500;
 
+    /** @return array<string, list<string>> */
     public static function rules(
         string $latitude = 'latitude',
         string $longitude = 'longitude',
@@ -22,6 +23,7 @@ final class AttendanceLocation
         ];
     }
 
+    /** @return array<string, string> */
     public static function messages(string $accuracy = 'accuracy'): array
     {
         $message = 'Akurasi GPS harus ±'.self::MAX_ACCURACY_METERS.' meter atau lebih baik.';

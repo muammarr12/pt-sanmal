@@ -29,7 +29,7 @@ it('renders employment status select on employee edit form', function () {
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
     $employee = Employee::query()->create([
         'user_id' => $user->id,
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'employee_number' => 'EMP-STATUS',
         'joined_at' => '2026-11-01',
         'employment_status' => EmploymentStatus::Permanent,

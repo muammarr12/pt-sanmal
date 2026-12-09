@@ -13,6 +13,7 @@ use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ReportFileName;
+use App\Support\SqlLike;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,6 +54,7 @@ class AdminPengajuanExportController extends Controller
             'lembur' => $this->exportLembur($status, $from, $to, $search),
             'permohonan' => $this->exportPermohonan($status, $from, $to, $leaveTypeId, $search),
             'reset-password' => $this->exportResetPassword($request, $status, $from, $to, $search),
+            default => abort(404),
         };
 
         if ($emptyRedirect = EmptyExportGuard::redirectIfEmpty($rowCount)) {
@@ -123,7 +125,7 @@ class AdminPengajuanExportController extends Controller
             ->when($to !== '', fn (Builder $q) => $q->whereDate('created_at', '<=', $to));
 
         if ($search !== '') {
-            $like = '%'.$search.'%';
+            $like = SqlLike::contains($search);
             $query->whereHas('user', fn (Builder $u) => $u
                 ->where('name', 'like', $like)
                 ->orWhere('email', 'like', $like)
@@ -135,13 +137,18 @@ class AdminPengajuanExportController extends Controller
         return [PasswordResetRequestExport::workbook($rows), $rows->count()];
     }
 
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     */
     private function applyEmployeeSearch(Builder $query, string $search): void
     {
         if ($search === '') {
             return;
         }
 
-        $like = '%'.$search.'%';
+        $like = SqlLike::contains($search);
         $query->whereHas('employee', fn (Builder $e) => $e
             ->where('employee_number', 'like', $like)
             ->orWhereHas('user', fn (Builder $u) => $u->where('name', 'like', $like))

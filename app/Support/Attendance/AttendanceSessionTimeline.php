@@ -59,7 +59,7 @@ class AttendanceSessionTimeline
         );
 
         abort_if(
-            $nextSession && $ownClockOut && $ownClockOut->gte($nextSession['start']),
+            $nextSession && $ownClockOut->gte($nextSession['start']),
             422,
             'Clock Out sesi ini harus terjadi sebelum Clock In sesi berikutnya.'
         );

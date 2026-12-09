@@ -44,12 +44,13 @@ class RefreshOvertimeStates extends Command
                             return null;
                         }
 
-                        $locked->update(['reminder_sent_at' => now()]);
+                        $sentAt = now();
+                        $locked->update(['reminder_sent_at' => $sentAt]);
 
                         AuditLog::record(
                             auditable: $locked,
                             action: 'overtime.reminder_sent',
-                            newValues: ['reminder_sent_at' => $locked->reminder_sent_at?->toISOString()],
+                            newValues: ['reminder_sent_at' => $sentAt->toISOString()],
                         );
 
                         return $locked->loadMissing('employee.user');
@@ -84,9 +85,10 @@ class RefreshOvertimeStates extends Command
                         }
 
                         $oldState = $locked->state->value;
+                        $notifiedAt = now();
                         $locked->update([
                             'state' => OvertimeState::AwaitingPhoto,
-                            'start_due_notified_at' => now(),
+                            'start_due_notified_at' => $notifiedAt,
                         ]);
 
                         AuditLog::record(
@@ -95,7 +97,7 @@ class RefreshOvertimeStates extends Command
                             oldValues: ['state' => $oldState],
                             newValues: [
                                 'state' => $locked->state->value,
-                                'start_due_notified_at' => $locked->start_due_notified_at?->toISOString(),
+                                'start_due_notified_at' => $notifiedAt->toISOString(),
                             ],
                         );
 

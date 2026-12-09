@@ -19,7 +19,7 @@ test('admin dashboard renders operational overview and triage queue', function (
     $employee = Employee::create([
         'user_id' => $employeeUser->id,
         'employee_number' => 'SM-021',
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'joined_at' => '2026-11-01',
     ]);
 
@@ -52,7 +52,7 @@ test('admin dashboard renders operational overview and triage queue', function (
     $response->assertSee('Rina Kalibrasi');
     $response->assertSee('SM-021');
     $response->assertSee('Teknisi');
-    $response->assertDontSee('technician');
+    $response->assertDontSee('calibration_technician');
 });
 
 test('admin action queue heading is rendered inside its card container', function () {
@@ -104,7 +104,7 @@ test('admin dashboard uses balanced equal-width stretched grids and places needs
     $employee = Employee::create([
         'user_id' => $employeeUser->id,
         'employee_number' => 'EMP-008',
-        'position' => 'technician',
+        'position' => 'calibration_technician',
         'joined_at' => '2026-11-01',
     ]);
 

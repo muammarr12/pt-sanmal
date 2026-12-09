@@ -318,7 +318,7 @@ it('filters lembur tab by session_date range without error', function () {
     expect($component->instance()->items)->toHaveCount(1)
         ->and($component->instance()->items->first()->reason)->toBe('Lembur dalam rentang');
 
-    $component->assertSee('10/11/2026');
+    $component->assertSee('10 Nov 2026');
 });
 
 it('sorts by employee_name even when created_at timestamps differ', function () {

@@ -13,7 +13,7 @@ class AttendanceSelfieDriveController extends Controller
         AttendanceRecord $record,
         AttendanceSelfieDriveBackup $backup,
     ): RedirectResponse {
-        abort_unless($record->selfie_path, 404);
+        abort_unless(filled($record->selfie_path), 404);
 
         try {
             $backup->backup($record);

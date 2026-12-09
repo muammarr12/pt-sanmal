@@ -221,9 +221,7 @@ class DailyAttendanceStatusService
         // Koreksi dibuat secara eksplisit oleh admin dan berisi alasan; ini adalah
         // keputusan final untuk hari tersebut, bukan event absensi buatan.
         if ($correction) {
-            $status = $correction->status instanceof DailyAttendanceStatus
-                ? $correction->status
-                : (DailyAttendanceStatus::tryFrom((string) $correction->status) ?? DailyAttendanceStatus::Present);
+            $status = $correction->status;
 
             return [
                 'status' => $status->value,
@@ -238,8 +236,7 @@ class DailyAttendanceStatusService
         }
 
         $hasUnverifiedGps = $events->contains(
-            fn (AttendanceRecord $event): bool => $event->timezone_source !== null
-                && ! in_array($event->timezone_source, [TimezoneSource::Legacy, TimezoneSource::Correction], true)
+            fn (AttendanceRecord $event): bool => ! in_array($event->timezone_source, [TimezoneSource::Legacy, TimezoneSource::Correction], true)
                 && $event->location_status !== GeoLocationStatus::Captured,
         );
 
@@ -314,8 +311,7 @@ class DailyAttendanceStatusService
         }
 
         $unanchoredEvents = $events->contains(function (AttendanceRecord $event): bool {
-            return in_array($event->type->value, ['clock_in', 'clock_out', 'overtime_start'], true)
-                && $event->exists
+            return $event->exists
                 && $event->session_anchor_id === null;
         });
 

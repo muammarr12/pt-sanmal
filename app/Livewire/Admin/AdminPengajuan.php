@@ -3,7 +3,14 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\Forms\PengajuanFilterForm;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
+use App\Models\OvertimeRequest;
+use App\Models\PasswordResetRequest;
 use App\Services\Admin\PengajuanListingService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -232,8 +239,11 @@ class AdminPengajuan extends Component
         abort_unless($user?->isAdmin() || $user?->isSuperadmin(), 403);
     }
 
+    /**
+     * @return LengthAwarePaginator<int, LeaveRequest>|LengthAwarePaginator<int, OvertimeRequest>|LengthAwarePaginator<int, PasswordResetRequest>|LengthAwarePaginator<int, Model>
+     */
     #[Computed]
-    public function items()
+    public function items(): LengthAwarePaginator
     {
         return $this->listing->items(
             $this->tab,
@@ -247,6 +257,9 @@ class AdminPengajuan extends Component
         );
     }
 
+    /**
+     * @return array{total: int, pending_global: int, pending: int, approved: int, rejected: int}
+     */
     #[Computed]
     public function metrics(): array
     {
@@ -260,18 +273,27 @@ class AdminPengajuan extends Component
         );
     }
 
+    /**
+     * @return array<string, int>
+     */
     #[Computed]
     public function tabCounts(): array
     {
         return $this->listing->tabCounts();
     }
 
+    /**
+     * @return Collection<int, LeaveType>
+     */
     #[Computed]
-    public function leaveTypes()
+    public function leaveTypes(): Collection
     {
         return $this->listing->leaveTypes();
     }
 
+    /**
+     * @return list<array{label: string, period: string, href: string, description: string, icon: string, divider_before?: bool}>
+     */
     public function exportOptions(): array
     {
         return $this->listing->exportOptions(
@@ -296,6 +318,9 @@ class AdminPengajuan extends Component
         );
     }
 
+    /**
+     * @return list<string>
+     */
     public function exportSheets(): array
     {
         return $this->listing->exportSheets($this->tab);

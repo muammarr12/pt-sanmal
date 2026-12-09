@@ -7,6 +7,7 @@ use App\Exports\ReportNumberCell;
 use App\Exports\ReportSheet;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
+use App\Support\IndonesianDate;
 use App\Support\Reporting\ReportCell;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -99,14 +100,13 @@ final class EmployeePayrollSummaryCollector
 
         $status = $daily['status'];
 
-        if (array_key_exists($status, $this->aggregates[$employee->id])) {
+        if (in_array($status, ['present', 'incomplete', 'needs_review', 'permission', 'sick', 'leave', 'absent'], true)) {
             $this->aggregates[$employee->id][$status]++;
         }
 
         if ($status === 'present') {
             $workTypes = $daily['events']
-                ->map(fn (AttendanceRecord $event): ?WorkType => $event->effectiveWorkType())
-                ->filter()
+                ->map(fn (AttendanceRecord $event): WorkType => $event->effectiveWorkType())
                 ->unique();
 
             if ($workTypes->contains(WorkType::Office)) {
@@ -143,8 +143,8 @@ final class EmployeePayrollSummaryCollector
 
             $rows[] = [
                 ReportCell::text($employee->employee_number),
-                ReportCell::text($employee->user?->name ?? 'Pegawai #'.$employee->id),
-                ReportCell::text($employee->positionLabel() ?? $employee->title?->name),
+                ReportCell::text($employee->user->name),
+                ReportCell::text($employee->positionLabel()),
                 new ReportNumberCell($entry['present']),
                 new ReportNumberCell($entry['needs_review']),
                 new ReportNumberCell($entry['permission']),
@@ -161,8 +161,8 @@ final class EmployeePayrollSummaryCollector
 
     public function buildEmployeeSelfSheet(Carbon $start, Carbon $end): ReportSheet
     {
-        $periodLabel = $start->copy()->locale('id')->translatedFormat('d F Y')
-            .' – '.$end->copy()->locale('id')->translatedFormat('d F Y');
+        $periodLabel = IndonesianDate::format($start, 'd F Y')
+            .' – '.IndonesianDate::format($end, 'd F Y');
         $rows = [];
 
         foreach ($this->aggregates as $entry) {
@@ -172,8 +172,8 @@ final class EmployeePayrollSummaryCollector
 
             $rows[] = [
                 ReportCell::text($employee->employee_number),
-                ReportCell::text($employee->user?->name ?? 'Pegawai #'.$employee->id),
-                ReportCell::text($employee->positionLabel() ?? $employee->title?->name),
+                ReportCell::text($employee->user->name),
+                ReportCell::text($employee->positionLabel()),
                 $periodLabel,
                 new ReportNumberCell($entry['present']),
                 new ReportNumberCell($entry['office']),

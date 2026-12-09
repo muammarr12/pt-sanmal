@@ -217,7 +217,7 @@ class AdminDailyAttendanceController extends Controller
 
         $employeeQuery = Employee::query()
             ->whereIn('id', $employeeIds)
-            ->with(['user', 'title']);
+            ->with('user');
 
         $builder = $this->attendanceReportBuilder;
 
@@ -234,7 +234,7 @@ class AdminDailyAttendanceController extends Controller
             return $emptyRedirect;
         }
 
-        $fileName = ReportFileName::admin('rekap-harian', ReportFileName::period($start, $end));
+        $fileName = ReportFileName::admin('absensi-karyawan', ReportFileName::period($start, $end));
 
         $response = Excel::download(
             $workbook,

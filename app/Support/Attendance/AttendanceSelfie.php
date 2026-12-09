@@ -12,6 +12,7 @@ final class AttendanceSelfie
 
     public const MAX_SIZE_KB = 200;
 
+    /** @return array<string, list<string>> */
     public static function rules(string $attribute = 'selfie'): array
     {
         return [$attribute => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_SIZE_KB]];

@@ -38,12 +38,6 @@ class BootstrapSuperadmin extends Command
 
         $credentials = $validator->validated();
 
-        if (User::query()->where('role', UserRole::Superadmin)->exists()) {
-            $this->components->info('Akun superadmin sudah tersedia. Tidak ada perubahan yang dilakukan.');
-
-            return self::SUCCESS;
-        }
-
         if (User::query()->where('email', $credentials['email'])->exists()) {
             $this->components->error('Email konfigurasi sudah digunakan oleh akun lain.');
 

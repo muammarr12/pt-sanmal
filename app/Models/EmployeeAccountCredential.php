@@ -18,6 +18,7 @@ class EmployeeAccountCredential extends Model
         'temporary_password_expires_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

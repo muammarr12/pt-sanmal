@@ -39,7 +39,7 @@ enum PasswordResetRequestStatus: string implements StatusBadgePresentation
         return StatusTone::from($this->badgeColor());
     }
 
-    public function token(): ?string
+    public function token(): string
     {
         return $this->presentationToken();
     }

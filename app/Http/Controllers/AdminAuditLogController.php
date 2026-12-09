@@ -8,6 +8,7 @@ use App\Support\Reporting\AsyncExportDispatcher;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ExportRangeOptions;
 use App\Support\Reporting\ReportFileName;
+use App\Support\SqlLike;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -29,7 +30,7 @@ class AdminAuditLogController extends Controller
             ->with('user')
             ->when(
                 $filters['action'] ?? null,
-                fn ($query, string $action) => $query->where('action', 'like', '%'.$action.'%'),
+                fn ($query, string $action) => $query->where('action', 'like', SqlLike::contains($action)),
             )
             ->when(
                 $filters['from'] ?? null,
@@ -73,7 +74,7 @@ class AdminAuditLogController extends Controller
 
         $query = AuditLog::query()
             ->with('user')
-            ->when($action !== '', fn ($q) => $q->where('action', 'like', '%'.$action.'%'))
+            ->when($action !== '', fn ($q) => $q->where('action', 'like', SqlLike::contains($action)))
             ->when($from !== '', fn ($q) => $q->where('created_at', '>=', Carbon::parse($from, $timezone)->startOfDay()->utc()))
             ->when($to !== '', fn ($q) => $q->where('created_at', '<=', Carbon::parse($to, $timezone)->endOfDay()->utc()))
             ->latest('created_at');

@@ -14,7 +14,7 @@ use Illuminate\Queue\SerializesModels;
  * @property-read User $user
  * @property-read string $title
  * @property-read string $message
- * @property-read array $data
+ * @property-read array<string, mixed> $data
  */
 class NotificationCreated implements ShouldBroadcast
 {
@@ -22,6 +22,8 @@ class NotificationCreated implements ShouldBroadcast
 
     /**
      * Create a new event instance.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function __construct(
         public readonly User $user,
@@ -32,8 +34,6 @@ class NotificationCreated implements ShouldBroadcast
 
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return Channel|array
      */
     public function broadcastOn(): Channel
     {

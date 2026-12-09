@@ -4,7 +4,6 @@ namespace App\Exports;
 
 use App\Models\AuditLog;
 use App\Support\Reporting\ReportCell;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -34,10 +33,8 @@ class AuditLogExport
         foreach ($logs as $log) {
             $rows[] = [
                 (string) $log->id,
-                $log->created_at !== null
-                    ? Carbon::parse($log->created_at)->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i:s')
-                    : ReportCell::BLANK,
-                ReportCell::text($log->user?->name ?? 'Akun dihapus'),
+                ReportCell::localizedDateTime($log->created_at, $timezone),
+                ReportCell::text($log->user->name ?? 'Akun dihapus'),
                 ReportCell::text($log->user?->email),
                 ReportCell::text($log->action),
                 ReportCell::text(class_basename($log->auditable_type ?? '')),

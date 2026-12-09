@@ -27,6 +27,8 @@ class EmployeeDashboardAggregationService
     /**
      * Build dashboard data for exactly one employee. The caller must resolve the
      * employee through the authenticated user; this service never accepts an ID.
+     *
+     * @return array<string, mixed>
      */
     public function forEmployee(Employee $employee, ?CarbonInterface $now = null): array
     {
@@ -205,7 +207,7 @@ class EmployeeDashboardAggregationService
             ->take(5)
             ->values();
 
-        $employee->loadMissing(['title', 'user']);
+        $employee->loadMissing('user');
 
         $todayStatus = $daily[$today] ?? $this->dailyStatusService->forEmployeeDate($employee, $today);
 
@@ -225,9 +227,7 @@ class EmployeeDashboardAggregationService
 
         $todayPlace = $todayClockIn?->work_type?->label();
 
-        $employeePosition = $employee->title !== null
-            ? $employee->title->name
-            : $employee->positionLabel();
+        $employeePosition = $employee->positionLabel();
 
         return [
             'timezone' => $timezone,
@@ -419,7 +419,7 @@ class EmployeeDashboardAggregationService
      * Merge overlap windows before subtraction so overlapping overtime cannot
      * subtract the same ordinary-work seconds more than once.
      *
-     * @param  Collection<int, array{start:CarbonInterface,end:CarbonInterface,provisional:bool,sessionAnchorId:int}>  $intervals
+     * @param  Collection<int, array{start:Carbon,end:Carbon,provisional:bool,sessionAnchorId:int}>  $intervals
      */
     private function mergedOverlapSeconds(CarbonInterface $sessionStart, CarbonInterface $sessionEnd, Collection $intervals): int
     {

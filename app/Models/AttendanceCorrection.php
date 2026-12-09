@@ -61,26 +61,31 @@ class AttendanceCorrection extends Model
         ];
     }
 
+    /** @return BelongsTo<Employee, $this> */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function attendanceRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class);
     }
 
+    /** @return BelongsTo<AttendanceRecord, $this> */
     public function sessionAnchor(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class, 'session_anchor_id');
     }
 
+    /** @return HasMany<AttendanceRecord, $this> */
     public function generatedAttendanceRecords(): HasMany
     {
         return $this->hasMany(AttendanceRecord::class, 'attendance_correction_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');

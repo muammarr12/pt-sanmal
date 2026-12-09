@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\Validator;
 
 final class AttendanceEvidence
 {
+    /**
+     * @param  array<string, string>  $fields
+     * @return array<string, list<string>>
+     */
     public static function rules(array $fields = []): array
     {
         $fields = array_merge([
@@ -19,6 +23,7 @@ final class AttendanceEvidence
         );
     }
 
+    /** @return array<string, string> */
     public static function messages(string $accuracy = 'accuracy', string $selfie = 'selfie'): array
     {
         return array_merge(AttendanceLocation::messages($accuracy), [
@@ -29,6 +34,10 @@ final class AttendanceEvidence
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     public static function validate(array $data): array
     {
         return Validator::make($data, self::rules(), self::messages())->validate();

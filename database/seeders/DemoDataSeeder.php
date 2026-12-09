@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\AdminPosition;
 use App\Enums\AppTimezone;
 use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceRecordSource;
@@ -32,7 +31,6 @@ use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
-use App\Models\Title;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -57,9 +55,8 @@ class DemoDataSeeder extends Seeder
 
         DB::transaction(function (): void {
             $this->seedLeaveTypes();
-            $titles = $this->seedTitles();
             $users = $this->seedUsers();
-            $employees = $this->seedEmployees($users, $titles);
+            $employees = $this->seedEmployees($users);
 
             $this->seedEmploymentPeriods($employees);
             $this->seedLeaveRequests($employees, $users);
@@ -92,29 +89,6 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** @return array<string, Title> */
-    private function seedTitles(): array
-    {
-        $titles = [];
-
-        foreach ([
-            ['code' => 'teknisi', 'name' => 'Teknisi'],
-            ['code' => 'koordinator_lapangan', 'name' => 'Koordinator Lapangan'],
-            ['code' => 'staf_administrasi', 'name' => 'Staf Administrasi'],
-            ['code' => 'supervisor_lapangan', 'name' => 'Supervisor Lapangan'],
-            ['code' => 'engineer_lapangan', 'name' => 'Engineer Lapangan'],
-            ['code' => 'quality_control', 'name' => 'Quality Control'],
-            ['code' => 'drafter_teknik', 'name' => 'Drafter Teknik'],
-        ] as $definition) {
-            $titles[$definition['code']] = Title::query()->updateOrCreate(
-                ['name' => $definition['name']],
-                ['code' => $definition['code'], 'is_active' => true],
-            );
-        }
-
-        return $titles;
-    }
-
     /** @return array<string, User> */
     private function seedUsers(): array
     {
@@ -144,8 +118,11 @@ class DemoDataSeeder extends Seeder
         return $users;
     }
 
-    /** @param array<string, User> $users @param array<string, Title> $titles @return array<string, Employee> */
-    private function seedEmployees(array $users, array $titles): array
+    /**
+     * @param  array<string, User>  $users
+     * @return array<string, Employee>
+     */
+    private function seedEmployees(array $users): array
     {
         $employees = [];
 
@@ -153,7 +130,6 @@ class DemoDataSeeder extends Seeder
             $employee = Employee::query()->updateOrCreate(
                 ['user_id' => $users[$definition['email']]->id],
                 [
-                    'title_id' => $titles[$definition['title']]->id,
                     'position' => $definition['position'],
                     'employee_number' => $definition['employee_number'],
                     'phone' => $definition['phone'],
@@ -162,7 +138,7 @@ class DemoDataSeeder extends Seeder
                 ],
             );
 
-            $employees[$definition['email']] = $employee->load(['user', 'title']);
+            $employees[$definition['email']] = $employee->load('user');
         }
 
         return $employees;
@@ -233,7 +209,11 @@ class DemoDataSeeder extends Seeder
                 continue;
             }
 
-            $isFieldRole = in_array($employee->title?->code, ['koordinator_lapangan', 'supervisor_lapangan', 'engineer_lapangan', 'quality_control'], true);
+            $isFieldRole = in_array($employee->position, [
+                EmployeePosition::Supervisor->value,
+                EmployeePosition::CalibrationTechnician->value,
+                EmployeePosition::QualityControl->value,
+            ], true);
             $isWibTeam = in_array($email, ['pegawai14@sanmal.test', 'pegawai19@sanmal.test'], true);
             $leaveDates = $approvedLeaveDaysByEmployee[$employee->id] ?? [];
 
@@ -412,7 +392,10 @@ class DemoDataSeeder extends Seeder
         return $record;
     }
 
-    /** @param array<string, Employee> $employees @param array<string, User> $users */
+    /**
+     * @param  array<string, Employee>  $employees
+     * @param  array<string, User>  $users
+     */
     private function seedAttendanceCorrections(array $employees, array $users): void
     {
         $definitions = [
@@ -455,7 +438,10 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** @param array<string, Employee> $employees @param array<string, User> $users */
+    /**
+     * @param  array<string, Employee>  $employees
+     * @param  array<string, User>  $users
+     */
     private function seedDailyStatusCorrections(array $employees, array $users): void
     {
         foreach ([
@@ -481,7 +467,10 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** @param array<string, Employee> $employees @param array<string, User> $users */
+    /**
+     * @param  array<string, Employee>  $employees
+     * @param  array<string, User>  $users
+     */
     private function seedLeaveRequests(array $employees, array $users): void
     {
         $types = LeaveType::query()->pluck('id', 'code');
@@ -512,7 +501,10 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** @param array<string, Employee> $employees @param array<string, User> $users */
+    /**
+     * @param  array<string, Employee>  $employees
+     * @param  array<string, User>  $users
+     */
     private function seedOvertimeRequests(array $employees, array $users): void
     {
         foreach ([
@@ -564,7 +556,7 @@ class DemoDataSeeder extends Seeder
                     $clockOut = $this->createAttendanceEvent(
                         $employee,
                         AttendanceType::ClockOut,
-                        $startRecord?->work_type ?? WorkType::Office,
+                        $startRecord->work_type,
                         $scheduledEnd,
                         $clockIn->id,
                         [
@@ -606,8 +598,8 @@ class DemoDataSeeder extends Seeder
                 'state' => $definition['state'],
                 'approval_status' => $definition['approval'],
                 'photo_confirmed_at' => in_array($definition['state'], [OvertimeState::Completed, OvertimeState::InProgress], true) ? $scheduledStart->subMinutes(2)->utc() : null,
-                'reminder_sent_at' => $definition['state'] === OvertimeState::AwaitingPhoto ? $scheduledStart->subMinutes(15)->utc() : null,
-                'start_due_notified_at' => $definition['state'] === OvertimeState::AwaitingPhoto ? $scheduledStart->addMinutes(5)->utc() : null,
+                'reminder_sent_at' => null,
+                'start_due_notified_at' => null,
                 'completed_at' => $completedAt,
                 'cancelled_at' => $definition['state'] === OvertimeState::Cancelled ? $scheduledStart->subHours(2)->utc() : null,
                 'decided_by' => $definition['reviewer'] !== null ? $users[$definition['reviewer']]->id : null,
@@ -617,10 +609,10 @@ class DemoDataSeeder extends Seeder
                 'photo_exception_reason' => $definition['state'] === OvertimeState::NeedsReview ? 'Clock-out utama belum tercatat.' : null,
                 'finalization_source' => $isFinalized ? OvertimeFinalizationSource::Actual : null,
                 'final_start_at' => $isFinalized ? $scheduledStart->utc() : null,
-                'final_end_at' => $isFinalized ? $scheduledEnd?->utc() : null,
+                'final_end_at' => $isFinalized ? $scheduledEnd->utc() : null,
                 'finalization_reason' => $isFinalized && $hasAdminDecision ? 'Difinalisasi mengikuti waktu aktual absensi.' : null,
                 'finalized_by' => $isFinalized && $hasAdminDecision ? $users['admin1@sanmal.test']->id : null,
-                'finalized_at' => $isFinalized ? $scheduledEnd?->utc() : null,
+                'finalized_at' => $isFinalized ? $scheduledEnd->utc() : null,
             ])->save();
         }
     }
@@ -673,7 +665,10 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** @param array<string, User> $users @param array<string, Employee> $employees */
+    /**
+     * @param  array<string, User>  $users
+     * @param  array<string, Employee>  $employees
+     */
     private function seedAuditLogs(array $users, array $employees): void
     {
         $entries = [
@@ -812,39 +807,39 @@ class DemoDataSeeder extends Seeder
     }
 
     /**
-     * @return list<array{email: string, name: string, role: UserRole, position: string, employee_number: string, title: string, joined_at: string, deactivated_at?: string, phone: string, employment_status: EmploymentStatus, is_active: bool, must_change_password: bool, email_verified_at: bool}>
+     * @return list<array{email: string, name: string, role: UserRole, position: string, employee_number: string, joined_at: string, deactivated_at?: string, phone: string, employment_status: EmploymentStatus, is_active: bool, must_change_password: bool, email_verified_at: bool}>
      */
     private function people(): array
     {
         return [
-            ['email' => 'admin1@sanmal.test', 'name' => 'Rina Kurniawati', 'role' => UserRole::Admin, 'position' => AdminPosition::StaffAdministration->value, 'employee_number' => 'EMP-101', 'title' => 'staf_administrasi', 'joined_at' => '2022-08-15', 'phone' => '081344560101', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'admin2@sanmal.test', 'name' => 'Muhammad Ilham', 'role' => UserRole::Admin, 'position' => AdminPosition::Supervisor->value, 'employee_number' => 'EMP-102', 'title' => 'supervisor_lapangan', 'joined_at' => '2021-04-12', 'phone' => '081344560102', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'admin3@sanmal.test', 'name' => 'Nabila Putri', 'role' => UserRole::Admin, 'position' => AdminPosition::Supervisor->value, 'employee_number' => 'EMP-103', 'title' => 'supervisor_lapangan', 'joined_at' => '2024-01-08', 'phone' => '081344560103', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai1@sanmal.test', 'name' => 'Dimas Pratama', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-001', 'title' => 'teknisi', 'joined_at' => '2024-02-12', 'phone' => '081234560001', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai2@sanmal.test', 'name' => 'Rizky Saputra', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-002', 'title' => 'teknisi', 'joined_at' => '2024-04-08', 'phone' => '081234560002', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai3@sanmal.test', 'name' => 'Fajar Nugraha', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-003', 'title' => 'teknisi', 'joined_at' => '2024-07-15', 'phone' => '081234560003', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai4@sanmal.test', 'name' => 'Andi Firmansyah', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-004', 'title' => 'teknisi', 'joined_at' => '2024-10-01', 'phone' => '081234560004', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai5@sanmal.test', 'name' => 'Budi Santoso', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-005', 'title' => 'teknisi', 'joined_at' => '2025-01-06', 'phone' => '081234560005', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai6@sanmal.test', 'name' => 'Rian Kurniawan', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-006', 'title' => 'teknisi', 'joined_at' => '2025-02-17', 'phone' => '081234560006', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai7@sanmal.test', 'name' => 'Ilham Maulana', 'role' => UserRole::Employee, 'position' => EmployeePosition::ProjectCoordinator->value, 'employee_number' => 'EMP-007', 'title' => 'koordinator_lapangan', 'joined_at' => '2025-04-14', 'phone' => '081234560007', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai8@sanmal.test', 'name' => 'Agus Setiawan', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-008', 'title' => 'teknisi', 'joined_at' => '2025-06-02', 'phone' => '081234560008', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai9@sanmal.test', 'name' => 'Wahyu Hidayat', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-009', 'title' => 'teknisi', 'joined_at' => '2025-08-11', 'phone' => '081234560009', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai10@sanmal.test', 'name' => 'Rizal Ramadhan', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-010', 'title' => 'teknisi', 'joined_at' => '2025-10-20', 'phone' => '081234560010', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai11@sanmal.test', 'name' => 'Arif Wibowo', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-011', 'title' => 'teknisi', 'joined_at' => '2026-01-05', 'phone' => '081234560011', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai12@sanmal.test', 'name' => 'Yoga Prasetyo', 'role' => UserRole::Employee, 'position' => EmployeePosition::ProjectCoordinator->value, 'employee_number' => 'EMP-012', 'title' => 'koordinator_lapangan', 'joined_at' => '2026-02-16', 'phone' => '081234560012', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai13@sanmal.test', 'name' => 'Hendra Gunawan', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-013', 'title' => 'quality_control', 'joined_at' => '2026-03-09', 'phone' => '081234560013', 'employment_status' => EmploymentStatus::Probation, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai14@sanmal.test', 'name' => 'Rangga Permana', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-014', 'title' => 'engineer_lapangan', 'joined_at' => '2026-04-06', 'phone' => '081234560014', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai15@sanmal.test', 'name' => 'Aldi Firmansyah', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-015', 'title' => 'teknisi', 'joined_at' => '2026-06-15', 'phone' => '081234560015', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai16@sanmal.test', 'name' => 'Nur Aisyah', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-016', 'title' => 'quality_control', 'joined_at' => '2024-03-18', 'phone' => '081234560016', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai17@sanmal.test', 'name' => 'Syahrul Ramadhan', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-017', 'title' => 'engineer_lapangan', 'joined_at' => '2024-09-23', 'phone' => '081234560017', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai18@sanmal.test', 'name' => 'Maya Salsabila', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-018', 'title' => 'quality_control', 'joined_at' => '2025-03-03', 'phone' => '081234560018', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai19@sanmal.test', 'name' => 'Fikri Akbar', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-019', 'title' => 'engineer_lapangan', 'joined_at' => '2025-07-21', 'phone' => '081234560019', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai20@sanmal.test', 'name' => 'Siti Rahmawati', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-020', 'title' => 'teknisi', 'joined_at' => '2026-12-01', 'phone' => '081234560020', 'employment_status' => EmploymentStatus::Probation, 'is_active' => true, 'must_change_password' => true, 'email_verified_at' => false],
-            ['email' => 'pegawai21@sanmal.test', 'name' => 'Bintang Aditya', 'role' => UserRole::Employee, 'position' => EmployeePosition::ProjectCoordinator->value, 'employee_number' => 'EMP-021', 'title' => 'koordinator_lapangan', 'joined_at' => '2023-05-15', 'deactivated_at' => '2026-10-31', 'phone' => '081234560021', 'employment_status' => EmploymentStatus::Contract, 'is_active' => false, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai22@sanmal.test', 'name' => 'Melati Anggraini', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-022', 'title' => 'drafter_teknik', 'joined_at' => '2026-01-19', 'phone' => '081234560022', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai23@sanmal.test', 'name' => 'Yusuf Maulana', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-023', 'title' => 'teknisi', 'joined_at' => '2026-09-14', 'phone' => '081234560023', 'employment_status' => EmploymentStatus::Internship, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai24@sanmal.test', 'name' => 'Nanda Prakoso', 'role' => UserRole::Employee, 'position' => EmployeePosition::ProjectCoordinator->value, 'employee_number' => 'EMP-024', 'title' => 'koordinator_lapangan', 'joined_at' => '2026-05-11', 'phone' => '081234560024', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
-            ['email' => 'pegawai25@sanmal.test', 'name' => 'Putri Maharani', 'role' => UserRole::Employee, 'position' => EmployeePosition::Technician->value, 'employee_number' => 'EMP-025', 'title' => 'teknisi', 'joined_at' => '2026-07-06', 'phone' => '081234560025', 'employment_status' => EmploymentStatus::Internship, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'admin1@sanmal.test', 'name' => 'Rina Kurniawati', 'role' => UserRole::Admin, 'position' => EmployeePosition::AdminCs->value, 'employee_number' => 'EMP-101', 'joined_at' => '2022-08-15', 'phone' => '081344560101', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'admin2@sanmal.test', 'name' => 'Muhammad Ilham', 'role' => UserRole::Admin, 'position' => EmployeePosition::Supervisor->value, 'employee_number' => 'EMP-102', 'joined_at' => '2021-04-12', 'phone' => '081344560102', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'admin3@sanmal.test', 'name' => 'Nabila Putri', 'role' => UserRole::Admin, 'position' => EmployeePosition::Supervisor->value, 'employee_number' => 'EMP-103', 'joined_at' => '2024-01-08', 'phone' => '081344560103', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai1@sanmal.test', 'name' => 'Dimas Pratama', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-001', 'joined_at' => '2024-02-12', 'phone' => '081234560001', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai2@sanmal.test', 'name' => 'Rizky Saputra', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-002', 'joined_at' => '2024-04-08', 'phone' => '081234560002', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai3@sanmal.test', 'name' => 'Fajar Nugraha', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-003', 'joined_at' => '2024-07-15', 'phone' => '081234560003', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai4@sanmal.test', 'name' => 'Andi Firmansyah', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-004', 'joined_at' => '2024-10-01', 'phone' => '081234560004', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai5@sanmal.test', 'name' => 'Budi Santoso', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-005', 'joined_at' => '2025-01-06', 'phone' => '081234560005', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai6@sanmal.test', 'name' => 'Rian Kurniawan', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-006', 'joined_at' => '2025-02-17', 'phone' => '081234560006', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai7@sanmal.test', 'name' => 'Ilham Maulana', 'role' => UserRole::Employee, 'position' => EmployeePosition::Supervisor->value, 'employee_number' => 'EMP-007', 'joined_at' => '2025-04-14', 'phone' => '081234560007', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai8@sanmal.test', 'name' => 'Agus Setiawan', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-008', 'joined_at' => '2025-06-02', 'phone' => '081234560008', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai9@sanmal.test', 'name' => 'Wahyu Hidayat', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-009', 'joined_at' => '2025-08-11', 'phone' => '081234560009', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai10@sanmal.test', 'name' => 'Rizal Ramadhan', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-010', 'joined_at' => '2025-10-20', 'phone' => '081234560010', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai11@sanmal.test', 'name' => 'Arif Wibowo', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-011', 'joined_at' => '2026-01-05', 'phone' => '081234560011', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai12@sanmal.test', 'name' => 'Yoga Prasetyo', 'role' => UserRole::Employee, 'position' => EmployeePosition::Supervisor->value, 'employee_number' => 'EMP-012', 'joined_at' => '2026-02-16', 'phone' => '081234560012', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai13@sanmal.test', 'name' => 'Hendra Gunawan', 'role' => UserRole::Employee, 'position' => EmployeePosition::QualityControl->value, 'employee_number' => 'EMP-013', 'joined_at' => '2026-03-09', 'phone' => '081234560013', 'employment_status' => EmploymentStatus::Probation, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai14@sanmal.test', 'name' => 'Rangga Permana', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-014', 'joined_at' => '2026-04-06', 'phone' => '081234560014', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai15@sanmal.test', 'name' => 'Aldi Firmansyah', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-015', 'joined_at' => '2026-06-15', 'phone' => '081234560015', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai16@sanmal.test', 'name' => 'Nur Aisyah', 'role' => UserRole::Employee, 'position' => EmployeePosition::QualityControl->value, 'employee_number' => 'EMP-016', 'joined_at' => '2024-03-18', 'phone' => '081234560016', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai17@sanmal.test', 'name' => 'Syahrul Ramadhan', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-017', 'joined_at' => '2024-09-23', 'phone' => '081234560017', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai18@sanmal.test', 'name' => 'Maya Salsabila', 'role' => UserRole::Employee, 'position' => EmployeePosition::QualityControl->value, 'employee_number' => 'EMP-018', 'joined_at' => '2025-03-03', 'phone' => '081234560018', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai19@sanmal.test', 'name' => 'Fikri Akbar', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-019', 'joined_at' => '2025-07-21', 'phone' => '081234560019', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai20@sanmal.test', 'name' => 'Siti Rahmawati', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-020', 'joined_at' => '2026-12-01', 'phone' => '081234560020', 'employment_status' => EmploymentStatus::Probation, 'is_active' => true, 'must_change_password' => true, 'email_verified_at' => false],
+            ['email' => 'pegawai21@sanmal.test', 'name' => 'Bintang Aditya', 'role' => UserRole::Employee, 'position' => EmployeePosition::Supervisor->value, 'employee_number' => 'EMP-021', 'joined_at' => '2023-05-15', 'deactivated_at' => '2026-10-31', 'phone' => '081234560021', 'employment_status' => EmploymentStatus::Contract, 'is_active' => false, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai22@sanmal.test', 'name' => 'Melati Anggraini', 'role' => UserRole::Employee, 'position' => EmployeePosition::CalibrationTechnician->value, 'employee_number' => 'EMP-022', 'joined_at' => '2026-01-19', 'phone' => '081234560022', 'employment_status' => EmploymentStatus::Permanent, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai23@sanmal.test', 'name' => 'Yusuf Maulana', 'role' => UserRole::Employee, 'position' => EmployeePosition::Intern->value, 'employee_number' => 'EMP-023', 'joined_at' => '2026-09-14', 'phone' => '081234560023', 'employment_status' => EmploymentStatus::Internship, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai24@sanmal.test', 'name' => 'Nanda Prakoso', 'role' => UserRole::Employee, 'position' => EmployeePosition::Supervisor->value, 'employee_number' => 'EMP-024', 'joined_at' => '2026-05-11', 'phone' => '081234560024', 'employment_status' => EmploymentStatus::Contract, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
+            ['email' => 'pegawai25@sanmal.test', 'name' => 'Putri Maharani', 'role' => UserRole::Employee, 'position' => EmployeePosition::Intern->value, 'employee_number' => 'EMP-025', 'joined_at' => '2026-07-06', 'phone' => '081234560025', 'employment_status' => EmploymentStatus::Internship, 'is_active' => true, 'must_change_password' => false, 'email_verified_at' => true],
         ];
     }
 }

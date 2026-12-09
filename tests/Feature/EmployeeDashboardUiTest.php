@@ -78,7 +78,7 @@ test('employee dashboard highlights incomplete days and pending requests with ac
     $employee = Employee::create([
         'user_id' => $user->id,
         'employee_number' => 'SM-014',
-        'position' => 'technician',
+        'position' => 'calibration_technician',
     ]);
 
     $recordedAt = now('Asia/Makassar')->subHour();

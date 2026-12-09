@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property array<string, mixed>|null $old_values
  * @property array<string, mixed>|null $new_values
  * @property \DateTimeInterface|null $created_at
+ * @property-read User|null $user
  */
 class AuditLog extends Model
 {
@@ -45,11 +46,13 @@ class AuditLog extends Model
         static::deleting(fn () => throw new \LogicException('Audit log tidak boleh dihapus.'));
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return MorphTo<Model, $this> */
     public function auditable(): MorphTo
     {
         return $this->morphTo();
@@ -57,6 +60,9 @@ class AuditLog extends Model
 
     /**
      * Catat log audit baru dengan otomatis mengisi user saat ini, IP address, dan User Agent.
+     *
+     * @param  array<string, mixed>|null  $oldValues
+     * @param  array<string, mixed>|null  $newValues
      */
     public static function record(
         Model $auditable,

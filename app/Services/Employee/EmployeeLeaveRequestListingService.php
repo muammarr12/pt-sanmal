@@ -8,16 +8,46 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
+/**
+ * @phpstan-type LeaveListingRow object{
+ *     source: string,
+ *     source_id: int,
+ *     reference: string,
+ *     type: string,
+ *     type_label: string,
+ *     submitted_at: ?CarbonInterface,
+ *     period_start: ?string,
+ *     period_end: ?string,
+ *     summary: ?string,
+ *     meta_label: ?string,
+ *     status: string,
+ *     status_label: string,
+ *     operational_status: ?string,
+ *     reviewer: ?string,
+ *     decided_at: ?CarbonInterface,
+ *     decision_note: ?string,
+ *     attachment_url: ?string,
+ *     attachment_name: ?string,
+ *     cancelable: bool,
+ *     cancel_route: ?string,
+ * }
+ */
 class EmployeeLeaveRequestListingService
 {
     private ?int $cachedEmployeeId = null;
 
     private ?string $cachedFilterSignature = null;
 
+    /** @var Collection<int, LeaveListingRow>|null */
     private ?Collection $cachedRows = null;
 
+    /**
+     * @param  array{type: string, status: string, from: string, to: string, q: string, sort: string, direction: string}  $filters
+     * @return Collection<int, LeaveListingRow>
+     */
     public function filteredRows(Employee $employee, array $filters): Collection
     {
         $filterSignature = hash('sha256', serialize($filters));
@@ -28,6 +58,7 @@ class EmployeeLeaveRequestListingService
             return $this->cachedRows;
         }
 
+        /** @var Collection<int, LeaveListingRow> $rows */
         $rows = collect();
 
         $employee->leaveRequests()
@@ -39,10 +70,10 @@ class EmployeeLeaveRequestListingService
                     'source_id' => $item->id,
                     'reference' => 'IZ-'.str_pad((string) $item->id, 5, '0', STR_PAD_LEFT),
                     'type' => $this->resolveLeaveCategory($item->leaveType),
-                    'type_label' => $item->leaveType?->name ?? 'Jenis tidak tersedia',
+                    'type_label' => $item->leaveType->name ?? 'Jenis tidak tersedia',
                     'submitted_at' => $item->created_at,
-                    'period_start' => $item->start_date?->toDateString(),
-                    'period_end' => $item->end_date?->toDateString(),
+                    'period_start' => $item->start_date->toDateString(),
+                    'period_end' => $item->end_date->toDateString(),
                     'summary' => $item->reason,
                     'meta_label' => null,
                     'status' => $item->status->value,
@@ -127,6 +158,10 @@ class EmployeeLeaveRequestListingService
         return $filteredRows;
     }
 
+    /**
+     * @param  Collection<int, LeaveListingRow>  $rows
+     * @return Collection<int, LeaveListingRow>
+     */
     public function sortedRows(Collection $rows, string $sort, string $direction): Collection
     {
         $sortColumns = [
@@ -148,7 +183,10 @@ class EmployeeLeaveRequestListingService
             ->values();
     }
 
-    /** @return array{total: int, pending: int, approved: int, rejected: int} */
+    /**
+     * @param  Collection<int, LeaveListingRow>  $rows
+     * @return array{total: int, pending: int, approved: int, rejected: int}
+     */
     public function statusCounts(Collection $rows): array
     {
         return [

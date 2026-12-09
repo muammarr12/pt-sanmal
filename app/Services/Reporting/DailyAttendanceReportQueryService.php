@@ -13,6 +13,7 @@ use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Services\Employee\EmployeeActivePeriodService;
+use App\Support\SqlLike;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,7 +64,7 @@ class DailyAttendanceReportQueryService
                         'user',
                         /** @param Builder<User> $userQuery */
                         function ($userQuery) use ($term): void {
-                            $userQuery->where('name', 'like', '%'.$term.'%');
+                            $userQuery->where('name', 'like', SqlLike::contains($term));
                         },
                     );
                 },
@@ -347,6 +348,9 @@ class DailyAttendanceReportQueryService
      * (e.g. an employee has null joined_at or inconsistent audit trail),
      * logs a warning with the affected employee IDs and excludes only those
      * employees from the active list so the report still renders for the rest.
+     *
+     * @param  Collection<int, Employee>  $candidates
+     * @return list<int>
      */
     private function resolveActiveEmployeeIds(Collection $candidates, Carbon|string $reportDate): array
     {
@@ -358,10 +362,10 @@ class DailyAttendanceReportQueryService
                 'report_date' => $reportDate,
             ]);
 
-            return $candidates
-                ->reject(fn (Employee $employee) => in_array($employee->id, $e->employeeIds, true))
-                ->pluck('id')
-                ->all();
+            return array_values($candidates
+                ->reject(fn (Employee $employee): bool => in_array($employee->id, $e->employeeIds, true))
+                ->map(fn (Employee $employee): int => $employee->id)
+                ->all());
         }
     }
 

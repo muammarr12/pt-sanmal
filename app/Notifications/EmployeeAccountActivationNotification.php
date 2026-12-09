@@ -12,6 +12,7 @@ class EmployeeAccountActivationNotification extends Notification
         public readonly string $expiresAt,
     ) {}
 
+    /** @return list<string> */
     public function via(object $notifiable): array
     {
         return ['mail'];

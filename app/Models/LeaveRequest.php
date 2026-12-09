@@ -15,6 +15,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $end_date
  * @property string|null $reason
  * @property LeaveRequestStatus $status
+ * @property Carbon|null $decided_at
+ * @property Carbon|null $decision_seen_at
  * @property-read Employee|null $employee
  * @property-read LeaveType|null $leaveType
  * @property-read User|null $decidedBy
@@ -46,21 +48,28 @@ class LeaveRequest extends Model
         ];
     }
 
+    /** @return BelongsTo<Employee, $this> */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
     }
 
+    /** @return BelongsTo<LeaveType, $this> */
     public function leaveType(): BelongsTo
     {
         return $this->belongsTo(LeaveType::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
     }
 
+    /**
+     * @param  Builder<LeaveRequest>  $query
+     * @return Builder<LeaveRequest>
+     */
     public function scopePending(Builder $query): Builder
     {
         return $query->where('status', LeaveRequestStatus::Pending);

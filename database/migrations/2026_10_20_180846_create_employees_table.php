@@ -13,7 +13,6 @@ return new class extends Migration
             // Unik: satu akun hanya boleh punya satu profil pegawai.
             // restrictOnDelete: user yang punya profil tidak bisa terhapus (riwayat aman).
             $table->foreignId('user_id')->unique()->constrained()->restrictOnDelete();
-            $table->foreignId('title_id')->nullable()->constrained('titles')->restrictOnDelete();
             $table->string('position')->nullable();
             $table->string('employee_number', 50)->nullable()->unique();
             $table->string('phone', 30)->nullable();

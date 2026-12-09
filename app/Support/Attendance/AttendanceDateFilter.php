@@ -3,6 +3,7 @@
 namespace App\Support\Attendance;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 class AttendanceDateFilter
@@ -10,6 +11,11 @@ class AttendanceDateFilter
     /**
      * Filter attendance events by their session's effective attendance date.
      * Legacy/unlinked events retain their own effective attendance date.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public static function apply(Builder $query, ?string $from, ?string $to): Builder
     {
@@ -30,6 +36,11 @@ class AttendanceDateFilter
     /**
      * Filter sessions by a reporting calendar timezone using the effective
      * timestamp of the session anchor. Stored attendance_date is not changed.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public static function applyInTimezone(
         Builder $query,
@@ -58,6 +69,11 @@ class AttendanceDateFilter
         });
     }
 
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     */
     private static function whereEffectiveDate(Builder $query, ?string $from, ?string $to): void
     {
         $query->where(function (Builder $effective) use ($from, $to): void {
@@ -70,6 +86,11 @@ class AttendanceDateFilter
         });
     }
 
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     */
     private static function whereEffectiveTimestamp(
         Builder $query,
         ?string $startUtc,
@@ -85,6 +106,11 @@ class AttendanceDateFilter
         });
     }
 
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     */
     private static function applyDateBounds(
         Builder $query,
         string $column,
@@ -100,6 +126,11 @@ class AttendanceDateFilter
         }
     }
 
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     */
     private static function applyTimestampBounds(
         Builder $query,
         string $column,

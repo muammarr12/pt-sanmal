@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\DB;
 
 class RevealTemporaryPassword
 {
+    /**
+     * @return array{password: string}
+     */
     public function handle(Employee $employee): array
     {
         return DB::transaction(function () use ($employee): array {

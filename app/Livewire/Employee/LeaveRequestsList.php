@@ -4,6 +4,7 @@ namespace App\Livewire\Employee;
 
 use App\Models\Employee;
 use App\Services\Employee\EmployeeLeaveRequestListingService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -13,14 +14,29 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+/**
+ * @phpstan-import-type LeaveListingRow from EmployeeLeaveRequestListingService
+ *
+ * @property-read Collection<int, LeaveListingRow> $rows
+ * @property-read Collection<int, LeaveListingRow> $sortedRows
+ */
 class LeaveRequestsList extends Component
 {
     use WithPagination;
 
     private const SORT_COLUMNS = ['reference', 'type', 'period', 'status', 'submitted'];
 
+    /** @var array{type: string, status: string, from: string, to: string, q: string, sort: string, direction: string} */
     #[Locked]
-    public array $filters = [];
+    public array $filters = [
+        'type' => '',
+        'status' => '',
+        'from' => '',
+        'to' => '',
+        'q' => '',
+        'sort' => 'submitted',
+        'direction' => 'desc',
+    ];
 
     #[Url(as: 'sort', except: 'submitted')]
     public string $sortBy = 'submitted';
@@ -35,6 +51,9 @@ class LeaveRequestsList extends Component
         abort_unless($user?->is_active && $user->employee, 403, 'Akun ini belum terhubung dengan data pegawai aktif.');
     }
 
+    /**
+     * @param  array<string, string>  $filters
+     */
     public function mount(array $filters = []): void
     {
         $this->filters = array_merge([
@@ -79,6 +98,7 @@ class LeaveRequestsList extends Component
         }
     }
 
+    /** @return Collection<int, LeaveListingRow> */
     #[Computed]
     public function rows(): Collection
     {
@@ -88,6 +108,7 @@ class LeaveRequestsList extends Component
         return app(EmployeeLeaveRequestListingService::class)->filteredRows($employee, $this->filters);
     }
 
+    /** @return Collection<int, LeaveListingRow> */
     #[Computed]
     public function sortedRows(): Collection
     {
@@ -98,6 +119,7 @@ class LeaveRequestsList extends Component
         );
     }
 
+    /** @return LengthAwarePaginator<int, LeaveListingRow> */
     #[Computed]
     public function requests(): LengthAwarePaginator
     {
@@ -118,7 +140,7 @@ class LeaveRequestsList extends Component
         );
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.employee.leave-requests-list');
     }

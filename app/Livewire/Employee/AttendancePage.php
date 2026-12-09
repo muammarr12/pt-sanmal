@@ -18,6 +18,7 @@ use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\AttendanceCalendarService;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Support\Attendance\AttendanceEvidence;
+use App\Support\IndonesianDate;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -30,6 +31,17 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
+/**
+ * @property-read Employee $employee
+ * @property-read AttendanceRecord|null $openSession
+ * @property-read bool $hasClockInToday
+ * @property-read OvertimeRequest|null $overtimeRequest
+ * @property-read array<int, array{date: string, label: string, day: string, today: bool}> $weekDays
+ * @property-read \Illuminate\Support\Collection<int, AttendanceRecord> $history
+ * @property-read Collection<int, OvertimeRequest> $selectedDateOvertimeRequests
+ * @property-read OvertimeRequest|null $latestOvertimeForHeader
+ * @property-read string|null $mode
+ */
 #[Title('Absensi')] class AttendancePage extends Component
 {
     use WithFileUploads;
@@ -38,17 +50,17 @@ use Livewire\WithFileUploads;
 
     public string $timezone = AppTimezone::Wita->value;
 
-    public $latitude = null;
+    public float|string|null $latitude = null;
 
-    public $longitude = null;
+    public float|string|null $longitude = null;
 
-    public $accuracy = null;
+    public float|string|null $accuracy = null;
 
-    public $addressSnapshot = null;
+    public ?string $addressSnapshot = null;
 
-    public $capturedAt = null;
+    public ?string $capturedAt = null;
 
-    public $selfie = null;
+    public mixed $selfie = null;
 
     public string $selectedDate = '';
 
@@ -199,6 +211,9 @@ use Livewire\WithFileUploads;
             ->first();
     }
 
+    /**
+     * @return array<int, array{date: string, label: string, day: string, today: bool}>
+     */
     #[Computed]
     public function weekDays(): array
     {
@@ -207,12 +222,15 @@ use Livewire\WithFileUploads;
 
         return collect(range(0, 6))->map(fn (int $offset) => [
             'date' => $start->copy()->addDays($offset)->toDateString(),
-            'label' => $start->copy()->addDays($offset)->locale('id')->translatedFormat('D'),
+            'label' => IndonesianDate::format($start->copy()->addDays($offset), 'D'),
             'day' => $start->copy()->addDays($offset)->format('j'),
             'today' => $start->copy()->addDays($offset)->isSameDay($today),
-        ])->all();
+        ])->values()->all();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function attendanceIndicatorsForRange(string $startDate, string $endDate): array
     {
         return app(AttendanceCalendarService::class)->indicatorsForRange(
@@ -233,7 +251,7 @@ use Livewire\WithFileUploads;
         $errors = Carbon::getLastErrors();
 
         if (
-            $date === false
+            $date === null
             || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
             || $date->format($format) !== $value
         ) {
@@ -243,6 +261,9 @@ use Livewire\WithFileUploads;
         return $date;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     #[Json]
     public function calendarIndicatorsForMonth(string $month): array
     {
@@ -260,6 +281,9 @@ use Livewire\WithFileUploads;
         );
     }
 
+    /**
+     * @return array<int, array{date: string, label: string, day: string, today: bool, indicator: mixed}>
+     */
     #[Computed]
     public function weekCalendarDays(): array
     {
@@ -269,9 +293,12 @@ use Livewire\WithFileUploads;
         return collect($days)->map(fn (array $day) => [
             ...$day,
             'indicator' => $indicators[$day['date']] ?? null,
-        ])->all();
+        ])->values()->all();
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     #[Computed]
     public function monthDays(): array
     {
@@ -381,6 +408,9 @@ use Livewire\WithFileUploads;
         Flux::toast(variant: 'success', text: 'Pengajuan lembur berhasil disimpan.');
     }
 
+    /**
+     * @return Collection<int, OvertimeRequest>
+     */
     #[Computed]
     public function selectedDateOvertimeRequests(): Collection
     {
@@ -402,6 +432,9 @@ use Livewire\WithFileUploads;
             ->get();
     }
 
+    /**
+     * @return \Illuminate\Support\Collection<int, AttendanceRecord>
+     */
     #[Computed]
     public function history(): \Illuminate\Support\Collection
     {
@@ -424,7 +457,7 @@ use Livewire\WithFileUploads;
     {
         return implode(' · ', [
             $this->employee->employee_number ?: __('Kode pegawai belum diatur'),
-            $this->employee->title?->name ?? __('Jabatan belum diatur'),
+            $this->employee->positionLabel() ?? __('Jabatan belum diatur'),
         ]);
     }
 
@@ -524,8 +557,8 @@ use Livewire\WithFileUploads;
         $today = $this->today();
         $session = $this->openSession;
 
-        return $clockInForDisplay?->address_snapshot
-            ?? $this->history->first()?->address_snapshot
+        return $clockInForDisplay->address_snapshot
+            ?? $this->history->first()->address_snapshot
             ?? ($this->selectedDate === $today ? $session?->address_snapshot : null);
     }
 
@@ -557,7 +590,7 @@ use Livewire\WithFileUploads;
     public function overtimeHeaderStateLabel(): ?string
     {
         return $this->latestOvertimeForHeader
-            ? match ($this->latestOvertimeForHeader->state) {
+            ? (string) match ($this->latestOvertimeForHeader->state) {
                 OvertimeState::Scheduled => __('Terjadwal'),
                 OvertimeState::AwaitingPhoto => __('Menunggu foto'),
                 OvertimeState::InProgress => __('Lembur berjalan'),
@@ -644,7 +677,7 @@ use Livewire\WithFileUploads;
 
             if ($attendanceType === AttendanceType::OvertimeStart) {
                 $overtime = $this->overtimeRequest;
-                abort_unless($overtime, 422, 'Tidak ada pengajuan lembur aktif.');
+                abort_unless($overtime !== null, 422, 'Tidak ada pengajuan lembur aktif.');
 
                 app(ConfirmOvertimeStart::class)->handle(
                     employee: $this->employee,

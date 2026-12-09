@@ -13,6 +13,7 @@ use App\Notifications\ExportReadyNotification;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Services\Reporting\DailyAttendanceReportQueryService;
 use App\Support\Reporting\ReportFileName;
+use App\Support\SqlLike;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Carbon;
@@ -160,7 +161,7 @@ class GenerateExportJob implements ShouldQueue
 
         $employeeQuery = empty($employeeIds)
             ? Employee::query()->whereRaw('1 = 0')
-            : Employee::query()->whereIn('id', $employeeIds)->with(['user', 'title']);
+            : Employee::query()->whereIn('id', $employeeIds)->with('user');
 
         $workbook = $builder->build(
             $employeeQuery,
@@ -173,7 +174,7 @@ class GenerateExportJob implements ShouldQueue
                 : AttendanceExportProfile::AdminDailyRecapPeriod,
         );
 
-        return [$workbook, ReportFileName::admin('rekap-harian', ReportFileName::period($start, $end))];
+        return [$workbook, ReportFileName::admin('absensi-karyawan', ReportFileName::period($start, $end))];
     }
 
     /** @param array<string, mixed> $filters
@@ -185,12 +186,12 @@ class GenerateExportJob implements ShouldQueue
         string $timezone,
         AttendanceReportBuilder $builder,
     ): array {
-        $employee = Employee::query()->where('user_id', $exportRequest->user_id)->with(['user', 'title'])->firstOrFail();
+        $employee = Employee::query()->where('user_id', $exportRequest->user_id)->with('user')->firstOrFail();
         $start = Carbon::parse((string) $filters['from'], $timezone)->startOfDay();
         $end = Carbon::parse((string) $filters['to'], $timezone)->startOfDay();
 
         $workbook = $builder->build(
-            Employee::query()->whereKey($employee->id)->with(['user', 'title']),
+            Employee::query()->whereKey($employee->id)->with('user'),
             $start,
             $end,
             reportingTimezone: null,
@@ -212,7 +213,7 @@ class GenerateExportJob implements ShouldQueue
 
         $logs = AuditLog::query()
             ->with('user')
-            ->when($action !== '', fn ($q) => $q->where('action', 'like', '%'.$action.'%'))
+            ->when($action !== '', fn ($q) => $q->where('action', 'like', SqlLike::contains($action)))
             ->when($from !== '', fn ($q) => $q->where('created_at', '>=', Carbon::parse($from, $timezone)->startOfDay()->utc()))
             ->when($to !== '', fn ($q) => $q->where('created_at', '<=', Carbon::parse($to, $timezone)->endOfDay()->utc()))
             ->latest('created_at')
@@ -230,7 +231,7 @@ class GenerateExportJob implements ShouldQueue
 
     private function notifyUser(?ExportRequest $exportRequest, bool $succeeded): void
     {
-        if ($exportRequest === null || $exportRequest->user === null) {
+        if ($exportRequest === null) {
             return;
         }
 

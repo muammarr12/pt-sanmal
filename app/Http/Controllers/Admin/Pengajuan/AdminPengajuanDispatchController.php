@@ -50,7 +50,7 @@ class AdminPengajuanDispatchController extends Controller
     {
         [$config, $instance] = $this->resolve($type, $model);
 
-        return app()->call([app()->make($config['controller']), 'show'], [
+        return app()->call($config['controller'].'@show', [
             'request' => $request,
             $config['parameter'] => $instance,
         ]);
@@ -60,7 +60,7 @@ class AdminPengajuanDispatchController extends Controller
     {
         [$config, $instance] = $this->resolve($type, $model);
 
-        return app()->call([app()->make($config['controller']), 'decide'], [
+        return app()->call($config['controller'].'@decide', [
             'request' => $request,
             $config['parameter'] => $instance,
         ]);
@@ -72,7 +72,7 @@ class AdminPengajuanDispatchController extends Controller
 
         abort_unless($config['has_attachment'], 404);
 
-        return app()->call([app()->make($config['controller']), 'attachment'], [
+        return app()->call($config['controller'].'@attachment', [
             $config['parameter'] => $instance,
         ]);
     }

@@ -36,7 +36,7 @@ final class DisplayDateTime
             ? CarbonImmutable::instance($date)
             : CarbonImmutable::parse($date);
 
-        return $resolved->locale('id')->translatedFormat($full ? 'd F Y' : 'd M Y');
+        return IndonesianDate::format($resolved, $full ? 'd F Y' : 'd M Y');
     }
 
     public static function format(
@@ -54,7 +54,7 @@ final class DisplayDateTime
             ? CarbonImmutable::instance($timestamp)
             : CarbonImmutable::parse($timestamp);
 
-        $formatted = $immutable->setTimezone($resolved)->locale('id')->translatedFormat($format);
+        $formatted = IndonesianDate::format($immutable->setTimezone($resolved), $format);
 
         return $withZone ? $formatted.' '.self::abbreviation($resolved) : $formatted;
     }

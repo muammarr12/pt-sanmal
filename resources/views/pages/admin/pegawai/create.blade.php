@@ -16,7 +16,6 @@
                 method="POST"
                 action="{{ route('admin.pegawai.store') }}"
                 class="space-y-6"
-                x-data="{ accountRole: @js(old('role', 'employee')), position: @js(old('position', 'technician')) }"
                 novalidate
             >
                 @csrf
@@ -54,7 +53,6 @@
                         <x-ui.select
                             name="role"
                             :label="__('Jenis akun')"
-                            x-on:change="accountRole = $event.target.value; position = accountRole === 'admin' ? 'staff_administration' : 'technician'"
                         >
                             <flux:select.option value="employee" :selected="old('role', 'employee') === 'employee'">{{ __('Pegawai') }}</flux:select.option>
                             <flux:select.option value="admin" :selected="old('role', 'employee') === 'admin'">{{ __('Administrator') }}</flux:select.option>
@@ -92,41 +90,19 @@
                         class="sanmal-numeric"
                     />
 
-                    <div x-show="accountRole === 'employee'" x-cloak>
-                        <x-ui.select
-                            name="position"
-                            id="employee-position"
-                            :label="__('Jabatan Pegawai')"
-                            :value="old('position')"
-                            x-bind:value="position"
-                            x-on:change="position = $event.target.value"
-                            x-bind:disabled="accountRole !== 'employee'"
-                        >
-                            @foreach ($employeePositions as $position)
-                                <flux:select.option value="{{ $position->value }}">
-                                    {{ $position->label() }}
-                                </flux:select.option>
-                            @endforeach
-                        </x-ui.select>
-                    </div>
-
-                    <div x-show="accountRole === 'admin'" x-cloak>
-                        <x-ui.select
-                            name="position"
-                            id="admin-position"
-                            :label="__('Jabatan Administrator')"
-                            :value="old('position')"
-                            x-bind:value="position"
-                            x-on:change="position = $event.target.value"
-                            x-bind:disabled="accountRole !== 'admin'"
-                        >
-                            @foreach ($adminPositions as $position)
-                                <flux:select.option value="{{ $position->value }}">
-                                    {{ $position->label() }}
-                                </flux:select.option>
-                            @endforeach
-                        </x-ui.select>
-                    </div>
+                    <x-ui.select
+                        name="position"
+                        id="employee-position"
+                        :label="__('Jabatan')"
+                        :value="old('position')"
+                    >
+                        <flux:select.option value="">{{ __('Pilih jabatan') }}</flux:select.option>
+                        @foreach ($employeePositions as $position)
+                            <flux:select.option value="{{ $position->value }}">
+                                {{ $position->label() }}
+                            </flux:select.option>
+                        @endforeach
+                    </x-ui.select>
 
                     <x-ui.date-picker
                         name="joined_at"

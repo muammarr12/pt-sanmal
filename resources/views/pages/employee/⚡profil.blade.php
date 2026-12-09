@@ -284,7 +284,7 @@ new #[Title('Profil Pegawai')] class extends Component {
 
                 <dl class="grid gap-4 rounded-lg bg-sanmal-surface-secondary/50 p-4 dark:bg-sanmal-surface-secondary-dark/40 sm:grid-cols-2 sm:gap-5">
                     <x-ui.metadata-item :label="__('Nomor pegawai')">{{ $employee->employee_number ?: $notSet }}</x-ui.metadata-item>
-                    <x-ui.metadata-item :label="__('Jabatan')">{{ $employee->positionLabel() ?? $employee->title?->name ?? $notSet }}</x-ui.metadata-item>
+                    <x-ui.metadata-item :label="__('Jabatan')">{{ $employee->positionLabel() ?? $notSet }}</x-ui.metadata-item>
                     <x-ui.metadata-item :label="__('Status kepegawaian')">{{ $employee->employment_status?->label() ?: $notSet }}</x-ui.metadata-item>
                     <x-ui.metadata-item :label="__('Tanggal bergabung')">{{ \App\Support\DisplayDateTime::date($employee->joined_at, full: true) ?? $notSet }}</x-ui.metadata-item>
                 </dl>

@@ -145,6 +145,9 @@ class AttendanceSelfieController extends Controller
         };
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function privateImageHeaders(?string $contentType = null): array
     {
         return array_filter([

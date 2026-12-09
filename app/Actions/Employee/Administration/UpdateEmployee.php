@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\EmploymentPeriod;
 use App\Models\PasswordResetRequest;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +24,7 @@ class UpdateEmployee
             // Lock both Employee and User rows to prevent race conditions when two
             // admins deactivate/activate the same account concurrently.
             $employee = Employee::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
-            $user = $employee->user()->lockForUpdate()->firstOrFail();
+            $user = User::query()->whereKey($employee->user_id)->lockForUpdate()->firstOrFail();
 
             $oldValues = [
                 'name' => $user->name,

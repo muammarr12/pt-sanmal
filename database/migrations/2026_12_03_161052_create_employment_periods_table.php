@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('employment_periods', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('employee_id')->constrained('employees')->onDelete('cascade');
+            $table->foreignId('employee_id')->constrained('employees')->restrictOnDelete();
             $table->date('started_at');
             $table->date('ended_at')->nullable();
             $table->string('reason')->nullable();

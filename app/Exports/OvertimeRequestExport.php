@@ -51,9 +51,7 @@ class OvertimeRequestExport
             $tz = filled($row->timezone) ? $row->timezone : $reportingTimezone;
             $sessionDate = $row->session_date !== null
                 ? ReportCell::optionalDate($row->session_date)
-                : ($row->scheduled_start_at !== null
-                    ? ReportCell::optionalDate($row->scheduled_start_at->copy()->setTimezone($tz))
-                    : '');
+                : ReportCell::optionalDate($row->scheduled_start_at->copy()->setTimezone($tz));
 
             $isExcluded = $row->approval_status === OvertimeApprovalStatus::Rejected
                 || $row->state === OvertimeState::Cancelled;
@@ -68,8 +66,8 @@ class OvertimeRequestExport
 
             $sheetRows[] = [
                 (string) $row->id,
-                ReportCell::text($row->employee?->employee_number),
-                ReportCell::text($row->employee?->user?->name ?? 'Pegawai #'.$row->employee_id),
+                ReportCell::text($row->employee->employee_number),
+                ReportCell::text($row->employee->user->name),
                 $sessionDate,
                 AppTimezone::abbreviationFor($tz),
                 self::timeOnly($row->scheduled_start_at, $tz),
@@ -102,8 +100,6 @@ class OvertimeRequestExport
 
     private static function dateTime(mixed $value, string $timezone): string
     {
-        return $value === null
-            ? ReportCell::BLANK
-            : Carbon::parse($value)->setTimezone($timezone)->locale('id')->translatedFormat('d F Y, H:i:s');
+        return ReportCell::localizedDateTime($value, $timezone);
     }
 }

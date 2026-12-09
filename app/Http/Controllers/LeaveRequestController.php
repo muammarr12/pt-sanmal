@@ -88,7 +88,7 @@ class LeaveRequestController extends Controller
 
     public function create(Request $request): View
     {
-        abort_unless($request->user()->employee, 403, 'Akun ini belum terhubung dengan data pegawai.');
+        abort_unless($request->user()->employee !== null, 403, 'Akun ini belum terhubung dengan data pegawai.');
 
         $leaveTypes = LeaveType::query()
             ->where('is_active', true)
@@ -232,6 +232,8 @@ class LeaveRequestController extends Controller
     /**
      * Normalize the existing request models for one read-only employee list.
      * Approval status and operational overtime state remain separate.
+     *
+     * @return array{type: string, status: string, from: string, to: string, q: string, sort: string, direction: string}
      */
     private function validatedFilters(Request $request, bool $useCurrentMonthDefault = false): array
     {

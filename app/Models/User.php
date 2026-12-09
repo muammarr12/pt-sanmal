@@ -63,21 +63,25 @@ class User extends Authenticatable implements MustVerifyEmail
             : null;
     }
 
+    /** @return HasOne<Employee, $this> */
     public function employee(): HasOne
     {
         return $this->hasOne(Employee::class);
     }
 
+    /** @return HasOne<EmployeeAccountCredential, $this> */
     public function accountCredential(): HasOne
     {
         return $this->hasOne(EmployeeAccountCredential::class);
     }
 
+    /** @return HasOne<EmployeeAccountActivation, $this> */
     public function accountActivation(): HasOne
     {
         return $this->hasOne(EmployeeAccountActivation::class);
     }
 
+    /** @return HasMany<PasswordResetRequest, $this> */
     public function passwordResetRequests(): HasMany
     {
         return $this->hasMany(PasswordResetRequest::class);

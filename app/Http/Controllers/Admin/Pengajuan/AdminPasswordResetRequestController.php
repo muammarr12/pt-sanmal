@@ -82,7 +82,7 @@ class AdminPasswordResetRequestController extends Controller
         abort_unless($actor instanceof User, 403);
         abort_unless(
             $actor->isSuperadmin()
-                || ($actor->isAdmin() && $passwordResetRequest->user?->role === UserRole::Employee),
+                || ($actor->isAdmin() && $passwordResetRequest->user->role === UserRole::Employee),
             403,
         );
     }

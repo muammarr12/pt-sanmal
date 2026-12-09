@@ -21,7 +21,7 @@ enum AppTimezone: string
      * sesi absensi, pengajuan). UTC khusus untuk server dan tidak
      * muncul di pilihan UI.
      *
-     * @return array<int, self>
+     * @return list<self>
      */
     public static function indonesian(): array
     {

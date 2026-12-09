@@ -6,9 +6,15 @@ use App\Enums\PasswordResetRequestStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property PasswordResetRequestStatus $status
+ * @property Carbon|null $reviewed_at
+ * @property Carbon|null $expires_at
+ * @property Carbon|null $used_at
+ * @property-read User $user
+ * @property-read User|null $reviewer
  */
 #[Fillable([
     'user_id',
@@ -34,11 +40,13 @@ class PasswordResetRequest extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');

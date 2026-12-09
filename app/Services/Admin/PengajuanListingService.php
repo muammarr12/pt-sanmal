@@ -8,9 +8,12 @@ use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\PasswordResetRequest;
 use App\Support\Reporting\ExportRangeOptions;
+use App\Support\SqlLike;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator as ConcreteLengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -90,6 +93,8 @@ class PengajuanListingService
 
     /**
      * Item yang dipaginasi untuk tab yang aktif, sudah diurutkan dan difilter.
+     *
+     * @return LengthAwarePaginator<int, LeaveRequest>|LengthAwarePaginator<int, OvertimeRequest>|LengthAwarePaginator<int, PasswordResetRequest>|LengthAwarePaginator<int, Model>
      */
     public function items(
         string $tab,
@@ -123,13 +128,15 @@ class PengajuanListingService
                 $sort_direction,
                 $tab,
             )->paginate(20),
-            default => collect()->paginate(),
+            default => new ConcreteLengthAwarePaginator([], 0, 20),
         };
     }
 
     /**
      * Opsi tombol Ekspor untuk tab aktif, termasuk opsi rentang tanggal kustom
      * jika filter aktif menyertakan rentang.
+     *
+     * @return list<array{label: string, period: string, href: string, description: string, icon: string, divider_before?: bool}>
      */
     public function exportOptions(
         string $tab,
@@ -220,6 +227,7 @@ class PengajuanListingService
         return in_array($column, self::TAB_SORTABLE_COLUMNS[$tab] ?? [], true);
     }
 
+    /** @return Builder<LeaveRequest> */
     private function permohonanQuery(
         string $status,
         string $from,
@@ -245,6 +253,7 @@ class PengajuanListingService
         return $this->applyEmployeeSearch($query, $search);
     }
 
+    /** @return Builder<OvertimeRequest> */
     private function lemburQuery(string $status, string $from, string $to, string $search): Builder
     {
         $query = OvertimeRequest::query();
@@ -262,6 +271,7 @@ class PengajuanListingService
         return $this->applyEmployeeSearch($query, $search);
     }
 
+    /** @return Builder<PasswordResetRequest> */
     private function resetPasswordQuery(string $status, string $from, string $to, string $search): Builder
     {
         $actor = Auth::user();
@@ -274,7 +284,7 @@ class PengajuanListingService
             ->when($to !== '', fn (Builder $q) => $q->whereDate('password_reset_requests.created_at', '<=', $to));
 
         if ($search !== '') {
-            $like = '%'.$search.'%';
+            $like = SqlLike::contains($search);
             $query->whereHas('user', fn (Builder $u) => $u
                 ->where('name', 'like', $like)
                 ->orWhere('email', 'like', $like));
@@ -283,6 +293,12 @@ class PengajuanListingService
         return $query;
     }
 
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
     private function applyEmployeeSearch(Builder $query, string $search): Builder
     {
         $search = trim($search);
@@ -290,7 +306,7 @@ class PengajuanListingService
             return $query;
         }
 
-        $like = '%'.$search.'%';
+        $like = SqlLike::contains($search);
 
         return $query->whereHas('employee', fn (Builder $e) => $e
             ->where('employee_number', 'like', $like)
@@ -300,7 +316,11 @@ class PengajuanListingService
     /**
      * Urutkan daftar berdasarkan kolom yang dipilih secara aman per tab.
      *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
      * @param  'leave_requests'|'overtime_requests'|'password_reset_requests'  $table
+     * @return Builder<TModel>
      */
     private function applySorting(
         Builder $query,
@@ -369,14 +389,20 @@ class PengajuanListingService
     /**
      * Hitung metrik ringkasan tanpa memutasi query dasar.
      *
+     * @template TFiltered of Model
+     * @template TPending of Model
+     *
+     * @param  Builder<TFiltered>  $filteredBase
+     * @param  Builder<TPending>  $globalPendingQuery
      * @return array{total: int, pending_global: int, pending: int, approved: int, rejected: int}
      */
     private function computeStatusMetrics(Builder $filteredBase, Builder $globalPendingQuery, string $statusColumn): array
     {
         $counts = (clone $filteredBase)
-            ->selectRaw("{$statusColumn} as status_value, COUNT(*) as aggregate")
+            ->select($statusColumn)
+            ->selectRaw('COUNT(*) as aggregate')
             ->groupBy($statusColumn)
-            ->pluck('aggregate', 'status_value');
+            ->pluck('aggregate', $statusColumn);
 
         return [
             'total' => (int) $counts->sum(),

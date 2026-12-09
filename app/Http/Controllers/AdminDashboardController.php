@@ -15,6 +15,7 @@ use App\Models\PasswordResetRequest;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Services\Employee\EmployeeDashboardAggregationService;
 use App\Support\Attendance\AttendanceDateFilter;
+use App\Support\IndonesianDate;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
@@ -29,7 +30,7 @@ class AdminDashboardController extends Controller
 
         return view('pages::dashboard', [
             'isManager' => false,
-            'today' => now()->locale('id')->translatedFormat('l, d F Y'),
+            'today' => IndonesianDate::format(now(), 'l, d F Y'),
             'employeeDashboard' => $employeeDashboardService->forEmployee($employee),
         ]);
     }
@@ -45,7 +46,7 @@ class AdminDashboardController extends Controller
 
             return view('pages::dashboard', [
                 'isManager' => false,
-                'today' => now()->locale('id')->translatedFormat('l, d F Y'),
+                'today' => IndonesianDate::format(now(), 'l, d F Y'),
                 'employeeDashboard' => $employee
                     ? $employeeDashboardService->forEmployee($employee)
                     : null,
@@ -58,7 +59,7 @@ class AdminDashboardController extends Controller
         $monthStart = $now->copy()->startOfMonth()->toDateString();
         $employees = Employee::query()
             ->whereHas('user', fn ($query) => $query->where('is_active', true))
-            ->with(['user:id,name,role', 'title'])
+            ->with('user:id,name,role')
             ->get();
 
         $monthlyDaily = $statusService->forEmployeesDateRange($employees, $monthStart, $today, null);
@@ -67,9 +68,7 @@ class AdminDashboardController extends Controller
         $allNeedsReview = $employees
             ->flatMap(function (Employee $employee) use ($monthlyDaily): array {
                 $joinedAt = $employee->joined_at?->toDateString();
-                $position = $employee->title !== null
-                    ? $employee->title->name
-                    : $employee->positionLabel();
+                $position = $employee->positionLabel();
 
                 $items = [];
 
@@ -131,7 +130,7 @@ class AdminDashboardController extends Controller
             'needsReviewItems' => $allNeedsReview->take(6)->values(),
             'needsReviewCount' => $allNeedsReview->count(),
             'recentAttendance' => $recentAttendance,
-            'today' => Carbon::parse($today)->locale('id')->translatedFormat('l, d F Y'),
+            'today' => IndonesianDate::format(Carbon::parse($today), 'l, d F Y'),
             'todayDate' => $today,
             'reportingTimezone' => $reportingTimezone,
             'timezoneLabel' => $timezoneLabel,

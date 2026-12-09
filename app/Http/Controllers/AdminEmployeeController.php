@@ -7,7 +7,6 @@ use App\Actions\Employee\Administration\IssueEmployeeActivation;
 use App\Actions\Employee\Administration\RevealTemporaryPassword;
 use App\Actions\Employee\Administration\RotateTemporaryPassword;
 use App\Actions\Employee\Administration\UpdateEmployee;
-use App\Enums\AdminPosition;
 use App\Enums\EmployeePosition;
 use App\Enums\EmploymentStatus;
 use App\Enums\PasswordResetRequestStatus;
@@ -21,6 +20,7 @@ use App\Notifications\AccountSecurityNotification;
 use App\Support\Mail\MailDateTime;
 use App\Support\Reporting\EmptyExportGuard;
 use App\Support\Reporting\ReportFileName;
+use App\Support\SqlLike;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -56,11 +56,11 @@ class AdminEmployeeController extends Controller
             ->with('user')
             ->when(auth()->user()?->isAdmin(), fn ($query) => $query->where('users.role', UserRole::Employee->value))
             ->when($request->filled('q'), function ($query) use ($request) {
-                $term = $request->string('q')->toString();
+                $like = SqlLike::contains($request->string('q')->toString());
                 $query->where(fn ($q) => $q
-                    ->where('employees.employee_number', 'like', "%{$term}%")
-                    ->orWhere('users.name', 'like', "%{$term}%")
-                    ->orWhere('users.email', 'like', "%{$term}%"));
+                    ->where('employees.employee_number', 'like', $like)
+                    ->orWhere('users.name', 'like', $like)
+                    ->orWhere('users.email', 'like', $like));
             })
             ->when($request->status === 'active', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', false))
             ->when($request->status === 'pending', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', true))
@@ -106,13 +106,14 @@ class AdminEmployeeController extends Controller
         $employees = Employee::query()
             ->select('employees.*')
             ->join('users', 'users.id', '=', 'employees.user_id')
-            ->with(['user', 'title'])
+            ->with('user')
             ->when(auth()->user()?->isAdmin(), fn ($query) => $query->where('users.role', UserRole::Employee->value))
             ->when($term !== '', function ($query) use ($term): void {
+                $like = SqlLike::contains($term);
                 $query->where(fn ($q) => $q
-                    ->where('employees.employee_number', 'like', "%{$term}%")
-                    ->orWhere('users.name', 'like', "%{$term}%")
-                    ->orWhere('users.email', 'like', "%{$term}%"));
+                    ->where('employees.employee_number', 'like', $like)
+                    ->orWhere('users.name', 'like', $like)
+                    ->orWhere('users.email', 'like', $like));
             })
             ->when($status === 'active', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', false))
             ->when($status === 'pending', fn ($query) => $query->where('users.is_active', true)->where('users.must_change_password', true))
@@ -150,7 +151,6 @@ class AdminEmployeeController extends Controller
 
         return view('pages::admin.pegawai.create', [
             'employeePositions' => EmployeePosition::cases(),
-            'adminPositions' => AdminPosition::cases(),
             'employmentStatuses' => EmploymentStatus::cases(),
         ]);
     }
@@ -164,7 +164,7 @@ class AdminEmployeeController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'employee_number' => ['nullable', 'string', 'max:50', Rule::unique('employees', 'employee_number')],
             'phone' => ['nullable', 'string', 'max:30'],
-            'position' => ['required', 'string', Rule::enum($this->positionEnumForRole(UserRole::tryFrom((string) $request->input('role'))))],
+            'position' => ['required', Rule::enum(EmployeePosition::class)],
             'role' => ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])],
             'joined_at' => ['required', 'date'],
             'employment_status' => ['required', Rule::enum(EmploymentStatus::class)],
@@ -186,7 +186,7 @@ class AdminEmployeeController extends Controller
     public function edit(Employee $employee): View
     {
         $this->authorize('manage', $employee);
-        $employee->load(['user.accountCredential', 'user.accountActivation', 'title']);
+        $employee->load(['user.accountCredential', 'user.accountActivation']);
 
         $canManageRole = Gate::allows('manageRole', $employee);
 
@@ -195,14 +195,13 @@ class AdminEmployeeController extends Controller
             'canManageRole' => $canManageRole,
             'employmentStatuses' => EmploymentStatus::cases(),
             'employeePositions' => EmployeePosition::cases(),
-            'adminPositions' => AdminPosition::cases(),
         ]);
     }
 
     public function show(Employee $employee): View
     {
         $this->authorize('manage', $employee);
-        $employee->load(['user.accountCredential', 'user.accountActivation', 'title']);
+        $employee->load(['user.accountCredential', 'user.accountActivation']);
         $employee->loadCount(['attendanceRecords', 'leaveRequests', 'overtimeRequests']);
 
         return view('pages::admin.pegawai.show', [
@@ -245,30 +244,12 @@ class AdminEmployeeController extends Controller
         $roleRules = $canManageRole
             ? ['required', Rule::in([UserRole::Employee->value, UserRole::Admin->value])]
             : ['prohibited'];
-        $requestedRole = $canManageRole
-            ? (UserRole::tryFrom((string) $request->input('role')) ?? $employee->user->role)
-            : $employee->user->role;
-        $positionEnum = $this->positionEnumForRole($requestedRole);
-        $positionRules = ['required', 'string'];
-
-        if ($requestedRole === $employee->user->role
-            && $employee->position !== null
-            && $positionEnum::tryFrom($employee->position) === null) {
-            $positionRules[] = function (string $attribute, mixed $value, \Closure $fail) use ($employee, $positionEnum): void {
-                if ($value !== $employee->position && $positionEnum::tryFrom((string) $value) === null) {
-                    $fail('Jabatan tidak valid untuk jenis akun ini.');
-                }
-            };
-        } else {
-            $positionRules[] = Rule::enum($positionEnum);
-        }
-
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($employee->user_id)],
             'role' => $roleRules,
             'phone' => ['nullable', 'string', 'max:30'],
-            'position' => $positionRules,
+            'position' => ['required', Rule::enum(EmployeePosition::class)],
             'joined_at' => ['required', 'date'],
             'is_active' => ['required', 'boolean'],
             'employment_status' => ['required', Rule::enum(EmploymentStatus::class)],
@@ -331,14 +312,6 @@ class AdminEmployeeController extends Controller
                 'exception' => $exception::class,
             ]);
         }
-    }
-
-    /**
-     * @return class-string<EmployeePosition|AdminPosition>
-     */
-    private function positionEnumForRole(?UserRole $role): string
-    {
-        return $role === UserRole::Admin ? AdminPosition::class : EmployeePosition::class;
     }
 
     public function revealTemporaryPassword(Employee $employee, RevealTemporaryPassword $revealPassword): JsonResponse

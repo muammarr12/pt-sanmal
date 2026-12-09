@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Support\IndonesianDate;
 use Carbon\CarbonInterface;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
@@ -18,6 +19,6 @@ final readonly class ReportDateCell implements \Stringable
 
     public function __toString(): string
     {
-        return $this->date->copy()->locale('id')->translatedFormat('d F Y');
+        return IndonesianDate::format($this->date, 'd F Y');
     }
 }

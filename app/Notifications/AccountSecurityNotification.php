@@ -15,6 +15,7 @@ class AccountSecurityNotification extends Notification
         public readonly ?string $occurredAt = null,
     ) {}
 
+    /** @return list<string> */
     public function via(object $notifiable): array
     {
         return ['mail'];

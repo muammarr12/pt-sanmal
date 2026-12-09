@@ -16,7 +16,7 @@ test('display date time helper converts UTC timestamps to Indonesian reporting t
 
     expect(DisplayDateTime::dateTime($utc))->toBe('07 Des 2026, 00:45 WITA')
         ->and(DisplayDateTime::dateTime($utc, withSeconds: true))->toBe('07 Des 2026, 00:45:30 WITA')
-        ->and(DisplayDateTime::numeric($utc))->toBe('07/12/2026 00:45 WITA')
+        ->and(DisplayDateTime::numeric($utc))->toBe('07 Des 2026, 00:45 WITA')
         ->and(DisplayDateTime::timeOnly($utc))->toBe('00:45 WITA')
         ->and(DisplayDateTime::dateTime($utc, AppTimezone::Wib->value))->toBe('06 Des 2026, 23:45 WIB')
         ->and(DisplayDateTime::dateTime($utc, AppTimezone::Wit->value))->toBe('07 Des 2026, 01:45 WIT')

@@ -43,7 +43,7 @@ class EmployeePasswordResetController extends Controller
             404,
         );
 
-        $email = $resetRequest->user?->email ?? '';
+        $email = $resetRequest->user->email;
         [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
         $maskedEmail = $local !== '' && $domain !== ''
             ? Str::mask($local, '*', 2).' @'.$domain

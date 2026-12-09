@@ -22,6 +22,7 @@ class LeaveType extends Model
         ];
     }
 
+    /** @return HasMany<LeaveRequest, $this> */
     public function requests(): HasMany
     {
         return $this->hasMany(LeaveRequest::class);

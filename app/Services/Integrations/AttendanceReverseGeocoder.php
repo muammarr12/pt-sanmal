@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class AttendanceReverseGeocoder
 {
+    /**
+     * @return array{address: ?string, provider: ?string}
+     */
     public function resolve(float $latitude, float $longitude): array
     {
         $cacheKey = 'attendance:reverse-geocode:'.sha1(

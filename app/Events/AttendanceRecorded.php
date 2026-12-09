@@ -26,8 +26,6 @@ class AttendanceRecorded implements ShouldBroadcastNow
 
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return Channel|array
      */
     public function broadcastOn(): Channel
     {
@@ -44,8 +42,8 @@ class AttendanceRecorded implements ShouldBroadcastNow
         return [
             'record_id' => $this->record->id,
             'type' => $this->record->type->value,
-            'work_type' => $this->record->work_type?->value,
-            'recorded_at' => $this->record->recorded_at?->toISOString(),
+            'work_type' => $this->record->work_type->value,
+            'recorded_at' => $this->record->recorded_at->toISOString(),
             'attendance_date' => $this->record->attendance_date,
             'status' => $this->record->type->label(),
             'employee_id' => $this->record->employee_id,

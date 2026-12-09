@@ -55,13 +55,13 @@ it('allows both administrator roles to access administrative employee pages', fu
 it('ignores role escalation fields when an admin updates an employee account', function () {
     $admin = adminAccessUser(UserRole::Admin);
     $employeeUser = adminAccessUser(UserRole::Employee);
-    $employee = Employee::query()->create(['user_id' => $employeeUser->id, 'position' => 'technician']);
+    $employee = Employee::query()->create(['user_id' => $employeeUser->id, 'position' => 'calibration_technician']);
 
     $this->actingAs($admin)
         ->put(route('admin.pegawai.update', $employee), [
             'name' => $employeeUser->name,
             'email' => $employeeUser->email,
-            'position' => 'technician',
+            'position' => 'calibration_technician',
             'is_active' => true,
             'role' => 'superadmin',
         ])
@@ -73,9 +73,9 @@ it('ignores role escalation fields when an admin updates an employee account', f
 it('limits admin account management to employee accounts and reserves admin accounts for superadmin', function () {
     $admin = adminAccessUser(UserRole::Admin);
     $employeeUser = adminAccessUser(UserRole::Employee);
-    Employee::query()->create(['user_id' => $employeeUser->id, 'position' => 'technician']);
+    Employee::query()->create(['user_id' => $employeeUser->id, 'position' => 'calibration_technician']);
     $otherAdmin = adminAccessUser(UserRole::Admin);
-    $adminProfile = Employee::query()->create(['user_id' => $otherAdmin->id, 'position' => 'staff_administration']);
+    $adminProfile = Employee::query()->create(['user_id' => $otherAdmin->id, 'position' => 'admin_cs']);
 
     $this->actingAs($admin)
         ->get(route('admin.pegawai.index'))
@@ -91,7 +91,7 @@ it('limits admin account management to employee accounts and reserves admin acco
         ->put(route('admin.pegawai.update', $adminProfile), [
             'name' => 'Tidak Boleh Diubah',
             'email' => 'admin-target@example.test',
-            'position' => 'staff_administration',
+            'position' => 'admin_cs',
             'is_active' => false,
         ])
         ->assertForbidden();
@@ -115,13 +115,13 @@ it('limits admin account management to employee accounts and reserves admin acco
 
 it('forbids a superadmin from deactivating themselves', function () {
     $superadmin = adminAccessUser(UserRole::Superadmin);
-    $employee = Employee::query()->create(['user_id' => $superadmin->id, 'position' => 'staff_administration']);
+    $employee = Employee::query()->create(['user_id' => $superadmin->id, 'position' => 'admin_cs']);
 
     $this->actingAs($superadmin)
         ->put(route('admin.pegawai.update', $employee), [
             'name' => $superadmin->name,
             'email' => $superadmin->email,
-            'position' => 'staff_administration',
+            'position' => 'admin_cs',
             'joined_at' => '2026-11-01',
             'is_active' => false,
             'employment_status' => 'permanent',
@@ -135,16 +135,16 @@ it('allows superadmin to deactivate an admin or employee account', function () {
     $superadmin = adminAccessUser(UserRole::Superadmin);
     $adminUser = adminAccessUser(UserRole::Admin);
     $employeeUser = adminAccessUser(UserRole::Employee);
-    $superadminEmp = Employee::query()->create(['user_id' => $superadmin->id, 'position' => 'staff_administration']);
-    $adminEmp = Employee::query()->create(['user_id' => $adminUser->id, 'position' => 'staff_administration']);
-    $employeeEmp = Employee::query()->create(['user_id' => $employeeUser->id, 'position' => 'technician']);
+    $superadminEmp = Employee::query()->create(['user_id' => $superadmin->id, 'position' => 'admin_cs']);
+    $adminEmp = Employee::query()->create(['user_id' => $adminUser->id, 'position' => 'admin_cs']);
+    $employeeEmp = Employee::query()->create(['user_id' => $employeeUser->id, 'position' => 'calibration_technician']);
 
     $this->actingAs($superadmin)
         ->put(route('admin.pegawai.update', $adminEmp), [
             'name' => $adminUser->name,
             'email' => $adminUser->email,
             'role' => 'admin',
-            'position' => 'staff_administration',
+            'position' => 'admin_cs',
             'joined_at' => '2026-11-01',
             'is_active' => false,
             'employment_status' => 'permanent',
@@ -174,7 +174,6 @@ it('rejects direct employee account creation requests from admin and employee ro
         'email' => 'pegawai.ditolak@example.com',
         'employee_number' => 'EMP-DENIED',
         'phone' => '081234567890',
-        'title_id' => null,
         'joined_at' => '2026-11-05',
     ];
 
