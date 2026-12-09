@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EmploymentStatus;
+use App\Enums\UserRole;
 use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -62,9 +63,9 @@ test('profile rejects a phone number with letters', function () {
 });
 
 test('profile photo removal asks for confirmation in a modal', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
-    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'public');
+    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'local');
     $user = User::factory()->create(['profile_photo_path' => $path]);
 
     $this->actingAs($user)
@@ -76,6 +77,7 @@ test('profile photo removal asks for confirmation in a modal', function () {
 });
 
 test('employees can upload and replace their profile photo', function () {
+    Storage::fake('local');
     Storage::fake('public');
 
     $user = User::factory()->create();
@@ -90,7 +92,8 @@ test('employees can upload and replace their profile photo', function () {
 
     $user->refresh();
     expect($user->profile_photo_path)->not->toBeNull();
-    Storage::disk('public')->assertExists($user->profile_photo_path);
+    Storage::disk('local')->assertExists($user->profile_photo_path);
+    Storage::disk('public')->assertMissing($user->profile_photo_path);
 
     $oldPath = $user->profile_photo_path;
     $oldUrl = $user->profilePhotoUrl();
@@ -103,12 +106,13 @@ test('employees can upload and replace their profile photo', function () {
     $user->refresh();
     expect($user->profile_photo_path)->not->toBe($oldPath)
         ->and($user->profilePhotoUrl())->not->toBe($oldUrl);
-    Storage::disk('public')->assertMissing($oldPath);
-    Storage::disk('public')->assertExists($user->profile_photo_path);
+    Storage::disk('local')->assertMissing($oldPath);
+    Storage::disk('local')->assertExists($user->profile_photo_path);
+    Storage::disk('public')->assertMissing($user->profile_photo_path);
 });
 
 test('profile photo upload rejects non-image files', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = User::factory()->create();
     $this->actingAs($user);
@@ -120,7 +124,7 @@ test('profile photo upload rejects non-image files', function () {
 });
 
 test('photo save and cancel actions appear only after selecting a photo', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = User::factory()->create();
     $this->actingAs($user);
@@ -135,7 +139,7 @@ test('photo save and cancel actions appear only after selecting a photo', functi
 });
 
 test('employees can cancel a selected profile photo before saving', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = User::factory()->create();
     $this->actingAs($user);
@@ -163,10 +167,10 @@ test('profile page hides the contact form when the user has no employee record',
 });
 
 test('employee profile can remove its current profile photo', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = User::factory()->create();
-    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'public');
+    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'local');
     $user->forceFill(['profile_photo_path' => $path])->save();
 
     $this->actingAs($user);
@@ -176,11 +180,11 @@ test('employee profile can remove its current profile photo', function () {
         ->assertHasNoErrors();
 
     expect($user->fresh()->profile_photo_path)->toBeNull();
-    Storage::disk('public')->assertMissing($path);
+    Storage::disk('local')->assertMissing($path);
 });
 
 test('profile photo upload rejects images over two megabytes', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = User::factory()->create();
     $this->actingAs($user);
@@ -192,9 +196,9 @@ test('profile photo upload rejects images over two megabytes', function () {
 });
 
 test('profile photo URL serves the stored image without requiring a public storage symlink', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
-    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'public');
+    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'local');
     $user = User::factory()->create(['profile_photo_path' => $path]);
 
     $this->actingAs($user)
@@ -208,10 +212,32 @@ test('profile photo URL serves the stored image without requiring a public stora
     ]));
 });
 
-test('employee profile renders the saved photo as a modal preview trigger in a focused page layout', function () {
-    Storage::fake('public');
+test('profile photo route serves only owners and managers and returns 404 for missing files', function () {
+    Storage::fake('local');
 
-    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'public');
+    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'local');
+    $owner = User::factory()->create(['profile_photo_path' => $path]);
+
+    $manager = User::factory()->create();
+    $manager->forceFill(['role' => UserRole::Admin])->save();
+
+    $otherEmployee = User::factory()->create();
+    $otherEmployee->forceFill(['role' => UserRole::Employee])->save();
+
+    $this->actingAs($owner)->get($owner->profilePhotoUrl())->assertOk();
+
+    $this->actingAs($manager)->get($owner->profilePhotoUrl())->assertOk();
+
+    $this->actingAs($otherEmployee)->get($owner->profilePhotoUrl())->assertForbidden();
+
+    $missing = User::factory()->create(['profile_photo_path' => 'profile-photos/missing.jpg']);
+    $this->actingAs($missing)->get($missing->profilePhotoUrl())->assertNotFound();
+});
+
+test('employee profile renders the saved photo as a modal preview trigger in a focused page layout', function () {
+    Storage::fake('local');
+
+    $path = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'local');
     $user = User::factory()->create(['profile_photo_path' => $path]);
 
     $this->actingAs($user)

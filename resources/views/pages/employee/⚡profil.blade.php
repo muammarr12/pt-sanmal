@@ -118,13 +118,13 @@ new #[Title('Profil Pegawai')] class extends Component {
 
         $user = auth()->user();
         $oldPath = $user->profile_photo_path;
-        $newPath = $this->photo->store('profile-photos', 'public');
+        $newPath = $this->photo->store('profile-photos', 'local');
 
         $user->profile_photo_path = $newPath;
         $user->save();
 
         if ($oldPath) {
-            Storage::disk('public')->delete($oldPath);
+            Storage::disk('local')->delete($oldPath);
         }
 
         $this->reset('photo');
@@ -147,7 +147,7 @@ new #[Title('Profil Pegawai')] class extends Component {
         $user->save();
 
         if ($oldPath) {
-            Storage::disk('public')->delete($oldPath);
+            Storage::disk('local')->delete($oldPath);
         }
 
         $this->reset('photo');
