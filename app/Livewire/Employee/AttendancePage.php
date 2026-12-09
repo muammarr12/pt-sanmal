@@ -27,6 +27,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Json;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -64,6 +65,7 @@ use Livewire\WithFileUploads;
 
     public string $selectedDate = '';
 
+    #[Locked]
     public string $todayDate = '';
 
     public string $calendarMonth = '';
@@ -98,13 +100,7 @@ use Livewire\WithFileUploads;
             return;
         }
 
-        $latestRecord = $session->sessionEvents()
-            ->with('approvedCorrection')
-            ->whereIn('type', [AttendanceType::ClockIn->value, AttendanceType::OvertimeStart->value])
-            ->orderByDesc('recorded_at')
-            ->orderByDesc('id')
-            ->first();
-        $latest = $latestRecord instanceof AttendanceRecord ? $latestRecord : $session;
+        $latest = app(AttendanceSessionQuery::class)->latestStartEvent($session);
 
         $this->workType = $latest->effectiveWorkType()->value;
 
@@ -117,6 +113,24 @@ use Livewire\WithFileUploads;
     public function hydrate(): void
     {
         $this->todayDate = $this->today();
+    }
+
+    public function updatedSelectedDate(string $value): void
+    {
+        $selectedDate = $this->parseStrictCalendarValue($value, 'Y-m-d');
+        abort_unless($selectedDate !== null, 422);
+
+        $this->calendarMonth = $selectedDate->copy()->startOfMonth()->toDateString();
+        unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
+    }
+
+    public function updatedCalendarMonth(string $value): void
+    {
+        $calendarMonth = $this->parseStrictCalendarValue($value, 'Y-m-d');
+        abort_unless($calendarMonth !== null && $calendarMonth->day === 1, 422);
+
+        $this->calendarMonth = $calendarMonth->startOfMonth()->toDateString();
+        unset($this->monthDays);
     }
 
     public function updatedTimezone(): void

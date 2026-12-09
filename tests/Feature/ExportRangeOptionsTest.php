@@ -97,6 +97,66 @@ it('exports the daily recap for an explicit date range and keeps the month param
         ->assertSessionHasErrors('to');
 });
 
+it('accepts an explicit attendance export range of 366 inclusive dates', function () {
+    $employeeUser = User::factory()->create(['name' => 'Pegawai Batas Rentang']);
+    $employee = Employee::query()->create([
+        'user_id' => $employeeUser->id,
+        'joined_at' => '2024-12-01',
+    ]);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2024-12-01',
+        'ended_at' => null,
+        'reason' => 'account_created',
+    ]);
+    $admin = rangeOptionsUser(UserRole::Admin);
+
+    $this->actingAs($admin)
+        ->get(route('admin.rekap-harian.export', [
+            'from' => '2025-01-01',
+            'to' => '2026-01-01',
+        ]))
+        ->assertOk();
+});
+
+it('rejects an attendance export range longer than 366 inclusive dates', function () {
+    $admin = rangeOptionsUser(UserRole::Admin);
+
+    $this->actingAs($admin)
+        ->get(route('admin.rekap-harian.export', [
+            'from' => '2025-01-01',
+            'to' => '2026-01-02',
+        ]))
+        ->assertStatus(422);
+});
+
+it('rejects an invalid date in an attendance export range', function () {
+    $admin = rangeOptionsUser(UserRole::Admin);
+
+    $this->actingAs($admin)
+        ->get(route('admin.rekap-harian.export', [
+            'from' => '2025-02-30',
+            'to' => '2025-03-01',
+        ]))
+        ->assertSessionHasErrors('from');
+});
+
+it('treats an attendance export from date without a to date as one day', function () {
+    $admin = rangeOptionsUser(UserRole::Admin);
+
+    $this->actingAs($admin)
+        ->get(route('admin.rekap-harian.export', ['from' => '2025-01-01']))
+        ->assertSessionHasNoErrors();
+});
+
+it('rejects an attendance export to date without a from date', function () {
+    $admin = rangeOptionsUser(UserRole::Admin);
+
+    $this->actingAs($admin)
+        ->get(route('admin.rekap-harian.export', ['to' => '2025-01-01']))
+        ->assertSessionHasErrors('from');
+});
+
 it('shows the same Hari ini, Minggu ini, and Bulan ini export options on every export page', function () {
     $admin = rangeOptionsUser(UserRole::Admin);
     $employee = rangeOptionsUser(UserRole::Employee, withEmployee: true);

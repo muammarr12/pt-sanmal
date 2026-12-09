@@ -1,11 +1,17 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Middleware\TrustHosts;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 
 beforeEach(function () {
+    Request::setTrustedHosts([]);
+
     Route::get('/_test/client-ip', fn (Request $request): string => $request->ip());
     Route::get('/_test/host', fn (Request $request): string => $request->getHost());
 });
@@ -35,30 +41,19 @@ test('the configured official host is accepted and absolute urls use that host',
         'sanmal.trusted_host_pattern' => '^pegawai\.sanmal\.test$',
         'app.url' => 'http://pegawai.sanmal.test',
     ]);
+    URL::forceRootUrl(config('app.url'));
 
-    $this->app['env'] = 'staging';
-
-    try {
-        $this->get('http://pegawai.sanmal.test/_test/host')
-            ->assertOk()
-            ->assertSee('pegawai.sanmal.test');
-
-        expect(parse_url(url('/dashboard'), PHP_URL_HOST))->toBe('pegawai.sanmal.test');
-    } finally {
-        $this->app['env'] = 'testing';
-    }
+    expect(trustHostRequest($this->app, 'http://pegawai.sanmal.test/_test/host'))
+        ->toBe('pegawai.sanmal.test')
+        ->and(parse_url(url('/dashboard'), PHP_URL_HOST))
+        ->toBe('pegawai.sanmal.test');
 });
 
 test('an unknown host is rejected', function () {
     config(['sanmal.trusted_host_pattern' => '^pegawai\.sanmal\.test$']);
 
-    $this->app['env'] = 'staging';
-
-    try {
-        $this->get('http://evil.test/_test/host')->assertStatus(400);
-    } finally {
-        $this->app['env'] = 'testing';
-    }
+    expect(fn () => trustHostRequest($this->app, 'http://evil.test/_test/host'))
+        ->toThrow(SuspiciousOperationException::class);
 });
 
 test('rotating forwarded headers from an untrusted client cannot bypass login throttling', function () {
@@ -89,3 +84,15 @@ test('the trusted host pattern is anchored and the proxy list is explicit', func
         ->and(config('sanmal.trusted_proxies'))
         ->toBeArray();
 });
+
+function trustHostRequest(Application $application, string $url): string
+{
+    $applicationWithoutTestBypass = Mockery::mock($application)->makePartial();
+    $applicationWithoutTestBypass->shouldReceive('runningUnitTests')->andReturnFalse();
+
+    $middleware = new TrustHosts($applicationWithoutTestBypass);
+    TrustHosts::at(fn (): array => [config('sanmal.trusted_host_pattern')], false);
+    $request = Request::create($url);
+
+    return $middleware->handle($request, fn (Request $request): string => $request->getHost());
+}

@@ -158,7 +158,7 @@ class AdminDailyAttendanceController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'in:present,incomplete,permission,sick,leave,absent,needs_review,no_record'],
             'month' => ['nullable', 'date_format:Y-m'],
-            'from' => ['nullable', 'date_format:Y-m-d'],
+            'from' => ['nullable', 'required_with:to', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
             'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
             'include_photos' => ['nullable', 'boolean'],
@@ -167,6 +167,21 @@ class AdminDailyAttendanceController extends Controller
 
         $mode = $validated['mode'] ?? 'month';
         $timezone = config('sanmal.reporting_timezone');
+
+        if (
+            $mode !== 'day'
+            && filled($validated['from'] ?? null)
+            && filled($validated['to'] ?? null)
+        ) {
+            $rangeStart = Carbon::createFromFormat('!Y-m-d', $validated['from'], $timezone);
+            $rangeEnd = Carbon::createFromFormat('!Y-m-d', $validated['to'], $timezone);
+
+            abort_if(
+                $rangeEnd->gt($rangeStart->copy()->addDays(365)),
+                422,
+                'Rentang ekspor maksimal 366 hari.',
+            );
+        }
 
         if ($mode === 'day') {
             $date = $validated['date'] ?? now($timezone)->toDateString();
