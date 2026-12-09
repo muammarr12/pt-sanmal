@@ -5,7 +5,9 @@ use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
 use App\Notifications\AccountSecurityNotification;
+use App\Support\Mail\MailDateTime;
 use Flux\Flux;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
@@ -173,10 +175,10 @@ new #[Title('Profil Pegawai')] class extends Component {
 
     private function notifyBankAccountChange(Employee $employee, ?string $newBankAccountNumber): void
     {
-        $occurredAt = now()->toDateTimeString();
+        $occurredAt = MailDateTime::format(now());
         $last4 = $newBankAccountNumber === null ? null : substr($newBankAccountNumber, -4);
 
-        $employee->user->notify(new AccountSecurityNotification(
+        $this->sendAccountSecurityNotification($employee->user, new AccountSecurityNotification(
             subject: 'Nomor rekening Anda diperbarui',
             message: $last4 === null
                 ? 'Nomor rekening Anda telah dihapus dari profil.'
@@ -191,7 +193,7 @@ new #[Title('Profil Pegawai')] class extends Component {
             ->where('id', '!=', $employee->user_id)
             ->get()
             ->each(function (User $admin) use ($employee, $last4, $occurredAt): void {
-                $admin->notify(new AccountSecurityNotification(
+                $this->sendAccountSecurityNotification($admin, new AccountSecurityNotification(
                     subject: 'Perubahan nomor rekening pegawai',
                     message: 'Pegawai '.$employee->user->name.' memperbarui nomor rekening'
                         .($last4 === null ? '' : " yang berakhiran {$last4}")
@@ -201,6 +203,19 @@ new #[Title('Profil Pegawai')] class extends Component {
                     closingLine: 'Perubahan ini juga dicatat dalam audit log.',
                 ));
             });
+    }
+
+    private function sendAccountSecurityNotification(User $recipient, AccountSecurityNotification $notification): void
+    {
+        try {
+            $recipient->notify($notification);
+        } catch (\Throwable $exception) {
+            report($exception);
+            Log::warning('Bank account change security notification could not be sent.', [
+                'user_id' => $recipient->id,
+                'exception' => $exception::class,
+            ]);
+        }
     }
 
     public function saveProfilePhoto(): void
@@ -214,6 +229,10 @@ new #[Title('Profil Pegawai')] class extends Component {
         $user = auth()->user();
         $oldPath = $user->profile_photo_path;
         $newPath = $this->photo->store('profile-photos', 'local');
+
+        if (! is_string($newPath) || ! Storage::disk('local')->exists($newPath)) {
+            throw new \RuntimeException('Foto profil gagal disimpan.');
+        }
 
         $user->profile_photo_path = $newPath;
         $user->save();

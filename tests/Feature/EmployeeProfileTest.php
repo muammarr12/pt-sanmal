@@ -6,7 +6,11 @@ use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
 use App\Notifications\AccountSecurityNotification;
+use App\Support\Mail\MailDateTime;
+use Illuminate\Contracts\Notifications\Dispatcher;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -112,6 +116,35 @@ test('employees can upload and replace their profile photo', function () {
     Storage::disk('local')->assertMissing($oldPath);
     Storage::disk('local')->assertExists($user->profile_photo_path);
     Storage::disk('public')->assertMissing($user->profile_photo_path);
+});
+
+test('a failed profile photo write keeps the existing photo', function () {
+    Storage::fake('local');
+
+    $user = User::factory()->create(['profile_photo_path' => 'profile-photos/old.jpg']);
+    Employee::query()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user);
+
+    $component = Livewire::test('pages::employee.profil')
+        ->set('photo', UploadedFile::fake()->image('new.jpg'));
+
+    $deleted = [];
+    $disk = Mockery::mock(FilesystemAdapter::class);
+    $disk->shouldReceive('put')->once()->andReturn(false);
+    $disk->shouldReceive('exists')->once()->andReturn(false);
+    $disk->shouldReceive('delete')->andReturnUsing(function (string $path) use (&$deleted): bool {
+        $deleted[] = $path;
+
+        return true;
+    });
+    Storage::set('local', $disk);
+
+    expect(fn () => $component->call('saveProfilePhoto'))
+        ->toThrow(RuntimeException::class, 'Foto profil gagal disimpan.');
+
+    expect($user->fresh()->profile_photo_path)->toBe('profile-photos/old.jpg')
+        ->and($deleted)->not->toContain('profile-photos/old.jpg');
 });
 
 test('profile photo upload rejects non-image files', function () {
@@ -403,6 +436,55 @@ test('changing the bank account notifies the employee and administrators', funct
     Notification::assertSentTo($user, AccountSecurityNotification::class);
     Notification::assertSentTo($admin, AccountSecurityNotification::class);
     Notification::assertSentTo($superadmin, AccountSecurityNotification::class);
+});
+
+test('bank account change notification uses the reporting timezone timestamp', function () {
+    Notification::fake();
+    Storage::fake('local');
+    $this->travelTo(Carbon::parse('2026-12-09 12:00:00', 'UTC'));
+
+    $user = User::factory()->create();
+    Employee::query()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user);
+
+    $expected = MailDateTime::format(now());
+
+    Livewire::test('pages::employee.profil')
+        ->set('bankAccountNumber', '1234567890')
+        ->call('savePersonalData')
+        ->assertHasNoErrors();
+
+    Notification::assertSentTo(
+        $user,
+        AccountSecurityNotification::class,
+        fn (AccountSecurityNotification $notification): bool => $notification->occurredAt === $expected,
+    );
+});
+
+test('a bank account change is saved and audited even when notification delivery fails', function () {
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    $employee = Employee::query()->create(['user_id' => $user->id]);
+    $employee->forceFill(['bank_account_number' => '1234567890'])->save();
+
+    $this->actingAs($user);
+
+    $this->mock(Dispatcher::class)
+        ->shouldReceive('send')
+        ->andThrow(new RuntimeException('SMTP unavailable.'));
+
+    Livewire::test('pages::employee.profil')
+        ->set('bankAccountNumber', '9876543210')
+        ->call('savePersonalData')
+        ->assertHasNoErrors();
+
+    expect($employee->refresh()->bank_account_number)->toBe('9876543210')
+        ->and(AuditLog::query()
+            ->where('action', 'employee.personal_data_updated')
+            ->where('auditable_id', $employee->id)
+            ->exists())->toBeTrue();
 });
 
 test('saving personal data without an account change sends no account notification', function () {
