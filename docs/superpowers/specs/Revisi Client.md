@@ -13,4 +13,3 @@
 	4. Teknisi Kalibrasi
 	5. QC
 	6. PKL/Magang
-10. 

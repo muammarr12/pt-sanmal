@@ -9,10 +9,10 @@
 @php
     $selected = \Illuminate\Support\Carbon::parse($date);
     $weekStart = $selected->copy()->startOfWeek(\Illuminate\Support\Carbon::MONDAY);
-    $today = now(\App\Enums\AppTimezone::Wita->value)->toDateString();
+    $today = now(\App\Support\DisplayDateTime::timezone())->toDateString();
     $weekDays = collect(range(0, 6))->map(fn (int $offset) => [
         'date' => $weekStart->copy()->addDays($offset)->toDateString(),
-        'label' => $weekStart->copy()->addDays($offset)->translatedFormat('D'),
+        'label' => \App\Support\IndonesianDate::format($weekStart->copy()->addDays($offset), 'D'),
         'day' => $weekStart->copy()->addDays($offset)->format('j'),
         'today' => $weekStart->copy()->addDays($offset)->toDateString() === $today,
         'indicator' => null,
@@ -71,8 +71,8 @@
         <x-attendance.calendar
             :week-days="$weekDays"
             :selected-date="$date"
-            :selected-month-label="$selected->translatedFormat('F Y')"
-            :calendar-month-label="$selected->translatedFormat('F Y')"
+            :selected-month-label="\App\Support\IndonesianDate::format($selected, 'F Y')"
+            :calendar-month-label="\App\Support\IndonesianDate::format($selected, 'F Y')"
             :today-date="$today"
             interaction="alpine"
         >

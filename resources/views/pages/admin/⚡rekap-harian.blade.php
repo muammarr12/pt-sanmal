@@ -572,7 +572,11 @@ new #[Title('Rekap Kehadiran')] class extends Component
         @php
             $reviewQueue = $this->monthlyReviewQueue;
             $reviewCount = $reviewQueue->count();
-            $activeMonthLabel = CarbonImmutable::createFromFormat('!Y-m', $this->activeMonth, 'Asia/Makassar')?->locale('id')->translatedFormat('F Y') ?? $this->activeMonth;
+            $activeMonthLabel = \App\Support\IndonesianDate::format(
+                CarbonImmutable::createFromFormat('!Y-m', $this->activeMonth, self::TIMEZONE)
+                    ?: CarbonImmutable::now(self::TIMEZONE),
+                'F Y',
+            );
             $isMonthlyReviewActive = $reviewScope === 'month';
         @endphp
 

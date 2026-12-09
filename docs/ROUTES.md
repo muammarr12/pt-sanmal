@@ -1,12 +1,12 @@
 # Routes Aplikasi
 
-Peta endpoint HTTP SanMal. **Sumber kebenaran adalah kode** (`routes/web.php`, `routes/settings.php`, `routes/console.php`, `bootstrap/app.php`, `config/fortify.php`). Dokumen diperbarui pada commit `3b18de0` dan **diverifikasi langsung melalui router Laravel**.
+Peta endpoint HTTP SanMal. **Sumber kebenaran adalah kode** (`routes/web.php`, `routes/settings.php`, `routes/console.php`, `bootstrap/app.php`, `config/fortify.php`). Dokumen ini diperbarui dan **diverifikasi langsung melalui `php artisan route:list` pada 10 Desember 2026**.
 
 Regenerasi daftar aktual:
 
 ```bash
-php artisan route:list --except-vendor --json   # route aplikasi (tanpa route paket)
-php artisan route:list --json                   # termasuk Fortify/Flux/Livewire
+php artisan route:list --except-vendor --json   # route controller non-vendor
+php artisan route:list --json                   # seluruh route termasuk Livewire & Fortify
 php artisan route:list --path=admin             # memfilter prefix admin
 ```
 
@@ -19,12 +19,13 @@ php artisan route:list --path=admin             # memfilter prefix admin
 | Route publik (tamu) | 7 |
 | Route ganti password awal | 2 |
 | Route bawaan Fortify | 9 |
-| Area pegawai (auth penuh) | 30 |
+| Area pegawai (auth penuh) | 28 |
 | Settings (`routes/settings.php`) | 5 |
-| Area Admin (`/admin`) | 66 |
+| Area Admin (`/admin`) | 41 |
+| Stub 404 route nonaktif (`koreksi-absensi`) | 2 |
 | Health check (`/up`) | 1 |
 | Fallback | 1 |
-| **Total (non-vendor)** | **121** |
+| **Total (non-vendor)** | **96** |
 
 Konvensi:
 
@@ -91,13 +92,14 @@ Middleware: `auth`, `EnsureUserIsActive` (dikecualikan dari `EnsurePasswordIsCha
 
 Middleware: `auth`, `auth.session`, `EnsureUserIsActive`, `EnsurePasswordIsChanged`.
 
-### Dashboard & Profil (5)
+### Dashboard & Profil (6)
 
 | Method | URI | Name | Action |
 |---|---|---|---|
 | GET | `/dashboard` | `dashboard` | `AdminDashboardController` (invokable; merender dashboard sesuai role) |
 | GET | `/dashboard-saya` | `my-dashboard` | `AdminDashboardController@myDashboard` (dashboard pribadi bagi admin berprofil pegawai) |
-| GET | `/profil/{user}/foto` | `profile-photo.show` | `ProfilePhotoController` (invokable) |
+| GET | `/profil/{user}/foto` | `profile-photo.show` | `ProfilePhotoController` (streaming foto profil privat) |
+| GET | `/profil/{employee}/dokumen/{type}` | `profile.document.download` | `EmployeeDocumentController` (unduh dokumen `ktp` / `npwp` privat) |
 | GET | `/profil` | `profile.edit` | Livewire `pages::employee.profil` |
 | ANY | `/profil-pegawai` | `employee-profile.edit` | redirect ke `/profil` |
 
@@ -129,13 +131,10 @@ Middleware: `auth`, `auth.session`, `EnsureUserIsActive`, `EnsurePasswordIsChang
 | GET | `/riwayat-absensi/{record}/foto` | `riwayat-absensi.selfie` | `AttendanceSelfieController@showForEmployee` |
 | GET | `/riwayat-absensi/{record}/foto/download` | `riwayat-absensi.selfie.download` | `AttendanceSelfieController@downloadForEmployee` |
 
-### Koreksi Absensi, Permohonan & Lembur (12)
+### Permohonan & Lembur (9)
 
 | Method | URI | Name | Action |
 |---|---|---|---|
-| GET | `/koreksi-absensi/buat` | `koreksi-absensi.create` | `AttendanceCorrectionController@create` |
-| POST | `/koreksi-absensi` | `koreksi-absensi.store` | `AttendanceCorrectionController@store` |
-| PATCH | `/koreksi-absensi/{attendanceCorrection}/batalkan` | `koreksi-absensi.cancel` | `AttendanceCorrectionController@cancel` |
 | GET | `/permohonan` | `permohonan.index` | `LeaveRequestController@index` |
 | GET | `/permohonan/ekspor` | `permohonan.export` | `LeaveRequestController@export` (XLSX) |
 | GET | `/permohonan/buat` | `permohonan.create` | `LeaveRequestController@create` |
@@ -162,57 +161,27 @@ Middleware grup sama dengan area pegawai.
 
 Middleware grup: `auth`, `auth.session`, `EnsureUserIsActive`, `EnsurePasswordIsChanged`, `EnsureUserHasRole:admin,superadmin`. Endpoint khusus **Superadmin** ditandai **(S)**.
 
-### Kehadiran, Selfie & Koreksi Waktu (7)
+### Rekap Kehadiran, Koreksi Admin & Bukti Selfie (11)
 
-| Method | URI | Name | Action |
-|---|---|---|---|
-| GET | `/admin/kehadiran` | `admin.kehadiran` | Livewire `pages::admin.kehadiran` |
-| GET | `/admin/kehadiran/ekspor` | `admin.kehadiran.export` | `AdminAttendanceExportController@export` |
-| GET | `/admin/kehadiran/{record}/selfie` | `admin.attendance.selfie` | `AttendanceSelfieController@show` |
-| GET | `/admin/kehadiran/{record}/selfie/download` | `admin.attendance.selfie.download` | `AttendanceSelfieController@download` |
-| POST | `/admin/kehadiran/{record}/selfie/backup` | `admin.attendance.selfie.backup` | `AttendanceSelfieDriveController@store` |
-| DELETE | `/admin/kehadiran/{record}/selfie/local` | `admin.attendance.selfie.delete-local` | `AttendanceSelfieDriveController@destroyLocal` |
-| POST | `/admin/kehadiran/{record}/koreksi-waktu` | `admin.kehadiran.correct-timestamp` | `AdminDailyAttendanceController@correctTimestamp` |
-
-### Rekap Harian (3)
+Halaman tunggal monitoring & koreksi absensi berada di `/admin/rekap-harian` (menggantikan `/admin/kehadiran` yang telah dihapus).
 
 | Method | URI | Name | Action |
 |---|---|---|---|
 | GET | `/admin/rekap-harian` | `admin.rekap-harian` | Livewire `pages::admin.rekap-harian` |
+| POST | `/admin/rekap-harian/lupa-absen` | `admin.rekap-harian.forgot-full-day` | `AdminDailyAttendanceController@recordForgotFullDay` |
+| POST | `/admin/rekap-harian/lengkapi-pulang` | `admin.rekap-harian.complete-clock-out` | `AdminDailyAttendanceController@completeClockOut` |
+| POST | `/admin/rekap-harian/konfirmasi-hadir` | `admin.rekap-harian.confirm-present` | `AdminDailyAttendanceController@confirmPresent` |
 | POST | `/admin/rekap-harian/koreksi` | `admin.rekap-harian.correct` | `AdminDailyAttendanceController@correctDailyStatus` |
 | GET | `/admin/rekap-harian/export` | `admin.rekap-harian.export` | `AdminDailyAttendanceController@exportMonth` |
-
-### Data Master — Klien, Lokasi & Proyek (23)
-
-| Method | URI | Name | Action |
-|---|---|---|---|
-| GET | `/admin/klien` | `admin.klien.index` | `AdminClientController@index` |
-| GET | `/admin/klien/ekspor` | `admin.klien.export` | `AdminClientController@export` |
-| GET | `/admin/klien/create` | `admin.klien.create` | `AdminClientController@create` |
-| POST | `/admin/klien` | `admin.klien.store` | `AdminClientController@store` |
-| GET | `/admin/klien/{client}` | `admin.klien.show` | `AdminClientController@show` |
-| GET | `/admin/klien/{client}/edit` | `admin.klien.edit` | `AdminClientController@edit` |
-| PUT\|PATCH | `/admin/klien/{client}` | `admin.klien.update` | `AdminClientController@update` |
-| GET | `/admin/lokasi` | `admin.lokasi.index` | `AdminLocationController@index` (redirect ke `admin.klien.index`) |
-| GET | `/admin/lokasi/create` | `admin.lokasi.create` | `AdminLocationController@create` |
-| POST | `/admin/lokasi` | `admin.lokasi.store` | `AdminLocationController@store` |
-| GET | `/admin/lokasi/{location}/edit` | `admin.lokasi.edit` | `AdminLocationController@edit` |
-| PUT\|PATCH | `/admin/lokasi/{location}` | `admin.lokasi.update` | `AdminLocationController@update` |
-| GET | `/admin/lokasi/google-maps/resolve` | `admin.lokasi.google-maps.resolve` | `AdminLocationGeocodingController@resolveGoogleMapsUrl` (throttle 10/menit) |
-| GET | `/admin/lokasi/address-reverse` | `admin.lokasi.address-reverse` | `AdminLocationGeocodingController@reverse` (throttle 30/menit) |
-| GET | `/admin/proyek` | `admin.proyek.index` | `AdminProjectController@index` |
-| GET | `/admin/proyek/ekspor` | `admin.proyek.export` | `AdminProjectExportController@directory` |
-| GET | `/admin/proyek/{project}/timesheet/ekspor` | `admin.proyek.export-timesheet` | `AdminProjectExportController@timesheet` |
-| GET | `/admin/proyek/create` | `admin.proyek.create` | `AdminProjectController@create` |
-| POST | `/admin/proyek` | `admin.proyek.store` | `AdminProjectController@store` |
-| GET | `/admin/proyek/{project}` | `admin.proyek.show` | `AdminProjectController@show` |
-| GET | `/admin/proyek/{project}/edit` | `admin.proyek.edit` | `AdminProjectController@edit` |
-| PUT\|PATCH | `/admin/proyek/{project}` | `admin.proyek.update` | `AdminProjectController@update` |
-| PATCH | `/admin/proyek/{project}/status` | `admin.proyek.status` | `AdminProjectController@updateStatus` |
+| POST | `/admin/kehadiran/{record}/koreksi-waktu` | `admin.kehadiran.correct-timestamp` | `AdminDailyAttendanceController@correctTimestamp` |
+| GET | `/admin/kehadiran/{record}/selfie` | `admin.attendance.selfie` | `AttendanceSelfieController@show` |
+| GET | `/admin/kehadiran/{record}/selfie/download` | `admin.attendance.selfie.download` | `AttendanceSelfieController@download` |
+| POST | `/admin/kehadiran/{record}/selfie/backup` | `admin.attendance.selfie.backup` | `AttendanceSelfieDriveController@store` |
+| DELETE | `/admin/kehadiran/{record}/selfie/local` | `admin.attendance.selfie.delete-local` | `AttendanceSelfieDriveController@destroyLocal` |
 
 ### Pegawai (10)
 
-Parameter binding: URI `{employee}` (`->parameters(['pegawai' => 'employee'])`).
+Parameter binding: URI `{employee}` (`->parameters(['pegawai' => 'employee'])`). Dokumen KTP/NPWP diunduh lewat `profile.document.download` (`/profil/{employee}/dokumen/{type}`).
 
 | Method | URI | Name | Action |
 |---|---|---|---|
@@ -227,9 +196,9 @@ Parameter binding: URI `{employee}` (`->parameters(['pegawai' => 'employee'])`).
 | POST | `/admin/pegawai/{employee}/kirim-aktivasi` | `admin.pegawai.resend-activation` | `AdminEmployeeController@resendActivation` (throttle 5/menit) |
 | POST | `/admin/pegawai/{employee}/rotasi-password-sementara` | `admin.pegawai.rotate-temporary-password` | `AdminEmployeeController@rotateTemporaryPassword` (throttle 5/menit) |
 
-### Pusat Pengajuan & Alur Persetujuan (21)
+### Pusat Pengajuan & Alur Persetujuan (18)
 
-Halaman daftar terpadu berada di `/admin/pengajuan` dengan 4 tab (`permohonan`, `lembur`, `koreksi-absensi`, `reset-password`). Route index lama mengarahkan otomatis ke tab terkait via `AdminPengajuanTabRedirectController`.
+Halaman daftar terpadu berada di `/admin/pengajuan` dengan 3 tab (`permohonan`, `lembur`, `reset-password`). Route index lama mengarahkan otomatis ke tab terkait via `AdminPengajuanTabRedirectController`.
 
 | Method | URI | Name | Action |
 |---|---|---|---|
@@ -245,12 +214,9 @@ Halaman daftar terpadu berada di `/admin/pengajuan` dengan 4 tab (`permohonan`, 
 | GET | `/admin/lembur` | `admin.lembur.index` | `AdminPengajuanTabRedirectController` → tab `lembur` |
 | GET | `/admin/lembur/{overtimeRequest}` | `admin.lembur.show` | `AdminOvertimeRequestController@show` |
 | POST | `/admin/lembur/{overtimeRequest}/keputusan` | `admin.lembur.decide` | `AdminOvertimeRequestController@decide` |
+| POST | `/admin/lembur/{overtimeRequest}/konfirmasi-aktual` | `admin.lembur.confirm-actual` | `AdminOvertimeRequestController@confirmActual` |
 | POST | `/admin/lembur/{overtimeRequest}/finalisasi` | `admin.lembur.finalize` | `AdminOvertimeRequestController@finalize` |
 | POST | `/admin/lembur/{overtimeRequest}/pengecualian-foto` | `admin.lembur.photo-exception` | `AdminOvertimeRequestController@allowClockOutWithoutPhoto` |
-| GET | `/admin/koreksi-absensi` | `admin.koreksi-absensi.index` | `AdminPengajuanTabRedirectController` → tab `koreksi-absensi` |
-| GET | `/admin/koreksi-absensi/{attendanceCorrection}` | `admin.koreksi-absensi.show` | `AdminAttendanceCorrectionController@show` |
-| GET | `/admin/koreksi-absensi/{attendanceCorrection}/lampiran` | `admin.koreksi-absensi.attachment` | `AdminAttendanceCorrectionController@attachment` |
-| POST | `/admin/koreksi-absensi/{attendanceCorrection}/keputusan` | `admin.koreksi-absensi.decide` | `AdminAttendanceCorrectionController@decide` |
 | GET | `/admin/permintaan-reset-password` | `admin.permintaan-reset-password.index` | `AdminPengajuanTabRedirectController` → tab `reset-password` |
 | POST | `/admin/permintaan-reset-password/{passwordResetRequest}/setujui` | `admin.permintaan-reset-password.approve` | `AdminPasswordResetRequestController@approve` (throttle 10/menit) |
 | POST | `/admin/permintaan-reset-password/{passwordResetRequest}/tolak` | `admin.permintaan-reset-password.reject` | `AdminPasswordResetRequestController@reject` |
@@ -270,26 +236,26 @@ Halaman daftar terpadu berada di `/admin/pengajuan` dengan 4 tab (`permohonan`, 
 | `profile.edit` | `/profil` | `pages::employee.profil` (`resources/views/pages/employee/⚡profil.blade.php`) | Anonymous SFC |
 | `lembur.index` | `/lembur` | `pages::employee.lembur` (`resources/views/pages/employee/⚡lembur.blade.php`) | Anonymous SFC |
 | `security.edit` | `/keamanan-akun` | `pages::settings.security` (`resources/views/pages/settings/⚡security.blade.php`) | Anonymous SFC |
-| `admin.kehadiran` | `/admin/kehadiran` | `pages::admin.kehadiran` (`resources/views/pages/admin/⚡kehadiran.blade.php`) | Anonymous SFC |
 | `admin.rekap-harian` | `/admin/rekap-harian` | `pages::admin.rekap-harian` (`resources/views/pages/admin/⚡rekap-harian.blade.php`) | Anonymous SFC |
 | `admin.pengajuan` | `/admin/pengajuan` | `App\Livewire\Admin\AdminPengajuan` (`resources/views/livewire/admin/pengajuan/index.blade.php`) | Class |
 
-## 8. Health Check & Fallback
+## 8. Stub 404, Health Check & Fallback
 
 | Method | URI | Keterangan |
 |---|---|---|
+| ANY | `/koreksi-absensi/{path?}` | Route nonaktif; selalu mengembalikan HTTP 404 |
+| ANY | `/admin/koreksi-absensi/{path?}` | Route nonaktif; selalu mengembalikan HTTP 404 |
 | GET | `/up` | Health check (`bootstrap/app.php`), mengembalikan HTTP 200 OK |
-| GET | `/{fallbackPlaceholder}` | Path lama bahasa Inggris (`/admin/clients*`, `/admin/locations*`, `/admin/projects*`) selalu 404; selain itu tamu diarahkan ke `/login`, pengguna login mendapat 404 |
+| GET | `/{fallbackPlaceholder}` | Path master data yang telah dihapus (`/admin/clients*`, `/admin/locations*`, `/admin/projects*`, `/admin/klien*`, `/admin/lokasi*`, `/admin/proyek*`) selalu 404; selain itu tamu diarahkan ke `/login`, pengguna login mendapat 404 |
 
 ## 9. Console Commands & Jadwal (`routes/console.php`)
 
 | Command | Deskripsi | Jadwal |
 |---|---|---|
 | `overtime:refresh-states` | Pengingat lembur & pembaruan status saat jadwal tiba | Setiap menit (`withoutOverlapping`) |
-| `attendance:detect-findings` | Deteksi sesi absensi terbuka melewati ambang peninjauan | Setiap 5 menit (`withoutOverlapping`) |
 | `exports:prune` | Hapus file ekspor privat melewati retensi 7 hari | Harian pukul 02:00 (`withoutOverlapping`) |
 | `queue:work --stop-when-empty --tries=3 --max-time=50` | Memproses antrean background (termasuk ekspor besar & email) pada hosting cPanel | Setiap menit bila `queue.default != sync` |
 | `sanmal:bootstrap-superadmin` | Membuat akun superadmin awal dari variabel `.env` | Manual |
 | `sanmal:recover-superadmin` | Memulihkan akses superadmin melalui terminal | Manual |
-| `attendance:repair-corrected-sessions` | Utilitas perbaikan tautan lembur & temuan pada koreksi lupa pulang (mendukung `--dry-run`) | Manual |
+| `attendance:repair-corrected-sessions` | Utilitas perbaikan tautan lembur pada koreksi lupa pulang (mendukung `--dry-run`) | Manual |
 | `inspire` | Bawaan Laravel | Manual |

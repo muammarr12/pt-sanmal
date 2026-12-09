@@ -72,12 +72,10 @@ return new class extends Migration
             $table->string('timezone', 50)->nullable();
             $table->date('attendance_date');
             $table->text('reason');
-            $table->string('attachment_path')->nullable();
 
-            $table->string('status', 20)->default('pending')->index();
+            $table->string('status', 20)->default('approved')->index();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamp('reviewed_at')->nullable();
-            $table->timestamp('decision_seen_at')->nullable();
             $table->text('review_note')->nullable();
             $table->timestamps();
 

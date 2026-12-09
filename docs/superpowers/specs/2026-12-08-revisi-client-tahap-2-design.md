@@ -2,7 +2,7 @@
 
 **Tanggal:** 08 Desember 2026  
 **Sumber:** `docs/superpowers/specs/Revisi Client.md` (Poin 4 + penyesuaian aturan absensi klien) & sesi brainstorming  
-**Status:** Disetujui
+**Status:** Selesai diimplementasikan *(catatan sinkronisasi 10 Desember 2026: item poin 6–9 yang sempat dicatat pada Non-Goals Tahap 2 kini sudah diimplementasikan pada tahap berikutnya)*
 
 ---
 
@@ -33,8 +33,8 @@ Setelah Tahap 1 selesai di-merge ke `main`, tahap ini menyelesaikan **Poin 4** (
 
 ### Non-Goals (Ditunda ke Tahap Berikutnya)
 - **Pembaruan desain komponen `date-picker`:** Dicatat oleh user untuk dibahas terpisah belakangan.
-- **Format nama file export XLSX & standardisasi format tanggal seluruh halaman (Revisi Client Poin 6–7):** Dikerjakan di Kelompok B setelah tahap ini.
-- **Upload KTP, NPWP, Nomor Rekening & pembaruan 6 daftar jabatan resmi (Revisi Client Poin 8–9):** Dikerjakan di Kelompok C setelah tahap ini.
+- **Format nama file export XLSX & standardisasi format tanggal seluruh halaman (Revisi Client Poin 6–7):** Ditunda dari Tahap 2; **sudah selesai diimplementasikan** pada tahap berikutnya (`ReportFileName`, `DisplayDateTime`, `IndonesianDate`).
+- **Upload KTP, NPWP, Nomor Rekening & pembaruan 6 daftar jabatan resmi (Revisi Client Poin 8–9):** Ditunda dari Tahap 2; **sudah selesai diimplementasikan** pada tahap berikutnya (upload dokumen KTP/NPWP/rekening pegawai dan 6 jabatan resmi).
 - **Menambah jenis event baru (`Checkpoint` / perpindahan lokasi ke-2 di tengah hari tanpa lembur):** Tidak ditambahkan karena belum ada permintaan klien; aksi absensi tetap 3 (`Clock In`, `Mulai Lembur`, `Clock Out`).
 - **Perubahan dependensi `composer.json` / `composer.lock`.**
 

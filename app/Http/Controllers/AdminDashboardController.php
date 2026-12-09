@@ -15,6 +15,7 @@ use App\Models\PasswordResetRequest;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Services\Employee\EmployeeDashboardAggregationService;
 use App\Support\Attendance\AttendanceDateFilter;
+use App\Support\DisplayDateTime;
 use App\Support\IndonesianDate;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -30,7 +31,7 @@ class AdminDashboardController extends Controller
 
         return view('pages::dashboard', [
             'isManager' => false,
-            'today' => IndonesianDate::format(now(), 'l, d F Y'),
+            'today' => IndonesianDate::format(now(DisplayDateTime::timezone()), 'l, d F Y'),
             'employeeDashboard' => $employeeDashboardService->forEmployee($employee),
         ]);
     }
@@ -46,7 +47,7 @@ class AdminDashboardController extends Controller
 
             return view('pages::dashboard', [
                 'isManager' => false,
-                'today' => IndonesianDate::format(now(), 'l, d F Y'),
+                'today' => IndonesianDate::format(now(DisplayDateTime::timezone()), 'l, d F Y'),
                 'employeeDashboard' => $employee
                     ? $employeeDashboardService->forEmployee($employee)
                     : null,

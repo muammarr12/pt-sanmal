@@ -58,7 +58,7 @@ test('employee can clock in for office or onsite without location or project', f
         expect(Schema::hasColumn('attendance_records', $column))->toBeFalse();
     }
 
-    foreach (['location_id', 'project_id'] as $column) {
+    foreach (['location_id', 'project_id', 'attachment_path', 'decision_seen_at'] as $column) {
         expect(Schema::hasColumn('attendance_corrections', $column))->toBeFalse();
     }
 

@@ -2,12 +2,20 @@
 
 use App\Enums\AppTimezone;
 use App\Enums\ExportRequestStatus;
+use App\Enums\LeaveRequestStatus;
 use App\Enums\UserRole;
+use App\Livewire\Employee\LeaveRequestsList;
 use App\Models\AuditLog;
+use App\Models\Employee;
 use App\Models\ExportRequest;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Models\User;
 use App\Support\DisplayDateTime;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Blade;
+use Livewire\Livewire;
 
 test('display date time helper converts UTC timestamps to Indonesian reporting timezones and handles null', function () {
     $utc = CarbonImmutable::parse('2026-12-06 16:45:30', 'UTC');
@@ -95,4 +103,73 @@ test('auth layout renders official app name and respects dynamic reporting timez
         ->assertSee('data-timezone="Asia/Jakarta"', false)
         ->assertDontSee('PT SanMal · Calibration Laboratory')
         ->assertDontSee('Asia/Makassar (WITA)');
+});
+
+test('leave requests list converts UTC submission timestamps to reporting timezone', function () {
+    $user = User::factory()->create(['name' => 'Pegawai Tanggal']);
+    $user->forceFill([
+        'role' => UserRole::Employee,
+        'is_active' => true,
+        'must_change_password' => false,
+    ])->save();
+    $employee = Employee::create(['user_id' => $user->id]);
+    $leaveType = LeaveType::create(['code' => 'izin-dt', 'name' => 'Izin', 'is_active' => true]);
+
+    $leaveRequest = LeaveRequest::query()->create([
+        'employee_id' => $employee->id,
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-12-08',
+        'end_date' => '2026-12-08',
+        'reason' => 'Keperluan keluarga.',
+        'attachment_path' => 'leave-attachments/test.pdf',
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+    $leaveRequest->forceFill([
+        'created_at' => CarbonImmutable::parse('2026-12-06 16:15:00', 'UTC'),
+    ])->saveQuietly();
+
+    config(['sanmal.reporting_timezone' => AppTimezone::Wita->value]);
+
+    Livewire::actingAs($user->fresh())
+        ->test(LeaveRequestsList::class)
+        ->assertSee('07 Des 2026')
+        ->assertSee('00:15 WITA')
+        ->assertDontSee('16:15');
+});
+
+test('employee dashboard uses reporting timezone for today heading', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-06 16:30:00', 'UTC'));
+    config(['sanmal.reporting_timezone' => AppTimezone::Wita->value]);
+
+    $user = User::factory()->create(['name' => 'Pegawai Dashboard']);
+    $user->forceFill([
+        'role' => UserRole::Employee,
+        'is_active' => true,
+        'must_change_password' => false,
+    ])->save();
+    Employee::create(['user_id' => $user->id]);
+
+    try {
+        $this->actingAs($user->fresh())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Senin, 07 Desember 2026')
+            ->assertDontSee('Minggu, 06 Desember 2026');
+    } finally {
+        Carbon::setTestNow();
+    }
+});
+
+test('admin date calendar filter renders Indonesian weekday and month labels even when app locale is english', function () {
+    app()->setLocale('en');
+
+    try {
+        $html = Blade::render('<x-admin.date-calendar-filter date="2026-12-07" />');
+
+        expect($html)->toContain('Desember 2026')
+            ->and($html)->toContain('Sen')
+            ->and($html)->not->toContain('December 2026');
+    } finally {
+        app()->setLocale(config('app.locale', 'id'));
+    }
 });

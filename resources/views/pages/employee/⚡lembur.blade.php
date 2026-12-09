@@ -308,7 +308,7 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                             <header class="flex min-w-0 items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
                                     <p class="break-words font-medium text-[var(--sanmal-text-primary)]">
-                                        {{ $request->scheduledStartLocal()->locale('id')->translatedFormat('D, d M Y · H:i') }}
+                                        {{ \App\Support\DisplayDateTime::format($request->scheduledStartLocal(), 'D, d M Y · H:i', $request->timezone) }}
                                     </p>
                                     <p class="mt-1 text-xs sanmal-numeric text-sanmal-text-muted">
                                         {{ __('Diajukan') }} {{ \App\Support\DisplayDateTime::numeric($request->created_at) }}
@@ -335,9 +335,9 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                                 <div class="rounded-lg bg-sanmal-success-surface/50 p-3 text-xs dark:bg-sanmal-success-surface/20">
                                     <p class="font-medium text-sanmal-success-text">{{ __('Rentang final') }}</p>
                                     <p class="mt-0.5 sanmal-numeric text-[var(--sanmal-text-primary)]">
-                                        {{ $request->final_start_at?->setTimezone($request->timezone)->locale('id')->translatedFormat('d M Y, H:i') ?? '—' }}
+                                        {{ \App\Support\DisplayDateTime::dateTime($request->final_start_at, $request->timezone) }}
                                         –
-                                        {{ $request->final_end_at?->setTimezone($request->timezone)->locale('id')->translatedFormat('d M Y, H:i') ?? '—' }}
+                                        {{ \App\Support\DisplayDateTime::dateTime($request->final_end_at, $request->timezone) }}
                                     </p>
                                 </div>
                             @endif
@@ -401,11 +401,11 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                                                 {{ \App\Support\DisplayDateTime::date($request->scheduledStartLocal()) }}
                                             </p>
                                             <p class="mt-0.5 text-xs sanmal-numeric text-sanmal-text-muted">
-                                                {{ $request->scheduledStartLocal()->format('H:i') }}
+                                                {{ \App\Support\DisplayDateTime::timeOnly($request->scheduledStartLocal(), $request->timezone) }}
                                             </p>
                                             @if ($request->finalized_at)
                                                 <p class="mt-1 text-xs text-sanmal-success-text">
-                                                    {{ __('Final') }}: {{ $request->final_start_at?->setTimezone($request->timezone)->format('H:i') }}–{{ $request->final_end_at?->setTimezone($request->timezone)->format('H:i') }}
+                                                    {{ __('Final') }}: {{ \App\Support\DisplayDateTime::format($request->final_start_at, 'H:i', $request->timezone, withZone: false) ?? '—' }}–{{ \App\Support\DisplayDateTime::timeOnly($request->final_end_at, $request->timezone) }}
                                                 </p>
                                             @endif
                                         </div>

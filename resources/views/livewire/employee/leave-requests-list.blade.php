@@ -83,14 +83,14 @@
                         'typeLabel' => $item->type_label,
                         'status' => $item->status,
                         'statusLabel' => $item->status_label,
-                        'submittedAt' => $item->submitted_at?->locale('id')->translatedFormat('d M Y, H:i') ?? '—',
+                        'submittedAt' => \App\Support\DisplayDateTime::dateTime($item->submitted_at),
                         'period' => $periodText,
                         'duration' => $daysCount ? $daysCount.' '.__('hari') : null,
                         'metaLabel' => $item->meta_label,
                         'summary' => $item->summary,
                         'operationalStatus' => $item->operational_status,
                         'reviewer' => $item->reviewer,
-                        'decidedAt' => $item->decided_at?->locale('id')->translatedFormat('d M Y, H:i'),
+                        'decidedAt' => $item->decided_at ? \App\Support\DisplayDateTime::dateTime($item->decided_at) : null,
                         'decisionNote' => $item->decision_note,
                         'attachmentUrl' => $item->attachment_url,
                         'attachmentName' => $item->attachment_name,
@@ -107,7 +107,7 @@
                                     </span>
                                     <h2 class="min-w-0 break-words text-sm font-semibold text-sanmal-text-primary">{{ $item->type_label }}</h2>
                                 </div>
-                                <p class="mt-1 text-xs sanmal-numeric text-sanmal-text-muted">{{ __('Diajukan') }} {{ $item->submitted_at?->locale('id')->translatedFormat('d M Y, H:i') ?? '—' }}</p>
+                                <p class="mt-1 text-xs sanmal-numeric text-sanmal-text-muted">{{ __('Diajukan') }} {{ \App\Support\DisplayDateTime::dateTime($item->submitted_at) }}</p>
                             </div>
                             <x-ui.status-badge size="sm" :status="\App\Enums\LeaveRequestStatus::tryFrom($item->status)" :fallback-label="$item->status_label" />
                         </header>
@@ -136,7 +136,7 @@
                                 <p class="break-words font-medium text-sanmal-text-primary">
                                     {{ __('Diproses oleh') }}: {{ $item->reviewer ?? 'Admin' }}
                                     @if ($item->decided_at)
-                                        <span class="font-normal sanmal-numeric text-sanmal-text-muted">({{ $item->decided_at->locale('id')->translatedFormat('d M Y, H:i') }})</span>
+                                        <span class="font-normal sanmal-numeric text-sanmal-text-muted">({{ \App\Support\DisplayDateTime::dateTime($item->decided_at) }})</span>
                                     @endif
                                 </p>
                                 @if ($item->decision_note)
@@ -200,14 +200,14 @@
                         'typeLabel' => $item->type_label,
                         'status' => $item->status,
                         'statusLabel' => $item->status_label,
-                        'submittedAt' => $item->submitted_at?->locale('id')->translatedFormat('d M Y, H:i') ?? '—',
+                        'submittedAt' => \App\Support\DisplayDateTime::dateTime($item->submitted_at),
                         'period' => $periodText,
                         'duration' => $daysCount ? $daysCount.' '.__('hari') : null,
                         'metaLabel' => $item->meta_label,
                         'summary' => $item->summary,
                         'operationalStatus' => $item->operational_status,
                         'reviewer' => $item->reviewer,
-                        'decidedAt' => $item->decided_at?->locale('id')->translatedFormat('d M Y, H:i'),
+                        'decidedAt' => $item->decided_at ? \App\Support\DisplayDateTime::dateTime($item->decided_at) : null,
                         'decisionNote' => $item->decision_note,
                         'attachmentUrl' => $item->attachment_url,
                         'attachmentName' => $item->attachment_name,
@@ -221,7 +221,7 @@
                                     <span class="break-all text-xs font-semibold sanmal-numeric text-sanmal-text-muted">{{ $item->reference }}</span>
                                     <span class="text-sm font-semibold text-sanmal-text-primary">{{ $item->type_label }}</span>
                                 </div>
-                                <p class="mt-1 text-xs sanmal-numeric text-sanmal-text-muted">{{ __('Diajukan') }} {{ $item->submitted_at?->locale('id')->translatedFormat('d M Y, H:i') ?? '—' }}</p>
+                                <p class="mt-1 text-xs sanmal-numeric text-sanmal-text-muted">{{ __('Diajukan') }} {{ \App\Support\DisplayDateTime::dateTime($item->submitted_at) }}</p>
                             </div>
                             <x-ui.status-badge size="sm" :status="\App\Enums\LeaveRequestStatus::tryFrom($item->status)" :fallback-label="$item->status_label" />
                         </div>
@@ -325,14 +325,14 @@
                                     'typeLabel' => $item->type_label,
                                     'status' => $item->status,
                                     'statusLabel' => $item->status_label,
-                                    'submittedAt' => $item->submitted_at?->locale('id')->translatedFormat('d M Y, H:i') ?? '—',
+                                    'submittedAt' => \App\Support\DisplayDateTime::dateTime($item->submitted_at),
                                     'period' => $periodText,
                                     'duration' => $daysCount ? $daysCount.' '.__('hari') : null,
                                     'metaLabel' => $item->meta_label,
                                     'summary' => $item->summary,
                                     'operationalStatus' => $item->operational_status,
                                     'reviewer' => $item->reviewer,
-                                    'decidedAt' => $item->decided_at?->locale('id')->translatedFormat('d M Y, H:i'),
+                                    'decidedAt' => $item->decided_at ? \App\Support\DisplayDateTime::dateTime($item->decided_at) : null,
                                     'decisionNote' => $item->decision_note,
                                     'attachmentUrl' => $item->attachment_url,
                                     'attachmentName' => $item->attachment_name,
@@ -355,9 +355,9 @@
                                 </flux:table.cell>
 
                                 <flux:table.cell class="whitespace-nowrap px-3 py-4 sanmal-numeric">
-                                    <div class="text-sm text-sanmal-text-primary">{{ \App\Support\DisplayDateTime::date($item->submitted_at) ?? '—' }}</div>
+                                    <div class="text-sm text-sanmal-text-primary">{{ \App\Support\DisplayDateTime::format($item->submitted_at, 'd M Y', withZone: false) ?? '—' }}</div>
                                     @if ($item->submitted_at)
-                                        <div class="mt-0.5 text-xs text-sanmal-text-muted">{{ $item->submitted_at->format('H:i') }}</div>
+                                        <div class="mt-0.5 text-xs text-sanmal-text-muted">{{ \App\Support\DisplayDateTime::timeOnly($item->submitted_at) }}</div>
                                     @endif
                                 </flux:table.cell>
 
@@ -378,7 +378,7 @@
                                             <p class="truncate text-sm font-medium text-sanmal-text-primary">{{ $item->reviewer }}</p>
                                         @endif
                                         @if ($item->decided_at)
-                                            <p class="mt-0.5 text-xs sanmal-numeric text-sanmal-text-muted">{{ $item->decided_at->locale('id')->translatedFormat('d M Y, H:i') }}</p>
+                                            <p class="mt-0.5 text-xs sanmal-numeric text-sanmal-text-muted">{{ \App\Support\DisplayDateTime::dateTime($item->decided_at) }}</p>
                                         @endif
                                         @if ($item->decision_note)
                                             <p class="mt-1 line-clamp-2 whitespace-pre-line break-words text-xs text-sanmal-text-secondary">{{ $item->decision_note }}</p>

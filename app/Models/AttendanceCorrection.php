@@ -17,12 +17,10 @@ use Illuminate\Support\Carbon;
  * @property WorkType|null $work_type
  * @property string $reason
  * @property string|null $review_note
- * @property string|null $attachment_path
  * @property Carbon|null $requested_recorded_at
  * @property Carbon|null $requested_clock_out_at
  * @property Carbon|null $attendance_date
  * @property Carbon|null $reviewed_at
- * @property Carbon|null $decision_seen_at
  * @property string|null $timezone
  */
 class AttendanceCorrection extends Model
@@ -38,12 +36,10 @@ class AttendanceCorrection extends Model
         'work_type',
         'timezone',
         'reason',
-        'attachment_path',
         'kind',
         'status',
         'reviewed_by',
         'reviewed_at',
-        'decision_seen_at',
         'review_note',
     ];
 
@@ -57,7 +53,6 @@ class AttendanceCorrection extends Model
             'requested_clock_out_at' => 'datetime',
             'attendance_date' => 'date',
             'reviewed_at' => 'datetime',
-            'decision_seen_at' => 'datetime',
         ];
     }
 

@@ -148,11 +148,11 @@
 
                                     <div class="shrink-0 text-right">
                                         <p class="sanmal-numeric text-base font-semibold leading-tight text-[var(--sanmal-text-primary)]">
-                                            <time datetime="{{ $record->effectiveRecordedAtLocal()->toIso8601String() }}" aria-label="{{ $record->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y, H:i') }}">
+                                            <time datetime="{{ $record->effectiveRecordedAtLocal()->toIso8601String() }}" aria-label="{{ \App\Support\IndonesianDate::format($record->effectiveRecordedAtLocal(), 'd M Y, H:i') }}">
                                                 {{ $record->effectiveRecordedAtLocal()->format('H:i') }}
                                             </time>
                                         </p>
-                                        <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ $timezoneLabel ?? 'WITA' }}</p>
+                                        <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ \App\Support\DisplayDateTime::abbreviation($record->effectiveTimezone()) }}</p>
                                     </div>
                                 </div>
                             @empty
@@ -574,7 +574,7 @@
                                                 </time>
                                             </p>
                                             <p class="mt-0.5 sanmal-numeric text-xs text-[var(--sanmal-text-muted)]">
-                                                {{ $record->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y') }}
+                                                {{ \App\Support\IndonesianDate::format($record->effectiveRecordedAtLocal(), 'd M Y') }}
                                             </p>
                                         </div>
                                     </div>

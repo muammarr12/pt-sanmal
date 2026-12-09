@@ -176,7 +176,7 @@
                                 </p>
                             </div>
                             <time class="shrink-0 font-mono text-xs tabular-nums text-sanmal-text-secondary" datetime="{{ $item['occurred_at']->toIso8601String() }}">
-                                {{ $item['occurred_at']->format('H:i') }} WITA
+                                {{ \App\Support\DisplayDateTime::timeOnly($item['occurred_at']) }}
                             </time>
                         </div>
                         @if (filled($item['description']))

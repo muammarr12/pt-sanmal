@@ -57,7 +57,7 @@
                                             <span>{{ $export->humanFileSize() }}</span>
                                         @endif
                                         @if ($export->expires_at && $export->isReady())
-                                            <span>{{ __('Berlaku s/d') }} {{ $export->expires_at->timezone(config('sanmal.reporting_timezone'))->locale('id')->translatedFormat('d M Y') }}</span>
+                                            <span>{{ __('Berlaku s/d') }} {{ \App\Support\DisplayDateTime::format($export->expires_at, 'd M Y', withZone: false) }}</span>
                                         @endif
                                     </div>
 

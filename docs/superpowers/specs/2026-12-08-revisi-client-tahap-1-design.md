@@ -2,7 +2,7 @@
 
 **Tanggal:** 08 Desember 2026  
 **Sumber:** `docs/superpowers/specs/Revisi Client.md` & sesi brainstorming  
-**Status:** Draft (menunggu tinjauan akhir & persetujuan)
+**Status:** Selesai diimplementasikan *(catatan sinkronisasi 10 Desember 2026: seluruh item yang sempat ditunda di bagian Non-Goals — yaitu poin 4, 6, 7, 8, dan 9 — kini sudah diimplementasikan pada tahap lanjutan)*
 
 ---
 
@@ -28,10 +28,10 @@ Klien PT SanMal meminta serangkaian penyederhanaan operasional sebelum sistem ma
 - Menyederhanakan alur data & UX halaman Detail Lembur (waktu final otomatis dari waktu berjalan sistem, tetap tercatat di Excel kecuali ditolak/dibatalkan; UX 2 tombol utama `Setujui` & `Tolak` + `Koreksi jam lembur` lewat modal, semua dengan modal konfirmasi).
 - Menyatukan konsep *"Perlu perhatian"* dan *"Perlu ditinjau"* menjadi satu status tunggal **`Perlu ditinjau`** di dashboard, metrik, dan filter, serta memperkaya aturan deteksi anomalinya.
 
-### Non-Goals (Ditunda ke Tahap Berikutnya)
-- **Desain ulang penuh halaman `/admin/rekap-harian` dan `/admin/kehadiran` serta alur koreksi admin baru (poin 4):** Ditunda ke Tahap 2 agar desain kedua halaman dimatangkan terpisah. Di Tahap 1, kedua halaman hanya mendapat penyesuaian minimal (menghapus filter/kolom Klien/Proyek/Lokasi dan menghapus metrik/filter *"Perlu perhatian"*).
-- **Format nama file export XLSX (`rekap (halaman)-bulan-tanggal unduh`) dan standardisasi format tanggal seluruh halaman (poin 6–7):** Ditunda ke tahap berikutnya.
-- **Upload KTP, NPWP, Nomor Rekening & pembaruan 6 daftar jabatan pegawai (poin 8–9):** Ditunda ke tahap berikutnya.
+### Non-Goals (Ditunda ke Tahap Berikutnya — *Kini Sudah Diimplementasikan*)
+- **Desain ulang penuh halaman `/admin/rekap-harian` dan `/admin/kehadiran` serta alur koreksi admin baru (poin 4):** Ditunda dari Tahap 1; **sudah selesai diimplementasikan di Tahap 2** (`/admin/kehadiran` dihapus dan disatukan ke `/admin/rekap-harian`).
+- **Format nama file export XLSX (`rekap (halaman)-bulan-tanggal unduh`) dan standardisasi format tanggal seluruh halaman (poin 6–7):** Ditunda dari Tahap 1; **sudah selesai diimplementasikan** (`ReportFileName`, `DisplayDateTime`, `IndonesianDate`).
+- **Upload KTP, NPWP, Nomor Rekening & pembaruan 6 daftar jabatan pegawai (poin 8–9):** Ditunda dari Tahap 1; **sudah selesai diimplementasikan** (`EmployeeDocumentController`, kolom dokumen/rekening pegawai, dan `EmployeePosition`).
 
 ### Anti-Goals (Kegagalan Meski Secara Teknis Berjalan)
 - Total durasi kerja atau lembur di rekap Excel menjadi keliru akibat perubahan tampilan *raw* (durasi wajib tetap dihitung dari selisih timestamp UTC asli).

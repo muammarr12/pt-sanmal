@@ -139,7 +139,7 @@
                         <header class="flex flex-col gap-3 border-b border-sanmal-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                             <div class="min-w-0">
                                 <h2 class="font-semibold text-sanmal-text-primary">
-                                    {{ \Illuminate\Support\Carbon::parse($group['date'])->locale('id')->translatedFormat('l, d F Y') }}
+                                    {{ \App\Support\IndonesianDate::format(\Illuminate\Support\Carbon::parse($group['date']), 'l, d F Y') }}
                                 </h2>
                                 <p class="mt-0.5 text-xs text-sanmal-text-muted">{{ $group['events']->count() }} {{ __('aktivitas') }}</p>
                             </div>
@@ -191,8 +191,8 @@
                                         $eventPayload = [
                                             'type' => $record->type->label(),
                                             'workType' => $record->work_type->label(),
-                                            'recordedAt' => $record->recordedAtLocal()->locale('id')->translatedFormat('d M Y, H:i:s'),
-                                            'effectiveAt' => $record->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y, H:i:s'),
+                                            'recordedAt' => \App\Support\DisplayDateTime::dateTime($record->recordedAtLocal(), $record->timezone, withSeconds: true),
+                                            'effectiveAt' => \App\Support\DisplayDateTime::dateTime($record->effectiveRecordedAtLocal(), $record->effectiveTimezone(), withSeconds: true),
                                             'hasLocationCoordinates' => $hasLocationCoordinates,
                                             'accuracy' => $record->accuracy_m,
                                             'latitude' => $record->latitude,
@@ -204,7 +204,7 @@
                                         ];
                                         $photoPayload = $record->selfie_path ? [
                                             'type' => $record->type->label(),
-                                            'recordedAt' => $record->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y, H:i'),
+                                            'recordedAt' => \App\Support\DisplayDateTime::dateTime($record->effectiveRecordedAtLocal(), $record->effectiveTimezone()),
                                             'url' => route('riwayat-absensi.selfie', $record),
                                             'downloadUrl' => route('riwayat-absensi.selfie.download', $record),
                                         ] : null;
@@ -243,7 +243,7 @@
                                                         <x-ui.badge color="info" icon="clock">{{ __('Waktu disesuaikan') }}</x-ui.badge>
                                                     @endif
                                                 </div>
-                                                <p class="mt-1 text-sm sanmal-numeric text-sanmal-text-secondary">{{ $record->effectiveRecordedAtLocal()->translatedFormat('H:i') }}</p>
+                                                <p class="mt-1 text-sm sanmal-numeric text-sanmal-text-secondary">{{ \App\Support\DisplayDateTime::timeOnly($record->effectiveRecordedAtLocal(), $record->effectiveTimezone()) }}</p>
                                                 <p class="mt-1 text-xs text-sanmal-text-muted">
                                                     {{ $record->work_type->label() }}
                                                 </p>

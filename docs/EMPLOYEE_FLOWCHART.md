@@ -1,6 +1,6 @@
 # Flowchart Penggunaan Web — Role Pegawai
 
-Dokumen ini memetakan perjalanan **pegawai (`employee`)** sejak aktivasi akun dan login sampai seluruh aktivitas utama di portal **SanMal**. Kode aplikasi adalah sumber kebenaran; diagram ini telah diperbarui dan diverifikasi pada commit `3b18de0`.
+Dokumen ini memetakan perjalanan **pegawai (`employee`)** sejak aktivasi akun dan login sampai seluruh aktivitas utama di portal **SanMal**. Kode aplikasi adalah sumber kebenaran; diagram ini telah diperbarui dan diverifikasi pada 10 Desember 2026.
 
 > Untuk panduan praktis siap baca bagi Pegawai, Admin, dan Superadmin, lihat [`PANDUAN_PENGGUNA.pdf`](PANDUAN_PENGGUNA.pdf).
 
@@ -106,7 +106,7 @@ flowchart TD
 | Beranda | Beranda | `/dashboard` | Ringkasan status hari ini & aksi cepat |
 | Absensi | Tombol tengah (ikon jam) | `/absensi` | Clock-in, mulai lembur, clock-out, dan kalender |
 | Riwayat | Riwayat | `/riwayat-absensi` | Detail riwayat absensi, foto selfie, & ekspor |
-| Permohonan | Pengajuan | `/permohonan` | Daftar terpadu izin/sakit/cuti, lembur, & koreksi |
+| Permohonan | Pengajuan | `/permohonan` | Daftar terpadu izin/sakit/cuti & lembur |
 | Lembur | *(via Pengajuan / sidebar)* | `/lembur` | Pengajuan & pemantauan status lembur |
 
 Menu akun & utilitas di header/sidebar: **Tema Terang/Gelap**, **Notifikasi** (`/notifikasi`), **Profil** (`/profil`), **Pusat Unduhan** (`/ekspor`), **Keamanan Akun** (`/keamanan-akun`), dan **Log out**.
@@ -121,19 +121,18 @@ flowchart TD
     D --> B
     C -- Ya --> E{Mode absensi saat ini}
 
-    E -- clock-in --> F[Pilih jenis kerja:<br/>Kantor atau Onsite/Proyek]
-    F --> G[Pilih lokasi kantor atau proyek aktif]
+    E -- clock-in --> F[Pilih jenis kerja: Kantor atau Onsite<br/>& Zona Waktu: WIB, WITA, atau WIT]
     E -- clock-in blocked --> H[Sesi absensi hari ini sudah ditutup]
     H --> B
-    E -- clock-out --> I[Siapkan bukti pulang]
+    E -- clock-out --> I[Sesuaikan jenis kerja & zona waktu bila pindah lokasi<br/>Default ikut event terakhir sesi]
     E -- overtime locked --> J[Jadwal lembur disetujui belum mulai]
     J --> K{Batalkan lembur?}
     K -- Ya --> L[Status lembur menjadi Dibatalkan]
     L --> I
     K -- Tidak --> B
-    E -- overtime start --> M[Siapkan bukti mulai lembur]
+    E -- overtime start --> M[Sesuaikan jenis kerja & zona waktu bila perlu<br/>Siapkan bukti mulai lembur]
 
-    G --> N[Ambil foto selfie kamera<br/>atau unggah manual maks. 200 KB]
+    F --> N[Ambil foto selfie kamera<br/>atau unggah manual maks. 200 KB]
     I --> N
     M --> N
     N --> O[Ambil lokasi GPS akurasi ≤ ±100 m<br/>& snapshot alamat bila tersedia]
@@ -159,8 +158,10 @@ flowchart TD
 
 ### Ketentuan Bukti & Zona Waktu
 
+- **Jenis kerja & lokasi:** pegawai hanya memilih **Kantor** atau **Onsite** tanpa memilih lokasi kantor atau proyek.
+- **Zona waktu manual per aksi:** pegawai memilih **WIB (`Asia/Jakarta`)**, **WITA (`Asia/Makassar`)**, atau **WIT (`Asia/Jayapura`)** pada setiap aksi (`Masuk`, `Mulai Lembur`, dan `Pulang`). Pada sesi aktif, nilai bawaan otomatis mengikuti event terakhir namun tetap dapat diubah bila pegawai berpindah kota.
 - **Foto selfie wajib:** format `JPG`, `JPEG`, `PNG`, atau `WEBP`, ukuran maksimal **200 KB** (otomatis dikompresi dari kamera).
-- **Lokasi GPS:** bila tersedia, akurasi harus **≤ ±100 meter**. Untuk kerja **Kantor**, zona waktu sesi ditetapkan ke zona perusahaan (**WITA**); untuk kerja **Onsite (Proyek)**, zona waktu diresolusi otomatis dari koordinat GPS Indonesia (**WIB / WITA / WIT**). Bila GPS tidak tersedia, absensi tetap dapat dicatat dengan status lokasi `Tidak tersedia` untuk ditinjau admin.
+- **Lokasi GPS:** bila tersedia, akurasi harus **≤ ±100 meter**. Bila GPS tidak tersedia, absensi tetap dapat dicatat dengan status lokasi `Tidak tersedia` untuk ditinjau admin.
 
 ## 5. Flowchart Lembur
 
@@ -174,7 +175,7 @@ flowchart TD
     D --> B
     C -- Ya --> E[Pengajuan tersimpan<br/>Persetujuan: Menunggu persetujuan]
     E --> F{Keputusan Admin}
-    F -- Ditolak --> G[Status: Ditolak + catatan admin]
+    F -- Ditolak --> G[Status: Ditolak + catatan admin<br/>Ditutup otomatis saat Clock-Out]
     F -- Disetujui --> H[Persetujuan: Disetujui]
     H --> I{Waktu jadwal sudah tiba?}
     I -- Belum --> J[Operasional: Terjadwal]
@@ -187,10 +188,10 @@ flowchart TD
     O -- Tidak --> N
     O -- Ya --> P[Operasional: Lembur berjalan]
     P --> Q[Lakukan Clock-out di /absensi]
-    Q --> R[Operasional: Selesai]
+    Q --> R[Operasional: Selesai<br/>atau Perlu ditinjau jika > 4 jam]
 ```
 
-> Bila pegawai lupa mengambil foto mulai lembur, admin dapat memberikan **pengecualian foto** (status menjadi `Perlu ditinjau admin`) agar pegawai tetap bisa melakukan clock-out, kemudian admin melakukan **finalisasi lembur**. Pegawai juga dapat mengekspor daftar lembur ke XLSX via `/lembur/ekspor`.
+> Bila pegawai lupa mengambil foto mulai lembur, admin dapat memberikan **pengecualian foto** (status menjadi `Perlu ditinjau admin`) agar pegawai tetap bisa melakukan clock-out, kemudian admin melakukan **finalisasi / koreksi jam lembur**. Pegawai juga dapat mengekspor daftar lembur ke XLSX via `/lembur/ekspor`.
 
 ## 6. Flowchart Permohonan Izin, Sakit, dan Cuti
 
@@ -204,47 +205,26 @@ flowchart TD
     E -- Tidak --> B
     D -- Tidak --> B
     C -- Ya --> G["Form Permohonan<br/>GET /permohonan/buat"]
-    G --> H[Pilih jenis Izin/Sakit/Cuti,<br/>tanggal mulai-selesai, alasan min. 5 karakter,<br/>& lampiran opsional JPG/PNG/PDF maks. 1 MB]
+    G --> H[Pilih jenis Izin/Sakit/Cuti,<br/>tanggal mulai-selesai, alasan min. 5 karakter,<br/>& lampiran WAJIB JPG/PNG/PDF maks. 1 MB]
     H --> I{Validasi lolos?}
     I -- Tidak --> J[Tampilkan error & pertahankan input]
     J --> H
     I -- Ya --> K[Status: Menunggu]
     K --> L{Keputusan Admin}
-    L -- Disetujui --> M[Status: Disetujui<br/>Tercermin pada Rekap Harian]
+    L -- Disetujui --> M[Status: Disetujui<br/>Tercermin pada Rekap Kehadiran]
     L -- Ditolak --> N[Status: Ditolak + catatan admin]
     M --> B
     N --> B
     F --> B
 ```
 
-## 7. Flowchart Koreksi Absensi (4 Jenis)
+### Aturan Tanggal & Koreksi Kehadiran
 
-```mermaid
-flowchart TD
-    A["Ajukan Koreksi Absensi<br/>GET /koreksi-absensi/buat"] --> B{Pilih jenis koreksi}
-    B -- Koreksi waktu event --> C[Pilih record Masuk / Mulai lembur / Pulang<br/>milik sendiri yang sudah tercatat]
-    B -- Lupa absen pulang --> D[Pilih sesi Clock In terbuka<br/>yang bukan sesi aktif hari ini]
-    B -- Lupa absen satu hari --> E[Isi waktu Masuk & Pulang,<br/>zona waktu WIB/WITA/WIT,<br/>serta Kantor/Lokasi atau Onsite/Proyek]
-    B -- Lupa mulai lembur --> F[Isi waktu Mulai lembur<br/>pada sesi terkait]
-    C --> G[Isi alasan min. 5 karakter<br/>& lampiran opsional JPG/PNG/PDF maks. 1 MB]
-    D --> G
-    E --> G
-    F --> G
-    G --> H{Validasi & aturan sesi lolos?}
-    H -- Tidak --> I[Tampilkan error]
-    I --> G
-    H -- Ya --> J[Status: Menunggu persetujuan]
-    J --> K{Keputusan Admin}
-    K -- Disetujui --> L[Waktu/record absensi diperbarui<br/>Lembur & temuan terkait diselaraskan]
-    K -- Ditolak --> M[Status: Ditolak + catatan admin]
-```
+- **Lampiran wajib:** seluruh pengajuan `Izin`, `Sakit`, dan `Cuti` wajib melampirkan berkas bukti (`JPG`, `PNG`, atau `PDF`, maksimal **1 MB**).
+- **Batasan tanggal pengajuan:** rentang maksimal **30 hari** per permohonan, tanggal mulai paling jauh **7 hari ke belakang**, dan paling jauh **1 tahun ke depan**.
+- **Koreksi absensi:** pengajuan koreksi mandiri oleh pegawai tidak tersedia di sistem; bila terjadi kesalahan/lupa absen, pegawai menghubungi administrator agar ditangani melalui **Rekap Kehadiran** (`/admin/rekap-harian`).
 
-Aturan penting:
-- Pegawai hanya dapat mengoreksi data miliknya sendiri dan dapat membatalkan koreksi selama masih berstatus `Menunggu persetujuan`.
-- Waktu koreksi tidak boleh berada di masa depan, dan waktu Pulang harus setelah waktu Masuk.
-- Satu event/sesi tidak boleh memiliki lebih dari satu koreksi `Menunggu persetujuan` secara bersamaan.
-
-## 8. Riwayat Absensi, Ekspor & Pusat Unduhan
+## 7. Riwayat Absensi, Ekspor & Pusat Unduhan
 
 ```mermaid
 flowchart TD
@@ -253,15 +233,15 @@ flowchart TD
     C --> D{Ekspor XLSX?}
     D -- Tidak --> B
     D -- Ya --> E{Jumlah baris ≤ 500?}
-    E -- Ya --> F[File XLSX langsung terunduh]
+    E -- Ya --> F[File XLSX langsung terunduh<br/>Format: rekap-riwayat-absensi-bulan-tanggal.xlsx]
     E -- Tidak, ≤ 10.000 --> G[Diantrekan ke latar belakang<br/>Redirect ke Pusat Unduhan /ekspor]
     G --> H[Notifikasi dikirim saat file siap]
     H --> I["Pusat Unduhan<br/>GET /ekspor"]
     I --> J[Unduh file XLSX<br/>Tersimpan selama 7 hari]
 ```
 
-## 9. Notifikasi, Profil & Keamanan Akun
+## 8. Notifikasi, Profil & Keamanan Akun
 
-- **Notifikasi (`/notifikasi`):** menampilkan pembaruan keputusan permohonan/koreksi/lembur, jadwal lembur, serta notifikasi file ekspor siap diunduh. Mendukung tandai dibaca per item, tandai semua dibaca, dan hapus semua.
-- **Profil (`/profil`):** memperbarui foto profil dan nomor telepon; data kepegawaian (nomor pegawai, jabatan, status kepegawaian, tanggal bergabung) dikelola oleh Admin/Superadmin.
+- **Notifikasi (`/notifikasi`):** menampilkan pembaruan keputusan permohonan/lembur, perubahan status/waktu kehadiran oleh admin, perubahan nomor rekening pribadi, jadwal lembur, serta notifikasi file ekspor siap diunduh. Mendukung tandai dibaca per item, tandai semua dibaca, dan hapus semua.
+- **Profil (`/profil`):** memperbarui foto profil (disimpan privat), nomor telepon, serta **data pribadi & dokumen sensitif** (Nomor Rekening, file KTP, dan file NPWP dalam format `PDF`/`JPG`/`PNG` maks. **5 MB**, disimpan privat dengan jejak audit dan notifikasi keamanan untuk perubahan nomor rekening); data kepegawaian (nomor pegawai, jabatan dari 6 daftar jabatan resmi, status kepegawaian, tanggal bergabung) dikelola oleh Admin/Superadmin.
 - **Keamanan Akun (`/keamanan-akun`):** dilindungi konfirmasi password untuk mengganti email login, mengirim ulang tautan verifikasi email, dan mengganti password (otomatis mencabut sesi perangkat lain).

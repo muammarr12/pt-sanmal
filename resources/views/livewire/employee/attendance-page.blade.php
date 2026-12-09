@@ -32,8 +32,8 @@ use Illuminate\Support\Carbon;
             :week-days="$this->weekCalendarDays"
             :month-days="$this->monthDays"
             :selected-date="$selectedDate"
-            :selected-month-label="Carbon::parse($selectedDate)->locale('id')->translatedFormat('F Y')"
-            :calendar-month-label="Carbon::parse($calendarMonth)->locale('id')->translatedFormat('F Y')"
+            :selected-month-label="\App\Support\IndonesianDate::format(Carbon::parse($selectedDate), 'F Y')"
+            :calendar-month-label="\App\Support\IndonesianDate::format(Carbon::parse($calendarMonth), 'F Y')"
             :today-date="$todayDate"
             :show-monthly-calendar="$showMonthlyCalendar"
         />
@@ -67,13 +67,13 @@ use Illuminate\Support\Carbon;
                         <div class="flex flex-col gap-1">
                             <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Masuk') }}</dt>
                             <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                {{ $this->clockInForDisplay->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y · H:i T') }}
+                                {{ \App\Support\DisplayDateTime::format($this->clockInForDisplay->effectiveRecordedAtLocal(), 'd M Y · H:i', $this->clockInForDisplay->effectiveTimezone()) }}
                             </dd>
                         </div>
                         <div class="flex flex-col gap-1">
                             <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Pulang') }}</dt>
                             <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                {{ $this->clockOutRecord?->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y · H:i T') ?? '—' }}
+                                {{ $this->clockOutRecord ? \App\Support\DisplayDateTime::format($this->clockOutRecord->effectiveRecordedAtLocal(), 'd M Y · H:i', $this->clockOutRecord->effectiveTimezone()) : '—' }}
                             </dd>
                         </div>
                     </dl>
@@ -118,28 +118,28 @@ use Illuminate\Support\Carbon;
                             <div class="flex flex-col gap-1">
                                 <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Mulai terjadwal') }}</dt>
                                 <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                    {{ $overtimeItem->scheduledStartLocal()->locale('id')->translatedFormat('d M Y · H:i T') }}
+                                    {{ \App\Support\DisplayDateTime::format($overtimeItem->scheduledStartLocal(), 'd M Y · H:i', $overtimeItem->timezone) }}
                                 </dd>
                             </div>
                             @if ($overtimeItem->scheduledEndLocal())
                                 <div class="flex flex-col gap-1">
                                     <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Selesai terjadwal (riwayat)') }}</dt>
                                     <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                        {{ $overtimeItem->scheduledEndLocal()->locale('id')->translatedFormat('d M Y · H:i T') }}
+                                        {{ \App\Support\DisplayDateTime::format($overtimeItem->scheduledEndLocal(), 'd M Y · H:i', $overtimeItem->timezone) }}
                                     </dd>
                                 </div>
                             @endif
                             <div class="flex flex-col gap-1">
                                 <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Mulai aktual') }}</dt>
                                 <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                    {{ $overtimeItem->startRecord?->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y · H:i T') ?? '—' }}
+                                    {{ $overtimeItem->startRecord ? \App\Support\DisplayDateTime::format($overtimeItem->startRecord->effectiveRecordedAtLocal(), 'd M Y · H:i', $overtimeItem->startRecord->effectiveTimezone()) : '—' }}
                                 </dd>
                             </div>
                             @if ($overtimeItem->clockOutRecord)
                                 <div class="flex flex-col gap-1">
                                     <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Selesai aktual') }}</dt>
                                     <dd class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                        {{ $overtimeItem->clockOutRecord->effectiveRecordedAtLocal()->locale('id')->translatedFormat('d M Y · H:i T') }}
+                                        {{ \App\Support\DisplayDateTime::format($overtimeItem->clockOutRecord->effectiveRecordedAtLocal(), 'd M Y · H:i', $overtimeItem->clockOutRecord->effectiveTimezone()) }}
                                     </dd>
                                 </div>
                             @endif
@@ -156,8 +156,8 @@ use Illuminate\Support\Carbon;
                             <div class="mt-3 rounded-[var(--sanmal-dialect-radius)] bg-sanmal-surface-inset p-3 text-sm ">
                                 <p class="font-medium">{{ __('Waktu final admin') }}</p>
                                 <p class="font-semibold tabular-nums text-[var(--sanmal-text-primary)]">
-                                    {{ $overtimeItem->final_start_at?->copy()->setTimezone($overtimeItem->timezone)->locale('id')->translatedFormat('d M Y · H:i T') ?? '—' }}
-                                    – {{ $overtimeItem->final_end_at?->copy()->setTimezone($overtimeItem->timezone)->locale('id')->translatedFormat('d M Y · H:i T') ?? '—' }}
+                                    {{ \App\Support\DisplayDateTime::format($overtimeItem->final_start_at, 'd M Y · H:i', $overtimeItem->timezone) ?? '—' }}
+                                    – {{ \App\Support\DisplayDateTime::format($overtimeItem->final_end_at, 'd M Y · H:i', $overtimeItem->timezone) ?? '—' }}
                                 </p>
                                 <p class="mt-1 text-[var(--sanmal-text-muted)]">{{ __('Sumber') }}: {{ $overtimeItem->finalization_source?->label() ?? '—' }}</p>
                                 @if ($overtimeItem->finalization_reason)
@@ -269,7 +269,7 @@ use Illuminate\Support\Carbon;
                     <flux:callout.heading>{{ __('Menunggu jadwal lembur') }}</flux:callout.heading>
                     <flux:callout.text>
                         {{ __('Konfirmasi Lembur tersedia setelah jadwal mulai:') }}
-                        <strong>{{ $this->overtimeRequest->scheduledStartLocal()->locale('id')->translatedFormat('d M Y, H:i') }}</strong>.
+                        <strong>{{ \App\Support\DisplayDateTime::numeric($this->overtimeRequest->scheduledStartLocal(), $this->overtimeRequest->timezone) }}</strong>.
                         {{ __('Jika tidak jadi lembur, batalkan pengajuan terlebih dahulu.') }}
                     </flux:callout.text>
                 </flux:callout>
