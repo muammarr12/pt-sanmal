@@ -37,21 +37,21 @@ $middleware->trustHosts(at: [env('APP_TRUSTED_HOST', 'absensi.contoh.co.id')]);
 ### A2. Foto profil disimpan di disk `public` — P1
 **File:** `resources/views/pages/employee/⚡profil.blade.php`, `app/Http/Controllers/ProfilePhotoController.php`
 
-**Status:** Rincian pekerjaan dipindahkan ke [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-1-pindahkan-foto-profil-ke-disk-privat). Belum diimplementasikan.
+**Status:** Rincian pekerjaan dipindahkan ke [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-1-pindahkan-foto-profil-ke-disk-privat). Sudah diimplementasikan pada commit `725cd62`.
 
 ---
 
 ### A3. Perubahan data sensitif tanpa jejak — P1
 **File:** `⚡profil.blade.php` (`savePersonalData`), `EmployeeDocumentController`
 
-**Status:** Rincian pekerjaan dipindahkan ke [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-2-audit-dan-notifikasi-untuk-data-pribadi-sensitif). Belum diimplementasikan. Enkripsi isi file tetap opsional; plan mempertahankan penyimpanan privat dan tidak menambahkan enkripsi.
+**Status:** Rincian pekerjaan dipindahkan ke [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-2-audit-dan-notifikasi-untuk-data-pribadi-sensitif). Sudah diimplementasikan pada commit `12ff741`. Enkripsi isi file tetap opsional; plan mempertahankan penyimpanan privat dan tidak menambahkan enkripsi.
 
 ---
 
 ### A4. Jam lembur manual tanpa batas — P1
 **File:** `app/Http/Controllers/Admin/Pengajuan/AdminOvertimeRequestController.php` (`finalize`)
 
-**Status:** Rincian pekerjaan dipindahkan ke [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-3-batasi-finalisasi-jam-lembur-manual). Belum diimplementasikan. Kebijakan batas durasi 4 jam tidak ditetapkan oleh plan ini.
+**Status:** Rincian pekerjaan dipindahkan ke [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-3-batasi-finalisasi-jam-lembur-manual). Sudah diimplementasikan pada commit `16f7d4b`. Kebijakan batas durasi 4 jam tidak ditetapkan oleh plan ini.
 
 ---
 
@@ -217,9 +217,9 @@ Sudah punya audit log dan masa kedaluwarsa, jadi cukup. Perlu disadari bahwa adm
 ## Daftar periksa
 
 - [ ] A1 Batasi `trustProxies` + `trustHosts`
-- [ ] A2 Pindahkan foto profil ke disk privat — dirinci di [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-1-pindahkan-foto-profil-ke-disk-privat); belum diimplementasikan
-- [ ] A3 Audit log + notifikasi untuk data sensitif — dirinci di [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-2-audit-dan-notifikasi-untuk-data-pribadi-sensitif); belum diimplementasikan
-- [ ] A4 Batasi rentang `finalize` lembur — dirinci di [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-3-batasi-finalisasi-jam-lembur-manual); belum diimplementasikan
+- [x] A2 Pindahkan foto profil ke disk privat — dirinci di [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-1-pindahkan-foto-profil-ke-disk-privat); selesai (commit `725cd62`)
+- [x] A3 Audit log + notifikasi untuk data sensitif — dirinci di [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-2-audit-dan-notifikasi-untuk-data-pribadi-sensitif); selesai (commit `12ff741`)
+- [x] A4 Batasi rentang `finalize` lembur — dirinci di [plan tahap 1 A2–A4](../plans/2026-12-09-perbaikan-revisi-tahap-1-a2-a4.md#task-3-batasi-finalisasi-jam-lembur-manual); selesai (commit `16f7d4b`)
 - [ ] A5 Kunci properti Livewire
 - [ ] A6 Batasi rentang ekspor
 - [ ] A7 Tambah `.env.example`
