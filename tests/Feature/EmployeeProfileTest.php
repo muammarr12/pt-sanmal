@@ -2,9 +2,12 @@
 
 use App\Enums\EmploymentStatus;
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\User;
+use App\Notifications\AccountSecurityNotification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -269,4 +272,153 @@ test('profil menampilkan label status kepegawaian bukan nilai enum mentah', func
         ->assertSee('Teknisi')
         ->assertSee('Tetap (PKWTT)')
         ->assertDontSee('permanent');
+});
+
+test('changing the bank account writes a masked audit entry', function () {
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    $employee = Employee::query()->create(['user_id' => $user->id]);
+    $employee->forceFill(['bank_account_number' => '1234567890'])->save();
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::employee.profil')
+        ->set('bankAccountNumber', '9876543210')
+        ->call('savePersonalData')
+        ->assertHasNoErrors();
+
+    expect($employee->refresh()->bank_account_number)->toBe('9876543210');
+
+    $log = AuditLog::query()
+        ->where('action', 'employee.personal_data_updated')
+        ->where('auditable_id', $employee->id)
+        ->latest('id')
+        ->first();
+
+    expect($log)->not->toBeNull();
+
+    $serialized = json_encode([$log->old_values, $log->new_values]);
+
+    expect($serialized)->not->toContain('1234567890')
+        ->and($serialized)->not->toContain('9876543210')
+        ->and($log->old_values['bank_account_number'])->toBe('changed')
+        ->and($log->old_values['bank_account_number_last4'])->toBe('7890')
+        ->and($log->new_values['bank_account_number'])->toBe('changed')
+        ->and($log->new_values['bank_account_number_last4'])->toBe('3210');
+});
+
+test('uploading and replacing identity documents records only the change type', function () {
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    $employee = Employee::query()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::employee.profil')
+        ->set('ktpDocument', UploadedFile::fake()->image('ktp.jpg'))
+        ->set('npwpDocument', UploadedFile::fake()->image('npwp.jpg'))
+        ->call('savePersonalData')
+        ->assertHasNoErrors();
+
+    expect($employee->refresh()->ktp_document_path)->not->toBeNull()
+        ->and($employee->npwp_document_path)->not->toBeNull();
+
+    $first = AuditLog::query()->where('action', 'employee.personal_data_updated')->latest('id')->first();
+
+    expect($first)->not->toBeNull()
+        ->and($first->new_values['ktp_document'])->toBe('uploaded')
+        ->and($first->new_values['npwp_document'])->toBe('uploaded')
+        ->and($first->new_values)->not->toHaveKey('ktp_document_path')
+        ->and($first->new_values)->not->toHaveKey('npwp_document_path')
+        ->and($first->new_values)->not->toHaveKey('bank_account_number');
+
+    Livewire::test('pages::employee.profil')
+        ->set('ktpDocument', UploadedFile::fake()->image('ktp-baru.jpg'))
+        ->call('savePersonalData')
+        ->assertHasNoErrors();
+
+    $second = AuditLog::query()->where('action', 'employee.personal_data_updated')->latest('id')->first();
+
+    expect($second->new_values['ktp_document'])->toBe('replaced')
+        ->and($second->new_values)->not->toHaveKey('npwp_document');
+});
+
+test('document downloads by non-owners are audited only when successful', function () {
+    Storage::fake('local');
+
+    $owner = User::factory()->create();
+    $path = UploadedFile::fake()->create('ktp.pdf', 10, 'application/pdf')
+        ->store('employee-documents', 'local');
+    $employee = Employee::query()->create([
+        'user_id' => $owner->id,
+    ]);
+    $employee->forceFill(['ktp_document_path' => $path])->save();
+
+    $url = route('profile.document.download', ['employee' => $employee, 'type' => 'ktp']);
+
+    $this->actingAs($owner)->get($url)->assertOk();
+
+    expect(AuditLog::query()->where('action', 'employee.document_downloaded')->count())->toBe(0);
+
+    $otherEmployee = User::factory()->create();
+    Employee::query()->create(['user_id' => $otherEmployee->id]);
+
+    $this->actingAs($otherEmployee)->get($url)->assertForbidden();
+
+    expect(AuditLog::query()->where('action', 'employee.document_downloaded')->count())->toBe(0);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin])->save();
+
+    $this->actingAs($admin)->get($url)->assertOk();
+
+    $log = AuditLog::query()->where('action', 'employee.document_downloaded')->sole();
+
+    expect($log->auditable_id)->toBe($employee->id)
+        ->and($log->new_values['type'])->toBe('ktp')
+        ->and($log->new_values['downloaded_by'])->toBe($admin->id);
+});
+
+test('changing the bank account notifies the employee and administrators', function () {
+    Notification::fake();
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    Employee::query()->create(['user_id' => $user->id]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin])->save();
+    $superadmin = User::factory()->create();
+    $superadmin->forceFill(['role' => UserRole::Superadmin])->save();
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::employee.profil')
+        ->set('bankAccountNumber', '1234567890')
+        ->call('savePersonalData')
+        ->assertHasNoErrors();
+
+    Notification::assertSentTo($user, AccountSecurityNotification::class);
+    Notification::assertSentTo($admin, AccountSecurityNotification::class);
+    Notification::assertSentTo($superadmin, AccountSecurityNotification::class);
+});
+
+test('saving personal data without an account change sends no account notification', function () {
+    Notification::fake();
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    $employee = Employee::query()->create(['user_id' => $user->id]);
+    $employee->forceFill(['bank_account_number' => '1234567890'])->save();
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::employee.profil')
+        ->set('bankAccountNumber', '1234567890')
+        ->call('savePersonalData')
+        ->assertHasNoErrors();
+
+    Notification::assertNotSentTo($user, AccountSecurityNotification::class);
 });

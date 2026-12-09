@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -22,6 +23,18 @@ class EmployeeDocumentController extends Controller
         };
 
         abort_unless(is_string($path) && Storage::disk('local')->exists($path), 404);
+
+        if ($request->user()->id !== $employee->user_id) {
+            AuditLog::record(
+                auditable: $employee,
+                action: 'employee.document_downloaded',
+                newValues: [
+                    'type' => $type,
+                    'downloaded_by' => $request->user()->id,
+                ],
+                userId: $request->user()->id,
+            );
+        }
 
         return Storage::disk('local')->download(
             $path,
