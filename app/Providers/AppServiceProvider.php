@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureUserIsActive;
 use App\Services\Employee\EmployeeLeaveRequestListingService;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Session\Middleware\AuthenticateSession;
@@ -35,6 +36,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Daftar reverse proxy yang dipercaya hanya berasal dari config, bukan
+        // wildcard, dan dibaca setelah config selesai dimuat.
+        TrustProxies::at(config('sanmal.trusted_proxies'));
 
         Livewire::addPersistentMiddleware([
             EnsureUserIsActive::class,

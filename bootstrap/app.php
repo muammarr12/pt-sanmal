@@ -12,9 +12,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Percayai header proxy (X-Forwarded-Proto/Host) agar HTTPS & signed URL
-        // tetap valid di belakang reverse proxy cPanel/Cloudflare/Nginx.
-        $middleware->trustProxies(at: '*');
+        // Daftar proxy dibaca dari config saat provider boot (lihat
+        // AppServiceProvider::boot) karena container config belum siap di sini.
+
+        // Batasi Host header ke host resmi aplikasi. Pola regex sudah di-escape
+        // dan di-anchor di config/sanmal.php. Callback dievaluasi per request
+        // sehingga config tetap tersedia.
+        $middleware->trustHosts(
+            at: fn (): array => [config('sanmal.trusted_host_pattern')],
+            subdomains: false,
+        );
 
         // Cookie tema ditulis plaintext oleh JS (pre-script di head.blade.php dan
         // window.sanmalTheme di app.js), jadi harus dikecualikan dari enkripsi
