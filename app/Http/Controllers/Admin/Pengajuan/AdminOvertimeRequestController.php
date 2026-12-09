@@ -196,6 +196,23 @@ class AdminOvertimeRequestController extends Controller
             $finalStartUtc = $finalStart->copy()->utc();
             $finalEndUtc = $finalEnd->copy()->utc();
 
+            $locked->loadMissing(['clockInRecord.approvedCorrection', 'clockOutRecord.approvedCorrection']);
+
+            $sessionStart = $locked->clockInRecord?->effectiveRecordedAt();
+            $sessionEnd = $locked->clockOutRecord?->effectiveRecordedAt();
+
+            abort_if($sessionStart === null || $sessionEnd === null, 422, 'Sesi absensi belum memiliki Clock In dan Clock Out yang lengkap.');
+            abort_if($finalEndUtc->gt($now), 422, 'Waktu selesai final tidak boleh berada di masa depan.');
+
+            $sessionStartUtc = Carbon::parse($sessionStart)->utc();
+            $sessionEndUtc = Carbon::parse($sessionEnd)->utc();
+
+            abort_if(
+                $finalStartUtc->lt($sessionStartUtc) || $finalEndUtc->gt($sessionEndUtc),
+                422,
+                'Rentang koreksi jam lembur harus berada di dalam sesi absensi (Clock In–Clock Out).',
+            );
+
             $old = [
                 'approval_status' => $locked->approval_status->value,
                 'state' => $locked->state->value,

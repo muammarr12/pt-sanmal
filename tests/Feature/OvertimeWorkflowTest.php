@@ -23,6 +23,7 @@ use App\Models\User;
 use App\Notifications\OvertimeScheduleNotification;
 use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\DailyAttendanceStatusService;
+use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -63,6 +64,34 @@ function overtimeRequest(Employee $employee, AttendanceRecord $clockIn, string $
         'state' => OvertimeState::AwaitingPhoto,
         'approval_status' => OvertimeApprovalStatus::Pending,
     ]);
+}
+
+/** @return array{0: AttendanceRecord, 1: AttendanceRecord} */
+function overtimeClosedSession(
+    Employee $employee,
+    CarbonInterface $clockInAt,
+    CarbonInterface $clockOutAt,
+): array {
+    $clockIn = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $clockInAt,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockInAt->copy()->setTimezone('Asia/Makassar')->toDateString(),
+    ]);
+
+    $clockOut = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::ClockOut,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $clockOutAt,
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+
+    return [$clockIn, $clockOut];
 }
 
 it('renders the admin overtime queue as mobile cards and a desktop table', function () {
@@ -619,6 +648,7 @@ it('finalizes overtime from a manual range with a required reason', function () 
 
     $employee = overtimeEmployee();
     $clockIn = overtimeClockIn($employee);
+    $clockIn->forceFill(['recorded_at' => now()->subHours(8)])->save();
     $startRecord = AttendanceRecord::create([
         'employee_id' => $employee->id,
         'type' => AttendanceType::OvertimeStart,
@@ -661,6 +691,119 @@ it('finalizes overtime from a manual range with a required reason', function () 
         ->and($finalized->final_end_at->toISOString())->toBe($manualEnd->copy()->utc()->toISOString());
 
     Notification::assertSentTo($employee->user, OvertimeScheduleNotification::class);
+});
+
+it('rejects manual overtime finalization that ends in the future', function () {
+    Notification::fake();
+
+    $employee = overtimeEmployee();
+    [$clockIn, $clockOut] = overtimeClosedSession($employee, now()->subHours(8), now()->subMinutes(10));
+    $overtime = overtimeRequest($employee, $clockIn, now()->subHours(2)->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::NeedsReview,
+        'clock_out_record_id' => $clockOut->id,
+    ]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.finalize', $overtime), [
+            'final_start_local' => now('Asia/Makassar')->subHour()->format('Y-m-d\TH:i'),
+            'final_end_local' => now('Asia/Makassar')->addHour()->format('Y-m-d\TH:i'),
+            'finalization_reason' => 'Mencoba menetapkan waktu selesai di masa depan.',
+        ])
+        ->assertStatus(422);
+
+    $unchanged = $overtime->fresh();
+    expect($unchanged->state)->toBe(OvertimeState::NeedsReview)
+        ->and($unchanged->final_start_at)->toBeNull()
+        ->and($unchanged->final_end_at)->toBeNull()
+        ->and($unchanged->finalized_at)->toBeNull()
+        ->and(AuditLog::query()
+            ->where('action', 'overtime.finalized')
+            ->where('auditable_id', $overtime->id)
+            ->exists())->toBeFalse();
+});
+
+it('rejects manual overtime finalization outside the attendance session', function () {
+    Notification::fake();
+
+    $employee = overtimeEmployee();
+    [$clockIn, $clockOut] = overtimeClosedSession($employee, now()->subHours(8), now()->subHours(2));
+    $overtime = overtimeRequest($employee, $clockIn, now()->subHours(3)->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::NeedsReview,
+        'clock_out_record_id' => $clockOut->id,
+    ]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    // Range starts before the effective Clock In.
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.finalize', $overtime), [
+            'final_start_local' => now('Asia/Makassar')->subHours(9)->format('Y-m-d\TH:i'),
+            'final_end_local' => now('Asia/Makassar')->subHours(7)->format('Y-m-d\TH:i'),
+            'finalization_reason' => 'Rentang dimulai sebelum clock in.',
+        ])
+        ->assertStatus(422);
+
+    // Range ends after the effective Clock Out.
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.finalize', $overtime), [
+            'final_start_local' => now('Asia/Makassar')->subHours(3)->format('Y-m-d\TH:i'),
+            'final_end_local' => now('Asia/Makassar')->subHour()->format('Y-m-d\TH:i'),
+            'finalization_reason' => 'Rentang berakhir setelah clock out.',
+        ])
+        ->assertStatus(422);
+
+    $unchanged = $overtime->fresh();
+    expect($unchanged->state)->toBe(OvertimeState::NeedsReview)
+        ->and($unchanged->final_start_at)->toBeNull()
+        ->and($unchanged->final_end_at)->toBeNull()
+        ->and(AuditLog::query()
+            ->where('action', 'overtime.finalized')
+            ->where('auditable_id', $overtime->id)
+            ->exists())->toBeFalse();
+});
+
+it('accepts and audits a manual overtime range inside the attendance session', function () {
+    Notification::fake();
+
+    $employee = overtimeEmployee();
+    [$clockIn, $clockOut] = overtimeClosedSession($employee, now()->subHours(8), now()->subMinutes(30));
+    $overtime = overtimeRequest($employee, $clockIn, now()->subHours(2)->toDateTimeString());
+    $overtime->update([
+        'state' => OvertimeState::NeedsReview,
+        'clock_out_record_id' => $clockOut->id,
+    ]);
+
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => UserRole::Admin, 'is_active' => true])->save();
+
+    $manualStart = now('Asia/Makassar')->subHours(2)->startOfMinute();
+    $manualEnd = now('Asia/Makassar')->subHour()->startOfMinute();
+
+    $this->actingAs($admin)
+        ->post(route('admin.lembur.finalize', $overtime), [
+            'final_start_local' => $manualStart->format('Y-m-d\TH:i'),
+            'final_end_local' => $manualEnd->format('Y-m-d\TH:i'),
+            'finalization_reason' => 'Koreksi sesuai catatan pekerjaan di dalam sesi.',
+        ])
+        ->assertRedirect(route('admin.lembur.show', $overtime));
+
+    $finalized = $overtime->fresh();
+    expect($finalized->final_start_at->toISOString())->toBe($manualStart->copy()->utc()->toISOString())
+        ->and($finalized->final_end_at->toISOString())->toBe($manualEnd->copy()->utc()->toISOString());
+
+    $audit = AuditLog::query()
+        ->where('action', 'overtime.finalized')
+        ->where('auditable_id', $overtime->id)
+        ->sole();
+
+    expect($audit->new_values['final_start_at'])->toBe($manualStart->copy()->utc()->toISOString())
+        ->and($audit->new_values['final_end_at'])->toBe($manualEnd->copy()->utc()->toISOString());
 });
 
 it('prevents an administrator from finalizing their own overtime', function () {
@@ -1058,6 +1201,7 @@ it('blocks Setujui on closed photo-exception overtime without times while allowi
 
     $employee = overtimeEmployee();
     $clockIn = overtimeClockIn($employee);
+    $clockIn->forceFill(['recorded_at' => now()->subHours(8)])->save();
     $overtime = overtimeRequest($employee, $clockIn, now()->subHours(2)->toDateTimeString());
 
     $admin = User::factory()->create();
