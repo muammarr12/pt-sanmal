@@ -2,18 +2,102 @@
 
 use App\Actions\Attendance\RecordAttendance;
 use App\Enums\AppTimezone;
+use App\Enums\AttendanceCorrectionStatus;
 use App\Enums\AttendanceType;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
 use App\Enums\UserRole;
 use App\Enums\WorkType;
+use App\Models\AttendanceCorrection;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Models\User;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+
+it('closes a rejected overtime without a start photo when the employee clocks out', function () {
+    Storage::fake('local');
+    $employee = Employee::create(['user_id' => User::factory()->create()->id]);
+    $clockInAt = now()->subHours(8);
+    $clockIn = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $clockInAt,
+        'timezone' => AppTimezone::Wita->value,
+        'attendance_date' => $clockInAt->copy()->setTimezone(AppTimezone::Wita->value)->toDateString(),
+    ]);
+    $overtime = OvertimeRequest::create([
+        'employee_id' => $employee->id,
+        'clock_in_record_id' => $clockIn->id,
+        'session_date' => $clockIn->attendance_date,
+        'scheduled_start_at' => now()->subHours(3),
+        'timezone' => AppTimezone::Wita->value,
+        'state' => OvertimeState::Scheduled,
+        'approval_status' => OvertimeApprovalStatus::Rejected,
+        'decided_at' => now()->subHours(2),
+        'decision_note' => 'Jadwal lembur ditolak.',
+    ]);
+
+    app(RecordAttendance::class)->handle(
+        employee: $employee,
+        type: AttendanceType::ClockOut,
+        workType: WorkType::Office,
+        latitude: null,
+        longitude: null,
+        accuracy: null,
+        selfie: UploadedFile::fake()->image('clock-out.jpg'),
+        timezone: AppTimezone::Wita,
+    );
+
+    expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)
+        ->and($overtime->fresh()->clock_out_record_id)->not->toBeNull();
+});
+
+it('orders attendance start events by their approved effective timestamps', function () {
+    $employee = Employee::create(['user_id' => User::factory()->create()->id]);
+    $clockIn = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => now()->subHours(8),
+        'timezone' => AppTimezone::Wita->value,
+        'attendance_date' => now()->setTimezone(AppTimezone::Wita->value)->toDateString(),
+    ]);
+    $overtimeStart = AttendanceRecord::create([
+        'employee_id' => $employee->id,
+        'session_anchor_id' => $clockIn->id,
+        'type' => AttendanceType::OvertimeStart,
+        'work_type' => WorkType::Onsite,
+        'recorded_at' => now()->subHours(2),
+        'timezone' => AppTimezone::Wit->value,
+        'attendance_date' => $clockIn->attendance_date,
+    ]);
+    AttendanceCorrection::create([
+        'employee_id' => $employee->id,
+        'attendance_record_id' => $clockIn->id,
+        'session_anchor_id' => $clockIn->id,
+        'kind' => 'time_correction',
+        'requested_type' => AttendanceType::ClockIn,
+        'requested_recorded_at' => now()->subHour()->startOfSecond(),
+        'work_type' => WorkType::Office,
+        'timezone' => AppTimezone::Wib->value,
+        'attendance_date' => $clockIn->attendance_date,
+        'reason' => 'Koreksi waktu clock-in.',
+        'status' => AttendanceCorrectionStatus::Approved,
+        'reviewed_at' => now()->subMinutes(30),
+    ]);
+
+    $latest = app(AttendanceSessionQuery::class)
+        ->latestStartEvent($clockIn);
+
+    expect($latest->id)->toBe($clockIn->id)
+        ->and($latest->effectiveRecordedAt()->toISOString())->toBe(now()->subHour()->startOfSecond()->toISOString())
+        ->and($overtimeStart->effectiveRecordedAt()->lt($latest->effectiveRecordedAt()))->toBeTrue();
+});
 
 it('lets another administrator correct a clock event without changing the original timestamp', function () {
     $employeeUser = User::factory()->create();

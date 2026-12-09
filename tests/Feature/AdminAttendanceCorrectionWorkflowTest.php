@@ -18,6 +18,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
@@ -718,6 +719,27 @@ it('restricts correctDailyStatus to non-present statuses and rejects Present wit
         'reason' => 'Tidak boleh menandai hadir tanpa event absensi.',
     ])->assertSessionHasErrors('status');
 
+    foreach ([
+        [DailyAttendanceStatus::Permission, 'izin'],
+        [DailyAttendanceStatus::Sick, 'sakit'],
+        [DailyAttendanceStatus::Leave, 'cuti'],
+    ] as [$leaveStatus, $code]) {
+        $leaveType = LeaveType::create([
+            'code' => $code.'-status-options',
+            'name' => $code,
+            'daily_status' => $leaveStatus,
+            'is_active' => true,
+        ]);
+        $employee->leaveRequests()->create([
+            'leave_type_id' => $leaveType->id,
+            'start_date' => '2026-12-05',
+            'end_date' => '2026-12-05',
+            'reason' => 'Permohonan dengan bukti lampiran yang sudah disetujui.',
+            'attachment_path' => 'leave-attachments/'.$code.'.pdf',
+            'status' => LeaveRequestStatus::Approved,
+        ]);
+    }
+
     foreach (DailyAttendanceStatus::correctionOptions() as $allowedStatus) {
         $this->actingAs($admin)->post(route('admin.rekap-harian.correct'), [
             'employee_id' => $employee->id,
@@ -904,4 +926,132 @@ it('defaults complete clock out timezone and work type from latest session event
 
     expect($overtime->fresh()->state)->toBe(OvertimeState::NeedsReview)
         ->and($overtime->fresh()->final_end_at?->toISOString())->toBe('2026-12-06T11:30:00.000000Z');
+});
+
+it('rejects non-present status corrections outside the employee employment dates or in the future', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-10 04:00:00', 'UTC'));
+
+    $employeeUser = correctionWorkflowAdmin(UserRole::Employee);
+    $employee = Employee::create(['user_id' => $employeeUser->id, 'joined_at' => '2026-01-10']);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-01-10',
+        'ended_at' => '2026-11-30',
+        'reason' => 'test',
+    ]);
+    $admin = correctionWorkflowAdmin();
+
+    foreach (['2026-01-09', '2026-12-11', '2026-12-01'] as $date) {
+        $this->actingAs($admin)->post(route('admin.rekap-harian.correct'), [
+            'employee_id' => $employee->id,
+            'attendance_date' => $date,
+            'status' => DailyAttendanceStatus::Absent->value,
+            'reason' => 'Pegawai tidak hadir pada tanggal ini.',
+        ])->assertSessionHasErrors();
+    }
+
+    expect(DailyStatusCorrection::query()->where('employee_id', $employee->id)->count())->toBe(0);
+});
+
+it('requires an approved leave request with its required attachment for sick status corrections', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-10 04:00:00', 'UTC'));
+
+    $employeeUser = correctionWorkflowAdmin(UserRole::Employee);
+    $employee = Employee::create(['user_id' => $employeeUser->id, 'joined_at' => '2026-01-10']);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-01-10',
+        'reason' => 'test',
+    ]);
+    $admin = correctionWorkflowAdmin();
+
+    $this->actingAs($admin)->post(route('admin.rekap-harian.correct'), [
+        'employee_id' => $employee->id,
+        'attendance_date' => '2026-12-08',
+        'status' => DailyAttendanceStatus::Sick->value,
+        'reason' => 'Pegawai sakit dan sudah menyerahkan bukti.',
+    ])->assertSessionHasErrors();
+
+    $type = LeaveType::create([
+        'code' => 'sakit-correction-test',
+        'name' => 'Sakit',
+        'daily_status' => DailyAttendanceStatus::Sick,
+        'is_active' => true,
+    ]);
+    $employee->leaveRequests()->create([
+        'leave_type_id' => $type->id,
+        'start_date' => '2026-12-08',
+        'end_date' => '2026-12-09',
+        'reason' => 'Pegawai sakit.',
+        'attachment_path' => 'leave-attachments/medical.pdf',
+        'status' => LeaveRequestStatus::Approved,
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.rekap-harian.correct'), [
+        'employee_id' => $employee->id,
+        'attendance_date' => '2026-12-08',
+        'status' => DailyAttendanceStatus::Sick->value,
+        'reason' => 'Pegawai sakit dan sudah menyerahkan bukti.',
+    ])->assertRedirect(route('admin.rekap-harian', ['date' => '2026-12-08']));
+
+    expect(DailyStatusCorrection::query()->where('employee_id', $employee->id)->firstOrFail()->status)
+        ->toBe(DailyAttendanceStatus::Sick);
+});
+
+it('preserves the original creator when an administrator updates a daily status correction', function () {
+    $employee = correctionWorkflowEmployee();
+    $creator = correctionWorkflowAdmin();
+    $editor = correctionWorkflowAdmin();
+    $correction = DailyStatusCorrection::create([
+        'employee_id' => $employee->id,
+        'attendance_date' => '2026-12-08',
+        'status' => DailyAttendanceStatus::Absent,
+        'reason' => 'Koreksi awal oleh admin pertama.',
+        'created_by' => $creator->id,
+    ]);
+
+    $this->actingAs($editor)->post(route('admin.rekap-harian.correct'), [
+        'employee_id' => $employee->id,
+        'attendance_date' => '2026-12-08',
+        'status' => DailyAttendanceStatus::Absent->value,
+        'reason' => 'Keterangan koreksi diperbarui oleh admin kedua.',
+    ])->assertRedirect(route('admin.rekap-harian', ['date' => '2026-12-08']));
+
+    expect($correction->fresh()->created_by)->toBe($creator->id);
+});
+
+it('does not replace a rejected overtime request while recording forgotten full-day overtime', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-08 04:00:00', 'UTC'));
+    Notification::fake();
+
+    $admin = correctionWorkflowAdmin();
+    $employee = correctionWorkflowEmployee();
+    $rejected = OvertimeRequest::create([
+        'employee_id' => $employee->id,
+        'session_date' => '2026-12-05',
+        'scheduled_start_at' => Carbon::parse('2026-12-05 09:00:00', 'UTC'),
+        'scheduled_end_at' => Carbon::parse('2026-12-05 12:00:00', 'UTC'),
+        'timezone' => AppTimezone::Wita->value,
+        'state' => OvertimeState::Scheduled,
+        'approval_status' => OvertimeApprovalStatus::Rejected,
+        'decision_note' => 'Jadwal tidak disetujui.',
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.rekap-harian.forgot-full-day'), [
+        'employee_id' => $employee->id,
+        'clock_in_local' => '2026-12-05T08:00',
+        'clock_in_timezone' => AppTimezone::Wita->value,
+        'clock_in_work_type' => WorkType::Office->value,
+        'clock_out_local' => '2026-12-05T18:00',
+        'clock_out_timezone' => AppTimezone::Wita->value,
+        'clock_out_work_type' => WorkType::Office->value,
+        'include_overtime' => true,
+        'overtime_start_local' => '2026-12-05T17:00',
+        'overtime_start_timezone' => AppTimezone::Wita->value,
+        'overtime_start_work_type' => WorkType::Office->value,
+        'reason' => 'Pegawai lupa absen seharian termasuk jam lembur.',
+    ])->assertSessionHasErrors();
+
+    expect($rejected->fresh()->approval_status)->toBe(OvertimeApprovalStatus::Rejected)
+        ->and(AttendanceRecord::query()->where('employee_id', $employee->id)->count())->toBe(0);
 });

@@ -89,13 +89,7 @@ class RecordAttendance
                         $this->fail('form', 'Tidak ada clock-in yang perlu ditutup. Lakukan clock-in terlebih dahulu.');
                     }
 
-                    $latestRecord = $open->sessionEvents()
-                        ->with('approvedCorrection')
-                        ->whereIn('type', [AttendanceType::ClockIn->value, AttendanceType::OvertimeStart->value])
-                        ->orderByDesc('recorded_at')
-                        ->orderByDesc('id')
-                        ->first();
-                    $latestEvent = $latestRecord instanceof AttendanceRecord ? $latestRecord : $open;
+                    $latestEvent = $this->attendanceSessionQuery->latestStartEvent($open);
 
                     $workType ??= $latestEvent->effectiveWorkType();
 
@@ -199,6 +193,17 @@ class RecordAttendance
                 }
 
                 if (
+                    $type === AttendanceType::ClockOut
+                    && $overtime
+                    && $overtime->approval_status === OvertimeApprovalStatus::Rejected
+                    && $overtime->start_record_id === null
+                ) {
+                    $overtime->update([
+                        'state' => OvertimeState::Cancelled,
+                        'clock_out_record_id' => $record->id,
+                        'completed_at' => $now,
+                    ]);
+                } elseif (
                     $type === AttendanceType::ClockOut
                     && $overtime
                     && ($overtime->start_record_id !== null || $overtime->state === OvertimeState::NeedsReview)

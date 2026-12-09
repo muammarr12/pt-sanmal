@@ -1107,7 +1107,7 @@ it('defaults overtime confirmation to the session anchor timezone and work type 
         ->and($overtime->fresh()->timezone)->toBe('Asia/Jakarta');
 });
 
-it('allows clock-out and skips reminder notifications when an overtime request was rejected before starting', function () {
+it('closes rejected overtime on clock-out and skips reminder notifications when it was rejected before starting', function () {
     Storage::fake('local');
     Notification::fake();
 
@@ -1137,7 +1137,8 @@ it('allows clock-out and skips reminder notifications when an overtime request w
 
     expect($clockOut->type)->toBe(AttendanceType::ClockOut)
         ->and($clockOut->session_anchor_id)->toBe($clockIn->id)
-        ->and($overtime->fresh()->clock_out_record_id)->toBeNull();
+        ->and($overtime->fresh()->clock_out_record_id)->toBe($clockOut->id)
+        ->and($overtime->fresh()->state)->toBe(OvertimeState::Cancelled);
 });
 
 it('throws a validation error instead of 404 when confirming overtime start before clocking in', function () {

@@ -8,6 +8,7 @@ use App\Enums\AttendanceRecordSource;
 use App\Enums\AttendanceType;
 use App\Enums\DailyAttendanceStatus;
 use App\Enums\GeoLocationStatus;
+use App\Enums\LeaveRequestStatus;
 use App\Enums\OvertimeApprovalStatus;
 use App\Enums\OvertimeFinalizationSource;
 use App\Enums\OvertimeState;
@@ -18,16 +19,21 @@ use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
+use App\Models\EmploymentPeriod;
+use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Notifications\AttendanceCorrectedNotification;
+use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\AttendanceCorrectionSideEffects;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Support\Attendance\AttendanceSessionTimeline;
 use App\Support\Attendance\TimestampCorrectionRules;
+use App\Support\SafeNotificationSender;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Layanan transaksional terpadu untuk 5 aksi koreksi kehadiran admin.
@@ -38,6 +44,7 @@ class AdminAttendanceCorrectionService
         private readonly TimestampCorrectionRules $timestampCorrectionRules,
         private readonly AttendanceCorrectionSideEffects $correctionSideEffects,
         private readonly DailyAttendanceStatusService $dailyAttendanceStatusService,
+        private readonly AttendanceSessionQuery $attendanceSessionQuery,
     ) {}
 
     /**
@@ -195,11 +202,26 @@ class AdminAttendanceCorrectionService
                     'notes' => 'Input lupa absen (mulai lembur) oleh admin: '.$reason,
                 ]);
 
+                $hasRejectedScheduledOvertime = OvertimeRequest::query()
+                    ->where('employee_id', $lockedEmployee->id)
+                    ->whereNull('clock_in_record_id')
+                    ->whereDate('session_date', $attendanceDate)
+                    ->where('approval_status', OvertimeApprovalStatus::Rejected->value)
+                    ->lockForUpdate()
+                    ->exists();
+
+                if ($hasRejectedScheduledOvertime) {
+                    throw ValidationException::withMessages([
+                        'include_overtime' => 'Pengajuan lembur pada tanggal tersebut sudah ditolak dan tidak dapat disetujui melalui koreksi lupa absen.',
+                    ]);
+                }
+
                 $existingScheduledOvertime = OvertimeRequest::query()
                     ->where('employee_id', $lockedEmployee->id)
                     ->whereNull('clock_in_record_id')
                     ->whereDate('session_date', $attendanceDate)
                     ->where('state', '!=', OvertimeState::Cancelled->value)
+                    ->where('approval_status', '!=', OvertimeApprovalStatus::Rejected->value)
                     ->orderBy('created_at')
                     ->orderBy('id')
                     ->lockForUpdate()
@@ -271,7 +293,7 @@ class AdminAttendanceCorrectionService
             return [$lockedEmployee, $correction];
         });
 
-        $lockedEmployee->user->notify(new AttendanceCorrectedNotification($correction));
+        SafeNotificationSender::send($lockedEmployee->user, new AttendanceCorrectedNotification($correction));
 
         return $correction;
     }
@@ -312,18 +334,7 @@ class AdminAttendanceCorrectionService
 
             abort_if($alreadyHasClockOut, 422, 'Sesi ini sudah memiliki event Clock Out.');
 
-            $latestRecord = AttendanceRecord::query()
-                ->where('session_anchor_id', $lockedAnchor->id)
-                ->whereIn('type', [AttendanceType::ClockIn->value, AttendanceType::OvertimeStart->value])
-                ->with('approvedCorrection')
-                ->get()
-                ->sort(function (AttendanceRecord $left, AttendanceRecord $right): int {
-                    $timeOrder = $left->effectiveRecordedAt() <=> $right->effectiveRecordedAt();
-
-                    return $timeOrder !== 0 ? $timeOrder : $left->id <=> $right->id;
-                })
-                ->last();
-            $latestEvent = $latestRecord instanceof AttendanceRecord ? $latestRecord : $lockedAnchor;
+            $latestEvent = $this->attendanceSessionQuery->latestStartEvent($lockedAnchor);
 
             $clockOutTimezone = filled($input['clock_out_timezone'] ?? null)
                 ? $this->resolveIndonesianTimezone($input['clock_out_timezone'])->value
@@ -410,7 +421,7 @@ class AdminAttendanceCorrectionService
             return [$lockedEmployee, $correction];
         });
 
-        $lockedEmployee->user->notify(new AttendanceCorrectedNotification($correction));
+        SafeNotificationSender::send($lockedEmployee->user, new AttendanceCorrectedNotification($correction));
 
         return $correction;
     }
@@ -539,7 +550,7 @@ class AdminAttendanceCorrectionService
             return [$summary, $freshRecord, $correction];
         });
 
-        $freshRecord->employee->user->notify(new AttendanceCorrectedNotification($correction));
+        SafeNotificationSender::send($freshRecord->employee->user, new AttendanceCorrectedNotification($correction));
 
         return [
             'summary' => $summary,
@@ -622,7 +633,7 @@ class AdminAttendanceCorrectionService
             return [$lockedEmployee, $correction];
         });
 
-        $lockedEmployee->user->notify(new AttendanceCorrectedNotification($correction));
+        SafeNotificationSender::send($lockedEmployee->user, new AttendanceCorrectedNotification($correction));
 
         return $correction;
     }
@@ -643,12 +654,64 @@ class AdminAttendanceCorrectionService
             'Status koreksi harian hanya diperbolehkan untuk Izin, Sakit, Cuti, atau Tidak hadir.',
         );
 
-        [$lockedEmployee, $correction] = DB::transaction(function () use ($actor, $employee, $attendanceDate, $status, $reason): array {
+        $reportingTimezone = (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
+        $correctionDate = Carbon::parse($attendanceDate, $reportingTimezone)->startOfDay();
+
+        if ($correctionDate->gt(Carbon::now($reportingTimezone)->startOfDay())) {
+            throw ValidationException::withMessages([
+                'attendance_date' => 'Tanggal koreksi status tidak boleh berada di masa depan.',
+            ]);
+        }
+
+        [$lockedEmployee, $correction] = DB::transaction(function () use ($actor, $employee, $attendanceDate, $correctionDate, $status, $reason): array {
             $lockedEmployee = $this->lockEmployeeForActor(
                 $actor,
                 $employee->id,
                 'Anda tidak dapat mengoreksi status kehadiran milik sendiri.',
             );
+
+            if ($lockedEmployee->joined_at !== null && $correctionDate->lt($lockedEmployee->joined_at->copy()->startOfDay())) {
+                throw ValidationException::withMessages([
+                    'attendance_date' => 'Tanggal koreksi status tidak boleh sebelum tanggal mulai kerja pegawai.',
+                ]);
+            }
+
+            $hasEmploymentPeriods = EmploymentPeriod::query()
+                ->where('employee_id', $lockedEmployee->id)
+                ->exists();
+
+            if ($hasEmploymentPeriods) {
+                $isWithinEmploymentPeriod = EmploymentPeriod::query()
+                    ->where('employee_id', $lockedEmployee->id)
+                    ->whereDate('started_at', '<=', $correctionDate->toDateString())
+                    ->where(fn ($query) => $query
+                        ->whereNull('ended_at')
+                        ->orWhereDate('ended_at', '>=', $correctionDate->toDateString()))
+                    ->exists();
+
+                if (! $isWithinEmploymentPeriod) {
+                    throw ValidationException::withMessages([
+                        'attendance_date' => 'Tanggal koreksi status berada di luar periode kerja pegawai.',
+                    ]);
+                }
+            }
+
+            if (in_array($status, [DailyAttendanceStatus::Permission, DailyAttendanceStatus::Sick, DailyAttendanceStatus::Leave], true)) {
+                $hasApprovedAttachedLeaveRequest = LeaveRequest::query()
+                    ->where('employee_id', $lockedEmployee->id)
+                    ->where('status', LeaveRequestStatus::Approved)
+                    ->whereNotNull('attachment_path')
+                    ->whereDate('start_date', '<=', $correctionDate->toDateString())
+                    ->whereDate('end_date', '>=', $correctionDate->toDateString())
+                    ->whereHas('leaveType', fn ($query) => $query->where('daily_status', $status->value))
+                    ->exists();
+
+                if (! $hasApprovedAttachedLeaveRequest) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Koreksi Sakit, Cuti, atau Izin memerlukan permohonan berlampiran yang sudah disetujui dan mencakup tanggal tersebut.',
+                    ]);
+                }
+            }
 
             $correction = $this->upsertDailyStatusCorrection(
                 lockedEmployee: $lockedEmployee,
@@ -662,7 +725,7 @@ class AdminAttendanceCorrectionService
             return [$lockedEmployee, $correction];
         });
 
-        $lockedEmployee->user->notify(new AttendanceCorrectedNotification($correction));
+        SafeNotificationSender::send($lockedEmployee->user, new AttendanceCorrectedNotification($correction));
 
         return $correction;
     }
@@ -779,13 +842,13 @@ class AdminAttendanceCorrectionService
         $old = $correction ? [
             'status' => $this->enumValue($correction->status),
             'reason' => $correction->reason,
+            'created_by' => $correction->created_by,
         ] : null;
 
         if ($correction) {
             $correction->update([
                 'status' => $status,
                 'reason' => $reason,
-                'created_by' => $actor->id,
             ]);
         } else {
             $correction = DailyStatusCorrection::create([
@@ -808,6 +871,7 @@ class AdminAttendanceCorrectionService
                 'attendance_date' => $attendanceDate,
                 'status' => $this->enumValue($correction->status),
                 'reason' => $correction->reason,
+                'created_by' => $correction->created_by,
             ],
             userId: $actor->id,
         );

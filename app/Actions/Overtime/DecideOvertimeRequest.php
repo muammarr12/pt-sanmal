@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Notifications\OvertimeScheduleNotification;
+use App\Support\SafeNotificationSender;
 use Illuminate\Support\Facades\DB;
 
 class DecideOvertimeRequest
@@ -97,7 +98,7 @@ class DecideOvertimeRequest
             return $locked;
         });
 
-        $decided->employee->user->notify(new OvertimeScheduleNotification($decided->fresh(), $decision->value));
+        SafeNotificationSender::send($decided->employee->user, new OvertimeScheduleNotification($decided->fresh(), $decision->value));
 
         return $decided;
     }

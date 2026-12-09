@@ -12,6 +12,7 @@ use App\Models\LeaveType;
 use App\Models\User;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -27,6 +28,10 @@ function createEmployeeFor(User $user): Employee
 {
     return Employee::create(['user_id' => $user->id]);
 }
+
+afterEach(function (): void {
+    Carbon::setTestNow();
+});
 
 it('renders responsive admin leave-request cards and status quick filters', function () {
     $admin = createUserWithRole(UserRole::Admin);
@@ -164,12 +169,48 @@ it('rejects invalid sort columns on the employee request Livewire table', functi
         ->assertSet('sortDirection', 'desc');
 });
 
+it('limits leave request dates to thirty days, seven days back, and one year ahead', function () {
+    Storage::fake('local');
+    Carbon::setTestNow(Carbon::parse('2026-12-10 04:00:00', 'UTC'));
+    $user = createUserWithRole(UserRole::Employee);
+    createEmployeeFor($user);
+    $type = LeaveType::create(['code' => 'izin-bounds', 'name' => 'Izin', 'is_active' => true]);
+    $attachment = UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf');
+
+    foreach ([
+        ['2026-12-01', '2026-12-01'],
+        ['2026-12-10', '2027-01-09'],
+        ['2027-12-11', '2027-12-11'],
+        ['2027-12-10', '2028-01-08'],
+    ] as [$startDate, $endDate]) {
+        $this->actingAs($user)->post(route('permohonan.store'), [
+            'leave_type_id' => $type->id,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'reason' => 'Permohonan dengan periode yang perlu divalidasi.',
+            'attachment' => $attachment,
+        ])->assertSessionHasErrors();
+    }
+
+    expect($user->employee->leaveRequests()->count())->toBe(0);
+
+    $this->actingAs($user)->post(route('permohonan.store'), [
+        'leave_type_id' => $type->id,
+        'start_date' => '2026-12-03',
+        'end_date' => '2027-01-01',
+        'reason' => 'Permohonan tepat pada rentang maksimum tiga puluh hari.',
+        'attachment' => UploadedFile::fake()->create('batas.pdf', 100, 'application/pdf'),
+    ])->assertRedirect(route('permohonan.index'));
+
+    expect($user->employee->leaveRequests()->count())->toBe(1);
+});
+
 it('lets an employee submit a leave request for their own profile', function () {
     Storage::fake('local');
     $user = createUserWithRole(UserRole::Employee);
     createEmployeeFor($user);
     $type = LeaveType::create(['code' => 'izin', 'name' => 'Izin', 'is_active' => true]);
-    $today = now(config('sanmal.reporting_timezone'))->startOfMonth()->addDay();
+    $today = now(config('sanmal.reporting_timezone'))->startOfDay();
 
     $response = $this->actingAs($user)->post(route('permohonan.store'), [
         'leave_type_id' => $type->id,

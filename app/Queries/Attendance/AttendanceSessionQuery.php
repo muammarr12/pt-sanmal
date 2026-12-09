@@ -34,6 +34,21 @@ class AttendanceSessionQuery
             ->first();
     }
 
+    /** Return the session start event with the latest approved effective timestamp. */
+    public function latestStartEvent(AttendanceRecord $session): AttendanceRecord
+    {
+        return $session->sessionEvents()
+            ->with('approvedCorrection')
+            ->whereIn('type', [AttendanceType::ClockIn->value, AttendanceType::OvertimeStart->value])
+            ->get()
+            ->sort(function (AttendanceRecord $left, AttendanceRecord $right): int {
+                $timeOrder = $left->effectiveRecordedAt() <=> $right->effectiveRecordedAt();
+
+                return $timeOrder !== 0 ? $timeOrder : $left->id <=> $right->id;
+            })
+            ->last() ?? $session;
+    }
+
     /** Whether the employee has an active session on the given local attendance date. */
     public function hasActiveSession(Employee $employee, string $date): bool
     {

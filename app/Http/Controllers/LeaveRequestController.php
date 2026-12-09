@@ -116,6 +116,37 @@ class LeaveRequestController extends Controller
             'attachment.max' => 'Ukuran lampiran maksimal 1 MB.',
         ]);
 
+        $reportingTimezone = (string) config('sanmal.reporting_timezone');
+        $today = Carbon::now($reportingTimezone)->startOfDay();
+        $startDate = Carbon::parse($validated['start_date'], $reportingTimezone)->startOfDay();
+        $endDate = Carbon::parse($validated['end_date'], $reportingTimezone)->startOfDay();
+
+        if ($startDate->lt($today->copy()->subDays(7))) {
+            throw ValidationException::withMessages([
+                'start_date' => 'Tanggal mulai tidak boleh lebih dari 7 hari sebelum hari ini.',
+            ]);
+        }
+
+        $latestAllowedDate = $today->copy()->addYear();
+
+        if ($startDate->gt($latestAllowedDate)) {
+            throw ValidationException::withMessages([
+                'start_date' => 'Tanggal mulai tidak boleh lebih dari 1 tahun ke depan.',
+            ]);
+        }
+
+        if ($endDate->gt($latestAllowedDate)) {
+            throw ValidationException::withMessages([
+                'end_date' => 'Tanggal selesai tidak boleh lebih dari 1 tahun ke depan.',
+            ]);
+        }
+
+        if ($startDate->diffInDays($endDate) >= 30) {
+            throw ValidationException::withMessages([
+                'end_date' => 'Satu permohonan maksimal mencakup 30 hari.',
+            ]);
+        }
+
         $leaveType = LeaveType::query()
             ->whereKey($validated['leave_type_id'])
             ->where('is_active', true)

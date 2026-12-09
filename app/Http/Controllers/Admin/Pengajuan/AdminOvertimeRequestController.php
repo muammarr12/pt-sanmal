@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\OvertimeRequest;
 use App\Notifications\OvertimeScheduleNotification;
+use App\Support\SafeNotificationSender;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -99,7 +100,7 @@ class AdminOvertimeRequestController extends Controller
             return $locked;
         });
 
-        $updated->employee->user->notify(new OvertimeScheduleNotification($updated->fresh(), 'photo_exception_allowed'));
+        SafeNotificationSender::send($updated->employee->user, new OvertimeScheduleNotification($updated->fresh(), 'photo_exception_allowed'));
 
         return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Pengecualian foto lembur dicatat. Pegawai dapat melanjutkan absensi pulang.');
@@ -154,7 +155,7 @@ class AdminOvertimeRequestController extends Controller
             return $locked;
         });
 
-        $updated->employee->user->notify(new OvertimeScheduleNotification($updated->fresh(), 'actual_confirmed'));
+        SafeNotificationSender::send($updated->employee->user, new OvertimeScheduleNotification($updated->fresh(), 'actual_confirmed'));
 
         return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Waktu aktual lembur berhasil dikonfirmasi dan ditandai selesai.');
@@ -259,7 +260,7 @@ class AdminOvertimeRequestController extends Controller
             return $locked;
         });
 
-        $updated->employee->user->notify(new OvertimeScheduleNotification($updated->fresh(), 'manual_corrected'));
+        SafeNotificationSender::send($updated->employee->user, new OvertimeScheduleNotification($updated->fresh(), 'manual_corrected'));
 
         return redirect()->route('admin.lembur.show', $overtimeRequest)
             ->with('status', 'Koreksi jam lembur berhasil disimpan dan dicatat dalam audit log.');
