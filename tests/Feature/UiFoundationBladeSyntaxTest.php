@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Blade;
 it('compiles every blade view changed by ui foundation standardization into valid php', function () {
     $paths = [
         'components/admin/attendance/daily-employee-card.blade.php',
+        'components/admin/attendance/rekap-daily-panel.blade.php',
+        'components/admin/attendance/rekap-daily-review-queue.blade.php',
+        'components/admin/attendance/rekap-monthly-panel.blade.php',
         'components/admin/attendance-filters.blade.php',
         'components/admin/empty-state.blade.php',
         'components/attendance/calendar.blade.php',
@@ -16,6 +19,7 @@ it('compiles every blade view changed by ui foundation standardization into vali
         'components/ui/notification-dropdown.blade.php',
         'components/ui/page.blade.php',
         'components/ui/photo-preview.blade.php',
+        'components/ui/segmented-tabs.blade.php',
         'pages/admin/audit-log/index.blade.php',
         'pages/admin/pegawai/create.blade.php',
         'pages/admin/pegawai/edit.blade.php',
@@ -59,7 +63,7 @@ BLADE;
 });
 
 it('keeps daily attendance disclosure labels outside Alpine expression interpolation', function () {
-    $dailyAttendance = file_get_contents(resource_path('views/pages/admin/⚡rekap-harian.blade.php'));
+    $dailyAttendance = file_get_contents(resource_path('views/components/admin/attendance/rekap-daily-panel.blade.php'));
 
     expect($dailyAttendance)
         ->toContain("__('Lihat aktivitas :name'")

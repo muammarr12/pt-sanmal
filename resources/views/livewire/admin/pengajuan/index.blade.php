@@ -18,59 +18,35 @@
 
     <x-admin.flash-message />
 
-    {{-- Navigasi Tab Utama --}}
-    <div
-        class="flex w-full min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain shadow-[inset_0_-1px_0_0_var(--sanmal-border)] dark:shadow-[inset_0_-1px_0_0_var(--sanmal-border-dark)] no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:gap-4"
-        role="tablist"
-        aria-label="{{ __('Pilih jenis pengajuan') }}"
-        x-data="{
-            scrollTabIntoView(el) {
-                if (!el) return;
-                const left = el.offsetLeft - this.$el.offsetLeft;
-                const right = left + el.offsetWidth;
-                if (left < this.$el.scrollLeft || right > this.$el.scrollLeft + this.$el.clientWidth) {
-                    this.$el.scrollTo({ left: Math.max(0, left - 16), behavior: 'smooth' });
-                }
-            }
-        }"
-        x-init="$nextTick(() => scrollTabIntoView($el.querySelector('[aria-selected=true]')))"
-    >
-        @php
-            $tabs = [
-                'permohonan' => __('Permohonan Cuti/Izin/Sakit'),
-                'lembur' => __('Lembur'),
-                'reset-password' => __('Permintaan Reset Kata Sandi'),
-            ];
-        @endphp
-
-        @foreach ($tabs as $tabKey => $tabLabel)
-            @php
-                $isActive = $this->tab === $tabKey;
-                $pendingCount = $this->tabCounts[$tabKey] ?? 0;
-            @endphp
-            <button
-                type="button"
-                wire:click="setTab('{{ $tabKey }}')"
-                x-on:click="scrollTabIntoView($el)"
-                role="tab"
-                aria-selected="{{ $isActive ? 'true' : 'false' }}"
-                class="{{ $isActive
-                    ? 'border-b-2 border-sanmal-brand-blue text-sanmal-brand-blue dark:border-[var(--color-sanmal-brand-blue-light)] dark:text-[var(--color-sanmal-brand-blue-light)]'
-                    : 'border-b-2 border-transparent text-sanmal-text-secondary hover:text-[var(--sanmal-text-primary)] hover:border-sanmal-border dark:hover:border-sanmal-border-dark' }}
-                    min-h-11 shrink-0 px-3 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sanmal-focus)] focus-visible:rounded-md sm:px-3.5"
-            >
-                <span>{{ $tabLabel }}</span>
-                @if ($pendingCount > 0)
-                    <span class="{{ $isActive
-                        ? 'bg-sanmal-brand-blue/10 text-sanmal-brand-blue dark:bg-[var(--color-sanmal-brand-blue-light)]/15 dark:text-[var(--color-sanmal-brand-blue-light)]'
-                        : 'bg-sanmal-warning-surface text-[var(--sanmal-warning-text)]' }}
-                        inline-flex min-w-5 items-center justify-center rounded px-1.5 py-0.5 text-xs font-semibold sanmal-numeric">
-                        {{ number_format($pendingCount) }}
-                    </span>
-                @endif
-            </button>
-        @endforeach
-    </div>
+    {{-- Navigasi Tab Utama (Segmented Tabs v2) --}}
+    <x-ui.segmented-tabs
+        :nav-label="__('Navigasi kategori pengajuan')"
+        :tablist-label="__('Pilih jenis pengajuan')"
+        :active-tab="$this->tab"
+        :tabs="[
+            [
+                'key' => 'permohonan',
+                'label' => __('Permohonan Cuti/Izin/Sakit'),
+                'icon' => 'document-text',
+                'count' => $this->tabCounts['permohonan'] ?? 0,
+                'wireClick' => 'setTab(\'permohonan\')',
+            ],
+            [
+                'key' => 'lembur',
+                'label' => __('Lembur'),
+                'icon' => 'bolt',
+                'count' => $this->tabCounts['lembur'] ?? 0,
+                'wireClick' => 'setTab(\'lembur\')',
+            ],
+            [
+                'key' => 'reset-password',
+                'label' => __('Permintaan Reset Kata Sandi'),
+                'icon' => 'key',
+                'count' => $this->tabCounts['reset-password'] ?? 0,
+                'wireClick' => 'setTab(\'reset-password\')',
+            ],
+        ]"
+    />
 
     {{-- Ringkasan Metrik --}}
     <section aria-label="{{ __('Ringkasan pengajuan') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
