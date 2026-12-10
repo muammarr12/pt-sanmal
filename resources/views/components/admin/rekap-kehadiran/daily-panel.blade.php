@@ -146,7 +146,7 @@
             class="transition-opacity duration-150 motion-reduce:transition-none"
         >
             @if ($isMonthlyReviewActive)
-                <x-admin.attendance.rekap-daily-review-queue
+                <x-admin.rekap-kehadiran.daily-review-queue
                     :items="$monthlyQueueItems"
                     :active-month-label="$activeMonthLabel"
                     :search="$search"
@@ -246,7 +246,7 @@
                                     <td class="px-3 last:!pe-5 py-3.5 text-right">
                                         <div class="flex items-center justify-end gap-1">
                                             @if ($employee->user_id !== auth()->id())
-                                                <x-admin.attendance.contextual-correction-modal
+                                                <x-admin.rekap-kehadiran.contextual-correction-modal
                                                     :employee="$employee"
                                                     :daily="$daily"
                                                     :date="$date"
@@ -281,7 +281,7 @@
                                     class="bg-sanmal-surface-secondary/60 dark:bg-sanmal-surface-secondary-dark/45"
                                 >
                                     <td colspan="7" class="px-5 py-4">
-                                        <x-admin.attendance.row-detail-panel
+                                        <x-admin.rekap-kehadiran.row-detail-panel
                                             :employee="$employee"
                                             :daily="$daily"
                                             :activity="$row['activity']"
@@ -322,7 +322,7 @@
         class="transition-opacity duration-150 motion-reduce:transition-none lg:hidden"
     >
         @if ($isMonthlyReviewActive)
-            <x-admin.attendance.rekap-daily-review-queue
+            <x-admin.rekap-kehadiran.daily-review-queue
                 :items="$monthlyQueueItems"
                 :active-month-label="$activeMonthLabel"
                 :search="$search"
@@ -414,7 +414,7 @@
                                     <span x-cloak x-show="expanded">{{ __('Tutup aktivitas') }}</span>
                                 </x-ui.button>
                                 @if ($employee->user_id !== auth()->id())
-                                    <x-admin.attendance.contextual-correction-modal
+                                    <x-admin.rekap-kehadiran.contextual-correction-modal
                                         :employee="$employee"
                                         :daily="$daily"
                                         :date="$date"
@@ -434,7 +434,7 @@
                             x-show="expanded"
                             class="mt-4 border-t border-sanmal-border pt-4"
                         >
-                            <x-admin.attendance.row-detail-panel
+                            <x-admin.rekap-kehadiran.row-detail-panel
                                 :employee="$employee"
                                 :daily="$daily"
                                 :activity="$row['activity']"

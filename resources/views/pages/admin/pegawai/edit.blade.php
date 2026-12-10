@@ -1,6 +1,6 @@
 <x-layouts::app :title="__('Ubah Akun')">
     <x-ui.page max-width="4xl" class="pb-[env(safe-area-inset-bottom,0px)] lg:pb-0">
-        <x-admin.page-header
+        <x-admin.shared.page-header
             :title="__('Ubah akun pegawai')"
             :description="$employee->user->email"
         >
@@ -12,9 +12,9 @@
                     {{ __('Daftar akun') }}
                 </x-ui.button>
             </div>
-        </x-admin.page-header>
+        </x-admin.shared.page-header>
 
-        <x-admin.flash-message />
+        <x-admin.shared.flash-message />
 
         <div
             class="space-y-5 sm:space-y-6"
@@ -53,7 +53,7 @@
                             </div>
                         </div>
 
-                        <x-admin.employee-status-badge :user="$employee->user" long class="self-start sm:self-center" />
+                        <x-admin.pegawai.status-badge :user="$employee->user" long class="self-start sm:self-center" />
                     </div>
 
                     <dl class="grid grid-cols-1 gap-3 rounded-lg bg-sanmal-surface-secondary/50 p-3.5 text-sm dark:bg-sanmal-surface-secondary-dark/45 min-[420px]:grid-cols-2 sm:grid-cols-3">
@@ -236,148 +236,7 @@
                 </form>
             </x-ui.card>
 
-            @if ($employee->user->is_active && $employee->user->must_change_password)
-                @php
-                    $credential = $employee->user->accountCredential;
-                    $activation = $employee->user->accountActivation;
-                    $passwordExpired = $credential?->isExpired() ?? true;
-                    $fmtDate = fn ($date) => \App\Support\DisplayDateTime::dateTime($date);
-                @endphp
-
-                <x-ui.card id="kredensial" padding="p-5 sm:p-6" class="scroll-mt-20">
-                    <section
-                        aria-labelledby="credential-heading"
-                        class="space-y-4"
-                        x-data="temporaryPasswordCopy({
-                            url: @js(route('admin.pegawai.temporary-password', $employee)),
-                            csrf: @js(csrf_token()),
-                        })"
-                        x-bind:aria-busy="copying"
-                    >
-                        <div class="border-b border-sanmal-border pb-4 dark:border-sanmal-border-dark/60">
-                            <h2 id="credential-heading" class="text-base font-semibold text-[var(--sanmal-text-primary)]">
-                                {{ __('Kredensial awal pegawai') }}
-                            </h2>
-                            <p class="mt-1 text-sm text-[var(--sanmal-text-muted)]">
-                                {{ __('Jika email tidak diterima, sampaikan kata sandi sementara lewat saluran yang aman. Pegawai wajib menggantinya saat aktivasi.') }}
-                            </p>
-                        </div>
-
-                        <div class="grid gap-4 lg:grid-cols-2">
-                            {{-- Panel 1: Tautan aktivasi --}}
-                            <div class="flex flex-col justify-between gap-4 rounded-lg border border-sanmal-border p-4 dark:border-sanmal-border-dark/60">
-                                <div class="min-w-0 space-y-1.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">{{ __('Tautan aktivasi') }}</p>
-                                        @if ($activation?->consumed_at)
-                                            <x-ui.badge color="green">{{ __('Sudah digunakan') }}</x-ui.badge>
-                                        @elseif ($activation?->isUsable())
-                                            <x-ui.badge color="green">{{ __('Terkirim') }}</x-ui.badge>
-                                        @else
-                                            <x-ui.badge color="red">{{ __('Kedaluwarsa') }}</x-ui.badge>
-                                        @endif
-                                    </div>
-                                    <p class="text-xs leading-relaxed text-[var(--sanmal-text-muted)]">
-                                        @if ($activation?->isUsable())
-                                            {{ __('Dikirim ke :email · berlaku sampai', ['email' => $employee->user->email]) }}
-                                            <time class="sanmal-numeric font-medium" datetime="{{ $activation->expires_at->toIso8601String() }}">{{ $fmtDate($activation->expires_at) }}</time>
-                                        @elseif ($activation?->consumed_at)
-                                            {{ __('Pegawai sudah membuka tautan ini.') }}
-                                        @else
-                                            {{ __('Kirim ulang untuk membuat tautan baru. Tautan lama otomatis tidak berlaku.') }}
-                                        @endif
-                                    </p>
-                                </div>
-
-                                <form method="POST" action="{{ route('admin.pegawai.resend-activation', $employee) }}">
-                                    @csrf
-                                    <x-ui.button type="submit" size="sm" variant="outline" class="w-full justify-center sm:w-auto">
-                                        {{ __('Kirim ulang tautan') }}
-                                    </x-ui.button>
-                                </form>
-                            </div>
-
-                            {{-- Panel 2: Password sementara --}}
-                            @if ($credential)
-                                <div class="space-y-3 rounded-lg border border-sanmal-border p-4 dark:border-sanmal-border-dark/60">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <label for="temporary-password-mask" class="text-sm font-medium text-[var(--sanmal-text-primary)]">
-                                            {{ __('Kata sandi sementara') }}
-                                        </label>
-                                        @if ($passwordExpired)
-                                            <x-ui.badge color="red">{{ __('Kedaluwarsa') }}</x-ui.badge>
-                                        @else
-                                            <x-ui.badge color="green">{{ __('Berlaku') }}</x-ui.badge>
-                                        @endif
-                                    </div>
-
-                                    {{-- Selalu bullet tetap. JANGAN render password asli di sini. --}}
-                                    <output
-                                        id="temporary-password-mask"
-                                        class="flex h-11 w-full items-center rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary px-3 font-mono text-sm tracking-widest dark:bg-sanmal-surface-inset-dark {{ $passwordExpired ? 'text-[var(--sanmal-text-muted)] line-through' : 'text-[var(--sanmal-text-primary)]' }}"
-                                    >••••••••</output>
-
-                                    {{-- Hanya tampil jika clipboard gagal --}}
-                                    <input
-                                        type="text"
-                                        x-ref="manualPassword"
-                                        x-show="fallbackPassword"
-                                        x-cloak
-                                        readonly
-                                        x-bind:value="fallbackPassword"
-                                        aria-label="{{ __('Kata sandi sementara (salin manual)') }}"
-                                        class="h-11 w-full rounded-lg border border-[var(--sanmal-control-border)] bg-sanmal-surface-primary px-3 font-mono text-sm dark:bg-sanmal-surface-inset-dark"
-                                    />
-
-                                    <p class="text-xs text-[var(--sanmal-text-muted)]">
-                                        @if ($passwordExpired)
-                                            {{ __('Sudah kedaluwarsa. Buat kata sandi baru dan kirim tautan aktivasi baru.') }}
-                                        @else
-                                            {{ __('Berlaku sampai') }}
-                                            <time class="sanmal-numeric font-medium" datetime="{{ $credential->temporary_password_expires_at->toIso8601String() }}">{{ $fmtDate($credential->temporary_password_expires_at) }}</time>
-                                        @endif
-                                    </p>
-
-                                    <div class="flex flex-col gap-2 sm:flex-row">
-                                        @unless ($passwordExpired)
-                                            <x-ui.button
-                                                type="button"
-                                                size="sm"
-                                                variant="primary"
-                                                icon="clipboard-document"
-                                                class="w-full justify-center sm:w-auto"
-                                                x-on:click="copyTemporaryPassword()"
-                                                x-bind:disabled="copying"
-                                            >
-                                                <span x-text="copied ? 'Tersalin' : 'Salin kata sandi'">{{ __('Salin kata sandi') }}</span>
-                                            </x-ui.button>
-                                        @endunless
-
-                                        <x-ui.button
-                                            type="button"
-                                            size="sm"
-                                            :variant="$passwordExpired ? 'primary' : 'outline'"
-                                            class="w-full justify-center sm:w-auto"
-                                            x-on:click="rotateConfirmOpen = true"
-                                        >
-                                            {{ $passwordExpired ? __('Buat kata sandi baru') : __('Rotasi kata sandi') }}
-                                        </x-ui.button>
-                                    </div>
-
-                                    <p
-                                        x-cloak
-                                        x-show="message"
-                                        x-text="message"
-                                        class="text-xs text-[var(--sanmal-text-secondary)]"
-                                        role="status"
-                                        aria-live="polite"
-                                    ></p>
-                                </div>
-                            @endif
-                        </div>
-                    </section>
-                </x-ui.card>
-            @endif
+            <x-admin.pegawai.activation-panel :employee="$employee" variant="card" />
 
             <x-ui.modal
                 id="save-employee-changes-dialog"
@@ -402,36 +261,7 @@
                 </x-slot:actions>
             </x-ui.modal>
 
-            @if ($employee->user->is_active && $employee->user->must_change_password && $employee->user->accountCredential)
-                <x-ui.modal
-                    id="rotate-temporary-password-dialog"
-                    :title="__('Konfirmasi rotasi kata sandi')"
-                    model="rotateConfirmOpen"
-                    max-width="max-w-lg"
-                    describedby="rotate-temporary-password-description"
-                >
-                    <div class="space-y-3">
-                        <p id="rotate-temporary-password-description" class="text-sm text-[var(--sanmal-text-secondary)]">
-                            {{ __('Kata sandi sementara yang lama akan langsung tidak berlaku. Kata sandi baru akan dibuat dan tautan aktivasi baru dikirim ke email pegawai.') }}
-                        </p>
-                        <p class="text-sm font-medium text-[var(--sanmal-text-primary)]">
-                            {{ __('Pastikan Anda siap menyampaikan kata sandi baru melalui saluran yang aman jika email tidak diterima.') }}
-                        </p>
-                    </div>
-
-                    <x-slot:actions>
-                        <x-ui.button type="button" size="sm" variant="outline" class="w-full sm:w-auto" x-on:click="rotateConfirmOpen = false">
-                            {{ __('Batal') }}
-                        </x-ui.button>
-                        <form method="POST" action="{{ route('admin.pegawai.rotate-temporary-password', $employee) }}">
-                            @csrf
-                            <x-ui.button type="submit" size="sm" variant="primary" class="w-full sm:w-auto">
-                                {{ __('Rotasi kata sandi') }}
-                            </x-ui.button>
-                        </form>
-                    </x-slot:actions>
-                </x-ui.modal>
-            @endif
+            <x-admin.pegawai.rotate-password-modal :employee="$employee" />
         </div>
     </x-ui.page>
 </x-layouts::app>

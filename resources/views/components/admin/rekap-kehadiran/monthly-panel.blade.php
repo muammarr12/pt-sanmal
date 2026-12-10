@@ -219,7 +219,7 @@
                                     <td class="px-3 last:!pe-5 py-3.5 text-right">
                                         <div class="flex items-center justify-end gap-1">
                                             @if ($selectedEmployee->user_id !== auth()->id())
-                                                <x-admin.attendance.contextual-correction-modal
+                                                <x-admin.rekap-kehadiran.contextual-correction-modal
                                                     :employee="$selectedEmployee"
                                                     :daily="$daily"
                                                     :date="$rowDate"
@@ -249,7 +249,7 @@
                                 </tr>
                                 <tr x-cloak x-show="expanded" class="bg-sanmal-surface-secondary/60 dark:bg-sanmal-surface-secondary-dark/45">
                                     <td colspan="6" class="px-5 py-4">
-                                        <x-admin.attendance.row-detail-panel
+                                        <x-admin.rekap-kehadiran.row-detail-panel
                                             :employee="$selectedEmployee"
                                             :daily="$daily"
                                             :activity="$mRow['activity']"
@@ -328,7 +328,7 @@
                                 <span x-cloak x-show="expanded">{{ __('Tutup detail') }}</span>
                             </x-ui.button>
                             @if ($selectedEmployee->user_id !== auth()->id())
-                                <x-admin.attendance.contextual-correction-modal
+                                <x-admin.rekap-kehadiran.contextual-correction-modal
                                     :employee="$selectedEmployee"
                                     :daily="$daily"
                                     :date="$rowDate"
@@ -345,7 +345,7 @@
                     </div>
 
                     <div x-cloak x-show="expanded" class="mt-4 border-t border-sanmal-border pt-4">
-                        <x-admin.attendance.row-detail-panel
+                        <x-admin.rekap-kehadiran.row-detail-panel
                             :employee="$selectedEmployee"
                             :daily="$daily"
                             :activity="$mRow['activity']"

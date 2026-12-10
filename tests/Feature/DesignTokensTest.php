@@ -60,7 +60,8 @@ test('text links use dedicated theme-aware semantic tokens and visible focus', f
 
 test('decorative dashboard section icons use theme-aware neutral tokens', function () {
     $css = file_get_contents(resource_path('css/app.css'));
-    $dashboard = file_get_contents(resource_path('views/pages/dashboard.blade.php'));
+    $dashboard = file_get_contents(resource_path('views/components/admin/dashboard/overview.blade.php'))
+        ."\n".file_get_contents(resource_path('views/components/employee/dashboard/overview.blade.php'));
 
     expect($css)->toContain('--sanmal-icon-neutral: #526579;');
     expect($css)->toContain('--sanmal-icon-surface: #eaf0f6;');
@@ -152,7 +153,8 @@ test('button variants expose a distinct pressed state without enabling disabled 
 });
 
 test('informational dashboard icons use neutral tokens while status and action icons keep semantic colors', function () {
-    $dashboard = file_get_contents(resource_path('views/pages/dashboard.blade.php'));
+    $dashboard = file_get_contents(resource_path('views/components/admin/dashboard/overview.blade.php'))
+        ."\n".file_get_contents(resource_path('views/components/employee/dashboard/overview.blade.php'));
 
     expect(substr_count($dashboard, 'bg-sanmal-icon-surface text-sanmal-icon-neutral'))->toBe(6);
     expect($dashboard)->toContain('bg-sanmal-warning-surface text-sanmal-warning-text');

@@ -3,12 +3,14 @@
 it('uses semantic color utilities for audited shared and workflow views', function () {
     $paths = [
         'resources/views/components/auth-session-status.blade.php',
-        'resources/views/components/dashboard/stat-card.blade.php',
         'resources/views/components/ui/metadata-item.blade.php',
         'resources/views/components/ui/photo-preview.blade.php',
         'resources/views/pages/auth/forgot-password.blade.php',
         'resources/views/layouts/app/sidebar.blade.php',
         'resources/views/layouts/app.blade.php',
+        'resources/views/components/admin/pengajuan/overtime-action-modals.blade.php',
+        'resources/views/components/admin/pengajuan/overtime-details-card.blade.php',
+        'resources/views/components/admin/pengajuan/overtime-summary-card.blade.php',
         'resources/views/pages/admin/pengajuan/show/lembur.blade.php',
         'resources/views/pages/employee/riwayat-absensi/index.blade.php',
         'resources/views/pages/employee/permohonan/index.blade.php',

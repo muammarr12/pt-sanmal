@@ -548,7 +548,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
 
 <section class="w-full" wire:poll.visible.60s>
     <x-ui.page gap="4">
-        <x-admin.page-header
+        <x-admin.shared.page-header
             :title="__('Rekap Kehadiran')"
             :description="__('Rekap kehadiran, bukti absensi, dan koreksi admin untuk keperluan payroll.')"
             :mobile-actions-inline="true"
@@ -565,9 +565,9 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     :allow-async="true"
                 />
             </div>
-        </x-admin.page-header>
+        </x-admin.shared.page-header>
 
-        <x-admin.flash-message />
+        <x-admin.shared.flash-message />
 
         {{-- Mode Switcher Segmented Tabs (v2) --}}
         <x-ui.segmented-tabs
@@ -599,7 +599,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
             class="sanmal-panel-enter transition-opacity duration-150 motion-reduce:transition-none"
         >
             @if ($mode === 'daily')
-                <x-admin.attendance.rekap-daily-panel
+                <x-admin.rekap-kehadiran.daily-panel
                     :report="$this->report"
                     :rows="$this->rows"
                     :filter-options="$this->filterOptions"
@@ -613,7 +613,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     :timezone="self::TIMEZONE"
                 />
             @else
-                <x-admin.attendance.rekap-monthly-panel
+                <x-admin.rekap-kehadiran.monthly-panel
                     :selected-employee="$this->selectedMonthlyEmployee"
                     :monthly-report="$this->monthlyReport"
                     :employees="$this->employees"

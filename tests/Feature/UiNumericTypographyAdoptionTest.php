@@ -2,11 +2,11 @@
 
 it('uses the shared IBM Plex Sans numeric treatment across representative page families', function () {
     $numericOwners = [
-        'resources/views/components/dashboard/stat-card.blade.php',
+        'resources/views/components/admin/dashboard/operational-hero.blade.php',
         'resources/views/components/attendance/time-summary.blade.php',
-        'resources/views/pages/dashboard.blade.php',
+        'resources/views/components/employee/dashboard/overview.blade.php',
         'resources/views/pages/admin/pegawai/index.blade.php',
-        'resources/views/components/admin/attendance/daily-employee-card.blade.php',
+        'resources/views/components/admin/rekap-kehadiran/daily-review-queue.blade.php',
         'resources/views/pages/employee/riwayat-absensi/index.blade.php',
     ];
 

@@ -79,7 +79,7 @@
                                 </button>
                             </flux:modal.trigger>
 
-                            <x-admin.attendance.selfie-lightbox-modal
+                            <x-admin.rekap-kehadiran.selfie-lightbox-modal
                                 :record="$event"
                                 :employee-name="$employeeName"
                                 :modal-name="$lightboxName"

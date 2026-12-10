@@ -12,6 +12,7 @@ use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
 use App\Support\DisplayDateTime;
+use App\Support\IndonesianDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
@@ -160,11 +161,28 @@ test('employee dashboard uses reporting timezone for today heading', function ()
     }
 });
 
-test('admin date calendar filter renders Indonesian weekday and month labels even when app locale is english', function () {
+test('IndonesianDate and attendance calendar render Indonesian weekday and month labels even when app locale is english', function () {
     app()->setLocale('en');
 
     try {
-        $html = Blade::render('<x-admin.date-calendar-filter date="2026-12-07" />');
+        $selected = Carbon::parse('2026-12-07');
+        $monthLabel = IndonesianDate::format($selected, 'F Y');
+        $weekdayLabel = IndonesianDate::format($selected, 'D');
+
+        $html = Blade::render(
+            '<x-attendance.calendar :week-days="$weekDays" :selected-date="$selectedDate" :selected-month-label="$monthLabel" :calendar-month-label="$monthLabel" :today-date="$selectedDate" />',
+            [
+                'weekDays' => [[
+                    'date' => '2026-12-07',
+                    'label' => $weekdayLabel,
+                    'day' => '7',
+                    'today' => true,
+                    'indicator' => null,
+                ]],
+                'selectedDate' => '2026-12-07',
+                'monthLabel' => $monthLabel,
+            ],
+        );
 
         expect($html)->toContain('Desember 2026')
             ->and($html)->toContain('Sen')

@@ -40,7 +40,7 @@ it('renders a reusable empty state as a table row when colspan is provided', fun
 });
 
 it('keeps the Admin empty state component compatible with its existing API', function () {
-    $this->blade('<x-admin.empty-state message="Tidak ada pegawai." />')
+    $this->blade('<x-admin.shared.empty-state message="Tidak ada pegawai." />')
         ->assertSee('Tidak ada pegawai.');
 });
 

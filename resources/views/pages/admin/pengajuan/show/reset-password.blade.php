@@ -15,7 +15,7 @@
             </x-ui.button>
         </x-ui.page-header>
 
-        <x-admin.flash-message />
+        <x-admin.shared.flash-message />
 
         <x-ui.card padding="p-5 sm:p-6" class="space-y-5">
             <h2 class="font-semibold text-[var(--sanmal-text-primary)]">{{ __('Rincian permintaan') }}</h2>

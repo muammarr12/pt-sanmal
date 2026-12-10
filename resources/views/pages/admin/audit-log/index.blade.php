@@ -1,6 +1,6 @@
 <x-layouts::app :title="__('Audit Log')">
     <x-ui.page gap="4">
-        <x-admin.page-header
+        <x-admin.shared.page-header
             :title="__('Audit Log')"
             :description="__('Riwayat tindakan administratif. Catatan audit bersifat hanya-baca.')"
         >
@@ -25,16 +25,16 @@
                 :warning="__('Batas maksimum 10.000 baris per file ekspor.')"
                 modal-id="admin-audit-log-export-dialog"
             />
-        </x-admin.page-header>
+        </x-admin.shared.page-header>
 
-        <x-admin.flash-message />
+        <x-admin.shared.flash-message />
 
         @php
             $activeFilterCount = (int) request()->filled('action') + (int) request()->filled('from') + (int) request()->filled('to');
             $activeFilterSummary = $activeFilterCount.' aktif';
         @endphp
 
-        <x-admin.filter-panel :collapsible="true" title="Filter audit log" :summary="$activeFilterSummary">
+        <x-admin.shared.filter-panel :collapsible="true" title="Filter audit log" :summary="$activeFilterSummary">
             <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,1.2fr)_auto]">
                 <div class="min-w-0">
                     <x-ui.input
@@ -61,7 +61,7 @@
                     {{ __('Filter') }}
                 </x-ui.button>
             </form>
-        </x-admin.filter-panel>
+        </x-admin.shared.filter-panel>
 
         <x-ui.card padding="p-0" class="overflow-hidden hidden md:block">
             <div

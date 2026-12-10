@@ -34,7 +34,7 @@ it('supports page width and spacing presets for role-specific layouts', function
 });
 
 it('uses the shared semantic focus treatment for the collapsible admin filter control', function () {
-    $this->blade('<x-admin.filter-panel collapsible><p>Filter fields</p></x-admin.filter-panel>')
+    $this->blade('<x-admin.shared.filter-panel collapsible><p>Filter fields</p></x-admin.shared.filter-panel>')
         ->assertSee('sanmal-button-ghost', false)
         ->assertSee('Filter fields');
 

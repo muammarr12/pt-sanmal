@@ -4,16 +4,36 @@ use Illuminate\Support\Facades\Blade;
 
 it('compiles every blade view changed by ui foundation standardization into valid php', function () {
     $paths = [
-        'components/admin/attendance/daily-employee-card.blade.php',
-        'components/admin/attendance/rekap-daily-panel.blade.php',
-        'components/admin/attendance/rekap-daily-review-queue.blade.php',
-        'components/admin/attendance/rekap-monthly-panel.blade.php',
-        'components/admin/attendance-filters.blade.php',
-        'components/admin/empty-state.blade.php',
+        'components/admin/dashboard/action-queue.blade.php',
+        'components/admin/dashboard/operational-hero.blade.php',
+        'components/admin/dashboard/overview.blade.php',
+        'components/admin/pegawai/activation-panel.blade.php',
+        'components/admin/pegawai/detail-card.blade.php',
+        'components/admin/pegawai/directory-table.blade.php',
+        'components/admin/pegawai/mobile-cards.blade.php',
+        'components/admin/pegawai/rotate-password-modal.blade.php',
+        'components/admin/pegawai/status-badge.blade.php',
+        'components/admin/pegawai/temporary-password-card.blade.php',
+        'components/admin/pengajuan/filter-toolbar.blade.php',
+        'components/admin/pengajuan/list-table.blade.php',
+        'components/admin/pengajuan/mobile-cards.blade.php',
+        'components/admin/pengajuan/overtime-action-modals.blade.php',
+        'components/admin/pengajuan/overtime-details-card.blade.php',
+        'components/admin/pengajuan/overtime-summary-card.blade.php',
+        'components/admin/pengajuan/status-badge.blade.php',
+        'components/admin/rekap-kehadiran/contextual-correction-modal.blade.php',
+        'components/admin/rekap-kehadiran/daily-panel.blade.php',
+        'components/admin/rekap-kehadiran/daily-review-queue.blade.php',
+        'components/admin/rekap-kehadiran/monthly-panel.blade.php',
+        'components/admin/rekap-kehadiran/row-detail-panel.blade.php',
+        'components/admin/rekap-kehadiran/selfie-lightbox-modal.blade.php',
+        'components/admin/shared/empty-state.blade.php',
+        'components/admin/shared/filter-panel.blade.php',
+        'components/admin/shared/flash-message.blade.php',
+        'components/admin/shared/page-header.blade.php',
         'components/attendance/calendar.blade.php',
         'components/attendance/time-summary.blade.php',
-        'components/dashboard/action-card.blade.php',
-        'components/dashboard/stat-card.blade.php',
+        'components/employee/dashboard/overview.blade.php',
         'components/ui/date-picker.blade.php',
         'components/ui/filter-toggle.blade.php',
         'components/ui/notification-dropdown.blade.php',
@@ -24,6 +44,7 @@ it('compiles every blade view changed by ui foundation standardization into vali
         'pages/admin/pegawai/create.blade.php',
         'pages/admin/pegawai/edit.blade.php',
         'pages/admin/pegawai/index.blade.php',
+        'pages/admin/pegawai/show.blade.php',
         'pages/admin/pengajuan/show/permohonan.blade.php',
         'pages/admin/pengajuan/show/lembur.blade.php',
         'pages/admin/pengajuan/show/reset-password.blade.php',
@@ -63,7 +84,7 @@ BLADE;
 });
 
 it('keeps daily attendance disclosure labels outside Alpine expression interpolation', function () {
-    $dailyAttendance = file_get_contents(resource_path('views/components/admin/attendance/rekap-daily-panel.blade.php'));
+    $dailyAttendance = file_get_contents(resource_path('views/components/admin/rekap-kehadiran/daily-panel.blade.php'));
 
     expect($dailyAttendance)
         ->toContain("__('Lihat aktivitas :name'")

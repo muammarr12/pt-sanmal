@@ -1,15 +1,15 @@
 <x-layouts::app :title="__('Tambah Akun')">
     <x-ui.page max-width="3xl" class="pb-[env(safe-area-inset-bottom,0px)] lg:pb-0">
-        <x-admin.page-header
+        <x-admin.shared.page-header
             :title="__('Tambah Akun')"
             :description="__('Buat akun login sekaligus data kepegawaiannya.')"
         >
             <x-ui.button href="{{ route('admin.pegawai.index') }}" variant="outline" size="base" icon="arrow-left" class="w-full justify-center sm:w-auto">
                 {{ __('Kembali ke Daftar Akun') }}
             </x-ui.button>
-        </x-admin.page-header>
+        </x-admin.shared.page-header>
 
-        <x-admin.flash-message />
+        <x-admin.shared.flash-message />
 
         <x-ui.card padding="p-5 sm:p-6" class="overflow-hidden">
             <form
