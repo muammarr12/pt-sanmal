@@ -36,7 +36,7 @@ it('returns Excel file download for employee attendance history export under 10,
     $response->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 
-it('caps employee attendance history export at 10,000 rows', function () {
+it('rejects employee attendance history export when the range exceeds 366 days', function () {
     $user = User::factory()->create();
     $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
 
@@ -45,28 +45,17 @@ it('caps employee attendance history export at 10,000 rows', function () {
         'joined_at' => '2026-10-01',
     ]);
 
-    // Seed 10,002 clock-in records on consecutive days to exceed 10k row cap
     $from = Carbon::parse('2026-11-01');
-    $to = $from->copy()->addDays(10001);
-    $date = $from->copy();
-    $records = [];
-    for ($i = 0; $i < 10002; $i++) {
-        $records[] = [
-            'employee_id' => $employee->id,
-            'type' => AttendanceType::ClockIn->value,
-            'work_type' => WorkType::Office->value,
-            'recorded_at' => $date->copy()->addDays($i)->setTime(8, 0, 0)->toDateTimeString(),
-            'timezone' => 'Asia/Makassar',
-            'attendance_date' => $date->copy()->addDays($i)->toDateString(),
-        ];
-        if (count($records) === 500) {
-            AttendanceRecord::query()->insert($records);
-            $records = [];
-        }
-    }
-    if ($records) {
-        AttendanceRecord::query()->insert($records);
-    }
+    $to = $from->copy()->addDays(400);
+
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $from->toDateTimeString(),
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $from->toDateString(),
+    ]);
 
     $response = $this->actingAs($user)
         ->get(route('riwayat-absensi.export', [
@@ -75,5 +64,36 @@ it('caps employee attendance history export at 10,000 rows', function () {
         ]));
 
     $response->assertStatus(422);
-    $response->assertSee('Export melebihi 10.000 baris');
+    $response->assertSee('Rentang ekspor maksimal 366 hari');
+});
+
+it('rejects employee attendance history export when the auto-filled range exceeds 366 days', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Employee, 'is_active' => true])->save();
+
+    $employee = Employee::query()->create([
+        'user_id' => $user->id,
+        'joined_at' => Carbon::now()->subDays(500)->toDateString(),
+    ]);
+
+    // Oldest record far enough in the past that the auto-filled range
+    // (earliest record -> today) exceeds 366 days.
+    $earliest = Carbon::now()->subDays(400)->toDateString();
+
+    AttendanceRecord::query()->create([
+        'employee_id' => $employee->id,
+        'type' => AttendanceType::ClockIn,
+        'work_type' => WorkType::Office,
+        'recorded_at' => $earliest.' 08:00:00',
+        'timezone' => 'Asia/Makassar',
+        'attendance_date' => $earliest,
+    ]);
+
+    // Hanya `to` yang diisi => `from` diisi otomatis oleh completeHistoryRange
+    // dari tanggal data terlama, yang membuat rentang melebihi 366 hari.
+    $response = $this->actingAs($user)
+        ->get(route('riwayat-absensi.export', ['to' => Carbon::now()->toDateString()]));
+
+    $response->assertStatus(422);
+    $response->assertSee('Rentang ekspor maksimal 366 hari');
 });

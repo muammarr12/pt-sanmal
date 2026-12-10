@@ -108,6 +108,13 @@ class AttendanceHistoryController extends Controller
         $filters = $this->completeHistoryRange($this->validatedFilters($request, useCurrentMonthDefault: true), $employee);
         $start = Carbon::parse($filters['from'], config('sanmal.reporting_timezone'))->startOfDay();
         $end = Carbon::parse($filters['to'], config('sanmal.reporting_timezone'))->startOfDay();
+
+        abort_if(
+            $end->gt($start->copy()->addDays(365)),
+            422,
+            'Rentang ekspor maksimal 366 hari.',
+        );
+
         $includePhotos = $request->boolean('include_photos', false);
 
         if ($request->boolean('async')) {

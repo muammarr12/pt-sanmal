@@ -28,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -159,6 +160,8 @@ class AdminEmployeeController extends Controller
     {
         $this->authorize('create', Employee::class);
 
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email', '')))]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -217,6 +220,8 @@ class AdminEmployeeController extends Controller
     ): RedirectResponse {
         $this->authorize('manage', $employee);
 
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email', '')))]);
+
         $requestingUser = $request->user();
         $deactivating = $request->boolean('is_active') === false && $employee->user->is_active;
 
@@ -259,7 +264,7 @@ class AdminEmployeeController extends Controller
             $data['role'] = UserRole::from($data['role']);
         }
 
-        $emailChanged = $oldEmail !== $data['email'];
+        $emailChanged = $oldEmail !== Str::lower(trim($data['email']));
         $employee = $updateEmployee->handle($employee, $data);
 
         if ($emailChanged) {

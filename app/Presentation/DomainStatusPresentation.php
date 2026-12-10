@@ -25,7 +25,6 @@ final class DomainStatusPresentation
             DailyAttendanceStatus::Permission => ['token' => 'attendance-permission', 'tone' => 'info'],
             DailyAttendanceStatus::Sick => ['token' => 'attendance-sick', 'tone' => 'warning'],
             DailyAttendanceStatus::Leave => ['token' => 'attendance-leave', 'tone' => 'info'],
-            DailyAttendanceStatus::Absent => ['token' => 'attendance-absent', 'tone' => 'danger'],
             DailyAttendanceStatus::NeedsReview => ['token' => 'attendance-needs-review', 'tone' => 'warning'],
             DailyAttendanceStatus::NoRecord => ['token' => 'attendance-no-record', 'tone' => 'neutral'],
         };

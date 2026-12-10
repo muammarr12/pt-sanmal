@@ -2126,9 +2126,8 @@ dialog[data-modal]::backdrop {
     background-color: var(--color-sanmal-warning);
 }
 
-.sanmal-week-rhythm-dot.is-needs_review,
-.sanmal-week-rhythm-dot.is-absent {
-    background-color: var(--color-sanmal-danger);
+.sanmal-week-rhythm-dot.is-needs_review {
+    background-color: var(--color-sanmal-warning);
 }
 
 .sanmal-week-rhythm-dot.is-permission,

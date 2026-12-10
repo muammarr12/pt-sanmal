@@ -12,7 +12,6 @@ enum DailyAttendanceStatus: string implements StatusBadgePresentation
     case Permission = 'permission';
     case Sick = 'sick';
     case Leave = 'leave';
-    case Absent = 'absent';
     case NeedsReview = 'needs_review';
     case NoRecord = 'no_record';
 
@@ -24,7 +23,6 @@ enum DailyAttendanceStatus: string implements StatusBadgePresentation
             self::Permission => 'Izin',
             self::Sick => 'Sakit',
             self::Leave => 'Cuti',
-            self::Absent => 'Tidak hadir',
             self::NeedsReview => 'Perlu ditinjau',
             self::NoRecord => 'Belum absen',
         };
@@ -55,7 +53,7 @@ enum DailyAttendanceStatus: string implements StatusBadgePresentation
         return match ($this) {
             self::Present => 'check-circle', self::Incomplete => 'clock',
             self::Permission => 'document-check', self::Sick => 'heart',
-            self::Leave => 'calendar', self::Absent => 'x-circle',
+            self::Leave => 'calendar',
             self::NeedsReview => 'magnifying-glass', self::NoRecord => 'minus-circle',
         };
     }
@@ -71,7 +69,6 @@ enum DailyAttendanceStatus: string implements StatusBadgePresentation
             self::Permission,
             self::Sick,
             self::Leave,
-            self::Absent,
         ];
     }
 }

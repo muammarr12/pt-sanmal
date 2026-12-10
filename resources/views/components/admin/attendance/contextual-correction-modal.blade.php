@@ -111,7 +111,7 @@
 
     $nonPresentDefault = in_array($daily['status'], array_keys($statusLabels), true)
         ? $daily['status']
-        : DailyAttendanceStatus::Absent->value;
+        : DailyAttendanceStatus::Permission->value;
 
     $tabActionUrls = [
         'forgot_full_day' => route('admin.rekap-harian.forgot-full-day'),

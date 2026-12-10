@@ -15,7 +15,6 @@ it('maps every attendance status to its unique token and canonical tone', functi
     'permission' => [DailyAttendanceStatus::Permission, 'attendance-permission', 'info'],
     'sick' => [DailyAttendanceStatus::Sick, 'attendance-sick', 'warning'],
     'leave' => [DailyAttendanceStatus::Leave, 'attendance-leave', 'info'],
-    'absent' => [DailyAttendanceStatus::Absent, 'attendance-absent', 'danger'],
     'needs review' => [DailyAttendanceStatus::NeedsReview, 'attendance-needs-review', 'warning'],
     'no record' => [DailyAttendanceStatus::NoRecord, 'attendance-no-record', 'neutral'],
 ]);

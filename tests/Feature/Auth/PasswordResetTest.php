@@ -275,3 +275,19 @@ test('Fortify public registration and password reset routes stay disabled', func
         ->and(Route::has('password.update'))->toBeFalse()
         ->and(Route::has('verification.send'))->toBeTrue();
 });
+
+test('emails are normalized to lowercase on write so mixed-case lookups still match', function () {
+    $user = passwordResetEmployee();
+    $user->forceFill(['email' => 'MiXeDCase@Example.COM'])->save();
+
+    expect($user->fresh()->email)->toBe('mixedcase@example.com');
+
+    $this->post(route('password-reset.request.store'), ['email' => 'MIXEDCASE@EXAMPLE.COM'])
+        ->assertRedirect()
+        ->assertSessionHas('status');
+
+    $this->assertDatabaseHas('password_reset_requests', [
+        'user_id' => $user->id,
+        'status' => 'pending',
+    ]);
+});

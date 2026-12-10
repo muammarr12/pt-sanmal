@@ -43,7 +43,7 @@ class EmployeeDirectoryExport
                 ReportCell::text($employee->employee_number),
                 ReportCell::text($user->name),
                 ReportCell::text($user->email),
-                ReportCell::text($employee->phone),
+                ReportCell::phone($employee->phone),
                 ReportCell::text($employee->bank_account_number),
                 ReportCell::text($user->role->label()),
                 ReportCell::text($employee->positionLabel()),

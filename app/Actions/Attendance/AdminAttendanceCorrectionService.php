@@ -117,6 +117,35 @@ class AdminAttendanceCorrectionService
 
             $attendanceDate = $clockInLocal->toDateString();
 
+            $reportingTimezone = (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
+            $correctionDate = Carbon::parse($attendanceDate, $reportingTimezone)->startOfDay();
+
+            if ($lockedEmployee->joined_at !== null && $correctionDate->lt($lockedEmployee->joined_at->copy()->startOfDay())) {
+                throw ValidationException::withMessages([
+                    'clock_in_local' => 'Tanggal koreksi tidak boleh sebelum tanggal mulai kerja pegawai.',
+                ]);
+            }
+
+            $hasEmploymentPeriods = EmploymentPeriod::query()
+                ->where('employee_id', $lockedEmployee->id)
+                ->exists();
+
+            if ($hasEmploymentPeriods) {
+                $isWithinEmploymentPeriod = EmploymentPeriod::query()
+                    ->where('employee_id', $lockedEmployee->id)
+                    ->whereDate('started_at', '<=', $correctionDate->toDateString())
+                    ->where(fn ($query) => $query
+                        ->whereNull('ended_at')
+                        ->orWhereDate('ended_at', '>=', $correctionDate->toDateString()))
+                    ->exists();
+
+                if (! $isWithinEmploymentPeriod) {
+                    throw ValidationException::withMessages([
+                        'clock_in_local' => 'Tanggal koreksi berada di luar periode kerja pegawai.',
+                    ]);
+                }
+            }
+
             $hasExistingSessionOnDate = AttendanceRecord::query()
                 ->where('employee_id', $lockedEmployee->id)
                 ->where('type', AttendanceType::ClockIn)
@@ -639,7 +668,7 @@ class AdminAttendanceCorrectionService
     }
 
     /**
-     * Ubah status non-kehadiran (Izin, Sakit, Cuti, atau Tidak hadir).
+     * Ubah status non-kehadiran (Izin, Sakit, atau Cuti).
      */
     public function correctNonPresentStatus(
         User $actor,
@@ -651,7 +680,7 @@ class AdminAttendanceCorrectionService
         abort_unless(
             in_array($status, DailyAttendanceStatus::correctionOptions(), true),
             422,
-            'Status koreksi harian hanya diperbolehkan untuk Izin, Sakit, Cuti, atau Tidak hadir.',
+            'Status koreksi harian hanya diperbolehkan untuk Izin, Sakit, atau Cuti.',
         );
 
         $reportingTimezone = (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);

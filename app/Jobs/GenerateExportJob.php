@@ -18,7 +18,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
 use Throwable;
@@ -88,6 +87,10 @@ class GenerateExportJob implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
+        if ($exception !== null) {
+            report($exception);
+        }
+
         $exportRequest = ExportRequest::query()->with('user')->find($this->exportRequestId);
 
         if ($exportRequest === null || $exportRequest->status === ExportRequestStatus::Ready) {
@@ -96,7 +99,7 @@ class GenerateExportJob implements ShouldQueue
 
         $exportRequest->update([
             'status' => ExportRequestStatus::Failed,
-            'error_message' => Str::limit($exception?->getMessage() ?? 'Export gagal diproses.', 1000),
+            'error_message' => 'Export gagal diproses. Silakan coba lagi atau persempit rentang tanggal.',
         ]);
 
         $this->notifyUser($exportRequest->fresh(), false);

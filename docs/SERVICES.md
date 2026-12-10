@@ -110,7 +110,7 @@ Seluruh enum bertipe string; enum yang tampil di antarmuka menyediakan method `l
 | `SelfieSource` | `camera` → Kamera \| `upload` → Unggah manual |
 | `GeoLocationStatus` | `captured` → Tersedia \| `unavailable` → Tidak tersedia |
 | `AttendanceRecordSource` | `attendance` → Absensi langsung \| `correction` → Koreksi admin |
-| `DailyAttendanceStatus` | `present` → Hadir \| `incomplete` → Absensi belum lengkap \| `permission` → Izin \| `sick` → Sakit \| `leave` → Cuti \| `absent` → Tidak hadir \| `needs_review` → Perlu ditinjau \| `no_record` → Belum absen |
+| `DailyAttendanceStatus` | `present` → Hadir \| `incomplete` → Absensi belum lengkap \| `permission` → Izin \| `sick` → Sakit \| `leave` → Cuti \| `needs_review` → Perlu ditinjau \| `no_record` → Belum absen |
 | `AttendanceCorrectionStatus` | `pending` → Menunggu persetujuan \| `approved` → Disetujui \| `rejected` → Ditolak \| `cancelled` → Dibatalkan |
 | `DriveBackupStatus` | `pending` → Menunggu backup \| `verified` → Terverifikasi \| `failed` → Gagal |
 | `LeaveRequestStatus` | `pending` → Menunggu \| `approved` → Disetujui \| `rejected` → Ditolak \| `cancelled` → Dibatalkan |

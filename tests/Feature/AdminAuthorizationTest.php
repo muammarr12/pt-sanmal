@@ -28,7 +28,7 @@ it('denies employees access to administrative detail and decision endpoints', fu
         ->post(route('admin.rekap-harian.correct'), [
             'employee_id' => $targetEmployee->id,
             'attendance_date' => '2026-11-02',
-            'status' => 'absent',
+            'status' => 'permission',
             'reason' => 'Koreksi untuk pengujian permission.',
         ])
         ->assertForbidden();

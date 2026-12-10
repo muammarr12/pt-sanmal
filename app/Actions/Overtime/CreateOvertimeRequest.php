@@ -60,7 +60,7 @@ class CreateOvertimeRequest
             }
 
             $clockIn = $openSession
-                && $scheduledStart->utc()->lt($openSession->recorded_at->copy()->addHours(self::SESSION_LINK_WINDOW_HOURS))
+                && $scheduledStart->copy()->utc()->lt($openSession->recorded_at->copy()->addHours(self::SESSION_LINK_WINDOW_HOURS))
                     ? $openSession
                     : null;
 
@@ -102,10 +102,10 @@ class CreateOvertimeRequest
                 'session_date' => $sessionDate,
                 'clock_in_record_id' => $clockIn?->id,
                 'reason' => $reason,
-                'scheduled_start_at' => $scheduledStart->utc(),
+                'scheduled_start_at' => $scheduledStart->copy()->utc(),
                 'scheduled_end_at' => null,
                 'timezone' => $timezone,
-                'state' => $scheduledStart->utc()->lte(now()) ? OvertimeState::AwaitingPhoto : OvertimeState::Scheduled,
+                'state' => $scheduledStart->copy()->utc()->lte(now()) ? OvertimeState::AwaitingPhoto : OvertimeState::Scheduled,
                 'approval_status' => OvertimeApprovalStatus::Pending,
             ]);
 

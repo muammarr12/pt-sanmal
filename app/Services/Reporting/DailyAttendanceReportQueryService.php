@@ -188,7 +188,6 @@ class DailyAttendanceReportQueryService
             DailyAttendanceStatus::Sick->value,
             DailyAttendanceStatus::Permission->value,
             DailyAttendanceStatus::Leave->value,
-            DailyAttendanceStatus::Absent->value,
         ];
 
         $presentDays = 0;

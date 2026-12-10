@@ -27,7 +27,6 @@ final class EmployeePayrollSummaryCollector
         'Izin',
         'Sakit',
         'Cuti',
-        'Alpa',
         'Total Jam Kerja',
         'Total Lembur',
     ];
@@ -62,7 +61,6 @@ final class EmployeePayrollSummaryCollector
      *     permission: int,
      *     sick: int,
      *     leave: int,
-     *     absent: int,
      *     no_record: int,
      *     work_minutes: int,
      *     overtime_minutes: int,
@@ -91,7 +89,6 @@ final class EmployeePayrollSummaryCollector
                 'permission' => 0,
                 'sick' => 0,
                 'leave' => 0,
-                'absent' => 0,
                 'no_record' => 0,
                 'work_minutes' => 0,
                 'overtime_minutes' => 0,
@@ -100,7 +97,7 @@ final class EmployeePayrollSummaryCollector
 
         $status = $daily['status'];
 
-        if (in_array($status, ['present', 'incomplete', 'needs_review', 'permission', 'sick', 'leave', 'absent'], true)) {
+        if (in_array($status, ['present', 'incomplete', 'needs_review', 'permission', 'sick', 'leave'], true)) {
             $this->aggregates[$employee->id][$status]++;
         }
 
@@ -150,7 +147,6 @@ final class EmployeePayrollSummaryCollector
                 new ReportNumberCell($entry['permission']),
                 new ReportNumberCell($entry['sick']),
                 new ReportNumberCell($entry['leave']),
-                new ReportNumberCell($entry['absent']),
                 self::formatRoundedHours($workMinutes),
                 self::formatRoundedHours($overtimeMinutes),
             ];

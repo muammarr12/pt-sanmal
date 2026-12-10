@@ -23,6 +23,7 @@ use App\Models\User;
 use App\Notifications\OvertimeScheduleNotification;
 use App\Queries\Attendance\AttendanceSessionQuery;
 use App\Services\Attendance\DailyAttendanceStatusService;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -1626,4 +1627,27 @@ it('flags zero-minute overtime pairs on clock-out for review without finalizing 
         ->assertDontSee('Konfirmasi sesuai aktual')
         ->assertDontSee('Setujui')
         ->assertSee('Koreksi jam lembur');
+});
+
+it('keeps the scheduled local date when overtime is more than 24 hours after an early-morning clock in', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-10 02:00:00', 'Asia/Makassar'));
+
+    try {
+        $employee = overtimeEmployee();
+        $clockIn = overtimeClockIn($employee);
+
+        // 25 jam setelah clock in dini hari: di luar jendela tautan 24 jam,
+        // sehingga sesi terjadwal mengikuti tanggal lokal jadwalnya.
+        $overtime = app(CreateOvertimeRequest::class)->handle(
+            employee: $employee,
+            reason: 'Lembur susulan',
+            scheduledStartLocal: '2026-12-11T03:00',
+        );
+
+        expect($overtime->clock_in_record_id)->toBeNull()
+            ->and($overtime->session_date->toDateString())->toBe('2026-12-11')
+            ->and($overtime->scheduled_start_at->toIso8601String())->toBe('2026-12-10T19:00:00+00:00');
+    } finally {
+        Carbon::setTestNow();
+    }
 });

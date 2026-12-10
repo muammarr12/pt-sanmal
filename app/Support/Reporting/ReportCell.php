@@ -27,6 +27,25 @@ class ReportCell
         return preg_match('/^[\s\x00-\x1F]*[=+\-@]/u', $value) === 1 ? "'".$value : $value;
     }
 
+    /**
+     * Nomor telepon: pola nomor valid (mis. +62 812-3456-7890) ditampilkan apa adanya,
+     * sisanya tetap lewat text() agar formula berbahaya tetap diproteksi.
+     */
+    public static function phone(mixed $value): string
+    {
+        $value = trim((string) ($value ?? ''));
+
+        if ($value === '') {
+            return self::BLANK;
+        }
+
+        if (preg_match('/^\+[0-9\s\-()]{6,30}$/', $value) === 1) {
+            return $value;
+        }
+
+        return self::text($value);
+    }
+
     /** @param iterable<mixed> $values */
     public static function joined(iterable $values, string $separator = '; '): string
     {

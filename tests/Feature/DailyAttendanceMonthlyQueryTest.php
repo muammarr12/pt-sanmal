@@ -179,7 +179,7 @@ it('builds monthly per-employee rows in descending date order with exact UTC wor
         'finalized_at' => Carbon::parse('2026-11-08 14:00:00', 'UTC'),
     ]);
 
-    // 2026-11-07 (Sick), 2026-11-06 (Permission), 2026-11-05 (Leave), 2026-11-04 (Absent), 2026-11-03 (NoRecord)
+    // 2026-11-07 (Sick), 2026-11-06 (Permission), 2026-11-05 (Leave), 2026-11-04 (Permission), 2026-11-03 (NoRecord)
     DailyStatusCorrection::query()->create([
         'employee_id' => $employee->id,
         'attendance_date' => '2026-11-07',
@@ -211,7 +211,7 @@ it('builds monthly per-employee rows in descending date order with exact UTC wor
     DailyStatusCorrection::query()->create([
         'employee_id' => $employee->id,
         'attendance_date' => '2026-11-04',
-        'status' => DailyAttendanceStatus::Absent,
+        'status' => DailyAttendanceStatus::Permission,
         'reason' => 'Tidak ada kabar',
         'created_by' => $admin->id,
     ]);

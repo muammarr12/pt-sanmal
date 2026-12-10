@@ -261,3 +261,63 @@ it('returns employees active on any day within a date range including mid-range 
         '2026-11-30',
     ))->toBe([$reactivated->id]);
 });
+
+it('updates the earliest employment period when joined_at changes after a reactivation', function () {
+    $employee = periodEmployee('Pegawai Edit Joined');
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-11-01',
+        'ended_at' => '2026-11-05',
+        'reason' => 'account_deactivated',
+    ]);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-11-10',
+        'ended_at' => null,
+        'reason' => 'account_reactivated',
+    ]);
+
+    $updateEmployee = app(UpdateEmployee::class);
+
+    // Editing joined_at must move only the earliest period, not the open one.
+    $updateEmployee->handle($employee, [
+        'name' => $employee->user->name,
+        'email' => $employee->user->email,
+        'position' => 'calibration_technician',
+        'phone' => null,
+        'joined_at' => '2026-10-15',
+        'is_active' => true,
+        'employment_status' => EmploymentStatus::Permanent,
+    ]);
+
+    $periods = EmploymentPeriod::query()
+        ->where('employee_id', $employee->id)
+        ->orderBy('started_at')
+        ->orderBy('id')
+        ->get();
+
+    expect($periods)->toHaveCount(2)
+        ->and($periods->first()->started_at->toDateString())->toBe('2026-10-15')
+        ->and($periods->last()->started_at->toDateString())->toBe('2026-11-10')
+        ->and($periods->last()->ended_at)->toBeNull();
+
+    // Editing an unrelated field must not touch any period, even without joined_at in the payload.
+    $updateEmployee->handle($employee->fresh(), [
+        'name' => $employee->user->name,
+        'email' => $employee->user->email,
+        'position' => 'calibration_technician',
+        'phone' => '08123456789',
+        'joined_at' => '2026-10-15',
+        'is_active' => true,
+        'employment_status' => EmploymentStatus::Permanent,
+    ]);
+
+    $periods = EmploymentPeriod::query()
+        ->where('employee_id', $employee->id)
+        ->orderBy('started_at')
+        ->orderBy('id')
+        ->get();
+
+    expect($periods->first()->started_at->toDateString())->toBe('2026-10-15')
+        ->and($periods->last()->started_at->toDateString())->toBe('2026-11-10');
+});

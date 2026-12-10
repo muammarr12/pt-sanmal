@@ -317,8 +317,8 @@ it('exports admin daily recap period with Ringkasan, Detail, Lembur, Izin and da
         ->and($payroll->getCell('A3')->getValue())->toBe('SM-0205')
         ->and($payroll->getCell('D3')->getDataType())->toBe(DataType::TYPE_NUMERIC)
         ->and($payroll->getCell('D3')->getValue())->toBe(1)
-        ->and($payroll->getCell('J3')->getValue())->toBe('9 jam')
-        ->and($payroll->getCell('K3')->getValue())->toBe('2 jam');
+        ->and($payroll->getCell('I3')->getValue())->toBe('9 jam')
+        ->and($payroll->getCell('J3')->getValue())->toBe('2 jam');
 });
 
 it('exports employee overtime with total approved row and blocks zero-row download', function () {

@@ -60,18 +60,18 @@ function correctionWorkflowEmployee(string $name = 'Pegawai Koreksi'): Employee
     return Employee::create(['user_id' => $user->id])->load('user');
 }
 
-it('records forgot full day attendance with distinct per-event timezone and work type, clears prior absent correction, audits, and notifies', function () {
+it('records forgot full day attendance with distinct per-event timezone and work type, clears prior non-present correction, audits, and notifies', function () {
     Notification::fake();
     Carbon::setTestNow(Carbon::parse('2026-12-08 04:00:00', 'UTC'));
 
     $admin = correctionWorkflowAdmin();
     $employee = correctionWorkflowEmployee();
 
-    $priorAbsent = DailyStatusCorrection::create([
+    $priorSick = DailyStatusCorrection::create([
         'employee_id' => $employee->id,
         'attendance_date' => '2026-12-05',
-        'status' => DailyAttendanceStatus::Absent,
-        'reason' => 'Sempat ditandai alpa sebelum verifikasi.',
+        'status' => DailyAttendanceStatus::Sick,
+        'reason' => 'Sempat ditandai sakit sebelum verifikasi.',
         'created_by' => $admin->id,
     ]);
 
@@ -133,7 +133,7 @@ it('records forgot full day attendance with distinct per-event timezone and work
         ->and($clockOut->attendance_date->toDateString())->toBe('2026-12-05')
         ->and($clockOut->recorded_at->toISOString())->toBe('2026-12-05T10:00:00.000000Z');
 
-    expect(DailyStatusCorrection::query()->find($priorAbsent->id))->toBeNull();
+    expect(DailyStatusCorrection::query()->find($priorSick->id))->toBeNull();
 
     $daily = app(DailyAttendanceStatusService::class)->forEmployeeDate($employee, '2026-12-05');
     expect($daily['status'])->toBe(DailyAttendanceStatus::Present->value);
@@ -347,8 +347,8 @@ it('completes clock out on an open anchor, clears non-present status, auto-final
     DailyStatusCorrection::create([
         'employee_id' => $employee->id,
         'attendance_date' => '2026-12-06',
-        'status' => DailyAttendanceStatus::Absent,
-        'reason' => 'Sempat ditandai alpa sementara.',
+        'status' => DailyAttendanceStatus::Sick,
+        'reason' => 'Sempat ditandai sakit sementara.',
         'created_by' => $admin->id,
     ]);
 
@@ -504,15 +504,15 @@ it('edits event timezone and work type without overwriting raw record, syncs ove
         'finalized_at' => Carbon::parse('2026-12-05 12:00:00', 'UTC'),
     ]);
 
-    $absentCorrection = DailyStatusCorrection::create([
+    $priorSickCorrection = DailyStatusCorrection::create([
         'employee_id' => $employee->id,
         'attendance_date' => '2026-12-05',
-        'status' => DailyAttendanceStatus::Absent,
-        'reason' => 'Ditandai alpa sebelumnya.',
+        'status' => DailyAttendanceStatus::Sick,
+        'reason' => 'Ditandai sakit sebelumnya.',
         'created_by' => $admin->id,
     ]);
 
-    // Step 1: Edit ClockOut to 22:00 WIB (15:00 UTC => 6h OT > 4h => NeedsReview), Onsite, WIB; removes Absent correction
+    // Step 1: Edit ClockOut to 22:00 WIB (15:00 UTC => 6h OT > 4h => NeedsReview), Onsite, WIB; removes prior non-present correction
     $this->actingAs($admin)->post(route('admin.kehadiran.correct-timestamp', $clockOut), [
         'recorded_at_local' => '2026-12-05T22:00',
         'timezone' => AppTimezone::Wib->value,
@@ -528,7 +528,7 @@ it('edits event timezone and work type without overwriting raw record, syncs ove
         ->and($freshClockOut->effectiveWorkType())->toBe(WorkType::Onsite)
         ->and($freshClockOut->effectiveRecordedAtLocal()->format('Y-m-d H:i'))->toBe('2026-12-05 22:00')
         ->and($overtime->fresh()->state)->toBe(OvertimeState::NeedsReview)
-        ->and(DailyStatusCorrection::query()->find($absentCorrection->id))->toBeNull();
+        ->and(DailyStatusCorrection::query()->find($priorSickCorrection->id))->toBeNull();
 
     // Step 2: Edit ClockOut back to 19:30 WIB (12:30 UTC => 3h 30m OT <= 4h => Completed again)
     $presentCorrection = DailyStatusCorrection::create([
@@ -593,7 +593,7 @@ it('confirms present on needs_review pairs, leave conflicts, and mistaken non-pr
     DailyStatusCorrection::create([
         'employee_id' => $employee->id,
         'attendance_date' => '2026-12-05',
-        'status' => DailyAttendanceStatus::Absent,
+        'status' => DailyAttendanceStatus::Sick,
         'reason' => 'Salah klik status non-kehadiran oleh admin.',
         'created_by' => $admin->id,
     ]);
@@ -709,7 +709,6 @@ it('restricts correctDailyStatus to non-present statuses and rejects Present wit
         DailyAttendanceStatus::Permission,
         DailyAttendanceStatus::Sick,
         DailyAttendanceStatus::Leave,
-        DailyAttendanceStatus::Absent,
     ]);
 
     $this->actingAs($admin)->post(route('admin.rekap-harian.correct'), [
@@ -945,12 +944,42 @@ it('rejects non-present status corrections outside the employee employment dates
         $this->actingAs($admin)->post(route('admin.rekap-harian.correct'), [
             'employee_id' => $employee->id,
             'attendance_date' => $date,
-            'status' => DailyAttendanceStatus::Absent->value,
+            'status' => DailyAttendanceStatus::Sick->value,
             'reason' => 'Pegawai tidak hadir pada tanggal ini.',
         ])->assertSessionHasErrors();
     }
 
     expect(DailyStatusCorrection::query()->where('employee_id', $employee->id)->count())->toBe(0);
+});
+
+it('rejects forgot full day before joined_at or outside the employment period', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-10 04:00:00', 'UTC'));
+
+    $admin = correctionWorkflowAdmin();
+    $employeeUser = correctionWorkflowAdmin(UserRole::Employee);
+    $employee = Employee::create(['user_id' => $employeeUser->id, 'joined_at' => '2026-01-10']);
+    EmploymentPeriod::create([
+        'employee_id' => $employee->id,
+        'started_at' => '2026-01-10',
+        'ended_at' => '2026-11-30',
+        'reason' => 'test',
+    ]);
+
+    foreach (['2026-01-09', '2026-12-01'] as $date) {
+        $this->actingAs($admin)->post(route('admin.rekap-harian.forgot-full-day'), [
+            'employee_id' => $employee->id,
+            'clock_in_local' => $date.'T08:00',
+            'clock_in_timezone' => AppTimezone::Wita->value,
+            'clock_in_work_type' => WorkType::Office->value,
+            'clock_out_local' => $date.'T17:00',
+            'clock_out_timezone' => AppTimezone::Wita->value,
+            'clock_out_work_type' => WorkType::Office->value,
+            'reason' => 'Tanggal di luar masa kerja pegawai.',
+        ])->assertSessionHasErrors('clock_in_local');
+    }
+
+    expect(AttendanceRecord::query()->where('employee_id', $employee->id)->count())->toBe(0)
+        ->and(AttendanceCorrection::query()->where('employee_id', $employee->id)->count())->toBe(0);
 });
 
 it('requires an approved leave request with its required attachment for sick status corrections', function () {
@@ -1002,10 +1031,26 @@ it('preserves the original creator when an administrator updates a daily status 
     $employee = correctionWorkflowEmployee();
     $creator = correctionWorkflowAdmin();
     $editor = correctionWorkflowAdmin();
+
+    $leaveType = LeaveType::create([
+        'code' => 'sakit-koreksi-kedua',
+        'name' => 'Sakit',
+        'daily_status' => DailyAttendanceStatus::Sick,
+        'is_active' => true,
+    ]);
+    $employee->leaveRequests()->create([
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-12-08',
+        'end_date' => '2026-12-08',
+        'reason' => 'Bukti sakit untuk koreksi.',
+        'attachment_path' => 'leave-attachments/sakit-2026-12-08.pdf',
+        'status' => LeaveRequestStatus::Approved,
+    ]);
+
     $correction = DailyStatusCorrection::create([
         'employee_id' => $employee->id,
         'attendance_date' => '2026-12-08',
-        'status' => DailyAttendanceStatus::Absent,
+        'status' => DailyAttendanceStatus::Sick,
         'reason' => 'Koreksi awal oleh admin pertama.',
         'created_by' => $creator->id,
     ]);
@@ -1013,7 +1058,7 @@ it('preserves the original creator when an administrator updates a daily status 
     $this->actingAs($editor)->post(route('admin.rekap-harian.correct'), [
         'employee_id' => $employee->id,
         'attendance_date' => '2026-12-08',
-        'status' => DailyAttendanceStatus::Absent->value,
+        'status' => DailyAttendanceStatus::Sick->value,
         'reason' => 'Keterangan koreksi diperbarui oleh admin kedua.',
     ])->assertRedirect(route('admin.rekap-harian', ['date' => '2026-12-08']));
 

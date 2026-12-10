@@ -46,7 +46,8 @@ it('marks the export failed and notifies once when the job fails for good', func
     (new GenerateExportJob($export->id))->failed(new RuntimeException('habis waktu'));
 
     expect($export->fresh()->status)->toBe(ExportRequestStatus::Failed)
-        ->and($export->fresh()->error_message)->toBe('habis waktu');
+        ->and($export->fresh()->error_message)->toBe('Export gagal diproses. Silakan coba lagi atau persempit rentang tanggal.')
+        ->and($export->fresh()->error_message)->not->toContain('habis waktu');
     Notification::assertSentToTimes($user, ExportReadyNotification::class, 1);
 });
 

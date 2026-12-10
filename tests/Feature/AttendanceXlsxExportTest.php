@@ -687,7 +687,7 @@ it('exports exact 4 payroll sheets with lean headings for AdminDailyRecapPeriod'
 
     expect($ringkasanHeadings)->toBe([
         'Nomor Pegawai', 'Nama Pegawai', 'Jabatan', 'Hari Hadir', 'Perlu Ditinjau',
-        'Izin', 'Sakit', 'Cuti', 'Alpa', 'Total Jam Kerja', 'Total Lembur',
+        'Izin', 'Sakit', 'Cuti', 'Total Jam Kerja', 'Total Lembur',
     ])->and($detailHeadings)->toBe([
         'Nomor Pegawai', 'Nama Pegawai', 'Tanggal', 'Status', 'Masuk', 'Pulang',
         'Durasi', 'Lembur', 'Alamat', 'Catatan',

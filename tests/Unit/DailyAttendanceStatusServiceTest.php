@@ -44,7 +44,7 @@ function dailyStatusLeave(string $code): LeaveRequest
 }
 
 it('gives an explicit administrative correction precedence over events and leave requests', function () {
-    $correction = new DailyStatusCorrection(['status' => DailyAttendanceStatus::Absent, 'reason' => 'Koreksi admin']);
+    $correction = new DailyStatusCorrection(['status' => DailyAttendanceStatus::Permission, 'reason' => 'Koreksi admin']);
 
     $result = (new DailyAttendanceStatusService)->resolveStatus(
         collect([dailyStatusEvent(AttendanceType::ClockIn)]),
@@ -52,7 +52,7 @@ it('gives an explicit administrative correction precedence over events and leave
         $correction,
     );
 
-    expect($result['status'])->toBe(DailyAttendanceStatus::Absent->value)
+    expect($result['status'])->toBe(DailyAttendanceStatus::Permission->value)
         ->and($result['needs_review'])->toBeFalse()
         ->and($result['reason'])->toBe('Koreksi admin');
 });
@@ -122,11 +122,10 @@ it('marks clock-in without clock-out as needs review', function () {
         ->and($result['reason'])->toContain('Clock Out');
 });
 
-it('keeps a day without events or leave as no record rather than absent', function () {
+it('keeps a day without events or leave as no record', function () {
     $result = (new DailyAttendanceStatusService)->resolveStatus(collect(), collect(), null);
 
-    expect($result['status'])->toBe(DailyAttendanceStatus::NoRecord->value)
-        ->and($result['status'])->not->toBe(DailyAttendanceStatus::Absent->value);
+    expect($result['status'])->toBe(DailyAttendanceStatus::NoRecord->value);
 });
 
 it('marks duplicate clock-in events on the same attendance date for review', function () {

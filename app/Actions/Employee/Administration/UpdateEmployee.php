@@ -12,6 +12,7 @@ use App\Models\PasswordResetRequest;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class UpdateEmployee
 {
@@ -46,7 +47,7 @@ class UpdateEmployee
                 'is_active' => $data['is_active'],
             ];
 
-            $emailChanged = $user->email !== $data['email'];
+            $emailChanged = $user->email !== Str::lower(trim($data['email']));
 
             if ($emailChanged) {
                 $userAttributes['email_verified_at'] = null;
@@ -74,8 +75,6 @@ class UpdateEmployee
                     ]);
             }
 
-            $originalJoinedAt = $employee->getOriginal('joined_at');
-
             $employee->update([
                 'phone' => $data['phone'] ?? null,
                 'position' => $data['position'],
@@ -83,12 +82,17 @@ class UpdateEmployee
                 'employment_status' => $data['employment_status'],
             ]);
 
-            // Keep the open employment period's started_at in sync with joined_at.
-            if (isset($data['joined_at']) && $data['joined_at'] !== $originalJoinedAt) {
-                EmploymentPeriod::query()
+            // Keep the earliest employment period's started_at in sync with joined_at.
+            // The earliest period anchors the employment start; the currently open
+            // period (if any) belongs to a reactivation and must not be rewound.
+            if (isset($data['joined_at']) && $employee->wasChanged('joined_at')) {
+                $earliestPeriod = EmploymentPeriod::query()
                     ->where('employee_id', $employee->id)
-                    ->whereNull('ended_at')
-                    ->update(['started_at' => $data['joined_at']]);
+                    ->orderBy('started_at')
+                    ->orderBy('id')
+                    ->first();
+
+                $earliestPeriod?->update(['started_at' => $data['joined_at']]);
             }
 
             // Record explicit employment period transitions when is_active changes.

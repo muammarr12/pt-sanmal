@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Attendance\RecordAttendance;
+use App\Enums\DailyAttendanceStatus;
 use App\Enums\LeaveRequestStatus;
 use App\Enums\UserRole;
 use App\Livewire\Employee\LeaveRequestsList;
@@ -205,6 +206,31 @@ it('limits leave request dates to thirty days, seven days back, and one year ahe
     expect($user->employee->leaveRequests()->count())->toBe(1);
 });
 
+it('rejects leave request dates that are not in Y-m-d format', function () {
+    Storage::fake('local');
+    $user = createUserWithRole(UserRole::Employee);
+    createEmployeeFor($user);
+    $type = LeaveType::create(['code' => 'izin-format', 'name' => 'Izin', 'is_active' => true]);
+
+    $this->actingAs($user)->post(route('permohonan.store'), [
+        'leave_type_id' => $type->id,
+        'start_date' => '10/12/2026',
+        'end_date' => '2026-12-10',
+        'reason' => 'Permohonan dengan format tanggal mulai tidak sesuai.',
+        'attachment' => UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
+    ])->assertSessionHasErrors('start_date');
+
+    $this->actingAs($user)->post(route('permohonan.store'), [
+        'leave_type_id' => $type->id,
+        'start_date' => '2026-12-10',
+        'end_date' => '10-12-2026',
+        'reason' => 'Permohonan dengan format tanggal selesai tidak sesuai.',
+        'attachment' => UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
+    ])->assertSessionHasErrors('end_date');
+
+    expect($user->employee->leaveRequests()->count())->toBe(0);
+});
+
 it('lets an employee submit a leave request for their own profile', function () {
     Storage::fake('local');
     $user = createUserWithRole(UserRole::Employee);
@@ -266,23 +292,38 @@ it('allows an administrator to correct a daily status when no attendance record 
     $employee = createEmployeeFor($employeeUser);
     $admin = createUserWithRole(UserRole::Superadmin);
 
+    $leaveType = LeaveType::create([
+        'code' => 'sakit-koreksi',
+        'name' => 'Sakit',
+        'daily_status' => DailyAttendanceStatus::Sick,
+        'is_active' => true,
+    ]);
+    $employee->leaveRequests()->create([
+        'leave_type_id' => $leaveType->id,
+        'start_date' => '2026-11-06',
+        'end_date' => '2026-11-06',
+        'reason' => 'Izin sakit dengan bukti dokter.',
+        'attachment_path' => 'leave-attachments/sakit-2026-11-06.pdf',
+        'status' => LeaveRequestStatus::Approved,
+    ]);
+
     $this->actingAs($admin)->post(route('admin.rekap-harian.correct'), [
         'employee_id' => $employee->id,
         'attendance_date' => '2026-11-06',
-        'status' => 'absent',
-        'reason' => 'Admin mengonfirmasi pegawai tidak hadir.',
+        'status' => 'sick',
+        'reason' => 'Admin mengonfirmasi pegawai sakit.',
     ])->assertRedirect(route('admin.rekap-harian', ['date' => '2026-11-06']));
 
     $daily = app(DailyAttendanceStatusService::class)->forEmployeeDate($employee, '2026-11-06');
 
-    expect($daily['status'])->toBe('absent')
+    expect($daily['status'])->toBe('sick')
         ->and($daily['needs_review'])->toBeFalse()
         ->and($daily['events'])->toBeEmpty();
 
     $this->assertDatabaseHas('daily_status_corrections', [
         'employee_id' => $employee->id,
         'attendance_date' => '2026-11-06 00:00:00',
-        'status' => 'absent',
+        'status' => 'sick',
         'created_by' => $admin->id,
     ]);
     $this->assertDatabaseHas('audit_logs', [

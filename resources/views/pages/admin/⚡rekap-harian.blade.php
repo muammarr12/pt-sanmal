@@ -1250,7 +1250,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                         ])
                     />
                 </button>
-                <x-ui.metric class="col-span-2 sm:col-span-1" :label="__('Izin / Sakit / Cuti / Alpa')" :value="number_format($mSummary['non_present_days']).' '.__('hari')" icon="calendar" tone="brand" />
+                <x-ui.metric class="col-span-2 sm:col-span-1" :label="__('Izin / Sakit / Cuti')" :value="number_format($mSummary['non_present_days']).' '.__('hari')" icon="calendar" tone="brand" />
             </section>
 
             @if ($selectedEmployee !== null && $mRows->count() > 0)

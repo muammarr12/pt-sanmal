@@ -116,7 +116,7 @@ it('exports daily attendance XLSX without executable formulas', function () {
     DailyStatusCorrection::query()->create([
         'employee_id' => $employee->id,
         'attendance_date' => '2026-11-02',
-        'status' => DailyAttendanceStatus::Absent,
+        'status' => DailyAttendanceStatus::Permission,
         'reason' => '=HYPERLINK("https://attacker.test","Click")',
         'created_by' => $admin->id,
     ]);

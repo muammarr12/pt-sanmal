@@ -59,7 +59,7 @@ Tujuan: konsistensi terminologi antara kode, database, UI, dan dokumentasi.
 | sumber selfie | `SelfieSource` | `camera` → Kamera, `upload` → Unggah manual |
 | tipe absensi | `AttendanceType` | `clock_in` → Masuk, `overtime_start` → Mulai lembur, `clock_out` → Pulang |
 | jenis koreksi | `AttendanceCorrectionKind` | `time_correction` → Koreksi waktu event, `forgot_clock_out` → Lupa absen pulang, `forgot_full_day` → Lupa absen satu hari, `forgot_overtime_start` → Lupa mulai lembur |
-| status kehadiran harian | `DailyAttendanceStatus` | `present` → Hadir, `incomplete` → Absensi belum lengkap, `permission` → Izin, `sick` → Sakit, `leave` → Cuti, `absent` → Tidak hadir, `needs_review` → Perlu ditinjau, `no_record` → Belum absen |
+| status kehadiran harian | `DailyAttendanceStatus` | `present` → Hadir, `incomplete` → Absensi belum lengkap, `permission` → Izin, `sick` → Sakit, `leave` → Cuti, `needs_review` → Perlu ditinjau, `no_record` → Belum absen |
 | status temuan | `AttendanceFindingStatus` | `open` → Perlu ditinjau, `in_review` → Sedang ditinjau, `resolved` → Selesai, `dismissed` → Bukan masalah |
 | jenis lokasi | `LocationType` | `office` → Kantor, `site` → Site (Klien) |
 | jenis proyek | `ProjectType` | `service` → Kalibrasi, `training` → Pelatihan |

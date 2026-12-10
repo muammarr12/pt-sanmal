@@ -267,10 +267,6 @@
                             'headline' => __('Anda sedang cuti'),
                             'message' => __('Cuti Anda sudah tercatat.'),
                         ],
-                        'absent' => [
-                            'headline' => __('Tidak hadir hari ini'),
-                            'message' => __('Periksa detail kehadiran jika ada yang tidak sesuai.'),
-                        ],
                         default => [
                             'headline' => __('Belum ada absensi hari ini'),
                             'message' => __('Mulai catat kehadiran saat Anda siap.'),

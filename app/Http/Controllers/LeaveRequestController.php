@@ -105,8 +105,8 @@ class LeaveRequestController extends Controller
 
         $validated = $request->validate([
             'leave_type_id' => ['required', 'integer', 'exists:leave_types,id'],
-            'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'start_date' => ['required', 'date_format:Y-m-d'],
+            'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'reason' => ['required', 'string', 'min:5', 'max:5000'],
             'attachment' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:1024'],
         ], [

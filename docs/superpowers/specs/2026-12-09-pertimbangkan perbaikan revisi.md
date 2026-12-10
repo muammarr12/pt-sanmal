@@ -97,6 +97,14 @@ Di sisi lain, desain ini dipilih agar lembur yang terlupa disetujui tetap tercat
 ### Rekomendasi
 Tanyakan ke client siapa yang bertanggung jawab atas persetujuan lembur dan seberapa sering ditinjau. Jika admin hanya satu orang, pertimbangkan Opsi C atau D.
 
+### Keputusan terkonfirmasi (10 Desember 2026)
+
+**Lembur lebih dari 4 jam tetap masuk total perhitungan Excel** (perilaku desain saat ini, sama seperti lembur biasa: Pending maupun Approved dihitung ke total), dan pada tampilan web **tetap berstatus `Perlu ditinjau` (`OvertimeState::NeedsReview`)** sampai admin memutuskan.
+
+Ini berlaku juga untuk kasus ekstrem seperti pegawai lupa Clock Out sehingga durasi sesi tercatat misalnya ~14 jam: angka tersebut tetap ikut terjumlah di ekspor Excel, tetapi sesi tersebut ditandai jelas sebagai perlu ditinjau di web/rekap. Penghapusan atau penyesuaian angka (mis. karena salah input durasi) dilakukan lewat mekanisme koreksi/review admin, bukan dengan mengecualikan sesi dari perhitungan ekspor.
+
+HR/keuangan yang membaca Excel harus tetap melihat penanda status persetujuan sebelum menyetujui payroll; dashboard/rekap web adalah tempat untuk memvalidasi sesi dengan status `Perlu ditinjau`.
+
 ---
 
 ## 4. Direktur (superadmin) tidak punya jabatan yang sesuai

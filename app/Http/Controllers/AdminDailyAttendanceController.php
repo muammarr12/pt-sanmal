@@ -156,7 +156,7 @@ class AdminDailyAttendanceController extends Controller
             'mode' => ['nullable', 'in:month,day'],
             'date' => ['nullable', 'date_format:Y-m-d'],
             'search' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', 'in:present,incomplete,permission,sick,leave,absent,needs_review,no_record'],
+            'status' => ['nullable', 'in:present,incomplete,permission,sick,leave,needs_review,no_record'],
             'month' => ['nullable', 'date_format:Y-m'],
             'from' => ['nullable', 'required_with:to', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],

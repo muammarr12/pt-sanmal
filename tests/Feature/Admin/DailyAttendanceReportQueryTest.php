@@ -193,15 +193,15 @@ it('counts KPIs across the complete filtered employee set before pagination', fu
         ]);
 });
 
-it('does not count an explicit absent correction as no-record attendance', function () {
+it('does not count an explicit non-present correction as no-record attendance', function () {
     $admin = dailyReportAdmin();
-    $absentEmployee = dailyReportEmployee('Pegawai Absen Terkoreksi');
+    $correctedEmployee = dailyReportEmployee('Pegawai Terkoreksi Izin');
     dailyReportEmployee('Pegawai Tanpa Catatan');
 
     DailyStatusCorrection::query()->create([
-        'employee_id' => $absentEmployee->id,
+        'employee_id' => $correctedEmployee->id,
         'attendance_date' => '2026-11-10',
-        'status' => DailyAttendanceStatus::Absent,
+        'status' => DailyAttendanceStatus::Permission,
         'reason' => 'Ketidakhadiran dikonfirmasi admin.',
         'created_by' => $admin->id,
     ]);
