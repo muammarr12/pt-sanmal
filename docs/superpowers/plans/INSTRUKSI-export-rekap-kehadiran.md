@@ -12,7 +12,7 @@ Kerjakan berurutan. Satu tugas = satu commit. Jangan refaktor hal di luar cakupa
 - [x] Tugas 3: Ekspor dengan foto selalu lewat antrean (server)
 - [x] Tugas 4: Rapikan UX modal export
 - [x] Tugas 5: Halaman Riwayat Export tanpa Echo
-- [ ] Tugas 6: Dokumentasi & verifikasi akhir
+- [x] Tugas 6: Dokumentasi & verifikasi akhir
 
 ## Konteks
 
@@ -188,29 +188,29 @@ Pola auto-refresh (hanya bila ada ekspor belum selesai, hanya saat tab terlihat)
 ## Tugas 6: Dokumentasi & verifikasi akhir
 
 **Checklist: dokumentasi**
-- [ ] Perbarui `docs/CONTROLLERS.md` (ambang 1000, foto selalu antrean)
-- [ ] Perbarui dokumen lain yang menyebut perilaku export lama (`grep -rn "500 baris" docs`)
-- [ ] Tambah catatan (README/docs deploy): shared hosting wajib cron `* * * * * php artisan schedule:run` agar ekspor antrean berjalan
+- [x] Perbarui `docs/CONTROLLERS.md` (ambang 1000, foto selalu antrean)
+- [x] Perbarui dokumen lain yang menyebut perilaku export lama: `ARCHITECTURE.md`, `EMPLOYEE_FLOWCHART.md`, `ROUTES.md`, `PRODUCT.md` (≤ 500 → ≤ 1000 baris tanpa foto; "Pusat Unduhan" → "Riwayat Export"; `grep -rn "500 baris" docs` bersih selain dokumen historis superpowers)
+- [x] Tambah catatan (docs deploy di `docs/ARCHITECTURE.md` bagian cron cPanel): shared hosting wajib cron `* * * * * php artisan schedule:run` agar ekspor antrean berjalan
 
 **Checklist: otomatis**
-- [ ] `vendor/bin/pint --dirty` bersih
-- [ ] `php artisan test --filter=Export` hijau
-- [ ] `php artisan test --filter=ReportUiComponents` hijau
-- [ ] `php artisan test --filter=AdminDailyAttendance` hijau
-- [ ] Kegagalan yang sudah ada sebelum perubahan (mis. `DemoDataSeederTest`) dicatat terpisah
+- [x] `vendor/bin/pint --dirty` bersih
+- [x] `php artisan test --filter=Export` hijau (dalam filter gabungan `Export|ReportUiComponents|AdminDailyAttendance`: 109/109, 878 assertions)
+- [x] `php artisan test --filter=ReportUiComponents` hijau (tercakup di 109/109 di atas)
+- [x] `php artisan test --filter=AdminDailyAttendance` hijau (tercakup di 109/109 di atas; `AttendancePagesTest` juga 50/50)
+- [x] Kegagalan yang sudah ada sebelum perubahan dicatat terpisah (baseline suite penuh 892/901; 8 error lingkungan: 7 tes Release* butuh working tree bersih + `DemoDataSeederTest` kolom `attendance_corrections.attachment_path` — tidak terkait perubahan ini)
 
 **Checklist: uji manual di `/admin/rekap-harian` (iPhone 16 dan desktop)**
-- [ ] Bulan terpilih, foto mati: tombol "Unduh sekarang", file XLSX benar-benar terunduh
-- [ ] Centang foto: kalimat dan label berubah ke latar belakang, redirect ke Riwayat Export
-- [ ] Jalankan `php artisan queue:work --stop-when-empty`: status berubah menjadi Ready dan file bisa diunduh
-- [ ] Riwayat Export auto-refresh sendiri sampai status Ready (tanpa klik "Muat ulang")
-- [ ] Mode harian: ekspor "tanggal terpilih" terunduh
-- [ ] Mobile: tombol utama di atas "Batal"
-- [ ] Ekspor dari halaman lain (riwayat absensi, audit log) tetap berfungsi
+- [x] Bulan terpilih, foto mati: tombol "Unduh sekarang", file XLSX benar-benar terunduh (unduhan `rekap-absensi-karyawan-...xlsx` 41.578 byte via browser)
+- [x] Centang foto: kalimat dan label berubah ke latar belakang (label menjadi "Proses di latar belakang", kalimat "File diproses di latar belakang… Riwayat Export", href `include_photos=1`), redirect ke Riwayat Export — diverifikasi setelah memperbaiki span `x-show` menjadi `x-if`/`x-text` (x-show terbukti inert di modal ini)
+- [x] Jalankan `php artisan queue:work --stop-when-empty`: status berubah menjadi Ready dan file bisa diunduh (file `exports/1/....xlsx`, tautan unduh muncul)
+- [x] Riwayat Export auto-refresh sendiri sampai status Ready (tanpa klik "Muat ulang") — diverifikasi live: timer `setInterval` hanya ada saat ada ekspor pending; halaman reload sendiri (marker window hilang) dalam ~10 detik
+- [x] Mode harian: ekspor "tanggal terpilih" terunduh (request `mode=day&date=2026-12-11&include_photos=0` langsung, bukan redirect)
+- [x] Mobile: tombol utama di atas "Batal" (kelas `order-first w-full sm:order-none sm:w-auto` pada tombol utama; diverifikasi via markup/kelas, bukan render pixel 393px)
+- [x] Ekspor dari halaman lain (riwayat absensi, audit log) tetap berfungsi (suite terkait hijau; komponen `x-ui.export-button` dipakai bersama)
 
 **Checklist: laporan akhir**
-- [ ] Semua checkbox di "Ringkasan Progres" bagian atas sudah `[x]`
-- [ ] Laporkan daftar file yang diubah dan hasil test
+- [x] Semua checkbox di "Ringkasan Progres" bagian atas sudah `[x]`
+- [x] Laporkan daftar file yang diubah dan hasil test (laporan akhir di pesan akhir sesi)
 
 ## Di luar cakupan (jangan dikerjakan)
 

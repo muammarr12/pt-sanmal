@@ -39,7 +39,7 @@ flowchart TD
     O --> S[Lembur]
     O --> T[Profil]
     O --> U[Notifikasi]
-    O --> V[Pusat Unduhan]
+    O --> V[Riwayat Export]
     O --> W[Keamanan Akun]
     O --> X["Log out<br/>POST /logout"]
 
@@ -109,7 +109,7 @@ flowchart TD
 | Permohonan | Pengajuan | `/permohonan` | Daftar terpadu izin/sakit/cuti & lembur |
 | Lembur | *(via Pengajuan / sidebar)* | `/lembur` | Pengajuan & pemantauan status lembur |
 
-Menu akun & utilitas di header/sidebar: **Tema Terang/Gelap**, **Notifikasi** (`/notifikasi`), **Profil** (`/profil`), **Pusat Unduhan** (`/ekspor`), **Keamanan Akun** (`/keamanan-akun`), dan **Log out**.
+Menu akun & utilitas di header/sidebar: **Tema Terang/Gelap**, **Notifikasi** (`/notifikasi`), **Profil** (`/profil`), **Riwayat Export** (`/ekspor`), **Keamanan Akun** (`/keamanan-akun`), dan **Log out**.
 
 ## 4. Flowchart Absensi Harian
 
@@ -224,7 +224,7 @@ flowchart TD
 - **Batasan tanggal pengajuan:** rentang maksimal **30 hari** per permohonan, tanggal mulai paling jauh **7 hari ke belakang**, dan paling jauh **1 tahun ke depan**.
 - **Koreksi absensi:** pengajuan koreksi mandiri oleh pegawai tidak tersedia di sistem; bila terjadi kesalahan/lupa absen, pegawai menghubungi administrator agar ditangani melalui **Rekap Kehadiran** (`/admin/rekap-harian`).
 
-## 7. Riwayat Absensi, Ekspor & Pusat Unduhan
+## 7. Riwayat Absensi, Ekspor & Riwayat Export
 
 ```mermaid
 flowchart TD
@@ -232,11 +232,11 @@ flowchart TD
     B --> C[Lihat ringkasan status, detail event,<br/>lokasi, & foto selfie]
     C --> D{Ekspor XLSX?}
     D -- Tidak --> B
-    D -- Ya --> E{Jumlah baris ≤ 1000?}
+    D -- Ya --> E{"Jumlah baris ≤ 1000 dan tanpa foto?"}
     E -- Ya --> F[File XLSX langsung terunduh<br/>Format: rekap-riwayat-absensi-bulan-tanggal.xlsx]
-    E -- Tidak, ≤ 10.000 --> G[Diantrekan ke latar belakang<br/>Redirect ke Pusat Unduhan /ekspor]
+    E -- Tidak, ≤ 10.000 --> G[Diantrekan ke latar belakang<br/>Redirect ke Riwayat Export /ekspor]
     G --> H[Notifikasi dikirim saat file siap]
-    H --> I["Pusat Unduhan<br/>GET /ekspor"]
+    H --> I["Riwayat Export<br/>GET /ekspor"]
     I --> J[Unduh file XLSX<br/>Tersimpan selama 7 hari]
 ```
 

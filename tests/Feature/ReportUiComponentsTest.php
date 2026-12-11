@@ -32,7 +32,8 @@ it('renders export options with a self-contained confirmation dialog', function 
         ->assertSee('Ringkasan filter')
         ->assertSee('Periksa cakupan')
         ->assertSee('Unduh sekarang')
-        ->assertSee('x-show="willQueue || estimatedRows !== null"', false);
+        ->assertSee('x-if="willQueue || estimatedRows !== null"', false)
+        ->assertSee('x-text="preparing ?', false);
 });
 
 it('renders the export confirmation action as an anchor Alpine can retarget', function () {

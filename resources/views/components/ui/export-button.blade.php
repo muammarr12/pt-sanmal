@@ -215,12 +215,16 @@
                 @endif
 
                 {{-- Satu kalimat status: sistem yang memutuskan, admin tidak memilih cara. --}}
-                <div x-show="willQueue || estimatedRows !== null" x-cloak class="text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
-                    <span x-show="!willQueue" x-text="@js(__('File langsung diunduh (± :rows baris).')).replace(':rows', estimatedRows)"></span>
-                    <template x-if="willQueue">
-                        <span>{{ \Illuminate\Support\Str::before(__('File diproses di latar belakang. Hasilnya muncul di Riwayat Export dalam beberapa menit.'), 'Riwayat Export') }}<a href="{{ route('ekspor.index') }}" class="font-medium text-sanmal-link underline underline-offset-2">{{ __('Riwayat Export') }}</a>{{ \Illuminate\Support\Str::after(__('File diproses di latar belakang. Hasilnya muncul di Riwayat Export dalam beberapa menit.'), 'Riwayat Export') }}</span>
-                    </template>
-                </div>
+                <template x-if="willQueue || estimatedRows !== null">
+                    <div class="text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
+                        <template x-if="!willQueue">
+                            <span x-text="@js(__('File langsung diunduh (± :rows baris).')).replace(':rows', estimatedRows)"></span>
+                        </template>
+                        <template x-if="willQueue">
+                            <span>{{ \Illuminate\Support\Str::before(__('File diproses di latar belakang. Hasilnya muncul di Riwayat Export dalam beberapa menit.'), 'Riwayat Export') }}<a href="{{ route('ekspor.index') }}" class="font-medium text-sanmal-link underline underline-offset-2">{{ __('Riwayat Export') }}</a>{{ \Illuminate\Support\Str::after(__('File diproses di latar belakang. Hasilnya muncul di Riwayat Export dalam beberapa menit.'), 'Riwayat Export') }}</span>
+                        </template>
+                    </div>
+                </template>
             </div>
 
             <x-slot:actions>
@@ -237,9 +241,7 @@
                         class="order-first w-full sm:order-none sm:w-auto"
                         x-on:click="if (preparing) { $event.preventDefault(); return; } if (willQueue) { exportConfirmOpen = false; return; } preparing = true; setTimeout(() => { preparing = false; exportConfirmOpen = false; }, 5000);"
                     >
-                        <span x-show="preparing" x-cloak x-text="@js(__('Menyiapkan file…'))"></span>
-                        <span x-show="!willQueue && !preparing" x-text="@js(__('Unduh sekarang'))"></span>
-                        <span x-show="willQueue && !preparing" x-cloak x-text="@js(__('Proses di latar belakang'))"></span>
+                        <span x-text="preparing ? @js(__('Menyiapkan file…')) : (willQueue ? @js(__('Proses di latar belakang')) : @js(__('Unduh sekarang')))"></span>
                     </x-ui.button>
                 </template>
             </x-slot:actions>

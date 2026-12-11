@@ -71,10 +71,10 @@ Terdapat dua pola resmi (pilih satu per halaman, jangan dicampur):
 7. **Keamanan Akun (`/keamanan-akun`)** — dilindungi `password.confirm` untuk ganti email, verifikasi email, dan ganti password (mencabut session perangkat lain).
 8. **Penyimpanan Privat & Proxy HTTPS Produksi** — foto profil, foto selfie, lampiran permohonan, serta dokumen KTP/NPWP disimpan di disk privat `local` dan diakses melalui controller berotorisasi. `trustProxies` & `trustHosts` dikonfigurasi melalui `bootstrap/app.php` dan variabel `.env`.
 
-## Ekspor Laporan & Pusat Unduhan
+## Ekspor Laporan & Riwayat Export
 
 - Ekspor ringan (≤ 1000 baris pada `AsyncExportDispatcher::SYNC_ROW_THRESHOLD`) diunduh langsung secara sinkron dengan batas keras 10.000 baris (`SYNC_MAX_ROWS`), dengan penamaan file standar `rekap-{halaman}-{bulan}-{tanggal-unduh}.xlsx` (`ReportFileName`) dan rentang tanggal eksplisit maksimal 366 hari.
-- Ekspor besar (> 1000 baris atau diminta asinkron) diantrekan ke `GenerateExportJob` melalui `AsyncExportDispatcher::dispatch()`, lalu pengguna diarahkan ke **Pusat Unduhan (`/ekspor`)**.
+- Ekspor besar (> 1000 baris, atau menyertakan foto selfie, atau diminta asinkron) diantrekan ke `GenerateExportJob` melalui `AsyncExportDispatcher::dispatch()`, lalu pengguna diarahkan ke **Riwayat Export (`/ekspor`)**. Ekspor yang menyertakan foto selalu diproses di latar belakang.
 - File hasil ekspor disimpan di storage privat selama **7 hari** (`ExportRequest::RETENTION_DAYS`), memicu `ExportReadyNotification` saat selesai, dan dibersihkan otomatis setiap hari pukul 02:00 oleh command `exports:prune`.
 
 ## Konvensi UI & Tema
@@ -118,3 +118,4 @@ Terdapat dua pola resmi (pilih satu per halaman, jangan dicampur):
   * * * * * /usr/local/bin/php /home/<user>/apps/sanmal/artisan schedule:run >> /dev/null 2>&1
   ```
   Scheduler ini otomatis menjalankan `overtime:refresh-states` (tiap menit), `exports:prune` (harian pukul 02:00), dan `queue:work --stop-when-empty --tries=3 --max-time=50` (tiap menit saat `QUEUE_CONNECTION != sync`).
+  **Wajib di shared hosting:** tanpa cron ini, ekspor yang diantrekan (mis. lebih dari 1000 baris atau yang menyertakan foto selfie) tidak akan pernah diproses — ekspor akan menggantung berstatus `queued`/`processing` di Riwayat Export (`/ekspor`).

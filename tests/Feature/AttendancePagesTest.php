@@ -127,7 +127,10 @@ test('attendance history shows an initially collapsed collapsible filter above e
     $html = $this->get(route('riwayat-absensi.index'))->assertOk()->getContent();
 
     $panelPosition = strpos($html, 'id="attendance-history-filter-panel"');
-    $exportPosition = strpos($html, __('Export'));
+    // Label tombol export dirender dengan whitespace di sekitar teksnya; topbar
+    // ("Riwayat Export") juga mengandung kata "Export", jadi cocokkan label + ikon.
+    preg_match('/>\s*'.preg_quote(__('Export'), '/').'\s*<svg/', $html, $exportMatch, PREG_OFFSET_CAPTURE);
+    $exportPosition = $exportMatch[0][1] ?? false;
     $mobileTriggerPosition = strpos($html, 'class="w-28 shrink-0 md:hidden"');
 
     expect($panelPosition)->not->toBeFalse()
@@ -457,10 +460,10 @@ test('employees receive an ungrouped sidebar and mobile header drawer without bo
     expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(5);
 });
 
-test('admins retain personal employee navigation alongside grouped administration menus', function () {
+test('admins retain personal employee navigation alongside a single administration group', function () {
     $this->actingAs(userWithRole(UserRole::Admin));
 
-    $this->get(route('absensi'))
+    $response = $this->get(route('absensi'))
         ->assertOk()
         ->assertSee(__('Absensi'))
         ->assertSee(__('Riwayat'))
@@ -469,11 +472,60 @@ test('admins retain personal employee navigation alongside grouped administratio
         ->assertSee(__('Lembur Saya'))
         ->assertSee(__('Aktivitas Saya'))
         ->assertSee(__('Administrasi'))
-        ->assertSee(__('Data Master'))
-        ->assertSee(__('Sistem'))
+        ->assertDontSee(__('Data Master'))
         ->assertSee(__('Audit Log'))
         ->assertDontSee(__('Platform'))
         ->assertSee('aria-label="Navigasi utama"', false);
+
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    $headings = [];
+
+    foreach ($xpath->query('//*[@aria-label="Navigasi utama"]//span') as $span) {
+        $text = trim($span->textContent);
+
+        if (in_array($text, [__('Aktivitas Saya'), __('Administrasi'), __('Data Master'), __('Sistem')], true)) {
+            $headings[] = $text;
+        }
+    }
+
+    expect($headings)->toBe([__('Aktivitas Saya'), __('Administrasi')]);
+});
+
+test('admin sidebar administration group keeps the items in order', function () {
+    $this->actingAs(userWithRole(UserRole::Admin));
+
+    $response = $this->get(route('absensi'))->assertOk();
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    $nav = $xpath->query('//*[@aria-label="Navigasi utama"]')->item(0);
+
+    expect($nav)->not->toBeNull();
+
+    $labels = [];
+
+    foreach ($xpath->query('.//*[@data-flux-sidebar-item]', $nav) as $item) {
+        $labels[] = trim(preg_replace('/\s+/u', ' ', $item->textContent));
+    }
+
+    $administrasiIndex = null;
+
+    foreach ($labels as $i => $label) {
+        if (str_contains($label, __('Rekap Kehadiran'))) {
+            $administrasiIndex = $i;
+            break;
+        }
+    }
+
+    expect($administrasiIndex)->not->toBeNull();
+    expect($labels[$administrasiIndex])->toContain(__('Rekap Kehadiran'))
+        ->and($labels[$administrasiIndex + 1])->toContain(__('Pengajuan'))
+        ->and($labels[$administrasiIndex + 2])->toContain(__('Pegawai'))
+        ->and($labels[$administrasiIndex + 3])->toContain(__('Audit Log'));
 });
 
 test('Flux main is a direct body child on the key admin and employee pages', function () {
@@ -543,7 +595,7 @@ test('collapsed admin sidebar keeps every navigation item visible as an icon', f
     $xpath = new DOMXPath($document);
 
     expect($xpath->query('//*[@data-flux-sidebar-item]')->length)->toBe(11)
-        ->and(substr_count($response->getContent(), 'data-test="sidebar-group-separator"'))->toBe(4)
+        ->and(substr_count($response->getContent(), 'data-test="sidebar-group-separator"'))->toBe(2)
         ->and($response->getContent())->not->toContain('aria-label="Sistem"')
         ->and($response->getContent())->toContain('in-data-flux-sidebar-collapsed-desktop:mx-auto')
         ->and($response->getContent())->not->toContain('in-data-flux-sidebar-collapsed-desktop:ms-1.5')

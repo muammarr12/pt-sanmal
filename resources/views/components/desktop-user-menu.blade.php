@@ -61,7 +61,7 @@
                     {{ __('Profil') }}
                 </flux:menu.item>
                 <flux:menu.item :href="route('ekspor.index')" icon="arrow-down-tray" wire:navigate>
-                    {{ __('Pusat Unduhan') }}
+                    {{ __('Riwayat Export') }}
                 </flux:menu.item>
                 <flux:menu.item :href="route('security.edit')" icon="shield-check" wire:navigate>
                     {{ __('Keamanan Akun') }}

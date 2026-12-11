@@ -78,19 +78,12 @@
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.rekap-harian*') ? 'sanmal-sidebar-active' : '' }}" icon="calendar-days" :href="route('admin.rekap-harian')" :current="request()->routeIs('admin.rekap-harian*')" wire:navigate>
                             {{ __('Rekap Kehadiran') }}
                         </flux:sidebar.item>
-                    </x-ui.sidebar-section>
-
-                    <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pengajuan', 'admin.pengajuan.*') ? 'sanmal-sidebar-active' : '' }}" icon="inbox-stack" :href="route('admin.pengajuan')" :current="request()->routeIs('admin.pengajuan', 'admin.pengajuan.*')" wire:navigate>
-                        {{ __('Pengajuan') }}
-                    </flux:sidebar.item>
-
-                    <x-ui.sidebar-section :heading="__('Data Master')">
+                        <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pengajuan', 'admin.pengajuan.*') ? 'sanmal-sidebar-active' : '' }}" icon="inbox-stack" :href="route('admin.pengajuan')" :current="request()->routeIs('admin.pengajuan', 'admin.pengajuan.*')" wire:navigate>
+                            {{ __('Pengajuan') }}
+                        </flux:sidebar.item>
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.pegawai.*') ? 'sanmal-sidebar-active' : '' }}" icon="users" :href="route('admin.pegawai.index')" :current="request()->routeIs('admin.pegawai.*')" wire:navigate>
                             {{ __('Pegawai') }}
                         </flux:sidebar.item>
-                    </x-ui.sidebar-section>
-
-                    <x-ui.sidebar-section :heading="__('Sistem')">
                         <flux:sidebar.item class="sanmal-sidebar-item {{ request()->routeIs('admin.audit-log.*') ? 'sanmal-sidebar-active' : '' }}" icon="document-magnifying-glass" :href="route('admin.audit-log.index')" :current="request()->routeIs('admin.audit-log.*')" wire:navigate>
                             {{ __('Audit Log') }}
                         </flux:sidebar.item>

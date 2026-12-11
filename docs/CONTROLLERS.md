@@ -29,13 +29,13 @@ Controller tidak menyimpan logika domain berat; delegasikan ke Action/Service/Po
 | `ProfilePhotoController` | `__invoke` | Streaming foto profil pengguna dari disk privat `local` |
 | `EmployeeDocumentController` | `__invoke` | Unduhan dokumen sensitif (`ktp`, `npwp`) dari disk privat `local` dengan audit log |
 
-### Dashboard, Notifikasi & Pusat Unduhan
+### Dashboard, Notifikasi & Riwayat Export
 
 | Controller | Method Publik | Keterangan |
 |---|---|---|
 | `AdminDashboardController` | `__invoke`, `myDashboard` | `/dashboard` (sesuai role) & `/dashboard-saya` (dashboard pribadi admin) |
 | `NotificationController` | `index`, `destroyAll`, `read`, `readAll` | Inbox notifikasi (`/notifikasi`) |
-| `ExportCenterController` | `index`, `download`, `destroy` | Pusat Unduhan `/ekspor` untuk ekspor latar belakang (retensi 7 hari) |
+| `ExportCenterController` | `index`, `download`, `destroy` | Riwayat Export `/ekspor` untuk ekspor latar belakang (retensi 7 hari). Ambang ekspor sinkron: ≤ 1000 baris tanpa foto; di atas itu atau saat menyertakan foto, ekspor selalu diantrekan |
 
 ### Area Pegawai — Absensi, Permohonan & Lembur
 

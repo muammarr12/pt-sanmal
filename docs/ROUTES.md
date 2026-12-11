@@ -112,7 +112,7 @@ Middleware: `auth`, `auth.session`, `EnsureUserIsActive`, `EnsurePasswordIsChang
 | PATCH | `/notifikasi/{notification}/baca` | `notifikasi.read` | `NotificationController@read` |
 | PATCH | `/notifikasi/baca-semua` | `notifikasi.read-all` | `NotificationController@readAll` |
 
-### Pusat Unduhan / Ekspor (3)
+### Riwayat Export / Ekspor (3)
 
 | Method | URI | Name | Action |
 |---|---|---|---|
