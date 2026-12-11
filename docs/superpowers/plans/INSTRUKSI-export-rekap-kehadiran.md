@@ -8,7 +8,7 @@ Kerjakan berurutan. Satu tugas = satu commit. Jangan refaktor hal di luar cakupa
 ## Ringkasan Progres
 
 - [x] Tugas 1: Perbaiki tombol konfirmasi (regresi `href`)
-- [ ] Tugas 2: Ambang langsung-unduh jadi 1000 baris
+- [x] Tugas 2: Ambang langsung-unduh jadi 1000 baris
 - [ ] Tugas 3: Ekspor dengan foto selalu lewat antrean (server)
 - [ ] Tugas 4: Rapikan UX modal export
 - [ ] Tugas 5: Halaman Riwayat Export tanpa Echo
@@ -58,12 +58,12 @@ File: `resources/views/components/ui/export-button.blade.php`
 File: `app/Support/Reporting/AsyncExportDispatcher.php`
 
 **Checklist**
-- [ ] Ubah `SYNC_ROW_THRESHOLD` dari `500` menjadi `1000`
-- [ ] `SYNC_MAX_ROWS` (10000) dan struktur lain tidak berubah
-- [ ] `grep` angka 500 / konstanta ini di `app`, `tests`, `docs`, `resources`; samakan ke 1000 (mis. `docs/CONTROLLERS.md`: "sinkron <= 500 baris / antrean > 500 baris")
-- [ ] Test yang memakai ~500 baris untuk memicu antrean: naikkan jumlah datanya atau pakai `async=1`
-- [ ] Test terkait export hijau
-- [ ] Commit: `feat(export): naikkan ambang export sinkron menjadi 1000 baris`
+- [x] Ubah `SYNC_ROW_THRESHOLD` dari `500` menjadi `1000`
+- [x] `SYNC_MAX_ROWS` (10000) dan struktur lain tidak berubah
+- [x] `grep` angka 500 / konstanta ini di `app`, `tests`, `docs`, `resources`; samakan ke 1000 (mis. `docs/CONTROLLERS.md`: "sinkron <= 500 baris / antrean > 500 baris")
+- [x] Test yang memakai ~500 baris untuk memicu antrean: naikkan jumlah datanya atau pakai `async=1`
+- [x] Test terkait export hijau
+- [x] Commit: `feat(export): naikkan ambang export sinkron menjadi 1000 baris`
 
 ---
 

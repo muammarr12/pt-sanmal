@@ -452,6 +452,26 @@ it('queues async export job, sends notification, serves authorized download, and
         ->and($exportRequest->file_path)->toBeNull();
 });
 
+it('downloads a 775-row monthly export synchronously without photos', function () {
+    [$admin] = createExportTestUser(UserRole::Admin, 'Admin Ambang');
+
+    for ($i = 1; $i <= 25; $i++) {
+        createExportTestUser(UserRole::Employee, 'Pegawai Ambang '.$i, 'SM-A'.$i);
+    }
+
+    Queue::fake();
+
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
+        'month' => '2026-12',
+    ]));
+
+    $response->assertOk()
+        ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+    Queue::assertNothingPushed();
+    expect(ExportRequest::query()->count())->toBe(0);
+});
+
 it('renders structured hierarchy in export confirmation modals for multi-option and single-href modes', function () {
     $options = [
         [

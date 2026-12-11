@@ -232,7 +232,7 @@ flowchart TD
     B --> C[Lihat ringkasan status, detail event,<br/>lokasi, & foto selfie]
     C --> D{Ekspor XLSX?}
     D -- Tidak --> B
-    D -- Ya --> E{Jumlah baris ≤ 500?}
+    D -- Ya --> E{Jumlah baris ≤ 1000?}
     E -- Ya --> F[File XLSX langsung terunduh<br/>Format: rekap-riwayat-absensi-bulan-tanggal.xlsx]
     E -- Tidak, ≤ 10.000 --> G[Diantrekan ke latar belakang<br/>Redirect ke Pusat Unduhan /ekspor]
     G --> H[Notifikasi dikirim saat file siap]

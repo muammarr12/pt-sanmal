@@ -14,7 +14,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final class AsyncExportDispatcher
 {
-    public const SYNC_ROW_THRESHOLD = 500;
+    public const SYNC_ROW_THRESHOLD = 1000;
 
     public const SYNC_MAX_ROWS = 10000;
 

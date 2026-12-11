@@ -92,7 +92,7 @@ Konvensi arsitektur:
 - **DTO & Filter:** `App\Data\Attendance\AttendanceFilterData`, `App\Filters\Attendance\AttendanceRecordFilter`.
 - **Support Umum (`app/Support/`):** `DisplayDateTime`, `IndonesianDate`, `SafeNotificationSender`, `SqlLike`, `Mail\MailDateTime`.
 - **Support Attendance (`app/Support/Attendance/`):** `AttendanceDateFilter`, `AttendanceEvidence`, `AttendanceLocation` (`MAX_ACCURACY_METERS = 100`), `AttendanceSelfie` (`MAX_SIZE_KB = 200`), `AttendanceSessionTimeline`, `TimestampCorrectionRules`.
-- **Support Reporting (`app/Support/Reporting/`):** `AsyncExportDispatcher` (`SYNC_ROW_THRESHOLD = 500`, `SYNC_MAX_ROWS = 10000`), `EmptyExportGuard`, `ExportRangeOptions`, `OvertimeActualColumns`, `ReportCell`, `ReportFileName`, `ReportPhotoThumbnail`.
+- **Support Reporting (`app/Support/Reporting/`):** `AsyncExportDispatcher` (`SYNC_ROW_THRESHOLD = 1000`, `SYNC_MAX_ROWS = 10000`), `EmptyExportGuard`, `ExportRangeOptions`, `OvertimeActualColumns`, `ReportCell`, `ReportFileName`, `ReportPhotoThumbnail`.
 
 ## Daftar Lengkap Enums (`app/Enums` — 21 Enum)
 

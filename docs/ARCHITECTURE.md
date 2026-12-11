@@ -73,8 +73,8 @@ Terdapat dua pola resmi (pilih satu per halaman, jangan dicampur):
 
 ## Ekspor Laporan & Pusat Unduhan
 
-- Ekspor ringan (≤ 500 baris pada `AsyncExportDispatcher::SYNC_ROW_THRESHOLD`) diunduh langsung secara sinkron dengan batas keras 10.000 baris (`SYNC_MAX_ROWS`), dengan penamaan file standar `rekap-{halaman}-{bulan}-{tanggal-unduh}.xlsx` (`ReportFileName`) dan rentang tanggal eksplisit maksimal 366 hari.
-- Ekspor besar (> 500 baris atau diminta asinkron) diantrekan ke `GenerateExportJob` melalui `AsyncExportDispatcher::dispatch()`, lalu pengguna diarahkan ke **Pusat Unduhan (`/ekspor`)**.
+- Ekspor ringan (≤ 1000 baris pada `AsyncExportDispatcher::SYNC_ROW_THRESHOLD`) diunduh langsung secara sinkron dengan batas keras 10.000 baris (`SYNC_MAX_ROWS`), dengan penamaan file standar `rekap-{halaman}-{bulan}-{tanggal-unduh}.xlsx` (`ReportFileName`) dan rentang tanggal eksplisit maksimal 366 hari.
+- Ekspor besar (> 1000 baris atau diminta asinkron) diantrekan ke `GenerateExportJob` melalui `AsyncExportDispatcher::dispatch()`, lalu pengguna diarahkan ke **Pusat Unduhan (`/ekspor`)**.
 - File hasil ekspor disimpan di storage privat selama **7 hari** (`ExportRequest::RETENTION_DAYS`), memicu `ExportReadyNotification` saat selesai, dan dibersihkan otomatis setiap hari pukul 02:00 oleh command `exports:prune`.
 
 ## Konvensi UI & Tema
