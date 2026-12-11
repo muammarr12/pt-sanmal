@@ -591,3 +591,41 @@ it('renders structured hierarchy in single-href export confirmation modal', func
     expect($generatedOptions[0])->toHaveKeys(['label', 'period', 'href', 'description', 'icon'])
         ->and($generatedOptions[0]['period'])->not->toBeEmpty();
 });
+
+it('auto-refreshes the export history page only while an export is pending', function () {
+    [$admin] = createExportTestUser(UserRole::Admin, 'Admin Auto Refresh');
+
+    ExportRequest::query()->create([
+        'user_id' => $admin->id,
+        'report_type' => 'attendance',
+        'title' => 'Export Siap',
+        'filters' => [],
+        'status' => ExportRequestStatus::Ready,
+    ]);
+
+    $this->actingAs($admin)->get(route('ekspor.index'))
+        ->assertOk()
+        ->assertDontSee('setInterval', false)
+        ->assertDontSee('export_ready', false);
+
+    ExportRequest::query()->create([
+        'user_id' => $admin->id,
+        'report_type' => 'attendance',
+        'title' => 'Export Menunggu',
+        'filters' => [],
+        'status' => ExportRequestStatus::Queued,
+    ]);
+
+    $this->actingAs($admin)->get(route('ekspor.index'))
+        ->assertOk()
+        ->assertSee('window.location.reload()', false)
+        ->assertSee('document.hidden', false);
+
+    ExportRequest::query()
+        ->where('title', 'Export Menunggu')
+        ->update(['status' => ExportRequestStatus::Processing]);
+
+    $this->actingAs($admin)->get(route('ekspor.index'))
+        ->assertOk()
+        ->assertSee('window.location.reload()', false);
+});

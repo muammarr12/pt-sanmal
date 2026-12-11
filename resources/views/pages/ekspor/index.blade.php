@@ -11,19 +11,16 @@
 
         <x-ui.flash-message />
 
+        @php
+            $hasPendingExport = $exports->contains(fn ($export) => in_array($export->status, [\App\Enums\ExportRequestStatus::Queued, \App\Enums\ExportRequestStatus::Processing], true));
+        @endphp
+
+        @if ($hasPendingExport)
+            <div x-data x-init="setInterval(() => { if (! document.hidden) window.location.reload() }, 10000)"></div>
+        @endif
+
         <div
             x-data="{ deleteModalOpen: false, deleteAction: '', deleteTitle: '' }"
-            x-init="
-                const userId = {{ auth()->id() ?? 0 }};
-                if (userId && window.Echo) {
-                    window.Echo.private(`App.Models.User.${userId}`)
-                        .listen('.NotificationCreated', (e) => {
-                            if (e?.data?.type === 'export_ready' || e?.data?.type === 'export_failed') {
-                                window.location.reload();
-                            }
-                        });
-                }
-            "
         >
             @if ($exports->isEmpty())
                 <x-ui.card padding="p-6" shadow class="dark:shadow-none">

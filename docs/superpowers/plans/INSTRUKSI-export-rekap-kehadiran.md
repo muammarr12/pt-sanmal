@@ -11,7 +11,7 @@ Kerjakan berurutan. Satu tugas = satu commit. Jangan refaktor hal di luar cakupa
 - [x] Tugas 2: Ambang langsung-unduh jadi 1000 baris
 - [x] Tugas 3: Ekspor dengan foto selalu lewat antrean (server)
 - [x] Tugas 4: Rapikan UX modal export
-- [ ] Tugas 5: Halaman Riwayat Export tanpa Echo
+- [x] Tugas 5: Halaman Riwayat Export tanpa Echo
 - [ ] Tugas 6: Dokumentasi & verifikasi akhir
 
 ## Konteks
@@ -174,14 +174,14 @@ Pola auto-refresh (hanya bila ada ekspor belum selesai, hanya saat tab terlihat)
 ```
 
 **Checklist**
-- [ ] Hapus blok `x-init` yang memakai `window.Echo` dan `NotificationCreated`
-- [ ] Cek `App\Enums\ExportRequestStatus` / method model (mis. `isPending()`) untuk menentukan status belum selesai
-- [ ] Pasang auto-refresh 10 detik hanya bila ada ekspor queued/processing
-- [ ] Timer tidak dipasang bila tidak ada ekspor tertunda
-- [ ] Timer tidak reload saat tab tersembunyi (`document.hidden`)
-- [ ] Tombol "Muat ulang" tetap ada
-- [ ] Tambah/ubah test halaman `ekspor.index` bila ada
-- [ ] Commit: `feat(export): auto-refresh Riwayat Export tanpa websocket`
+- [x] Hapus blok `x-init` yang memakai `window.Echo` dan `NotificationCreated`
+- [x] Cek `App\Enums\ExportRequestStatus` / method model (mis. `isPending()`) untuk menentukan status belum selesai (enum `Queued`/`Processing`; `ExportRequest` tidak punya `isPending()`)
+- [x] Pasang auto-refresh 10 detik hanya bila ada ekspor queued/processing
+- [x] Timer tidak dipasang bila tidak ada ekspor tertunda
+- [x] Timer tidak reload saat tab tersembunyi (`document.hidden`)
+- [x] Tombol "Muat ulang" tetap ada (baris 8 `resources/views/pages/ekspor/index.blade.php`)
+- [x] Tambah/ubah test halaman `ekspor.index` (`ExportSuiteEnhancementsTest`: auto-refresh hanya saat queued/processing)
+- [x] Commit: `feat(export): auto-refresh Riwayat Export tanpa websocket`
 
 ---
 
