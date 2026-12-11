@@ -9,7 +9,7 @@ Kerjakan berurutan. Satu tugas = satu commit. Jangan refaktor hal di luar cakupa
 
 - [x] Tugas 1: Perbaiki tombol konfirmasi (regresi `href`)
 - [x] Tugas 2: Ambang langsung-unduh jadi 1000 baris
-- [ ] Tugas 3: Ekspor dengan foto selalu lewat antrean (server)
+- [x] Tugas 3: Ekspor dengan foto selalu lewat antrean (server)
 - [ ] Tugas 4: Rapikan UX modal export
 - [ ] Tugas 5: Halaman Riwayat Export tanpa Echo
 - [ ] Tugas 6: Dokumentasi & verifikasi akhir
@@ -85,16 +85,16 @@ public static function shouldQueue(bool $explicitAsync, int $estimatedRows, bool
 ```
 
 **Checklist**
-- [ ] Ubah signature dan logika `shouldQueue` seperti di atas
-- [ ] `grep -rn "shouldQueue(" app` dan teruskan `$includePhotos` di setiap pemanggil yang punya variabelnya (minimal `AdminDailyAttendanceController::exportMonth`)
-- [ ] Parameter request `async` tetap diterima server (kompatibilitas), UI tidak mengirimnya lagi
-- [ ] `GenerateExportJob` tidak diubah (sudah membaca `include_photos` dari filters)
-- [ ] Test: 775 baris tanpa foto -> langsung unduh
-- [ ] Test: baris kecil + `include_photos=1` -> antrean (`ExportRequest` queued, redirect ke `ekspor.index`)
-- [ ] Test: `async=1` eksplisit -> tetap antrean
-- [ ] Test: di atas 1000 baris tanpa foto -> antrean
-- [ ] Semua test export hijau
-- [ ] Commit: `feat(export): ekspor dengan foto selalu diproses di latar belakang`
+- [x] Ubah signature dan logika `shouldQueue` seperti di atas
+- [x] `grep -rn "shouldQueue(" app` dan teruskan `$includePhotos` di setiap pemanggil yang punya variabelnya (minimal `AdminDailyAttendanceController::exportMonth`)
+- [ ] Parameter request `async` tetap diterima server (kompatibilitas), UI tidak mengirimnya lagi — server sudah; UI menyusul di Tugas 4
+- [x] `GenerateExportJob` tidak diubah (sudah membaca `include_photos` dari filters)
+- [x] Test: 775 baris tanpa foto -> langsung unduh
+- [x] Test: baris kecil + `include_photos=1` -> antrean (`ExportRequest` queued, redirect ke `ekspor.index`)
+- [x] Test: `async=1` eksplisit -> tetap antrean
+- [x] Test: di atas 1000 baris tanpa foto -> antrean
+- [x] Semua test export hijau
+- [x] Commit: `feat(export): ekspor dengan foto selalu diproses di latar belakang`
 
 ---
 

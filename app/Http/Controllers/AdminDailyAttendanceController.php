@@ -217,7 +217,7 @@ class AdminDailyAttendanceController extends Controller
             return EmptyExportGuard::redirectIfEmpty(0);
         }
 
-        if (AsyncExportDispatcher::shouldQueue($request->boolean('async'), $estimatedRows)) {
+        if (AsyncExportDispatcher::shouldQueue($request->boolean('async'), $estimatedRows, $includePhotos)) {
             return AsyncExportDispatcher::dispatch(
                 $request->user(),
                 'attendance_daily',

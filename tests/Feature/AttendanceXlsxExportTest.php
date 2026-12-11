@@ -31,6 +31,7 @@ use App\Services\Reporting\EmployeePayrollSummaryCollector;
 use App\Support\Attendance\AttendanceSelfie;
 use App\Support\Reporting\ReportFileName;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -863,14 +864,20 @@ it('expands Detail with inline Foto Masuk and Foto Pulang columns without adding
         ['selfie_path' => 'selfies/emp/out.png'],
     );
 
+    Queue::fake();
+
+    // Ekspor dengan foto selalu diproses di latar belakang, lalu diunduh dari Riwayat Export.
     // 1) mode=day -> exact 1 sheet Detail with 12 columns and 2 embedded drawings
     $dayResp = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
         'mode' => 'day',
         'date' => '2026-12-08',
         'include_photos' => 1,
     ]));
-    $dayResp->assertOk();
-    $dayXlsx = IOFactory::load($dayResp->baseResponse->getFile()->getPathname());
+    $dayResp->assertRedirect(route('ekspor.index'));
+    $dayRequest = ExportRequest::query()->firstOrFail();
+    expect($dayRequest->status)->toBe(ExportRequestStatus::Queued);
+    app()->call([new GenerateExportJob($dayRequest->id), 'handle']);
+    $dayXlsx = IOFactory::load(Storage::disk('local')->path($dayRequest->fresh()->file_path));
 
     expect($dayXlsx->getSheetNames())->toBe(['Detail']);
     $dayDetail = $dayXlsx->getSheetByName('Detail');
@@ -888,8 +895,11 @@ it('expands Detail with inline Foto Masuk and Foto Pulang columns without adding
         'to' => '2026-12-08',
         'include_photos' => 1,
     ]));
-    $monthResp->assertOk();
-    $monthXlsx = IOFactory::load($monthResp->baseResponse->getFile()->getPathname());
+    $monthResp->assertRedirect(route('ekspor.index'));
+    $monthRequest = ExportRequest::query()->latest('id')->firstOrFail();
+    expect($monthRequest->status)->toBe(ExportRequestStatus::Queued);
+    app()->call([new GenerateExportJob($monthRequest->id), 'handle']);
+    $monthXlsx = IOFactory::load(Storage::disk('local')->path($monthRequest->fresh()->file_path));
 
     expect($monthXlsx->getSheetNames())->toBe(['Ringkasan', 'Detail', 'Lembur', 'Izin']);
     $monthDetail = $monthXlsx->getSheetByName('Detail');

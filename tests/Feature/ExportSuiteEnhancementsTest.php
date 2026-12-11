@@ -472,6 +472,42 @@ it('downloads a 775-row monthly export synchronously without photos', function (
     expect(ExportRequest::query()->count())->toBe(0);
 });
 
+it('queues a small export when selfie photos are requested', function () {
+    [$admin] = createExportTestUser(UserRole::Admin, 'Admin Foto');
+    createExportTestUser(UserRole::Employee, 'Pegawai Foto', 'SM-F1');
+    Queue::fake();
+
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
+        'month' => '2026-12',
+        'include_photos' => 1,
+    ]));
+
+    $response->assertRedirect(route('ekspor.index'));
+    Queue::assertPushed(GenerateExportJob::class);
+
+    $exportRequest = ExportRequest::query()->firstOrFail();
+    expect($exportRequest->status)->toBe(ExportRequestStatus::Queued)
+        ->and($exportRequest->filters['include_photos'])->toBeTrue();
+});
+
+it('queues a monthly export above 1000 rows without photos', function () {
+    [$admin] = createExportTestUser(UserRole::Admin, 'Admin Besar');
+
+    for ($i = 1; $i <= 33; $i++) {
+        createExportTestUser(UserRole::Employee, 'Pegawai Besar '.$i, 'SM-B'.$i);
+    }
+
+    Queue::fake();
+
+    $response = $this->actingAs($admin)->get(route('admin.rekap-harian.export', [
+        'month' => '2026-12',
+    ]));
+
+    $response->assertRedirect(route('ekspor.index'));
+    Queue::assertPushed(GenerateExportJob::class);
+    expect(ExportRequest::query()->firstOrFail()->status)->toBe(ExportRequestStatus::Queued);
+});
+
 it('renders structured hierarchy in export confirmation modals for multi-option and single-href modes', function () {
     $options = [
         [

@@ -18,9 +18,9 @@ final class AsyncExportDispatcher
 
     public const SYNC_MAX_ROWS = 10000;
 
-    public static function shouldQueue(bool $explicitAsync, int $estimatedRows): bool
+    public static function shouldQueue(bool $explicitAsync, int $estimatedRows, bool $includePhotos = false): bool
     {
-        if ($explicitAsync) {
+        if ($explicitAsync || $includePhotos) {
             return true;
         }
 
