@@ -2,7 +2,7 @@
     <x-ui.page
         gap="4"
         x-data="{
-            metrics: @js($metrics ?? []),
+            metrics: {{ \Illuminate\Support\Js::from($metrics ?? []) }},
             attendancePercent() {
                 return this.metrics.activeEmployees > 0
                     ? Math.min(100, Math.round((this.metrics.presentToday / this.metrics.activeEmployees) * 100))
@@ -10,7 +10,7 @@
             },
         }"
         x-init="
-            const isManager = @js($isManager);
+            const isManager = {{ $isManager ? 'true' : 'false' }};
 
             if (! window.Echo) {
                 return;

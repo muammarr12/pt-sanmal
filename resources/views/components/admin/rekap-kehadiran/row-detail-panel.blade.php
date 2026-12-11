@@ -139,7 +139,7 @@
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                x-on:click="$dispatch('open-contextual-correction', { modal: @js($modalName), tab: 'edit_event', recordId: {{ $event->id }} })"
+                                x-on:click="$dispatch('open-contextual-correction', { modal: {{ \Illuminate\Support\Js::from($modalName) }}, tab: 'edit_event', recordId: {{ $event->id }} })"
                             >
                                 {{ __('Edit event ini') }}
                             </x-ui.button>

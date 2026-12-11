@@ -84,7 +84,7 @@
                                         color="red"
                                         size="sm"
                                         icon="trash"
-                                        x-on:click="deleteAction = '{{ route('ekspor.destroy', $export) }}'; deleteTitle = @js($export->title); deleteModalOpen = true"
+                                        x-on:click="deleteAction = '{{ route('ekspor.destroy', $export) }}'; deleteTitle = {{ \Illuminate\Support\Js::from($export->title) }}; deleteModalOpen = true"
                                     >
                                         {{ __('Hapus') }}
                                     </x-ui.button>

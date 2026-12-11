@@ -1013,3 +1013,46 @@ test('employee dashboard aggregation preserves overtime-aware NeedsReview detect
         ->and($afterApproval['monthly']['workMinutes'])->toBe(480)
         ->and($afterApproval['monthly']['overtimeMinutes'])->toBe(180);
 });
+
+test('admin dashboard renders a valid alpine metrics payload without raw blade directives', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['role' => UserRole::Admin])->save();
+
+    $response = $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee('@js(', false)
+        ->assertSee('metrics:', false)
+        ->assertSee('activeEmployees', false)
+        ->assertSee('pendingLeave', false);
+
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    $pageNode = null;
+    foreach ($xpath->query('//*[@x-data]') as $node) {
+        if (str_contains($node->getAttribute('x-data'), 'metrics:')) {
+            $pageNode = $node;
+
+            break;
+        }
+    }
+
+    expect($pageNode)->not->toBeNull();
+
+    $xData = $pageNode->getAttribute('x-data');
+    expect($xData)->not->toContain('@js(')
+        ->not->toContain('@json(');
+
+    preg_match('/metrics:\s*JSON\.parse\(\'([^\']*)\'\)/', $xData, $matches);
+    expect($matches)->toHaveCount(2);
+
+    $metrics = json_decode(str_replace('\u0022', '"', $matches[1]), true, 512, JSON_THROW_ON_ERROR);
+    expect($metrics)->toHaveKey('activeEmployees')
+        ->toHaveKey('presentToday')
+        ->toHaveKey('pendingLeave');
+
+    expect($pageNode->getAttribute('x-init'))->not->toContain('@js(')
+        ->toContain('const isManager = true;');
+});
