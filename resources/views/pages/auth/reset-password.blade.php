@@ -21,17 +21,18 @@
                 <x-auth.error-summary />
 
                 <x-ui.input
+    size="lg"
                     name="email"
                     :value="old('email', request('email'))"
                     :label="__('Alamat email')"
                     type="email"
                     required
                     autocomplete="email"
-                    class:input="!h-12"
-                />
+                                    />
 
                 <div class="space-y-2">
                     <x-ui.input
+    size="lg"
                         name="password"
                         :label="__('Kata sandi baru')"
                         type="password"
@@ -42,13 +43,13 @@
                         x-model="password"
                         x-on:keydown="handleKey($event)"
                         x-on:keyup="handleKey($event)"
-                        class:input="!h-12"
-                        viewable
+                                                viewable
                     />
                     <x-auth.caps-lock-alert />
                 </div>
 
                 <x-ui.input
+    size="lg"
                     name="password_confirmation"
                     :label="__('Ulangi kata sandi baru')"
                     type="password"
@@ -59,8 +60,7 @@
                     x-model="passwordConfirmation"
                     x-on:keydown="handleKey($event)"
                     x-on:keyup="handleKey($event)"
-                    class:input="!h-12"
-                    viewable
+                                        viewable
                 />
 
                 <x-auth.password-checklist />

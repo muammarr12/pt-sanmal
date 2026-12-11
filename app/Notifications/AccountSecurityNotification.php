@@ -2,10 +2,11 @@
 
 namespace App\Notifications;
 
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AccountSecurityNotification extends Notification
+class AccountSecurityNotification extends Notification implements ShouldQueue
 {
     public function __construct(
         public readonly string $subject,

@@ -6,10 +6,12 @@
     'value' => null,
     'type' => 'text',
     'showError' => true,
+    'size' => 'default',
 ])
 
 @php
     $controlId = $id ?? $name;
+    $inputClass = $attributes->pluck('class:input');
     $describedBy = collect(preg_split('/\s+/', trim((string) $attributes->get('aria-describedby'))))
         ->filter();
 
@@ -22,6 +24,8 @@
     }
 
     $describedBy = $describedBy->unique()->implode(' ');
+
+    $inputClasses = collect([$size === 'lg' ? 'h-12' : null, $inputClass])->filter()->implode(' ');
 @endphp
 
 <x-ui.field
@@ -37,7 +41,10 @@
         :type="$type"
         :value="$value"
         :aria-describedby="$describedBy !== '' ? $describedBy : null"
-        {{ $attributes->except('aria-describedby')->class([
+        :class:input="$inputClasses !== '' ? $inputClasses : null"
+        {{ $attributes
+            ->except('class:input')
+            ->except('aria-describedby')->class([
             'w-full',
             'pointer-events-none' => $type === 'file',
             '[&>[data-flux-button]]:pointer-events-auto' => $type === 'file',

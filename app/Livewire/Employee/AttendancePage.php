@@ -3,6 +3,7 @@
 namespace App\Livewire\Employee;
 
 use App\Actions\Attendance\RecordAttendance;
+use App\Actions\Overtime\CancelOvertimeRequest;
 use App\Actions\Overtime\ConfirmOvertimeStart;
 use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\AppTimezone;
@@ -37,6 +38,7 @@ use Livewire\WithFileUploads;
  * @property-read AttendanceRecord|null $openSession
  * @property-read bool $hasClockInToday
  * @property-read OvertimeRequest|null $overtimeRequest
+ * @property-read OvertimeRequest|null $overtimeForDate
  * @property-read array<int, array{date: string, label: string, day: string, today: bool}> $weekDays
  * @property-read \Illuminate\Support\Collection<int, AttendanceRecord> $history
  * @property-read Collection<int, OvertimeRequest> $selectedDateOvertimeRequests
@@ -75,6 +77,9 @@ use Livewire\WithFileUploads;
     public string $overtimeReason = '';
 
     public string $overtimeStartAt = '';
+
+    /** ID pengajuan yang sedang dikonfirmasi pembatalannya (satu modal untuk seluruh halaman). */
+    public ?int $cancellingOvertimeId = null;
 
     public function mount(): void
     {
@@ -223,6 +228,30 @@ use Livewire\WithFileUploads;
             ->where('clock_in_record_id', $session->id)
             ->latest('scheduled_start_at')
             ->first();
+    }
+
+    /**
+     * Ajukan-lembur hanya boleh muncul untuk tanggal hari ini atau mendatang, tanpa
+     * pengajuan yang sudah ada di tanggal tersebut, dan bila pegawai belum melakukan
+     * clock-in di hari itu (atau memang sedang ada sesi terbuka).
+     */
+    #[Computed]
+    public function canRequestOvertime(): bool
+    {
+        if ($this->selectedDate < $this->todayDate) {
+            return false;
+        }
+
+        if ($this->overtimeForDate !== null) {
+            return false;
+        }
+
+        if ($this->openSession !== null && $this->overtimeRequest !== null) {
+            return false;
+        }
+
+        return $this->openSession !== null
+            || ! app(AttendanceSessionQuery::class)->hasClockInOnDate($this->employee, $this->selectedDate);
     }
 
     /**
@@ -389,6 +418,25 @@ use Livewire\WithFileUploads;
         $this->selectedDate = $nextWeekStart->toDateString();
         $this->calendarMonth = Carbon::parse($this->selectedDate)->startOfMonth()->toDateString();
         unset($this->weekDays, $this->weekCalendarDays, $this->monthDays, $this->history, $this->selectedDateOvertimeRequests);
+    }
+
+    public function confirmCancel(int $overtimeId): void
+    {
+        $this->cancellingOvertimeId = $overtimeId;
+    }
+
+    public function cancel(): void
+    {
+        if ($this->cancellingOvertimeId === null) {
+            return;
+        }
+
+        app(CancelOvertimeRequest::class)->handle($this->cancellingOvertimeId, Auth::user());
+
+        $this->cancellingOvertimeId = null;
+        unset($this->overtimeRequest, $this->selectedDateOvertimeRequests);
+        Flux::modal('cancel-overtime')->close();
+        Flux::toast(variant: 'success', text: 'Pengajuan lembur dibatalkan.');
     }
 
     public function requestOvertime(): void

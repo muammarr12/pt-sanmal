@@ -42,6 +42,8 @@ it('keeps compact status navigation visible on admin filter pages', function () 
             ->assertSee('role="group"', false)
             ->assertSee('aria-label="Filter cepat status pengajuan"', false)
             ->assertSee('wire:click="setStatus(\'pending\')"', false)
-            ->assertSee('aria-pressed="true"', false);
+            ->assertSee('aria-pressed="true"', false)
+            ->assertSee('data-test="pengajuan-tab-'.$page['tab'].'"', false)
+            ->assertSee('data-test="pengajuan-filter-pending"', false);
     }
 });

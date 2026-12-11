@@ -10,32 +10,7 @@
 
 <div
     class="min-w-0"
-    x-data="{
-        detailOpen: false,
-        selectedItem: null,
-        detailTrigger: null,
-        cancelOpen: false,
-        cancelTarget: null,
-        cancelTrigger: null,
-        openDetail(item, trigger) {
-            this.selectedItem = item;
-            this.detailTrigger = trigger;
-            this.detailOpen = true;
-        },
-        closeDetail() {
-            this.detailOpen = false;
-        },
-        openCancel(target, trigger) {
-            this.cancelTarget = target;
-            this.cancelTrigger = trigger;
-            this.cancelOpen = true;
-        },
-        closeCancel() {
-            this.cancelOpen = false;
-        }
-    }"
-    x-effect="if (!detailOpen && detailTrigger) { const t = detailTrigger; detailTrigger = null; $nextTick(() => t.focus()); }"
-    x-effect="if (!cancelOpen && cancelTrigger) { const t = cancelTrigger; cancelTrigger = null; $nextTick(() => t.focus()); }"
+    x-data="leaveRequestsList()"
     wire:loading.class="opacity-70"
     wire:target="sort,gotoPage,nextPage,previousPage"
 >
@@ -505,15 +480,17 @@
                     <p class="text-xs font-medium text-sanmal-text-muted">{{ __('Lampiran') }}</p>
                     <p class="mt-0.5 truncate text-sm font-medium text-sanmal-text-primary" x-text="selectedItem?.attachmentName"></p>
                 </div>
-                <x-ui.button
-                    href="#"
-                    x-bind:href="selectedItem?.attachmentUrl"
-                    variant="outline"
-                    size="sm"
-                    icon="arrow-down-tray"
-                >
-                    {{ __('Unduh lampiran') }}
-                </x-ui.button>
+                {{-- Anchor unduh hanya dirender bila URL lampiran tersedia (tanpa href="#" mati). --}}
+                <template x-if="selectedItem?.attachmentUrl">
+                    <x-ui.button
+                        x-bind:href="selectedItem.attachmentUrl"
+                        variant="outline"
+                        size="sm"
+                        icon="arrow-down-tray"
+                    >
+                        {{ __('Unduh lampiran') }}
+                    </x-ui.button>
+                </template>
             </div>
         </div>
 

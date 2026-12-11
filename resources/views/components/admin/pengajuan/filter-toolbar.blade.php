@@ -13,11 +13,25 @@
     $searchPlaceholder = $tab === 'reset-password'
         ? __('Nama atau email...')
         : __('Nama pegawai atau NIP...');
+
+    // Kelas chip status dipisah per varian agar satu partial dipakai mobile & desktop.
+    $statusChipClasses = match ($variant) {
+        'mobile' => [
+            'active' => 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold shadow-xs',
+            'inactive' => 'border-sanmal-control-border bg-sanmal-surface-card text-sanmal-text-secondary hover:border-sanmal-brand-blue hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-control-border dark:bg-sanmal-surface-card-dark',
+            'size' => 'min-h-11 cursor-pointer rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]',
+        ],
+        default => [
+            'active' => 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold shadow-xs',
+            'inactive' => 'border-sanmal-control-border bg-sanmal-surface-primary text-sanmal-text-secondary hover:border-sanmal-brand-blue hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-control-border dark:bg-transparent',
+            'size' => 'min-h-9 cursor-pointer rounded-lg border px-3 text-xs sm:text-sm font-medium inline-flex items-center whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]',
+        ],
+    };
 @endphp
 
 @if ($variant === 'mobile')
     <div class="md:hidden">
-        <x-admin.shared.filter-panel :collapsible="true" :bordered="false" :summary="$activeFilterSummary" padding="p-4">
+        <x-admin.shared.filter-panel :collapsible="true" :bordered="false" :summary="$activeFilterSummary" :active-count="$hasActiveFilters ? 1 : 0" padding="p-4">
             <form wire:submit.prevent="applyFilters" class="mt-3 space-y-3 border-t border-sanmal-border pt-3 dark:border-sanmal-border-dark">
                 <x-ui.input
                     name="search_mobile"
@@ -55,20 +69,7 @@
             </form>
 
             <div class="mt-4 flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status pengajuan') }}">
-                @foreach ($statusOptions as $statusValue => $statusLabel)
-                    @php $isActive = $status === $statusValue; @endphp
-                    <button
-                        type="button"
-                        wire:click="setStatus('{{ $statusValue }}')"
-                        aria-pressed="{{ $isActive ? 'true' : 'false' }}"
-                        class="{{ $isActive
-                            ? 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold shadow-xs'
-                            : 'border-sanmal-control-border bg-sanmal-surface-card text-sanmal-text-secondary hover:border-sanmal-brand-blue hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-control-border dark:bg-sanmal-surface-card-dark' }}
-                            min-h-11 cursor-pointer rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
-                    >
-                        {{ $statusLabel }}
-                    </button>
-                @endforeach
+                @include('components.admin.pengajuan.status-chips', $statusChipClasses)
             </div>
         </x-admin.shared.filter-panel>
     </div>
@@ -119,20 +120,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Filter cepat status pengajuan') }}">
-                @foreach ($statusOptions as $statusValue => $statusLabel)
-                    @php $isActive = $status === $statusValue; @endphp
-                    <button
-                        type="button"
-                        wire:click="setStatus('{{ $statusValue }}')"
-                        aria-pressed="{{ $isActive ? 'true' : 'false' }}"
-                        class="{{ $isActive
-                            ? 'bg-sanmal-brand-blue text-white border-sanmal-brand-blue font-semibold shadow-xs'
-                            : 'border-sanmal-control-border bg-sanmal-surface-primary text-sanmal-text-secondary hover:border-sanmal-brand-blue hover:text-[var(--sanmal-text-primary)] dark:border-sanmal-control-border dark:bg-transparent' }}
-                            min-h-9 cursor-pointer rounded-lg border px-3 text-xs sm:text-sm font-medium inline-flex items-center whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sanmal-focus)]"
-                    >
-                        {{ $statusLabel }}
-                    </button>
-                @endforeach
+                @include('components.admin.pengajuan.status-chips', $statusChipClasses)
             </div>
 
             @if ($activeFilterSummary !== '')

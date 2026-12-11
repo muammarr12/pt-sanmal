@@ -8,6 +8,7 @@ use App\Enums\OvertimeState;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -40,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $finalization_reason
  * @property int|null $finalized_by
  * @property CarbonInterface|null $finalized_at
+ * @property-read bool $is_cancellable
  * @property-read Employee $employee
  * @property-read AttendanceRecord|null $clockInRecord
  * @property-read AttendanceRecord|null $startRecord
@@ -146,6 +148,15 @@ class OvertimeRequest extends Model
         return $query
             ->where('state', OvertimeState::AwaitingPhoto)
             ->whereNull('photo_confirmed_at');
+    }
+
+    /** @return Attribute<bool, never> */
+    protected function isCancellable(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): bool => in_array($this->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
+                && $this->start_record_id === null,
+        );
     }
 
     public function isAwaitingPhoto(): bool

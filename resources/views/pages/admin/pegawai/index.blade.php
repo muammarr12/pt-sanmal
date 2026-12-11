@@ -6,13 +6,10 @@
         >
             <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
                 @php
-                    $employeeExportSummaryParts = array_filter([
-                        request()->filled('q') ? __('Pencarian').': '.request('q') : null,
-                        request()->filled('status') ? __('Status').': '.request('status') : null,
-                    ]);
-                    $employeeExportSummary = $employeeExportSummaryParts !== []
-                        ? implode(' · ', $employeeExportSummaryParts)
-                        : __('Tidak ada filter tambahan (seluruh akun pegawai).');
+                    $employeeExportSummary = \App\Support\FilterSummary::build([
+                        __('Pencarian') => request()->filled('q') ? request('q') : null,
+                        __('Status') => request()->filled('status') ? request('status') : null,
+                    ], __('Tidak ada filter tambahan (seluruh akun pegawai).'));
                 @endphp
                 <x-ui.export-button
                     :href="route('admin.pegawai.export', request()->only(['q', 'status']))"
@@ -89,7 +86,7 @@
         @php
             $hasActiveFilters = request()->filled('q') || request()->filled('status');
             $activeFilterCount = (int) request()->filled('q') + (int) request()->filled('status');
-            $activeFilterSummary = $activeFilterCount.' aktif';
+            $activeFilterSummary = $activeFilterCount.' '.__('aktif');
             $currentStatus = (string) request('status', '');
             $statusTabs = [
                 '' => __('Semua'),
@@ -100,7 +97,7 @@
             $baseQuery = request()->only(['q', 'sort', 'direction']);
         @endphp
 
-        <x-admin.shared.filter-panel :collapsible="true" title="Filter akun" :summary="$activeFilterSummary">
+        <x-admin.shared.filter-panel :collapsible="true" title="Filter akun" :summary="$activeFilterSummary" :active-count="$activeFilterCount">
             <form
                 method="GET"
                 action="{{ route('admin.pegawai.index') }}"
@@ -117,7 +114,7 @@
                     name="q"
                     :value="request('q')"
                     :label="__('Cari akun')"
-                    placeholder="Nama, email, nomor pegawai"
+                    placeholder="{{ __('Nama, email, nomor pegawai') }}"
                     icon="magnifying-glass"
                     clearable
                 />

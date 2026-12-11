@@ -1,8 +1,10 @@
 import 'flatpickr/dist/flatpickr.css';
 
 import attendanceCamera from './components/attendance-camera.js';
+import attendanceCorrectionModal from './components/attendance-correction-modal.js';
 import attendanceDatePicker from './components/attendance-date-picker.js';
 import datePicker from './components/date-picker.js';
+import leaveRequestsList from './components/leave-requests-list.js';
 import submitGuard from './components/submit-guard.js';
 import temporaryPasswordCopy from './components/temporary-password-copy.js';
 import { authClock, authForm } from './components/auth-bench.js';
@@ -153,10 +155,12 @@ document.addEventListener('click', (event) => {
 // Daftarkan komponen sebelum Alpine (bawaan Livewire) mulai berjalan.
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('attendanceCamera', attendanceCamera);
+    window.Alpine.data('attendanceCorrectionModal', attendanceCorrectionModal);
     window.Alpine.data('attendanceDatePicker', attendanceDatePicker);
     window.Alpine.data('datePicker', datePicker);
     window.Alpine.data('submitGuard', submitGuard);
     window.Alpine.data('temporaryPasswordCopy', temporaryPasswordCopy);
+    window.Alpine.data('leaveRequestsList', leaveRequestsList);
     window.Alpine.data('authClock', authClock);
     window.Alpine.data('authForm', authForm);
     window.Alpine.data('employeeDashboardClock', employeeDashboardClock);

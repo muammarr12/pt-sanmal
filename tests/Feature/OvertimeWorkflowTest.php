@@ -267,9 +267,11 @@ it('asks for confirmation in a modal before cancelling an overtime request', fun
         ->test('pages::employee.lembur')
         ->assertSee('Batalkan pengajuan lembur?')
         ->assertSee('Ya, batalkan')
-        ->assertSee('cancel-overtime-'.$overtime->id, false)
+        ->assertSee('wire:click="confirmCancel('.$overtime->id.')"', false)
+        ->assertSee('data-modal="cancel-overtime"', false)
         ->assertDontSee('wire:confirm', false)
-        ->call('cancel', $overtime->id)
+        ->call('confirmCancel', $overtime->id)
+        ->call('cancel')
         ->assertHasNoErrors();
 
     expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)
@@ -285,7 +287,8 @@ it('allows clock out after cancelling a future scheduled overtime request', func
 
     Livewire::actingAs($employee->user)
         ->test('pages::employee.lembur')
-        ->call('cancel', $overtime->id)
+        ->call('confirmCancel', $overtime->id)
+        ->call('cancel')
         ->assertHasNoErrors();
 
     expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)
@@ -362,7 +365,8 @@ it('keeps system notification timestamps and resolves overtime prompts when canc
 
     Livewire::actingAs($employee->user)
         ->test('pages::employee.lembur')
-        ->call('cancel', $overtime->id)
+        ->call('confirmCancel', $overtime->id)
+        ->call('cancel')
         ->assertHasNoErrors();
 
     $resolved = $employee->user->notifications()
@@ -417,7 +421,8 @@ it('allows cancellation after the scheduled start while actual start is not conf
 
     Livewire::actingAs($employee->user)
         ->test('pages::employee.lembur')
-        ->call('cancel', $overtime->id)
+        ->call('confirmCancel', $overtime->id)
+        ->call('cancel')
         ->assertHasNoErrors();
 
     expect($overtime->fresh()->state)->toBe(OvertimeState::Cancelled)

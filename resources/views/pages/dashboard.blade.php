@@ -1,28 +1,16 @@
 <x-layouts::app :title="__('Dashboard')">
     <x-ui.page
-        :gap="$isManager ? '4' : '4'"
+        gap="4"
         x-data="{
-            presentToday: {{ $presentToday ?? 0 }},
-            activeEmployees: {{ $activeEmployees ?? 0 }},
-            incompleteToday: {{ $incompleteToday ?? 0 }},
-            needsReviewToday: {{ $needsReviewToday ?? 0 }},
-            noRecordToday: {{ $noRecordToday ?? 0 }},
-            onLeaveToday: {{ $onLeaveToday ?? 0 }},
-            pendingLeave: {{ $pendingLeave ?? 0 }},
-            pendingOvertime: {{ $pendingOvertime ?? 0 }},
-            pendingPasswordResets: {{ $pendingPasswordResets ?? 0 }},
+            metrics: @js($metrics ?? []),
             attendancePercent() {
-                return this.activeEmployees > 0
-                    ? Math.min(100, Math.round((this.presentToday / this.activeEmployees) * 100))
+                return this.metrics.activeEmployees > 0
+                    ? Math.min(100, Math.round((this.metrics.presentToday / this.metrics.activeEmployees) * 100))
                     : 0;
-            },
-            totalPending() {
-                return this.pendingLeave + this.pendingOvertime + this.pendingPasswordResets;
             },
         }"
         x-init="
-            const userId = {{ auth()->id() ?? 0 }};
-            const isManager = {{ $isManager ? 'true' : 'false' }};
+            const isManager = @js($isManager);
 
             if (! window.Echo) {
                 return;
@@ -32,30 +20,20 @@
             if (isManager) {
                 window.Echo.private('attendance.*')
                     .listen('.AttendanceRecorded', () => {
-                        this.presentToday = this.presentToday + 1;
-                        this.incompleteToday = Math.max(0, this.incompleteToday - 1);
+                        this.metrics.presentToday = this.metrics.presentToday + 1;
+                        this.metrics.incompleteToday = Math.max(0, this.metrics.incompleteToday - 1);
                     });
 
                 window.Echo.private('overtime.*')
                     .listen('.OvertimeApproved', (e) => {
                         if (e.state === 'completed' || e.state === 'cancelled') {
-                            this.pendingOvertime = Math.max(0, this.pendingOvertime - 1);
+                            this.metrics.pendingOvertime = Math.max(0, this.metrics.pendingOvertime - 1);
                         }
                     });
             }
 
-            // Karyawan: dengar event atas pengajuan milik sendiri.
-            if (userId && ! isManager) {
-                window.Echo.private(`attendance.${userId}`)
-                    .listen('.AttendanceRecorded', () => {
-                        // Status diupdate oleh halaman sendiri, tidak perlu ubah counter dashboard.
-                    });
-
-                window.Echo.private(`overtime.${userId}`)
-                    .listen('.OvertimeApproved', () => {
-                        // Status diupdate oleh halaman sendiri, tidak perlu ubah counter dashboard.
-                    });
-            }
+            // Karyawan tidak lagi memegang channel privat: dua handler sebelumnya kosong
+            // sehingga hanya membebani koneksi private channel tanpa memperbarui metrik.
         "
     >
         <x-ui.flash-message />

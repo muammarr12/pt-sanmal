@@ -302,10 +302,11 @@ new #[Title('Rekap Kehadiran')] class extends Component
     {
         return Employee::query()
             ->with('user')
-            ->whereHas('user', fn ($query) => $query->where('is_active', true))
-            ->get()
-            ->sortBy(fn (Employee $employee): string => mb_strtolower($employee->user?->name ?? ''))
-            ->values();
+            ->join('users', 'users.id', '=', 'employees.user_id')
+            ->where('users.is_active', true)
+            ->orderByRaw('lower(users.name) asc')
+            ->orderBy('employees.id')
+            ->get(['employees.*']);
     }
 
     #[Computed]
@@ -474,7 +475,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     'mode' => 'month',
                     'month' => $this->activeMonth,
                 ]),
-                'description' => 'Export rekap payroll satu bulan penuh untuk '.$monthCarbon->locale('id')->translatedFormat('F Y').' (seluruh pegawai).',
+                'description' => __('Export rekap payroll satu bulan penuh untuk :periode (seluruh pegawai).', ['periode' => $monthCarbon->locale('id')->translatedFormat('F Y')]),
                 'sheets' => ['Ringkasan', 'Detail', 'Lembur', 'Izin'],
                 'sheet_note' => __('Ringkasan menampilkan total jam bulat untuk payroll; foto selfie opsional langsung di sheet Detail.'),
                 'icon' => 'calendar',
@@ -511,7 +512,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     'from' => $selected->startOfMonth()->toDateString(),
                     'to' => $selected->endOfMonth()->toDateString(),
                 ]),
-                'description' => 'Export rekap satu bulan penuh untuk '.$selected->locale('id')->translatedFormat('F Y').'; filter halaman tidak diterapkan.',
+                'description' => __('Export rekap satu bulan penuh untuk :periode; filter halaman tidak diterapkan.', ['periode' => $selected->locale('id')->translatedFormat('F Y')]),
                 'sheets' => ['Ringkasan', 'Detail', 'Lembur', 'Izin'],
                 'sheet_note' => __('Ringkasan disiapkan untuk payroll bulanan bersama rincian Detail, Lembur, dan Izin.'),
                 'icon' => 'calendar',
@@ -531,22 +532,14 @@ new #[Title('Rekap Kehadiran')] class extends Component
                 : __('Mode Bulanan · Bulan: :month', ['month' => $this->activeMonth]);
         }
 
-        $active = [];
-
-        if (trim($this->search) !== '') {
-            $active[] = __('Pencarian').': '.trim($this->search);
-        }
-        if ($this->status !== '') {
-            $active[] = __('Status').': '.$this->status;
-        }
-
-        return $active !== []
-            ? implode(' · ', $active)
-            : __('Tidak ada filter tambahan (mode bulan selalu memuat seluruh pegawai).');
+        return \App\Support\FilterSummary::build([
+            __('Pencarian') => trim($this->search) !== '' ? trim($this->search) : null,
+            __('Status') => $this->status !== '' ? $this->status : null,
+        ], __('Tidak ada filter tambahan (mode bulan selalu memuat seluruh pegawai).'));
     }
 }; ?>
 
-<section class="w-full" wire:poll.visible.60s>
+<section class="w-full">
     <x-ui.page gap="4">
         <x-admin.shared.page-header
             :title="__('Rekap Kehadiran')"
@@ -592,8 +585,10 @@ new #[Title('Rekap Kehadiran')] class extends Component
             ]"
         />
 
+        {{-- Polling hanya untuk mode harian: mode bulanan tidak perlu refresh otomatis. --}}
         <div
             wire:key="rekap-mode-{{ $mode }}"
+            @if ($mode === 'daily') wire:poll.visible.60s @endif
             wire:loading.class="opacity-75"
             wire:target="switchMode,openMonthlyFor,jumpToReview"
             class="sanmal-panel-enter transition-opacity duration-150 motion-reduce:transition-none"

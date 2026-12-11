@@ -30,7 +30,7 @@
                         </p>
                     </div>
                     <div class="shrink-0">
-                        <x-admin.pengajuan.status-badge size="sm" :status="$item->status ?? $item->approval_status ?? null" />
+                        <x-ui.status-badge size="sm" :status="$item->status ?? $item->approval_status ?? null" />
                     </div>
                 </div>
 
@@ -57,7 +57,7 @@
                                 <span>
                                     {{ DisplayDateTime::date($item->start_date) ?? '—' }} – {{ DisplayDateTime::date($item->end_date) ?? '—' }}
                                     @if ($item->start_date && $item->end_date)
-                                        <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ $item->start_date->diffInDays($item->end_date) + 1 }} {{ __('hari') }})</span>
+                                        <span class="font-normal text-[var(--sanmal-text-secondary)]">({{ $item->duration_days }} {{ __('hari') }})</span>
                                     @endif
                                 </span>
                             @elseif ($tab === 'lembur')

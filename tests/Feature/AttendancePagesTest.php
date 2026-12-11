@@ -20,6 +20,7 @@ use App\Support\Attendance\AttendanceSelfie;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -36,6 +37,15 @@ function userWithRole(UserRole $role, bool $withEmployee = true): User
     }
 
     return $user->fresh();
+}
+
+function riwayatPayload(TestResponse $response): array
+{
+    preg_match('/<script type="application\/json" data-riwayat-payload>(.*?)<\/script>/s', $response->getContent(), $matches);
+
+    expect($matches)->toHaveCount(2);
+
+    return json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
 }
 
 test('guests are redirected from attendance pages to login', function () {
@@ -156,17 +166,13 @@ test('attendance history renders clickable photo preview and modal with download
         ->assertDontSee(__('Foto tersimpan di Drive'))
         ->assertDontSee(__('Foto tersedia'));
 
-    preg_match('/data-photo="([^"]+)"/', $response->getContent(), $photoMatches);
-    expect($photoMatches)->toHaveKey(1);
+    $payloads = riwayatPayload($response);
 
-    $photoPayload = json_decode(base64_decode($photoMatches[1]), true, flags: JSON_THROW_ON_ERROR);
+    $photoPayload = $payloads['photos'][(string) $record->id];
     expect($photoPayload['url'])->toBe(route('riwayat-absensi.selfie', $record))
         ->and($photoPayload['downloadUrl'])->toBe(route('riwayat-absensi.selfie.download', $record));
 
-    preg_match('/data-event="([^"]+)"/', $response->getContent(), $matches);
-    expect($matches)->toHaveKey(1);
-
-    $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
+    $payload = $payloads['events'][(string) $record->id];
     expect($payload)->not->toHaveKey('photoUrl')
         ->and($payload)->not->toHaveKey('photoDownloadUrl')
         ->and($payload)->not->toHaveKey('photoInDrive');
@@ -223,7 +229,7 @@ test('saved address snapshots are visible to employees', function () {
     $employee = userWithRole(UserRole::Employee);
     $address = 'Jl. Contoh No. 10, Makassar, Sulawesi Selatan';
 
-    AttendanceRecord::create([
+    $record = AttendanceRecord::create([
         'employee_id' => $employee->employee->id,
         'type' => AttendanceType::ClockIn,
         'work_type' => WorkType::Office,
@@ -240,10 +246,7 @@ test('saved address snapshots are visible to employees', function () {
         ->get(route('riwayat-absensi.index'))
         ->assertOk();
 
-    preg_match('/data-event="([^"]+)"/', $historyResponse->getContent(), $matches);
-    expect($matches)->toHaveKey(1);
-
-    $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
+    $payload = riwayatPayload($historyResponse)['events'][(string) $record->id];
     expect($payload['address'])->toBe($address);
 });
 
@@ -261,15 +264,13 @@ test('attendance history treats zero latitude and longitude as valid coordinates
         'latitude' => 0,
         'longitude' => 0,
     ]);
+    $record = AttendanceRecord::query()->sole();
 
     $response = $this->actingAs($employee)
         ->get(route('riwayat-absensi.index'))
         ->assertOk();
 
-    preg_match('/data-event="([^"]+)"/', $response->getContent(), $matches);
-    expect($matches)->toHaveKey(1);
-
-    $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
+    $payload = riwayatPayload($response)['events'][(string) $record->id];
 
     expect($payload['hasLocationCoordinates'])->toBeTrue()
         ->and($payload['mapUrl'])->toContain('query=0.0000000%2C0.0000000');
@@ -822,8 +823,8 @@ test('attendance history renders date groups and event detail dialog using the c
         ->assertSee(__('Hari hadir'))
         ->assertSee(__('Lihat detail'))
         ->assertSee('attendance-event-detail-title', false)
-        ->assertSee('openEvent(JSON.parse(atob($el.dataset.event)), $el)', false)
-        ->assertSee('data-event=', false)
+        ->assertSee('openEvent($el.dataset.eventId, $el)', false)
+        ->assertSee('data-event-id=', false)
         ->assertViewHas('dateGroups', fn ($groups): bool => $groups->total() === 1
             && $groups->first()['date'] === '2026-11-03'
             && $groups->first()['events']->count() === 1);
@@ -857,17 +858,14 @@ test('attendance history does not expose a map link for unverified GPS coordinat
         'latitude' => -5.1477,
         'longitude' => 119.4327,
     ]);
+    $record = AttendanceRecord::query()->sole();
 
     $response = $this->actingAs($employee)->get(route('riwayat-absensi.index', [
         'from' => now('Asia/Makassar')->toDateString(),
         'to' => now('Asia/Makassar')->toDateString(),
     ]))->assertOk();
 
-    preg_match('/data-event="([^"]+)"/', $response->getContent(), $matches);
-
-    expect($matches)->toHaveKey(1);
-
-    $payload = json_decode(base64_decode($matches[1]), true, flags: JSON_THROW_ON_ERROR);
+    $payload = riwayatPayload($response)['events'][(string) $record->id];
 
     expect($payload['mapUrl'])->toBeNull()
         ->and($response->getContent())->toContain('attendance-event-detail-title');

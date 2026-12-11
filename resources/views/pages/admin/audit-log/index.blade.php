@@ -5,15 +5,12 @@
             :description="__('Riwayat tindakan administratif. Catatan audit bersifat hanya-baca.')"
         >
             @php
-                $auditExportSummaryParts = array_filter([
-                    request()->filled('action') ? __('Aksi').': '.request('action') : null,
-                    (request()->filled('from') || request()->filled('to'))
-                        ? __('Rentang filter').': '.(request('from') ?: '…').' – '.(request('to') ?: '…')
+                $auditExportSummary = \App\Support\FilterSummary::build([
+                    __('Aksi') => request()->filled('action') ? request('action') : null,
+                    __('Rentang filter') => (request()->filled('from') || request()->filled('to'))
+                        ? (request('from') ?: '…').' – '.(request('to') ?: '…')
                         : null,
-                ]);
-                $auditExportSummary = $auditExportSummaryParts !== []
-                    ? implode(' · ', $auditExportSummaryParts)
-                    : __('Tidak ada filter tambahan.');
+                ], __('Tidak ada filter tambahan.'));
             @endphp
             <x-ui.export-button
                 :options="$exportOptions"
@@ -31,17 +28,17 @@
 
         @php
             $activeFilterCount = (int) request()->filled('action') + (int) request()->filled('from') + (int) request()->filled('to');
-            $activeFilterSummary = $activeFilterCount.' aktif';
+            $activeFilterSummary = $activeFilterCount.' '.__('aktif');
         @endphp
 
-        <x-admin.shared.filter-panel :collapsible="true" title="Filter audit log" :summary="$activeFilterSummary">
+        <x-admin.shared.filter-panel :collapsible="true" title="Filter audit log" :summary="$activeFilterSummary" :active-count="$activeFilterCount">
             <form method="GET" class="grid min-w-0 grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,1.2fr)_auto]">
                 <div class="min-w-0">
                     <x-ui.input
                         name="action"
                         :label="__('Aksi')"
                         :value="request('action')"
-                        placeholder="leave.approved"
+                        placeholder="{{ __('leave.approved') }}"
                         class="w-full min-w-0"
                     />
                 </div>

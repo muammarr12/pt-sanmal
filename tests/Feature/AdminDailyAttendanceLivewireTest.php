@@ -450,6 +450,18 @@ it('refreshes the daily recap with visible-only polling instead of a dead Echo l
         ->and($html)->not->toContain("window.Echo.private('attendance.*')");
 });
 
+it('does not register visible-only polling in monthly mode', function () {
+    $admin = dailyAttendancePageAdmin();
+
+    $monthlyHtml = Livewire::actingAs($admin)
+        ->withQueryParams(['mode' => 'monthly'])
+        ->test('pages::admin.rekap-harian')
+        ->assertSet('mode', 'monthly')
+        ->html();
+
+    expect($monthlyHtml)->not->toContain('wire:poll.visible.60s');
+});
+
 it('shows the admin correction reason in the daily recap row', function () {
     $admin = dailyAttendancePageAdmin();
     $employee = dailyAttendancePageEmployee('Pegawai Alasan Koreksi');

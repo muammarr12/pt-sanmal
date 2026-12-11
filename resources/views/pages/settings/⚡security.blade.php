@@ -1,20 +1,14 @@
 <?php
 
+use App\Actions\Account\ChangeAccountEmail;
+use App\Actions\Account\ChangeAccountPassword;
+use App\Actions\Account\ResendAccountVerification;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
-use App\Models\AuditLog;
-use App\Models\PasswordResetRequest;
-use App\Notifications\AccountSecurityNotification;
-use App\Support\Mail\MailDateTime;
 use Flux\Flux;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -53,59 +47,7 @@ new #[Title('Keamanan Akun')] class extends Component {
             return;
         }
 
-        $oldEmail = $user->email;
-        $newEmail = $validated['email'];
-
-        DB::transaction(function () use ($user, $oldEmail, $newEmail): void {
-            $user->forceFill([
-                'email' => $newEmail,
-                'email_verified_at' => null,
-            ])->save();
-
-            PasswordResetRequest::query()
-                ->where('user_id', $user->id)
-                ->whereIn('status', ['pending', 'approved'])
-                ->whereNull('used_at')
-                ->update([
-                    'status' => 'expired',
-                    'token_hash' => null,
-                    'expires_at' => null,
-                ]);
-
-            AuditLog::record($user, 'account.email.changed', [
-                'email' => $oldEmail,
-            ], [
-                'email' => $newEmail,
-            ]);
-        });
-
-        $verificationSent = true;
-
-        try {
-            $user->sendEmailVerificationNotification();
-        } catch (\Throwable $exception) {
-            $verificationSent = false;
-            report($exception);
-            Log::warning('Account email verification notification could not be sent.', [
-                'user_id' => $user->id,
-                'exception' => $exception::class,
-            ]);
-        }
-
-        try {
-            Notification::route('mail', $oldEmail)->notify(new AccountSecurityNotification(
-                subject: 'Email akun SanMal Calibration diubah',
-                message: 'Alamat email login akun SanMal Calibration Anda baru saja diubah menjadi '.$newEmail.'.',
-                recipientName: $user->name,
-                occurredAt: MailDateTime::format(now()),
-            ));
-        } catch (\Throwable $exception) {
-            report($exception);
-            Log::warning('Account email-change security notification could not be sent.', [
-                'user_id' => $user->id,
-                'exception' => $exception::class,
-            ]);
-        }
+        $verificationSent = app(ChangeAccountEmail::class)->handle($user, $validated['email']);
 
         $this->reset('email');
         $this->email = $user->email;
@@ -125,31 +67,15 @@ new #[Title('Keamanan Akun')] class extends Component {
             return;
         }
 
-        try {
-            // Match Fortify's named limiter key so both resend paths share one quota.
-            $sent = RateLimiter::attempt(
-                md5('verification'.$user->getAuthIdentifier()),
-                3,
-                function () use ($user): bool {
-                    $user->sendEmailVerificationNotification();
+        $result = app(ResendAccountVerification::class)->handle($user);
 
-                    return true;
-                },
-                3600,
-            );
-        } catch (\Throwable $exception) {
-            report($exception);
-            Log::warning('Email verification resend could not be sent.', [
-                'user_id' => $user->id,
-                'exception' => $exception::class,
-            ]);
-
+        if ($result === 'failed') {
             Flux::toast(variant: 'warning', text: __('Tautan verifikasi gagal dikirim. Silakan coba kembali nanti.'));
 
             return;
         }
 
-        if (! $sent) {
+        if ($result === 'throttled') {
             Flux::toast(variant: 'warning', text: __('Batas pengiriman ulang tercapai. Coba kembali satu jam lagi.'));
 
             return;
@@ -176,30 +102,7 @@ new #[Title('Keamanan Akun')] class extends Component {
 
         $user = Auth::user();
 
-        DB::transaction(function () use ($user, $validated): void {
-            $user->forceFill([
-                'password' => $validated['password'],
-                'remember_token' => Str::random(60),
-            ])->save();
-
-            Auth::logoutOtherDevices($validated['password']);
-
-            AuditLog::record($user, 'account.password.changed');
-        });
-
-        try {
-            $user->notify(new AccountSecurityNotification(
-                subject: 'Kata sandi akun SanMal Calibration diubah',
-                message: 'Kata sandi akun SanMal Calibration Anda baru saja diubah. Seluruh sesi pada perangkat lain telah dicabut.',
-                occurredAt: MailDateTime::format(now()),
-            ));
-        } catch (\Throwable $exception) {
-            report($exception);
-            Log::warning('Account password-change security notification could not be sent.', [
-                'user_id' => $user->id,
-                'exception' => $exception::class,
-            ]);
-        }
+        app(ChangeAccountPassword::class)->handle($user, $validated['password']);
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
@@ -221,7 +124,7 @@ new #[Title('Keamanan Akun')] class extends Component {
         :description="__('Kelola email login dan kata sandi. Konfirmasi kata sandi diperlukan sebelum membuka halaman ini.')"
     />
 
-    <x-ui.card padding="p-5 sm:p-6" class="space-y-5 border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
+    <x-ui.card padding="p-5 sm:p-6" shadow class="space-y-5 dark:shadow-none">
         <flux:heading size="lg">{{ __('Alamat email') }}</flux:heading>
         <flux:subheading>
             {{ __('Gunakan email yang dapat Anda akses. Email baru harus diverifikasi sebelum dianggap terverifikasi.') }}
@@ -265,7 +168,7 @@ new #[Title('Keamanan Akun')] class extends Component {
         @endif
     </x-ui.card>
 
-    <x-ui.card padding="p-5 sm:p-6" class="space-y-5 border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
+    <x-ui.card padding="p-5 sm:p-6" shadow class="space-y-5 dark:shadow-none">
         <flux:heading size="lg">{{ __('Ubah kata sandi') }}</flux:heading>
         <flux:subheading>
             {{ __('Gunakan kata sandi yang kuat dan tidak digunakan pada layanan lain.') }}

@@ -34,7 +34,7 @@
                         name="name"
                         :label="__('Nama lengkap')"
                         :value="old('name')"
-                        placeholder="Contoh: Budi Santoso"
+                        placeholder="{{ __('Contoh: Budi Santoso') }}"
                         autocomplete="name"
                         required
                     />
@@ -44,7 +44,7 @@
                         type="email"
                         :label="__('Email akun')"
                         :value="old('email')"
-                        placeholder="nama@perusahaan.co.id"
+                        placeholder="{{ __('nama@perusahaan.co.id') }}"
                         autocomplete="email"
                         required
                     />
@@ -86,7 +86,7 @@
                         inputmode="tel"
                         :label="__('Nomor telepon')"
                         :value="old('phone')"
-                        placeholder="Contoh: 0812-3456-7890"
+                        placeholder="{{ __('Contoh: 0812-3456-7890') }}"
                         class="sanmal-numeric"
                     />
 

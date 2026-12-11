@@ -4,17 +4,18 @@ use App\Enums\AttendanceType;
 use App\Enums\OvertimeState;
 use Illuminate\Support\Carbon;
 ?>
-<section class="w-full" wire:poll.30s
-    x-data="{}"
-    x-init="
-        const userId = {{ auth()->id() ?? 0 }};
-        if (userId && window.Echo) {
-            window.Echo.private(`attendance.${userId}`)
-                .listen('.AttendanceRecorded', () => {
-                    $wire.refresh();
-                });
-        }
-    "
+<section class="w-full"
+    x-data="{
+        init() {
+            const userId = {{ auth()->id() ?? 0 }};
+            if (userId && window.Echo) {
+                window.Echo.private(`attendance.${userId}`)
+                    .listen('.AttendanceRecorded', () => {
+                        $wire.refresh();
+                    });
+            }
+        },
+    }"
 >
     <x-ui.page gap="4" class="md:max-w-5xl">
         <x-employee.identity-header
@@ -110,10 +111,7 @@ use Illuminate\Support\Carbon;
                     </p>
                 @endif
                 @forelse ($this->selectedDateOvertimeRequests as $overtimeItem)
-                    <div
-                        x-data="{ cancelOvertimeOpen: false }"
-                        @class(['border-b border-sanmal-border pb-3 ' => ! $loop->last, 'pt-2' => ! $loop->first])
-                    >
+                    <div @class(['border-b border-sanmal-border pb-3 ' => ! $loop->last, 'pt-2' => ! $loop->first])>
                         <dl class="space-y-3 text-sm">
                             <div class="flex flex-col gap-1">
                                 <dt class="font-medium text-[var(--sanmal-text-secondary)]">{{ __('Mulai terjadwal') }}</dt>
@@ -149,7 +147,8 @@ use Illuminate\Support\Carbon;
                                 $actualOvertimeSeconds = max(0, (int) $overtimeItem->startRecord->recorded_at->copy()->setTimezone($overtimeItem->timezone)->diffInSeconds(now($overtimeItem->timezone)));
                             @endphp
                             <p class="mt-2 text-sm font-medium text-sanmal-info-text ">
-                                {{ __('Durasi aktual') }}: {{ intdiv($actualOvertimeSeconds, 3600) }}j {{ intdiv($actualOvertimeSeconds % 3600, 60) }}m
+                                {{ __('Durasi aktual') }}:
+                                <x-attendance.live-duration :seconds="$actualOvertimeSeconds" />
                             </p>
                         @endif
                         @if ($overtimeItem->finalized_at)
@@ -166,18 +165,23 @@ use Illuminate\Support\Carbon;
                             </div>
                         @endif
                         @if ($this->openSession && $overtimeItem->id === $this->overtimeRequest?->id && $overtimeItem->start_record_id === null && $overtimeItem->scheduled_start_at->lte(now()) && $overtimeItem->state !== OvertimeState::NeedsReview)
-                            <p class="mt-2 text-sm text-sanmal-warning-text ">{{ __('Waktu sejak jadwal mulai') }}: {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))), 3600) }}j {{ intdiv(max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone))) % 3600, 60) }}m. {{ __('Segera konfirmasi lembur dengan foto.') }}</p>
+                            @php
+                                $overdueOvertimeSeconds = max(0, (int) $overtimeItem->scheduledStartLocal()->diffInSeconds(now($overtimeItem->timezone)));
+                            @endphp
+                            <p class="mt-2 text-sm text-sanmal-warning-text ">{{ __('Waktu sejak jadwal mulai') }}: <x-attendance.live-duration :seconds="$overdueOvertimeSeconds" />. {{ __('Segera konfirmasi lembur dengan foto.') }}</p>
                         @endif
                         <div class="mt-3 flex flex-nowrap items-center gap-2">
-                            @if (in_array($overtimeItem->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true) && $overtimeItem->start_record_id === null)
-                                <x-ui.button
-                                    type="button"
-                                    variant="outline"
-                                    color="red"
-                                    size="sm"
-                                    icon="x-circle"
-                                    x-on:click="cancelOvertimeOpen = true"
-                                >{{ __('Batalkan Lembur') }}</x-ui.button>
+                            @if ($overtimeItem->is_cancellable)
+                                <flux:modal.trigger name="cancel-overtime">
+                                    <x-ui.button
+                                        type="button"
+                                        variant="outline"
+                                        color="red"
+                                        size="sm"
+                                        icon="x-circle"
+                                        wire:click="confirmCancel({{ $overtimeItem->id }})"
+                                    >{{ __('Batalkan Lembur') }}</x-ui.button>
+                                </flux:modal.trigger>
                             @endif
                             <a
                                 href="{{ route('lembur.index') }}"
@@ -187,42 +191,28 @@ use Illuminate\Support\Carbon;
                                 <flux:icon name="chevron-right" class="size-4" />
                             </a>
                         </div>
-                        @if (in_array($overtimeItem->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true) && $overtimeItem->start_record_id === null)
-                            <x-ui.modal
-                                id="cancel-overtime-{{ $overtimeItem->id }}"
-                                :title="__('Konfirmasi pembatalan lembur')"
-                                model="cancelOvertimeOpen"
-                                max-width="max-w-md"
-                            >
-                                <p class="text-sm text-[var(--sanmal-text-secondary)]">
-                                    {{ __('Batalkan jadwal lembur ini?') }}
-                                </p>
-                                <x-slot:actions>
-                                    <x-ui.button
-                                        type="button"
-                                        variant="outline"
-                                        x-on:click="cancelOvertimeOpen = false"
-                                    >{{ __('Kembali') }}</x-ui.button>
-                                    <form method="POST" action="{{ route('lembur.cancel', $overtimeItem) }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <x-ui.button type="submit" variant="primary" color="red">
-                                            {{ __('Konfirmasi') }}
-                                        </x-ui.button>
-                                    </form>
-                                </x-slot:actions>
-                            </x-ui.modal>
-                        @endif
                     </div>
                 @empty
                     <p class="text-sm text-[var(--sanmal-text-muted)]">{{ __('Belum ada pengajuan lembur untuk tanggal ini.') }}</p>
                 @endforelse
-                @if (
-                    $selectedDate >= $todayDate
-                    && ! $this->overtimeForDate
-                    && (! $this->openSession || ! $this->overtimeRequest)
-                    && ($this->openSession || ! app(\App\Queries\Attendance\AttendanceSessionQuery::class)->hasClockInOnDate($this->employee, $selectedDate))
-                )
+
+                {{-- Satu modal konfirmasi pembatalan lembur untuk seluruh halaman --}}
+                <flux:modal name="cancel-overtime" class="max-w-md">
+                    <div class="space-y-4">
+                        <flux:heading size="lg">{{ __('Batalkan pengajuan lembur?') }}</flux:heading>
+                        <flux:text>{{ __('Jadwal lembur ini akan dibatalkan dan tidak dapat dikembalikan. Lanjutkan?') }}</flux:text>
+                        <div class="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row">
+                            <flux:modal.close>
+                                <x-ui.button variant="outline" class="w-full sm:w-auto">{{ __('Batal') }}</x-ui.button>
+                            </flux:modal.close>
+                            <x-ui.button variant="danger" class="w-full sm:w-auto" wire:click="cancel">
+                                {{ __('Ya, batalkan') }}
+                            </x-ui.button>
+                        </div>
+                    </div>
+                </flux:modal>
+
+                @if ($this->canRequestOvertime)
                     <flux:modal.trigger name="request-overtime">
                         <x-ui.button type="button" variant="outline" size="sm" icon="plus" class="mt-3">
                             {{ __('Ajukan lembur') }}
@@ -396,7 +386,7 @@ use Illuminate\Support\Carbon;
                 @if ($selfie && $selfie->isPreviewable())
                     <div class="space-y-1.5">
                         <flux:text class="text-xs font-medium text-[var(--sanmal-text-muted)]">{{ __('Pratinjau Foto') }}</flux:text>
-                        <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau selfie" class="h-58 w-full max-w-xs rounded-xl object-contain border border-sanmal-border" />
+                        <img src="{{ $selfie->temporaryUrl() }}" alt="{{ __('Pratinjau selfie') }}" class="h-58 w-full max-w-xs rounded-xl object-contain border border-sanmal-border" />
                     </div>
                 @endif
 
@@ -421,33 +411,6 @@ use Illuminate\Support\Carbon;
                 </div>
             </div>
         </flux:modal>
-        <flux:modal name="request-overtime" class="max-w-lg">
-            <form wire:submit="requestOvertime" class="flex flex-col gap-5">
-                <div>
-                    <flux:heading size="lg">{{ __('Ajukan lembur') }}</flux:heading>
-                    <flux:subheading>{{ __('Pengajuan dapat dibuat sebelum clock-in. Tentukan waktu mulai; alasan bersifat opsional. Waktu selesai dicatat dari clock-out aktual. Jika jadwal tiba sebelum admin menyetujui, Anda tetap harus mengambil foto konfirmasi lembur.') }}</flux:subheading>
-                </div>
-                <x-ui.date-picker
-                    mode="datetime"
-                    name="overtimeStartAt"
-                    start-model="overtimeStartAt"
-                    :value="$overtimeStartAt"
-                    :label="__('Waktu mulai lembur')"
-                    required
-                />
-                <x-ui.textarea
-                    name="overtimeReason"
-                    wire:model="overtimeReason"
-                    :label="__('Alasan lembur (opsional)')"
-                    rows="3"
-                    :placeholder="__('Jika diperlukan, jelaskan pekerjaan yang perlu diselesaikan...')"
-                />
-                @error('form') <flux:text class="text-sm text-sanmal-danger-text ">{{ $message }}</flux:text> @enderror
-                <div class="flex justify-end gap-2">
-                    <flux:modal.close><x-ui.button variant="ghost">{{ __('Batal') }}</x-ui.button></flux:modal.close>
-                    <x-ui.button type="submit" variant="primary" class="min-h-12" wire:loading.attr="disabled" wire:target="requestOvertime">{{ __('Kirim pengajuan') }}</x-ui.button>
-                </div>
-            </form>
-        </flux:modal>
+        <x-employee.overtime-request-modal :start-at="$overtimeStartAt" />
     </x-ui.page>
 </section>

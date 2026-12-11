@@ -9,6 +9,7 @@ use App\Models\AttendanceRecord;
 use App\Models\DailyStatusCorrection;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Presentation\AttendanceHistoryPayloads;
 use App\Services\Attendance\DailyAttendanceStatusService;
 use App\Services\Reporting\AttendanceReportBuilder;
 use App\Support\DisplayDateTime;
@@ -82,8 +83,13 @@ class AttendanceHistoryController extends Controller
             'needs_review_days' => $statusCollection->where('status', 'needs_review')->count(),
         ];
 
+        $records = $groupsPaginator->getCollection()
+            ->flatMap(fn (array $group): Collection => $group['events'])
+            ->values();
+
         return view('pages::employee.riwayat-absensi.index', [
             'dateGroups' => $groupsPaginator,
+            'payloads' => AttendanceHistoryPayloads::build($records),
             'summary' => $summary,
             'filters' => $filters,
             'activeFilterCount' => ($request->query->has('from') || $request->query->has('to') ? 1 : 0)

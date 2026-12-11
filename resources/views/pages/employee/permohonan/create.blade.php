@@ -37,6 +37,7 @@
                     this.endDate = end ? end.value : '';
                 },
                 get durationDays() {
+                    {{-- rumus sama dengan LeaveRequest::duration_days (inklusif) --}}
                     if (!this.startDate || !this.endDate) return null;
                     const s = new Date(this.startDate + 'T00:00:00');
                     const e = new Date(this.endDate + 'T00:00:00');

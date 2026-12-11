@@ -16,7 +16,7 @@
                 class="flex flex-col gap-2"
             >
                 @if ($selfie && $selfie->isPreviewable())
-                    <img src="{{ $selfie->temporaryUrl() }}" alt="Pratinjau foto absensi" class="w-full max-w-xs rounded-lg object-cover" />
+                    <img src="{{ $selfie->temporaryUrl() }}" alt="{{ __('Pratinjau foto absensi') }}" class="w-full max-w-xs rounded-lg object-cover" />
                     <div>
                         <x-ui.button type="button" variant="outline" size="sm" icon="arrow-path" wire:click="retakeSelfie">{{ __('Foto ulang') }}</x-ui.button>
                     </div>
@@ -26,7 +26,7 @@
                     x-show="active"
                     x-cloak
                     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-transparent"
-                    :class="window.matchMedia('(max-width: 640px)').matches ? 'h-[100dvh] w-screen' : ''"
+                    :class="isSmallScreen ? 'h-[100dvh] w-screen' : ''"
                     aria-label="{{ __('Kamera absensi') }}"
                     role="dialog"
                     aria-modal="true"
@@ -91,7 +91,7 @@
                                     x-show="! capturedUrl"
                                     x-on:click="switchCamera()"
                                     x-bind:disabled="busy || starting || ! canSwitchCamera"
-                                    x-bind:title="canSwitchCamera ? 'Ganti kamera' : 'Perangkat hanya memiliki satu kamera'"
+                                    x-bind:title="canSwitchCamera ? '{{ __('Ganti kamera') }}' : '{{ __('Perangkat hanya memiliki satu kamera') }}'"
                                     class="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-50"
                                     aria-label="{{ __('Ganti kamera depan/belakang') }}"
                                     title="{{ __('Ganti kamera') }}"

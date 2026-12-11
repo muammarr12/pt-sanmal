@@ -122,14 +122,11 @@
                     class="whitespace-nowrap md:hidden"
                 />
                 @php
-                    $leaveSummaryParts = array_filter([
-                        filled($filters['type'] ?? null) ? __('Jenis').': '.$filters['type'] : null,
-                        filled($filters['status'] ?? null) ? __('Status').': '.$filters['status'] : null,
-                        filled($filters['q'] ?? null) ? __('Pencarian').': '.$filters['q'] : null,
-                    ]);
-                    $leaveSummary = $leaveSummaryParts !== []
-                        ? implode(' · ', $leaveSummaryParts)
-                        : __('Tidak ada filter tambahan (seluruh jenis & status permohonan).');
+                    $leaveSummary = \App\Support\FilterSummary::build([
+                        __('Jenis') => $filters['type'] ?? null,
+                        __('Status') => $filters['status'] ?? null,
+                        __('Pencarian') => $filters['q'] ?? null,
+                    ], __('Tidak ada filter tambahan (seluruh jenis & status permohonan).'));
                 @endphp
                 <x-ui.export-button
                     :options="$exportOptions"

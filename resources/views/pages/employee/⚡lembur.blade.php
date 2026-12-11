@@ -1,14 +1,11 @@
 <?php
+use App\Actions\Overtime\CancelOvertimeRequest;
 use App\Actions\Overtime\CreateOvertimeRequest;
 use App\Enums\OvertimeApprovalStatus;
-use App\Enums\OvertimeState;
-use App\Models\AuditLog;
 use App\Models\OvertimeRequest;
-use App\Notifications\OvertimeScheduleNotification;
 use App\Support\Reporting\ExportRangeOptions;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Computed;
@@ -21,6 +18,9 @@ new #[Title('Pengajuan Lembur')] class extends Component {
     // Form fields (modal)
     public string $overtimeStartAt = '';
     public string $overtimeReason = '';
+
+    /** ID pengajuan yang sedang dikonfirmasi pembatalannya (satu modal untuk seluruh halaman). */
+    public ?int $cancellingOvertimeId = null;
 
     // Filters
     #[Url(as: 'status')]
@@ -71,58 +71,22 @@ new #[Title('Pengajuan Lembur')] class extends Component {
         Flux::toast(variant: 'success', text: 'Pengajuan lembur berhasil disimpan.');
     }
 
-    public function cancel(int $overtimeId): void
+    public function confirmCancel(int $overtimeId): void
     {
-        $employee = Auth::user()->employee;
-        $overtimeRequest = OvertimeRequest::findOrFail($overtimeId);
-        abort_unless($employee && $overtimeRequest->employee_id === $employee->id, 404);
+        $this->cancellingOvertimeId = $overtimeId;
+    }
 
-        DB::transaction(function () use ($overtimeRequest): void {
-            $locked = OvertimeRequest::query()
-                ->whereKey($overtimeRequest->id)->lockForUpdate()->firstOrFail();
+    public function cancel(): void
+    {
+        if ($this->cancellingOvertimeId === null) {
+            return;
+        }
 
-            if (! in_array($locked->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
-                || $locked->start_record_id !== null) {
-                abort(422, 'Lembur yang sudah dikonfirmasi atau selesai tidak dapat dibatalkan.');
-            }
+        app(CancelOvertimeRequest::class)->handle($this->cancellingOvertimeId, Auth::user());
 
-            $old = ['state' => $locked->state->value];
-            $locked->update([
-                'state' => OvertimeState::Cancelled,
-                'cancelled_at' => now(),
-            ]);
-
-            $user = $locked->employee?->user;
-            if ($user) {
-                $user->notifications()
-                    ->where('data->overtime_request_id', $locked->id)
-                    ->get()
-                    ->each(function ($notification): void {
-                        $data = $notification->data;
-                        $data['title'] = 'Jadwal lembur dibatalkan';
-                        $data['message'] = 'Pengajuan lembur ini telah dibatalkan.';
-                        $data['event_status'] = 'cancelled';
-                        $data['resolved_at'] = now()->toISOString();
-                        $data['url'] = route('lembur.index');
-                        $notification->forceFill([
-                            'data' => $data,
-                            'read_at' => $notification->read_at ?? now(),
-                        ])->save();
-                    });
-
-                $user->notify(new OvertimeScheduleNotification($locked->fresh(), 'cancelled'));
-            }
-
-            AuditLog::record(
-                auditable: $locked,
-                action: 'overtime.cancelled',
-                oldValues: $old,
-                newValues: ['state' => $locked->state->value],
-            );
-        });
-
+        $this->cancellingOvertimeId = null;
         unset($this->requests);
-        Flux::modal('cancel-overtime-'.$overtimeId)->close();
+        Flux::modal('cancel-overtime')->close();
         Flux::toast(variant: 'success', text: 'Pengajuan lembur dibatalkan.');
     }
 
@@ -223,7 +187,7 @@ new #[Title('Pengajuan Lembur')] class extends Component {
         <x-ui.button href="{{ route('absensi') }}" variant="ghost" icon="arrow-left">{{ __('Absensi') }}</x-ui.button>
         <x-ui.export-button
             :options="$this->exportOptions"
-            :summary="$this->status !== '' ? __('Status').': '.$this->status : __('Tidak ada filter status tambahan.')"
+            :summary="$this->status !== '' ? __('Status').': '.OvertimeApprovalStatus::from($this->status)->label() : __('Tidak ada filter status tambahan.')"
             :label="__('Export')"
             :confirm-title="__('Konfirmasi export lembur')"
             :sheets="['LemburSaya']"
@@ -342,15 +306,16 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                                 </div>
                             @endif
 
-                            @if (in_array($request->state->value, ['scheduled', 'awaiting_photo'], true) && $request->start_record_id === null)
+                            @if ($request->is_cancellable)
                                 <div class="pt-1">
-                                    <flux:modal.trigger :name="'cancel-overtime-'.$request->id">
+                                    <flux:modal.trigger name="cancel-overtime">
                                         <x-ui.button
                                             type="button"
                                             variant="ghost"
                                             color="red"
                                             size="sm"
                                             icon="x-circle"
+                                            wire:click="confirmCancel({{ $request->id }})"
                                         >{{ __('Batalkan Lembur') }}</x-ui.button>
                                     </flux:modal.trigger>
                                 </div>
@@ -433,13 +398,14 @@ new #[Title('Pengajuan Lembur')] class extends Component {
                                     </flux:table.cell>
 
                                     <flux:table.cell align="end" class="whitespace-nowrap px-4 last:!pe-6 py-4">
-                                        @if (in_array($request->state->value, ['scheduled', 'awaiting_photo'], true) && $request->start_record_id === null)
-                                            <flux:modal.trigger :name="'cancel-overtime-'.$request->id">
+                                        @if ($request->is_cancellable)
+                                            <flux:modal.trigger name="cancel-overtime">
                                                 <x-ui.button
                                                     type="button"
                                                     variant="ghost"
                                                     color="red"
                                                     size="sm"
+                                                    wire:click="confirmCancel({{ $request->id }})"
                                                 >
                                                     {{ __('Batalkan') }}
                                                 </x-ui.button>
@@ -461,55 +427,24 @@ new #[Title('Pengajuan Lembur')] class extends Component {
         @endif
     </x-ui.section>
 
-    {{-- Modal konfirmasi pembatalan lembur --}}
-    @foreach ($this->requests as $request)
-        @if (in_array($request->state->value, ['scheduled', 'awaiting_photo'], true) && $request->start_record_id === null)
-            <flux:modal :name="'cancel-overtime-'.$request->id" class="max-w-md">
-                <div class="space-y-4">
-                    <flux:heading size="lg">{{ __('Batalkan pengajuan lembur?') }}</flux:heading>
-                    <flux:text>{{ __('Jadwal lembur ini akan dibatalkan dan tidak dapat dikembalikan. Lanjutkan?') }}</flux:text>
-                    <div class="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row">
-                        <flux:modal.close>
-                            <x-ui.button variant="outline" class="w-full sm:w-auto">{{ __('Batal') }}</x-ui.button>
-                        </flux:modal.close>
-                        <x-ui.button variant="danger" class="w-full sm:w-auto" wire:click="cancel({{ $request->id }})">
-                            {{ __('Ya, batalkan') }}
-                        </x-ui.button>
-                    </div>
-                </div>
-            </flux:modal>
-        @endif
-    @endforeach
-
-    {{-- Modal: Ajukan Lembur (identik dengan absensi) --}}
-    <flux:modal name="request-overtime" class="max-w-lg">
-        <form wire:submit="requestOvertime" class="flex flex-col gap-5">
-            <div>
-                <flux:heading size="lg">{{ __('Ajukan lembur') }}</flux:heading>
-                <flux:subheading>{{ __('Pengajuan dapat dibuat sebelum clock-in. Tentukan waktu mulai; alasan bersifat opsional. Waktu selesai dicatat dari clock-out aktual. Jika jadwal tiba sebelum admin menyetujui, Anda tetap harus mengambil foto konfirmasi lembur.') }}</flux:subheading>
+    {{-- Satu modal konfirmasi pembatalan lembur untuk seluruh halaman --}}
+    <flux:modal name="cancel-overtime" class="max-w-md">
+        <div class="space-y-4">
+            <flux:heading size="lg">{{ __('Batalkan pengajuan lembur?') }}</flux:heading>
+            <flux:text>{{ __('Jadwal lembur ini akan dibatalkan dan tidak dapat dikembalikan. Lanjutkan?') }}</flux:text>
+            <div class="flex flex-col-reverse justify-end gap-2 pt-2 sm:flex-row">
+                <flux:modal.close>
+                    <x-ui.button variant="outline" class="w-full sm:w-auto">{{ __('Batal') }}</x-ui.button>
+                </flux:modal.close>
+                <x-ui.button variant="danger" class="w-full sm:w-auto" wire:click="cancel">
+                    {{ __('Ya, batalkan') }}
+                </x-ui.button>
             </div>
-            <x-ui.date-picker
-                mode="datetime"
-                name="overtimeStartAt"
-                start-model="overtimeStartAt"
-                :value="$overtimeStartAt"
-                :label="__('Waktu mulai lembur')"
-                :description="__('Gunakan waktu lokal sesuai zona waktu pegawai.')"
-                required
-            />
-            <x-ui.textarea
-                name="overtimeReason"
-                wire:model="overtimeReason"
-                :label="__('Alasan lembur (opsional)')"
-                rows="3"
-                maxlength="2000"
-                :placeholder="__('Jika diperlukan, jelaskan pekerjaan yang perlu diselesaikan...')"
-            />
-            @error('form') <flux:text class="text-sm text-sanmal-danger-text">{{ $message }}</flux:text> @enderror
-            <div class="flex justify-end gap-2">
-                <flux:modal.close><x-ui.button variant="ghost">{{ __('Batal') }}</x-ui.button></flux:modal.close>
-                <x-ui.button type="submit" variant="primary" class="min-h-12" wire:loading.attr="disabled" wire:target="requestOvertime">{{ __('Kirim pengajuan') }}</x-ui.button>
-            </div>
-        </form>
+        </div>
     </flux:modal>
+
+    {{-- Modal: Ajukan Lembur --}}
+    <x-employee.overtime-request-modal :start-at="$overtimeStartAt">
+        <x-slot:description>{{ __('Gunakan waktu lokal sesuai zona waktu pegawai.') }}</x-slot:description>
+    </x-employee.overtime-request-modal>
 </x-ui.page>

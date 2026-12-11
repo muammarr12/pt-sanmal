@@ -34,7 +34,7 @@
                         wire:navigate
                         class="inline-flex items-center rounded-lg border border-white/20 bg-[#f8fcff] px-3.5 py-2 shadow-sm transition-transform duration-150 hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sanmal-focus)]"
                     >
-                        <img src="{{ asset('images/logo-sanmal.png') }}" alt="SanMal Calibration Laboratory" class="h-9 w-auto object-contain" />
+                        <img src="{{ asset('images/logo-sanmal.png') }}" alt="{{ __('SanMal Calibration Laboratory') }}" class="h-9 w-auto object-contain" />
                     </a>
 
                     <div
@@ -116,7 +116,7 @@
                         wire:navigate
                         class="inline-flex items-center rounded-lg px-3 py-1.5 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sanmal-focus)] lg:hidden"
                     >
-                        <img src="{{ asset('images/logo-sanmal.png') }}" alt="SanMal" class="h-8 w-auto object-contain" />
+                        <img src="{{ asset('images/logo-sanmal.png') }}" alt="{{ __('SanMal') }}" class="h-8 w-auto object-contain" />
                     </a>
 
                     <div class="flex items-center gap-2">

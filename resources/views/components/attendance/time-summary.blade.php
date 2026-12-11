@@ -18,7 +18,7 @@
 @if ($embedded)
     @php
         $formattedWorked = $workedMinutes !== null
-            ? intdiv($workedMinutes, 60).'j '.str_pad((string) ($workedMinutes % 60), 2, '0', STR_PAD_LEFT).'m'
+            ? \App\Support\Duration::compactMinutes($workedMinutes)
             : '—';
     @endphp
     <div class="grid overflow-hidden rounded-xl border border-sanmal-border bg-sanmal-surface-primary dark:border-sanmal-border-dark dark:bg-sanmal-surface-secondary-dark {{ $showDuration ? 'grid-cols-3 divide-x divide-sanmal-border dark:divide-sanmal-border-dark' : 'grid-cols-2 divide-x divide-sanmal-border dark:divide-sanmal-border-dark' }}">
@@ -112,7 +112,7 @@
             <flux:text class="text-xs text-[var(--sanmal-text-secondary)]">{{ $workedLabel }}</flux:text>
             <p class="sanmal-numeric whitespace-nowrap text-xl font-semibold leading-tight tracking-tight text-[var(--sanmal-text-primary)] sm:text-3xl">
                 @if ($workedMinutes !== null)
-                    {{ intdiv($workedMinutes, 60) }}j {{ $workedMinutes % 60 }}m
+                    {{ \App\Support\Duration::compact($workedMinutes * 60) }}
                 @else
                     —
                 @endif

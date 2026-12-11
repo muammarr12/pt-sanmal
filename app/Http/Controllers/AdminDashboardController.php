@@ -117,8 +117,10 @@ class AdminDashboardController extends Controller
 
         $timezoneLabel = AppTimezone::tryFromString($reportingTimezone)?->abbreviation() ?? $reportingTimezone;
 
-        return view('pages::dashboard', [
-            'isManager' => true,
+        // Metrik dashboard dikomposisi sekali sebagai satu array: dikonsumsi blade
+        // via injeksi @js yang aman, sementara spread-nya menjaga variabel individual
+        // tetap tersedia untuk props komponen overview.
+        $metrics = [
             'activeEmployees' => $employees->count(),
             'presentToday' => $counts->get('present', 0),
             'incompleteToday' => $counts->get('incomplete', 0),
@@ -128,6 +130,12 @@ class AdminDashboardController extends Controller
             'pendingLeave' => LeaveRequest::query()->where('status', LeaveRequestStatus::Pending)->count(),
             'pendingOvertime' => OvertimeRequest::query()->where('approval_status', OvertimeApprovalStatus::Pending)->count(),
             'pendingPasswordResets' => PasswordResetRequest::query()->where('status', PasswordResetRequestStatus::Pending)->count(),
+        ];
+
+        return view('pages::dashboard', [
+            'isManager' => true,
+            'metrics' => $metrics,
+            ...$metrics,
             'needsReviewItems' => $allNeedsReview->take(6)->values(),
             'needsReviewCount' => $allNeedsReview->count(),
             'recentAttendance' => $recentAttendance,

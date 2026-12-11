@@ -29,8 +29,10 @@
 
                 <div class="space-y-2">
                     <x-ui.input
+    size="lg"
                         name="password"
                         type="password"
+                        passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                         :label="__('Kata sandi baru')"
                         required
                         autocomplete="new-password"
@@ -38,15 +40,16 @@
                         x-model="password"
                         x-on:keydown="handleKey($event)"
                         x-on:keyup="handleKey($event)"
-                        class:input="!h-12"
-                        viewable
+                                                viewable
                     />
                     <x-auth.caps-lock-alert />
                 </div>
 
                 <x-ui.input
+    size="lg"
                     name="password_confirmation"
                     type="password"
+                    passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                     :label="__('Ulangi kata sandi baru')"
                     required
                     autocomplete="new-password"
@@ -54,8 +57,7 @@
                     x-model="passwordConfirmation"
                     x-on:keydown="handleKey($event)"
                     x-on:keyup="handleKey($event)"
-                    class:input="!h-12"
-                    viewable
+                                        viewable
                 />
 
                 <x-auth.password-checklist />

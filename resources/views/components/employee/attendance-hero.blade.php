@@ -16,7 +16,7 @@
 @php
     $clockInIso = $todayClockIn?->effectiveRecordedAt()->toIso8601String();
     $initialDuration = $todayDurationMinutes !== null
-        ? intdiv($todayDurationMinutes, 60).'j '.str_pad((string) ($todayDurationMinutes % 60), 2, '0', STR_PAD_LEFT).'m'
+        ? \App\Support\Duration::compactMinutes($todayDurationMinutes)
         : '';
     $actionHint = match ($todayStatus['status']) {
         'incomplete' => $todayIsRunning ? __('Catat absen pulang saat pekerjaan selesai') : __('Lengkapi catatan absensi hari ini'),
@@ -58,9 +58,9 @@
                         @else
                             <span class="flex size-2.5 shrink-0 rounded-full bg-sanmal-brand-blue-light/60" aria-hidden="true"></span>
                         @endif
-                        <h2 id="today-attendance-heading" class="text-sm font-semibold tracking-tight text-white">
+                        <p id="today-attendance-heading" class="text-sm font-semibold tracking-tight text-white">
                             {{ __('Absensi hari ini') }}
-                        </h2>
+                        </p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
@@ -81,9 +81,9 @@
 
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div class="min-w-0 flex-1">
-                        <h3 class="text-xl font-bold leading-snug tracking-tight text-white sm:text-2xl">
+                        <h2 class="text-xl font-bold leading-snug tracking-tight text-white sm:text-2xl">
                             {{ $statusPresentation['headline'] }}
-                        </h3>
+                        </h2>
                         <p class="mt-1 max-w-2xl text-sm leading-relaxed text-sanmal-brand-blue-light">
                             {{ $statusPresentation['message'] }}
                         </p>

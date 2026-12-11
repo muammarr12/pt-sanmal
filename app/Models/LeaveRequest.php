@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LeaveRequestStatus;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property LeaveRequestStatus $status
  * @property Carbon|null $decided_at
  * @property Carbon|null $decision_seen_at
+ * @property-read int $duration_days
  * @property-read Employee|null $employee
  * @property-read LeaveType|null $leaveType
  * @property-read User|null $decidedBy
@@ -79,6 +81,14 @@ class LeaveRequest extends Model
     {
         return $this->start_date->lte(Carbon::parse($end)->startOfDay())
             && $this->end_date->gte(Carbon::parse($start)->startOfDay());
+    }
+
+    /** @return Attribute<int, never> */
+    protected function durationDays(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): int => (int) $this->start_date->diffInDays($this->end_date) + 1,
+        );
     }
 
     public function isPending(): bool

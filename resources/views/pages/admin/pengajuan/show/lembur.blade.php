@@ -1,62 +1,10 @@
 @php
-    use App\Enums\AppTimezone;
-    use App\Enums\OvertimeApprovalStatus;
-    use App\Enums\OvertimeState;
+    use App\Policies\OvertimeRequestPolicy;
+    use App\Presentation\OvertimeRequestPresentation;
 
-    $tz = $overtimeRequest->timezone ?: (string) config('sanmal.reporting_timezone', AppTimezone::Wita->value);
-    $tzAbbr = AppTimezone::abbreviationFor($tz);
-
-    $hasFinalTimes = $overtimeRequest->final_start_at !== null
-        && $overtimeRequest->final_end_at !== null
-        && $overtimeRequest->final_end_at->gt($overtimeRequest->final_start_at);
-
-    $finalStartLocal = $hasFinalTimes ? $overtimeRequest->final_start_at->copy()->setTimezone($tz) : null;
-    $finalEndLocal = $hasFinalTimes ? $overtimeRequest->final_end_at->copy()->setTimezone($tz) : null;
-    $finalMinutes = $hasFinalTimes ? (int) $overtimeRequest->final_start_at->diffInMinutes($overtimeRequest->final_end_at) : null;
-
-    $finalRangeLabel = null;
-    if ($finalStartLocal && $finalEndLocal) {
-        $sameLocalDay = $finalStartLocal->toDateString() === $finalEndLocal->toDateString();
-        $finalRangeLabel = $sameLocalDay
-            ? $finalStartLocal->locale('id')->translatedFormat('d M Y, H:i').' – '.$finalEndLocal->locale('id')->translatedFormat('H:i').' '.$tzAbbr
-            : $finalStartLocal->locale('id')->translatedFormat('d M Y, H:i').' – '.$finalEndLocal->locale('id')->translatedFormat('d M Y, H:i').' '.$tzAbbr;
-    }
-
-    $isOwnOvertime = $overtimeRequest->employee?->user_id === auth()->id();
-    $isCancelled = $overtimeRequest->state === OvertimeState::Cancelled;
-    $isRejected = $overtimeRequest->approval_status === OvertimeApprovalStatus::Rejected;
-    $isApproved = $overtimeRequest->approval_status === OvertimeApprovalStatus::Approved;
-    $isPending = $overtimeRequest->approval_status === OvertimeApprovalStatus::Pending && ! $isCancelled;
-
-    $isPhotoExceptionWithoutTimes = $overtimeRequest->clock_out_record_id !== null && ! $hasFinalTimes;
-    $canApprove = $isPending && ! $isPhotoExceptionWithoutTimes;
-    $canReject = $isPending;
-    $canConfirmActual = $isApproved && $overtimeRequest->state === OvertimeState::NeedsReview && $hasFinalTimes;
-    $canManualCorrect = $overtimeRequest->clock_out_record_id !== null && ! $isCancelled && ! $isRejected;
-    $canAllowPhotoException = in_array($overtimeRequest->state, [OvertimeState::Scheduled, OvertimeState::AwaitingPhoto], true)
-        && $overtimeRequest->start_record_id === null
-        && ! $isRejected;
-
-    $hasAnyAction = ! $isOwnOvertime && ($canApprove || $canReject || $canConfirmActual || $canManualCorrect || $canAllowPhotoException);
-
-    $defaultStartLocal = (string) old(
-        'final_start_local',
-        ($overtimeRequest->final_start_at ?? $overtimeRequest->startRecord?->effectiveRecordedAt())
-            ?->copy()
-            ->setTimezone($tz)
-            ->format('Y-m-d\TH:i') ?? '',
-    );
-    $defaultEndLocal = (string) old(
-        'final_end_local',
-        ($overtimeRequest->final_end_at ?? $overtimeRequest->clockOutRecord?->effectiveRecordedAt())
-            ?->copy()
-            ->setTimezone($tz)
-            ->format('Y-m-d\TH:i') ?? '',
-    );
-    $defaultReason = (string) old('finalization_reason', $overtimeRequest->finalization_reason ?? '');
-    $beforeRangeText = $finalRangeLabel ?? __('Belum tercatat');
-    $beforeDurationText = $finalMinutes !== null ? intdiv($finalMinutes, 60).'j '.($finalMinutes % 60).'m' : '—';
-    $beforeSourceText = $overtimeRequest->finalization_source?->label() ?? '—';
+    $presentation = OvertimeRequestPresentation::for($overtimeRequest);
+    $policy = app(OvertimeRequestPolicy::class);
+    $currentUser = auth()->user();
 @endphp
 
 <x-layouts::app :title="__('Detail Pengajuan Lembur')">
@@ -82,17 +30,17 @@
 
         <x-admin.pengajuan.overtime-summary-card
             :overtime-request="$overtimeRequest"
-            :has-final-times="$hasFinalTimes"
-            :final-minutes="$finalMinutes"
-            :final-range-label="$finalRangeLabel"
-            :is-cancelled="$isCancelled"
-            :is-photo-exception-without-times="$isPhotoExceptionWithoutTimes"
+            :has-final-times="$presentation->hasFinalTimes"
+            :final-minutes="$presentation->finalMinutes"
+            :final-range-label="$presentation->finalRangeLabel"
+            :is-cancelled="$presentation->isCancelled"
+            :is-photo-exception-without-times="$presentation->isPhotoExceptionWithoutTimes"
         />
 
         <x-admin.pengajuan.overtime-details-card
             :overtime-request="$overtimeRequest"
-            :tz="$tz"
-            :tz-abbr="$tzAbbr"
+            :tz="$presentation->timezone"
+            :tz-abbr="$presentation->timezoneAbbreviation"
         />
 
         {{-- Panel Aksi Admin --}}
@@ -104,29 +52,29 @@
                 </p>
             </div>
 
-            @if ($isOwnOvertime)
+            @if ($policy->isOwn($currentUser, $overtimeRequest))
                 <p class="rounded-lg bg-sanmal-surface-secondary/60 p-3.5 text-sm text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark/50">
                     {{ __('Anda tidak dapat memproses atau mengoreksi pengajuan lembur milik sendiri.') }}
                 </p>
-            @elseif (! $hasAnyAction)
+            @elseif (! $policy->hasAnyAction($currentUser, $overtimeRequest))
                 <p class="rounded-lg bg-sanmal-surface-secondary/60 p-3.5 text-sm text-[var(--sanmal-text-secondary)] dark:bg-sanmal-surface-secondary-dark/50">
-                    @if ($isRejected)
+                    @if ($presentation->isRejected)
                         {{ __('Pengajuan lembur ini sudah ditolak sehingga tidak ada tindakan lanjutan yang dapat dilakukan.') }}
-                    @elseif ($isCancelled)
+                    @elseif ($presentation->isCancelled)
                         {{ __('Pengajuan lembur ini telah dibatalkan oleh pegawai.') }}
                     @else
                         {{ __('Belum ada tindakan lanjutan yang tersedia untuk status lembur saat ini.') }}
                     @endif
                 </p>
             @else
-                @if ($isPending && $isPhotoExceptionWithoutTimes)
+                @if ($presentation->isPending && $presentation->isPhotoExceptionWithoutTimes)
                     <div class="rounded-lg bg-sanmal-warning-surface/50 p-3.5 text-sm text-sanmal-warning-text dark:bg-sanmal-warning-surface/20">
                         {{ __('Lembur tanpa foto yang telah selesai belum memiliki rentang waktu tercatat. Gunakan "Koreksi jam lembur" untuk mengisi jam lembur sekaligus menyelesaikannya, atau tolak pengajuan dengan alasan.') }}
                     </div>
                 @endif
 
                 <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                    @if ($canApprove)
+                    @if ($policy->approve($currentUser, $overtimeRequest))
                         <flux:modal.trigger name="approve-overtime-modal">
                             <x-ui.button type="button" variant="primary" icon="check-circle" class="w-full sm:w-auto">
                                 {{ __('Setujui') }}
@@ -134,7 +82,7 @@
                         </flux:modal.trigger>
                     @endif
 
-                    @if ($canReject)
+                    @if ($policy->reject($currentUser, $overtimeRequest))
                         <flux:modal.trigger name="reject-overtime-modal">
                             <x-ui.button type="button" variant="danger" icon="x-circle" class="w-full sm:w-auto">
                                 {{ __('Tolak') }}
@@ -142,7 +90,7 @@
                         </flux:modal.trigger>
                     @endif
 
-                    @if ($canConfirmActual)
+                    @if ($policy->confirmActual($currentUser, $overtimeRequest))
                         <flux:modal.trigger name="confirm-actual-overtime-modal">
                             <x-ui.button type="button" variant="primary" icon="check-badge" class="w-full sm:w-auto">
                                 {{ __('Konfirmasi sesuai aktual') }}
@@ -150,7 +98,7 @@
                         </flux:modal.trigger>
                     @endif
 
-                    @if ($canManualCorrect)
+                    @if ($policy->manualCorrect($currentUser, $overtimeRequest))
                         <flux:modal.trigger name="manual-correction-overtime-modal">
                             <x-ui.button type="button" variant="outline" icon="pencil-square" class="w-full sm:w-auto">
                                 {{ __('Koreksi jam lembur') }}
@@ -158,7 +106,7 @@
                         </flux:modal.trigger>
                     @endif
 
-                    @if ($canAllowPhotoException)
+                    @if ($policy->allowPhotoException($currentUser, $overtimeRequest))
                         <flux:modal.trigger name="photo-exception-overtime-modal">
                             <x-ui.button type="button" variant="outline" color="red" icon="exclamation-triangle" class="w-full sm:w-auto">
                                 {{ __('Beri pengecualian tanpa foto') }}
@@ -171,20 +119,20 @@
 
         <x-admin.pengajuan.overtime-action-modals
             :overtime-request="$overtimeRequest"
-            :is-own-overtime="$isOwnOvertime"
-            :can-approve="$canApprove"
-            :can-reject="$canReject"
-            :can-confirm-actual="$canConfirmActual"
-            :can-manual-correct="$canManualCorrect"
-            :can-allow-photo-exception="$canAllowPhotoException"
-            :tz-abbr="$tzAbbr"
-            :final-range-label="$finalRangeLabel"
-            :default-start-local="$defaultStartLocal"
-            :default-end-local="$defaultEndLocal"
-            :default-reason="$defaultReason"
-            :before-range-text="$beforeRangeText"
-            :before-duration-text="$beforeDurationText"
-            :before-source-text="$beforeSourceText"
+            :is-own-overtime="$policy->isOwn($currentUser, $overtimeRequest)"
+            :can-approve="$policy->approve($currentUser, $overtimeRequest)"
+            :can-reject="$policy->reject($currentUser, $overtimeRequest)"
+            :can-confirm-actual="$policy->confirmActual($currentUser, $overtimeRequest)"
+            :can-manual-correct="$policy->manualCorrect($currentUser, $overtimeRequest)"
+            :can-allow-photo-exception="$policy->allowPhotoException($currentUser, $overtimeRequest)"
+            :tz-abbr="$presentation->timezoneAbbreviation"
+            :final-range-label="$presentation->finalRangeLabel"
+            :default-start-local="old('final_start_local', $presentation->defaultStartLocal)"
+            :default-end-local="old('final_end_local', $presentation->defaultEndLocal)"
+            :default-reason="old('finalization_reason', $presentation->defaultReason)"
+            :before-range-text="$presentation->beforeRangeText"
+            :before-duration-text="$presentation->beforeDurationText"
+            :before-source-text="$presentation->beforeSourceText"
         />
     </x-ui.page>
 </x-layouts::app>

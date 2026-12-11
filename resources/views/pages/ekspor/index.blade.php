@@ -26,7 +26,7 @@
             "
         >
             @if ($exports->isEmpty())
-                <x-ui.card padding="p-6" class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
+                <x-ui.card padding="p-6" shadow class="dark:shadow-none">
                     <x-ui.empty-state
                         dashed
                         icon="arrow-down-tray"
@@ -38,13 +38,13 @@
             @else
                 <div class="space-y-3">
                     @foreach ($exports as $export)
-                        <x-ui.card padding="p-4 sm:p-5" class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
+                        <x-ui.card padding="p-4 sm:p-5" shadow class="dark:shadow-none">
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="min-w-0 flex-1 space-y-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h2 class="text-sm font-semibold text-sanmal-text-primary sm:text-base">
+                                        <h3 class="text-sm font-semibold text-sanmal-text-primary sm:text-base">
                                             {{ $export->title }}
-                                        </h2>
+                                        </h3>
                                         <x-ui.status-badge size="sm" :status="$export->status" />
                                     </div>
 

@@ -402,7 +402,10 @@ it('wires Edit event ini inside the inline detail panel to open the contextual m
     expect($html)
         ->toContain('Edit event ini')
         ->toContain('open-contextual-correction')
-        ->toContain("document.dispatchEvent(new CustomEvent('modal-show'")
+        // Mekanisme reopen kini memakai event Alpine `modal-show`: listener
+        // x-on:modal-show.document selalu dirender, sedangkan dispatcher
+        // $dispatch hanya muncul saat reopenModal (jalur old() diuji workflow test).
+        ->toContain('modal-show')
         ->toContain('max-w-2xl text-left')
         ->toContain('sm:col-span-6')
         ->toContain((string) $clockIn->id)
@@ -585,7 +588,9 @@ it('validates Step 1 required inputs via reportValidity before advancing to Step
 
     expect($html)
         ->toContain('x-ref="correctionForm"')
-        ->toContain('reportValidity()')
+        // Validasi reportValidity() kini berada di modul Alpine
+        // attendance-correction-modal (submitCorrection()).
+        ->toContain('submitCorrection()')
         ->toContain('Sertakan thumbnail foto selfie')
         ->toContain('Menanamkan foto Masuk &amp; Pulang langsung di sheet Detail')
         ->not->toContain('Menambahkan sheet bukti lapangan');

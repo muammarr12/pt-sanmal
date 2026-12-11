@@ -93,6 +93,7 @@
                 role="tab"
                 wire:key="segmented-tab-{{ $key }}"
                 @if (! empty($tab['id'])) id="{{ $tab['id'] }}" @endif
+                @if (! empty($tab['testId'])) data-test="{{ $tab['testId'] }}" @endif
                 @if (! empty($tab['wireClick'])) wire:click="{{ $tab['wireClick'] }}" @endif
                 x-on:click="if (activeTab !== '{{ $key }}') { pendingTab = '{{ $key }}'; } scrollTabIntoView($el)"
                 aria-selected="{{ $isActive ? 'true' : 'false' }}"

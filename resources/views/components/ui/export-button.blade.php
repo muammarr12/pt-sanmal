@@ -231,10 +231,14 @@
 
             <x-slot:actions>
                 <x-ui.button type="button" variant="outline" class="w-full sm:w-auto" x-on:click="exportConfirmOpen = false">{{ __('Batal') }}</x-ui.button>
-                <x-ui.button href="#" x-bind:href="exportUrl" variant="primary" class="w-full sm:w-auto" x-on:click="exportConfirmOpen = false">
-                    <span x-show="!asyncMode">{{ $confirmLabel }}</span>
-                    <span x-show="asyncMode" x-cloak>{{ __('Antrekan export') }}</span>
-                </x-ui.button>
+                {{-- Tautan ekspor hanya dirender setelah URL target diketahui (openConfirm mengisi exportUrl),
+                     sehingga tidak ada anchor dengan href="#" yang mati. --}}
+                <template x-if="exportUrl">
+                    <x-ui.button x-bind:href="exportUrl" variant="primary" class="w-full sm:w-auto" x-on:click="exportConfirmOpen = false">
+                        <span x-show="!asyncMode">{{ $confirmLabel }}</span>
+                        <span x-show="asyncMode" x-cloak>{{ __('Antrekan export') }}</span>
+                    </x-ui.button>
+                </template>
             </x-slot:actions>
         </x-ui.modal>
     </div>

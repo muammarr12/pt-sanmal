@@ -23,6 +23,44 @@
 
     $resolvedTimezone = $reportingTimezone ?? config('sanmal.reporting_timezone', 'Asia/Makassar');
     $needsReviewCollection = $needsReviewItems ?? collect();
+
+    // Definisi baris antrean tindakan: key harus cocok dengan key di objek
+    // `metrics` (pages/dashboard.blade.php) agar hitungan tetap reaktif terhadap event Echo.
+    $queueItems = collect([
+        [
+            'key' => 'pendingLeave',
+            'label' => __('Permohonan menunggu'),
+            'description' => __('Izin & cuti perlu ditinjau'),
+            'emptyDescription' => __('Tidak ada antrean'),
+            'href' => route('admin.pengajuan', ['tab' => 'permohonan', 'status' => 'pending']),
+            'icon' => 'document-text',
+            'activeSurfaceClass' => 'bg-sanmal-warning-surface text-sanmal-warning-text',
+            'activeCountClass' => 'text-sanmal-warning',
+            'count' => $pendingLeave,
+        ],
+        [
+            'key' => 'pendingOvertime',
+            'label' => __('Persetujuan lembur menunggu'),
+            'description' => __('Pengajuan lembur menunggu'),
+            'emptyDescription' => __('Tidak ada antrean'),
+            'href' => route('admin.pengajuan', ['tab' => 'lembur', 'status' => 'pending']),
+            'icon' => 'bolt',
+            'activeSurfaceClass' => 'bg-sanmal-warning-surface text-sanmal-warning-text',
+            'activeCountClass' => 'text-sanmal-warning',
+            'count' => $pendingOvertime,
+        ],
+        [
+            'key' => 'pendingPasswordResets',
+            'label' => __('Reset kata sandi menunggu'),
+            'description' => __('Permintaan akses akun'),
+            'emptyDescription' => __('Tidak ada antrean'),
+            'href' => route('admin.pengajuan', ['tab' => 'reset-password', 'status' => 'pending']),
+            'icon' => 'key',
+            'activeSurfaceClass' => 'bg-sanmal-info-surface text-sanmal-info-text',
+            'activeCountClass' => 'text-sanmal-info-text',
+            'count' => $pendingPasswordResets,
+        ],
+    ]);
 @endphp
 
 <x-ui.page-header :title="__('Dashboard Administrasi')" :description="$today">
@@ -59,11 +97,7 @@
         :timezone-label="$timezoneLabel"
     />
 
-    <x-admin.dashboard.action-queue
-        :pending-leave="$pendingLeave"
-        :pending-overtime="$pendingOvertime"
-        :pending-password-resets="$pendingPasswordResets"
-    />
+    <x-admin.dashboard.action-queue :items="$queueItems" />
 </div>
 
 <div class="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:items-stretch">

@@ -39,9 +39,9 @@
                                 class="shrink-0"
                             />
                             <div class="min-w-0">
-                                <h2 id="employee-account-status-heading" class="text-xs font-medium text-[var(--sanmal-text-muted)]">
+                                <p id="employee-account-status-heading" class="text-xs font-medium text-[var(--sanmal-text-muted)]">
                                     {{ __('Ringkasan akun') }}
-                                </h2>
+                                </p>
                                 <div class="mt-0.5 flex flex-wrap items-center gap-2">
                                     @if ($employee->employee_number)
                                         <x-ui.badge color="neutral" class="sanmal-numeric">{{ $employee->employee_number }}</x-ui.badge>

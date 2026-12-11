@@ -33,6 +33,9 @@ export default function attendanceCamera(config = {}) {
         isLandscape: window.matchMedia('(orientation: landscape)').matches,
         orientationQuery: null,
         orientationHandler: null,
+        isSmallScreen: window.matchMedia('(max-width: 640px)').matches,
+        smallScreenQuery: null,
+        smallScreenHandler: null,
         watermarkRenderId: 0,
 
         locationTracker: null,
@@ -56,7 +59,7 @@ export default function attendanceCamera(config = {}) {
         capturedAt: null,
 
         get viewportStyle() {
-            const isSmallScreen = window.matchMedia('(max-width: 640px)').matches;
+            const isSmallScreen = this.isSmallScreen;
 
             // HP memakai seluruh layar. Laptop memakai maksimal 80% layar.
             // Rasio viewport hanya mengatur tampilan; foto final memakai rasio asli kamera.
@@ -89,6 +92,11 @@ export default function attendanceCamera(config = {}) {
                 this.isLandscape = event.matches;
             };
             this.orientationQuery.addEventListener?.('change', this.orientationHandler);
+            this.smallScreenQuery = window.matchMedia('(max-width: 640px)');
+            this.smallScreenHandler = (event) => {
+                this.isSmallScreen = event.matches;
+            };
+            this.smallScreenQuery.addEventListener?.('change', this.smallScreenHandler);
             this.visibilityHandler = () => {
                 if (!document.hidden || (!this.active && !this.starting)) return;
 
@@ -682,6 +690,7 @@ export default function attendanceCamera(config = {}) {
         destroy() {
             this.stop();
             this.orientationQuery?.removeEventListener?.('change', this.orientationHandler);
+            this.smallScreenQuery?.removeEventListener?.('change', this.smallScreenHandler);
             document.removeEventListener('visibilitychange', this.visibilityHandler);
             window.removeEventListener('pagehide', this.pageHideHandler);
             window.removeEventListener('attendance-timezone-changed', this.timezoneChangeHandler);

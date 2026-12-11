@@ -30,6 +30,7 @@
 
                 <div class="space-y-2">
                     <x-ui.input
+    size="lg"
                         name="password"
                         :label="__('Kata sandi')"
                         type="password"
@@ -39,8 +40,7 @@
                         :placeholder="__('Masukkan kata sandi saat ini')"
                         x-on:keydown="handleKey($event)"
                         x-on:keyup="handleKey($event)"
-                        class:input="!h-12"
-                        viewable
+                                                viewable
                     />
                     <x-auth.caps-lock-alert />
                 </div>

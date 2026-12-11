@@ -59,7 +59,7 @@
         $showTimeDetails = in_array($todayStatus['status'], ['present', 'incomplete', 'needs_review'], true)
             || $employeeDashboard['todayClockIn']
             || $employeeDashboard['todayClockOut'];
-        $formatDuration = fn (int $minutes) => intdiv($minutes, 60).'j '.str_pad((string) ($minutes % 60), 2, '0', STR_PAD_LEFT).'m';
+        $formatDuration = fn (int $minutes) => \App\Support\Duration::compactMinutes($minutes);
         $identityMeta = array_filter([
             $employeeDashboard['today'],
             $employeeDashboard['employeeCode'] ?? null,
@@ -132,7 +132,7 @@
                     </span>
                     <p class="mt-1.5 text-2xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['workMinutes']) }}</p>
                     @if ($monthly['workIsProvisional'])
-                        <x-ui.badge color="warning" size="sm" icon="clock" class="mt-1.5 max-w-full !whitespace-normal text-center leading-snug">{{ __('Perkiraan sementara') }}</x-ui.badge>
+                        <x-ui.badge color="warning" size="sm" icon="clock" wrap class="mt-1.5 max-w-full text-center leading-snug">{{ __('Perkiraan sementara') }}</x-ui.badge>
                     @else
                         <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('total jam bersih') }}</p>
                     @endif
@@ -172,9 +172,9 @@
                     </span>
                     <p class="mt-1.5 text-2xl font-semibold tracking-tight sanmal-numeric text-[var(--sanmal-text-primary)] sm:text-3xl">{{ $formatDuration($monthly['overtimeMinutes']) }}</p>
                     @if ($monthly['overtimeNeedsReview'])
-                        <x-ui.badge color="danger" size="sm" icon="exclamation-triangle" class="mt-1.5 max-w-full !whitespace-normal text-center leading-snug">{{ __('Lembur perlu ditinjau') }}</x-ui.badge>
+                        <x-ui.badge color="danger" size="sm" icon="exclamation-triangle" wrap class="mt-1.5 max-w-full text-center leading-snug">{{ __('Lembur perlu ditinjau') }}</x-ui.badge>
                     @elseif ($monthly['overtimeIsProvisional'])
-                        <x-ui.badge color="warning" size="sm" icon="clock" class="mt-1.5 max-w-full !whitespace-normal text-center leading-snug">{{ __('Perkiraan sementara') }}</x-ui.badge>
+                        <x-ui.badge color="warning" size="sm" icon="clock" wrap class="mt-1.5 max-w-full text-center leading-snug">{{ __('Perkiraan sementara') }}</x-ui.badge>
                     @else
                         <p class="mt-1 text-xs text-[var(--sanmal-text-muted)]">{{ __('tercatat bulan ini') }}</p>
                     @endif

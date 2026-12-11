@@ -26,6 +26,7 @@
         :tabs="[
             [
                 'key' => 'permohonan',
+                'testId' => 'pengajuan-tab-permohonan',
                 'label' => __('Permohonan Cuti/Izin/Sakit'),
                 'icon' => 'document-text',
                 'count' => $this->tabCounts['permohonan'] ?? 0,
@@ -33,6 +34,7 @@
             ],
             [
                 'key' => 'lembur',
+                'testId' => 'pengajuan-tab-lembur',
                 'label' => __('Lembur'),
                 'icon' => 'bolt',
                 'count' => $this->tabCounts['lembur'] ?? 0,
@@ -40,6 +42,7 @@
             ],
             [
                 'key' => 'reset-password',
+                'testId' => 'pengajuan-tab-reset-password',
                 'label' => __('Permintaan Reset Kata Sandi'),
                 'icon' => 'key',
                 'count' => $this->tabCounts['reset-password'] ?? 0,

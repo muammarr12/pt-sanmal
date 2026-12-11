@@ -31,7 +31,7 @@
             </x-ui.metadata-item>
 
             <x-ui.metadata-item :label="__('Durasi tercatat')" value-class="mt-1 font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]">
-                {{ intdiv($finalMinutes, 60) }}j {{ $finalMinutes % 60 }}m
+                {{ \App\Support\Duration::compact($finalMinutes * 60) }}
             </x-ui.metadata-item>
 
             <x-ui.metadata-item :label="__('Sumber pencatatan')" value-class="mt-1 font-medium text-[var(--sanmal-text-primary)]">

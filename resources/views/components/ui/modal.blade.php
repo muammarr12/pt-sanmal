@@ -5,12 +5,18 @@
     'model',
     'maxWidth' => 'max-w-xl',
     'describedby' => null,
+    'titleId' => null,
     'dismissibleBackdrop' => true,
 ])
+
+@php
+    $titleElementId = $titleId ?? $id.'-title';
+@endphp
 
 <div
     x-show="{{ $model }}"
     x-cloak
+    x-effect="if ({{ $model }}) { $el.__sanmalModalTrigger = $el.__sanmalModalTrigger ?? document.activeElement; } else if ($el.__sanmalModalTrigger) { const trigger = $el.__sanmalModalTrigger; $el.__sanmalModalTrigger = null; $nextTick(() => trigger.focus()); }"
     x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none"
     x-transition:enter-start="opacity-0"
     x-transition:enter-end="opacity-100"
@@ -27,7 +33,7 @@
         class="my-auto flex max-h-[calc(100dvh-2rem)] w-full {{ $maxWidth }} flex-col gap-5 rounded-xl bg-sanmal-surface-card p-5 text-[var(--sanmal-text-primary)] shadow-2xl dark:bg-sanmal-surface-card-dark sm:p-6"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="{{ $id }}-title"
+        aria-labelledby="{{ $titleElementId }}"
         @if ($describedby) aria-describedby="{{ $describedby }}" @endif
         tabindex="-1"
         x-show="{{ $model }}"
@@ -40,7 +46,7 @@
         x-transition:leave-end="opacity-0"
     >
         <header class="flex shrink-0 items-start justify-between gap-4 border-b border-sanmal-border/70 pb-3.5">
-            <h2 id="{{ $id }}-title" class="text-lg font-semibold text-sanmal-ink">{{ $title }}</h2>
+            <h2 id="{{ $titleElementId }}" class="text-lg font-semibold text-sanmal-ink">{{ $title }}</h2>
             <x-ui.button type="button" variant="ghost" icon="x-mark" square aria-label="{{ __('Tutup') }}" x-on:click="{{ $model }} = false" />
         </header>
 

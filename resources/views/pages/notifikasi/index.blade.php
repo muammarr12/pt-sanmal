@@ -28,14 +28,16 @@
         <x-ui.flash-message />
 
         <div
-            x-data="{ newNotifications: [] }"
+            x-data="{ newNotifications: [], notificationSeq: 0 }"
             x-init="
                 const userId = {{ auth()->id() ?? 0 }};
                 if (userId && window.Echo) {
                     window.Echo.private(`App.Models.User.${userId}`)
                         .listen('.NotificationCreated', (e) => {
+                            // Kunci unik lokal: created_at bisa tabrakan bila
+                            // dua notifikasi masuk pada detik yang sama.
                             this.newNotifications.unshift({
-                                id: e.created_at,
+                                id: `new-${++this.notificationSeq}`,
                                 title: e.title,
                                 message: e.message,
                                 created_at: e.created_at,
@@ -51,7 +53,8 @@
                     <x-ui.card
                                             as="article"
                                             padding="p-4 sm:p-5"
-                                            class="relative overflow-hidden border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark">
+                                            shadow
+                                            class="relative overflow-hidden dark:shadow-none before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark">
                         <div class="flex min-w-0 items-start gap-3 sm:gap-4">
                             <span
                                 class="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-sanmal-surface-inset text-sanmal-brand-blue"
@@ -61,7 +64,7 @@
 
                             <div class="min-w-0 flex-1">
                                 <div class="flex min-w-0 flex-wrap items-center gap-2">
-                                    <h2 class="min-w-0 break-words text-sm font-semibold leading-snug text-sanmal-text-primary sm:text-base" x-text="notification.title"></h2>
+                                    <h3 class="min-w-0 break-words text-sm font-semibold leading-snug text-sanmal-text-primary sm:text-base" x-text="notification.title"></h3>
                                     <x-ui.badge color="info" icon="bell">{{ __('Baru') }}</x-ui.badge>
                                 </div>
 
@@ -104,7 +107,8 @@
                 <x-ui.card
                                     as="article"
                                     padding="p-4 sm:p-5"
-                                    class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none"
+                                    shadow
+                                    class="dark:shadow-none"
                                     @class([
                                         'relative overflow-hidden before:absolute before:inset-y-4 before:start-0 before:w-1 before:rounded-e-full before:bg-sanmal-brand-yellow-dark' => ! $notification->read_at,
                                     ])>
@@ -119,9 +123,9 @@
 
                         <div class="min-w-0 flex-1">
                             <div class="flex min-w-0 flex-wrap items-center gap-2">
-                                <h2 class="min-w-0 break-words text-sm font-semibold leading-snug text-sanmal-text-primary sm:text-base">
+                                <h3 class="min-w-0 break-words text-sm font-semibold leading-snug text-sanmal-text-primary sm:text-base">
                                     {{ $data['title'] ?? __('Notifikasi sistem') }}
-                                </h2>
+                                </h3>
                                 @if ($eventBadge)
                                     <x-ui.badge :color="$eventBadge['color']" :icon="$eventBadge['icon']">{{ $eventBadge['label'] }}</x-ui.badge>
                                 @endif
@@ -172,7 +176,7 @@
                     </div>
                 </x-ui.card>
             @empty
-                <x-ui.card padding="p-5 sm:p-6" class="border border-sanmal-border dark:border-sanmal-border-dark rounded-lg shadow-[var(--shadow-sanmal-card)] dark:shadow-none">
+                <x-ui.card padding="p-5 sm:p-6" shadow class="dark:shadow-none">
                     <x-ui.empty-state
                         dashed
                         icon="bell"

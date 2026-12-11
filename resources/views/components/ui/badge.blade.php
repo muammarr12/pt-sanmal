@@ -2,6 +2,7 @@
     'color' => 'zinc',
     'size' => null,
     'icon' => null,
+    'wrap' => false,
 ])
 
 @php
@@ -27,7 +28,7 @@
     ];
 @endphp
 
-<flux:badge :color="$fluxColor" :size="$size" {{ $attributes->class(['max-w-full', 'sanmal-badge-dialect', ...array_keys(array_filter($sizeClasses)), ...array_keys(array_filter($semanticBadgeClasses))]) }}>
+<flux:badge :color="$fluxColor" :size="$size" {{ $attributes->class(['max-w-full', 'sanmal-badge-dialect', 'whitespace-normal' => $wrap, ...array_keys(array_filter($sizeClasses)), ...array_keys(array_filter($semanticBadgeClasses))]) }}>
     @if ($icon)
         <flux:icon :name="$icon" class="mr-1 inline size-3 shrink-0 align-[-0.125em]" aria-hidden="true" />
     @endif

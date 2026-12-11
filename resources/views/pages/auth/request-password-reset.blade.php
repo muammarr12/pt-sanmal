@@ -35,6 +35,7 @@
                 <x-auth.error-summary />
 
                 <x-ui.input
+    size="lg"
                     name="email"
                     type="email"
                     :label="__('Alamat email akun')"
@@ -42,9 +43,8 @@
                     required
                     autofocus
                     autocomplete="email"
-                    placeholder="nama@sanmal.co.id"
-                    class:input="!h-12"
-                />
+                    placeholder="{{ __('nama@sanmal.co.id') }}"
+                                    />
 
                 <x-ui.button
                     type="submit"

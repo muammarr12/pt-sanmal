@@ -47,7 +47,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-medium sanmal-numeric text-white">
                             <flux:icon name="users" class="size-3.5 text-sanmal-brand-blue-light" aria-hidden="true" />
-                            <span>{{ __('Pegawai aktif') }}: <span x-text="activeEmployees">{{ $activeEmployees }}</span></span>
+                            <span>{{ __('Pegawai aktif') }}: <span x-text="metrics.activeEmployees">{{ $activeEmployees }}</span></span>
                         </span>
                     </div>
                 </div>
@@ -56,8 +56,8 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-baseline gap-3">
                             <h2 id="attendance-overview-heading" class="text-3xl font-semibold tracking-tight sanmal-numeric text-white sm:text-4xl">
-                                <span x-text="presentToday">{{ $presentToday }}</span>
-                                <span class="text-lg font-medium text-sanmal-brand-blue-light">/ <span x-text="activeEmployees">{{ $activeEmployees }}</span></span>
+                                <span x-text="metrics.presentToday">{{ $presentToday }}</span>
+                                <span class="text-lg font-medium text-sanmal-brand-blue-light">/ <span x-text="metrics.activeEmployees">{{ $activeEmployees }}</span></span>
                             </h2>
                             <span class="inline-flex items-center rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-xs font-semibold sanmal-numeric text-sanmal-brand-yellow" x-text="attendancePercent() + '%'">
                                 {{ $initialPercent }}%
@@ -97,7 +97,7 @@
                     <span>{{ __('Belum lengkap') }}</span>
                 </dt>
                 <div>
-                    <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-warning" x-text="incompleteToday">{{ $incompleteToday }}</dd>
+                    <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-warning" x-text="metrics.incompleteToday">{{ $incompleteToday }}</dd>
                     <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Sedang bekerja') }}</p>
                 </div>
             </a>
@@ -112,7 +112,7 @@
                     <span>{{ __('Perlu ditinjau') }}</span>
                 </dt>
                 <div>
-                    <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-danger" x-text="needsReviewToday ?? {{ (int) $needsReviewToday }}">{{ $needsReviewToday }}</dd>
+                    <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-danger" x-text="metrics.needsReviewToday ?? {{ (int) $needsReviewToday }}">{{ $needsReviewToday }}</dd>
                     <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Perlu verifikasi') }}</p>
                 </div>
             </a>
@@ -127,7 +127,7 @@
                     <span>{{ __('Belum ada catatan') }}</span>
                 </dt>
                 <div>
-                    <dd class="text-2xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]" x-text="noRecordToday">{{ $noRecordToday }}</dd>
+                    <dd class="text-2xl font-semibold sanmal-numeric text-[var(--sanmal-text-primary)]" x-text="metrics.noRecordToday">{{ $noRecordToday }}</dd>
                     <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Belum absen masuk') }}</p>
                 </div>
             </a>
@@ -142,7 +142,7 @@
                     <span>{{ __('Izin / Cuti / Sakit') }}</span>
                 </dt>
                 <div>
-                    <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-info-text" x-text="onLeaveToday">{{ $onLeaveToday }}</dd>
+                    <dd class="text-2xl font-semibold sanmal-numeric text-sanmal-info-text" x-text="metrics.onLeaveToday">{{ $onLeaveToday }}</dd>
                     <p class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">{{ __('Disetujui hari ini') }}</p>
                 </div>
             </a>

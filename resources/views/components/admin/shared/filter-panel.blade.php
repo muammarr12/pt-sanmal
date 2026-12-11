@@ -6,11 +6,12 @@
     'open' => null,
     'hideMobileTrigger' => false,
     'bordered' => true,
+    'activeCount' => null,
 ])
 
 @php
     $desktopOpen = $open === null ? 'true' : ($open ? 'true' : 'false');
-    $summaryCount = filled($summary) ? (int) preg_replace('/\D+/', '', $summary) : 0;
+    $summaryCount = (int) ($activeCount ?? 0);
     $summaryClasses = $summaryCount > 0
         ? 'rounded-full bg-sanmal-info-surface px-2 py-0.5 text-xs font-medium text-[var(--sanmal-info-text)]'
         : 'rounded-full bg-sanmal-surface-secondary px-2 py-0.5 text-xs font-medium text-[var(--sanmal-text-secondary)]';

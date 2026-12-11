@@ -21,6 +21,7 @@
                 <x-auth.error-summary />
 
                 <x-ui.input
+    size="lg"
                     name="email"
                     :label="__('Alamat email')"
                     :value="old('email')"
@@ -28,9 +29,8 @@
                     required
                     autofocus
                     autocomplete="email"
-                    placeholder="nama@sanmal.co.id"
-                    class:input="!h-12"
-                />
+                    placeholder="{{ __('nama@sanmal.co.id') }}"
+                                    />
 
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2">
@@ -47,14 +47,14 @@
                     </div>
 
                     <x-ui.input
+    size="lg"
                         name="password"
                         id="password"
                         type="password"
                         required
                         autocomplete="current-password"
                         :placeholder="__('Masukkan kata sandi')"
-                        class:input="!h-12"
-                        x-on:keydown="handleKey($event)"
+                                                x-on:keydown="handleKey($event)"
                         x-on:keyup="handleKey($event)"
                         viewable
                     />

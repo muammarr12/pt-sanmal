@@ -152,7 +152,7 @@
                             <div>{{ DisplayDateTime::date($item->start_date) ?? '—' }} – {{ DisplayDateTime::date($item->end_date) ?? '—' }}</div>
                             @if ($item->start_date && $item->end_date)
                                 <div class="mt-0.5 text-xs text-[var(--sanmal-text-muted)]">
-                                    {{ $item->start_date->diffInDays($item->end_date) + 1 }} {{ __('hari') }}
+                                    {{ $item->duration_days }} {{ __('hari') }}
                                 </div>
                             @endif
                         @elseif ($tab === 'lembur')
@@ -172,7 +172,7 @@
                     </flux:table.cell>
 
                     <flux:table.cell class="whitespace-nowrap px-3 py-3.5 align-top">
-                        <x-admin.pengajuan.status-badge :status="$item->status ?? $item->approval_status ?? null" />
+                        <x-ui.status-badge :status="$item->status ?? $item->approval_status ?? null" />
                     </flux:table.cell>
 
                     <flux:table.cell align="end" class="whitespace-nowrap px-3 last:!pe-5 py-3.5 align-top">
