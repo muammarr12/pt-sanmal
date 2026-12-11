@@ -32,8 +32,8 @@
                     });
             }
 
-            // Karyawan tidak lagi memegang channel privat: dua handler sebelumnya kosong
-            // sehingga hanya membebani koneksi private channel tanpa memperbarui metrik.
+            /* Karyawan tidak lagi memegang channel privat: dua handler sebelumnya kosong
+               sehingga hanya membebani koneksi private channel tanpa memperbarui metrik. */
         "
     >
         <x-ui.flash-message />

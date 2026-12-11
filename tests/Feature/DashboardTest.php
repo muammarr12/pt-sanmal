@@ -1053,6 +1053,10 @@ test('admin dashboard renders a valid alpine metrics payload without raw blade d
         ->toHaveKey('presentToday')
         ->toHaveKey('pendingLeave');
 
-    expect($pageNode->getAttribute('x-init'))->not->toContain('@js(')
-        ->toContain('const isManager = true;');
+    $xInit = $pageNode->getAttribute('x-init');
+    expect($xInit)->not->toContain('@js(')
+        ->toContain('const isManager = true;')
+        // Alpine membungkus ekspresi ini dalam fungsi; komentar "//" di baris
+        // terakhir akan meng-comment penutup bungkus tersebut (SyntaxError).
+        ->not->toMatch('/\/\/[^\n]*$/');
 });
