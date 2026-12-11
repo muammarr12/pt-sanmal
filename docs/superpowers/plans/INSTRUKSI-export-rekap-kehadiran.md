@@ -1,0 +1,219 @@
+# Instruksi: Perbaikan Export Rekap Kehadiran & UX Modal Export
+
+Repo: `pt-sanmal`, branch `revisi` (Laravel + Livewire + Flux + Alpine).
+Kerjakan berurutan. Satu tugas = satu commit. Jangan refaktor hal di luar cakupan.
+
+> **Cara melacak:** ubah `- [ ]` menjadi `- [x]` pada file ini setiap kali sebuah langkah selesai, lalu sertakan perubahan file ini di commit tugas terkait. Jangan centang langkah yang belum diverifikasi (test hijau / sudah dicek manual).
+
+## Ringkasan Progres
+
+- [x] Tugas 1: Perbaiki tombol konfirmasi (regresi `href`)
+- [ ] Tugas 2: Ambang langsung-unduh jadi 1000 baris
+- [ ] Tugas 3: Ekspor dengan foto selalu lewat antrean (server)
+- [ ] Tugas 4: Rapikan UX modal export
+- [ ] Tugas 5: Halaman Riwayat Export tanpa Echo
+- [ ] Tugas 6: Dokumentasi & verifikasi akhir
+
+## Konteks
+
+- Data produksi nanti hanya 10-15 pegawai. Seeder dummy memakai 25+ pegawai, jadi hasil uji lokal berbeda dari produksi.
+- Target hosting: shared hosting. **Dilarang** memakai Reverb, Echo, websocket, atau dependensi realtime baru.
+- Queue memakai `QUEUE_CONNECTION=database`, worker dijalankan scheduler (`routes/console.php`). Jangan ubah mekanisme ini.
+- Notifikasi export hanya channel `database`. Biarkan.
+
+## Tujuan
+
+1. Tombol konfirmasi export benar-benar mengunduh (saat ini rusak).
+2. Ekspor sampai 1000 baris langsung terunduh; ekspor dengan foto selalu lewat antrean.
+3. Modal export tidak membingungkan: admin tidak perlu memilih cara server memproses.
+
+---
+
+## Tugas 1: Perbaiki tombol konfirmasi (regresi)
+
+File: `resources/views/components/ui/export-button.blade.php`
+
+**Masalah.** Di cabang `@if ($options !== [])`, tombol konfirmasi di dalam `<template x-if="exportUrl">` hanya memakai `x-bind:href="exportUrl"`. `x-ui.button` hanya merender `<a>` bila prop `href` terisi, jadi yang muncul `<button type="button">`: klik hanya menutup modal dan tidak ada request. Regresi dari commit `d3db6ed` (sebelumnya `href="#"`).
+
+**Perbaikan.** Tambahkan `href="#"` kembali, tetap di dalam `<template x-if>`:
+
+```blade
+<template x-if="exportUrl">
+    <x-ui.button href="#" x-bind:href="exportUrl" variant="primary" ...>
+```
+
+**Checklist**
+- [x] Tambahkan `href="#"` pada tombol konfirmasi di dalam `<template x-if="exportUrl">`
+- [x] Perbarui komentar Blade: `href="#"` wajib agar komponen merender `<a>`, nilainya ditimpa Alpine, `x-if` mencegah tautan mati tampil
+- [x] `grep` pemakaian `x-ui.button` lain di `resources/views` yang hanya memakai `x-bind:href` tanpa prop `href`; perbaiki bila ada (catat hasil grep di deskripsi commit)
+- [x] Tambah test di `tests/Feature/ReportUiComponentsTest.php`: tombol konfirmasi dirender sebagai `<a`, bukan `<button`
+- [x] Test yang sama tetap memastikan `x-bind:href="exportUrl"` ada
+- [x] `vendor/bin/pint --dirty` bersih dan test terkait hijau
+- [x] Commit: `fix(export): kembalikan href pada tombol konfirmasi agar merender <a>`
+
+---
+
+## Tugas 2: Ambang langsung-unduh jadi 1000 baris
+
+File: `app/Support/Reporting/AsyncExportDispatcher.php`
+
+**Checklist**
+- [ ] Ubah `SYNC_ROW_THRESHOLD` dari `500` menjadi `1000`
+- [ ] `SYNC_MAX_ROWS` (10000) dan struktur lain tidak berubah
+- [ ] `grep` angka 500 / konstanta ini di `app`, `tests`, `docs`, `resources`; samakan ke 1000 (mis. `docs/CONTROLLERS.md`: "sinkron <= 500 baris / antrean > 500 baris")
+- [ ] Test yang memakai ~500 baris untuk memicu antrean: naikkan jumlah datanya atau pakai `async=1`
+- [ ] Test terkait export hijau
+- [ ] Commit: `feat(export): naikkan ambang export sinkron menjadi 1000 baris`
+
+---
+
+## Tugas 3: Ekspor dengan foto selalu lewat antrean (sisi server)
+
+Alasan: render thumbnail foto lambat dan berisiko melewati batas waktu PHP di shared hosting.
+
+Ubah `AsyncExportDispatcher::shouldQueue` menjadi:
+
+```php
+public static function shouldQueue(bool $explicitAsync, int $estimatedRows, bool $includePhotos = false): bool
+{
+    if ($explicitAsync || $includePhotos) {
+        return true;
+    }
+
+    return $estimatedRows > self::SYNC_ROW_THRESHOLD && $estimatedRows <= self::SYNC_MAX_ROWS;
+}
+```
+
+**Checklist**
+- [ ] Ubah signature dan logika `shouldQueue` seperti di atas
+- [ ] `grep -rn "shouldQueue(" app` dan teruskan `$includePhotos` di setiap pemanggil yang punya variabelnya (minimal `AdminDailyAttendanceController::exportMonth`)
+- [ ] Parameter request `async` tetap diterima server (kompatibilitas), UI tidak mengirimnya lagi
+- [ ] `GenerateExportJob` tidak diubah (sudah membaca `include_photos` dari filters)
+- [ ] Test: 775 baris tanpa foto -> langsung unduh
+- [ ] Test: baris kecil + `include_photos=1` -> antrean (`ExportRequest` queued, redirect ke `ekspor.index`)
+- [ ] Test: `async=1` eksplisit -> tetap antrean
+- [ ] Test: di atas 1000 baris tanpa foto -> antrean
+- [ ] Semua test export hijau
+- [ ] Commit: `feat(export): ekspor dengan foto selalu diproses di latar belakang`
+
+---
+
+## Tugas 4: Rapikan UX modal export
+
+File: `resources/views/components/ui/export-button.blade.php` dan `resources/views/pages/admin/⚡rekap-harian.blade.php` (method `exportOptions`).
+
+### Perilaku akhir
+
+- Checkbox "Proses di latar belakang (antrean)" dihapus; sistem yang memutuskan.
+- Sisakan checkbox foto selfie.
+- Satu kalimat status dinamis di atas tombol aksi:
+  - Langsung: `__('File langsung diunduh (± :rows baris).')`
+  - Antrean: `__('File diproses di latar belakang. Hasilnya muncul di Riwayat Export dalam beberapa menit.')` (tautkan "Riwayat Export" ke `route('ekspor.index')`)
+  - Baris tidak diketahui dan foto mati: kalimat disembunyikan (jangan menebak).
+- Label tombol: `__('Unduh sekarang')` bila langsung, `__('Proses di latar belakang')` bila antrean.
+- Umpan balik klik (jalur langsung): teks tombol jadi `__('Menyiapkan file…')` dan disable ~5 detik, lalu tutup modal. Cukup timer sederhana, tanpa cookie/polling. Jalur antrean: tutup modal langsung.
+- Istilah konsisten: "diproses di latar belakang" dan "Riwayat Export"; hapus kata "antrean" dan "Pusat Unduhan" dari teks yang tampil ke admin.
+- Mobile (~393px): tombol aksi utama di atas, "Batal" di bawah, tanpa mengubah desktop.
+
+### Implementasi data
+
+`estimated_rows` per opsi di `exportOptions()` (hanya perkiraan untuk teks UI; keputusan sebenarnya di server):
+- Mode harian "tanggal terpilih": `$this->report['rows']->count()`
+- "Bulan terpilih, seluruh pegawai": `$this->employees->count() * jumlah hari di bulan`
+- Mode bulanan "satu pegawai": jumlah hari di bulan
+
+Getter Alpine:
+
+```js
+get willQueue() {
+    return this.includePhotos
+        || (this.estimatedRows !== null && this.estimatedRows > this.syncThreshold);
+},
+```
+
+**Checklist: bersihkan UI lama**
+- [ ] Hapus checkbox antrean, state `asyncMode`, dan `async` di `syncExportUrl()`
+- [ ] Hapus prop `allowAsync` dan semua penggunaannya (`grep -rn "allow-async\|allowAsync" resources tests`)
+- [ ] Hapus label statis "Konfirmasi dan export" dan "Antrekan export"
+- [ ] Hapus kalimat yang menyebut antrean di `exportFilterSummary` bila ada
+
+**Checklist: data & state**
+- [ ] Tambah `estimated_rows` ke tiap opsi di `exportOptions()`
+- [ ] Tambah `:data-estimated-rows="$option['estimated_rows'] ?? ''"` pada `flux:menu.item`
+- [ ] Tambah ke `x-data`: `estimatedRows: null`, `syncThreshold: @js(\App\Support\Reporting\AsyncExportDispatcher::SYNC_ROW_THRESHOLD)`, `preparing: false`
+- [ ] Tambah getter `willQueue`
+- [ ] `openConfirm`: isi `estimatedRows` dari `el.dataset.estimatedRows` (`parseInt`, kosong -> `null`) dan reset `preparing = false`
+
+**Checklist: tampilan**
+- [ ] Kalimat status dinamis (langsung vs latar belakang) tampil dan berubah saat checkbox foto diubah
+- [ ] Label tombol mengikuti `willQueue`
+- [ ] Klik pada jalur langsung: "Menyiapkan file…" + disabled ~5 detik, lalu modal tutup
+- [ ] Teks bahasa awam: tidak ada "antrean" / "Pusat Unduhan" yang tampil
+- [ ] Mobile: tombol utama di atas "Batal" (cek layout `x-slot:actions` di `x-ui.modal`)
+- [ ] Halaman lain yang memakai `x-ui.export-button` tanpa `estimated_rows` tetap berfungsi
+
+**Checklist: test & commit**
+- [ ] Update test yang menyebut teks lama (`ReportUiComponentsTest`, `ExportRangeOptionsTest`, `AdminDailyAttendanceLivewireTest`)
+- [ ] Test: modal tidak lagi menampilkan "Proses di latar belakang (antrean)"
+- [ ] Test: `data-estimated-rows` ada pada opsi export rekap
+- [ ] pint bersih dan test terkait hijau
+- [ ] Commit: `refactor(export): sederhanakan modal export, hapus pilihan antrean manual`
+
+---
+
+## Tugas 5: Halaman Riwayat Export tanpa Echo
+
+File: `resources/views/pages/ekspor/index.blade.php`
+
+Pola auto-refresh (hanya bila ada ekspor belum selesai, hanya saat tab terlihat):
+
+```blade
+@if ($exports->contains(fn ($e) => /* status queued atau processing */))
+    <div x-data x-init="setInterval(() => { if (! document.hidden) window.location.reload() }, 10000)"></div>
+@endif
+```
+
+**Checklist**
+- [ ] Hapus blok `x-init` yang memakai `window.Echo` dan `NotificationCreated`
+- [ ] Cek `App\Enums\ExportRequestStatus` / method model (mis. `isPending()`) untuk menentukan status belum selesai
+- [ ] Pasang auto-refresh 10 detik hanya bila ada ekspor queued/processing
+- [ ] Timer tidak dipasang bila tidak ada ekspor tertunda
+- [ ] Timer tidak reload saat tab tersembunyi (`document.hidden`)
+- [ ] Tombol "Muat ulang" tetap ada
+- [ ] Tambah/ubah test halaman `ekspor.index` bila ada
+- [ ] Commit: `feat(export): auto-refresh Riwayat Export tanpa websocket`
+
+---
+
+## Tugas 6: Dokumentasi & verifikasi akhir
+
+**Checklist: dokumentasi**
+- [ ] Perbarui `docs/CONTROLLERS.md` (ambang 1000, foto selalu antrean)
+- [ ] Perbarui dokumen lain yang menyebut perilaku export lama (`grep -rn "500 baris" docs`)
+- [ ] Tambah catatan (README/docs deploy): shared hosting wajib cron `* * * * * php artisan schedule:run` agar ekspor antrean berjalan
+
+**Checklist: otomatis**
+- [ ] `vendor/bin/pint --dirty` bersih
+- [ ] `php artisan test --filter=Export` hijau
+- [ ] `php artisan test --filter=ReportUiComponents` hijau
+- [ ] `php artisan test --filter=AdminDailyAttendance` hijau
+- [ ] Kegagalan yang sudah ada sebelum perubahan (mis. `DemoDataSeederTest`) dicatat terpisah
+
+**Checklist: uji manual di `/admin/rekap-harian` (iPhone 16 dan desktop)**
+- [ ] Bulan terpilih, foto mati: tombol "Unduh sekarang", file XLSX benar-benar terunduh
+- [ ] Centang foto: kalimat dan label berubah ke latar belakang, redirect ke Riwayat Export
+- [ ] Jalankan `php artisan queue:work --stop-when-empty`: status berubah menjadi Ready dan file bisa diunduh
+- [ ] Riwayat Export auto-refresh sendiri sampai status Ready (tanpa klik "Muat ulang")
+- [ ] Mode harian: ekspor "tanggal terpilih" terunduh
+- [ ] Mobile: tombol utama di atas "Batal"
+- [ ] Ekspor dari halaman lain (riwayat absensi, audit log) tetap berfungsi
+
+**Checklist: laporan akhir**
+- [ ] Semua checkbox di "Ringkasan Progres" bagian atas sudah `[x]`
+- [ ] Laporkan daftar file yang diubah dan hasil test
+
+## Di luar cakupan (jangan dikerjakan)
+
+- Perubahan `GenerateExportJob`, builder laporan, atau struktur sheet XLSX.
+- Reverb/Echo/Pusher atau mekanisme realtime.
+- Perubahan scheduler `routes/console.php`.

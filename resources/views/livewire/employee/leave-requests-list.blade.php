@@ -483,6 +483,7 @@
                 {{-- Anchor unduh hanya dirender bila URL lampiran tersedia (tanpa href="#" mati). --}}
                 <template x-if="selectedItem?.attachmentUrl">
                     <x-ui.button
+                        href="#"
                         x-bind:href="selectedItem.attachmentUrl"
                         variant="outline"
                         size="sm"

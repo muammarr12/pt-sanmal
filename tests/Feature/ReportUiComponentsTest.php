@@ -34,6 +34,27 @@ it('renders export options with a self-contained confirmation dialog', function 
         ->assertSee('Konfirmasi dan ekspor');
 });
 
+it('renders the export confirmation action as an anchor Alpine can retarget', function () {
+    $options = [
+        ['label' => 'Hari ini', 'href' => '/hari', 'description' => 'Laporan hari ini', 'icon' => 'calendar-days'],
+    ];
+
+    $html = (string) $this->blade(
+        '<x-ui.export-button :options="$options" confirm-label="Konfirmasi dan ekspor" />',
+        ['options' => $options],
+    );
+
+    $dom = new DOMDocument;
+    $dom->loadHTML($html, LIBXML_NOERROR);
+    $xpath = new DOMXPath($dom);
+    $boundHref = '@*[name()="x-bind:href" and .="exportUrl"]';
+
+    expect($xpath->query('//a['.$boundHref.']')->length)->toBe(1)
+        ->and($xpath->query('//button['.$boundHref.']')->length)->toBe(0)
+        ->and($xpath->query('//a['.$boundHref.']')->item(0)->getAttribute('href'))->toBe('#')
+        ->and($html)->toContain('x-bind:href="exportUrl"');
+});
+
 it('renders a filter toggle bound to the page state with an active count', function () {
     $this->blade('<x-ui.filter-toggle controls="panel-filter" :count="3" />')
         ->assertSee('aria-controls="panel-filter"', false)

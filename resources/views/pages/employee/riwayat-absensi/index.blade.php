@@ -345,6 +345,7 @@
                 {{-- Tombol unduh dirender sebagai anchor hanya bila URL unduh tersedia (tanpa href="#" mati). --}}
                 <template x-if="selectedPhoto?.downloadUrl">
                     <x-ui.button
+                        href="#"
                         x-bind:href="selectedPhoto.downloadUrl"
                         variant="primary"
                         icon="arrow-down-tray"
