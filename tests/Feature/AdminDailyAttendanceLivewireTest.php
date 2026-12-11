@@ -479,3 +479,19 @@ it('shows the admin correction reason in the daily recap row', function () {
         ->test('pages::admin.rekap-harian')
         ->assertSee('Surat dokter diterima admin.');
 });
+
+it('exposes estimated row counts on every recap export option', function () {
+    $admin = dailyAttendancePageAdmin();
+    dailyAttendancePageEmployee('Pegawai Estimasi Satu');
+    dailyAttendancePageEmployee('Pegawai Estimasi Dua');
+
+    $html = Livewire::actingAs($admin)
+        ->withQueryParams(['date' => '2026-12-01'])
+        ->test('pages::admin.rekap-harian')
+        ->html();
+
+    expect($html)->toContain('data-estimated-rows="2"')
+        ->and($html)->toContain('data-estimated-rows="62"')
+        ->and($html)->not->toContain('allowAsync')
+        ->and($html)->not->toContain('Proses di latar belakang (antrean)');
+});

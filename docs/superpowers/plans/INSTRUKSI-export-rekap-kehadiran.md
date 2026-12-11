@@ -10,7 +10,7 @@ Kerjakan berurutan. Satu tugas = satu commit. Jangan refaktor hal di luar cakupa
 - [x] Tugas 1: Perbaiki tombol konfirmasi (regresi `href`)
 - [x] Tugas 2: Ambang langsung-unduh jadi 1000 baris
 - [x] Tugas 3: Ekspor dengan foto selalu lewat antrean (server)
-- [ ] Tugas 4: Rapikan UX modal export
+- [x] Tugas 4: Rapikan UX modal export
 - [ ] Tugas 5: Halaman Riwayat Export tanpa Echo
 - [ ] Tugas 6: Dokumentasi & verifikasi akhir
 
@@ -87,7 +87,7 @@ public static function shouldQueue(bool $explicitAsync, int $estimatedRows, bool
 **Checklist**
 - [x] Ubah signature dan logika `shouldQueue` seperti di atas
 - [x] `grep -rn "shouldQueue(" app` dan teruskan `$includePhotos` di setiap pemanggil yang punya variabelnya (minimal `AdminDailyAttendanceController::exportMonth`)
-- [ ] Parameter request `async` tetap diterima server (kompatibilitas), UI tidak mengirimnya lagi — server sudah; UI menyusul di Tugas 4
+- [x] Parameter request `async` tetap diterima server (kompatibilitas), UI tidak mengirimnya lagi
 - [x] `GenerateExportJob` tidak diubah (sudah membaca `include_photos` dari filters)
 - [x] Test: 775 baris tanpa foto -> langsung unduh
 - [x] Test: baris kecil + `include_photos=1` -> antrean (`ExportRequest` queued, redirect ke `ekspor.index`)
@@ -132,32 +132,32 @@ get willQueue() {
 ```
 
 **Checklist: bersihkan UI lama**
-- [ ] Hapus checkbox antrean, state `asyncMode`, dan `async` di `syncExportUrl()`
-- [ ] Hapus prop `allowAsync` dan semua penggunaannya (`grep -rn "allow-async\|allowAsync" resources tests`)
-- [ ] Hapus label statis "Konfirmasi dan export" dan "Antrekan export"
-- [ ] Hapus kalimat yang menyebut antrean di `exportFilterSummary` bila ada
+- [x] Hapus checkbox antrean, state `asyncMode`, dan `async` di `syncExportUrl()`
+- [x] Hapus prop `allowAsync` dan semua penggunaannya (`grep -rn "allow-async\|allowAsync" resources tests`)
+- [x] Hapus label statis "Konfirmasi dan export" dan "Antrekan export"
+- [x] Hapus kalimat yang menyebut antrean di `exportFilterSummary` bila ada (tidak ada kalimat tersebut)
 
 **Checklist: data & state**
-- [ ] Tambah `estimated_rows` ke tiap opsi di `exportOptions()`
-- [ ] Tambah `:data-estimated-rows="$option['estimated_rows'] ?? ''"` pada `flux:menu.item`
-- [ ] Tambah ke `x-data`: `estimatedRows: null`, `syncThreshold: @js(\App\Support\Reporting\AsyncExportDispatcher::SYNC_ROW_THRESHOLD)`, `preparing: false`
-- [ ] Tambah getter `willQueue`
-- [ ] `openConfirm`: isi `estimatedRows` dari `el.dataset.estimatedRows` (`parseInt`, kosong -> `null`) dan reset `preparing = false`
+- [x] Tambah `estimated_rows` ke tiap opsi di `exportOptions()`
+- [x] Tambah `:data-estimated-rows="$option['estimated_rows'] ?? ''"` pada `flux:menu.item`
+- [x] Tambah ke `x-data`: `estimatedRows: null`, `syncThreshold: @js(\App\Support\Reporting\AsyncExportDispatcher::SYNC_ROW_THRESHOLD)`, `preparing: false`
+- [x] Tambah getter `willQueue`
+- [x] `openConfirm`: isi `estimatedRows` dari `el.dataset.estimatedRows` (`parseInt`, kosong -> `null`) dan reset `preparing = false`
 
 **Checklist: tampilan**
-- [ ] Kalimat status dinamis (langsung vs latar belakang) tampil dan berubah saat checkbox foto diubah
-- [ ] Label tombol mengikuti `willQueue`
-- [ ] Klik pada jalur langsung: "Menyiapkan file…" + disabled ~5 detik, lalu modal tutup
-- [ ] Teks bahasa awam: tidak ada "antrean" / "Pusat Unduhan" yang tampil
-- [ ] Mobile: tombol utama di atas "Batal" (cek layout `x-slot:actions` di `x-ui.modal`)
-- [ ] Halaman lain yang memakai `x-ui.export-button` tanpa `estimated_rows` tetap berfungsi
+- [x] Kalimat status dinamis (langsung vs latar belakang) tampil dan berubah saat checkbox foto diubah
+- [x] Label tombol mengikuti `willQueue`
+- [x] Klik pada jalur langsung: "Menyiapkan file…" + disabled ~5 detik, lalu modal tutup
+- [x] Teks bahasa awam: tidak ada "antrean" / "Pusat Unduhan" yang tampil
+- [x] Mobile: tombol utama di atas "Batal" (`order-first sm:order-none` pada tombol utama)
+- [x] Halaman lain yang memakai `x-ui.export-button` tanpa `estimated_rows` tetap berfungsi
 
 **Checklist: test & commit**
-- [ ] Update test yang menyebut teks lama (`ReportUiComponentsTest`, `ExportRangeOptionsTest`, `AdminDailyAttendanceLivewireTest`)
-- [ ] Test: modal tidak lagi menampilkan "Proses di latar belakang (antrean)"
-- [ ] Test: `data-estimated-rows` ada pada opsi export rekap
-- [ ] pint bersih dan test terkait hijau
-- [ ] Commit: `refactor(export): sederhanakan modal export, hapus pilihan antrean manual`
+- [x] Update test yang menyebut teks lama (`ReportUiComponentsTest`, `ExportRangeOptionsTest`, `AdminDailyAttendanceLivewireTest`)
+- [x] Test: modal tidak lagi menampilkan "Proses di latar belakang (antrean)"
+- [x] Test: `data-estimated-rows` ada pada opsi export rekap
+- [x] pint bersih dan test terkait hijau
+- [x] Commit: `refactor(export): sederhanakan modal export, hapus pilihan antrean manual`
 
 ---
 

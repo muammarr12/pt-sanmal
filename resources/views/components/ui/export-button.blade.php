@@ -14,13 +14,12 @@
     'sheetNote' => null,
     'modalId' => 'export-confirm-dialog',
     'allowPhotoToggle' => false,
-    'allowAsync' => false,
     'defaultIncludePhotos' => false,
 ])
 
 @php
     $label ??= __('Export');
-    $confirmLabel ??= __('Konfirmasi dan export');
+    $confirmLabel ??= __('Unduh sekarang');
     $sheets = array_values(array_filter($sheets));
 @endphp
 
@@ -36,7 +35,13 @@
             customSheets: null,
             customSheetNote: '',
             includePhotos: @js($defaultIncludePhotos),
-            asyncMode: false,
+            estimatedRows: null,
+            syncThreshold: @js(\App\Support\Reporting\AsyncExportDispatcher::SYNC_ROW_THRESHOLD),
+            preparing: false,
+            get willQueue() {
+                // `this` merujuk proxy reaktif Alpine; dependency terlacak lewat akses proxy.
+                return this.includePhotos || (this.estimatedRows !== null && this.estimatedRows > this.syncThreshold);
+            },
             syncExportUrl() {
                 if (!this.baseExportUrl) {
                     this.exportUrl = '';
@@ -48,11 +53,6 @@
                         parsed.searchParams.set('include_photos', this.includePhotos ? '1' : '0');
                     } else {
                         parsed.searchParams.delete('include_photos');
-                    }
-                    if (@js($allowAsync) && this.asyncMode) {
-                        parsed.searchParams.set('async', '1');
-                    } else {
-                        parsed.searchParams.delete('async');
                     }
                     this.exportUrl = parsed.toString();
                 } catch (e) {
@@ -71,7 +71,10 @@
                 }
                 this.customSheetNote = el.dataset.sheetNote || '';
                 this.includePhotos = @js($defaultIncludePhotos);
-                this.asyncMode = false;
+                this.estimatedRows = el.dataset.estimatedRows === '' || el.dataset.estimatedRows === undefined
+                    ? null
+                    : parseInt(el.dataset.estimatedRows, 10);
+                this.preparing = false;
                 this.syncExportUrl();
                 this.exportConfirmOpen = true;
             }
@@ -99,6 +102,7 @@
                         :data-description="$option['description']"
                         :data-sheets="isset($option['sheets']) ? json_encode($option['sheets']) : ''"
                         :data-sheet-note="$option['sheet_note'] ?? ''"
+                        :data-estimated-rows="$option['estimated_rows'] ?? ''"
                         x-on:click.prevent="openConfirm($el)"
                         :icon="$option['icon']"
                     >
@@ -175,7 +179,7 @@
                 @endif
 
                 {{-- Tier 3: Optional Export Behavior Toggles --}}
-                @if ($allowPhotoToggle || $allowAsync)
+                @if ($allowPhotoToggle)
                     <div class="space-y-1.5">
                         <p class="text-xs font-semibold uppercase tracking-wide text-[var(--sanmal-text-muted)]">{{ __('Opsi Tambahan') }}</p>
                         <div class="divide-y divide-sanmal-border/70 rounded-xl border border-sanmal-border bg-sanmal-surface-primary dark:divide-sanmal-border-dark/70 dark:border-sanmal-border-dark dark:bg-sanmal-surface-primary-dark">
@@ -198,24 +202,6 @@
                                     </span>
                                 </label>
                             @endif
-
-                            @if ($allowAsync)
-                                <label class="flex min-h-11 cursor-pointer items-start gap-3 px-3.5 py-2.5 text-sm text-[var(--sanmal-text-primary)] transition-colors hover:bg-sanmal-surface-secondary/40">
-                                    <input
-                                        type="checkbox"
-                                        x-model="asyncMode"
-                                        x-on:change="syncExportUrl()"
-                                        class="mt-0.5 size-4 rounded border-sanmal-control-border text-sanmal-brand-blue focus:ring-sanmal-brand-blue"
-                                    />
-                                    <span>
-                                        <span class="font-medium">{{ __('Proses di latar belakang (antrean)') }}</span>
-                                        <span class="mt-0.5 block text-xs leading-relaxed text-[var(--sanmal-text-muted)]">
-                                            {{ __('Cocok untuk rentang data panjang; notifikasi dikirim saat file siap diunduh di') }}
-                                            <a href="{{ route('ekspor.index') }}" class="font-medium text-sanmal-link underline underline-offset-2">{{ __('Pusat Unduhan') }}</a>.
-                                        </span>
-                                    </span>
-                                </label>
-                            @endif
                         </div>
                     </div>
                 @endif
@@ -227,6 +213,14 @@
                         <span>{{ $warning }}</span>
                     </div>
                 @endif
+
+                {{-- Satu kalimat status: sistem yang memutuskan, admin tidak memilih cara. --}}
+                <div x-show="willQueue || estimatedRows !== null" x-cloak class="text-xs leading-relaxed text-[var(--sanmal-text-secondary)]">
+                    <span x-show="!willQueue" x-text="@js(__('File langsung diunduh (± :rows baris).')).replace(':rows', estimatedRows)"></span>
+                    <template x-if="willQueue">
+                        <span>{{ \Illuminate\Support\Str::before(__('File diproses di latar belakang. Hasilnya muncul di Riwayat Export dalam beberapa menit.'), 'Riwayat Export') }}<a href="{{ route('ekspor.index') }}" class="font-medium text-sanmal-link underline underline-offset-2">{{ __('Riwayat Export') }}</a>{{ \Illuminate\Support\Str::after(__('File diproses di latar belakang. Hasilnya muncul di Riwayat Export dalam beberapa menit.'), 'Riwayat Export') }}</span>
+                    </template>
+                </div>
             </div>
 
             <x-slot:actions>
@@ -234,9 +228,18 @@
                 {{-- href="#" wajib agar x-ui.button merender <a>; nilainya ditimpa Alpine lewat
                      x-bind:href setelah openConfirm mengisi exportUrl. x-if mencegah tautan mati tampil. --}}
                 <template x-if="exportUrl">
-                    <x-ui.button href="#" x-bind:href="exportUrl" variant="primary" class="w-full sm:w-auto" x-on:click="exportConfirmOpen = false">
-                        <span x-show="!asyncMode">{{ $confirmLabel }}</span>
-                        <span x-show="asyncMode" x-cloak>{{ __('Antrekan export') }}</span>
+                    <x-ui.button
+                        href="#"
+                        x-bind:href="exportUrl"
+                        x-bind:disabled="preparing"
+                        x-bind:aria-busy="preparing ? 'true' : 'false'"
+                        variant="primary"
+                        class="order-first w-full sm:order-none sm:w-auto"
+                        x-on:click="if (preparing) { $event.preventDefault(); return; } if (willQueue) { exportConfirmOpen = false; return; } preparing = true; setTimeout(() => { preparing = false; exportConfirmOpen = false; }, 5000);"
+                    >
+                        <span x-show="preparing" x-cloak x-text="@js(__('Menyiapkan file…'))"></span>
+                        <span x-show="!willQueue && !preparing" x-text="@js(__('Unduh sekarang'))"></span>
+                        <span x-show="willQueue && !preparing" x-cloak x-text="@js(__('Proses di latar belakang'))"></span>
                     </x-ui.button>
                 </template>
             </x-slot:actions>

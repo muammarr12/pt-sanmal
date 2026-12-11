@@ -462,6 +462,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                         'employee_id' => $employee->id,
                     ]),
                     'description' => __('Export workbook payroll satu bulan penuh khusus untuk :name.', ['name' => $empName]),
+                    'estimated_rows' => $monthCarbon->daysInMonth,
                     'sheets' => ['Ringkasan', 'Detail', 'Lembur', 'Izin'],
                     'sheet_note' => __('Jika foto selfie disertakan, thumbnail ditanamkan langsung di sheet Detail.'),
                     'icon' => 'user',
@@ -476,6 +477,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     'month' => $this->activeMonth,
                 ]),
                 'description' => __('Export rekap payroll satu bulan penuh untuk :periode (seluruh pegawai).', ['periode' => $monthCarbon->locale('id')->translatedFormat('F Y')]),
+                'estimated_rows' => $this->employees->count() * $monthCarbon->daysInMonth,
                 'sheets' => ['Ringkasan', 'Detail', 'Lembur', 'Izin'],
                 'sheet_note' => __('Ringkasan menampilkan total jam bulat untuk payroll; foto selfie opsional langsung di sheet Detail.'),
                 'icon' => 'calendar',
@@ -501,6 +503,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     'status' => $this->status,
                 ]),
                 'description' => __('Export satu baris per pegawai untuk tanggal terpilih dan mengikuti filter pencarian serta status.'),
+                'estimated_rows' => $this->report['rows']->count(),
                 'sheets' => ['Detail'],
                 'sheet_note' => __('Seluruh status pegawai pada tanggal terpilih ikut diekspor; foto selfie opsional ditanamkan langsung di sheet Detail.'),
                 'icon' => 'calendar-days',
@@ -513,6 +516,7 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     'to' => $selected->endOfMonth()->toDateString(),
                 ]),
                 'description' => __('Export rekap satu bulan penuh untuk :periode; filter halaman tidak diterapkan.', ['periode' => $selected->locale('id')->translatedFormat('F Y')]),
+                'estimated_rows' => $this->employees->count() * $selected->daysInMonth,
                 'sheets' => ['Ringkasan', 'Detail', 'Lembur', 'Izin'],
                 'sheet_note' => __('Ringkasan disiapkan untuk payroll bulanan bersama rincian Detail, Lembur, dan Izin.'),
                 'icon' => 'calendar',
@@ -555,7 +559,6 @@ new #[Title('Rekap Kehadiran')] class extends Component
                     modal-id="admin-daily-attendance-export-dialog"
                     :label="__('Export')"
                     :allow-photo-toggle="true"
-                    :allow-async="true"
                 />
             </div>
         </x-admin.shared.page-header>

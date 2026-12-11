@@ -21,7 +21,7 @@ it('renders export options with a self-contained confirmation dialog', function 
     ];
 
     $this->blade(
-        '<x-ui.export-button :options="$options" summary="Ringkasan filter" warning="Periksa cakupan" confirm-title="Konfirmasi rekap" confirm-label="Konfirmasi dan ekspor" />',
+        '<x-ui.export-button :options="$options" summary="Ringkasan filter" warning="Periksa cakupan" confirm-title="Konfirmasi rekap" />',
         ['options' => $options],
     )
         ->assertSee('exportConfirmOpen: false', false)
@@ -31,7 +31,8 @@ it('renders export options with a self-contained confirmation dialog', function 
         ->assertSee('Konfirmasi rekap')
         ->assertSee('Ringkasan filter')
         ->assertSee('Periksa cakupan')
-        ->assertSee('Konfirmasi dan ekspor');
+        ->assertSee('Unduh sekarang')
+        ->assertSee('x-show="willQueue || estimatedRows !== null"', false);
 });
 
 it('renders the export confirmation action as an anchor Alpine can retarget', function () {
@@ -40,7 +41,7 @@ it('renders the export confirmation action as an anchor Alpine can retarget', fu
     ];
 
     $html = (string) $this->blade(
-        '<x-ui.export-button :options="$options" confirm-label="Konfirmasi dan ekspor" />',
+        '<x-ui.export-button :options="$options" confirm-label="Unduh sekarang" />',
         ['options' => $options],
     );
 

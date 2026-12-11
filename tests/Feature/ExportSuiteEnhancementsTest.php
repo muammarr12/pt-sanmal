@@ -508,48 +508,59 @@ it('queues a monthly export above 1000 rows without photos', function () {
     expect(ExportRequest::query()->firstOrFail()->status)->toBe(ExportRequestStatus::Queued);
 });
 
-it('renders structured hierarchy in export confirmation modals for multi-option and single-href modes', function () {
+it('renders a self-deciding export confirmation modal without manual queue choice', function () {
     $options = [
         [
             'label' => 'Bulan ini',
             'period' => '01 Nov 2026 – 30 Nov 2026',
             'href' => '/ekspor?from=2026-11-01&to=2026-11-30',
             'description' => 'Ekspor bulan berjalan.',
+            'estimated_rows' => 775,
             'icon' => 'calendar',
         ],
     ];
 
-    $this->blade(
+    $response = $this->blade(
         '<x-ui.export-button
             :options="$options"
             summary="Pegawai: Budi Santoso"
             :sheets="[\'Kehadiran\']"
             evidence-sheet="BuktiLapangan"
             sheet-note="Hanya memuat tanggal yang memiliki catatan absensi."
-            warning="Data besar diproses di antrean."
             :allow-photo-toggle="true"
-            :allow-async="true"
             :default-include-photos="false"
         />',
         ['options' => $options]
-    )
+    );
+
+    $response
         ->assertSee('Cakupan Export')
-        ->assertSee('XLSX')
         ->assertSee('Filter aktif')
-        ->assertSee('Pegawai: Budi Santoso')
         ->assertSee('Isi Workbook')
-        ->assertSee('Kehadiran')
-        ->assertSee('+ BuktiLapangan')
-        ->assertSee('Hanya memuat tanggal yang memiliki catatan absensi.')
         ->assertSee('Opsi Tambahan')
         ->assertSee('Sertakan bukti GPS detail &amp; thumbnail foto selfie', false)
-        ->assertSee('Proses di latar belakang (antrean)')
-        ->assertSee('Antrekan export')
-        ->assertSee('Data besar diproses di antrean.')
         ->assertSee('data-period="01 Nov 2026 – 30 Nov 2026"', false)
+        ->assertSee('data-estimated-rows="775"', false)
         ->assertSee('includePhotos: false', false)
-        ->assertSee('async');
+        ->assertSee('estimatedRows: null', false)
+        ->assertSee('syncThreshold: 1000', false)
+        ->assertSee('get willQueue()', false)
+        // Getter memakai `this.` agar akses properti lewat proxy reaktif Alpine.
+        ->assertSee('this.includePhotos', false)
+        ->assertSee('Unduh sekarang')
+        ->assertSee('Proses di latar belakang')
+        ->assertSee('Riwayat Export')
+        ->assertSee('File langsung diunduh', false)
+        ->assertDontSee('Proses di latar belakang (antrean)')
+        ->assertDontSee('Antrekan export')
+        ->assertDontSee('Konfirmasi dan export')
+        ->assertDontSee('Pusat Unduhan')
+        ->assertDontSee('asyncMode', false)
+        ->assertDontSee('allowAsync', false)
+        ->assertDontSee('searchParams.set(\'async\'', false);
+});
 
+it('renders structured hierarchy in single-href export confirmation modal', function () {
     $this->blade(
         '<x-ui.export-button
             href="/admin/pegawai/ekspor"
